@@ -209,7 +209,7 @@ Project rules: repo forbids worktrees → parallel slices use `--mode clone`. Ot
 
 ## Phase C: Review
 
-Review does not own proof. When implement and review both run, `pir-args` inserts `verify` after this loop. Docs-only diffs use the light path (no screenshots).
+Review does not own proof. Verify runs when parsed phases include it. Docs-only diffs use the light path (no screenshots).
 
 1. Review **implement** branch or PR vs plan checklist + base branch.
 2. Prefer project review skill. Else structured findings:
@@ -270,7 +270,7 @@ Run on **implement branch** tip. Never substitute unit tests alone when full reg
 
 ## Phase V: Verify
 
-Own stage after review and the gate, before watch. Run [`verify-change`](../verify-change/verify-change.md). Completion: kinds picked, evidence on the PR, Try it a pointer. The reviewer's job is looking at that and saying yes. Thin description → stay here and fill it. Product wrong → `verdict.sh --phase verify --round <verify_round> --max <max_verify_rounds> --blocking <k>`. `fix` → `inc-verify-round` (exit 3 = extra rounds spent → hand off), resume implementer, Phase C then E then V. Up to 3 extra implement → review cycles, separate from `max_rounds`. CLI fallback: `PIR_VERIFY_ROUND=1`.
+Own stage after review and the gate, before watch. Run only when verify is in the parsed phases. Run [`verify-change`](../verify-change/verify-change.md). Completion: kinds picked, evidence on the PR, Try it a pointer. The reviewer's job is looking at that and saying yes. Thin description → stay here and fill it. Product wrong → `verdict.sh --phase verify --round <verify_round> --max <max_verify_rounds> --blocking <k>`. `fix` → `inc-verify-round` (exit 3 = extra rounds spent → hand off), resume implementer, Phase C then E then V. Up to 3 extra implement → review cycles, separate from `max_rounds`. CLI fallback: `PIR_VERIFY_ROUND=1`.
 
 ## Round budget
 

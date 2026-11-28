@@ -1,12 +1,12 @@
 ---
 name: review
-description: Read-only multi-stage review of an implement branch or PR/MR against its plan. Runs only the review-* stage skills the diff needs (plan, logic, non-happy-logic, tests, security, data, ui, dependencies, infra, concurrency, code-quality), then the regression gate. Proof is the verify phase, not a review stage. Use for "review this", /review, or the review phase of plan-implement-review-watch.
+description: Read-only multi-stage review of an implement branch or PR/MR against its plan. Runs only the review-* stage skills the diff needs (plan, logic, non-happy-logic, tests, security, data, ui, dependencies, infra, concurrency, code-quality), then the regression gate. This skill does not run /verify or review-proof. /verify is the next station. Use for "review this", /review, or the review phase of plan-implement-review-watch.
 argument-hint: "[PR/MR number | branch] [plan path]"
 ---
 
 # Review
 
-Read-only. Never edit code; findings go back to the implementer. Host CLI: `gh` or `glab`, whichever the repo uses. Evidence on the PR is the [verify](../verify-change/verify-change.md) phase, after this one.
+Read-only. Never edit code; findings go back to the implementer. Host CLI: `gh` or `glab`, whichever the repo uses. This skill does not run [`/verify`](../verify-change/verify-change.md) or `review-proof`. `/verify` is the next station.
 
 ## 1. Pick stages
 
@@ -36,7 +36,7 @@ Read-only. Never edit code; findings go back to the implementer. Host CLI: `gh` 
 
 ## 2. Run
 
-Run each active stage skill in table order. Any `bug` from any stage → verdict `fix required`. Do not run [`review-proof`](../review-proof/review-proof.md); that check belongs to verify.
+Run each active stage skill in table order. Any `bug` from any stage → verdict `fix required`. Do not run [`review-proof`](../review-proof/review-proof.md) or `/verify`; those belong to the verify station.
 
 ## 3. Verdict
 
