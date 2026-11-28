@@ -1,6 +1,6 @@
 ---
 name: plan-implement-review-watch
-description: Run the full chain [align →] plan → implement → review → verify → watch [→ monitor] as separate skills, with a capped fix loop, a distinct verify stage after review, a final watch, and an optional post-deploy monitor. Use for "plan implement review watch", /plan-implement-review-watch, /pirw or /pirvw, /apir to start with align and stop after verify, /apirw or /apirvw to start with align, or /apirwm to end with monitor.
+description: Run the full chain [align →] plan → implement → review → verify → watch [→ monitor] as separate skills, with a capped fix loop, a distinct verify stage after review, a final watch, and an optional post-deploy monitor. Use for "plan implement review watch", /plan-implement-review-watch, /pirw or /pirvw, /apir to start with align and stop after review, /apirw or /apirvw to start with align, or /apirwm to end with monitor.
 argument-hint: "<task> [phases=align,plan,implement,review,verify,watch,monitor] [ticket=X] [no-plan] [implementer=<cheap model>] [fix-comments=yes] [max-rounds=3] [window=1h] [cadence=10m]"
 ---
 
@@ -22,15 +22,17 @@ Orchestrator drives. Each phase = own skill, run in order. Extends [plan-impleme
 
 ## Phases and aliases
 
-`phases=` picks a contiguous run of the seven skills. Default `plan` through `watch` (PIRVW). `align` and `monitor` only when asked. `pir-args` inserts `verify` after `review` when the run implements or watches. Aliases only set it:
+`phases=` picks a contiguous run of the seven skills. Default `plan` through `watch` (PIRVW). `align` and `monitor` only when asked. `pir-args` inserts `verify` after `review` only when the run includes watch and lacks verify. Aliases only set it:
 
 | Phases | Short | Long |
 |---|---|---|
 | plan → implement | `pi` | `plan-implement` |
-| implement → review → verify | `ir` | `implement-review` |
+| implement → review | `ir` | `implement-review` |
 | review → verify → watch | `rw` | `review-watch` |
-| plan → implement → review → verify | `pir` | `plan-implement-review` |
-| align → plan → implement → review → verify | `apir` | — |
+| plan → implement → review | `pir` | `plan-implement-review` |
+| plan → implement → review → verify | `pirv` | — |
+| align → plan → implement → review | `apir` | — |
+| align → plan → implement → review → verify | `apirv` | — |
 | implement → review → verify → watch | `irw` | `implement-review-watch` |
 | plan → implement → review → verify → watch | `pirw`, `pirvw` | `plan-implement-review-watch` |
 | align → plan → implement → review → verify → watch | `apirw`, `apirvw` | — |
@@ -58,7 +60,7 @@ Starting mid-chain needs that phase's input. Missing → ask once.
    - Isolated work = fresh clone under scratch workspace (`<workspace>/<topic>/<repo>`).
    - Worktrees only for parallel implement slices (implement §Parallel slices). Merged and removed before phase ends.
 4. State: `skills/plan-implement-review/scripts/pir-state.sh init --topic <topic> --max-rounds <n>` (exit 3 = exists → `get`). Keys: [plan-implement-review](../plan-implement-review/) Configuration. Touch only via `get` / `set KEY=VALUE`.
-5. Mark proof early: any behavior, screen, backend, or database change → `verify` phase mandatory after review when implement and review both run.
+5. Mark proof early: any behavior, screen, backend, or database change → `verify` phase when parsed phases include it. A range that ends at review does not add verify.
 
 ## A0. Align
 
@@ -90,7 +92,7 @@ Parallel slices follow implement §Parallel slices. Orchestrator owns merging an
 1. Run `review` on branch. Count blocking findings `k`. Review does not own proof.
 2. `skills/plan-implement-review/scripts/verdict.sh --round <r> --max <m> --blocking <k>` → `next`:
    - `gate` → `regression-gate.sh <repo> --base origin/<base>` (exit 3 = dirty tree). `pir-state.sh set regression_status=<status>`. Then `verdict.sh --phase gate --regression <status> …` and follow its `next`.
-   - `done` → V.
+   - `done` → V when verify is in the run, else F when watch is in the run.
    - `fix` → write `review-roundN.md`, `inc-round`, resume same implementer, back to 1.
    - `hand_off` → stop. Hand findings + `implementer_id` to user.
    - `wait` → implementer or gate not finished.

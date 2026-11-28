@@ -6,7 +6,7 @@ Every skill in this pack, one class. Classes come from `skills/setup-repo/assets
 | --- | --- | --- |
 | `ai-risk` | other | Risk tier and merge policy before a ship |
 | `align` | core | Agree the work with the human before planning |
-| `apir` | aliases | Align through verify |
+| `apir` | aliases | Align through review |
 | `apirvw` | aliases | Align through watch |
 | `apirw` | aliases | Align through watch |
 | `apirwm` | aliases | Align through monitor |

@@ -21,14 +21,15 @@ grok models 2>/dev/null | head -20
 
 ## Profiles
 
-### `grok-medium`: default Grok implementer
+### `grok-medium`: medium-tier implementer
 
 | Field | Value |
 |-------|--------|
 | CLI | `grok` |
 | Model | `<grok model>` |
+| Task | `composer-2.5` |
 | Effort | **`medium`** (`--reasoning-effort medium`). Same launch and resume shapes as `grok-low` with `medium` substituted |
-| Notes | Default for plans touching more than one file or any logic. Same model family as Grok 4.5 orchestrator, lower cost |
+| Notes | Medium Cursor/Grok work. Task `composer-2.5`. Resume uses that same slug. CLI fallback uses the script's model id |
 
 ### `grok-low`: Grok implementer for mechanical plans
 
@@ -36,22 +37,25 @@ grok models 2>/dev/null | head -20
 |-------|--------|
 | CLI | `grok` |
 | Model | `<grok model>` |
+| Task | `composer-2.5` |
 | Effort | **`low`** (`--reasoning-effort low` / `--effort low`) |
-| Background agent | `spawn_subagent` with `model: "<grok model>"`, `background: true`, `description: "[implementer] …"`. If host can't set effort on spawn, put `reasoning_effort: low` in agent prompt. Prefer CLI flags when using CLI fallback |
+| Background agent | `spawn_subagent` with `model: "composer-2.5"`, `background: true`, `description: "[implementer] …"`. If host can't set effort on spawn, put `reasoning_effort: low` in agent prompt. Prefer CLI flags when using CLI fallback |
 | Launch (CLI fallback) | `grok --model <grok model> --reasoning-effort low --always-approve --session-id <uuid> --max-turns 80 --output-format json --prompt-file <file>` |
 | Resume (CLI) | `grok --model <grok model> --reasoning-effort low --always-approve --resume <sessionId> --cwd <repo> --max-turns 60 --output-format json --prompt-file <file>` |
-| Resume (agent) | `spawn_subagent` + `resume_from: <subagent_id>` + same model. Don't change effort mid-session |
+| Resume (agent) | `spawn_subagent` + `resume_from: <subagent_id>` + same Task model. Don't change effort mid-session |
 | Session id | Pre-generate UUID with `--session-id` on launch, or parse JSON `sessionId` / `session_id`. Write immediately with `pir-state.sh set session_id=…` |
-| Notes | **Use when orchestrator is Grok 4.5 high** (or any Grok 4.5 plan/review run). Same model family, lower cost/latency |
+| Notes | Mechanical plan on Cursor/Grok uses the easy tier. Task `composer-2.5`. Resume uses that same slug. CLI fallback uses the script's model id |
 
-### `composer-2.5` — Grok Composer (if model id available)
+### `composer-2.5` — Composer 2.5 (easy and medium)
 
 | Field | Value |
 |-------|--------|
 | CLI | `grok` |
 | Model | `<composer model>` (only if `grok models` lists it) |
+| Task | `composer-2.5` |
 | Launch / resume | See Composer flags. **Skip profile** if model id unknown |
 | Resume caveat | Composer may bind agent type. Resume must use same model |
+| Notes | Default Cursor/Grok implementer and fixer. Easy and medium work. Resume uses Task `composer-2.5` |
 
 ### `grok-4.5` — full/default effort Grok implementer
 
@@ -85,11 +89,11 @@ grok models 2>/dev/null | head -20
 
 1. User set `implementer=<id>` → use it (error if CLI/model missing).
 2. Else detect **orchestrator stack**, pick **cheap pair**:
-   - Grok 4.5 (high/default) → **`grok-medium`**. **`grok-low`** when plan is mechanical (see Effort and context).
+   - Cursor/Grok → **`composer-2.5`** (Task `composer-2.5`) for easy and medium work. Hard work (planner, reviewer) uses Task `cursor-grok-4.6-medium`.
    - Claude Sonnet/Opus → **`claude-haiku`**.
-   - Unknown → first available in order: `grok-medium` → `grok-low` → `claude-haiku` → Composer profile → `claude-sonnet` → full-effort Grok profile.
+   - Unknown → first available in order: `composer-2.5` → `grok-medium` → `grok-low` → `claude-haiku` → `claude-sonnet` → full-effort Grok profile.
 3. Prefer **background agent** launch. CLI script only as fallback.
-4. Always a **separate** agent/process from orchestrator (isolation + resume).
+4. Always a **separate** agent/process from orchestrator (isolation + resume). Resume uses the same Task model as launch.
 
 ## Effort and context
 

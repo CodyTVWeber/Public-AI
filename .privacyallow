@@ -24,3 +24,8 @@ actions/checkout@v4
 # run-implementer profile table: model id and low-effort profile aliases.
 ^[[:space:]]*MODEL=grok-4\.5$
 ^[[:space:]]*grok-low\|grok-4\.5-low\|grok-4\.5-low-effort\|grok45-low\)$
+
+# Cursor Task slugs for this pack's Grok and Composer models (plan and skill docs).
+cursor-grok-4\.6-(low|medium|high|xhigh)
+grok-4\.7-(low|medium|high|xhigh)
+composer-2\.5

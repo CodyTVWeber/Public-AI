@@ -16,7 +16,7 @@ eq "default task" "$(field .task)" '""'
 
 run "add a retry to the client phases=ir ticket=tkt_7 no-plan implementer=cheap-model fix-comments=yes max-rounds=2"
 eq "full rc" "$rc" 0
-eq "alias phases" "$(field .phases)" '["implement","review","verify"]'
+eq "alias phases" "$(field .phases)" '["implement","review"]'
 eq "ticket" "$(field .ticket)" '"tkt_7"'
 eq "no_plan" "$(field .no_plan)" true
 eq "implementer" "$(field .implementer)" '"cheap-model"'
@@ -24,9 +24,9 @@ eq "fix_comments" "$(field .fix_comments)" true
 eq "max_rounds" "$(field .max_rounds)" 2
 eq "task" "$(field .task)" '"add a retry to the client"'
 
-for pair in "pi:plan,implement" "plan-implement:plan,implement" "implement-review:implement,review,verify" \
-  "rw:review,verify,watch" "review-watch:review,verify,watch" "pir:plan,implement,review,verify" \
-  "pirv:plan,implement,review,verify" "plan-implement-review:plan,implement,review,verify" \
+for pair in "pi:plan,implement" "plan-implement:plan,implement" "implement-review:implement,review" \
+  "rw:review,verify,watch" "review-watch:review,verify,watch" "pir:plan,implement,review" \
+  "pirv:plan,implement,review,verify" "plan-implement-review:plan,implement,review" \
   "irw:implement,review,verify,watch" "implement-review-watch:implement,review,verify,watch" \
   "pirw:plan,implement,review,verify,watch" "pirvw:plan,implement,review,verify,watch" \
   "plan-implement-review-watch:plan,implement,review,verify,watch"; do
@@ -34,8 +34,9 @@ for pair in "pi:plan,implement" "plan-implement:plan,implement" "implement-revie
   eq "alias ${pair%%:*}" "$(jq -r '.phases | join(",")' <<<"$out")" "${pair#*:}"
 done
 
-for pair in "a:align" "ap:align,plan" "align-plan:align,plan" "apir:align,plan,implement,review,verify" \
+for pair in "a:align" "ap:align,plan" "align-plan:align,plan" "apir:align,plan,implement,review" \
   "apirv:align,plan,implement,review,verify" \
+  "align-plan-implement-review:align,plan,implement,review" \
   "apirw:align,plan,implement,review,verify,watch" \
   "apirvw:align,plan,implement,review,verify,watch" \
   "align-plan-implement-review-watch:align,plan,implement,review,verify,watch" "align,plan,implement:align,plan,implement"; do
@@ -107,7 +108,7 @@ eq "verify-only" "$(field .phases)" '["verify"]'
 run "x phases=verify"
 eq "verify alone" "$(field .phases)" '["verify"]'
 run "x phases=plan,implement,review"
-eq "auto-insert verify" "$(field .phases)" '["plan","implement","review","verify"]'
+eq "no insert at review" "$(field .phases)" '["plan","implement","review"]'
 run "x phases=plan,implement,review,verify"
 eq "no double insert" "$(field .phases)" '["plan","implement","review","verify"]'
 run "x phases=plan,implement,verify,review"
@@ -129,7 +130,7 @@ run "x fix-comments=maybe"
 eq "bad fix rc" "$rc" 2
 
 out="$("$S" --default plan,implement,review "task only" 2>/dev/null)"
-eq "default flag" "$(field .phases)" '["plan","implement","review","verify"]'
+eq "default flag" "$(field .phases)" '["plan","implement","review"]'
 out="$("$S" --default plan,implement,review "x phases=rw" 2>/dev/null)"
 eq "explicit beats default" "$(field .phases)" '["review","verify","watch"]'
 
