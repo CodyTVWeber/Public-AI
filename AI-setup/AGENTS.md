@@ -41,6 +41,10 @@ Portable agent rules. This file is the source. `CLAUDE.md` and `GEMINI.md` only 
 
 Full rule: [rules/delegate-work.md](../rules/delegate-work.md).
 
+## Chase the root cause
+
+[rules/chase-root-cause.md](../rules/chase-root-cause.md): follow an issue to the root cause. Fix what this agent can. Exact human steps for a login, a secret, or a click this agent cannot make.
+
 ## Frustration: fix the agent
 
 [rules/frustration-fix-agent.md](../rules/frustration-fix-agent.md): frustration or vague "work harder" → setup tweak, then cleanup rounds across the tree.
