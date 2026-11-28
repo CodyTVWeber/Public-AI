@@ -24,8 +24,17 @@ assert_eq "good topic has no violations" "[]" "$(jq -c .violations <<<"$out")"
 (cd "$d" && "$tool" >/dev/null 2>&1)
 assert_rc "default dir is cwd" 0 $?
 
+d="$(case_dir)"; rm "$d/alignment.md"
+expect_rule missing-file "$d"
+d="$(case_dir)"; rm "$d/spec.md"
+expect_rule missing-file "$d"
 d="$(case_dir)"; rm "$d/glossary.md"
 expect_rule missing-file "$d"
+d="$(case_dir)"
+rm -f "$d/spec.md" "$d/glossary.md"
+sed -i.bak 's/^Aligned: yes/Aligned: no/; s/^Confirmed by: .*/Confirmed by: none/' "$d/alignment.md"
+rm "$d/alignment.md.bak"
+assert_eq "work-only while Aligned: no" "" "$(rules_for "$d")"
 d="$(case_dir)"; sed -i.bak '/^## Constraints/d' "$d/spec.md"; rm "$d/spec.md.bak"
 expect_rule missing-heading "$d"
 d="$(case_dir)"; sed -i.bak 's/^- AC-2:/- AC-3:/' "$d/spec.md"; rm "$d/spec.md.bak"

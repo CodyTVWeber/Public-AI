@@ -2,7 +2,7 @@
 
 ## Task
 
-{{task restated, ≤5 lines}}
+{{work restated, ≤5 lines}}
 
 ## Agreed
 

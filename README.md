@@ -44,7 +44,7 @@ Operator manual: [AGENTS.md](AGENTS.md). Rules: [rules/](rules/README.md).
 
 The stations, one at a time:
 
-- `/align` (A) — agree the picture
+- `/align` (A) — agree the work with the human
 - `/plan` (P) — write it down
 - `/implement` (I) — make it work
 - `/review` (R) — check it against the plan
