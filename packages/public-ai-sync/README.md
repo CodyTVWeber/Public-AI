@@ -39,11 +39,11 @@ Consumer `package.json`:
 
 Env (wins over `package.json`): `PUBLIC_AI_SYNC_SOURCE`, `PUBLIC_AI_SYNC_REF`, `PUBLIC_AI_SYNC_TARGET`, `PUBLIC_AI_SYNC_PATHS` (comma list), `PUBLIC_AI_SYNC_ROOT`, `PUBLIC_AI_SYNC_SKIP=1`.
 
-`source` is a git URL or a local directory. Omit `paths` to take the full default list.
+`source` is a git URL or a local directory. Omit `paths` to take the full default list. A supplied env or `publicAiSync.paths` list is used even when every entry canonicalizes away; an empty list then fails at materialize instead of installing the defaults.
 
 ## Gitignore
 
-The package ships `gitignore.snippet`. `npx public-ai-sync ignore` rewrites the managed block after `# public-ai-sync` from the target path. A full sync rewrites that block from the target and the links this run kept. Lines outside the block stay. Root names are anchored (`/AGENTS.md`).
+The package ships `gitignore.snippet`. `npx public-ai-sync ignore` rewrites the managed block between `# public-ai-sync` and `# end public-ai-sync` from the target path. A full sync rewrites that block from the target and the links this run kept. Lines after the end marker stay. Root names are anchored (`/AGENTS.md`).
 
 ## Failures
 

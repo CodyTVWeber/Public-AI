@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -40,6 +40,26 @@ test("second sync replaces the tree", () => {
     assert.equal(readFileSync(join(root, ".public-ai", "AGENTS.md"), "utf8"), "agents-v2\n");
     assert.equal(readFileSync(join(root, ".public-ai", "rules", "extra.md"), "utf8"), "extra\n");
     assert.equal(listFiles(join(root, ".public-ai")).includes("skills/demo/SKILL.md"), false);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("escape-only path list does not copy defaults", () => {
+  const root = seedConsumer();
+  try {
+    const cfg = cfgFor(root, { PUBLIC_AI_SYNC_PATHS: "../escape,foo/../../outside" });
+    assert.deepEqual(cfg.paths, []);
+    const result = spawnSync(process.execPath, [BIN], {
+      encoding: "utf8",
+      env: envFrom(cfg, "../escape,foo/../../outside"),
+    });
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /no files in the configured paths/);
+    assert.equal(existsSync(join(root, ".public-ai")), false);
+    assert.equal(existsSync(join(root, "rules")), false);
+    assert.equal(existsSync(join(root, "skills")), false);
+    assert.equal(existsSync(join(root, ".claude")), false);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
@@ -126,14 +146,14 @@ function cfgFor(root, extra = {}) {
   });
 }
 
-function envFrom(cfg) {
+function envFrom(cfg, paths = cfg.paths.join(",")) {
   return {
     ...process.env,
     PUBLIC_AI_SYNC_SKIP: "",
     PUBLIC_AI_SYNC_ROOT: cfg.root,
     PUBLIC_AI_SYNC_SOURCE: cfg.source,
     PUBLIC_AI_SYNC_TARGET: cfg.targetRel,
-    PUBLIC_AI_SYNC_PATHS: cfg.paths.join(","),
+    PUBLIC_AI_SYNC_PATHS: paths,
     PUBLIC_AI_SYNC_REF: cfg.ref,
   };
 }

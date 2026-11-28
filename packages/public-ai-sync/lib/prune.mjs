@@ -1,9 +1,18 @@
-import { existsSync, lstatSync, readdirSync, readlinkSync, unlinkSync } from "node:fs";
+import {
+  existsSync,
+  lstatSync,
+  readdirSync,
+  readFileSync,
+  readlinkSync,
+  unlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { DEFAULT_PATHS, canonicalRel } from "./config.mjs";
 
 export const MERGE_TOP = "scripts";
 const SKIP_NAMES = new Set(["node_modules", ".git", ".public-ai"]);
+const WIRED_NAME = ".wired";
 
 export function pruneMissingChildren(job) {
   for (const name of readdirSync(job.destDir)) {
@@ -21,12 +30,26 @@ export function dropOwnedTree(dest, targetRoot) {
   for (const name of readdirSync(dest)) dropOwnedChild({ dest, name, targetRoot });
 }
 
-export function pruneStaleOwned(cfg, kept) {
-  const keptSet = new Set(kept.map(normalizeRel));
-  for (const rel of staleCandidates(cfg)) {
+export function pruneStaleOwned(job) {
+  const keptSet = new Set(job.kept.map(normalizeRel));
+  for (const rel of staleCandidates(job)) {
     if (keptSet.has(normalizeRel(rel))) continue;
-    dropStaleLink(join(cfg.root, rel), cfg.target);
+    dropStaleLink(join(job.cfg.root, rel), job.cfg.target);
   }
+}
+
+export function readWired(target) {
+  try {
+    return parseWired(readFileSync(join(target, WIRED_NAME), "utf8"));
+  } catch (err) {
+    return missingWired(err);
+  }
+}
+
+export function writeWired(target, rels) {
+  const lines = uniqueWired(rels);
+  const body = lines.length ? `${lines.join("\n")}\n` : "";
+  writeFileSync(join(target, WIRED_NAME), body);
 }
 
 export function isOurLink(dest, targetRoot) {
@@ -46,19 +69,32 @@ function dropOwnedChild(job) {
   dropStaleLink(join(job.dest, job.name), job.targetRoot);
 }
 
-function staleCandidates(cfg) {
+function staleCandidates(job) {
+  return uniqueWired(candidateRels(job));
+}
+
+function candidateRels(job) {
+  return [
+    ...DEFAULT_PATHS,
+    ...job.cfg.paths,
+    ...rootLinkRels(job.cfg),
+    ...scriptOwnedRels(job.cfg.root),
+    ...(job.previous || []),
+  ];
+}
+
+function parseWired(text) {
+  return uniqueWired(text.split(/\r?\n/).map((row) => row.trim()).filter(Boolean));
+}
+
+function uniqueWired(rels) {
   const state = { seen: new Set(), out: [] };
-  for (const rel of candidateRels(cfg)) addSeenRel(state, rel);
+  for (const rel of rels) addSeenRel(state, rel);
   return state.out;
 }
 
-function candidateRels(cfg) {
-  return [
-    ...DEFAULT_PATHS,
-    ...cfg.paths,
-    ...rootLinkRels(cfg),
-    ...scriptOwnedRels(cfg.root),
-  ];
+function missingWired(_err) {
+  return [];
 }
 
 function rootLinkRels(cfg) {

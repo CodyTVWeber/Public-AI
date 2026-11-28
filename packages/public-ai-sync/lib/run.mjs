@@ -8,6 +8,7 @@ import { ensureGitignore } from "./gitignore.mjs";
 import { replaceTarget } from "./replace-target.mjs";
 import { rmIfExists } from "./fs-util.mjs";
 import { TOOLS, runTool } from "./tools.mjs";
+import { readWired } from "./prune.mjs";
 import { wireConsumer } from "./wire.mjs";
 
 export function run(argv, env = process.env) {
@@ -43,8 +44,9 @@ function runSync(cfg, work) {
 function fillThenSwap(cfg, work) {
   const staging = join(work, "staging");
   materializeSource({ cfg, staging, gitDir: join(work, "git") });
+  const previous = readWired(cfg.target);
   replaceTarget(staging, cfg.target);
-  const links = wireConsumer(cfg);
+  const links = wireConsumer(cfg, previous);
   ensureGitignore(cfg.root, [cfg.targetRel, ...links]);
   installGitHooks(cfg.root);
 }

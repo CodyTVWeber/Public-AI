@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { canonicalRel } from "./config.mjs";
 
 const MARKER = "# public-ai-sync";
+const END_MARKER = "# end public-ai-sync";
 
 export function ensureGitignore(root, rels) {
   const file = join(root, ".gitignore");
@@ -30,17 +31,24 @@ function addIgnoreLine(lines, line) {
 
 function withManagedBlock(prev, managed) {
   const { prefix, suffix } = splitManaged(prev);
-  return `${formatPrefix(prefix)}${MARKER}\n${managed.join("\n")}\n${formatSuffix(suffix)}`;
+  const body = managed.length ? `${managed.join("\n")}\n` : "";
+  return `${formatPrefix(prefix)}${MARKER}\n${body}${END_MARKER}\n${formatSuffix(suffix)}`;
 }
 
 function splitManaged(text) {
   const lines = text.split(/\r?\n/);
-  const idx = lines.findIndex((row) => row.trim() === MARKER);
-  if (idx < 0) return { prefix: text, suffix: "" };
+  const start = lines.findIndex((row) => row.trim() === MARKER);
+  if (start < 0) return { prefix: text, suffix: "" };
   return {
-    prefix: lines.slice(0, idx).join("\n"),
-    suffix: suffixAfter(lines, idx + 1),
+    prefix: lines.slice(0, start).join("\n"),
+    suffix: suffixFrom(lines, start),
   };
+}
+
+function suffixFrom(lines, start) {
+  const end = lines.findIndex((row, i) => i > start && row.trim() === END_MARKER);
+  if (end < 0) return suffixAfter(lines, start + 1);
+  return lines.slice(end + 1).join("\n");
 }
 
 function suffixAfter(lines, start) {
@@ -61,9 +69,7 @@ function formatPrefix(prefix) {
 
 function formatSuffix(suffix) {
   if (!suffix) return "";
-  const body = suffix.replace(/^\n+/, "");
-  if (!body) return "";
-  return body.endsWith("\n") ? body : `${body}\n`;
+  return suffix.endsWith("\n") ? suffix : `${suffix}\n`;
 }
 
 function formatIgnoreLine(root, rel) {

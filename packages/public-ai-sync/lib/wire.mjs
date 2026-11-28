@@ -16,13 +16,15 @@ import {
   isRealDir,
   pruneMissingChildren,
   pruneStaleOwned,
+  writeWired,
 } from "./prune.mjs";
 
 const JSON_INDENT = 2;
 
-export function wireConsumer(cfg) {
+export function wireConsumer(cfg, previous = []) {
   const links = cfg.paths.flatMap((rel) => wirePath({ cfg, rel }));
-  pruneStaleOwned(cfg, links);
+  pruneStaleOwned({ cfg, kept: links, previous });
+  writeWired(cfg.target, links);
   injectNpmScripts(cfg.root);
   return links;
 }

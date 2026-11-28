@@ -47,25 +47,26 @@ export function canonicalRel(rel) {
 }
 
 function listedPaths(env, field) {
-  return uniqueRels(splitRaw(env.PUBLIC_AI_SYNC_PATHS))
-    || uniqueRels(arrayPaths(field.paths))
-    || DEFAULT_PATHS;
+  const fromEnv = splitRaw(env.PUBLIC_AI_SYNC_PATHS);
+  if (fromEnv) return uniqueRels(fromEnv);
+  const fromField = arrayPaths(field.paths);
+  if (fromField) return uniqueRels(fromField);
+  return DEFAULT_PATHS;
 }
 
 function splitRaw(raw) {
-  if (!raw) return null;
+  if (raw == null || raw === "") return null;
   return raw.split(",").map((item) => item.trim()).filter(Boolean);
 }
 
 function arrayPaths(value) {
-  return Array.isArray(value) && value.length ? value.map(String) : null;
+  return Array.isArray(value) ? value.map(String) : null;
 }
 
 function uniqueRels(items) {
-  if (!items) return null;
   const out = [];
   for (const item of items) addUniqueRel(out, item);
-  return out.length ? out : null;
+  return out;
 }
 
 function addUniqueRel(out, item) {

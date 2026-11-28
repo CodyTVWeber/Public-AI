@@ -61,6 +61,8 @@ test("sync links boot paths and gitignores directory symlinks", () => {
     mkdirSync(join(root, "pkg"));
     writeFileSync(join(root, "pkg", "AGENTS.md"), "nested\n");
     const ignore = readFileSync(join(root, ".gitignore"), "utf8");
+    assert.match(ignore, /^# public-ai-sync$/m);
+    assert.match(ignore, /^# end public-ai-sync$/m);
     assert.match(ignore, /^\/\.public-ai\/$/m);
     assert.match(ignore, /^\/AGENTS\.md$/m);
     assert.match(ignore, /^\/scripts\/lint$/m);
@@ -145,6 +147,22 @@ test("dotted and trailing-slash paths still wire", () => {
   }
 });
 
+test("user gitignore pattern below the managed block survives two syncs", () => {
+  const root = seedPack();
+  try {
+    gitInit(root);
+    writeFileSync(join(root, ".gitignore"), "# public-ai-sync\n/.public-ai/\n\ndist/\n");
+    assert.equal(sync(cfgOf(root)), 0);
+    assert.equal(sync(cfgOf(root)), 0);
+    const ignore = readFileSync(join(root, ".gitignore"), "utf8");
+    assert.match(ignore, /^# end public-ai-sync$/m);
+    assert.match(ignore, /^dist\/$/m);
+    assert.ok(ignore.indexOf("dist/") > ignore.indexOf("# end public-ai-sync"));
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test("second sync drops a custom owned link", () => {
   const root = seedPack();
   try {
@@ -159,6 +177,26 @@ test("second sync drops a custom owned link", () => {
     }));
     assert.equal(sync(onlyAgents), 0);
     assert.throws(() => lstatSync(join(root, "custom")), { code: "ENOENT" });
+    assert.equal(lstatSync(join(root, "AGENTS.md")).isSymbolicLink(), true);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("second sync drops a nested custom owned link", () => {
+  const root = seedPack();
+  try {
+    writeTree(join(root, "ai-source"), { "docs/extra.md": "extra\n" });
+    const withDocs = loadConfig(baseEnv(root, {
+      PUBLIC_AI_SYNC_PATHS: "AGENTS.md,docs/extra.md",
+    }));
+    assert.equal(sync(withDocs), 0);
+    assert.equal(lstatSync(join(root, "docs", "extra.md")).isSymbolicLink(), true);
+    const onlyAgents = loadConfig(baseEnv(root, {
+      PUBLIC_AI_SYNC_PATHS: "AGENTS.md",
+    }));
+    assert.equal(sync(onlyAgents), 0);
+    assert.throws(() => lstatSync(join(root, "docs", "extra.md")), { code: "ENOENT" });
     assert.equal(lstatSync(join(root, "AGENTS.md")).isSymbolicLink(), true);
   } finally {
     rmSync(root, { recursive: true, force: true });
