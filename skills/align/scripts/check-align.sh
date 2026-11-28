@@ -7,7 +7,8 @@ Usage: check-align.sh [DIR]   (-h|--help)
 Validates an align topic dir (default: the current directory). Stdout JSON:
   {dir, violations[{rule, file, line, detail}]}
 Checks
-  missing-file, missing-heading   spec.md, glossary.md, alignment.md and their required headings
+  missing-file        alignment.md always; spec.md and glossary.md when Aligned: yes
+  missing-heading     required headings on files that exist
   placeholder         no {{...}} fill-in left
   ac-number           spec acceptance criteria are `- AC-N: text`, numbered 1..n in order, at least one
   unit-layer, bad-layer, no-table  Verification pyramid (check-pyramid.sh on spec.md)
@@ -34,6 +35,7 @@ ADR_HEADINGS=("Context" "Decision" "Alternatives" "Consequences")
 TASK_MAX_LINES=5
 ADR_NAME_RE='^[0-9]{4}-[0-9]{2}-[0-9]{2}-.+\.md$'
 TAB=$'\t'
+ABSENT="required file is absent"
 
 v() { printf '%s\t%s\t%s\t%s\n' "$1" "$2" "$3" "$4"; }
 
@@ -107,11 +109,16 @@ check_design() {
   done < <(section "$DIR/spec.md" "Design sources" | cut -f2- | grep -E '^\|' | grep -vE '^\|[ -]*---|^\| *Source ' || true)
 }
 
+aligned_value() {
+  [[ -f "$DIR/alignment.md" ]] || { echo ""; return 0; }
+  grep -E '^Aligned: (yes|no)$' "$DIR/alignment.md" | head -n 1 | cut -d' ' -f2 || true
+}
+
 check_alignment() {
   local file="$DIR/alignment.md" aligned who lines
   lines="$(section "$file" Task | wc -l | tr -d ' ')"
   (( lines <= TASK_MAX_LINES )) || v task-too-long alignment.md 0 "$lines lines"
-  aligned="$(grep -E '^Aligned: (yes|no)$' "$file" | head -n 1 | cut -d' ' -f2 || true)"
+  aligned="$(aligned_value)"
   who="$(grep -m1 '^Confirmed by:' "$file" | sed 's/^Confirmed by: *//' || true)"
   [[ -n "$aligned" && "$(grep -c '^Aligned:' "$file")" -eq 1 ]] || v aligned-line alignment.md 0 "need one 'Aligned: yes|no' line"
   grep -q '^Confirmed by:' "$file" || v aligned-line alignment.md 0 "need a 'Confirmed by:' line"
@@ -187,7 +194,11 @@ check_supersedes() {
 
 run_checks() {
   local f
-  for f in spec.md glossary.md alignment.md; do [[ -f "$DIR/$f" ]] || v missing-file "$f" 0 "required file is absent"; done
+  [[ -f "$DIR/alignment.md" ]] || v missing-file alignment.md 0 "$ABSENT"
+  [[ "$(aligned_value)" == yes ]] && {
+    [[ -f "$DIR/spec.md" ]] || v missing-file spec.md 0 "$ABSENT"
+    [[ -f "$DIR/glossary.md" ]] || v missing-file glossary.md 0 "$ABSENT"
+  }
   [[ -f "$DIR/spec.md" ]] && {
     check_headings spec.md "${SPEC_HEADINGS[@]}"
     check_acceptance

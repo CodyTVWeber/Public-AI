@@ -62,7 +62,7 @@ Starting mid-chain needs that phase's input. Missing → ask once.
 
 ## A0. Align
 
-Run `align`. Writes `docs/align/<topic>/`, ends with read-back. Chain stops until `alignment.md` says `Aligned: yes`. `Aligned: no` or blocking question → ask, don't plan. Pass topic dir to Plan as `align=<dir>`. Run alone (`phases=align`): report = doc paths + aligned state.
+Run `align`. Human first: restate the work, ask, end the turn. Do not write spec or plan until the human confirms the work and `alignment.md` says `Aligned: yes`. `Aligned: no` or blocking question → stay in A0. Pass topic dir to Plan as `align=<dir>`. Run alone (`phases=align`): report = doc paths + aligned state. Host cannot wait → stop after the first question; never continue the chain.
 
 ## A. Plan
 

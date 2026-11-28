@@ -23,7 +23,7 @@ Then run one skill.
 | Situation | Skill |
 | --- | --- |
 | Repo has no guardrails | `setup-repo` |
-| Task is vague or large | `align` |
+| Task is vague or large | `align` — agree the work with the human first |
 | Task is agreed | `write-plan`, then `implement` |
 | Diff needs a verdict | `review` |
 | PR is open | `watch` |
