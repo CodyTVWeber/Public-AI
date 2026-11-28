@@ -21,7 +21,7 @@ test("local source fills the target and gitignore", () => {
     assert.equal(readFileSync(join(root, ".public-ai", "AGENTS.md"), "utf8"), "agents-v1\n");
     assert.equal(readFileSync(join(root, ".public-ai", "rules", "sample.md"), "utf8"), "rule-v1\n");
     assert.equal(readFileSync(join(root, ".public-ai", "skills", "demo", "SKILL.md"), "utf8"), "skill-v1\n");
-    assert.match(readFileSync(join(root, ".gitignore"), "utf8"), /^\.public-ai\/$/m);
+    assert.match(readFileSync(join(root, ".gitignore"), "utf8"), /^\/\.public-ai\/$/m);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

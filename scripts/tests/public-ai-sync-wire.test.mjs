@@ -58,13 +58,17 @@ test("sync links boot paths and gitignores directory symlinks", () => {
     assert.equal(readlinkSync(join(root, "AGENTS.md")), ".public-ai/AGENTS.md");
     assert.equal(readlinkSync(join(root, "scripts", "lint")), "../.public-ai/scripts/lint");
     assert.equal(readFileSync(join(root, "scripts", "app.sh"), "utf8"), "mine\n");
+    mkdirSync(join(root, "pkg"));
+    writeFileSync(join(root, "pkg", "AGENTS.md"), "nested\n");
     const ignore = readFileSync(join(root, ".gitignore"), "utf8");
-    assert.match(ignore, /^\.public-ai\/$/m);
-    assert.match(ignore, /^AGENTS\.md$/m);
-    assert.match(ignore, /^scripts\/lint$/m);
-    assert.match(ignore, /^\.claude$/m);
+    assert.match(ignore, /^\/\.public-ai\/$/m);
+    assert.match(ignore, /^\/AGENTS\.md$/m);
+    assert.match(ignore, /^\/scripts\/lint$/m);
+    assert.match(ignore, /^\/\.claude$/m);
     assertIgnored(root, ".claude");
     assertIgnored(root, "scripts/lint");
+    assertIgnored(root, "AGENTS.md");
+    assertNotIgnored(root, "pkg/AGENTS.md");
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
@@ -100,13 +104,62 @@ test("existing rules directory is left unmerged", () => {
 test("second sync removes a boot link omitted from paths", () => {
   const root = seedPack();
   try {
+    gitInit(root);
     assert.equal(sync(cfgOf(root)), 0);
     assert.equal(lstatSync(join(root, "skills")).isSymbolicLink(), true);
+    assertIgnored(root, "skills");
     const narrower = loadConfig(baseEnv(root, {
       PUBLIC_AI_SYNC_PATHS: "AGENTS.md,rules,scripts,.claude",
     }));
     assert.equal(sync(narrower), 0);
     assert.throws(() => lstatSync(join(root, "skills")), { code: "ENOENT" });
+    const ignore = readFileSync(join(root, ".gitignore"), "utf8");
+    assert.doesNotMatch(ignore, /^\/skills$/m);
+    mkdirSync(join(root, "skills"));
+    writeFileSync(join(root, "skills", "local.md"), "mine\n");
+    assertNotIgnored(root, "skills");
+    assertNotIgnored(root, "skills/local.md");
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("dotted and trailing-slash paths still wire", () => {
+  const root = seedPack();
+  try {
+    rmSync(join(root, "scripts"), { recursive: true, force: true });
+    gitInit(root);
+    const cfg = loadConfig(baseEnv(root, {
+      PUBLIC_AI_SYNC_PATHS: "./rules,scripts/,foo/../AGENTS.md,../escape",
+    }));
+    assert.deepEqual(cfg.paths, ["rules", "scripts", "AGENTS.md"]);
+    assert.equal(sync(cfg), 0);
+    assert.equal(lstatSync(join(root, "rules")).isSymbolicLink(), true);
+    assert.equal(lstatSync(join(root, "scripts")).isSymbolicLink(), false);
+    assert.equal(lstatSync(join(root, "scripts")).isDirectory(), true);
+    assert.equal(lstatSync(join(root, "scripts", "lint")).isSymbolicLink(), true);
+    assertIgnored(root, "rules");
+    assertIgnored(root, "scripts/lint");
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("second sync drops a custom owned link", () => {
+  const root = seedPack();
+  try {
+    writeFileSync(join(root, "ai-source", "custom"), "custom-v1\n");
+    const withCustom = loadConfig(baseEnv(root, {
+      PUBLIC_AI_SYNC_PATHS: "AGENTS.md,custom",
+    }));
+    assert.equal(sync(withCustom), 0);
+    assert.equal(lstatSync(join(root, "custom")).isSymbolicLink(), true);
+    const onlyAgents = loadConfig(baseEnv(root, {
+      PUBLIC_AI_SYNC_PATHS: "AGENTS.md",
+    }));
+    assert.equal(sync(onlyAgents), 0);
+    assert.throws(() => lstatSync(join(root, "custom")), { code: "ENOENT" });
+    assert.equal(lstatSync(join(root, "AGENTS.md")).isSymbolicLink(), true);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
@@ -124,6 +177,26 @@ test("merge under scripts drops a stale owned child", () => {
     assert.equal(sync(cfgOf(root)), 0);
     assert.throws(() => lstatSync(join(lint, "gone.sh")), { code: "ENOENT" });
     assert.equal(lstatSync(join(lint, "lint-docs.sh")).isSymbolicLink(), true);
+    assert.equal(lstatSync(lint).isDirectory(), true);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("gone upstream scripts dir drops nested owned links", () => {
+  const root = seedPack();
+  try {
+    assert.equal(sync(cfgOf(root)), 0);
+    const lint = join(root, "scripts", "lint");
+    const target = join(root, ".public-ai", "scripts", "lint", "lint-docs.sh");
+    unlinkSync(lint);
+    mkdirSync(lint);
+    writeFileSync(join(lint, "keep.sh"), "keep\n");
+    symlinkSync(relative(lint, target), join(lint, "gone.sh"));
+    rmSync(join(root, "ai-source", "scripts", "lint"), { recursive: true, force: true });
+    assert.equal(sync(cfgOf(root)), 0);
+    assert.throws(() => lstatSync(join(lint, "gone.sh")), { code: "ENOENT" });
+    assert.equal(readFileSync(join(lint, "keep.sh"), "utf8"), "keep\n");
     assert.equal(lstatSync(lint).isDirectory(), true);
   } finally {
     rmSync(root, { recursive: true, force: true });
@@ -283,6 +356,14 @@ function assertIgnored(root, rel) {
   assert.equal(result.status, 0, `${rel}\n${result.stderr}`);
   const pattern = result.stdout.split("\t")[0].split(":").slice(2).join(":");
   assert.equal(pattern.endsWith("/"), false, result.stdout);
+}
+
+function assertNotIgnored(root, rel) {
+  const result = spawnSync("git", ["check-ignore", "-v", "--", rel], {
+    cwd: root,
+    encoding: "utf8",
+  });
+  assert.notEqual(result.status, 0, `${rel}\n${result.stdout}`);
 }
 
 function assertExecutable(path) {

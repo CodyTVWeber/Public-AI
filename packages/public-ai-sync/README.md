@@ -8,7 +8,7 @@ NPM **dev dependency** that installs this pack's AI environment into a consuming
 npm install --save-dev public-ai-sync
 ```
 
-`postinstall` and `prepare` fetch the source, replace the target folder, link boot paths at the consumer root, append `.gitignore` lines, install git hooks when the consumer is a git repo, and add `public-ai:*` npm scripts.
+`postinstall` and `prepare` fetch the source, replace the target folder, link boot paths at the consumer root, rewrite the managed `.gitignore` block, install git hooks when the consumer is a git repo, and add `public-ai:*` npm scripts.
 
 Default target: `.public-ai/`
 Default source: `https://github.com/CodyTVWeber/Public-AI`
@@ -43,7 +43,7 @@ Env (wins over `package.json`): `PUBLIC_AI_SYNC_SOURCE`, `PUBLIC_AI_SYNC_REF`, `
 
 ## Gitignore
 
-The package ships `gitignore.snippet`. `npx public-ai-sync ignore` appends the target path if it is missing. A full sync also ignores wired boot paths.
+The package ships `gitignore.snippet`. `npx public-ai-sync ignore` rewrites the managed block after `# public-ai-sync` from the target path. A full sync rewrites that block from the target and the links this run kept. Lines outside the block stay. Root names are anchored (`/AGENTS.md`).
 
 ## Failures
 

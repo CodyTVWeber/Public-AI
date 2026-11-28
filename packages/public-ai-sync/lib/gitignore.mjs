@@ -1,36 +1,79 @@
 import { existsSync, lstatSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { canonicalRel } from "./config.mjs";
 
 const MARKER = "# public-ai-sync";
 
 export function ensureGitignore(root, rels) {
   const file = join(root, ".gitignore");
   const prev = existsSync(file) ? readFileSync(file, "utf8") : "";
-  const missing = [];
-  for (const rel of rels) {
-    const line = ignoreLine(root, rel);
-    if (alreadyListed(prev, line) || missing.includes(line)) continue;
-    missing.push(line);
-  }
-  if (missing.length === 0) return false;
-  const pad = prev === "" || prev.endsWith("\n") ? "" : "\n";
-  const header = prev.includes(MARKER) ? "" : `${MARKER}\n`;
-  writeFileSync(file, `${prev}${pad}${header}${missing.join("\n")}\n`);
+  const next = withManagedBlock(prev, ignoreLines(root, rels));
+  if (next === prev) return false;
+  writeFileSync(file, next);
   return true;
 }
 
 export function ignoreLine(root, rel) {
-  const normalized = String(rel).replaceAll("\\", "/").replace(/\/$/, "");
-  if (bareIgnore(join(root, normalized))) return normalized;
-  return `${normalized}/`;
+  return formatIgnoreLine(root, rel);
 }
 
-function alreadyListed(text, line) {
-  const bare = line.replace(/\/$/, "");
-  return text.split(/\r?\n/).some((row) => {
-    const trimmed = row.trim();
-    return trimmed === line || trimmed === bare;
-  });
+function ignoreLines(root, rels) {
+  const lines = [];
+  for (const rel of rels) addIgnoreLine(lines, formatIgnoreLine(root, rel));
+  return lines;
+}
+
+function addIgnoreLine(lines, line) {
+  if (lines.includes(line)) return;
+  lines.push(line);
+}
+
+function withManagedBlock(prev, managed) {
+  const { prefix, suffix } = splitManaged(prev);
+  return `${formatPrefix(prefix)}${MARKER}\n${managed.join("\n")}\n${formatSuffix(suffix)}`;
+}
+
+function splitManaged(text) {
+  const lines = text.split(/\r?\n/);
+  const idx = lines.findIndex((row) => row.trim() === MARKER);
+  if (idx < 0) return { prefix: text, suffix: "" };
+  return {
+    prefix: lines.slice(0, idx).join("\n"),
+    suffix: suffixAfter(lines, idx + 1),
+  };
+}
+
+function suffixAfter(lines, start) {
+  let end = start;
+  while (end < lines.length && isManagedRow(lines[end])) end += 1;
+  return lines.slice(end).join("\n");
+}
+
+function isManagedRow(row) {
+  const trimmed = row.trim();
+  return trimmed !== "" && !trimmed.startsWith("#");
+}
+
+function formatPrefix(prefix) {
+  if (!prefix) return "";
+  return prefix.endsWith("\n") ? prefix : `${prefix}\n`;
+}
+
+function formatSuffix(suffix) {
+  if (!suffix) return "";
+  const body = suffix.replace(/^\n+/, "");
+  if (!body) return "";
+  return body.endsWith("\n") ? body : `${body}\n`;
+}
+
+function formatIgnoreLine(root, rel) {
+  const normalized = canonicalRel(rel) || slashRel(rel);
+  const body = bareIgnore(join(root, normalized)) ? normalized : `${normalized}/`;
+  return `/${body.replace(/^\//, "")}`;
+}
+
+function slashRel(rel) {
+  return String(rel).replaceAll("\\", "/").replace(/\/$/, "");
 }
 
 function bareIgnore(path) {

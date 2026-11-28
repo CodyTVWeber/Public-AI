@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from "node:fs";
-import { isAbsolute, join } from "node:path";
+import { isAbsolute, join, posix } from "node:path";
 
 export const DEFAULT_SOURCE = "https://github.com/CodyTVWeber/Public-AI";
 export const DEFAULT_TARGET = ".public-ai";
@@ -25,13 +25,14 @@ export function loadConfig(env = process.env) {
   const pkg = readPkg(join(root, "package.json"));
   const field = objectField(pkg[FIELD]);
   const source = env.PUBLIC_AI_SYNC_SOURCE || field.source || DEFAULT_SOURCE;
-  const targetRel = env.PUBLIC_AI_SYNC_TARGET || field.target || DEFAULT_TARGET;
+  const targetRel = canonicalRel(env.PUBLIC_AI_SYNC_TARGET || field.target || DEFAULT_TARGET)
+    || DEFAULT_TARGET;
   return {
     skip: envFlag(env.PUBLIC_AI_SYNC_SKIP) || skipSelf(root, pkg),
     root,
     source: resolveSource(root, source),
     ref: env.PUBLIC_AI_SYNC_REF || field.ref || DEFAULT_REF,
-    paths: splitPaths(env.PUBLIC_AI_SYNC_PATHS) || pathList(field.paths) || DEFAULT_PATHS,
+    paths: listedPaths(env, field),
     targetRel,
     target: join(root, targetRel),
   };
@@ -41,27 +42,62 @@ export function consumerRoot(env = process.env) {
   return env.PUBLIC_AI_SYNC_ROOT || env.INIT_CWD || env.npm_config_local_prefix || process.cwd();
 }
 
+export function canonicalRel(rel) {
+  return collapseRel(rel);
+}
+
+function listedPaths(env, field) {
+  return uniqueRels(splitRaw(env.PUBLIC_AI_SYNC_PATHS))
+    || uniqueRels(arrayPaths(field.paths))
+    || DEFAULT_PATHS;
+}
+
+function splitRaw(raw) {
+  if (!raw) return null;
+  return raw.split(",").map((item) => item.trim()).filter(Boolean);
+}
+
+function arrayPaths(value) {
+  return Array.isArray(value) && value.length ? value.map(String) : null;
+}
+
+function uniqueRels(items) {
+  if (!items) return null;
+  const out = [];
+  for (const item of items) addUniqueRel(out, item);
+  return out.length ? out : null;
+}
+
+function addUniqueRel(out, item) {
+  const rel = collapseRel(item);
+  if (!rel || out.includes(rel)) return;
+  out.push(rel);
+}
+
+function collapseRel(rel) {
+  const raw = String(rel).trim().replaceAll("\\", "/");
+  if (!raw || posix.isAbsolute(raw)) return "";
+  const collapsed = posix.normalize(raw).replace(/\/$/, "");
+  if (!collapsed || collapsed === ".") return "";
+  if (collapsed === ".." || collapsed.startsWith("../")) return "";
+  return collapsed;
+}
+
 function readPkg(path) {
   try {
     return JSON.parse(readFileSync(path, "utf8"));
-  } catch {
-    return {};
+  } catch (err) {
+    return missingPkg(err);
   }
+}
+
+function missingPkg(_err) {
+  return {};
 }
 
 function objectField(value) {
   if (value && typeof value === "object" && !Array.isArray(value)) return value;
   return {};
-}
-
-function pathList(value) {
-  return Array.isArray(value) && value.length ? value.map(String) : null;
-}
-
-function splitPaths(raw) {
-  if (!raw) return null;
-  const paths = raw.split(",").map((item) => item.trim()).filter(Boolean);
-  return paths.length ? paths : null;
 }
 
 function envFlag(value) {

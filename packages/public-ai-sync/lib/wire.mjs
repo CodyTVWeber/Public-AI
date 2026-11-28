@@ -1,19 +1,23 @@
 import {
-  existsSync,
-  lstatSync,
   mkdirSync,
   readdirSync,
   readFileSync,
-  readlinkSync,
   symlinkSync,
   unlinkSync,
   writeFileSync,
 } from "node:fs";
-import { dirname, isAbsolute, join, relative, resolve } from "node:path";
-import { DEFAULT_PATHS } from "./config.mjs";
+import { dirname, join, relative } from "node:path";
 import { npmScripts } from "./tools.mjs";
+import {
+  MERGE_TOP,
+  dropOwnedTree,
+  hasLstat,
+  isOurLink,
+  isRealDir,
+  pruneMissingChildren,
+  pruneStaleOwned,
+} from "./prune.mjs";
 
-const MERGE_TOP = "scripts";
 const JSON_INDENT = 2;
 
 export function wireConsumer(cfg) {
@@ -25,8 +29,8 @@ export function wireConsumer(cfg) {
 
 function wirePath(job) {
   const src = join(job.cfg.target, job.rel);
-  if (!existsSync(src)) {
-    dropStaleLink(join(job.cfg.root, job.rel), job.cfg.target);
+  if (!hasLstat(src)) {
+    dropOwnedTree(join(job.cfg.root, job.rel), job.cfg.target);
     return [];
   }
   if (job.rel === MERGE_TOP) return mergeDir(job);
@@ -73,8 +77,7 @@ function canMerge(state) {
 }
 
 function underScripts(rel) {
-  const normalized = normalizeRel(rel);
-  return normalized === MERGE_TOP || normalized.startsWith(`${MERGE_TOP}/`);
+  return rel === MERGE_TOP || rel.startsWith(`${MERGE_TOP}/`);
 }
 
 function linkChildren(state) {
@@ -88,76 +91,9 @@ function linkChildren(state) {
   );
 }
 
-function pruneMissingChildren(job) {
-  for (const name of readdirSync(job.destDir)) {
-    if (existsSync(join(job.srcDir, name))) continue;
-    dropStaleLink(join(job.destDir, name), job.targetRoot);
-  }
-}
-
-function pruneStaleOwned(cfg, kept) {
-  const keptSet = new Set(kept.map(normalizeRel));
-  for (const rel of staleCandidates(cfg)) {
-    if (keptSet.has(normalizeRel(rel))) continue;
-    dropStaleLink(join(cfg.root, rel), cfg.target);
-  }
-}
-
-function staleCandidates(cfg) {
-  return [...DEFAULT_PATHS, ...cfg.paths, ...scriptChildRels(cfg.root)];
-}
-
-function scriptChildRels(root) {
-  const dir = join(root, MERGE_TOP);
-  if (!isRealDir(dir)) return [];
-  return readdirSync(dir).map((name) => join(MERGE_TOP, name));
-}
-
-function dropStaleLink(dest, targetRoot) {
-  if (isOurLink(dest, targetRoot)) unlinkSync(dest);
-}
-
-function normalizeRel(rel) {
-  return String(rel).replaceAll("\\", "/");
-}
-
 function makeLink(dest, src) {
   mkdirSync(dirname(dest), { recursive: true });
   symlinkSync(relative(dirname(dest), src), dest);
-}
-
-function isOurLink(dest, targetRoot) {
-  try {
-    return linkResolvesInto(dest, targetRoot);
-  } catch (err) {
-    return missingPath(err);
-  }
-}
-
-function linkResolvesInto(dest, targetRoot) {
-  if (!lstatSync(dest).isSymbolicLink()) return false;
-  const rel = relative(resolve(targetRoot), resolve(dirname(dest), readlinkSync(dest)));
-  return rel === "" || (!rel.startsWith("..") && !isAbsolute(rel));
-}
-
-function isRealDir(path) {
-  try {
-    return lstatSync(path).isDirectory();
-  } catch (err) {
-    return missingPath(err);
-  }
-}
-
-function hasLstat(path) {
-  try {
-    return Boolean(lstatSync(path));
-  } catch (err) {
-    return missingPath(err);
-  }
-}
-
-function missingPath(_err) {
-  return false;
 }
 
 function injectNpmScripts(root) {
