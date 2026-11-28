@@ -51,16 +51,16 @@ Provider-agnostic. Prefer **connected background agents** over detached shell pr
 
 | Role | Cursor/Grok Task `model` |
 |------|--------------------------|
-| planner | `grok-4.7-high` |
-| reviewer | `grok-4.7-high` |
-| implementer | `cursor-grok-4.6-medium` (profile `grok-medium`) |
+| planner | `cursor-grok-4.6-medium` (hard) |
+| reviewer | `cursor-grok-4.6-medium` (hard) |
+| implementer | `composer-2.5` (easy; profile `composer-2.5`) |
 | fixer | same slug as launch |
-| mechanical implementer | `cursor-grok-4.6-low` (profile `grok-low`) |
+| mechanical implementer | `composer-2.5` (easy; profile `grok-low` or `composer-2.5`) |
 
 | Orchestrator (plan + review) | Default implementer |
 |------------------------------|---------------------|
-| Cursor/Grok (`grok-4.7-high`) | Background agent: Task `cursor-grok-4.6-medium` (profile `grok-medium`); `grok-low` / `cursor-grok-4.6-low` for mechanical plans |
-| Grok Composer / unknown Grok | Medium effort on available Grok model; else cheapest installed profile |
+| Cursor/Grok (`cursor-grok-4.6-medium`) | Background agent: Task `composer-2.5` (easy); mechanical plans use the same slug |
+| Grok Composer / unknown Grok | Task `composer-2.5` when that slug exists; else cheapest installed profile |
 | Claude Sonnet / Opus orchestrator | Background agent: **Claude Haiku** |
 | Explicit `implementer=...` | That profile only |
 
@@ -87,7 +87,7 @@ State: `skills/plan-implement-review/scripts/pir-state.sh init --topic <topic> -
   "plan_pr": "https://...",
   "feat_branch": "feat/...",
   "implement_pr": "https://...",
-  "implementer_id": "grok-medium",
+  "implementer_id": "composer-2.5",
   "session_id": "...",
   "subagent_id": "...",
   "atdd_implementer_id": "...",
@@ -142,8 +142,8 @@ Skip if `implement-only`, or plan exists and user says use it.
 
 **Canonical:** [`write-plan`](../write-plan/write-plan.md) (also `/write-plan`). Don't fork a second plan workflow. Load and execute **write-plan**.
 
-1. `plan-builder=self` (default): orchestrator runs write-plan fully. On Cursor/Grok that orchestrator Task model is `grok-4.7-high`.
-2. `plan-builder=<profile-id>`: spawn that profile as background agent with `write-plan.md` + user task. Wait for draft plan PR URL. A spawned planner on Cursor/Grok uses Task `grok-4.7-high`, not `grok-medium`.
+1. `plan-builder=self` (default): orchestrator runs write-plan fully. On Cursor/Grok that orchestrator Task model is `cursor-grok-4.6-medium` (hard).
+2. `plan-builder=<profile-id>`: spawn that profile as background agent with `write-plan.md` + user task. Wait for draft plan PR URL. A spawned planner on Cursor/Grok uses Task `cursor-grok-4.6-medium`, not `composer-2.5`.
 3. Success: `pir-state.sh set plan_path=… plan_branch=… plan_pr=…`.
 4. Respect project red lines: migrations immutable, no force-push through conflicts, approval before risky deploys.
 
@@ -174,16 +174,16 @@ Before every **feature** attempt (launch or resume): `skills/plan-implement-revi
 
 ### Preferred: background agent (connected)
 
-1. Resolve cheap/fast profile: `grok-medium` (Task `cursor-grok-4.6-medium`) when orchestrator is Cursor/Grok; `grok-low` (Task `cursor-grok-4.6-low`) for mechanical plan.
+1. Resolve cheap/fast profile: `composer-2.5` (Task `composer-2.5`, easy) when orchestrator is Cursor/Grok; same slug for a mechanical plan. Hard implement uses `grok-medium` (Task `cursor-grok-4.6-medium`) only when asked.
 2. **Round 1:** `spawn_subagent` (or host equivalent) with:
    - `background: true`. Orchestrator stays connected. Don't block chat forever without a wait handle.
-   - `model` / effort matching profile. Cursor/Grok: Task `cursor-grok-4.6-medium` or `cursor-grok-4.6-low`. If effort can't be set on spawn, pass `reasoning_effort: medium` in prompt and use CLI flags when falling back.
+   - `model` / effort matching profile. Cursor/Grok: Task `composer-2.5` (easy) or `cursor-grok-4.6-medium` (hard). If effort can't be set on spawn, pass `reasoning_effort: medium` in prompt and use CLI flags when falling back.
    - `description`: `[implementer] <topic> r1`
    - Prompt: absolute plan path, branch, implement skill path, one-PR rules, project red lines.
    - `capability_mode` allowing code edit + git (not read-only).
 3. Save returned **`subagent_id`** (`pir-state.sh set subagent_id=<id> implementer_id=<profile>`).
 4. Wait via host wait tool. Don't abandon agent.
-5. **Rounds 2–3:** `spawn_subagent` with `resume_from: <subagent_id>` + review feedback file contents. Same Task model/effort as launch (`cursor-grok-4.6-medium` or `cursor-grok-4.6-low`).
+5. **Rounds 2–3:** `spawn_subagent` with `resume_from: <subagent_id>` + review feedback file contents. Same Task model/effort as launch (`composer-2.5` or `cursor-grok-4.6-medium`).
 6. On failure: surface agent output. Don't pretend green.
 7. Consolidate plan-only vs implement PR per **implement** §1.
 

@@ -26,14 +26,14 @@ Default: one worker per role the plan names (`feature`; plus `atdd` / `script` w
 
 | Role | Cursor/Grok Task `model` |
 | --- | --- |
-| planner | `grok-4.7-high` |
-| reviewer | `grok-4.7-high` |
-| implementer | `cursor-grok-4.6-medium` |
+| planner | `cursor-grok-4.6-medium` (hard) |
+| reviewer | `cursor-grok-4.6-medium` (hard) |
+| implementer | `composer-2.5` (easy) |
 | fixer | same slug as launch |
-| mechanical implementer | `cursor-grok-4.6-low` |
+| mechanical implementer | `composer-2.5` (easy) |
 
 1. Resolve inputs (§0) enough to brief: plan path, branch, roles
-2. Spawn a background agent per role. Prompt: this file, `role=…`, plan path, branch, owned paths. Pre-authorize feature-branch git when the parent run allows. Cursor/Grok: Task `model` from the table (`cursor-grok-4.6-medium`, or `cursor-grok-4.6-low` when the plan is mechanical)
+2. Spawn a background agent per role. Prompt: this file, `role=…`, plan path, branch, owned paths. Pre-authorize feature-branch git when the parent run allows. Cursor/Grok: Task `model` from the table (`composer-2.5` easy, or `cursor-grok-4.6-medium` when the task is hard)
 3. Wait. Resume the same worker for fix rounds, same Task model as launch. Never fill the gap yourself
 4. Slices: §Parallel slices. You merge; workers do not
 

@@ -34,7 +34,7 @@ Always keep **`subagent_id` and/or `session_id`** in `/tmp/pir-<topic>/state.jso
 
 | Orchestrator | Implementer |
 |--------------|-------------|
-| Cursor/Grok (`grok-4.7-high`) | Task `cursor-grok-4.6-medium` (`grok-medium`; `grok-low` / `cursor-grok-4.6-low` for mechanical plans) |
+| Cursor/Grok (hard: `cursor-grok-4.6-medium`) | Task `composer-2.5` (easy; `grok-low` also Task `composer-2.5` for mechanical plans) |
 | Claude Sonnet/Opus | **Claude Haiku** |
 
 ## Built-in implementer profiles
@@ -43,10 +43,10 @@ See [references/implementers.md](references/implementers.md).
 
 | ID | Typical use |
 |----|-------------|
-| `grok-medium` | **Default Grok implementer**. Cursor/Grok Task `cursor-grok-4.6-medium` |
-| `grok-low` | Mechanical plans. Cursor/Grok Task `cursor-grok-4.6-low` |
+| `composer-2.5` | **Default Cursor/Grok implementer** (easy). Task `composer-2.5` |
+| `grok-medium` | Hard Cursor/Grok tasks. Task `cursor-grok-4.6-medium` |
+| `grok-low` | Mechanical plans. Cursor/Grok Task `composer-2.5` |
 | `claude-haiku` | **Default Claude implementer** |
-| `composer-2.5` | Grok Composer if model id available |
 | `claude-sonnet` | Stronger Claude when forced |
 | `grok-4.5` | Full-effort Grok when forced |
 
