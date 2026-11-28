@@ -25,6 +25,7 @@ function main(argv) {
 function applyBump() {
   if (lastSubject().startsWith(BUMP_PREFIX)) {
     process.stdout.write("public-ai-sync: skip bump (already a bump commit)\n");
+    publish();
     return;
   }
   const pkg = readPkg();
