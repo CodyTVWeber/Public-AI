@@ -114,12 +114,23 @@ test("nextPatch increments the patch", () => {
 test("bump dry-run skips publish without a token", () => {
   const result = spawnSync(process.execPath, [BUMP, "--dry-run"], {
     encoding: "utf8",
-    env: { ...process.env, NPM_TOKEN: "" },
+    env: { ...process.env, NPM_TOKEN: "", GITHUB_ACTIONS: "" },
     cwd: ROOT,
   });
   assert.equal(result.status, 0);
   assert.match(result.stdout, /next version/);
   assert.match(result.stdout, /skip npm publish/);
+});
+
+test("bump dry-run publishes from GitHub Actions without a token", () => {
+  const result = spawnSync(process.execPath, [BUMP, "--dry-run"], {
+    encoding: "utf8",
+    env: { ...process.env, NPM_TOKEN: "", GITHUB_ACTIONS: "true" },
+    cwd: ROOT,
+  });
+  assert.equal(result.status, 0);
+  assert.match(result.stdout, /next version/);
+  assert.equal(result.stdout.includes("skip npm publish"), false);
 });
 
 function seedConsumer() {

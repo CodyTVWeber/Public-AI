@@ -18,15 +18,15 @@ try {
 }
 
 function main(argv) {
-  if (lastSubject().startsWith(BUMP_PREFIX)) {
-    process.stdout.write("public-ai-sync: skip bump (already a bump commit)\n");
-    return;
-  }
   if (argv.includes(DRY)) printDryRun();
   else applyBump();
 }
 
 function applyBump() {
+  if (lastSubject().startsWith(BUMP_PREFIX)) {
+    process.stdout.write("public-ai-sync: skip bump (already a bump commit)\n");
+    return;
+  }
   const pkg = readPkg();
   pkg.version = nextPatch(pkg.version);
   writePkg(pkg);
@@ -57,7 +57,7 @@ function configureGit() {
 
 function publish() {
   writePublishPlan();
-  if (!process.env.NPM_TOKEN) return;
+  if (!canPublish()) return;
   const result = spawnSync("npm", ["publish", "--access", "public"], {
     cwd: dirname(PKG),
     encoding: "utf8",
@@ -67,9 +67,13 @@ function publish() {
 }
 
 function writePublishPlan() {
-  if (!process.env.NPM_TOKEN) {
+  if (!canPublish()) {
     process.stdout.write("public-ai-sync: skip npm publish (NPM_TOKEN unset)\n");
   }
+}
+
+function canPublish() {
+  return Boolean(process.env.NPM_TOKEN) || process.env.GITHUB_ACTIONS === "true";
 }
 
 function lastSubject() {
