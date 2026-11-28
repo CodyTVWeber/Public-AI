@@ -8,7 +8,7 @@ argument-hint: "[ticket or task] [optional: plan-builder=, implementer=, max-rou
 
 Need final PR/MR watch and UI screenshot evidence → [plan-implement-review-watch](../plan-implement-review-watch/).
 
-Capped loop: **plan → cheap/fast implementer (background agent) → review → resume implementer with fixes → system regression → verify**. Max **3** implement attempts, each followed by review. Verify may start up to **3** more implement → review cycles. Approve → stop early, but **always** run final regression gate, then verify, before reporting done.
+Capped loop: **plan → cheap/fast implementer (background agent) → review → resume implementer with fixes → system regression**. Max **3** implement attempts, each followed by review. Approve → stop early, but **always** run the final regression gate before reporting done. Verify runs when parsed phases include it: it may start up to **3** more implement → review cycles, after the gate.
 
 Provider-agnostic. Prefer **connected background agents** over detached shell processes.
 
@@ -49,9 +49,17 @@ Provider-agnostic. Prefer **connected background agents** over detached shell pr
 
 ### Default pairing (same product, medium effort)
 
+| Role | Cursor/Grok Task `model` |
+|------|--------------------------|
+| planner | `grok-4.7-high` |
+| reviewer | `grok-4.7-high` |
+| implementer | `cursor-grok-4.6-medium` (profile `grok-medium`) |
+| fixer | same slug as launch |
+| mechanical implementer | `cursor-grok-4.6-low` (profile `grok-low`) |
+
 | Orchestrator (plan + review) | Default implementer |
 |------------------------------|---------------------|
-| Grok 4.5 **high** (or default high effort) | Background agent: **Grok 4.5 medium** (`--reasoning-effort medium` / profile `grok-medium`); `grok-low` for mechanical plans |
+| Cursor/Grok (`grok-4.7-high`) | Background agent: Task `cursor-grok-4.6-medium` (profile `grok-medium`); `grok-low` / `cursor-grok-4.6-low` for mechanical plans |
 | Grok Composer / unknown Grok | Medium effort on available Grok model; else cheapest installed profile |
 | Claude Sonnet / Opus orchestrator | Background agent: **Claude Haiku** |
 | Explicit `implementer=...` | That profile only |
@@ -67,7 +75,7 @@ Provider-agnostic. Prefer **connected background agents** over detached shell pr
 | `implementer` | cheap/fast for current stack | IDs in `references/implementers.md` (e.g. `grok-medium`) |
 | `plan-builder` | `self` | `self` = orchestrator; or profile id |
 | `max-rounds` | `3` | Implement attempts (not review count alone) |
-| `phases=` · `plan-only` / `implement-only` / `review-only` / `verify-only` | `plan,implement,review` (verify is inserted after review) | Contiguous run of `align`, `plan`, `implement`, `review`, `verify`, `watch`, `monitor` (+ `window=`, `cadence=` for monitor). Aliases (`apir`, `apirw`, `apirvw`, `apirwm`, `pi`, `ir`, `pir`, `pirvw`, …) in [plan-implement-review-watch](../plan-implement-review-watch/) |
+| `phases=` · `plan-only` / `implement-only` / `review-only` / `verify-only` | `plan,implement,review` | Contiguous run of `align`, `plan`, `implement`, `review`, `verify`, `watch`, `monitor` (+ `window=`, `cadence=` for monitor). Aliases (`apir`, `apirw`, `apirvw`, `apirwm`, `pi`, `ir`, `pir`, `pirvw`, …) in [plan-implement-review-watch](../plan-implement-review-watch/) |
 
 State: `skills/plan-implement-review/scripts/pir-state.sh init --topic <topic> --max-rounds <n>` creates `/tmp/pir-<topic>/state.json` (exit 3 = exists → `get`). Read and write only via `pir-state.sh get [KEY]` · `set KEY=VALUE…` · `status`. Never hand-edit. Keys:
 
@@ -134,8 +142,8 @@ Skip if `implement-only`, or plan exists and user says use it.
 
 **Canonical:** [`write-plan`](../write-plan/write-plan.md) (also `/write-plan`). Don't fork a second plan workflow. Load and execute **write-plan**.
 
-1. `plan-builder=self` (default): orchestrator runs write-plan fully.
-2. `plan-builder=<profile-id>`: spawn that profile as background agent with `write-plan.md` + user task. Wait for draft plan PR URL.
+1. `plan-builder=self` (default): orchestrator runs write-plan fully. On Cursor/Grok that orchestrator Task model is `grok-4.7-high`.
+2. `plan-builder=<profile-id>`: spawn that profile as background agent with `write-plan.md` + user task. Wait for draft plan PR URL. A spawned planner on Cursor/Grok uses Task `grok-4.7-high`, not `grok-medium`.
 3. Success: `pir-state.sh set plan_path=… plan_branch=… plan_pr=…`.
 4. Respect project red lines: migrations immutable, no force-push through conflicts, approval before risky deploys.
 
@@ -166,16 +174,16 @@ Before every **feature** attempt (launch or resume): `skills/plan-implement-revi
 
 ### Preferred: background agent (connected)
 
-1. Resolve cheap/fast profile: `grok-medium` when orchestrator is Grok 4.5 high; `grok-low` for mechanical plan.
+1. Resolve cheap/fast profile: `grok-medium` (Task `cursor-grok-4.6-medium`) when orchestrator is Cursor/Grok; `grok-low` (Task `cursor-grok-4.6-low`) for mechanical plan.
 2. **Round 1:** `spawn_subagent` (or host equivalent) with:
    - `background: true`. Orchestrator stays connected. Don't block chat forever without a wait handle.
-   - `model` / effort matching profile. Grok: `<grok model>` + medium reasoning effort when host supports it. If effort can't be set on spawn, pass `reasoning_effort: medium` in prompt and use CLI flags when falling back.
+   - `model` / effort matching profile. Cursor/Grok: Task `cursor-grok-4.6-medium` or `cursor-grok-4.6-low`. If effort can't be set on spawn, pass `reasoning_effort: medium` in prompt and use CLI flags when falling back.
    - `description`: `[implementer] <topic> r1`
    - Prompt: absolute plan path, branch, implement skill path, one-PR rules, project red lines.
    - `capability_mode` allowing code edit + git (not read-only).
 3. Save returned **`subagent_id`** (`pir-state.sh set subagent_id=<id> implementer_id=<profile>`).
 4. Wait via host wait tool. Don't abandon agent.
-5. **Rounds 2–3:** `spawn_subagent` with `resume_from: <subagent_id>` + review feedback file contents. Same model/effort.
+5. **Rounds 2–3:** `spawn_subagent` with `resume_from: <subagent_id>` + review feedback file contents. Same Task model/effort as launch (`cursor-grok-4.6-medium` or `cursor-grok-4.6-low`).
 6. On failure: surface agent output. Don't pretend green.
 7. Consolidate plan-only vs implement PR per **implement** §1.
 

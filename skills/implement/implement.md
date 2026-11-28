@@ -22,11 +22,19 @@ Lead hands off here ([delegate-work](../../rules/delegate-work.md)). Workers edi
 
 ## Spawn
 
-Default: one worker per role the plan names (`feature`; plus `atdd` / `script` when those rows exist). Cheap/fast profile ([implementers](../plan-implement-review/references/implementers.md)).
+Default: one worker per role the plan names (`feature`; plus `atdd` / `script` when those rows exist). Cheap/fast profile ([implementers](../plan-implement-review/references/implementers.md)). This skill spawns the implementer and the fixer, not the planner or the reviewer.
+
+| Role | Cursor/Grok Task `model` |
+| --- | --- |
+| planner | `grok-4.7-high` |
+| reviewer | `grok-4.7-high` |
+| implementer | `cursor-grok-4.6-medium` |
+| fixer | same slug as launch |
+| mechanical implementer | `cursor-grok-4.6-low` |
 
 1. Resolve inputs (§0) enough to brief: plan path, branch, roles
-2. Spawn a background agent per role. Prompt: this file, `role=…`, plan path, branch, owned paths. Pre-authorize feature-branch git when the parent run allows
-3. Wait. Resume the same worker for fix rounds. Never fill the gap yourself
+2. Spawn a background agent per role. Prompt: this file, `role=…`, plan path, branch, owned paths. Pre-authorize feature-branch git when the parent run allows. Cursor/Grok: Task `model` from the table (`cursor-grok-4.6-medium`, or `cursor-grok-4.6-low` when the plan is mechanical)
+3. Wait. Resume the same worker for fix rounds, same Task model as launch. Never fill the gap yourself
 4. Slices: §Parallel slices. You merge; workers do not
 
 Host cannot spawn → `skills/plan-implement-review/scripts/run-implementer.sh`. Still not inline.
