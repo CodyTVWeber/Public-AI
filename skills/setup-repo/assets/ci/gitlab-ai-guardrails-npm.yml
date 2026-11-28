@@ -1,0 +1,25 @@
+.ai-guardrails:
+  stage: {{STAGE}}
+  image: node
+  variables:
+    GIT_DEPTH: "0"
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  before_script:
+    - npm ci
+    - export AI_BASE="${CI_MERGE_REQUEST_DIFF_BASE_SHA:-$(git merge-base "origin/$CI_DEFAULT_BRANCH" HEAD)}"
+
+ai-guardrails-mr-size:
+  extends: .ai-guardrails
+  script:
+    - skills/setup-repo/assets/scripts/pre-push-gate.sh "$AI_BASE"
+
+ai-guardrails-clean-code:
+  extends: .ai-guardrails
+  script:
+    - skills/setup-repo/assets/scripts/code-quality-check.sh --changed "$AI_BASE"
+
+ai-guardrails-docs-lint:
+  extends: .ai-guardrails
+  script:
+    - scripts/lint/lint-docs.sh "$AI_BASE"

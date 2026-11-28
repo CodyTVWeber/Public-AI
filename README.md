@@ -36,8 +36,8 @@ Station manuals and every other name: [skills/CATALOG.md](skills/CATALOG.md).
 | Goal | Do |
 | --- | --- |
 | Rules on your own machine | [AI-setup](AI-setup/README.md) |
-| This line in another repo | `skills/setup-repo/scripts/detect-repo.sh <repo>`, then `bootstrap.sh <repo>` |
-| Gitignored AI folder, root links, and npm scripts in another repo | [`packages/public-ai-sync`](packages/public-ai-sync/README.md) |
+| This line in another npm repo | `npm i -D public-ai-sync`, then [wire the consumer](packages/public-ai-sync/README.md#wire-a-consumer) |
+| Tracked copies / local profile / no npm | `skills/setup-repo/scripts/detect-repo.sh <repo>`, then `bootstrap.sh <repo>` |
 
 Operator manual: [AGENTS.md](AGENTS.md). Rules: [rules/](rules/README.md).
 

@@ -7,6 +7,8 @@ Claude Code hooks are optional.
 
 ## Fast start
 
+npm consumer: `npm i -D public-ai-sync` and [wire the consumer](../../packages/public-ai-sync/README.md#wire-a-consumer). This bootstrap copies tracked files; use it for `--profile local` or a repo with no npm.
+
 ```bash
 skills/setup-repo/scripts/detect-repo.sh /path/to/repo      # read-only profile + recommendation
 skills/setup-repo/scripts/bootstrap.sh   /path/to/repo      # plan (default): writes nothing
