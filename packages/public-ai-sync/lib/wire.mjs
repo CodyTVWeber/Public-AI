@@ -9,7 +9,7 @@ import {
 import { dirname, join, relative } from "node:path";
 import { npmScripts } from "./tools.mjs";
 import {
-  MERGE_TOP,
+  MERGE_TOPS,
   dropOwnedTree,
   hasLstat,
   isOurLink,
@@ -35,8 +35,12 @@ function wirePath(job) {
     dropOwnedTree(join(job.cfg.root, job.rel), job.cfg.target);
     return [];
   }
-  if (job.rel === MERGE_TOP) return mergeDir(job);
+  if (isMergeRoot(job.rel)) return mergeDir(job);
   return placeLink(job, src);
+}
+
+function isMergeRoot(rel) {
+  return MERGE_TOPS.includes(rel);
 }
 
 function mergeDir(job) {
@@ -75,11 +79,11 @@ function refreshOrSkip(state) {
 }
 
 function canMerge(state) {
-  return underScripts(state.job.rel) && isRealDir(state.dest) && isRealDir(state.src);
+  return underMergeTop(state.job.rel) && isRealDir(state.dest) && isRealDir(state.src);
 }
 
-function underScripts(rel) {
-  return rel === MERGE_TOP || rel.startsWith(`${MERGE_TOP}/`);
+function underMergeTop(rel) {
+  return MERGE_TOPS.some((top) => rel === top || rel.startsWith(`${top}/`));
 }
 
 function linkChildren(state) {

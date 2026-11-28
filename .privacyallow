@@ -17,6 +17,7 @@ touch -t [0-9]{12}
 
 # The CI template needs a real checkout pin (PRIVACY.md exception).
 actions/checkout@v4
+actions/setup-node@v4
 
 # run-implementer test names its profile id and model id.
 "grok model".*grok-4\.5
