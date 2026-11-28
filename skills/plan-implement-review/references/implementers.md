@@ -21,15 +21,15 @@ grok models 2>/dev/null | head -20
 
 ## Profiles
 
-### `grok-medium`: hard-tier Grok implementer
+### `grok-medium`: medium-tier implementer
 
 | Field | Value |
 |-------|--------|
 | CLI | `grok` |
 | Model | `<grok model>` |
-| Task | `cursor-grok-4.6-medium` |
+| Task | `composer-2.5` |
 | Effort | **`medium`** (`--reasoning-effort medium`). Same launch and resume shapes as `grok-low` with `medium` substituted |
-| Notes | Hard Cursor/Grok tasks (planner, reviewer, or an explicit hard implement). Task `cursor-grok-4.6-medium`. Resume uses that same slug. CLI fallback uses the script's model id |
+| Notes | Medium Cursor/Grok work. Task `composer-2.5`. Resume uses that same slug. CLI fallback uses the script's model id |
 
 ### `grok-low`: Grok implementer for mechanical plans
 
@@ -44,9 +44,9 @@ grok models 2>/dev/null | head -20
 | Resume (CLI) | `grok --model <grok model> --reasoning-effort low --always-approve --resume <sessionId> --cwd <repo> --max-turns 60 --output-format json --prompt-file <file>` |
 | Resume (agent) | `spawn_subagent` + `resume_from: <subagent_id>` + same Task model. Don't change effort mid-session |
 | Session id | Pre-generate UUID with `--session-id` on launch, or parse JSON `sessionId` / `session_id`. Write immediately with `pir-state.sh set session_id=…` |
-| Notes | Mechanical plan on Cursor/Grok uses the easy tier. Task `composer-2.5` (Cursor 2.5). Resume uses that same slug. CLI fallback uses the script's model id |
+| Notes | Mechanical plan on Cursor/Grok uses the easy tier. Task `composer-2.5`. Resume uses that same slug. CLI fallback uses the script's model id |
 
-### `composer-2.5` — Cursor 2.5 (easy tier)
+### `composer-2.5` — Composer 2.5 (easy and medium)
 
 | Field | Value |
 |-------|--------|
@@ -55,7 +55,7 @@ grok models 2>/dev/null | head -20
 | Task | `composer-2.5` |
 | Launch / resume | See Composer flags. **Skip profile** if model id unknown |
 | Resume caveat | Composer may bind agent type. Resume must use same model |
-| Notes | Default Cursor/Grok implementer and fixer. Easy tasks. Resume uses Task `composer-2.5` |
+| Notes | Default Cursor/Grok implementer and fixer. Easy and medium work. Resume uses Task `composer-2.5` |
 
 ### `grok-4.5` — full/default effort Grok implementer
 
@@ -89,7 +89,7 @@ grok models 2>/dev/null | head -20
 
 1. User set `implementer=<id>` → use it (error if CLI/model missing).
 2. Else detect **orchestrator stack**, pick **cheap pair**:
-   - Cursor/Grok → **`composer-2.5`** (Task `composer-2.5`, easy). **`grok-medium`** (Task `cursor-grok-4.6-medium`) when the task is hard (planner, reviewer, or `implementer=grok-medium`).
+   - Cursor/Grok → **`composer-2.5`** (Task `composer-2.5`) for easy and medium work. Hard work (planner, reviewer) uses Task `cursor-grok-4.6-medium`.
    - Claude Sonnet/Opus → **`claude-haiku`**.
    - Unknown → first available in order: `composer-2.5` → `grok-medium` → `grok-low` → `claude-haiku` → `claude-sonnet` → full-effort Grok profile.
 3. Prefer **background agent** launch. CLI script only as fallback.

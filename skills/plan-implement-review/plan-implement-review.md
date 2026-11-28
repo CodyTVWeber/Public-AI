@@ -53,13 +53,13 @@ Provider-agnostic. Prefer **connected background agents** over detached shell pr
 |------|--------------------------|
 | planner | `cursor-grok-4.6-medium` (hard) |
 | reviewer | `cursor-grok-4.6-medium` (hard) |
-| implementer | `composer-2.5` (easy; profile `composer-2.5`) |
+| implementer | `composer-2.5` (easy and medium; profile `composer-2.5` or `grok-medium`) |
 | fixer | same slug as launch |
 | mechanical implementer | `composer-2.5` (easy; profile `grok-low` or `composer-2.5`) |
 
 | Orchestrator (plan + review) | Default implementer |
 |------------------------------|---------------------|
-| Cursor/Grok (`cursor-grok-4.6-medium`) | Background agent: Task `composer-2.5` (easy); mechanical plans use the same slug |
+| Cursor/Grok (`cursor-grok-4.6-medium`) | Background agent: Task `composer-2.5` (easy and medium); mechanical plans use the same slug |
 | Grok Composer / unknown Grok | Task `composer-2.5` when that slug exists; else cheapest installed profile |
 | Claude Sonnet / Opus orchestrator | Background agent: **Claude Haiku** |
 | Explicit `implementer=...` | That profile only |
@@ -174,10 +174,10 @@ Before every **feature** attempt (launch or resume): `skills/plan-implement-revi
 
 ### Preferred: background agent (connected)
 
-1. Resolve cheap/fast profile: `composer-2.5` (Task `composer-2.5`, easy) when orchestrator is Cursor/Grok; same slug for a mechanical plan. Hard implement uses `grok-medium` (Task `cursor-grok-4.6-medium`) only when asked.
+1. Resolve cheap/fast profile: `composer-2.5` (Task `composer-2.5`) when orchestrator is Cursor/Grok, for easy and medium work; same slug for a mechanical plan. Hard implement uses Task `cursor-grok-4.6-medium` only when asked.
 2. **Round 1:** `spawn_subagent` (or host equivalent) with:
    - `background: true`. Orchestrator stays connected. Don't block chat forever without a wait handle.
-   - `model` / effort matching profile. Cursor/Grok: Task `composer-2.5` (easy) or `cursor-grok-4.6-medium` (hard). If effort can't be set on spawn, pass `reasoning_effort: medium` in prompt and use CLI flags when falling back.
+   - `model` / effort matching profile. Cursor/Grok: Task `composer-2.5` (easy and medium) or `cursor-grok-4.6-medium` (hard). If effort can't be set on spawn, pass `reasoning_effort: medium` in prompt and use CLI flags when falling back.
    - `description`: `[implementer] <topic> r1`
    - Prompt: absolute plan path, branch, implement skill path, one-PR rules, project red lines.
    - `capability_mode` allowing code edit + git (not read-only).
