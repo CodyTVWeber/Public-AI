@@ -4,6 +4,11 @@
   "description": "Dev dependency that installs the public AI environment into a consuming repo on install",
   "type": "module",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/CodyTVWeber/Public-AI",
+    "directory": "packages/public-ai-sync"
+  },
   "bin": {
     "public-ai-sync": "./bin/sync.mjs"
   },

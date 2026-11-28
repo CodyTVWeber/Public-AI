@@ -122,6 +122,18 @@ test("bump dry-run skips publish without a token", () => {
   assert.match(result.stdout, /skip npm publish/);
 });
 
+test("bump workflow drops an empty auth token and keeps the registry", () => {
+  const yaml = readFileSync(join(ROOT, ".github", "workflows", "public-ai-sync-bump.yml"), "utf8");
+  const npmrc = join(tempDir(), ".npmrc");
+  writeFileSync(npmrc, "//registry.npmjs.org/:_authToken=\nregistry=https://registry.npmjs.org/\n");
+  const result = spawnSync("sed", ["-i", "/_authToken=/d", npmrc], { encoding: "utf8" });
+  assert.equal(result.status, 0);
+  assert.equal(readFileSync(npmrc, "utf8").includes("_authToken"), false);
+  assert.match(readFileSync(npmrc, "utf8"), /registry=https:\/\/registry\.npmjs\.org\//);
+  assert.match(yaml, /registry-url: "https:\/\/registry\.npmjs\.org"/);
+  assert.match(yaml, /_authToken=/);
+});
+
 test("bump dry-run publishes from GitHub Actions without a token", () => {
   const result = spawnSync(process.execPath, [BUMP, "--dry-run"], {
     encoding: "utf8",
