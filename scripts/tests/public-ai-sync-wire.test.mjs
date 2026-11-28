@@ -66,8 +66,10 @@ test("sync links boot paths and gitignores directory symlinks", () => {
     assert.match(ignore, /^\/\.public-ai\/$/m);
     assert.match(ignore, /^\/AGENTS\.md$/m);
     assert.match(ignore, /^\/scripts\/lint$/m);
-    assert.match(ignore, /^\/\.claude$/m);
-    assertIgnored(root, ".claude");
+    assert.equal(lstatSync(join(root, ".claude")).isSymbolicLink(), false);
+    assert.equal(lstatSync(join(root, ".claude", "settings.json")).isSymbolicLink(), true);
+    assert.match(ignore, /^\/\.claude\/settings\.json$/m);
+    assertIgnored(root, ".claude/settings.json");
     assertIgnored(root, "scripts/lint");
     assertIgnored(root, "AGENTS.md");
     assertNotIgnored(root, "pkg/AGENTS.md");
@@ -83,6 +85,21 @@ test("existing agent file stays in place", () => {
     assert.equal(sync(cfgOf(root)), 0);
     assert.equal(readFileSync(join(root, "AGENTS.md"), "utf8"), "mine\n");
     assert.equal(readFileSync(join(root, ".public-ai", "AGENTS.md"), "utf8"), "agents-v1\n");
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("existing claude dir keeps real files and links the rest", () => {
+  const root = seedPack();
+  try {
+    mkdirSync(join(root, ".claude"));
+    writeFileSync(join(root, ".claude", "settings.json"), "mine\n");
+    writeTree(join(root, "ai-source"), { ".claude/rules/sample.md": "rule-v1\n" });
+    assert.equal(sync(cfgOf(root)), 0);
+    assert.equal(lstatSync(join(root, ".claude")).isSymbolicLink(), false);
+    assert.equal(readFileSync(join(root, ".claude", "settings.json"), "utf8"), "mine\n");
+    assert.equal(lstatSync(join(root, ".claude", "rules")).isSymbolicLink(), true);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
@@ -288,6 +305,46 @@ test("install runs the git-hooks script when it is present", () => {
   try {
     assert.equal(sync(cfgOf(root)), 0);
     assert.equal(readFileSync(join(root, "hooked"), "utf8"), "yes\n");
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("install skips git hooks when husky dir is present", () => {
+  const root = seedPack();
+  try {
+    mkdirSync(join(root, ".husky"));
+    assert.equal(sync(cfgOf(root)), 0);
+    assert.equal(existsSync(join(root, "hooked")), false);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("install skips git hooks when skip-hooks env is set", () => {
+  const root = seedPack();
+  try {
+    const cfg = loadConfig(baseEnv(root, {
+      PUBLIC_AI_SYNC_PATHS: "AGENTS.md,rules,scripts,skills,.claude",
+      PUBLIC_AI_SYNC_SKIP_HOOKS: "1",
+    }));
+    assert.equal(sync(cfg), 0);
+    assert.equal(existsSync(join(root, "hooked")), false);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("install skips git hooks when core.hooksPath is set", () => {
+  const root = seedPack();
+  try {
+    gitInit(root);
+    const configured = spawnSync("git", ["-C", root, "config", "core.hooksPath", "other-hooks"], {
+      encoding: "utf8",
+    });
+    assert.equal(configured.status, 0, configured.stderr);
+    assert.equal(sync(cfgOf(root)), 0);
+    assert.equal(existsSync(join(root, "hooked")), false);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

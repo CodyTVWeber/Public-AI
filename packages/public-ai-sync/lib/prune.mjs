@@ -10,7 +10,7 @@ import {
 import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { DEFAULT_PATHS, canonicalRel } from "./config.mjs";
 
-export const MERGE_TOP = "scripts";
+export const MERGE_TOPS = ["scripts", ".claude"];
 const SKIP_NAMES = new Set(["node_modules", ".git", ".public-ai"]);
 const WIRED_NAME = ".wired";
 
@@ -78,7 +78,7 @@ function candidateRels(job) {
     ...DEFAULT_PATHS,
     ...job.cfg.paths,
     ...rootLinkRels(job.cfg),
-    ...scriptOwnedRels(job.cfg.root),
+    ...mergeOwnedRels(job.cfg.root),
     ...(job.previous || []),
   ];
 }
@@ -108,16 +108,20 @@ function ownedRootRel(cfg, name) {
   return [name];
 }
 
-function scriptOwnedRels(root) {
-  const dir = join(root, MERGE_TOP);
-  if (!realDir(dir)) return [];
-  return readdirSync(dir).flatMap((name) => nestedScriptRels(root, name));
+function mergeOwnedRels(root) {
+  return MERGE_TOPS.flatMap((top) => ownedRelsUnder(root, top));
 }
 
-function nestedScriptRels(root, name) {
-  if (skipName(name)) return [];
-  const rel = join(MERGE_TOP, name);
-  const dest = join(root, rel);
+function ownedRelsUnder(root, top) {
+  const dir = join(root, top);
+  if (!realDir(dir)) return [];
+  return readdirSync(dir).flatMap((name) => nestedMergeRels({ root, top, name }));
+}
+
+function nestedMergeRels(job) {
+  if (skipName(job.name)) return [];
+  const rel = join(job.top, job.name);
+  const dest = join(job.root, rel);
   if (!realDir(dest)) return [rel];
   return [rel, ...readdirSync(dest).flatMap((child) => nestedChildRel(rel, child))];
 }

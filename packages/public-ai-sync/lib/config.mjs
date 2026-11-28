@@ -29,6 +29,7 @@ export function loadConfig(env = process.env) {
     || DEFAULT_TARGET;
   return {
     skip: envFlag(env.PUBLIC_AI_SYNC_SKIP) || skipSelf(root, pkg),
+    skipHooks: envFlag(env.PUBLIC_AI_SYNC_SKIP_HOOKS),
     root,
     source: resolveSource(root, source),
     ref: env.PUBLIC_AI_SYNC_REF || field.ref || DEFAULT_REF,
