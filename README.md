@@ -46,6 +46,7 @@ Operator manual: [AGENTS.md](AGENTS.md). Rules: [rules/](rules/README.md).
 The stations, one at a time:
 
 - `/align` (A) — agree the work with the human
+- `/ticket` (T) — file the ticket when none exists
 - `/plan` (P) — write it down
 - `/implement` (I) — make it work
 - `/review` (R) — check it against the plan
@@ -53,6 +54,6 @@ The stations, one at a time:
 - `/watch` (W) — wait for a green pipeline
 - `/monitor` (M) — watch the deploy
 
-String the letters to run a range. `/apirvw` is A through W. `/apirwm` adds Monitor.
+String the letters to run a range. `/apirvw` is A through W. `/apirwm` adds Monitor. `/atpirw` adds Ticket after Align.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-2F9E8F)](LICENSE)

@@ -10,7 +10,7 @@ Branch and PR steps call `skills/development/chains/plan-implement-review/script
 
 If the work came from a **tracker task** (e.g. Asana), post one Plan comment — rules in [tracker-comments.md](../../chains/plan-implement-review/references/tracker-comments.md).
 
-Large or vague tasks run [`align`](../align/) first (human agrees the work; turn ends after the question). UI tasks get a design fidelity check ([figma-fidelity](../align/references/figma-fidelity.md)). An existing `docs/align/<topic>/spec.md` is the plan's scope source.
+Large or vague tasks run [`align`](../align/) first (human agrees the work; turn ends after the question). UI tasks get a design fidelity check ([figma-fidelity](../align/references/figma-fidelity.md)). An existing `docs/align/<topic>/spec.md` is the plan's scope source; its `alignment.md` `Ticket:` line (see [`ticket`](../ticket/)) names the ticket for branch and commit subjects.
 
 A change that deploys also gets a Monitoring plan ([template](../../ship/monitor/assets/templates/monitoring-plan.md), checked by `skills/development/ship/monitor/scripts/check-plan.sh`); [`monitor`](../../ship/monitor/) runs it after the PROD deploy.
 

@@ -14,7 +14,7 @@ Per topic dir, default `docs/align/<topic>/`. Working notes only: never committe
 
 | Doc | Kind | Holds |
 |---|---|---|
-| `alignment.md` | Current | work restated in ≤ 5 lines, agreed, assumptions, open questions, `Aligned: yes\|no`, `Confirmed by:` |
+| `alignment.md` | Current | work restated in ≤ 5 lines, agreed, assumptions, open questions, `Aligned: yes\|no`, `Confirmed by:`, `Ticket:` (`none` until [`ticket`](../ticket/ticket.md) fills it) |
 | `spec.md` | Current | goal, users, scope, non-goals, numbered acceptance criteria (`AC-1`…), Verification (top-of-pyramid `system` + `api` observables, not unit tests), constraints, design sources, decisions (links to ADRs), open questions marked `(blocking)` or `(non-blocking)`. Glossary terms marked `[[term]]` |
 | `adr/YYYY-MM-DD-<slug>.md` | Dated | `Date:`, `Status:` proposed, accepted or superseded, `Supersedes:`, Context, Decision, Alternatives, Consequences. Never edited after accept; a later ADR supersedes it ([docs-current-or-dated](../../../../rules/docs-current-or-dated.md)) |
 | `glossary.md` | Current | term, definition, synonyms to avoid, source. Second table: terms the human uses differently than the code |
@@ -32,7 +32,7 @@ Per topic dir, default `docs/align/<topic>/`. Working notes only: never committe
 6. **Read back.** ≤ 10 lines: work, agreed, assumptions, open questions. Ask for explicit yes. **End the turn**
    - Yes → `Aligned: yes`, `Confirmed by:` the role or name they give
    - Else → `Aligned: no`, loop to step 4
-7. **Validate and hand off.** `scripts/check-align.sh <topic dir>` exits 0 (includes `check-pyramid.sh` on the spec). Docs never committed. `write-plan` folds them into the plan once (goal, users, terms, decisions with rejected alternatives, acceptance criteria, Verification pyramid, open questions). No separate spec, ADR, or glossary file ships. DRY: plan is the only copy
+7. **Validate and hand off.** `scripts/check-align.sh <topic dir>` exits 0 (includes `check-pyramid.sh` on the spec). Docs never committed. `scripts/find-ticket.sh --dir <topic dir>` exit 1 (no ticket) → hand off to [`ticket`](../ticket/ticket.md), then `write-plan`; exit 0 → `write-plan` with that ticket. `write-plan` folds them into the plan once (goal, users, terms, decisions with rejected alternatives, acceptance criteria, Verification pyramid, open questions). No separate spec, ADR, or glossary file ships. DRY: plan is the only copy
 
 ## Rules
 
@@ -56,6 +56,7 @@ Each prints JSON, has `--help`. Exit 0 ok, 1 check failed, 2 usage, 3 preconditi
 
 ## Related
 
+- [`ticket`](../ticket/ticket.md) creates the tracker ticket after `Aligned: yes` when none exists; writes `Ticket:` into `alignment.md`
 - [`write-plan`](../write-plan/write-plan.md) runs this skill when `suggest_align` and reads `spec.md`
-- [`plan-implement-review-watch`](../../chains/plan-implement-review-watch/plan-implement-review-watch.md) runs it as phase A0 (`apirw`)
+- [`plan-implement-review-watch`](../../chains/plan-implement-review-watch/plan-implement-review-watch.md) runs it as phase A0 (`apirw`), then phase A1 `ticket` (`atpirw`)
 - [glossary-overloaded-terms](../../../../rules/glossary-overloaded-terms.md) for terms that mean two things

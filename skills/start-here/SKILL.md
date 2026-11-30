@@ -16,7 +16,7 @@ Say `/idea-to-production` and the idea. That name spells the whole range. `/idea
 | A run that ends with something shipped | `/deliver` |
 | This run to move one station forward | `/advance` |
 
-Stations one at a time: `/align` (A), `/plan` (P), `/implement` (I), `/review` (R), `/verify` (V), `/watch` (W), `/monitor` (M). String the letters for a range (`/apirvw` is A through W).
+Stations one at a time: `/align` (A), `/ticket` (T), `/plan` (P), `/implement` (I), `/review` (R), `/verify` (V), `/watch` (W), `/monitor` (M). String the letters for a range (`/apirvw` is A through W).
 
 Then run one skill.
 
