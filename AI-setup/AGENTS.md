@@ -14,7 +14,7 @@ Portable agent rules. This file is the source. `CLAUDE.md` and `GEMINI.md` only 
 
 ## Thinking
 
-[rules/ai-thinking-dense.md](../rules/ai-thinking-dense.md): telegraphic reasoning, fewest tokens that still pick the action. Visible replies follow [conversation/reply-density.md](../rules/conversation/reply-density.md).
+[rules/density.md](../rules/density.md): fewest tokens that still pick the action, for thinking, AI files, and replies (chat ≤ 8 lines).
 
 ## Context window
 

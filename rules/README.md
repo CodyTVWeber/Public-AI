@@ -10,7 +10,7 @@ Canonical, repo-independent rules. Copy into any project's `.claude/rules/`, or 
 | [clean-code.md](clean-code.md) | Portable floor: size, order, nesting, params, naming. | `code-quality-check.sh` (PostToolUse, Stop, pre-commit), linters in `skills/repo/setup-repo/assets/lint/` |
 | [muscles-and-skeleton.md](muscles-and-skeleton.md) | Scripts, CI, hooks take compute; AI is glue and judgment. | review, when writing skills / rules / hooks |
 | [deterministic-checks.md](deterministic-checks.md) | Scripts decide mechanical checks. AI judges only the gaps. | the scripts that file names |
-| [ai-thinking-dense.md](ai-thinking-dense.md) | Reasoning is telegraphic; fewest tokens that still decide. | review |
+| [density.md](density.md) | Thinking, AI files, replies: fewest tokens that still pick the action; reply caps. | review |
 | [context-window.md](context-window.md) | Working context cap 175k tokens; autocompact at the cap unless a closer instruction names another. | agent judgment |
 | [agent-neutral-names.md](agent-neutral-names.md) | Name generic assets for the job, not a vendor. | review |
 | [agent-source.md](agent-source.md) | Edit `AGENTS.md` only. Vendor files redirect there. | review |
@@ -25,8 +25,8 @@ Canonical, repo-independent rules. Copy into any project's `.claude/rules/`, or 
 | [conversation.md](conversation.md) | Human interaction on every channel; index into `conversation/`. Not PR-body-only. | agent judgment |
 | [chase-root-cause.md](chase-root-cause.md) | Follow an issue to the root cause; fix what this agent can; exact human steps for the rest. | agent judgment |
 
-`conversation/` holds [examples.md](conversation/examples.md), [reply-density.md](conversation/reply-density.md), [teaching-mode.md](conversation/teaching-mode.md), [external-system-writes.md](conversation/external-system-writes.md) — same enforcement: agent judgment.
+`conversation/` holds [examples.md](conversation/examples.md), [teaching-mode.md](conversation/teaching-mode.md), [external-system-writes.md](conversation/external-system-writes.md) — same enforcement: agent judgment.
 
 `skills/repo/setup-repo/assets/rules/` mirrors top-level rules and `rules/conversation/` for installation. `scripts/lint/check-copies.sh` fails on drift (pairs listed in `scripts/lint/copies.list`); `--fix` copies here → there.
-- [ai-files-telegraphic](ai-files-telegraphic.md) — AI-facing files: telegraphic, dense, human-scannable
+- [density](density.md) — thinking, AI files, replies: fewest tokens that still pick the action
 - [commit-and-ship](commit-and-ship.md) — commit, push, MR by default; merge in low-risk repos

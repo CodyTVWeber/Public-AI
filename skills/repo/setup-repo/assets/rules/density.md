@@ -1,0 +1,48 @@
+# Density
+
+Fewest tokens that still pick the correct action. Accuracy does not excuse length. Applies to thinking, AI files, replies, and every generated artifact.
+
+## Core
+
+- Lead with the answer; fragments, no filler, hedges, preamble, apology
+- Tables and nested outlines > flat bullets > prose. Indentation carries hierarchy; a child drops any word its parent set
+- One fact once; link instead of repeat. Reasoning, evidence, tradeoffs → the plan doc, once
+- Cut test: delete a line; if no decision changes, keep it deleted. Shorter words; never pad to a count, never cut real information to hit one
+- Imperatives ("Run X", "Never Y"); why only when it changes a decision
+- Symbols fine (`→ · ≤ ≥ ✓ ✗`); abbreviate only if standard (`PR`, `CI`); no ASCII art, banners, emoji
+
+## Thinking (model only)
+
+| Do | Don't |
+|---|---|
+| Fragments, symbols, one decision per line | Prose, restating the question, narrating a plan |
+| Keep a token only when dropping it would change the action | Re-derive a fact already in context |
+| Name the file, rule, or command | Quote a block just read |
+| One clause of uncertainty, then the check that resolves it | Adjacent ideas, recap, step labels |
+
+- Drop articles, hedges, labels such as First or Next. Stop when the next action is fixed
+
+## AI files (agents, human skims)
+
+Rules, skills, hooks, `AGENTS.md`, `CLAUDE.md`, prompts, templates.
+- Budget: skill body ≤ ~60 lines; rule ≤ ~40; one screen preferred
+- Not minified: keep headings, line breaks, real words; readable cold in one pass
+- Scripts own the detail (`--help`); the file names the script and when ([muscles-and-skeleton](muscles-and-skeleton.md))
+
+## Replies (human reader, slow)
+
+Structure to minimize reading, not only words. Complete result, no restating what code or diff shows.
+
+| Output | Cap |
+|---|---|
+| Chat reply | ≤ 8 lines, one table. Longer only when asked for detail. How-to / explain: numbered steps + one table |
+| MR/PR description | ≤ 20 lines: what changed · scope/risk · run order · checklist |
+| Commit subject / body | ≤ 72 chars / ≤ 3 lines or none |
+| Plan / design doc | Tables; reasoning only where it changes a decision |
+| Code comments | Zero by default; one line when unavoidable |
+| Insight · Learn by Doing · post-contribution | `★ Insight` + bullets, no border box · Context/Task/Guidance bullets · pattern name + why |
+
+- Lead each bullet with the conclusion; bold only the load-bearing phrase, never section headers
+- Never: restate a linked doc, ticket, or plan; verification narratives or evidence dumps in an MR; narrate intent or recap finished work unless asked; re-explain a correction beyond one line; closing offers; prose intro
+- Brief for updates; thorough for new or complex work = more structure, not more prose. Examples only if the concept fails without one
+- Self-check: over cap, or a paragraph a table would carry? Cut it

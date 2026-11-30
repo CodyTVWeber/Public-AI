@@ -5,8 +5,8 @@ Every human-visible message: chat, voice, email, tickets, comments, forge thread
 | Topic | Rule |
 |---|---|
 | Illustrative phrasing | [conversation/examples.md](conversation/examples.md) |
-| Reply shape and density | [conversation/reply-density.md](conversation/reply-density.md) |
+| Reply shape and density | [density.md](density.md) |
 | Walk-through on request | [conversation/teaching-mode.md](conversation/teaching-mode.md) |
 | External writes others see | [conversation/external-system-writes.md](conversation/external-system-writes.md) |
 
-Related: internal reasoning [ai-thinking-dense.md](ai-thinking-dense.md); frustration signal [frustration-fix-agent.md](frustration-fix-agent.md).
+Related: density [density.md](density.md); frustration signal [frustration-fix-agent.md](frustration-fix-agent.md).
