@@ -69,7 +69,7 @@ The gate covers commit-like and push-like commands per the guard row. Not caught
 - Default: do not implement. Plan (`write-plan` / `plan`), then load `implement` (spawns workers): [delegate-work](rules/delegate-work.md)
 - Thinking, AI files, replies: fewest tokens that pick the action: [density](rules/density.md)
 - Scripts, CI, hooks = skeleton; AI = muscles (glue and judgment): [muscles-and-skeleton](rules/muscles-and-skeleton.md)
-- Context cap 175000 tokens (175k); autocompact at the cap unless a user message, skill, or repo rule names another: [context-window](rules/context-window.md)
+- Context cap 200000 tokens (200k), checkpoint at ~150k; autocompact at the cap unless a user message, skill, or repo rule names another: [context-window](rules/context-window.md)
 - Conversation with humans (chat, voice, email, tickets, comments; not PR-only): [conversation](rules/conversation.md)
 - Frustration or vague "work harder": the agent's setup is the likely fault. Suggest rules, skills, hooks, model, effort, strategy, guidance, or `setup-repo`. Then cleanup rounds: extract shared copies, group by domain. Vague "better UI" also needs a reference screen and the terms for it: [frustration-fix-agent](rules/frustration-fix-agent.md)
 - Chase an issue to the root cause. Fix what this agent can. Exact human steps for the rest: [chase-root-cause](rules/chase-root-cause.md)

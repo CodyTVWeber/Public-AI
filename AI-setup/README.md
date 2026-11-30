@@ -53,7 +53,7 @@ Links in `AGENTS.md` to `../rules/` resolve inside this repo. When the file is c
 | Docs | Current state, or a dated immutable snapshot |
 | Clean code | `code-quality-check.sh`: file size, function order, length, params, nesting, guard wraps |
 | Thinking | Telegraphic reasoning, fewest tokens that still decide |
-| Context window | Cap 175000 tokens (175k) unless a closer instruction names another; autocompact at the cap |
+| Context window | Cap 200000 tokens (200k), checkpoint at ~150k, unless a closer instruction names another; autocompact at the cap |
 | Split | Scripts, CI, hooks take compute; AI is glue and judgment |
 | Checks | Scripts decide mechanical checks; AI judges only the gaps |
 | External writes | Ask first; disclose agency |

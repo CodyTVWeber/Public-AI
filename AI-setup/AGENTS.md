@@ -18,7 +18,7 @@ Portable agent rules. This file is the source. `CLAUDE.md` and `GEMINI.md` only 
 
 ## Context window
 
-[rules/context-window.md](../rules/context-window.md): working context cap is 175000 tokens (175k) unless a user message, skill, or repo rule names another cap. At the cap, autocompact, then continue. The cap holds when the model window is larger.
+[rules/context-window.md](../rules/context-window.md): working context cap is 200000 tokens (200k) unless a user message, skill, or repo rule names another cap. Checkpoint at ~150k (handoff, commit green work); at the cap, autocompact, then continue. The cap holds when the model window is larger.
 
 ## Entry-point files
 
