@@ -56,6 +56,7 @@ Every skill in this pack, one class. Classes come from `skills/repo/setup-repo/a
 | `setup-repo` | other | Bootstrap guardrails shaped to the repo |
 | `start-here` | design | Route a task to one skill |
 | `tdd` | design | Failing test first, at a named seam |
+| `ticket` | support | Create a tracker ticket from the align docs |
 | `ui` | experimental | A screen with one job |
 | `ui-craft` | experimental | How a screen looks and moves |
 | `ui-interaction` | experimental | How a person moves through a screen |

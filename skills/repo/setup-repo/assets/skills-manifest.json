@@ -10,6 +10,7 @@
   "support": [
     "plan-implement-review",
     "verify-change",
+    "ticket",
     "monitor",
     "review-plan",
     "review-logic",
