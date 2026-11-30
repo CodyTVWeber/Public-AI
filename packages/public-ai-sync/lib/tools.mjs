@@ -16,7 +16,7 @@ export const TOOLS = {
   "check-skill-catalog": "scripts/lint/check-skill-catalog.sh",
   "check-1k-cross": "scripts/lint/check-1k-cross.sh",
   "verdict-parse": "scripts/lint/verdict-parse.sh",
-  "code-quality": "skills/setup-repo/assets/scripts/code-quality-check.sh",
+  "code-quality": "skills/repo/setup-repo/assets/scripts/code-quality-check.sh",
   privacy: "scripts/check-privacy.sh",
   "install-hooks": "scripts/install-hooks.sh",
 };

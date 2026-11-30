@@ -8,16 +8,17 @@ Usage: scripts/install-hooks.sh [-h|--help]
 Installs git hooks (once per clone):
   pre-commit   scripts/check-privacy.sh            (staged content and file names), then
                scripts/clean-code/check-clean-code.sh when present, else
-               skills/setup-repo/assets/scripts/check-clean-code.sh (the canonical copy; it also
+               skills/repo/setup-repo/assets/scripts/check-clean-code.sh (the canonical copy; it also
                runs the code-quality analyzer in --staged mode), then
                scripts/lint/check-languages.sh --staged when present (Bash or JavaScript only), then
-               scripts/lint/check-skill-catalog.sh when present (skill names match the catalog)
+               scripts/lint/check-skill-catalog.sh when present (skill names match the catalog), then
+               scripts/lint/check-links.sh when present (relative markdown links under skills/ and rules/ resolve)
   commit-msg   scripts/check-privacy.sh --message  (the commit message)
   pre-push     scripts/check-privacy.sh --range auto (added lines, names, messages and binaries of the
                commits being pushed; blocks on findings), then the app, support, and docs MR size checks
                (check-mr-size-app.sh, check-mr-size-support.sh, check-mr-size-docs.sh beside
                scripts/clean-code/check-mr-size.sh when that tree exists, else under
-               skills/setup-repo/assets/scripts/; each blocks on exit 1)
+               skills/repo/setup-repo/assets/scripts/; each blocks on exit 1)
 When <git-dir>/info/privacy-patterns exists, each hook sets PRIVACY_REQUIRE_PATTERNS=1 so deleting it blocks.
 Warns when core.hooksPath is set: hooks install into that directory instead of .git/hooks, and every
 repo sharing the path runs them.
@@ -71,16 +72,18 @@ HOOK
 
 PRE_COMMIT_BODY='"$root/scripts/check-privacy.sh" || exit $?
 clean_code="$root/scripts/clean-code/check-clean-code.sh"
-[ -x "$clean_code" ] || clean_code="$root/skills/setup-repo/assets/scripts/check-clean-code.sh"
+[ -x "$clean_code" ] || clean_code="$root/skills/repo/setup-repo/assets/scripts/check-clean-code.sh"
 [ -x "$clean_code" ] && { "$clean_code" || exit $?; }
 languages="$root/scripts/lint/check-languages.sh"
 [ -x "$languages" ] && { "$languages" --staged || exit $?; }
 catalog="$root/scripts/lint/check-skill-catalog.sh"
-[ -x "$catalog" ] && { "$catalog" || exit $?; }'
+[ -x "$catalog" ] && { "$catalog" || exit $?; }
+links="$root/scripts/lint/check-links.sh"
+[ -x "$links" ] && { "$links" || exit $?; }'
 COMMIT_MSG_BODY='"$root/scripts/check-privacy.sh" --message "$1" || exit $?'
 PRE_PUSH_BODY='"$root/scripts/check-privacy.sh" --range auto || exit $?
 size_dir="$root/scripts/clean-code"
-[ -x "$size_dir/check-mr-size.sh" ] || size_dir="$root/skills/setup-repo/assets/scripts"
+[ -x "$size_dir/check-mr-size.sh" ] || size_dir="$root/skills/repo/setup-repo/assets/scripts"
 ran=0
 for name in app support docs; do
   one="$size_dir/check-mr-size-$name.sh"

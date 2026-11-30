@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import { isExecutable, run } from "./util.mjs";
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
-const GATE_RELATIVE = ["..", "..", "..", "..", "plan-implement-review", "scripts", "regression-gate.sh"];
+const GATE_RELATIVE = ["..", "..", "..", "..", "..", "development", "chains", "plan-implement-review", "scripts", "regression-gate.sh"];
 const GATE_TIMEOUT_MS = 20000;
 const SCRIPT_ALIASES = {
   lint: ["lint"], test: ["test"], typecheck: ["typecheck", "type-check", "check-types"], build: ["build"],

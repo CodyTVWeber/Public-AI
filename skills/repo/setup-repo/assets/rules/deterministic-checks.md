@@ -13,4 +13,4 @@ Split: [muscles-and-skeleton.md](muscles-and-skeleton.md). A script's result is 
 - Repo-local `lint-clean-code.sh BASE` runs the comment and banner grep, then the same `code-quality-check.sh` rules
 - Thresholds and skips: `code-quality-check.sh -h`. `CC_SKIP=1` and `CLEAN_CODE_SKIP=1` skip a run and say so; fix the code instead
 - AI judges only what no script covers: one definition per business rule, names that match docs, which extraction is the right boundary ([clean-code.md](clean-code.md))
-- Review reads the script output first ([review-code-quality](../skills/review-code-quality/review-code-quality.md))
+- Review reads the script output first ([review-code-quality](../skills/development/review/review-code-quality/review-code-quality.md))

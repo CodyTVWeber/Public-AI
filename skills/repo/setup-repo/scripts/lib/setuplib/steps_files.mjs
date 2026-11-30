@@ -66,7 +66,7 @@ function privacySteps(ctx) {
 
 function aiRiskSteps(ctx) {
   if (!ctx.on("ai-risk")) return [];
-  const base = source(ctx, "skills/ai-risk");
+  const base = source(ctx, "skills/repo/ai-risk");
   if (!base || !isDir(base)) return missingClone("ai-risk");
   const specs = copyTreeFiles(path.join(base, "rules"), ".md").map((name) => ({
     id: "ai-risk:" + name, path: "docs/rules/" + name, src: path.join(base, "rules", name), reason: "risk tiers, merge policy and agent-stop rules" }));
@@ -84,7 +84,7 @@ export function templatePath(forge) {
 
 function prTemplateSteps(ctx) {
   if (!ctx.on("pr-template")) return [];
-  const base = source(ctx, "skills/verify-change");
+  const base = source(ctx, "skills/development/build/verify-change");
   if (!base || !isDir(base)) return missingClone("pr-template");
   const file = templatePath(ctx.detected.git.forge);
   const specs = [{ id: "pr-template:check", path: "scripts/clean-code/check-pr-body.sh",

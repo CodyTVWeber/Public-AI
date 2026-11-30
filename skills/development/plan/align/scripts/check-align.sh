@@ -75,7 +75,7 @@ check_acceptance() {
 }
 
 check_pyramid() {
-  local tool="$here/../../verify-change/scripts/check-pyramid.sh" raw rule detail
+  local tool="$here/../../../build/verify-change/scripts/check-pyramid.sh" raw rule detail
   [[ -f "$DIR/spec.md" && -x "$tool" ]] || return 0
   raw="$("$tool" "$DIR/spec.md" 2>/dev/null || true)"
   while IFS="$TAB" read -r rule detail; do

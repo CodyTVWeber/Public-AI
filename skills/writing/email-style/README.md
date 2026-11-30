@@ -7,13 +7,13 @@ Draft outbound email in a plain, scannable business voice: nested outline, delta
 ### Claude Code
 
 ```bash
-cp <path-to-this-repo>/skills/email-style/email-style.md ~/.claude/commands/email-style.md
+cp <path-to-this-repo>/skills/writing/email-style/email-style.md ~/.claude/commands/email-style.md
 ```
 
 ### Other agents
 
 ```bash
-ln -sfn <path-to-this-repo>/skills/email-style ~/.agents/skills/email-style
+ln -sfn <path-to-this-repo>/skills/writing/email-style ~/.agents/skills/email-style
 ```
 
 ## Invoke

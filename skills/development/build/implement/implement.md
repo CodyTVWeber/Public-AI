@@ -8,10 +8,10 @@ argument-hint: "[plan path or ticket]"
 
 Spawn workers. Do not write the product.
 
-Lead hands off here ([delegate-work](../../rules/delegate-work.md)). Workers edit, test, commit, push, **ensure PR exists** (create only if none).
+Lead hands off here ([delegate-work](../../../../rules/delegate-work.md)). Workers edit, test, commit, push, **ensure PR exists** (create only if none).
 
 - AI-agnostic: any agent that edits files and runs `git`, `gh` or `glab`.
-- Helpers: `skills/plan-implement-review/scripts/` (repo-root-relative). Each has `--help`.
+- Helpers: `skills/development/chains/plan-implement-review/scripts/` (repo-root-relative). Each has `--help`.
 
 ## Who
 
@@ -22,7 +22,7 @@ Lead hands off here ([delegate-work](../../rules/delegate-work.md)). Workers edi
 
 ## Spawn
 
-Default: one worker per role the plan names (`feature`; plus `atdd` / `script` when those rows exist). Cheap/fast profile ([implementers](../plan-implement-review/references/implementers.md)). This skill spawns the implementer and the fixer, not the planner or the reviewer.
+Default: one worker per role the plan names (`feature`; plus `atdd` / `script` when those rows exist). Cheap/fast profile ([implementers](../../chains/plan-implement-review/references/implementers.md)). This skill spawns the implementer and the fixer, not the planner or the reviewer.
 
 | Role | Cursor/Grok Task `model` |
 | --- | --- |
@@ -37,9 +37,9 @@ Default: one worker per role the plan names (`feature`; plus `atdd` / `script` w
 3. Wait. Resume the same worker for fix rounds, same Task model as launch. Never fill the gap yourself
 4. Slices: §Parallel slices. You merge; workers do not
 
-Host cannot spawn → `skills/plan-implement-review/scripts/run-implementer.sh`. Still not inline.
+Host cannot spawn → `skills/development/chains/plan-implement-review/scripts/run-implementer.sh`. Still not inline.
 
-Tiny lead writes stay in [delegate-work](../../rules/delegate-work.md). They are not this skill.
+Tiny lead writes stay in [delegate-work](../../../../rules/delegate-work.md). They are not this skill.
 
 ## When to use
 
@@ -59,20 +59,20 @@ Not for: investigation with no code change; plan-only docs (`/write-plan`).
 | Base | Always `origin/main` (or project default base) |
 
 - Plan missing or steps ambiguous → **stop**, ask. Never invent scope.
-- Tracker task → read its comments **before starting**; reuse plan/PR they point to. Format: [`tracker-comments.md`](../plan-implement-review/references/tracker-comments.md).
+- Tracker task → read its comments **before starting**; reuse plan/PR they point to. Format: [`tracker-comments.md`](../../chains/plan-implement-review/references/tracker-comments.md).
 
 ## 1. Git start (non-negotiable)
 
-1. `skills/plan-implement-review/scripts/forge-ctx.sh` → `clean`, `branch`.
+1. `skills/development/chains/plan-implement-review/scripts/forge-ctx.sh` → `clean`, `branch`.
    - Not clean → **stop, ask** how to handle WIP before any checkout/pull.
    - Never stash, discard, or mix WIP into implement branch without approval.
-2. `skills/plan-implement-review/scripts/pr-find.sh <planned-branch> <topic-token>` (planned branch per §0; token = kebab topic slug or task id). Verify returned title/URL before checkout. Act on `action`:
+2. `skills/development/chains/plan-implement-review/scripts/pr-find.sh <planned-branch> <topic-token>` (planned branch per §0; token = kebab topic slug or task id). Verify returned title/URL before checkout. Act on `action`:
    - `reuse` → check out `head_pr.branch`, pull, implement there (add commits). No second PR.
    - `conflict` (exit 1) → same-topic PR on another head, e.g. plan-only.
      - **Preferred:** check out `topic_prs[0].branch`, implement there (plan + code, one PR).
      - Alt: branch from default, include plan commit, close plan-only PR as consolidated.
      - Never leave plan-only + fix both open.
-   - `create` → `skills/plan-implement-review/scripts/fresh-branch.sh <feat-branch>` (fetches, branches from `origin/<default>`; exit 3 → stop).
+   - `create` → `skills/development/chains/plan-implement-review/scripts/fresh-branch.sh <feat-branch>` (fetches, branches from `origin/<default>`; exit 3 → stop).
 3. Never implement on top of unrelated feature branch.
 
 ## 2. Implement
@@ -89,8 +89,8 @@ Pyramid rows are observables, not internals ([pyramid](../verify-change/referenc
 
 1. Follow plan **Concrete steps** in order. Stay inside **Out of scope**.
    - UI frame = pixel authority only if plan's Design source of truth marks it `exact`.
-   - `partial` → follow agreed parts, ask on rest. `reference` → inspiration only ([figma-fidelity](../align/references/figma-fidelity.md)).
-   - A screen follows [ui](../experimental/ui/ui.md): interaction, then craft, on top of that fidelity.
+   - `partial` → follow agreed parts, ask on rest. `reference` → inspiration only ([figma-fidelity](../../plan/align/references/figma-fidelity.md)).
+   - A screen follows [ui](../../../experimental/ui/ui.md): interaction, then craft, on top of that fidelity.
 2. Grep/read before editing. Match project `AGENTS.md` / red lines (migrations immutable, no remote DB without approval, etc.).
    - Write to the repo's clean-code and other floors while editing (AGENTS.md guardrails, `.claude/rules/`). Analyzer, lint, docs lint, and git hooks fail the change on a miss. Fix the code; never disable the check.
    - Behavior change: load `tdd` when that skill is installed. Seams come from the plan. Skill absent → tests cover the public boundary the plan names, failing test first.
@@ -108,7 +108,7 @@ Pyramid rows are observables, not internals ([pyramid](../verify-change/referenc
    - Screen look → before/after images. Behavior (click, type, motion, sequence) → short video. Backend → curl + HTTP file, response, trace or log. Database → read-only query + result. Deep change → diagram of path.
    - Before = base branch built from fresh clone in `/tmp/pir-<topic>/before/` (never feature branch). After = branch tip.
    - Captures → `/tmp/pir-<topic>/evidence/`, never in repo. Open every file: blank, error, or identical before/after frames = failed capture.
-   - Attach on PR/MR. GitLab: `skills/implement/scripts/upload-evidence.mjs`. Comments carry prefix `🤖 _Posted by <AI assistant> (AI) on behalf of @<user>_`. Orchestrator posts unless run pre-authorized the implementer.
+   - Attach on PR/MR. GitLab: `skills/development/build/implement/scripts/upload-evidence.mjs`. Comments carry prefix `🤖 _Posted by <AI assistant> (AI) on behalf of @<user>_`. Orchestrator posts unless run pre-authorized the implementer.
    - App can't run here → say so in PR, still leave Try it. Never skip silently.
    - Don't merge unless repo merge policy (`ai-risk`) lets an agent merge this tier.
    - Fill PR body Risk and Review guide sections.
@@ -159,24 +159,24 @@ One background agent per repo: plans its slice, loads this skill to spawn. Orche
 | Shared tree without worktrees (emergency) | Only one worker stages/commits; others edit owned paths only |
 
 - Judgment: planner/orchestrator names slices + owned paths in plan (`slices=` list; one `{name, paths[]}` each).
-- Mechanical: `skills/implement/scripts/slices-check.sh SLICES.json` fails on bad names, count over cap, or overlapping path globs. Fix split, then continue.
+- Mechanical: `skills/development/build/implement/scripts/slices-check.sh SLICES.json` fails on bad names, count over cap, or overlapping path globs. Fix split, then continue.
 
 **How.** Root = `${TMPDIR:-/tmp}/pir-<topic>/wt`, outside repo.
 - Clone mode root: `${XDG_CACHE_HOME:-$HOME/.cache}/pir-<topic>/wt` (TMPDIR purge can't reach it).
 
 1. Feature branch exists, tree clean (§1); uncommitted work → commit it as the base first.
-2. `skills/implement/scripts/worktree-split.sh --base <feat> --topic <topic> --slices a,b,c` → branch `<feat>--<slice>` + checkout `<root>/<slice>` per slice, from feature tip. (`--`, not `/`: git can't hold `feat/x` and `feat/x/a` together.)
+2. `skills/development/build/implement/scripts/worktree-split.sh --base <feat> --topic <topic> --slices a,b,c` → branch `<feat>--<slice>` + checkout `<root>/<slice>` per slice, from feature tip. (`--`, not `/`: git can't hold `feat/x` and `feat/x/a` together.)
 3. One subagent per checkout, prompt below. Subagents:
    - Edit only owned paths. Commit often on slice branch (§2.4 approval applies; PIR run pre-authorizes).
    - Never push, never leave checkout, never edit shared state (`state.json`, plan file).
    - Run slice lint/tests inside checkout.
-4. When all report, orchestrator alone runs `skills/implement/scripts/worktree-merge.sh --into <feat> --topic <topic> --slices <ordered csv>` (`git merge --no-ff`; merge, never rebase). Order from plan or dependency. Script creates merge commits → needs same explicit approval as a commit in repos that gate commits. Git approval guard doesn't see git run inside scripts.
+4. When all report, orchestrator alone runs `skills/development/build/implement/scripts/worktree-merge.sh --into <feat> --topic <topic> --slices <ordered csv>` (`git merge --no-ff`; merge, never rebase). Order from plan or dependency. Script creates merge commits → needs same explicit approval as a commit in repos that gate commits. Git approval guard doesn't see git run inside scripts.
 5. Conflict (exit 1, `conflict.files`) stops run. Report files, resolve by judgment, commit merge, merge `pending` slices.
 6. Full regression gate + UI/proof evidence (§2.6) run **once**, on integrated feature branch.
 7. Push and PR only from feature branch (§3).
 
 **Cleanup is mandatory**: success, abort, failure alike, before phase reports done.
-- `skills/implement/scripts/worktree-clean.sh --topic <topic>` removes checkouts, deletes merged slice branches, prunes, checks count.
+- `skills/development/build/implement/scripts/worktree-clean.sh --topic <topic>` removes checkouts, deletes merged slice branches, prunes, checks count.
   - Acts only on slices in `manifest.json` or registered under root in `git worktree list` (clone mode: clones whose origin is this repo). Anything else → `skipped[]`, left alone.
   - Failed `git status` counts as dirty.
 - Result: `git worktree list` shows main checkout only. Report states it (`worktrees_left: 0`).
@@ -199,7 +199,7 @@ Report: changed files, slice test/lint result, anything outside your paths you n
 
 ## 3. PR: check before create (never open a second PR)
 
-Re-run `skills/plan-implement-review/scripts/pr-find.sh "$(git branch --show-current)" <topic-token>` (state may have changed since §1). Act on `action`:
+Re-run `skills/development/chains/plan-implement-review/scripts/pr-find.sh "$(git branch --show-current)" <topic-token>` (state may have changed since §1). Act on `action`:
 
 - `reuse` → push there. Refresh title/body when plan-only became code (`gh pr edit` / `glab mr update`).
 - `conflict` (exit 1) → wrong head for same topic. Implement on that head. Do NOT create.
@@ -217,7 +217,7 @@ Rules:
 - [ ] Pushed (after approval when required)
 - [ ] **Exactly one** open PR for this work; URL reported
 - [ ] PR/MR description has Build, Proof, Try it from `verify-change` for the kinds this change needs (or a **no behavior change** line when it has none)
-- [ ] **Tracker comment** if from a task: one **Implement rN** milestone after the round (PR link + human action if any). Format: [`tracker-comments.md`](../plan-implement-review/references/tracker-comments.md). Comments only, never otherwise edit the task
+- [ ] **Tracker comment** if from a task: one **Implement rN** milestone after the round (PR link + human action if any). Format: [`tracker-comments.md`](../../chains/plan-implement-review/references/tracker-comments.md). Comments only, never otherwise edit the task
 
 ## Integration with plan-implement-review
 

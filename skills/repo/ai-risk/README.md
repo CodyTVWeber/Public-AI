@@ -34,6 +34,6 @@ A pull request takes the highest tier it touches. Prompt rules guide a careful a
 block a merge until the forge can require a check; `rules/shipping.md` says what to put in place so
 the rule and the button agree.
 
-Stack order (safest change first) is the small-MR rule in `skills/setup-repo`. This skill
+Stack order (safest change first) is the small-MR rule in `skills/repo/setup-repo`. This skill
 does not replace that. It says who is allowed to merge each tier. The pull request body that makes
 the review easy is the `verify-change` skill.

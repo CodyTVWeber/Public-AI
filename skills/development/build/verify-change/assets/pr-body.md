@@ -1,4 +1,4 @@
-Human-facing tone and structure for every channel: [rules/conversation.md](../../rules/conversation.md). This file is only the PR/MR section contract (`check-pr-body.sh`).
+Human-facing tone and structure for every channel: [rules/conversation.md](../../../../../rules/conversation.md). This file is only the PR/MR section contract (`check-pr-body.sh`).
 
 ## What changed
 

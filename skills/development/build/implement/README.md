@@ -2,23 +2,23 @@
 
 AI-agnostic skill: implement from a plan (or ticket), lint/test, commit, push, and **ensure a PR exists** (create only if none already).
 
-Sibling of [write-plan](../write-plan/). Used alone or as Phase B of [plan-implement-review](../plan-implement-review/).
+Sibling of [write-plan](../../plan/write-plan/). Used alone or as Phase B of [plan-implement-review](../../chains/plan-implement-review/).
 
-If the work came from a **tracker task** (e.g. Asana), post one Implement rN comment — rules in [tracker-comments.md](../plan-implement-review/references/tracker-comments.md).
+If the work came from a **tracker task** (e.g. Asana), post one Implement rN comment — rules in [tracker-comments.md](../../chains/plan-implement-review/references/tracker-comments.md).
 
 ## Install
 
 ### Grok
 
 ```bash
-ln -sfn <path-to-this-repo>/skills/implement ~/.grok/skills/implement
+ln -sfn <path-to-this-repo>/skills/development/build/implement ~/.grok/skills/implement
 # SKILL.md → implement.md inside that dir
 ```
 
 ### Claude Code
 
 ```bash
-cp <path-to-this-repo>/skills/implement/implement.md ~/.claude/commands/implement.md
+cp <path-to-this-repo>/skills/development/build/implement/implement.md ~/.claude/commands/implement.md
 # or symlink into a project .claude/skills/implement/SKILL.md
 ```
 
@@ -31,11 +31,11 @@ cp <path-to-this-repo>/skills/implement/implement.md ~/.claude/commands/implemen
 
 ## PR rule (same as write-plan)
 
-Create a PR **only if** there is not already an open PR for this head branch / same ticket. Prefer **one PR** for plan + code. Git/PR steps call `skills/plan-implement-review/scripts/{forge-ctx,pr-find,fresh-branch}.sh` (repo-root-relative); outside this repo, install that `scripts/` dir too.
+Create a PR **only if** there is not already an open PR for this head branch / same ticket. Prefer **one PR** for plan + code. Git/PR steps call `skills/development/chains/plan-implement-review/scripts/{forge-ctx,pr-find,fresh-branch}.sh` (repo-root-relative); outside this repo, install that `scripts/` dir too.
 
 ## Tracker comments
 
-When the work came from a tracker task, post one short **Implement rN** progress comment per round. Format: [tracker-comments.md](../plan-implement-review/references/tracker-comments.md).
+When the work came from a tracker task, post one short **Implement rN** progress comment per round. Format: [tracker-comments.md](../../chains/plan-implement-review/references/tracker-comments.md).
 
 ## Scripts
 

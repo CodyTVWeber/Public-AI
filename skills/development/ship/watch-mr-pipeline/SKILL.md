@@ -8,7 +8,7 @@ argument-hint: "<pr-or-mr number | branch>"
 
 Scheduled variant of [`watch`](../watch/watch.md). **Policy from `watch`**: never merge, approve, mark ready, or force-push; never push (fix commit or target merge-in) without user confirmation unless the run pre-authorized pushes. This file adds only scheduling and fix scope.
 
-`$ARGUMENTS` = PR/MR number or branch name. Scripts: `skills/plan-implement-review/scripts/` (repo-root-relative). Each run is cheap; ends with ≤1 report line.
+`$ARGUMENTS` = PR/MR number or branch name. Scripts: `skills/development/chains/plan-implement-review/scripts/` (repo-root-relative). Each run is cheap; ends with ≤1 report line.
 
 ## Setup (once)
 

@@ -10,7 +10,7 @@ Self-paced loop on one PR/MR. Host CLI: `gh` or `glab`. Orchestrator supplies br
 
 ## Each tick (read-only)
 
-- `skills/plan-implement-review/scripts/mr-state.sh <n>` → JSON; act on `next`
+- `skills/development/chains/plan-implement-review/scripts/mr-state.sh <n>` → JSON; act on `next`
 - `threads.human_unresolved` already drops system notes and bot summaries
 - Helpers: `ci-failure-tail.sh <n> [job]` (failed job log tail), `branch-behind.sh origin/<target>` (after `git fetch origin <target>`)
 - Exit 3 = CLI missing or unauthenticated: stop, tell user

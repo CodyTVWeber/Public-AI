@@ -16,7 +16,7 @@ Per topic dir, default `docs/align/<topic>/`. Working notes only: never committe
 |---|---|---|
 | `alignment.md` | Current | work restated in ≤ 5 lines, agreed, assumptions, open questions, `Aligned: yes\|no`, `Confirmed by:` |
 | `spec.md` | Current | goal, users, scope, non-goals, numbered acceptance criteria (`AC-1`…), Verification (top-of-pyramid `system` + `api` observables, not unit tests), constraints, design sources, decisions (links to ADRs), open questions marked `(blocking)` or `(non-blocking)`. Glossary terms marked `[[term]]` |
-| `adr/YYYY-MM-DD-<slug>.md` | Dated | `Date:`, `Status:` proposed, accepted or superseded, `Supersedes:`, Context, Decision, Alternatives, Consequences. Never edited after accept; a later ADR supersedes it ([docs-current-or-dated](../../rules/docs-current-or-dated.md)) |
+| `adr/YYYY-MM-DD-<slug>.md` | Dated | `Date:`, `Status:` proposed, accepted or superseded, `Supersedes:`, Context, Decision, Alternatives, Consequences. Never edited after accept; a later ADR supersedes it ([docs-current-or-dated](../../../../rules/docs-current-or-dated.md)) |
 | `glossary.md` | Current | term, definition, synonyms to avoid, source. Second table: terms the human uses differently than the code |
 
 ## Steps
@@ -57,5 +57,5 @@ Each prints JSON, has `--help`. Exit 0 ok, 1 check failed, 2 usage, 3 preconditi
 ## Related
 
 - [`write-plan`](../write-plan/write-plan.md) runs this skill when `suggest_align` and reads `spec.md`
-- [`plan-implement-review-watch`](../plan-implement-review-watch/plan-implement-review-watch.md) runs it as phase A0 (`apirw`)
-- [glossary-overloaded-terms](../../rules/glossary-overloaded-terms.md) for terms that mean two things
+- [`plan-implement-review-watch`](../../chains/plan-implement-review-watch/plan-implement-review-watch.md) runs it as phase A0 (`apirw`)
+- [glossary-overloaded-terms](../../../../rules/glossary-overloaded-terms.md) for terms that mean two things

@@ -22,17 +22,17 @@ Empty git repo with a `package.json`:
 
 1. `npm install --save-dev public-ai-sync`
 2. Confirm `.public-ai/` is filled and root links exist (`rules`, `skills`, `scripts/lint`, `.claude/settings.json`)
-3. Copy [github-ai-guardrails-npm.yml](../../skills/setup-repo/assets/ci/github-ai-guardrails-npm.yml) (or the GitLab sibling) into the consumer CI. The job **must** `npm ci` before any linked script; those paths are gitignored
-4. Point git hooks at `skills/setup-repo/assets/scripts/check-clean-code.sh` (pre-commit) and `skills/setup-repo/assets/scripts/pre-push-gate.sh` (pre-push). Husky example:
+3. Copy [github-ai-guardrails-npm.yml](../../skills/repo/setup-repo/assets/ci/github-ai-guardrails-npm.yml) (or the GitLab sibling) into the consumer CI. The job **must** `npm ci` before any linked script; those paths are gitignored
+4. Point git hooks at `skills/repo/setup-repo/assets/scripts/check-clean-code.sh` (pre-commit) and `skills/repo/setup-repo/assets/scripts/pre-push-gate.sh` (pre-push). Husky example:
 
 ```sh
-skills/setup-repo/assets/scripts/check-clean-code.sh || exit $?
-skills/setup-repo/assets/scripts/pre-push-gate.sh || exit $?
+skills/repo/setup-repo/assets/scripts/check-clean-code.sh || exit $?
+skills/repo/setup-repo/assets/scripts/pre-push-gate.sh || exit $?
 ```
 
 5. Ignore synced trees in the product linter / formatter / test runner: `.public-ai/**`, `skills/**`, `rules/**`, `AI-setup/**`, `scripts/lint/**`, `scripts/guard/**`, `scripts/tests/**`
-6. JS/TS: import `cleanCodeRules` from `skills/setup-repo/assets/lint/eslint.clean-code.js` (exists after `npm ci`). Spread into a flat-config entry; relax for tests
-7. Paste [AGENTS.guardrails-sync.md](../../skills/setup-repo/assets/AGENTS.guardrails-sync.md) into consumer `AGENTS.md` (keep a real `AGENTS.md` if the product index must stay tracked)
+6. JS/TS: import `cleanCodeRules` from `skills/repo/setup-repo/assets/lint/eslint.clean-code.js` (exists after `npm ci`). Spread into a flat-config entry; relax for tests
+7. Paste [AGENTS.guardrails-sync.md](../../skills/repo/setup-repo/assets/AGENTS.guardrails-sync.md) into consumer `AGENTS.md` (keep a real `AGENTS.md` if the product index must stay tracked)
 
 ### Defaults to omit or keep
 

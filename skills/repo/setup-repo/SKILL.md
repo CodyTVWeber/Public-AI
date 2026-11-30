@@ -12,10 +12,10 @@ Repo-aware bootstrap. Reusable pieces ship in this skill; scripts read the repo,
 
 | Path | When |
 | --- | --- |
-| `npm i -D public-ai-sync` | npm consumer. Gitignored `.public-ai/`, root links. Wire CI, Husky, floors: [`packages/public-ai-sync/README.md`](../../packages/public-ai-sync/README.md) |
+| `npm i -D public-ai-sync` | npm consumer. Gitignored `.public-ai/`, root links. Wire CI, Husky, floors: [`packages/public-ai-sync/README.md`](../../../packages/public-ai-sync/README.md) |
 | This skill's bootstrap | Tracked copies, `--profile local`, or no npm |
 
-npm consumer: install the package first, then Detect (this playbook) only for the linter merge. CI template: `assets/ci/github-ai-guardrails-npm.yml`. Hook calls: `skills/setup-repo/assets/scripts/check-clean-code.sh` and `pre-push-gate.sh` (not `scripts/clean-code/`).
+npm consumer: install the package first, then Detect (this playbook) only for the linter merge. CI template: `assets/ci/github-ai-guardrails-npm.yml`. Hook calls: `skills/repo/setup-repo/assets/scripts/check-clean-code.sh` and `pre-push-gate.sh` (not `scripts/clean-code/`).
 
 ## Playbook
 

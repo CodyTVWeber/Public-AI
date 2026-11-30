@@ -15,8 +15,8 @@ jobs:
       - name: Resolve the base commit
         run: echo "AI_BASE=$(git merge-base "origin/${{ github.base_ref }}" HEAD)" >> "$GITHUB_ENV"
       - name: Branch size
-        run: skills/setup-repo/assets/scripts/pre-push-gate.sh "$AI_BASE"
+        run: skills/repo/setup-repo/assets/scripts/pre-push-gate.sh "$AI_BASE"
       - name: Clean code on changed lines
-        run: skills/setup-repo/assets/scripts/code-quality-check.sh --changed "$AI_BASE"
+        run: skills/repo/setup-repo/assets/scripts/code-quality-check.sh --changed "$AI_BASE"
       - name: Docs lint
         run: scripts/lint/lint-docs.sh "$AI_BASE"

@@ -172,7 +172,7 @@ Conditions unmet → actionable feedback; push for cleaner decomposition.
 
 ## Tracker Comments
 
-Tracker task (e.g. Asana): follow [`../plan-implement-review/references/tracker-comments.md`](../plan-implement-review/references/tracker-comments.md). It is canonical; don't copy it here.
+Tracker task (e.g. Asana): follow [`../plan-implement-review/references/tracker-comments.md`](../../chains/plan-implement-review/references/tracker-comments.md). It is canonical; don't copy it here.
 
 - Read existing comments **before** review. They are source of truth for prior attempts.
 - After verdict, post **one Review rN** comment (PIR round if known, else r1). No task → no comments.

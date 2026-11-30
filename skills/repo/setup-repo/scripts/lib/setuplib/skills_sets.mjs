@@ -29,9 +29,25 @@ function readManifest(skillDir) {
   return JSON.parse(fs.readFileSync(path.join(skillDir, ...MANIFEST_RELATIVE), "utf8"));
 }
 
+const SKIP_DIRS = new Set(["node_modules", "assets", "references", "scripts", "experimental"]);
+
+export function findSkills(source) {
+  const found = new Map();
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (!entry.isDirectory() || SKIP_DIRS.has(entry.name) || entry.name.startsWith(".")) continue;
+      const child = path.join(dir, entry.name);
+      if (isFile(path.join(child, SKILL_FILE))) {
+        if (!found.has(entry.name)) found.set(entry.name, child);
+      } else walk(child);
+    }
+  };
+  walk(path.join(source, "skills"));
+  return found;
+}
+
 function everySkill(source) {
-  const base = path.join(source, "skills");
-  return fs.readdirSync(base).filter((name) => isFile(path.join(base, name, SKILL_FILE))).sort();
+  return [...findSkills(source).keys()].sort();
 }
 
 export function skillNames(skillDir, source, nameSet) {

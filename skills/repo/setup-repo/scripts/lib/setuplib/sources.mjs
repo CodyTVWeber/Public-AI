@@ -6,9 +6,9 @@ export const SKILL_DIR = realpath(path.join(path.dirname(fileURLToPath(import.me
 const UNKNOWN_SHA = "unknown";
 
 export function findPublicRoot() {
-  const root = realpath(path.join(SKILL_DIR, "..", ".."));
+  const root = realpath(path.join(SKILL_DIR, "..", "..", ".."));
   const marker = path.join(root, "scripts", "check-privacy.sh");
-  return isDir(path.join(root, "skills", "ai-risk")) && isFile(marker) ? root : null;
+  return isDir(path.join(root, "skills", "repo", "ai-risk")) && isFile(marker) ? root : null;
 }
 
 export function sourceRoot() {

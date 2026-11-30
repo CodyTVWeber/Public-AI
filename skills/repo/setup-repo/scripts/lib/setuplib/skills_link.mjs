@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { blockEntries, blockNeeded, writeBlock } from "./exclude.mjs";
 import { SKILL_DIR } from "./sources.mjs";
-import { SKILL_FILE, SOURCE_HINT, skillNames, sourceDir, validSet } from "./skills_sets.mjs";
+import { SKILL_FILE, SOURCE_HINT, findSkills, skillNames, sourceDir, validSet } from "./skills_sets.mjs";
 import { isFile, lexists, print, printErr, realpath, runMain } from "./util.mjs";
 
 const LINK_DIR = ".claude/skills";
@@ -15,7 +15,7 @@ Symlinks skills from a Public-AI clone into <target>/.claude/skills/<name> (abso
 team's own skills in that directory stay visible. Entries for removed links are dropped on the next run.
   --skills-from PATH  clone to link from (default: $PUBLIC_AI_DIR; no other default)
   --skills SET        core (default: write-plan, align, implement, review, watch, plan-implement-review-watch, plus support skills plan-implement-review, verify-change, monitor, review-*),
-                      core+aliases (core plus the one-line aliases, apirw, apirwm and code-review), all (every skill dir with a SKILL.md), none,
+                      core+aliases (core plus the one-line aliases, apirw, apirwm and code-review), all (every skill dir with a SKILL.md, found at any depth under skills/), none,
                       or a comma list of skill names
   --force             replace a link that points elsewhere (a real directory is never replaced)
   --dry-run           report only
@@ -42,10 +42,11 @@ export function planLinks(places, names, force) {
   const [root, source] = places;
   const links = [];
   const warnings = [];
+  const available = findSkills(source);
   for (const name of names) {
-    const src = path.join(source, "skills", name);
-    if (!isFile(path.join(src, SKILL_FILE))) {
-      warnings.push("skipped " + name + ": no " + SKILL_FILE + " in " + src);
+    const src = available.get(name);
+    if (!src) {
+      warnings.push("skipped " + name + ": no " + SKILL_FILE + " under " + path.join(source, "skills"));
       links.push({ name, status: "skipped" });
       continue;
     }

@@ -72,7 +72,7 @@ Phase after [`watch`](../watch/watch.md). `watch` ends when change is merged and
 
 ## Monitoring log
 
-Dated doc ([docs-current-or-dated](../../rules/docs-current-or-dated.md)): `docs/monitor/YYYY-MM-DD-<slug>.md` or repo convention.
+Dated doc ([docs-current-or-dated](../../../../rules/docs-current-or-dated.md)): `docs/monitor/YYYY-MM-DD-<slug>.md` or repo convention.
 
 - `log-entry.sh` creates it with `Date:` header, appends entries during run, refuses writes after `## Final`.
 - Commit only after final entry. Correction = separate dated log linking back.

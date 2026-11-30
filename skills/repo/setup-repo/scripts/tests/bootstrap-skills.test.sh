@@ -71,4 +71,18 @@ assert_eq "detect recommends no skills without a source" "--skills none" "$(jq -
 det="$(HOME="$fakehome" PUBLIC_AI_DIR="$clone" "$DETECT" "$n" 2>/dev/null)"
 assert_eq "detect recommends core with a source" "--skills core" "$(jq -r '.recommend.flags[] | select(.flag | startswith("--skills")) | .flag' <<<"$det")"
 assert_contains "recommendation names the aliases opt-in" "$(jq -r '.recommend.flags[] | select(.flag | startswith("--skills")) | .reason' <<<"$det")" "core+aliases"
+
+nest="$TMPROOT/nested"; mkdir -p "$nest"; nest="$(cd "$nest" && pwd -P)"
+fake_clone "$nest" flat
+mkdir -p "$nest/skills/grp/sub/alpha" "$nest/skills/grp/beta" "$nest/skills/grp/assets/decoy"
+printf -- "---\nname: alpha\n---\n" > "$nest/skills/grp/sub/alpha/SKILL.md"
+printf -- "---\nname: beta\n---\n" > "$nest/skills/grp/beta/SKILL.md"
+printf -- "decoy\n" > "$nest/skills/grp/assets/decoy/SKILL.md"
+g="$TMPROOT/nested-all"; go_bare "$g"
+"$BOOTSTRAP" "$g" --apply --yes --skills-from "$nest" --skills all >/dev/null 2>&1
+assert_eq "all finds skills at any depth, skips assets" "alpha beta flat" "$(linked "$g")"
+assert_eq "nested link targets the skill dir" "$nest/skills/grp/sub/alpha" "$(readlink "$g/.claude/skills/alpha")"
+h="$TMPROOT/nested-list"; go_bare "$h"
+"$BOOTSTRAP" "$h" --apply --yes --skills-from "$nest" --skills beta,alpha >/dev/null 2>&1
+assert_eq "named nested skills link by name" "alpha beta" "$(linked "$h")"
 finish

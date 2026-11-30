@@ -26,7 +26,7 @@ if [ -z "$root" ]; then
 fi
 
 CLASSES="core support aliases design experimental other"
-manifest="$root/skills/setup-repo/assets/skills-manifest.json"
+manifest="$root/skills/repo/setup-repo/assets/skills-manifest.json"
 catalog="$root/skills/CATALOG.md"
 bad=0
 

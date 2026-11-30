@@ -2,7 +2,7 @@
 
 AI-agnostic skill: work with the human first to agree what work needs doing, then write a spec, dated ADRs, a glossary and a one-page alignment brief under `docs/align/<topic>/`, reusing related docs.
 
-Used alone or as phase A0 of [plan-implement-review-watch](../plan-implement-review-watch/) (`/apirw`, or `phases=align,plan,…`). [write-plan](../write-plan/) runs `scripts/assess.sh` and runs this skill for large, vague work.
+Used alone or as phase A0 of [plan-implement-review-watch](../../chains/plan-implement-review-watch/) (`/apirw`, or `phases=align,plan,…`). [write-plan](../write-plan/) runs `scripts/assess.sh` and runs this skill for large, vague work.
 
 The first move is a restatement of the work and a question. The turn ends there. Spec, ADR, and glossary wait until the human confirms the work.
 

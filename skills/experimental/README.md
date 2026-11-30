@@ -1,8 +1,8 @@
 # Experimental skills
 
-Skills in this folder are in development. They are not in the core or support set. `link-skills.sh --skills all` does not link them: `all` reads only `skills/<name>/SKILL.md`.
+Skills in this folder are in development. They are not in the core or support set. `link-skills.sh --skills all` does not link them: `all` skips the experimental group.
 
-Install each skill by hand. A skill moves to `skills/<name>/` when it joins the default set.
+Install each skill by hand. A skill moves to its domain group under `skills/` when it joins the default set.
 
 ## Context reuse
 

@@ -19,4 +19,4 @@ Do not patch until a command goes red on this bug.
 
 Say which phase you are in. A second hypothesis waits until the first observation is recorded.
 
-Load [tdd](../tdd/SKILL.md) for the lock phase. Load [explain-code](../explain-code/SKILL.md) when a person must see the ordering.
+Load [tdd](../tdd/SKILL.md) for the lock phase. Load [explain-code](../../understand/explain-code/SKILL.md) when a person must see the ordering.

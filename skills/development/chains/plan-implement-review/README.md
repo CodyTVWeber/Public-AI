@@ -10,7 +10,7 @@ Works from Grok, Claude Code, Cursor, or any agent that can:
 4. **Resume the same implementer agent** with review feedback (context preserved)
 5. After approve: **system regression** (`npm run test:system:regression` or project PIR gate) before reporting done
 
-When the work came from a **tracker task**, post one short progress comment per plan / implement-round / review milestone. Canonical format: [references/tracker-comments.md](references/tracker-comments.md). Sibling [write-plan](../write-plan/), [implement](../implement/), and [code-review](../code-review/) reference that file.
+When the work came from a **tracker task**, post one short progress comment per plan / implement-round / review milestone. Canonical format: [references/tracker-comments.md](references/tracker-comments.md). Sibling [write-plan](../../plan/write-plan/), [implement](../../build/implement/), and [code-review](../../review/code-review/) reference that file.
 
 ## “Spawn” means connected background agent
 
@@ -27,7 +27,7 @@ Always keep **`subagent_id` and/or `session_id`** in `/tmp/pir-<topic>/state.jso
 | Role | Default | Purpose |
 |------|---------|---------|
 | **Orchestrator** | The AI that invoked the skill (stronger / high effort) | Runs the loop, reviews, feeds findings |
-| **Plan builder** | Same as orchestrator unless overridden | Sibling [write-plan](../write-plan/) |
+| **Plan builder** | Same as orchestrator unless overridden | Sibling [write-plan](../../plan/write-plan/) |
 | **Implementer** | **Cheap/fast background agent** | Codes from plan; commits + pushes |
 
 ### Default pairing
@@ -55,7 +55,7 @@ See [references/implementers.md](references/implementers.md).
 ### Grok
 
 ```bash
-ln -sfn <path-to-this-repo>/skills/plan-implement-review ~/.grok/skills/plan-implement-review
+ln -sfn <path-to-this-repo>/skills/development/chains/plan-implement-review ~/.grok/skills/plan-implement-review
 ln -sfn plan-implement-review.md ~/.grok/skills/plan-implement-review/SKILL.md
 chmod +x ~/.grok/skills/plan-implement-review/scripts/*.sh
 ```
@@ -63,12 +63,12 @@ chmod +x ~/.grok/skills/plan-implement-review/scripts/*.sh
 ### Claude Code
 
 ```bash
-cp <path-to-this-repo>/skills/plan-implement-review/plan-implement-review.md \
+cp <path-to-this-repo>/skills/development/chains/plan-implement-review/plan-implement-review.md \
   ~/.claude/commands/plan-implement-review.md
 mkdir -p ~/.claude/skills/plan-implement-review
-cp -R <path-to-this-repo>/skills/plan-implement-review/scripts \
+cp -R <path-to-this-repo>/skills/development/chains/plan-implement-review/scripts \
   ~/.claude/skills/plan-implement-review/
-cp -R <path-to-this-repo>/skills/plan-implement-review/references \
+cp -R <path-to-this-repo>/skills/development/chains/plan-implement-review/references \
   ~/.claude/skills/plan-implement-review/
 ```
 

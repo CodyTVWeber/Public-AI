@@ -6,11 +6,11 @@ argument-hint: "[PR/MR number | branch] [plan path]"
 
 # Review
 
-Read-only. Never edit code; findings go back to the implementer. Host CLI: `gh` or `glab`, whichever the repo uses. This skill does not run [`/verify`](../verify-change/verify-change.md) or `review-proof`. `/verify` is the next station.
+Read-only. Never edit code; findings go back to the implementer. Host CLI: `gh` or `glab`, whichever the repo uses. This skill does not run [`/verify`](../../build/verify-change/verify-change.md) or `review-proof`. `/verify` is the next station.
 
 ## 1. Pick stages
 
-- `skills/review/scripts/stages.sh <base>` → `{stages:[{id, skill, active, reason, files[]}]}`. Thresholds: `stages.sh -h`
+- `skills/development/review/review/scripts/stages.sh <base>` → `{stages:[{id, skill, active, reason, files[]}]}`. Thresholds: `stages.sh -h`
 - `plan`: always run
 - Other stages: run only when `reason` shows a diff signal
 - Name active stages in one line: `stages: plan, logic, security`. Skipped stages need no mention

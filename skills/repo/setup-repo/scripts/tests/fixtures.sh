@@ -1,5 +1,5 @@
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-. "$here/../../../../scripts/tests/lib.sh"
+. "$here/../../../../../scripts/tests/lib.sh"
 SCRIPTS="$here/.."
 DETECT="$SCRIPTS/detect-repo.sh"
 BOOTSTRAP="$SCRIPTS/bootstrap.sh"

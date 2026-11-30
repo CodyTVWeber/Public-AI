@@ -8,10 +8,10 @@ tool="$here/../lint/check-skill-catalog.sh"
 root="$TMPROOT/repo"
 
 write_pack() {
-  mkdir -p "$root/skills/setup-repo/assets" "$root/skills/alpha" "$root/skills/beta"
+  mkdir -p "$root/skills/repo/setup-repo/assets" "$root/skills/alpha" "$root/skills/beta"
   printf '%s\n' '---' 'name: alpha' '---' '# Alpha' > "$root/skills/alpha/SKILL.md"
   printf '%s\n' '# Beta' > "$root/skills/beta/SKILL.md"
-  cat > "$root/skills/setup-repo/assets/skills-manifest.json" <<'EOF'
+  cat > "$root/skills/repo/setup-repo/assets/skills-manifest.json" <<'EOF'
 {
   "core": ["alpha"],
   "support": [],
@@ -40,8 +40,8 @@ out="$("$tool" --root "$root" 2>&1)"; assert_rc "dropped name fails" 1 $?
 assert_contains "names the dropped skill" "$out" "beta"
 
 write_pack
-jq '.design = ["beta", "beta"]' "$root/skills/setup-repo/assets/skills-manifest.json" > "$TMPROOT/manifest.json"
-mv "$TMPROOT/manifest.json" "$root/skills/setup-repo/assets/skills-manifest.json"
+jq '.design = ["beta", "beta"]' "$root/skills/repo/setup-repo/assets/skills-manifest.json" > "$TMPROOT/manifest.json"
+mv "$TMPROOT/manifest.json" "$root/skills/repo/setup-repo/assets/skills-manifest.json"
 out="$("$tool" --root "$root" 2>&1)"; assert_rc "duplicate manifest name fails" 1 $?
 assert_contains "names the duplicate" "$out" "duplicate manifest: beta"
 
@@ -51,8 +51,8 @@ printf '%s\n' '# Gamma' > "$root/skills/gamma/gamma.md"
 ln -s gamma.md "$root/skills/gamma/SKILL.md"
 out="$("$tool" --root "$root" 2>&1)"; assert_rc "unlisted symlink skill fails" 1 $?
 assert_contains "names the symlink skill" "$out" "gamma"
-jq '.other = ["gamma"]' "$root/skills/setup-repo/assets/skills-manifest.json" > "$TMPROOT/manifest.json"
-mv "$TMPROOT/manifest.json" "$root/skills/setup-repo/assets/skills-manifest.json"
+jq '.other = ["gamma"]' "$root/skills/repo/setup-repo/assets/skills-manifest.json" > "$TMPROOT/manifest.json"
+mv "$TMPROOT/manifest.json" "$root/skills/repo/setup-repo/assets/skills-manifest.json"
 printf '\n| `gamma` | other | Linked |\n' >> "$root/skills/CATALOG.md"
 out="$("$tool" --root "$root" 2>&1)"; assert_rc "listed symlink skill passes" 0 $?
 

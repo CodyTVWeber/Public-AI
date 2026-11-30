@@ -25,7 +25,7 @@ The skill that **finishes** the milestone posts the comment. Parent `/plan-imple
 
 Blocked work: status `blocked`, names the human action. No tracker task → skip comment.
 
-Body: `skills/plan-implement-review/scripts/tracker-comment.sh <Plan|Implement rN|Review rN> <status> <url> [human-action]` prints lines below (never posts). Exit 2 = bad step/status/url, or `blocked` without human action.
+Body: `skills/development/chains/plan-implement-review/scripts/tracker-comment.sh <Plan|Implement rN|Review rN> <status> <url> [human-action]` prints lines below (never posts). Exit 2 = bad step/status/url, or `blocked` without human action.
 
 ## Example
 

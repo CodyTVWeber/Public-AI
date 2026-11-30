@@ -25,7 +25,7 @@ Done when all of these hold:
 - `check-pr-body.sh`, `proof-check.sh` (with `kinds.json` when present), `check-evidence-dir.sh` when the folder exists, `evidence-check.sh` for media all pass
 - Docs-only: **no behavior change** line, no invented screenshots or scripts
 
-Who may merge: merge policy (`skills/ai-risk/rules/merge-policy.md`). Proof does not change it.
+Who may merge: merge policy (`skills/repo/ai-risk/rules/merge-policy.md`). Proof does not change it.
 
 ## Assemble, do not author
 
@@ -79,8 +79,8 @@ Match proof to the solution. Use the kinds already picked. A still image does no
 
 ## Capture
 
-- Media stays out of git. Attach to the PR so the forge hosts it. GitLab: `skills/implement/scripts/upload-evidence.mjs`
-- Run `skills/implement/scripts/evidence-check.sh <files> --before <b> --after <a>` first. Exit 1 = failed capture
+- Media stays out of git. Attach to the PR so the forge hosts it. GitLab: `skills/development/build/implement/scripts/upload-evidence.mjs`
+- Run `skills/development/build/implement/scripts/evidence-check.sh <files> --before <b> --after <a>` first. Exit 1 = failed capture
 - Open every image and play every video. Blank frame, error page, or login wall = capture again
 - Before = checkout of the base branch, built on its own. Not this branch
 - Fake or local data only. No production rows, secrets, or real personal data
@@ -89,7 +89,7 @@ Match proof to the solution. Use the kinds already picked. A still image does no
 
 ## Not ready
 
-`skills/implement/scripts/proof-check.sh <body-file> <scope.json>` (put `kinds` from `kinds.json` into scope when present). Exit 1 lists `missing[]`. Then `check-evidence-dir.sh` and `check-pyramid.sh`. Then:
+`skills/development/build/implement/scripts/proof-check.sh <body-file> <scope.json>` (put `kinds` from `kinds.json` into scope when present). Exit 1 lists `missing[]`. Then `check-evidence-dir.sh` and `check-pyramid.sh`. Then:
 
 - A claim with no proof row
 - Still image standing in for a behavior
@@ -97,7 +97,7 @@ Match proof to the solution. Use the kinds already picked. A still image does no
 - Proof showing a failure: fix the product, capture again
 - Top-of-pyramid tests or scripts missing: resume the atdd or script implementer, not this stage
 
-By-eye checks live in [`review-proof`](../review-proof/review-proof.md). That skill is this phase's check, not a review stage.
+By-eye checks live in [`review-proof`](../../review/review-proof/review-proof.md). That skill is this phase's check, not a review stage.
 
 ## Chain
 

@@ -6,7 +6,7 @@ argument-hint: "<task> [phases=align,plan,implement,review,verify,watch,monitor]
 
 # Plan → Implement → Review → Verify → Watch
 
-Orchestrator drives. Each phase = own skill, run in order. Extends [plan-implement-review](../plan-implement-review/) with a [`verify-change`](../verify-change/verify-change.md) stage after review, then watch. Letters: P, I, R, V, W (PIRVW; APIRVW when align is on).
+Orchestrator drives. Each phase = own skill, run in order. Extends [plan-implement-review](../plan-implement-review/) with a [`verify-change`](../../build/verify-change/verify-change.md) stage after review, then watch. Letters: P, I, R, V, W (PIRVW; APIRVW when align is on).
 
 | Phase | Skill | Who runs it |
 |---|---|---|
@@ -15,7 +15,7 @@ Orchestrator drives. Each phase = own skill, run in order. Extends [plan-impleme
 | B Implement | `implement` | Background agents: feature, plus test and script when the plan names those rows |
 | C Review | `review` | Orchestrator (read-only) |
 | D Fix | `implement` again | Same implementer, resumed with `review-roundN.md` |
-| E Gate | `skills/plan-implement-review/scripts/regression-gate.sh` (`review` §4) | Orchestrator |
+| E Gate | `skills/development/chains/plan-implement-review/scripts/regression-gate.sh` (`review` §4) | Orchestrator |
 | V Verify | `verify-change` (alias `verify`) | Orchestrator |
 | F Watch | `watch` | Orchestrator, self-paced |
 | G Monitor | `monitor` | Orchestrator, self-paced, read-only, starts after change deployed to PROD |
@@ -52,14 +52,14 @@ Starting mid-chain needs that phase's input. Missing → ask once.
 
 ## 0. Setup
 
-1. Parse args: `skills/plan-implement-review/scripts/pir-args.sh "<args>"` → JSON `{phases, ticket, no_plan, implementer, fix_comments, max_rounds, window, cadence, task}`. Exit 2 (unknown phase, non-contiguous run, bad value) → ask once.
+1. Parse args: `skills/development/chains/plan-implement-review/scripts/pir-args.sh "<args>"` → JSON `{phases, ticket, no_plan, implementer, fix_comments, max_rounds, window, cadence, task}`. Exit 2 (unknown phase, non-contiguous run, bad value) → ask once.
    - `ticket` null → plain branch names, commits `<type>: <desc>`.
    - `implementer` null → cheap tier of orchestrator's model family.
 2. Vague term in task → one-line flag: what was said, what it could mean, which you assume.
 3. Repo location unknown → search by distinctive text. Several clones → ask.
    - Isolated work = fresh clone under scratch workspace (`<workspace>/<topic>/<repo>`).
    - Worktrees only for parallel implement slices (implement §Parallel slices). Merged and removed before phase ends.
-4. State: `skills/plan-implement-review/scripts/pir-state.sh init --topic <topic> --max-rounds <n>` (exit 3 = exists → `get`). Keys: [plan-implement-review](../plan-implement-review/) Configuration. Touch only via `get` / `set KEY=VALUE`.
+4. State: `skills/development/chains/plan-implement-review/scripts/pir-state.sh init --topic <topic> --max-rounds <n>` (exit 3 = exists → `get`). Keys: [plan-implement-review](../plan-implement-review/) Configuration. Touch only via `get` / `set KEY=VALUE`.
 5. Mark proof early: any behavior, screen, backend, or database change → `verify` phase when parsed phases include it. A range that ends at review does not add verify.
 
 ## A0. Align
@@ -73,7 +73,7 @@ Run `write-plan`. `no-plan` → skip; put 5-line inline checklist (scope, steps,
 **Check plan before B.** Review compares code to plan, so wrong plan passes review. Before spawning implementer, compare plan with user's own words and ticket:
 
 - Every user statement about domain (what a term means, what is stored or sent) appears in plan. Nothing contradicts it.
-- Each overloaded term uses glossary meaning ([glossary-overloaded-terms](../../rules/glossary-overloaded-terms.md)).
+- Each overloaded term uses glossary meaning ([glossary-overloaded-terms](../../../../rules/glossary-overloaded-terms.md)).
 - Any decision changing what is stored, sent, or returned → listed under **Needs your OK**.
 
 Mismatch, or anything under Needs your OK → stop, ask, even for local-only runs. Never settle silently in plan rationale.
@@ -90,7 +90,7 @@ Parallel slices follow implement §Parallel slices. Orchestrator owns merging an
 ## C–E. Review loop
 
 1. Run `review` on branch. Count blocking findings `k`. Review does not own proof.
-2. `skills/plan-implement-review/scripts/verdict.sh --round <r> --max <m> --blocking <k>` → `next`:
+2. `skills/development/chains/plan-implement-review/scripts/verdict.sh --round <r> --max <m> --blocking <k>` → `next`:
    - `gate` → `regression-gate.sh <repo> --base origin/<base>` (exit 3 = dirty tree). `pir-state.sh set regression_status=<status>`. Then `verdict.sh --phase gate --regression <status> …` and follow its `next`.
    - `done` → V when verify is in the run, else F when watch is in the run.
    - `fix` → write `review-roundN.md`, `inc-round`, resume same implementer, back to 1.
@@ -101,7 +101,7 @@ Parallel slices follow implement §Parallel slices. Orchestrator owns merging an
 
 Own stage, after the review loop reaches `done`. Not part of review.
 
-When phases include `verify`: run [`verify-change`](../verify-change/verify-change.md). It runs pyramid tests and plan-folder scripts already written; it does not write them. Docs, comments, renames, formatting, or any diff with no runtime behavior: light path (`kinds: []`, **no behavior change** line, no screenshots or scripts). Otherwise plan sibling folder + a lean PR description (evidence first, then one or two Try it lines). Blocking: `check-pyramid.sh`, `check-pr-body.sh`, `proof-check.sh` (with `kinds.json` when present), `check-evidence-dir.sh` when the folder exists, `evidence-check.sh` for media.
+When phases include `verify`: run [`verify-change`](../../build/verify-change/verify-change.md). It runs pyramid tests and plan-folder scripts already written; it does not write them. Docs, comments, renames, formatting, or any diff with no runtime behavior: light path (`kinds: []`, **no behavior change** line, no screenshots or scripts). Otherwise plan sibling folder + a lean PR description (evidence first, then one or two Try it lines). Blocking: `check-pyramid.sh`, `check-pr-body.sh`, `proof-check.sh` (with `kinds.json` when present), `check-evidence-dir.sh` when the folder exists, `evidence-check.sh` for media.
 
 Completion: pyramid rows pass, scripts ran, evidence on the PR, Try it a pointer not a walkthrough. The reviewer's job is looking at that and saying yes.
 
@@ -125,7 +125,7 @@ Interim note first (URL, gate result, evidence summary). Then run `watch <n>` wi
 
 Run `monitor` with `window=` (default `1h`) and `cadence=` (default `10m`).
 
-- Input: plan's Monitoring plan, else one built from diff ([write-plan](../write-plan/write-plan.md) §1).
+- Input: plan's Monitoring plan, else one built from diff ([write-plan](../../plan/write-plan/write-plan.md) §1).
 - Starts only when watch reports merged **and** deployed to PROD, with proof (deploy link or served version). Otherwise one line naming what's missing. Resume with `phases=monitor`.
 - Read-only: observe and report, never act.
 - `degraded` → stop, give evidence + recommended action, ask human.

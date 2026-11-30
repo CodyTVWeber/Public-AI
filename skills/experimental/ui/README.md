@@ -8,7 +8,7 @@ Screens a person can finish, that look considered.
 | [ui-interaction](../ui-interaction/ui-interaction.md) | Job, action, feedback, errors, states, access |
 | [ui-craft](../ui-craft/ui-craft.md) | Hierarchy, space, color, motion |
 
-[write-plan](../../write-plan/write-plan.md) names the job and the states. [implement](../../implement/implement.md) builds to this bar. [review-ui](../../review-ui/review-ui.md) checks the diff.
+[write-plan](../../development/plan/write-plan/write-plan.md) names the job and the states. [implement](../../development/build/implement/implement.md) builds to this bar. [review-ui](../../development/review/review-ui/review-ui.md) checks the diff.
 
 These three live under [experimental](../README.md). They are not in the core or support set.
 

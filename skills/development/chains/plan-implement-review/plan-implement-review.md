@@ -68,7 +68,7 @@ Provider-agnostic. Prefer **connected background agents** over detached shell pr
 
 ## Configuration (parse from user message)
 
-`skills/plan-implement-review/scripts/pir-args.sh --default plan,implement,review "<args>"` → JSON `{phases, ticket, plan_builder, no_plan, implementer, fix_comments, max_rounds, window, cadence, task}`. Exit 2 (unknown phase, gap in phases, bad value) → ask once.
+`skills/development/chains/plan-implement-review/scripts/pir-args.sh --default plan,implement,review "<args>"` → JSON `{phases, ticket, plan_builder, no_plan, implementer, fix_comments, max_rounds, window, cadence, task}`. Exit 2 (unknown phase, gap in phases, bad value) → ask once.
 
 | Key | Default | Notes |
 |-----|---------|-------|
@@ -77,7 +77,7 @@ Provider-agnostic. Prefer **connected background agents** over detached shell pr
 | `max-rounds` | `3` | Implement attempts (not review count alone) |
 | `phases=` · `plan-only` / `implement-only` / `review-only` / `verify-only` | `plan,implement,review` | Contiguous run of `align`, `plan`, `implement`, `review`, `verify`, `watch`, `monitor` (+ `window=`, `cadence=` for monitor). Aliases (`apir`, `apirw`, `apirvw`, `apirwm`, `pi`, `ir`, `pir`, `pirvw`, …) in [plan-implement-review-watch](../plan-implement-review-watch/) |
 
-State: `skills/plan-implement-review/scripts/pir-state.sh init --topic <topic> --max-rounds <n>` creates `/tmp/pir-<topic>/state.json` (exit 3 = exists → `get`). Read and write only via `pir-state.sh get [KEY]` · `set KEY=VALUE…` · `status`. Never hand-edit. Keys:
+State: `skills/development/chains/plan-implement-review/scripts/pir-state.sh init --topic <topic> --max-rounds <n>` creates `/tmp/pir-<topic>/state.json` (exit 3 = exists → `get`). Read and write only via `pir-state.sh get [KEY]` · `set KEY=VALUE…` · `status`. Never hand-edit. Keys:
 
 ```json
 {
@@ -132,7 +132,7 @@ Canonical rules: [`references/tracker-comments.md`](references/tracker-comments.
 - Before Phase A: read task's comments. Reuse any plan/PR they point to.
 - Milestones: **Plan** (after A), **Implement rN** (after each B), **Review rN** (after each C). Finishing skill posts. Orchestrator posts only if it didn't.
 
-Body: `skills/plan-implement-review/scripts/tracker-comment.sh <Plan|Implement rN|Review rN> <status> <url> [human-action]` prints it (≤ 3 lines, never posts). You post it.
+Body: `skills/development/chains/plan-implement-review/scripts/tracker-comment.sh <Plan|Implement rN|Review rN> <status> <url> [human-action]` prints it (≤ 3 lines, never posts). You post it.
 
 No task → no comments. Comments only. Never otherwise edit tracker task.
 
@@ -140,7 +140,7 @@ No task → no comments. Comments only. Never otherwise edit tracker task.
 
 Skip if `implement-only`, or plan exists and user says use it.
 
-**Canonical:** [`write-plan`](../write-plan/write-plan.md) (also `/write-plan`). Don't fork a second plan workflow. Load and execute **write-plan**.
+**Canonical:** [`write-plan`](../../plan/write-plan/write-plan.md) (also `/write-plan`). Don't fork a second plan workflow. Load and execute **write-plan**.
 
 1. `plan-builder=self` (default): orchestrator runs write-plan fully. On Cursor/Grok that orchestrator Task model is `cursor-grok-4.6-medium` (hard).
 2. `plan-builder=<profile-id>`: spawn that profile as background agent with `write-plan.md` + user task. Wait for draft plan PR URL. A spawned planner on Cursor/Grok uses Task `cursor-grok-4.6-medium`, not `composer-2.5`.
@@ -158,9 +158,9 @@ When user assigns model tiers to roles, **orchestrator must not pre-digest subst
 
 ## Phase B: Implement (round N)
 
-**Canonical:** [`implement`](../implement/implement.md) (also `/implement`). Don't fork. Load and execute **implement** via implementer agents.
+**Canonical:** [`implement`](../../build/implement/implement.md) (also `/implement`). Don't fork. Load and execute **implement** via implementer agents.
 
-When the plan **Verification** table has rows, spawn **three** background agents in one wave (disjoint paths; overlap → sequence). Pyramid contract: [`pyramid`](../verify-change/references/pyramid.md).
+When the plan **Verification** table has rows, spawn **three** background agents in one wave (disjoint paths; overlap → sequence). Pyramid contract: [`pyramid`](../../build/verify-change/references/pyramid.md).
 
 | Role | Prompt `role=` | Owns | Round pool |
 | --- | --- | --- | --- |
@@ -170,7 +170,7 @@ When the plan **Verification** table has rows, spawn **three** background agents
 
 CLI fallback `run-implementer.sh` is the feature role only. ATDD and script roles are connected background agents.
 
-Before every **feature** attempt (launch or resume): `skills/plan-implement-review/scripts/pir-state.sh inc-round --topic <topic>`. Exit 3 = rounds spent → hand off. Never a 4th attempt. `run-implementer.sh` does this itself.
+Before every **feature** attempt (launch or resume): `skills/development/chains/plan-implement-review/scripts/pir-state.sh inc-round --topic <topic>`. Exit 3 = rounds spent → hand off. Never a 4th attempt. `run-implementer.sh` does this itself.
 
 ### Preferred: background agent (connected)
 
@@ -189,7 +189,7 @@ Before every **feature** attempt (launch or resume): `skills/plan-implement-revi
 
 ### Fallback only: detached CLI
 
-Use `skills/plan-implement-review/scripts/run-implementer.sh` only if background agents unavailable. It validates profile and CLI, counts round, stores `session_id` via `pir-state.sh`, prints JSON `{round, profile, model, session_id, exit_code, out, err}`. Exit 3 = rounds spent. Exit 1 = implementer CLI failed (see `err`).
+Use `skills/development/chains/plan-implement-review/scripts/run-implementer.sh` only if background agents unavailable. It validates profile and CLI, counts round, stores `session_id` via `pir-state.sh`, prints JSON `{round, profile, model, session_id, exit_code, out, err}`. Exit 3 = rounds spent. Exit 1 = implementer CLI failed (see `err`).
 
 Project rules: repo forbids worktrees → parallel slices use `--mode clone`. Otherwise isolated work = fresh clone. Worktrees only for parallel implement slices (implement §Parallel slices), merged and removed before phase ends.
 
@@ -204,7 +204,7 @@ Project rules: repo forbids worktrees → parallel slices use `--mode clone`. Ot
 - Project `AGENTS.md` / migration rules if present
 - "You are the cheap/fast implementer; keep changes minimal and plan-faithful"
 - `role=feature|atdd|script` (PIR sets this; standalone implement defaults to all roles the plan names)
-- Commit messages in repo's numbered format: `skills/plan-implement-review/scripts/commit-msg.sh <branch> <item>...`
+- Commit messages in repo's numbered format: `skills/development/chains/plan-implement-review/scripts/commit-msg.sh <branch> <item>...`
 - Work from tracker task → one **Implement rN** comment per `plan-implement-review/references/tracker-comments.md`. Comments only, never edit task.
 
 ## Phase C: Review
@@ -215,7 +215,7 @@ Review does not own proof. Verify runs when parsed phases include it. Docs-only 
 2. Prefer project review skill. Else structured findings:
    - Severity: bug | suggestion | nit
    - File:line, description, fix suggestion
-3. Count blocking findings (bug severity) `k`. Then `skills/plan-implement-review/scripts/verdict.sh --round <r> --max <m> --blocking <k>` → `{next, reason}` (`r`, `m` = `pir-state.sh get round` / `get max_rounds`):
+3. Count blocking findings (bug severity) `k`. Then `skills/development/chains/plan-implement-review/scripts/verdict.sh --round <r> --max <m> --blocking <k>` → `{next, reason}` (`r`, `m` = `pir-state.sh get round` / `get max_rounds`):
 
 | next | Do |
 |---|---|
@@ -247,7 +247,7 @@ If review finds product/plan gap:
 
 ### Command
 
-`skills/plan-implement-review/scripts/regression-gate.sh <repo-dir> --base origin/<base>` → `{status, command, source, log_tail}`. Exit 3 = dirty tree → commit or stash first.
+`skills/development/chains/plan-implement-review/scripts/regression-gate.sh <repo-dir> --base origin/<base>` → `{status, command, source, log_tail}`. Exit 3 = dirty tree → commit or stash first.
 
 - Discovery order (also in `--help`): documented gate → explicit regression script/target → lint → typecheck → unit-test chain. Nothing found → `skipped`. Give reason in final report.
 - `pir-state.sh set regression_status=<status> regression_command=<command>`
@@ -270,7 +270,7 @@ Run on **implement branch** tip. Never substitute unit tests alone when full reg
 
 ## Phase V: Verify
 
-Own stage after review and the gate, before watch. Run only when verify is in the parsed phases. Run [`verify-change`](../verify-change/verify-change.md). Completion: kinds picked, evidence on the PR, Try it a pointer. The reviewer's job is looking at that and saying yes. Thin description → stay here and fill it. Product wrong → `verdict.sh --phase verify --round <verify_round> --max <max_verify_rounds> --blocking <k>`. `fix` → `inc-verify-round` (exit 3 = extra rounds spent → hand off), resume implementer, Phase C then E then V. Up to 3 extra implement → review cycles, separate from `max_rounds`. CLI fallback: `PIR_VERIFY_ROUND=1`.
+Own stage after review and the gate, before watch. Run only when verify is in the parsed phases. Run [`verify-change`](../../build/verify-change/verify-change.md). Completion: kinds picked, evidence on the PR, Try it a pointer. The reviewer's job is looking at that and saying yes. Thin description → stay here and fill it. Product wrong → `verdict.sh --phase verify --round <verify_round> --max <max_verify_rounds> --blocking <k>`. `fix` → `inc-verify-round` (exit 3 = extra rounds spent → hand off), resume implementer, Phase C then E then V. Up to 3 extra implement → review cycles, separate from `max_rounds`. CLI fallback: `PIR_VERIFY_ROUND=1`.
 
 ## Round budget
 

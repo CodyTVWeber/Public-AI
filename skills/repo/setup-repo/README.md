@@ -7,14 +7,14 @@ Claude Code hooks are optional.
 
 ## Fast start
 
-npm consumer: `npm i -D public-ai-sync` and [wire the consumer](../../packages/public-ai-sync/README.md#wire-a-consumer). This bootstrap copies tracked files; use it for `--profile local` or a repo with no npm.
+npm consumer: `npm i -D public-ai-sync` and [wire the consumer](../../../packages/public-ai-sync/README.md#wire-a-consumer). This bootstrap copies tracked files; use it for `--profile local` or a repo with no npm.
 
 ```bash
-skills/setup-repo/scripts/detect-repo.sh /path/to/repo      # read-only profile + recommendation
-skills/setup-repo/scripts/bootstrap.sh   /path/to/repo      # plan (default): writes nothing
-skills/setup-repo/scripts/bootstrap.sh   /path/to/repo --apply --yes
-skills/setup-repo/scripts/bootstrap.sh   /path/to/repo --local --apply --yes   # same guardrails, tracked files unchanged
-skills/setup-repo/scripts/verify-repo.sh /path/to/repo      # hooks active, settings valid, analyzer bites, drift
+skills/repo/setup-repo/scripts/detect-repo.sh /path/to/repo      # read-only profile + recommendation
+skills/repo/setup-repo/scripts/bootstrap.sh   /path/to/repo      # plan (default): writes nothing
+skills/repo/setup-repo/scripts/bootstrap.sh   /path/to/repo --apply --yes
+skills/repo/setup-repo/scripts/bootstrap.sh   /path/to/repo --local --apply --yes   # same guardrails, tracked files unchanged
+skills/repo/setup-repo/scripts/verify-repo.sh /path/to/repo      # hooks active, settings valid, analyzer bites, drift
 ```
 
 Then wire the linter snippet for the stack (SKILL.md step 7). Output contract: JSON on stdout, text on stderr;
@@ -108,7 +108,7 @@ cannot silently delete: make the jobs required and protect the CI files with cod
 ## Bare install
 
 ```bash
-skills/setup-repo/scripts/install.sh /path/to/repo
+skills/repo/setup-repo/scripts/install.sh /path/to/repo
 ```
 
 The only code that copies files into a target; `bootstrap.sh` decides, merges JSON and AGENTS.md, and calls it for every copy (core files and add-ons).

@@ -7,7 +7,7 @@ export const MARKER_BEGIN = "<!-- ai-guardrails:begin -->";
 export const MARKER_END = "<!-- ai-guardrails:end -->";
 export const NO_PIPELINE = "No pipeline jobs installed: local and Claude hooks are the guardrails.";
 const ALWAYS_INSTALLED = ["scripts"];
-const PUBLIC_AI_VAR = '"$PUBLIC_AI_DIR"/skills/setup-repo/scripts/';
+const PUBLIC_AI_VAR = '"$PUBLIC_AI_DIR"/skills/repo/setup-repo/scripts/';
 const INSTALLED_LINES = {
   rules: "Rules: `.claude/rules/` holds clean-code, ban-comments, ban-worktrees, small-mrs, docs-current-or-dated and research-latest-main.",
   scripts: "Analyzer, size gate and git-command scanner: `scripts/clean-code/`.",

@@ -1,6 +1,6 @@
 # Conversation with humans
 
-Every human-visible message: chat, voice, email, tickets, comments, forge threads. Not PR-only. PR section shape is [skills/verify-change/assets/pr-body.md](../skills/verify-change/assets/pr-body.md) (template + `check-pr-body.sh`); conversation rules here do not replace it.
+Every human-visible message: chat, voice, email, tickets, comments, forge threads. Not PR-only. PR section shape is [skills/development/build/verify-change/assets/pr-body.md](../skills/development/build/verify-change/assets/pr-body.md) (template + `check-pr-body.sh`); conversation rules here do not replace it.
 
 | Topic | Rule |
 |---|---|

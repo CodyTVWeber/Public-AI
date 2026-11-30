@@ -8,36 +8,36 @@ argument-hint: "[topic or task to plan] [align=<path>]"
 
 Write one plan markdown file, then **commit, push, and ensure a PR exists** (create only if none). That full sequence is done. Not an optional follow-up.
 
-AI-agnostic: any agent that can edit files and run git, `gh` or `glab`. Helpers: `skills/plan-implement-review/scripts/` (repo-root-relative); each has `--help`.
+AI-agnostic: any agent that can edit files and run git, `gh` or `glab`. Helpers: `skills/development/chains/plan-implement-review/scripts/` (repo-root-relative); each has `--help`.
 
 ## When to use
 
 - User asks to "make a plan", "write a plan doc", `/write-plan`, `/plan`
 - Before multi-step work that should leave a durable record
 - Phase A of **plan-implement-review** (plan builder role)
-- [delegate-work](../../rules/delegate-work.md) hands a plan here when it is more than a tiny note
+- [delegate-work](../../../../rules/delegate-work.md) hands a plan here when it is more than a tiny note
 
-Not for one-off bug fixes or already-finished work. After the plan exists, hand off with [`implement`](../implement/implement.md) (that skill spawns; it does not write).
+Not for one-off bug fixes or already-finished work. After the plan exists, hand off with [`implement`](../../build/implement/implement.md) (that skill spawns; it does not write).
 
 ## Tracker comments
 
-Work from a **tracker task** (e.g. Asana): follow [`../plan-implement-review/references/tracker-comments.md`](../plan-implement-review/references/tracker-comments.md). It is canonical; do not copy it here.
+Work from a **tracker task** (e.g. Asana): follow [`../plan-implement-review/references/tracker-comments.md`](../../chains/plan-implement-review/references/tracker-comments.md). It is canonical; do not copy it here.
 
 - Read existing comments **before** writing. If they already point at a plan/PR for this task, reuse it (overrides "always a new branch" in §0)
 - After the plan PR exists, post **one Plan** comment. No task, no comments
 
 ## Align first
 
-1. `skills/align/scripts/assess.sh "<task>"` (absent → skip). `suggest_align` true → say why in one line (`reasons`), run [`align`](../align/align.md). Do not plan until `Aligned: yes`. Declined → write "align skipped by user" in Context
-   - Plan spans repos or ≥3 slices → Context: `Lead: project AI per repo` ([implement §Project AI](../implement/implement.md))
+1. `skills/development/plan/align/scripts/assess.sh "<task>"` (absent → skip). `suggest_align` true → say why in one line (`reasons`), run [`align`](../align/align.md). Do not plan until `Aligned: yes`. Declined → write "align skipped by user" in Context
+   - Plan spans repos or ≥3 slices → Context: `Lead: project AI per repo` ([implement §Project AI](../../build/implement/implement.md))
 2. Align dir exists (`docs/align/<topic>/`, or `align=<path>`): `spec.md` is the scope source. Fold spec, ADRs, glossary into the plan once (Terms, Decisions, Acceptance criteria sections). Never commit or link the align dir. `(non-blocking)` open questions → Risks. `Aligned: no` or a `(blocking)` question → stop and ask
-3. `ui` true: before planning, ask once for Figma link(s) (none → plan from the repo's design system, say so) and run [figma-fidelity](../align/references/figma-fidelity.md). Plan carries its **Design source of truth** table; implementer and reviewer treat only `exact` frames as pixel-authority. Also name the job, the primary action, and empty, loading, error, and success ([ui](../experimental/ui/ui.md))
+3. `ui` true: before planning, ask once for Figma link(s) (none → plan from the repo's design system, say so) and run [figma-fidelity](../align/references/figma-fidelity.md). Plan carries its **Design source of truth** table; implementer and reviewer treat only `exact` frames as pixel-authority. Also name the job, the primary action, and empty, loading, error, and success ([ui](../../../experimental/ui/ui.md))
 
 ## Discover first (Discovery and Technical Planning tasks)
 
 Applies when ticket type is Discovery or Technical Planning, or user says the plan starts from unknowns. Skip when scope is known.
 
-1. Run [`discover`](../discover/SKILL.md) on the ticket's question. Targets: repos and forge projects the ticket names, else inferred. One wave, ≤8 scouts; forge slice optional. Read-only; writes nothing
+1. Run [`discover`](../../../understand/discover/SKILL.md) on the ticket's question. Targets: repos and forge projects the ticket names, else inferred. One wave, ≤8 scouts; forge slice optional. Read-only; writes nothing
 2. Output into the plan:
    - **Answer**, **Corrections** → Context, Why this approach
    - **Gaps** → concrete steps or open questions
@@ -47,7 +47,7 @@ Applies when ticket type is Discovery or Technical Planning, or user says the pl
 
 ## Planner host (lead agent)
 
-Any host that can plan, write the plan file, then delegate to implementers can run this skill as the lead ([implement §Project AI](../implement/implement.md)). The plan file in the repo is the contract; host-native plan stores are drafts.
+Any host that can plan, write the plan file, then delegate to implementers can run this skill as the lead ([implement §Project AI](../../build/implement/implement.md)). The plan file in the repo is the contract; host-native plan stores are drafts.
 
 | Host | Plan surface | Delegation |
 |---|---|---|
@@ -66,7 +66,7 @@ Any host that can plan, write the plan file, then delegate to implementers can r
 Before writing any plan file, leave the current feature branch and start clean. **Exception:** tracker comments already point at a plan/PR for this task → reuse that head (see Tracker comments).
 
 1. Uncommitted work on the current branch: never mix into the plan branch. Exception: an untracked align dir moves aside, then back once the branch exists; it stays uncommitted
-2. `skills/plan-implement-review/scripts/fresh-branch.sh <branch-name>`: fetches, creates the branch from `origin/<default>` only. Prefer plan header `**Branch:**` (e.g. `plan/<topic>`)
+2. `skills/development/chains/plan-implement-review/scripts/fresh-branch.sh <branch-name>`: fetches, creates the branch from `origin/<default>` only. Prefer plan header `**Branch:**` (e.g. `plan/<topic>`)
    - Exit 3 (dirty tree, fetch failed, branch exists) → stop, tell the user. Never invent a base. Never stash
    - **Never** branch from, or write the plan on top of, feature-branch commits
 3. Only then: write the plan under `docs/plans/…`
@@ -91,7 +91,7 @@ Before writing any plan file, leave the current feature branch and start clean. 
 
 ## 1a. Monitoring plan (changes that deploy)
 
-A run whose phases include `monitor` (`apirwm`, `m`, `phases=…,monitor`), or a user who asks for one, carries a **Monitoring plan** section. Otherwise offer it in one line for a change that deploys, and move on. Build from [`monitoring-plan.md`](../monitor/assets/templates/monitoring-plan.md); `skills/monitor/scripts/check-plan.sh <plan>` exits 0.
+A run whose phases include `monitor` (`apirwm`, `m`, `phases=…,monitor`), or a user who asks for one, carries a **Monitoring plan** section. Otherwise offer it in one line for a change that deploys, and move on. Build from [`monitoring-plan.md`](../../ship/monitor/assets/templates/monitoring-plan.md); `skills/development/ship/monitor/scripts/check-plan.sh <plan>` exits 0.
 
 - Signals derive from acceptance criteria (align spec `AC-n` ids when present). Every criterion maps to a signal
 - Baseline captured **before** deploy: name when and how (query, time range)
@@ -102,7 +102,7 @@ A run whose phases include `monitor` (`apirwm`, `m`, `phases=…,monitor`), or a
 
 Runtime change: a **Verification** section. Contract for ATDD and script implementers. Observables the human agreed in align or in this plan. Implementation under them may change; these tests should not. Unit tests stay out.
 
-`skills/verify-change/scripts/check-pyramid.sh <plan>` exits 0. Shape: [pyramid](../verify-change/references/pyramid.md).
+`skills/development/build/verify-change/scripts/check-pyramid.sh <plan>` exits 0. Shape: [pyramid](../../build/verify-change/references/pyramid.md).
 
 | Layer | What | Cases | Writer |
 | --- | --- | --- | --- |
@@ -119,7 +119,7 @@ No runtime: `No runtime change: pyramid skipped.` under **Verification**.
 1. Confirm still on the plan branch from §0 (base = `origin/main`, only plan commits). If an **open PR already exists for this topic/plan**, prefer that PR's **head branch** (checkout + push there) over a brand-new branch
 2. Commit **only** the plan file(s), never the align dir. `git status` first. Do not sweep unrelated dirt
 3. Push with `-u`
-4. **PR: check before create. Never open a second PR for the same work.** `skills/plan-implement-review/scripts/pr-find.sh <branch> <topic-token>` (token = kebab topic slug or task id; read-only). Act on `action`:
+4. **PR: check before create. Never open a second PR for the same work.** `skills/development/chains/plan-implement-review/scripts/pr-find.sh <branch> <topic-token>` (token = kebab topic slug or task id; read-only). Act on `action`:
    - `reuse` → push to `head_pr`; optionally refresh title/body (`gh pr edit` / `glab mr update`)
    - `conflict` (exit 1) → same-topic PR on another head (`topic_prs`): check out that head and land the plan there, or stop and report. Never create
    - `create` → open a **draft** PR/MR against the default branch (`gh pr create --draft` / `glab mr create --draft`). Short title; body = plan summary + Verification rows from §1b
@@ -153,8 +153,8 @@ Plan builder inside `/plan-implement-review`:
 
 ## Related
 
-- Sibling skill [`implement`](../implement/implement.md) (`/implement`): codes the plan; same one-PR rules
-- [`plan-implement-review`](../plan-implement-review/plan-implement-review.md): full loop
-- [`discover`](../discover/SKILL.md): parallel scouts for the context a discovery or technical-planning plan starts from
+- Sibling skill [`implement`](../../build/implement/implement.md) (`/implement`): codes the plan; same one-PR rules
+- [`plan-implement-review`](../../chains/plan-implement-review/plan-implement-review.md): full loop
+- [`discover`](../../../understand/discover/SKILL.md): parallel scouts for the context a discovery or technical-planning plan starts from
 - [`align`](../align/align.md): spec, ADRs, glossary this plan folds in; [figma-fidelity](../align/references/figma-fidelity.md): design frame check
-- [`monitor`](../monitor/monitor.md): runs the Monitoring plan after the PROD deploy
+- [`monitor`](../../ship/monitor/monitor.md): runs the Monitoring plan after the PROD deploy

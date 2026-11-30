@@ -30,7 +30,7 @@ link_home ~/.gemini GEMINI.md
 
 ln -sfn "$repo/AI-setup/statusline-command.sh" ~/.claude/statusline-command.sh
 chmod +x "$repo/AI-setup/statusline-command.sh"
-ln -sfn "$repo/skills/implement" ~/.claude/skills/implement
+ln -sfn "$repo/skills/development/build/implement" ~/.claude/skills/implement
 ```
 
 Statusline in `~/.claude/settings.json`:
@@ -42,7 +42,7 @@ Statusline in `~/.claude/settings.json`:
 }
 ```
 
-Links in `AGENTS.md` to `../rules/` resolve inside this repo. When the file is copied or symlinked elsewhere, copy `rules/` next to it or install the rules per repo with `skills/setup-repo`.
+Links in `AGENTS.md` to `../rules/` resolve inside this repo. When the file is copied or symlinked elsewhere, copy `rules/` next to it or install the rules per repo with `skills/repo/setup-repo`.
 
 ## Behavior
 

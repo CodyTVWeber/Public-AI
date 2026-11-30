@@ -56,6 +56,21 @@ printf '#!/bin/sh\necho older\n' > "$repo2/.git/hooks/commit-msg.bak"
 out="$(cd "$repo2" && scripts/install-hooks.sh 2>&1)"; assert_rc "refuses to clobber when .bak taken" 3 $?
 assert_contains "foreign commit-msg untouched" "$(cat "$repo2/.git/hooks/commit-msg")" "other"
 
+repo10="$TMPROOT/repo10"
+new_repo "$repo10"
+mkdir -p "$repo10/scripts/lint" "$repo10/skills/g"
+cp "$here/../check-privacy.sh" "$here/../install-hooks.sh" "$repo10/scripts/"
+cp "$here/../lint/check-links.sh" "$repo10/scripts/lint/"
+: > "$repo10/.privacyallow"
+(cd "$repo10" && scripts/install-hooks.sh >/dev/null 2>&1)
+printf '[gone](missing.md)\n' > "$repo10/skills/g/a.md"
+git -C "$repo10" add -- skills/g/a.md
+out="$(git -C "$repo10" commit -m 'docs: link' 2>&1)"; assert_rc "pre-commit blocks a broken link" 1 $?
+assert_contains "names the broken link" "$out" "skills/g/a.md -> missing.md"
+printf '# ok\n' > "$repo10/skills/g/missing.md"
+git -C "$repo10" add -- skills/g/missing.md
+git -C "$repo10" commit -q -m 'docs: link' >/dev/null 2>&1; assert_rc "pre-commit passes once the link resolves" 0 $?
+
 repo3="$TMPROOT/repo3"
 new_repo "$repo3"
 mkdir -p "$repo3/scripts/clean-code"
@@ -88,11 +103,11 @@ assert_contains "legacy hook upgraded" "$(cat "$repo4/.git/hooks/pre-commit")" "
 
 repo5="$TMPROOT/repo5"
 new_repo "$repo5"
-mkdir -p "$repo5/scripts" "$repo5/skills/setup-repo/assets/scripts"
+mkdir -p "$repo5/scripts" "$repo5/skills/repo/setup-repo/assets/scripts"
 cp "$here/../check-privacy.sh" "$here/../install-hooks.sh" "$repo5/scripts/"
 : > "$repo5/.privacyallow"
-printf '#!/usr/bin/env bash\necho canonical-ran >&2\nexit 1\n' > "$repo5/skills/setup-repo/assets/scripts/check-clean-code.sh"
-chmod +x "$repo5/skills/setup-repo/assets/scripts/check-clean-code.sh"
+printf '#!/usr/bin/env bash\necho canonical-ran >&2\nexit 1\n' > "$repo5/skills/repo/setup-repo/assets/scripts/check-clean-code.sh"
+chmod +x "$repo5/skills/repo/setup-repo/assets/scripts/check-clean-code.sh"
 out="$(cd "$repo5" && scripts/install-hooks.sh 2>&1)"; assert_rc "install with canonical clean-code only" 0 $?
 printf 'z\n' > "$repo5/h.txt"
 git -C "$repo5" add -- h.txt
@@ -127,10 +142,10 @@ out="$(cd "$repo6" && .git/hooks/pre-push origin url 2>&1)"; assert_rc "pre-push
 
 repo7="$TMPROOT/repo7"
 new_repo "$repo7"
-mkdir -p "$repo7/scripts" "$repo7/skills/setup-repo/assets/scripts"
+mkdir -p "$repo7/scripts" "$repo7/skills/repo/setup-repo/assets/scripts"
 cp "$here/../check-privacy.sh" "$here/../install-hooks.sh" "$repo7/scripts/"
-printf '#!/usr/bin/env bash\nexit 1\n' > "$repo7/skills/setup-repo/assets/scripts/check-mr-size.sh"
-chmod +x "$repo7/skills/setup-repo/assets/scripts/check-mr-size.sh"
+printf '#!/usr/bin/env bash\nexit 1\n' > "$repo7/skills/repo/setup-repo/assets/scripts/check-mr-size.sh"
+chmod +x "$repo7/skills/repo/setup-repo/assets/scripts/check-mr-size.sh"
 (cd "$repo7" && scripts/install-hooks.sh >/dev/null 2>&1)
 (cd "$repo7" && .git/hooks/pre-push origin url >/dev/null 2>&1); assert_rc "pre-push falls back to the canonical size check" 1 $?
 
