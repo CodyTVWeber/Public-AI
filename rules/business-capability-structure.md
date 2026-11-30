@@ -37,6 +37,6 @@ Lift. Never sink. Humans or a later script may sink; agents do not.
 
 ## Thin structure rules
 
-This file is the parent. Later files name domains, nodes, and edges only. They do not restate this file.
+This file is the parent. Later files name domains, nodes, and edges only. They do not restate this file. Skills: [skills-tree](skills-tree.md).
 
 Enforced by: review.
