@@ -14,8 +14,8 @@ Symlinks skills from a Public-AI clone into <target>/.claude/skills/<name> (abso
 .git/info/exclude entry per link (.claude/skills/<name>), so the links stay local and uncommitted while the
 team's own skills in that directory stay visible. Entries for removed links are dropped on the next run.
   --skills-from PATH  clone to link from (default: $PUBLIC_AI_DIR; no other default)
-  --skills SET        core (default: write-plan, align, implement, review, watch, plan-implement-review-watch, plus support skills plan-implement-review, verify-change, monitor, review-*),
-                      core+aliases (core plus the one-line aliases, apirw, apirwm and code-review), all (every skill dir with a SKILL.md, found at any depth under skills/), none,
+  --skills SET        core (default: write-plan, align, implement, review, watch, plan-implement-review-watch, plus support skills plan-implement-review, verify-change, ticket, monitor, review-*),
+                      core+aliases (core plus the one-line aliases, apirw, apirwm, atpirw and code-review), all (every skill dir with a SKILL.md, found at any depth under skills/), none,
                       or a comma list of skill names
   --force             replace a link that points elsewhere (a real directory is never replaced)
   --dry-run           report only

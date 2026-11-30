@@ -10,6 +10,11 @@ Every skill in this pack, one class. Classes come from `skills/repo/setup-repo/a
 | `apirvw` | aliases | Align through watch |
 | `apirw` | aliases | Align through watch |
 | `apirwm` | aliases | Align through monitor |
+| `atpir` | aliases | Align, ticket, plan, implement, review |
+| `atpirvw` | aliases | Align, ticket, through watch |
+| `atpirvwm` | aliases | Align, ticket, through monitor |
+| `atpirw` | aliases | Align, ticket, through watch |
+| `atpirwm` | aliases | Align, ticket, through monitor |
 | `calendar-facts` | other | Calendar events that carry their own facts |
 | `check-work` | other | A verification pass over a diff |
 | `code-review` | aliases | Strict maintainability review |

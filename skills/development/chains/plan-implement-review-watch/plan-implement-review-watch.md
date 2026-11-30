@@ -1,7 +1,7 @@
 ---
 name: plan-implement-review-watch
-description: Run the full chain [align →] plan → implement → review → verify → watch [→ monitor] as separate skills, with a capped fix loop, a distinct verify stage after review, a final watch, and an optional post-deploy monitor. Use for "plan implement review watch", /plan-implement-review-watch, /pirw or /pirvw, /apir to start with align and stop after review, /apirw or /apirvw to start with align, or /apirwm to end with monitor.
-argument-hint: "<task> [phases=align,plan,implement,review,verify,watch,monitor] [ticket=X] [no-plan] [implementer=<cheap model>] [fix-comments=yes] [max-rounds=3] [window=1h] [cadence=10m]"
+description: Run the full chain [align → [ticket →]] plan → implement → review → verify → watch [→ monitor] as separate skills, with a capped fix loop, a distinct verify stage after review, a final watch, and an optional post-deploy monitor. Use for "plan implement review watch", /plan-implement-review-watch, /pirw or /pirvw, /apir to start with align and stop after review, /apirw or /apirvw to start with align, /atpirw or /atpirvwm to add the ticket phase after align, or /apirwm to end with monitor.
+argument-hint: "<task> [phases=align,ticket,plan,implement,review,verify,watch,monitor] [ticket=X] [no-plan] [implementer=<cheap model>] [fix-comments=yes] [max-rounds=3] [window=1h] [cadence=10m]"
 ---
 
 # Plan → Implement → Review → Verify → Watch
@@ -11,6 +11,7 @@ Orchestrator drives. Each phase = own skill, run in order. Extends [plan-impleme
 | Phase | Skill | Who runs it |
 |---|---|---|
 | A0 Align | `align` | Orchestrator, interactive |
+| A1 Ticket | `ticket` | Orchestrator, interactive. Skipped when a ticket exists |
 | A Plan | `write-plan` (alias `plan`) | Orchestrator |
 | B Implement | `implement` | Background agents: feature, plus test and script when the plan names those rows |
 | C Review | `review` | Orchestrator (read-only) |
@@ -22,7 +23,7 @@ Orchestrator drives. Each phase = own skill, run in order. Extends [plan-impleme
 
 ## Phases and aliases
 
-`phases=` picks a contiguous run of the seven skills. Default `plan` through `watch` (PIRVW). `align` and `monitor` only when asked. `pir-args` inserts `verify` after `review` only when the run includes watch and lacks verify. Aliases only set it:
+`phases=` picks a contiguous run of the eight skills; `ticket` is optional between `align` and `plan`. Default `plan` through `watch` (PIRVW). `align`, `ticket` (letter `t`), and `monitor` only when asked. `pir-args` inserts `verify` after `review` only when the run includes watch and lacks verify. Aliases only set it:
 
 | Phases | Short | Long |
 |---|---|---|
@@ -37,6 +38,10 @@ Orchestrator drives. Each phase = own skill, run in order. Extends [plan-impleme
 | plan → implement → review → verify → watch | `pirw`, `pirvw` | `plan-implement-review-watch` |
 | align → plan → implement → review → verify → watch | `apirw`, `apirvw` | — |
 | align → plan → implement → review → verify → watch → monitor | `apirwm` | — |
+| align → ticket → plan → implement → review | `atpir` | — |
+| align → ticket → plan → implement → review → verify → watch | `atpirw`, `atpirvw` | — |
+| align → ticket → plan → implement → review → verify → watch → monitor | `atpirwm`, `atpirvwm` | — |
+| ticket | `t` | — |
 | verify | `verify` | `verify-change` |
 | monitor | `m` | — |
 
@@ -44,6 +49,7 @@ Orchestrator drives. Each phase = own skill, run in order. Extends [plan-impleme
 
 Starting mid-chain needs that phase's input. Missing → ask once.
 - align: task or document
+- ticket: align topic dir with `Aligned: yes`
 - implement: plan path, ticket, or checklist
 - review: branch/PR (+ plan)
 - verify: branch/PR (+ plan path)
@@ -65,6 +71,10 @@ Starting mid-chain needs that phase's input. Missing → ask once.
 ## A0. Align
 
 Run `align`. Human first: restate the work, ask, end the turn. Do not write spec or plan until the human confirms the work and `alignment.md` says `Aligned: yes`. `Aligned: no` or blocking question → stay in A0. Pass topic dir to Plan as `align=<dir>`. Run alone (`phases=align`): report = doc paths + aligned state. Host cannot wait → stop after the first question; never continue the chain.
+
+## A1. Ticket
+
+Runs only when `ticket` is in the phases (alias letter `t`). Run `ticket` on the A0 topic dir. `scripts/find-ticket.sh` finds an existing ticket (arg, branch name, `Ticket:` in `alignment.md`) → skip, report it. Else draft, show, human yes, create, write `Ticket: <key or URL>` into `alignment.md`. No human this turn → print the draft, stop; never create. Plan, implement, and commits use that ticket for branch names and subjects.
 
 ## A. Plan
 

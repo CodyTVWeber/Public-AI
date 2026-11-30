@@ -8,6 +8,11 @@ Phase loops and one-line aliases over plan, implement, review, verify, watch.
 | [apirvw](apirvw/SKILL.md) | Align through watch |
 | [apirw](apirw/SKILL.md) | Align through watch |
 | [apirwm](apirwm/SKILL.md) | Align through monitor |
+| [atpir](atpir/SKILL.md) | Align, ticket, plan, implement, review |
+| [atpirvw](atpirvw/SKILL.md) | Align, ticket, through watch |
+| [atpirvwm](atpirvwm/SKILL.md) | Align, ticket, through monitor |
+| [atpirw](atpirw/SKILL.md) | Align, ticket, through watch |
+| [atpirwm](atpirwm/SKILL.md) | Align, ticket, through monitor |
 | [implement-review](implement-review/SKILL.md) | Implement, then review |
 | [implement-review-watch](implement-review-watch/SKILL.md) | Implement, review, then watch the PR |
 | [ir](ir/SKILL.md) | Implement, then review |

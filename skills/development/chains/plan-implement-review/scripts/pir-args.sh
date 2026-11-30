@@ -7,8 +7,9 @@ Usage: pir-args.sh [--default PHASES] "<argstring>"
   Parses a plan-implement-review argument string into JSON on stdout:
   {phases[],ticket,plan_builder,no_plan,implementer,fix_comments,max_rounds,window,cadence,task}
 Tokens:
-  phases=<list|alias>   comma list of align,plan,implement,review,verify,watch,monitor
-                        (contiguous, in order) or an alias. verify is inserted after
+  phases=<list|alias>   comma list of align,ticket,plan,implement,review,verify,watch,monitor
+                        (contiguous, in order; ticket optional between align and plan)
+                        or an alias. verify is inserted after
                         review when the list includes watch and lacks verify.
                         apirv and pirv list verify themselves. Ranges that end at
                         review do not insert
@@ -17,7 +18,8 @@ Tokens:
   no-plan               skip the plan phase (checklist in the implementer prompt)
   plan-only | implement-only | review-only | verify-only   same as phases=plan | implement | review | verify
   anything else         joins the task text
-Aliases: a align | ap align-plan | apir | apirv | apirw | apirvw | apirwm
+Aliases: a align | t ticket | ap align-plan | apir | apirv | apirw | apirvw | apirwm
+         atpir | atpirw | atpirvw | atpirwm | atpirvwm (align, ticket, then the rest)
          m monitor | pi plan-implement | ir implement-review | rw review-watch
          pir | pirv | pirw | pirvw | irw | verify
 --default PHASES  phases when none given (default: plan,implement,review,verify,watch)
@@ -32,6 +34,10 @@ ALL="plan,implement,review,verify,watch"
 alias_phases() {
   case "$1" in
     a) echo "align" ;;
+    t) echo "ticket" ;;
+    atpir) echo "align,ticket,plan,implement,review" ;;
+    atpirw|atpirvw) echo "align,ticket,$ALL" ;;
+    atpirwm|atpirvwm) echo "align,ticket,$ALL,monitor" ;;
     ap|align-plan) echo "align,plan" ;;
     apir|align-plan-implement-review) echo "align,plan,implement,review" ;;
     apirv) echo "align,plan,implement,review,verify" ;;
@@ -53,12 +59,13 @@ alias_phases() {
 phase_index() {
   case "$1" in
     align) echo 0 ;;
-    plan) echo 1 ;;
-    implement) echo 2 ;;
-    review) echo 3 ;;
-    verify) echo 4 ;;
-    watch) echo 5 ;;
-    monitor) echo 6 ;;
+    ticket) echo 1 ;;
+    plan) echo 2 ;;
+    implement) echo 3 ;;
+    review) echo 4 ;;
+    verify) echo 5 ;;
+    watch) echo 6 ;;
+    monitor) echo 7 ;;
     *) return 1 ;;
   esac
 }
@@ -94,7 +101,7 @@ validate_phases() {
   local IFS=,
   for p in $list; do
     idx="$(phase_index "$p")" || die "unknown phase: $p"
-    if (( prev >= 0 && idx != prev + 1 )); then
+    if (( prev >= 0 && idx != prev + 1 && ! (prev == 0 && idx == 2) )); then
       die "phases must be contiguous and in order: $list"
     fi
     prev=$idx

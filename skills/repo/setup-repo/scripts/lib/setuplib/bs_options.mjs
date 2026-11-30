@@ -25,8 +25,8 @@ Profiles:
   local     standard guardrails without changing tracked files (alias --local): hooks in .claude/settings.local.json,
             git hooks in .git/hooks, a note in .git/info/local-guardrails.md instead of AGENTS.md, every installed
             path in .git/info/exclude, install record in .git/info/local-guardrails.json; --with ci is refused
-Skills (--skills): core (write-plan, align, implement, review, watch, plan-implement-review-watch, plus the support skills they call: plan-implement-review, verify-change, monitor, review-*; default),
-  core+aliases (adds the one-line aliases, apirw, apirwm and code-review), all, none, or a comma list of names. The source is --skills-from PATH or
+Skills (--skills): core (write-plan, align, implement, review, watch, plan-implement-review-watch, plus the support skills they call: plan-implement-review, verify-change, ticket, monitor, review-*; default),
+  core+aliases (adds the one-line aliases, apirw, apirwm, atpirw and code-review), all, none, or a comma list of names. The source is --skills-from PATH or
   $PUBLIC_AI_DIR; with neither, the skills step is a manual step.
 Drift: .claude/ai-guardrails.json (local: .git/info/local-guardrails.json) records the source commit and a hash per
   installed file; --upgrade re-applies only files changed upstream and keeps locally modified ones unless --force.

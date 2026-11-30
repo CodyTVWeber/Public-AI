@@ -54,6 +54,22 @@ eq "align after watch rc" "$rc" 2
 run ""
 eq "default stays without align" "$(field .phases)" '["plan","implement","review","verify","watch"]'
 
+for pair in "t:ticket" "atpir:align,ticket,plan,implement,review" \
+  "atpirw:align,ticket,plan,implement,review,verify,watch" \
+  "atpirvw:align,ticket,plan,implement,review,verify,watch" \
+  "atpirwm:align,ticket,plan,implement,review,verify,watch,monitor" \
+  "atpirvwm:align,ticket,plan,implement,review,verify,watch,monitor" \
+  "ticket,plan:ticket,plan" "align,ticket:align,ticket" "align,ticket,plan:align,ticket,plan"; do
+  run "x phases=${pair%%:*}"
+  eq "ticket alias ${pair%%:*}" "$(jq -r '.phases | join(",")' <<<"$out")" "${pair#*:}"
+done
+run "x phases=ticket,implement"
+eq "ticket skips plan rc" "$rc" 2
+run "x phases=plan,ticket"
+eq "ticket after plan rc" "$rc" 2
+run "x phases=apirw ticket=tkt_7"
+eq "apirw keeps ticket phase out" "$(jq -r '.phases | join(",")' <<<"$out")" "align,plan,implement,review,verify,watch"
+
 run "x phases=m"
 eq "monitor alone rc" "$rc" 0
 eq "monitor alone" "$(field .phases)" '["monitor"]'

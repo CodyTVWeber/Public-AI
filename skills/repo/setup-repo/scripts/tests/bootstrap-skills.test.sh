@@ -6,8 +6,8 @@ new_tmp
 unset PUBLIC_AI_DIR
 
 clone="$TMPROOT/clone"; mkdir -p "$clone"; clone="$(cd "$clone" && pwd -P)"
-CORE="write-plan align implement review watch plan-implement-review-watch plan-implement-review verify-change monitor review-plan review-logic review-non-happy-logic review-tests review-security review-data review-ui review-dependencies review-infra review-concurrency review-code-quality review-proof"
-ALIASES="pirw ir irw rw pi pir review-watch implement-review implement-review-watch plan-implement plan verify apir apirw apirvw apirwm pirvw code-review"
+CORE="write-plan align implement review watch plan-implement-review-watch plan-implement-review verify-change ticket monitor review-plan review-logic review-non-happy-logic review-tests review-security review-data review-ui review-dependencies review-infra review-concurrency review-code-quality review-proof"
+ALIASES="pirw ir irw rw pi pir review-watch implement-review implement-review-watch plan-implement plan verify apir apirw apirvw apirwm atpir atpirw atpirvw atpirwm atpirvwm pirvw code-review"
 fake_clone "$clone" $CORE $ALIASES check-work setup-repo
 links_of() { jq -r '[.steps[] | select(.id == "skills") | .reason] | join(" ")' <<<"$1"; }
 linked() { (cd "$1/.claude/skills" 2>/dev/null && ls | tr '\n' ' ' | sed 's/ $//'); }
@@ -41,7 +41,7 @@ mkdir -p "$x/.claude/skills/team-skill"; printf 'x\n' > "$x/.claude/skills/team-
 apply "$x" >/dev/null
 assert_contains "team skill stays visible to git" "$(git -C "$x" status --porcelain --untracked-files=all)" ".claude/skills/team-skill/SKILL.md"
 assert_not_contains "created links are hidden" "$(git -C "$x" status --porcelain --untracked-files=all)" ".claude/skills/review"
-assert_eq "one entry per link" "21" "$(grep -c '^\.claude/skills/' "$x/.git/info/exclude")"
+assert_eq "one entry per link" "22" "$(grep -c '^\.claude/skills/' "$x/.git/info/exclude")"
 before="$(cat "$x/.git/info/exclude")"
 apply "$x" >/dev/null
 assert_eq "exclude entries are idempotent" "$before" "$(cat "$x/.git/info/exclude")"
