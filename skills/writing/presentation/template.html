@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>[Deck title]</title>
+<style>
+  :root {
+    --ink:#0e1a2f; --dim:#53627a; --accent:#2f6bff; --accent-hi:#8fb0ff; --warm:#f59e0b; --warm-ink:#b45309; --bad:#e5484d;
+    --panel:#fff; --line:#dbe2ee; --bg:#f6f8fd; --deep:#0a1224; --deep-2:#15285a;
+    --font:ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --radius: 1.2rem; --s1:.6rem; --s2: 1.2rem; --s3:2rem; --s4:3rem; --s5: 4.8rem;
+    --wash:color-mix(in srgb, var(--accent) 12%, transparent);
+    --glow-a:color-mix(in srgb, var(--accent) 55%, transparent);
+    --glow-b:color-mix(in srgb, var(--warm) 22%, transparent);
+    --shadow:0 .2rem .6rem rgba(14,26,47,.05), 0 1.4rem 3rem -1.2rem rgba(14,26,47,.18);
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html { font-size:min(1vw, 1.7778vh); }
+  html, body { height:100%; background:var(--deep); font-family:var(--font); overflow:hidden; -webkit-font-smoothing:antialiased; }
+  body { counter-reset:sec; }
+
+  .slide { position:absolute; inset:0; padding:4rem 8rem 6.4rem; display:flex; flex-direction:column; justify-content:center; gap:var(--s3); overflow:hidden;
+    color:var(--ink); background:radial-gradient(60rem 38rem at 100% 0%, var(--wash), transparent 70%), linear-gradient(165deg, #fff, var(--bg));
+    opacity:0; visibility:hidden; transform:translateY(.8rem); transition:opacity .35s ease, transform .35s ease, visibility 0s .35s; }
+  .slide.active { opacity:1; visibility:visible; transform:none; transition:opacity .35s ease, transform .35s ease; }
+  .slide > * { position:relative; z-index:1; }
+
+  .slide.dark, .slide.hero, .slide.section { --ink:#fff; --dim:#b9c6dd; --accent:var(--accent-hi); --warm-ink:var(--warm); --panel:rgba(255,255,255,.07); --line:rgba(255,255,255,.18); }
+  .slide.dark { background:radial-gradient(55rem 36rem at 0% 0%, var(--glow-a), transparent 70%), linear-gradient(160deg, var(--deep), var(--deep-2)); }
+  .slide.hero, .slide.section { align-items:center; text-align:center; justify-content:center;
+    background:radial-gradient(70rem 48rem at 88% -5%, var(--glow-a), transparent 65%), radial-gradient(48rem 36rem at 0% 105%, var(--glow-b), transparent 65%), linear-gradient(135deg, var(--deep), var(--deep-2)); }
+  .slide.hero::before, .slide.section::before { content:""; position:absolute; z-index:0; right:-16rem; top:-18rem; width:58rem; height:58rem; border-radius:50%; border: 3.2rem solid rgba(255,255,255,.04); }
+  .slide.hero::after, .slide.section::after { content:""; position:absolute; z-index:0; left:4rem; bottom:7rem; width:22rem; height:11rem; opacity:.5;
+    background:radial-gradient(circle, rgba(255,255,255,.35) .12rem, transparent .14rem) 0 0/1.6rem 1.6rem; }
+  .slide.section { counter-increment:sec; }
+  .slide.section::before { content:counter(sec, decimal-leading-zero); right:auto; top:auto; left:50%; top:50%; transform:translate(-50%, -50%); width:auto; height:auto; border:0; border-radius:0;
+    font-size:36rem; font-weight:800; line-height:1; letter-spacing:-.04em; color:rgba(255,255,255,.045); }
+
+  h1, h2, h3, th { font-weight:700; }
+  h1 { font-size: 5.8rem; line-height: 1.04; letter-spacing:-.03em; max-width:70rem; }
+  h2 { font-size: 3.5rem; line-height: 1.1; letter-spacing:-.02em; max-width:58rem; }
+  h2 small { display:block; font-size: 1.2rem; font-weight:700; color:var(--accent); text-transform:uppercase; letter-spacing:.16em; margin-bottom:var(--s1); }
+  h2::after { content:""; display:block; width:13rem; height: 1.1rem; margin-top:var(--s1); background:var(--accent);
+    -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12' preserveAspectRatio='none'%3E%3Cpath d='M3 8 C 40 2, 90 11, 130 5 S 185 4, 197 7' fill='none' stroke='black' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E") left/100% 100% no-repeat;
+    mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12' preserveAspectRatio='none'%3E%3Cpath d='M3 8 C 40 2, 90 11, 130 5 S 185 4, 197 7' fill='none' stroke='black' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E") left/100% 100% no-repeat; }
+  .hero h2::after, .section h2::after { margin-inline:auto; }
+  .section h2 { font-size:5rem; max-width:none; }
+  .section h2::after { width:20rem; height: 1.5rem; }
+  .hero h1 .dim { background:linear-gradient(90deg, var(--accent-hi), var(--warm)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  p, li { font-size:2rem; line-height: 1.4; }
+  .big { font-size: 2.6rem; line-height: 1.3; }
+  mark { color:inherit; background:linear-gradient(transparent 62%, color-mix(in srgb, var(--accent) 32%, transparent) 62%); }
+  .dim { color:var(--dim); } .accent { color:var(--accent); } .warm { color:var(--warm-ink); } .bad { color:var(--bad); } .center { text-align:center; }
+  .eyebrow { font-size: 1.5rem; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:var(--accent); }
+  .src { font-size: 1.05rem; color:var(--dim); }
+
+  .grid, .compare, .points { display:grid; gap:var(--s3); grid-template-columns:repeat(3, 1fr); }
+  .grid.two, .compare { grid-template-columns:repeat(2, 1fr); }
+  .grid.four { grid-template-columns:repeat(4, 1fr); }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:var(--s2) var(--s3); box-shadow:var(--shadow); position:relative; }
+  .dark .card, .hero .card { box-shadow:none; }
+  .card h3 { font-size: 1.7rem; color:var(--accent); margin-bottom:var(--s1); }
+  .card p { font-size: 1.4rem; color:var(--dim); }
+  .card.warm h3 { color:var(--warm-ink); } .card.bad h3 { color:var(--bad); }
+  .compare { gap:var(--s5); align-items:stretch; }
+  .compare .card { padding:var(--s3) var(--s4); }
+  .compare .card:first-child h3 { color:var(--dim); }
+  .compare .card:first-child { box-shadow:none; background:transparent; border-style:dashed; }
+  .compare .card:last-child { border-color:var(--accent); background:linear-gradient(160deg, var(--panel), var(--wash)); }
+  .compare .card + .card::before { content:""; position:absolute; left:-3.9rem; top:50%; width:3rem; height:3rem; margin-top:-1.5rem; border-radius:50%; background:var(--accent);
+    box-shadow:0 .4rem 1.2rem -.2rem color-mix(in srgb, var(--accent) 60%, transparent); }
+  .compare .card + .card::after { content:""; position:absolute; left:-2.75rem; top:50%; width:.7rem; height:.7rem; margin-top:-.45rem; border-top:.2rem solid #fff; border-right:.2rem solid #fff; transform:rotate(45deg); }
+
+  .points { counter-reset:pt; gap:var(--s4); }
+  .point { counter-increment:pt; display:flex; flex-direction:column; gap:var(--s2); align-items:flex-start; }
+  .point::before { content:counter(pt); width: 5.6rem; height: 5.6rem; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size: 2.6rem; font-weight:800; color:#fff;
+    background:linear-gradient(145deg, var(--accent), color-mix(in srgb, var(--accent) 60%, var(--deep-2))); box-shadow:0 .6rem 1.6rem -.4rem color-mix(in srgb, var(--accent) 60%, transparent); }
+  .dark .point::before { color:var(--deep); }
+  .point p { font-size: 2.2rem; line-height: 1.3; font-weight:600; }
+
+  .stat { display:flex; align-items:center; gap:var(--s5); }
+  .stat-circle { position:relative; flex:none; width:26rem; height:26rem; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
+  .stat-circle::before { content:""; position:absolute; inset:0; background:var(--warm);
+    -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cpath d='M96 12 C 160 8, 196 55, 188 110 C 180 160, 130 192, 80 186 C 30 180, 6 130, 14 85 C 22 40, 58 14, 106 17' fill='none' stroke='black' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;
+    mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cpath d='M100 12 C 160 8, 196 55, 188 110 C 180 160, 130 192, 80 186 C 30 180, 6 130, 14 85 C 22 40, 58 14, 106 17' fill='none' stroke='black' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat; }
+  .stat-circle b { font-size: 6.4rem; line-height:1; letter-spacing:-.03em; }
+  .stat-circle span { font-size: 1.4rem; color:var(--dim); margin-top:var(--s1); }
+
+  .table-wrap { border:1px solid var(--line); border-radius:var(--radius); background:var(--panel); overflow:hidden; }
+  table { border-collapse:collapse; width:100%; }
+  th, td { text-align:left; padding: 1.3rem 1.8rem; font-size: 1.6rem; border-bottom:1px solid var(--line); }
+  tr:last-child td { border-bottom:0; }
+  th { color:var(--accent); font-size: 1.2rem; text-transform:uppercase; letter-spacing:.12em; background:rgba(255,255,255,.04); }
+  td:first-child { font-weight:600; }
+  td.accent { font-weight:700; }
+
+  .loop { display:flex; align-items:center; gap:var(--s2); flex-wrap:wrap; }
+  .box { background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding: 1.1rem 1.8rem; font-size: 1.6rem; font-weight:600; text-align:center; box-shadow:var(--shadow); }
+  .box.warm { border-color:var(--warm); background:color-mix(in srgb, var(--warm) 10%, var(--panel)); }
+  .arrow { width:1rem; height:1rem; border-top:.28rem solid var(--accent); border-right:.28rem solid var(--accent); transform:rotate(45deg); margin:0 .6rem; }
+
+  .track { display:grid; grid-template-columns:repeat(var(--n, 5), 1fr); position:relative; margin:var(--s3) 0 var(--s2); }
+  .track::before { content:""; position:absolute; left:calc(50% / var(--n, 5)); right:calc(50% / var(--n, 5)); top: 4.5rem; height:.7rem; border-radius:1rem; background:var(--trk); }
+  .track.today { --trk:var(--warm); } .track.goal { --trk:var(--accent); }
+  .stop { display:flex; flex-direction:column; align-items:center; position:relative; z-index:1; text-align:center; }
+  .stop em { height: 2.8rem; display:flex; align-items:flex-end; font-style:normal; font-weight:600; font-size: 1.3rem; color:var(--warm-ink); padding-bottom:.5rem; }
+  .stop i { font-style:normal; display:flex; align-items:center; justify-content:center; width: 3.4rem; height: 3.4rem; border-radius:50%; background:var(--trk); color:#fff; font-weight:700; font-size: 1.6rem; border:.3rem solid #fff; }
+  .stop.pin i { box-shadow:0 0 0 .35rem var(--warm); }
+  .goal .stop.warm i { background:var(--warm); }
+  .stop span { margin-top:var(--s2); font-size: 1.5rem; font-weight:600; }
+  .stop u { text-decoration:none; margin-top:.7rem; font-size: 1.1rem; font-weight:700; padding:.3rem 1rem; border-radius:2rem; background:color-mix(in srgb, var(--accent) 14%, transparent); color:var(--accent); }
+  .stop u.strong { background:var(--accent); color:#fff; }
+  .stop u.warm { background:color-mix(in srgb, var(--warm) 22%, transparent); color:var(--warm-ink); }
+  .stop u.maybe { background:transparent; border:.15rem dashed var(--accent); }
+
+  .data { display:flex; gap:var(--s2); flex-wrap:wrap; align-items:stretch; }
+  .datum { flex:1 1 0; max-width:30rem; background:linear-gradient(160deg, var(--deep), var(--deep-2)); color:#fff; border-radius:var(--radius); padding:var(--s2) var(--s3); min-width:17rem; }
+  .datum b { font-size: 2.8rem; line-height: 1.1; letter-spacing:-.02em; }
+  .datum .us { color:var(--warm); } .datum .vs { font-size: 1.2rem; font-weight:500; color:#9fb3d1; }
+  .datum p { font-size: 1.15rem; color:#c4d1e6; margin-top:.3rem; }
+  .data .src { flex-basis:100%; }
+
+  .mock { width:62rem; border-radius:1rem; overflow:hidden; background:var(--panel); border:1px solid var(--line); box-shadow:var(--shadow); }
+  .mock::before { content:""; display:block; height: 2.6rem; border-bottom:1px solid var(--line); background:radial-gradient(circle, #ff5f57 .35rem, transparent .4rem) 1.2rem 50%/1.6rem 100% no-repeat, radial-gradient(circle, #febc2e .35rem, transparent .4rem) 2.8rem 50%/1.6rem 100% no-repeat, radial-gradient(circle, #28c840 .35rem, transparent .4rem) 4.4rem 50%/1.6rem 100% no-repeat, var(--bg); }
+  .mock img { display:block; width:100%; height:auto; }
+
+  .placeholder { border:.2rem dashed var(--warm); border-radius:var(--radius); padding:var(--s4) var(--s3); text-align:center; color:var(--warm-ink); font-size:2rem; font-weight:600;
+    background:repeating-linear-gradient(135deg, color-mix(in srgb, var(--warm) 9%, transparent) 0 1rem, transparent 1rem 2rem); }
+
+  .footer { position:fixed; left:0; right:0; bottom:0; padding: 1.6rem 8rem; display:flex; justify-content:space-between; font-size: 1.1rem; color:#8793aa; z-index:5; }
+  .on-dark .footer { color:#8fa0c0; }
+  .bar { position:fixed; left:0; top:0; height:.4rem; background:linear-gradient(90deg, var(--accent), var(--warm)); transition:width .3s; z-index:6; }
+  .notes { position:fixed; left:0; right:0; bottom:0; background:rgba(10,18,36,.96); color:#fff; padding:var(--s3) 8rem 3.6rem; font-size: 1.5rem; line-height: 1.45; display:none; z-index:9; border-top:.2rem solid var(--accent); }
+  .notes.on { display:block; }
+
+  @media (prefers-reduced-motion: reduce) { .slide, .slide.active, .bar { transition:none; transform:none; } }
+  [data-still] .slide, [data-still] .bar { transition:none !important; transform:none !important; }
+</style>
+</head>
+<body>
+<div class="bar" id="bar"></div>
+
+<section class="slide hero" data-notes="[Thesis in one sentence.]">
+  <p class="eyebrow">[Team or event]</p>
+  <h1>[Title.]<br><span class="dim">[Promise.]</span></h1>
+</section>
+
+<section class="slide" data-notes="[Problem in plain words.]">
+  <h2><small>The problem</small>[Problem headline.]</h2>
+  <div class="points">
+    <div class="point"><p>[Point]</p></div>
+    <div class="point"><p>[Point]</p></div>
+    <div class="point"><p>[Point]</p></div>
+  </div>
+</section>
+
+<section class="slide dark" data-notes="Source: [system, query, window, denominators]. Caveats: [list].">
+  <h2><small>Proof · [window]</small>[Claim the data proves.]</h2>
+  <div class="table-wrap">
+    <table>
+      <tr><th>Metric</th><th>[Them]</th><th>[Us]</th></tr>
+      <tr><td>[Metric / unit]</td><td class="accent">[n]</td><td>[n]</td></tr>
+      <tr><td>[Metric / unit]</td><td class="accent">[n]</td><td>[n]</td></tr>
+    </table>
+  </div>
+  <p class="src">[Source · window · denominators]</p>
+</section>
+
+<section class="slide" data-notes="[Solution in plain words.]">
+  <h2><small>The solution</small>[Solution headline.]</h2>
+  <div class="compare">
+    <div class="card"><h3>Today</h3><p class="big">[Today]</p></div>
+    <div class="card"><h3>Goal</h3><p class="big">[Goal]</p></div>
+  </div>
+</section>
+
+<section class="slide" data-notes="[Today, end to end.]">
+  <h2><small>[Start] → [end] · today</small>[Headline.]</h2>
+  <div class="track today" style="--n:3">
+    <div class="stop"><em>[Owner]</em><i>1</i><span>[Stage]</span><u class="warm">[Tag]</u></div>
+    <div class="stop pin"><em>[Owner]</em><i>2</i><span>[Stage]</span><u class="warm">[Tag]</u></div>
+    <div class="stop"><em>[Owner]</em><i>3</i><span>[Stage]</span><u class="warm">[Tag]</u></div>
+  </div>
+  <p class="big dim center">[Caption.]</p>
+</section>
+<section class="slide" data-notes="[Goal, end to end.]">
+  <h2><small>[Start] → [end] · goal</small>[Headline.]</h2>
+  <div class="track goal" style="--n:3">
+    <div class="stop warm"><em>[Owner]</em><i>1</i><span>[Stage]</span><u class="warm">[Tag]</u><u class="strong">[Win]</u></div>
+    <div class="stop pin"><em>[Owner]</em><i>2</i><span>[Stage]</span><u class="strong">[Win]</u></div>
+    <div class="stop"><em>[Owner]</em><i>3</i><span>[Stage]</span><u class="maybe">[Potential]</u></div>
+  </div>
+  <p class="big dim center">[Caption.]</p>
+</section>
+
+<section class="slide section" data-notes="[What this section covers.]">
+  <h2><small>Section</small>[Section title]</h2>
+</section>
+
+<section class="slide" data-notes="[Detail; data source and caveats.]">
+  <h2><small>[Section · topic]</small>[Headline.]</h2>
+  <div class="grid">
+    <div class="card"><h3>[Fact]</h3><p>[One line.]</p></div>
+    <div class="card"><h3>[Fact]</h3><p>[One line.]</p></div>
+    <div class="card warm"><h3>[Contrast]</h3><p>[One line.]</p></div>
+  </div>
+  <div class="loop">
+    <div class="box">[Step]</div><span class="arrow"></span>
+    <div class="box">[Step]</div><span class="arrow"></span>
+    <div class="box warm">[Step]</div>
+  </div>
+  <div class="data">
+    <div class="datum"><b><span class="us">[n]</span> <span class="vs">vs</span> [n]</b><p>[Metric]</p></div>
+    <p class="src">[Source · window]</p>
+  </div>
+</section>
+
+<section class="slide" data-notes="[Source.]">
+  <h2><small>[Topic]</small>[Headline.]</h2>
+  <div class="stat">
+    <div class="stat-circle"><b>[n]</b><span>[unit]</span></div>
+    <p class="big">[What the number means.]</p>
+  </div>
+</section>
+
+<section class="slide" data-notes="[What is missing and who supplies it.]">
+  <h2><small>[Topic]</small>[Headline.]</h2>
+  <div class="placeholder">[Data pending: what goes here]</div>
+</section>
+
+<section class="slide" data-notes="[What the screenshot shows.]">
+  <h2><small>[Topic]</small>[Headline.]</h2>
+  <div class="mock"><img src="[screenshot.png]" alt="[alt]"></div>
+</section>
+
+<section class="slide hero" data-notes="[The decision you want.]">
+  <p class="eyebrow">The decision</p>
+  <h2>[Question or ask?]</h2>
+  <p class="big accent">[Next step.]</p>
+</section>
+
+<div class="footer"><span>[Deck title]</span><span id="count"></span><span>← → navigate · N notes · F fullscreen</span></div>
+<div class="notes" id="notes"></div>
+
+<script>
+  const slides = [...document.querySelectorAll('.slide')];
+  const bar = document.getElementById('bar'), count = document.getElementById('count'), notes = document.getElementById('notes');
+  const clamp = n => Math.max(0, Math.min(slides.length - 1, n));
+  let i = clamp((parseInt(location.hash.slice(1)) || 1) - 1);
+  if (/[?&]still\b/.test(location.search)) document.documentElement.dataset.still = '';
+  function show(n) {
+    i = clamp(n);
+    slides.forEach((s, k) => { s.classList.toggle('active', k === i); s.setAttribute('aria-hidden', k !== i); });
+    document.body.classList.toggle('on-dark', slides[i].matches('.hero, .section, .dark'));
+    bar.style.width = ((i + 1) / slides.length * 100) + '%';
+    count.textContent = (i + 1) + ' / ' + slides.length;
+    notes.textContent = slides[i].dataset.notes || '';
+    history.replaceState(null, '', location.search + '#' + (i + 1));
+  }
+  document.addEventListener('keydown', e => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); show(i + 1); }
+    else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); show(i - 1); }
+    else if (e.key === 'Home') show(0);
+    else if (e.key === 'End') show(slides.length - 1);
+    else if (e.key.toLowerCase() === 'n') notes.classList.toggle('on');
+    else if (e.key.toLowerCase() === 'f') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+  });
+  document.addEventListener('click', e => { if (!e.target.closest('a')) show(e.clientX > innerWidth / 3 ? i + 1 : i - 1); });
+  window.addEventListener('hashchange', () => show((parseInt(location.hash.slice(1)) || 1) - 1));
+  show(i);
+</script>
+</body>
+</html>
