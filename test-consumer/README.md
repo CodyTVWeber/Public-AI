@@ -15,6 +15,7 @@ test -f .public-ai/rules/sample.md
 test -f .public-ai/skills/demo/SKILL.md
 test -f .public-ai/scripts/lint/hello.sh
 test -L AGENTS.md
+test -L SAMPLE.md
 test -L scripts/lint
 test -L .claude/settings.json
 grep -qxF '/.public-ai/' .gitignore
