@@ -42,6 +42,7 @@ Every skill in this pack, one class. Classes come from `skills/repo/setup-repo/a
 | `plan-implement` | aliases | Plan, then implement |
 | `plan-implement-review` | support | Capped plan, implement, review loop |
 | `plan-implement-review-watch` | core | Run the chain as separate skills |
+| `presentation` | other | Polished HTML decks: problem, proof, solution |
 | `process-recording` | other | Transcribe a recording and extract actions |
 | `review` | core | Read-only multi-stage review of a branch |
 | `review-code-quality` | support | Clean-code floor and docs rules |
