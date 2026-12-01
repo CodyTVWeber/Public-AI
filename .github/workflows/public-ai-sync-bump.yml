@@ -35,7 +35,7 @@ jobs:
           registry-url: "https://registry.npmjs.org"
           package-manager-cache: false
       - name: Remove empty registry token so OIDC runs
-        run: sed -i '/_authToken=/d' "${NPM_CONFIG_USERCONFIG:-$HOME/.npmrc}"
+        run: sed -i.bak '/_authToken=/d' "${NPM_CONFIG_USERCONFIG:-$HOME/.npmrc}"
       - name: Bump public-ai-sync version
         env:
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}

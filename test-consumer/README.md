@@ -16,8 +16,8 @@ test -f .public-ai/skills/demo/SKILL.md
 test -f .public-ai/scripts/lint/hello.sh
 test -L AGENTS.md
 test -L scripts/lint
-test -L .claude
-grep -qxF '.public-ai/' .gitignore
+test -L .claude/settings.json
+grep -qxF '/.public-ai/' .gitignore
 ```
 
 2. Simulate a source change (version bump in a real consumer; here a fixture edit plus a second sync):
