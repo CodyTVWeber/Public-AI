@@ -25,6 +25,7 @@ Every skill in this pack, one class. Classes come from `skills/repo/setup-repo/a
 | `email-style` | other | Plain, scannable outbound email |
 | `event-prep` | other | Work backward from an event start |
 | `explain-code` | other | Animated HTML for a hard bug or path |
+| `feedback` | other | Peer-feedback review plus anonymous reply draft |
 | `implement` | core | Build the plan and open the PR |
 | `implement-review` | aliases | Implement, then review |
 | `implement-review-watch` | aliases | Implement, review, then watch the PR |
