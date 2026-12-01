@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>[Meeting title]</title>
+<style>
+:root{
+  --bg:#f3f5f8;--card:#fff;--fg:#0f1722;--mute:#3f4a5a;--line:#c9d1dc;--accent:#134fa8;--accent-bg:#e4eefc;
+  --warn:#6b4300;--warn-bg:#ffefc2;--ok:#0d5c2e;--ok-bg:#d9f3e2;--nav:#ffffffee;--pin:#b3135b;--pinfg:#fff;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0c1016;--card:#161c25;--fg:#f2f5f9;--mute:#b4bfce;--line:#34404f;--accent:#8cbcff;--accent-bg:#192a45;
+    --warn:#ffd77a;--warn-bg:#3a2d0b;--ok:#8be0ac;--ok-bg:#12301f;--nav:#0c1016ee;--pin:#ff8fb8;--pinfg:#14171c}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:19px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+nav{position:sticky;top:0;z-index:10;background:var(--nav);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav ul{display:flex;gap:6px;max-width:1000px;margin:0 auto;padding:10px 24px;list-style:none;overflow-x:auto}
+nav a{display:block;padding:7px 14px;border-radius:999px;color:var(--mute);text-decoration:none;font-size:.85rem;font-weight:600;white-space:nowrap;border:2px solid transparent}
+nav a:hover{color:var(--fg)}
+nav a.on{background:var(--accent);color:var(--card);border-color:var(--accent)}
+nav a:focus-visible,td a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+main{max-width:1000px;margin:0 auto;padding:32px 24px 56px}
+h1{font-size: 2.1rem;line-height: 1.2;margin:0 0 12px}
+h2{font-size: 1.55rem;margin:0 0 16px;padding-bottom:10px;border-bottom:3px solid var(--accent)}
+h2 small{color:var(--accent);font-weight:700;margin-right:8px}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:26px 30px;margin:28px 0;scroll-margin-top:84px}
+.meta{color:var(--mute);margin:0 0 16px}
+.meta b{color:var(--fg)}
+.goal{background:var(--accent-bg);border-left:6px solid var(--accent);padding:14px 18px;border-radius:8px;margin:0}
+ul{margin:8px 0;padding-left:26px}
+li{margin:8px 0}
+table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:12px;border-bottom:1px solid var(--line)}
+th{font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);border-bottom:2px solid var(--line)}
+td.t{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700}
+td a{color:var(--accent);font-weight:600;text-decoration:none}
+td a:hover{text-decoration:underline}
+code{font:.82em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--accent-bg);padding:2px 6px;border-radius:5px;word-break:break-word}
+.nv{display:inline-block;background:var(--warn-bg);color:var(--warn);font-weight:700;padding:0 8px;border-radius:5px}
+.dg{display:block;width:calc(100% + 24px);margin:4px -12px 22px;height:auto}
+.dg text{fill:var(--fg);font-family:inherit}
+.dg .t{font-size:14px;font-weight:700}
+.dg .s{font-size: 12.5px;fill:var(--mute)}
+.dg .m{font:11px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.dg .tag{font-size: 11.5px;font-weight:700;letter-spacing:.06em;fill:var(--accent)}
+.dg .bt{font-size:15px;font-weight:700;fill:var(--accent)}
+.dg .nvt{font-size:12px;font-weight:700;fill:var(--warn)}
+.dg .zone{fill:var(--accent-bg);fill-opacity:.45;stroke:var(--accent);stroke-width: 2.5}
+.dg .box{fill:var(--card);stroke:var(--accent);stroke-width:2}
+.dg .box.ext{stroke:var(--mute);stroke-width: 1.75}
+.dg .box.nvb{fill:url(#hatch);fill-opacity:1;stroke:var(--warn);stroke-dasharray:6 4}
+.dg .hl{stroke:var(--warn);stroke-opacity:.28;stroke-width:2}
+.dg .ar,.dg .ar2{stroke:var(--fg);stroke-width:2;fill:none}
+.dg .ar{marker-end:url(#ah)}
+.dg .dash{stroke-dasharray:6 4}
+.dg .ahf{fill:var(--fg)}
+.dg .lg{fill:var(--card);stroke:var(--line);stroke-width: 1.5}
+.dg .pc{fill:var(--pin);stroke:var(--card);stroke-width:2}
+.dg .pt{fill:var(--pinfg);font-size: 11.5px;font-weight:700;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.dg a{cursor:pointer}
+.dg a:hover .pc{stroke:var(--fg)}
+.dg a:focus-visible .pc{stroke:var(--fg);stroke-width:3}
+.sub{font-size:1rem;margin:6px 0 4px;color:var(--mute)}
+.cards{display:grid;gap:16px}
+.card{scroll-margin-top:100px;border:1px solid var(--line);border-radius:12px;padding:18px 22px;display:grid;grid-template-columns:auto 1fr auto;gap:4px 16px;align-items:start}
+.num{grid-row:1/3;background:var(--accent);color:var(--card);border-radius:50%;width: 2.2em;height: 2.2em;line-height: 2.2em;text-align:center;font-weight:700;font-size:.95rem}
+.card h3{margin:0;font-size: 1.08rem;line-height: 1.4}
+.why{grid-column:2;margin:0;color:var(--mute);font-size:.95rem}
+.why b{color:var(--fg)}
+.chip{grid-column:3;grid-row:1;background:var(--warn-bg);color:var(--warn);border:2px solid var(--warn);font-weight:700;font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;padding:2px 12px;border-radius:999px}
+.chip.done{background:var(--ok-bg);color:var(--ok);border-color:var(--ok)}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.three div{border:1px solid var(--line);border-radius:12px;padding:16px 20px}
+.three h3{margin:0 0 6px;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--accent)}
+.three ul{padding-left:20px;font-size:.95rem}
+.frame{font-size: 1.2rem;font-weight:600;margin:0 0 8px}
+footer{padding-bottom:45vh;color:var(--mute);font-size:.85rem;text-align:center;margin-top:28px}
+@media (max-width:760px){body{font-size:17px}h1{font-size: 1.6rem}section{padding:18px}.three{grid-template-columns:1fr}td.t{white-space:normal}.card{grid-template-columns:auto 1fr}.chip{grid-column:2;grid-row:auto;justify-self:start}}
+</style>
+</head>
+<body>
+<nav aria-label="Agenda sections">
+  <ul>
+    <li><a href="#context">1 Context</a></li>
+    <li><a href="#today">2 How it works today</a></li>
+    <li><a href="#questions">3 Open questions</a></li>
+    <li><a href="#rollout">4 Decision</a></li>
+    <li><a href="#discussion">5 Open discussion</a></li>
+    <li><a href="#next">6 Next steps</a></li>
+  </ul>
+</nav>
+<main>
+<header>
+  <h1>[Meeting title]</h1>
+  <p class="meta"><b>[Day, Mon D, YYYY]</b> &middot; 10:00&ndash;11:00 [Time zone] &middot; Attendees: [Name], [Name], [Name]</p>
+  <p class="goal"><b>Goal:</b> [One sentence: the outcome we leave with, and what we want to learn.]</p>
+</header>
+
+<section id="agenda" aria-label="Agenda">
+  <h2>Agenda</h2>
+  <table>
+    <thead><tr><th>Time</th><th>Topic</th><th>Outcome</th></tr></thead>
+    <tbody>
+      <tr><td class="t">10:00&ndash;10:05</td><td><a href="#context">1. Context</a></td><td>[Shared picture]</td></tr>
+      <tr><td class="t">10:05&ndash;10:25</td><td><a href="#today">2. How it works today</a></td><td>[Attendees correct the diagram]</td></tr>
+      <tr><td class="t">10:25&ndash;10:37</td><td><a href="#questions">3. Open questions 1&ndash;3</a></td><td>[Answer or next step per question]</td></tr>
+      <tr><td class="t">10:37&ndash;10:42</td><td><a href="#rollout">4. Decision</a></td><td>[Go or no-go]</td></tr>
+      <tr><td class="t">10:42&ndash;10:57</td><td><a href="#discussion">5. Open discussion</a></td><td>[What we did not know to ask]</td></tr>
+      <tr><td class="t">10:57&ndash;11:00</td><td><a href="#next">6. Next steps</a></td><td>[Actions agreed]</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="context" data-nav>
+  <h2><small>1</small>Context</h2>
+  <ul>
+    <li>[Fact one.]</li>
+    <li>[Decision already made.]</li>
+    <li>[Fact we cannot confirm.] <span class="nv">Not verified:</span> [what is unconfirmed]</li>
+  </ul>
+</section>
+
+<section id="today" data-nav>
+  <h2><small>2</small>How it works today</h2>
+  <svg class="dg" viewBox="0 0 940 540" role="img" aria-labelledby="dgt" xmlns="http://www.w3.org/2000/svg">
+<title id="dgt">[Diagram title: what flows from where to where]</title>
+<defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M0 0L10 5L0 10z" class="ahf"/></marker>
+  <pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="9" class="hl"/></pattern>
+</defs>
+
+<text class="tag" x="0" y="14">A  [LANE A NAME]</text>
+<text class="tag" x="0" y="262">B  [LANE B NAME]</text>
+
+<rect class="zone" x="330" y="190" width="610" height="330" rx="14"/>
+<text class="bt" x="346" y="214">[System boundary]</text>
+
+<rect class="box ext" x="0" y="28" width="190" height="80" rx="8"/>
+<text class="t" x="12" y="54">[Source]</text>
+<text class="s" x="12" y="76">[what it holds]</text>
+<rect class="box ext" x="270" y="28" width="220" height="80" rx="8"/>
+<text class="t" x="282" y="54">[Service]</text>
+<text class="s" x="282" y="76">[what it does]</text>
+<path class="ar" d="M190 68H266"/>
+<path class="ar" d="M490 68H620"/>
+<rect class="box ext" x="620" y="28" width="220" height="80" rx="8"/>
+<text class="t" x="632" y="54">[Gateway]</text>
+<text class="s" x="632" y="76">[what it does]</text>
+<path class="ar" d="M730 108V256"/>
+
+<rect class="box" x="620" y="260" width="300" height="100" rx="8"/>
+<text class="t" x="632" y="284">[Verified component]</text>
+<text class="m" x="632" y="306">[identifier or field]</text>
+<text class="s" x="632" y="328">[behavior seen in code]</text>
+<path class="ar dash" d="M770 360V404"/>
+
+<rect class="box" x="620" y="408" width="300" height="100" rx="8"/>
+<rect class="box nvb" x="620" y="408" width="300" height="100" rx="8"/>
+<text class="t" x="632" y="432">[Unverified component]</text>
+<text class="m" x="632" y="454">[identifier or field]</text>
+<text class="nvt" x="632" y="486">Not verified: [why]</text>
+
+<rect class="box" x="350" y="300" width="200" height="100" rx="8"/>
+<text class="t" x="362" y="324">[Other component]</text>
+<text class="s" x="362" y="346">[behavior seen in code]</text>
+<path class="ar dash" d="M616 340H554"/>
+
+<rect class="box ext" x="0" y="290" width="260" height="100" rx="8"/>
+<text class="t" x="12" y="314">[Lane B component]</text>
+<text class="s" x="12" y="336">[what it does]</text>
+<path class="ar" d="M260 340H346"/>
+
+<rect class="lg" x="0" y="404" width="260" height="112" rx="8"/>
+<path class="ar2" d="M14 432H50"/><text class="s" x="62" y="436">verified</text>
+<path class="ar2 dash" d="M14 460H50"/><text class="s" x="62" y="464">not verified</text>
+<a href="#questions"><circle class="pc" cx="32" cy="490" r="11"/><text class="pt" x="32" y="490">Q</text></a><text class="s" x="62" y="494">open question (click)</text>
+
+<a href="#q1"><circle class="pc" cx="585" cy="340" r="13"/><text class="pt" x="585" y="340">Q1</text></a>
+<a href="#q2"><circle class="pc" cx="900" cy="284" r="13"/><text class="pt" x="900" y="284">Q2</text></a>
+<a href="#q3"><circle class="pc" cx="900" cy="432" r="13"/><text class="pt" x="900" y="432">Q3</text></a>
+</svg>
+  <h3 class="sub">[Supporting facts, optional]</h3>
+  <table>
+    <thead><tr><th style="width:24%">[Item]</th><th>[Detail]</th></tr></thead>
+    <tbody>
+      <tr><td>[Item]</td><td>[Detail]</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="questions" data-nav>
+  <h2><small>3</small>Open questions</h2>
+  <div class="cards">
+    <article class="card" id="q1"><span class="num">1</span><h3>[Question, one sentence?]</h3><span class="chip">Open</span>
+      <p class="why"><b>Why:</b> [one line: the decision it unblocks.]</p></article>
+    <article class="card" id="q2"><span class="num">2</span><h3>[Question, one sentence?]</h3><span class="chip">Open</span>
+      <p class="why"><b>Why:</b> [one line: the decision it unblocks.]</p></article>
+    <article class="card" id="q3"><span class="num">3</span><h3>[Question, one sentence?]</h3><span class="chip done">Answered</span>
+      <p class="why"><b>Why:</b> [one line: the decision it unblocks.]</p></article>
+  </div>
+</section>
+
+<section id="rollout" data-nav>
+  <h2><small>4</small>Decision</h2>
+  <div class="three">
+    <div><h3>What it means</h3>
+      <ul>
+        <li>[Scope]</li>
+        <li>[Limit]</li>
+      </ul></div>
+    <div><h3>What it changes</h3>
+      <ul>
+        <li>[Effect]</li>
+        <li><span class="nv">Not verified:</span> [unconfirmed effect]</li>
+      </ul></div>
+    <div><h3>What we need</h3>
+      <ul>
+        <li>[Approval or input]</li>
+        <li>[Who watches]</li>
+      </ul></div>
+  </div>
+</section>
+
+<section id="discussion" data-nav>
+  <h2><small>5</small>Open discussion</h2>
+  <p class="frame">[Framing line: what we are new to and want to learn.]</p>
+</section>
+
+<section id="next" data-nav>
+  <h2><small>6</small>Next steps</h2>
+  <ul>
+    <li>[Action]</li>
+    <li>[Action]</li>
+  </ul>
+</section>
+
+<footer>Prepared by an AI assistant for [Presenter]</footer>
+</main>
+<script>
+(() => {
+  const links = [...document.querySelectorAll('nav a')];
+  const sections = [...document.querySelectorAll('section[data-nav]')];
+  const OFFSET = 120;
+  const atBottom = () => window.innerHeight + window.scrollY >= document.body.scrollHeight - 4;
+  const currentId = () => {
+    if (atBottom()) return sections[sections.length - 1].id;
+    const passed = sections.filter(s => s.offsetTop <= window.scrollY + OFFSET);
+    return passed.length ? passed[passed.length - 1].id : null;
+  };
+  const update = () => {
+    const id = currentId();
+    links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + id));
+  };
+  window.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update);
+  update();
+})();
+</script>
+</body>
+</html>

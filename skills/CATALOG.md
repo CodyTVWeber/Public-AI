@@ -29,8 +29,10 @@ Every skill in this pack, one class. Classes come from `skills/repo/setup-repo/a
 | `implement-review` | aliases | Implement, then review |
 | `implement-review-watch` | aliases | Implement, review, then watch the PR |
 | `insights-dash` | other | A growth dashboard at a path the user names |
+| `invite-agenda` | other | Plain-text agenda to paste into a calendar invite |
 | `ir` | aliases | Implement, then review |
 | `irw` | aliases | Implement, review, then watch the PR |
+| `meeting-agenda` | other | Screen-shared HTML agenda with diagram and questions |
 | `monitor` | support | Watch a deployed change for a set window |
 | `outline-output` | other | Dense outline form for agent output |
 | `payments` | other | Estimated, agreed, and receipted amounts |
