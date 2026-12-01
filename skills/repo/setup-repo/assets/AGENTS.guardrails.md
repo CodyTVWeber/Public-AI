@@ -1,7 +1,7 @@
 <!-- ai-guardrails:begin -->
 ## AI guardrails
 
-Installed by `setup-repo` from a Public-AI clone. Rules: `.claude/rules/`. Enforcing scripts: `scripts/clean-code/`.
+Installed by `setup-repo` from a Public-AI clone. Rules: `.ai/rules/` (linked from `.claude/rules` for Claude Code). Enforcing scripts: `scripts/clean-code/`.
 
 ### Installed
 
@@ -9,7 +9,7 @@ Installed by `setup-repo` from a Public-AI clone. Rules: `.claude/rules/`. Enfor
 
 ### While editing
 
-Write to `.claude/rules/` on every touched line. The checks above fail the edit, commit, push, or pipeline when a line misses. Also: no added comments, TODO, or empty catch; no parameter mutation; no worktrees; docs are current state or a dated snapshot. Thresholds below. Fix the finding. Never skip the check.
+Write to `.ai/rules/` on every touched line. The checks above fail the edit, commit, push, or pipeline when a line misses. Also: no added comments, TODO, or empty catch; no parameter mutation; no worktrees; docs are current state or a dated snapshot. Thresholds below. Fix the finding. Never skip the check.
 
 ### Thresholds
 

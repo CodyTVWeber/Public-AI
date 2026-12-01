@@ -14,7 +14,7 @@ import { coreSteps } from "./steps_core.mjs";
 import { docSteps, manifestStep } from "./steps_doc.mjs";
 import { addonFileSteps, agentHookSteps } from "./steps_files.mjs";
 import { hookSteps, resolveHooksVia } from "./steps_hooks.mjs";
-import { legacySteps } from "./steps_legacy.mjs";
+import { legacySteps, legacyTailSteps } from "./steps_legacy.mjs";
 import { excludeStep } from "./steps_local.mjs";
 import { skillsSteps } from "./steps_skills.mjs";
 import { print, printErr, runMain } from "./util.mjs";
@@ -22,7 +22,7 @@ import { print, printErr, runMain } from "./util.mjs";
 const PRECONDITION_ERROR = 3;
 const ACTION_COLUMN = 6;
 const LOCAL_NOTE = "local profile: tracked files stay unchanged; installed paths are excluded in .git/info/exclude and the install record is in .git/info";
-const LOCAL_PROMPT_NOTE = "local profile: Claude Code loads .claude/rules/ while editing. Other agents do not load .git/info/local-guardrails.md; put its While editing section in their instructions, or a hook fails the change with no prior warning.";
+const LOCAL_PROMPT_NOTE = "local profile: Claude Code loads .claude/rules (a link to .ai/rules) while editing. Other agents do not load .git/info/local-guardrails.md; put its While editing section in their instructions, or a hook fails the change with no prior warning.";
 const AGENTS_DOC_NOTE = "checks installed without the AGENTS section: agents do not see the floors while editing, and the hooks still fail a miss. Drop --without agents-doc so the section is written.";
 const ENFORCED = ["git-hooks", "agent-hooks", "post-git-hook", "ci"];
 const ACTIONS = ["create", "merge", "skip", "manual"];
@@ -44,7 +44,7 @@ function buildContext(options) {
 function buildSteps(ctx) {
   const steps = [...legacySteps(ctx), ...coreSteps(ctx), ...addonFileSteps(ctx), ...hookSteps(ctx), ...agentHookSteps(ctx)];
   steps.push(...ciSteps(ctx), ...skillsSteps(ctx), ...docSteps(ctx));
-  return [...steps, ...excludeStep(ctx), manifestStep(ctx)];
+  return [...steps, ...excludeStep(ctx), manifestStep(ctx), ...legacyTailSteps(ctx)];
 }
 
 function runSteps(steps) {

@@ -1,10 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileHash } from "./drift.mjs";
+import { OLD_RECORD_PATH, RECORD_PATH } from "./layout.mjs";
 import { sourceRoot, sourceSha } from "./sources.mjs";
 import { run } from "./util.mjs";
 
-export const STANDARD_PATH = ".claude/ai-guardrails.json";
 const LOCAL_RELATIVE = "info/local-guardrails.json";
 export const LOCAL_NOTE_RELATIVE = "info/local-guardrails.md";
 
@@ -15,7 +15,7 @@ export function gitPath(root, relative) {
 }
 
 export function recordPath(root, local) {
-  return local ? gitPath(root, LOCAL_RELATIVE) : path.join(root, STANDARD_PATH);
+  return local ? gitPath(root, LOCAL_RELATIVE) : path.join(root, RECORD_PATH);
 }
 
 function readJsonObject(file) {
@@ -28,7 +28,7 @@ function readJsonObject(file) {
 }
 
 export function loadRecord(root) {
-  return readJsonObject(gitPath(root, LOCAL_RELATIVE)) || readJsonObject(path.join(root, STANDARD_PATH));
+  return readJsonObject(gitPath(root, LOCAL_RELATIVE)) || readJsonObject(path.join(root, RECORD_PATH)) || readJsonObject(path.join(root, OLD_RECORD_PATH));
 }
 
 function fileEntries(ctx, previous) {

@@ -125,7 +125,7 @@ after_commit() {
 find_pr_find() {
   local root candidate
   root="$(git rev-parse --show-toplevel)"
-  for candidate in "$root/.claude/skills/plan-implement-review/scripts/pr-find.sh" "$root/skills/development/chains/plan-implement-review/scripts/pr-find.sh"; do
+  for candidate in "$root/.ai/skills/plan-implement-review/scripts/pr-find.sh" "$root/.claude/skills/plan-implement-review/scripts/pr-find.sh" "$root/skills/development/chains/plan-implement-review/scripts/pr-find.sh"; do
     [ -x "$candidate" ] && { printf '%s' "$candidate"; return; }
   done
 }

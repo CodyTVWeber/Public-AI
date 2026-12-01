@@ -1,5 +1,6 @@
 import path from "node:path";
 import { blockNeeded, writeBlock } from "./exclude.mjs";
+import { CLAUDE_LINK, CLAUDE_RULES } from "./layout.mjs";
 import { Step, writeBytes } from "./plan_model.mjs";
 import { gitPath, LOCAL_NOTE_RELATIVE } from "./record.mjs";
 import { readText } from "./util.mjs";
@@ -26,6 +27,7 @@ export function localDocStep(ctx, section) {
 
 function excludeEntries(ctx) {
   const entries = new Set(SETTINGS_FEATURES.some((name) => ctx.on(name)) ? [SETTINGS_ENTRY] : []);
+  if (ctx.on("rules") && ctx.on(CLAUDE_LINK)) entries.add(CLAUDE_RULES);
   for (const file of ctx.installed.keys()) entries.add(file.startsWith(SCRIPTS_DIR) ? SCRIPTS_DIR : file);
   return [...entries].sort();
 }

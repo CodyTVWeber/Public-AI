@@ -10,7 +10,7 @@ CORE="write-plan align implement review watch plan-implement-review-watch plan-i
 ALIASES="pirw ir irw rw pi pir review-watch implement-review implement-review-watch plan-implement plan verify apir apirw apirvw apirwm atpir atpirw atpirvw atpirwm atpirvwm pirvw code-review"
 fake_clone "$clone" $CORE $ALIASES check-work setup-repo
 links_of() { jq -r '[.steps[] | select(.id == "skills") | .reason] | join(" ")' <<<"$1"; }
-linked() { (cd "$1/.claude/skills" 2>/dev/null && ls | tr '\n' ' ' | sed 's/ $//'); }
+linked() { (cd "$1/.ai/skills" 2>/dev/null && ls | tr '\n' ' ' | sed 's/ $//'); }
 sorted() { printf '%s\n' $1 | sort | tr '\n' ' ' | sed 's/ $//'; }
 apply() { local t="$1"; shift; "$BOOTSTRAP" "$t" --apply --yes --skills-from "$clone" "$@" 2>/dev/null; }
 
@@ -29,7 +29,7 @@ assert_eq "all links every skill with a SKILL.md" "$(sorted "$CORE $ALIASES chec
 d="$TMPROOT/none"; go_bare "$d"
 json="$(apply "$d" --skills none)"
 assert_eq "none has no skills step" "" "$(step_action "$json" skills)"
-[ -d "$d/.claude/skills" ] && bad "none links nothing" || ok
+[ -d "$d/.ai/skills" ] || [ -d "$d/.claude/skills" ] && bad "none links nothing" || ok
 
 e="$TMPROOT/list"; go_bare "$e"
 apply "$e" --skills review,check-work >/dev/null
@@ -42,6 +42,7 @@ apply "$x" >/dev/null
 assert_contains "team skill stays visible to git" "$(git -C "$x" status --porcelain --untracked-files=all)" ".claude/skills/team-skill/SKILL.md"
 assert_not_contains "created links are hidden" "$(git -C "$x" status --porcelain --untracked-files=all)" ".claude/skills/review"
 assert_eq "one entry per link" "22" "$(grep -c '^\.claude/skills/' "$x/.git/info/exclude")"
+assert_eq "one neutral entry per link" "22" "$(grep -c '^\.ai/skills/' "$x/.git/info/exclude")"
 before="$(cat "$x/.git/info/exclude")"
 apply "$x" >/dev/null
 assert_eq "exclude entries are idempotent" "$before" "$(cat "$x/.git/info/exclude")"
@@ -81,7 +82,7 @@ printf -- "decoy\n" > "$nest/skills/grp/assets/decoy/SKILL.md"
 g="$TMPROOT/nested-all"; go_bare "$g"
 "$BOOTSTRAP" "$g" --apply --yes --skills-from "$nest" --skills all >/dev/null 2>&1
 assert_eq "all finds skills at any depth, skips assets" "alpha beta flat" "$(linked "$g")"
-assert_eq "nested link targets the skill dir" "$nest/skills/grp/sub/alpha" "$(readlink "$g/.claude/skills/alpha")"
+assert_eq "nested link targets the skill dir" "$nest/skills/grp/sub/alpha" "$(readlink "$g/.ai/skills/alpha")"
 h="$TMPROOT/nested-list"; go_bare "$h"
 "$BOOTSTRAP" "$h" --apply --yes --skills-from "$nest" --skills beta,alpha >/dev/null 2>&1
 assert_eq "named nested skills link by name" "alpha beta" "$(linked "$h")"

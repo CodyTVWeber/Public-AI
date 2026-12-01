@@ -9,7 +9,7 @@ export const NO_PIPELINE = "No pipeline jobs installed: local and Claude hooks a
 const ALWAYS_INSTALLED = ["scripts"];
 const PUBLIC_AI_VAR = '"$PUBLIC_AI_DIR"/skills/repo/setup-repo/scripts/';
 const INSTALLED_LINES = {
-  rules: "Rules: `.claude/rules/` holds clean-code, ban-comments, ban-worktrees, small-mrs, docs-current-or-dated and research-latest-main.",
+  rules: "Rules: `.ai/rules/` (linked from `.claude/rules` for Claude Code) holds clean-code, ban-comments, ban-worktrees, small-mrs, docs-current-or-dated and research-latest-main.",
   scripts: "Analyzer, size gate and git-command scanner: `scripts/clean-code/`.",
   "git-hooks": "Git hooks: pre-commit runs `check-clean-code.sh` (analyzer on staged lines), pre-push runs `pre-push-gate.sh` (branch size). Wired via {via}.",
   "agent-hooks": "Agent hooks in `{settings}` (Claude adapters under `scripts/clean-code/adapters/claude/`): PreToolUse(Bash) guard on push and MR create (size and clean code), PostToolUse docs lint and analyzer after edits, Stop analyzer.",
@@ -48,7 +48,7 @@ function installedBlock(ctx) {
 
 function skillsBlock(ctx) {
   if (!ctx.on("skills")) return "No skills linked.";
-  return "Skills are symlinks `.claude/skills/<name>` (local, one `.git/info/exclude` entry per link) into a Public-AI clone at "
+  return "Skills are symlinks `.ai/skills/<name>` (linked from `.claude/skills/<name>` for Claude Code; local, one `.git/info/exclude` entry per link) into a Public-AI clone at "
     + "`$PUBLIC_AI_DIR`; set `" + ctx.options.skills + "`. Relink: `" + PUBLIC_AI_VAR + "link-skills.sh . --skills "
     + ctx.options.skills + "`.";
 }

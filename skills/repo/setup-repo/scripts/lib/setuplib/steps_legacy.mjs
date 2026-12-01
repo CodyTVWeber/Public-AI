@@ -1,6 +1,8 @@
 import fs from "node:fs";
+import path from "node:path";
 import { fileHash } from "./drift.mjs";
-import { RENAMED_FILES } from "./legacy.mjs";
+import { CLAUDE_RULES, OLD_RECORD_PATH, RULES_DIR } from "./layout.mjs";
+import { oldRulesDir, RENAMED_FILES } from "./legacy.mjs";
 import { Step } from "./plan_model.mjs";
 import { loadRecord } from "./record.mjs";
 import { legacyRegistered, migrateLegacy } from "./settings_merge.mjs";
@@ -30,8 +32,46 @@ function fileStep(ctx, record, [old, now]) {
   return new Step(id, "merge", old, "removes the unchanged copy; replaced by " + now, { run: () => fs.rmSync(ctx.dest(old)) });
 }
 
+function listFiles(dir, rel) {
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const next = rel + "/" + entry.name;
+    return entry.isDirectory() ? listFiles(path.join(dir, entry.name), next) : [next];
+  });
+}
+
+function unmodifiedCopy(ctx, record, rel) {
+  const file = ctx.dest(rel);
+  if (!fs.lstatSync(file).isFile()) return false;
+  const recorded = record && record.files && record.files[rel] ? record.files[rel].hash : null;
+  const asset = path.join(ctx.assets, "rules", rel.slice(CLAUDE_RULES.length + 1));
+  return fileHash(file) === recorded || (isFile(asset) && fileHash(file) === fileHash(asset));
+}
+
+function rulesStep(ctx, record) {
+  if (!oldRulesDir(ctx.root, record)) return [];
+  const files = listFiles(ctx.dest(CLAUDE_RULES), CLAUDE_RULES);
+  const kept = files.filter((rel) => !unmodifiedCopy(ctx, record, rel));
+  const reason = CLAUDE_RULES + " moves to " + RULES_DIR + " and becomes a link";
+  if (kept.length) {
+    return [new Step("legacy-rules", "manual", CLAUDE_RULES, reason + ", but " + kept.length + " files are not unmodified installed copies ("
+      + kept.slice(0, 3).join(", ") + "): move them into " + RULES_DIR + " or delete them, then rerun with --upgrade")];
+  }
+  if (!ctx.options.upgrade) return [new Step("legacy-rules", "manual", CLAUDE_RULES, reason + ": " + RERUN)];
+  for (const rel of files) ctx.removed.add(rel);
+  ctx.relinkRules = true;
+  return [new Step("legacy-rules", "merge", CLAUDE_RULES, reason + " (removes " + files.length + " unmodified copies)",
+    { run: () => fs.rmSync(ctx.dest(CLAUDE_RULES), { recursive: true }) })];
+}
+
 export function legacySteps(ctx) {
   const record = loadRecord(ctx.root);
   const present = Object.entries(RENAMED_FILES).filter(([old]) => isFile(ctx.dest(old)));
-  return [...settingsStep(ctx), ...present.map((entry) => fileStep(ctx, record, entry))];
+  return [...settingsStep(ctx), ...present.map((entry) => fileStep(ctx, record, entry)), ...rulesStep(ctx, record)];
+}
+
+export function legacyTailSteps(ctx) {
+  if (!isFile(ctx.dest(OLD_RECORD_PATH))) return [];
+  const reason = "the install record moved to .ai/guardrails.json";
+  if (!ctx.options.upgrade) return [new Step("legacy-record", "manual", OLD_RECORD_PATH, reason + ": " + RERUN)];
+  return [new Step("legacy-record", "merge", OLD_RECORD_PATH, reason + ": removes the old copy", { run: () => fs.rmSync(ctx.dest(OLD_RECORD_PATH)) })];
 }

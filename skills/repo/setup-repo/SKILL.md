@@ -49,6 +49,7 @@ Run from this skill's directory. `<t>` = target (argument, else current repo; mu
 | `factory` | standard + ci + ai-risk + pr-template; no approval gate (factories run unattended) |
 | `local` | standard guardrails, tracked files unchanged: `settings.local.json`, `.git/hooks`, `.git/info/exclude`, note in `.git/info/local-guardrails.md`; no `ci` |
 
+- Neutral layout: rules in `.ai/rules/` (committed), skills in `.ai/skills/<name>` (local links), record `.ai/guardrails.json`. `.ai/` is vendor-free and cannot collide with repo-root `rules/` or `skills/`. `claude-link` (default on; `--without claude-link`) adds `.claude/rules` (link to `.ai/rules`) and `.claude/skills/<name>` (links to `.ai/skills/<name>`); a real `.claude/rules` dir is never replaced, only reported
 - Add-ons via `--with`: `ci`, `ai-risk`, `pr-template`, `approval-gate`, `privacy`, `research-ref`
 - `approval-gate`: human-gated repos only
 - CI is the control a PR cannot silently delete. Local hooks and `.claude` settings ship in the same diff and can be edited out
@@ -65,12 +66,12 @@ Run from this skill's directory. `<t>` = target (argument, else current repo; mu
   - An existing different `core.hooksPath` is never overridden
 - AGENTS.md section replaced between its markers. Vendor pointer files (`CLAUDE.md`, `GEMINI.md`) never edited
 - Skills: absolute symlinks into a Public-AI clone (`--skills-from`, else `$PUBLIC_AI_DIR`; no other default). One `.git/info/exclude` entry per link keeps them local; the team's own skills stay visible. `scripts/link-skills.sh` relinks
-- `--upgrade` also migrates old-name installs (`claude-hooks` to `agent-hooks`, `claude-pre-tool-guard.sh` to `push-mr-guard.sh`, settings commands to adapters); `verify` fails (`names`) until run. It also replaces record-less `stale-copy` files (target blob matches a past upstream version); without it the plan says rerun with `--upgrade`
-- Install record (`.claude/ai-guardrails.json`; local: `.git/info/local-guardrails.json`): source commit + hash per file. `--upgrade` re-applies upstream-changed files only
+- `--upgrade` also migrates old-name installs (`.claude/rules` real dir of unmodified copies to `.ai/rules` plus link, refused with a `manual` step when it holds other files; `.claude/ai-guardrails.json` to `.ai/guardrails.json`; direct `.claude/skills` links to `.ai/skills`; `claude-hooks` to `agent-hooks`, `claude-pre-tool-guard.sh` to `push-mr-guard.sh`, settings commands to adapters); `verify` fails (`names`) until run. It also replaces record-less `stale-copy` files (target blob matches a past upstream version); without it the plan says rerun with `--upgrade`
+- Install record (`.ai/guardrails.json`; local: `.git/info/local-guardrails.json`): source commit + hash per file. `--upgrade` re-applies upstream-changed files only
 
 ## Bare install
 
-`scripts/install.sh <t>` copies rules, scripts, hooks. No detection, plan, or profile. Flags: `--force`, `--no-agent-hooks`, `--agent-hooks LIST`, `--no-post-git`, `--no-githooks`, `--no-rules`, `--no-doc`, `--dry-run`, `--copy SRC DEST`, `--overwrite DEST`. Only code that copies files into a target; `bootstrap.sh` decides and calls it.
+`scripts/install.sh <t>` copies rules, scripts, hooks. No detection, plan, or profile. Flags: `--force`, `--no-agent-hooks`, `--agent-hooks LIST`, `--no-post-git`, `--no-githooks`, `--no-rules`, `--no-claude-link`, `--no-doc`, `--dry-run`, `--copy SRC DEST`, `--overwrite DEST`. Only code that copies files into a target; `bootstrap.sh` decides and calls it.
 
 ## Rules for this skill
 

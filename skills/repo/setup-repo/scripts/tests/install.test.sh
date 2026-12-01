@@ -15,9 +15,11 @@ mk() {
 
 a="$TMPROOT/a"; mk "$a"
 out="$("$install" "$a" 2>&1)"; assert_rc "default install ok" 0 $?
-for f in .claude/rules/ban-comments.md .claude/rules/ban-worktrees.md .claude/rules/docs-current-or-dated.md scripts/clean-code/check-clean-code.sh scripts/clean-code/lint-docs.sh .githooks/pre-commit; do
+for f in .ai/rules/ban-comments.md .ai/rules/ban-worktrees.md .ai/rules/docs-current-or-dated.md scripts/clean-code/check-clean-code.sh scripts/clean-code/lint-docs.sh .githooks/pre-commit; do
   [ -e "$a/$f" ] && ok || bad "installed $f"
 done
+assert_eq "claude rules link" "../.ai/rules" "$(readlink "$a/.claude/rules")"
+assert_contains "report names the link" "$(jq -r .claude_link.status <<<"$("$install" "$a" 2>/dev/null)")" "same"
 assert_eq "hooksPath set" ".githooks" "$(git -C "$a" config --local core.hooksPath)"
 assert_contains "claude hooks wired" "$(cat "$a/.claude/settings.json")" "adapters/claude/lint-docs.sh"
 assert_contains "pre-tool guard wired" "$(cat "$a/.claude/settings.json")" "adapters/claude/push-mr-guard.sh"
@@ -59,13 +61,23 @@ c="$TMPROOT/c"; mk "$c"
 out="$("$install" "$c" --no-agent-hooks 2>&1)"; assert_rc "no-agent-hooks install ok" 0 $?
 [ -e "$c/.claude/settings.json" ] && bad "claude hooks skipped" "settings.json exists" || ok
 
+c2="$TMPROOT/c2"; mk "$c2"
+"$install" "$c2" --no-claude-link >/dev/null 2>&1; assert_rc "no-claude-link install ok" 0 $?
+[ -e "$c2/.claude/rules" ] && bad "no-claude-link skips the link" || ok
+[ -e "$c2/.ai/rules/clean-code.md" ] && ok || bad "no-claude-link still installs rules"
+c3="$TMPROOT/c3"; mk "$c3"; mkdir -p "$c3/.claude/rules"; printf 'mine\n' > "$c3/.claude/rules/team.md"
+out="$("$install" "$c3" 2>&1)"; assert_rc "real .claude/rules does not fail the install" 0 $?
+assert_contains "real .claude/rules is reported" "$out" "claude link: .claude/rules exists"
+assert_eq "team rule untouched" "mine" "$(cat "$c3/.claude/rules/team.md")"
+assert_eq "conflict status in the report" "conflict" "$("$install" "$c3" --dry-run 2>/dev/null | jq -r .claude_link.status)"
+
 d="$TMPROOT/d"; mk "$d"
 mkdir -p "$d/.claude"
 cat > "$d/.claude/settings.json" <<'JSON'
 {"permissions":{"allow":["Bash(ls)"]},"hooks":{"PostToolUse":[{"matcher":"Write|Edit|MultiEdit","hooks":[{"type":"command","command":"echo mine"}]}],"Stop":[{"hooks":[{"type":"command","command":"echo done"}]}]}}
 JSON
 out="$("$install" "$d" --no-rules --no-githooks 2>&1)"; assert_rc "no-rules install ok" 0 $?
-[ -e "$d/.claude/rules" ] && bad "no-rules skips rules" ".claude/rules exists" || ok
+[ -e "$d/.ai/rules" ] && bad "no-rules skips rules" ".ai/rules exists" || ok
 [ -e "$d/scripts/clean-code/cleancode/cli.mjs" ] && ok || bad "no-rules still installs the analyzer"
 assert_eq "existing permissions kept" '["Bash(ls)"]' "$(jq -c '.permissions.allow' "$d/.claude/settings.json")"
 assert_eq "existing PostToolUse hook kept and merged into its group" '["echo mine","\"$CLAUDE_PROJECT_DIR\"/scripts/clean-code/adapters/claude/code-quality-check.sh --hook"]' "$(jq -c '[.hooks.PostToolUse[] | select(.matcher == "Write|Edit|MultiEdit") | .hooks[].command]' "$d/.claude/settings.json")"

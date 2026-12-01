@@ -91,6 +91,10 @@ mkdir -p "$repo/.claude/skills/plan-implement-review/scripts"
 printf '#!/usr/bin/env bash\nexit 0\n' > "$repo/.claude/skills/plan-implement-review/scripts/pr-find.sh"
 chmod +x "$repo/.claude/skills/plan-implement-review/scripts/pr-find.sh"
 run 'git push'; assert_contains "push names pr-find when installed" "$(context)" "pr-find.sh more"
+mkdir -p "$repo/.ai/skills/plan-implement-review/scripts"
+printf '#!/usr/bin/env bash\nexit 0\n' > "$repo/.ai/skills/plan-implement-review/scripts/pr-find.sh"
+chmod +x "$repo/.ai/skills/plan-implement-review/scripts/pr-find.sh"
+run 'git push'; assert_contains "neutral skills dir wins over the claude one" "$(context)" ".ai/skills/plan-implement-review/scripts/pr-find.sh more"
 run 'git add . && git commit -m y && git push'; assert_contains "compound command still reaches push" "$(context)" "watch skill"
 
 git -C "$repo" checkout -q main

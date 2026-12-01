@@ -18,7 +18,7 @@ Measures the current branch against its base. Three budgets on the same MR, coun
   app      product source and every other counted file. MR_SIZE_SOFT (400) / MR_SIZE_HARD (800)
   support  shell scripts anywhere; scripts/ anywhere; repo-root tools/, bin/, hooks/,
            skills/, rules/, ci/; CI dirs;
-           .claude/, .cursor/, .cursorrules; .githooks/, .husky/; lint and format config;
+           .ai/, .claude/, .cursor/, .cursorrules; .githooks/, .husky/; lint and format config;
            Makefile and Dockerfile.
            MR_SIZE_SUPPORT_SOFT (800) / MR_SIZE_SUPPORT_HARD (1600)
   docs     *.md *.mdx *.rst *.adoc *.asciidoc, and anything under docs/, doc/, documentation/.
@@ -102,7 +102,7 @@ bucket_of() {
     /scripts/*|/script/*|*/scripts/*|*/script/*) printf support; return ;;
     /tools/*|/bin/*|/hooks/*|/skills/*|/rules/*|/ci/*) printf support; return ;;
     */.github/*|*/.gitlab/*|*/.circleci/*) printf support; return ;;
-    */.claude/*|*/.cursor/*|*/.githooks/*|*/.husky/*) printf support; return ;;
+    */.ai/*|*/.claude/*|*/.cursor/*|*/.githooks/*|*/.husky/*) printf support; return ;;
   esac
   printf app
 }
