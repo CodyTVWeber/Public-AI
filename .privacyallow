@@ -22,9 +22,9 @@ actions/setup-node@v4
 # run-implementer test names its profile id and model id.
 "grok model".*grok-4\.5
 
-# run-implementer profile table: model id and low-effort profile aliases.
-^[[:space:]]*MODEL=grok-4\.5$
-^[[:space:]]*grok-low\|grok-4\.5-low\|grok-4\.5-low-effort\|grok45-low\)$
+# implementer-profiles.psv rows and the implementers.md table: model id and low-effort profile aliases.
+^profile\|grok-[a-z0-9,.-]+\|[a-z-]+\|grok\|grok-4\.5
+^\| `grok-(low|medium|4\.5)`.*`grok-4\.5`
 
 # Cursor Task slugs for this pack's Grok and Composer models (plan and skill docs).
 cursor-grok-4\.6-(low|medium|high|xhigh)
