@@ -34,6 +34,18 @@ Persist `subagent_id` (agent) and/or `session_id` (script) with `scripts/pir-sta
 - Orchestrator model unknown → cheapest installed tier row; none → `run-implementer.sh`
 - Resume uses the same slug and effort as launch. Never change effort mid-session; a fresh agent after handoff may pick again
 
+## Planner hosts
+
+| Host | Plan surface | Delegation | Status |
+|---|---|---|---|
+| Cursor | Projects (inner loop); Plan mode writes Markdown plans; host store `.cursor/plans/` | async, nestable subagents; `/worktree`, CLI `--worktree` | claimed, not verified |
+| Claude Code | plan mode; plan written to a file on request | subagents, background agents, worktrees | claimed, not verified |
+| OpenAI Codex | plan in the task before edits | parallel cloud tasks, one sandbox each | claimed, not verified |
+| Google Jules | plan shown for approval before coding | async tasks in cloud VMs | claimed, not verified |
+| Other / unknown | ask the agent to write the plan file | separate background process per implementer | n/a |
+
+- Check the host's docs before relying on a row. No planner-delegator agent product is known; use Other
+
 ## Script profiles
 
 Data: [implementer-profiles.psv](implementer-profiles.psv), read by `scripts/run-implementer.sh`. Pass a tier or a profile id.

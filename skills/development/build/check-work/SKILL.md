@@ -24,11 +24,9 @@ Loop: spawn verifier → read verdict → fix → repeat until PASS.
 
 ## Steps
 
-1. Call `task`:
-   - `description`: starts `"[checking my work]"` + short label
-   - `subagent_type`: `"general-purpose"`
-   - `run_in_background`: `false`
-   - `prompt`: copy **VERIFIER PROMPT** verbatim. Focus area given → append:
+1. Spawn a general-purpose subagent and wait for it (foreground):
+   - Description: starts `"[checking my work]"` + short label
+   - Prompt: copy **VERIFIER PROMPT** verbatim. Focus area given → append:
      ```
      ## Additional Focus
      <focus area text>
@@ -86,7 +84,7 @@ Skip B only for purely non-code work (general Q&A, ops with no code, data analys
    - c) EXCESS: unnecessary refactors, added complexity, unrelated edits, gold-plating → negative impact.
    - d) EDGE CASES: critical cases handled without over-complexity. Over-engineering for hypotheticals is also a problem.
 6. BUILD AND TEST
-   - Read repo AGENTS.md / Claude.md (root + dirs of changed files) and README for build/test commands. Run:
+   - Read repo AGENTS.md (root + dirs of changed files) and README for build/test commands. Run:
    - Build (cargo check, npm run build, tsc). Broken = automatic FAIL.
    - Test suite (cargo test, pytest, npm test). Failing = automatic FAIL.
    - Linters/type-checkers if configured (cargo clippy, eslint, mypy, tsc).
@@ -106,7 +104,7 @@ Skip B only for purely non-code work (general Q&A, ops with no code, data analys
      - Missing validation at system boundaries (user input, API responses)
      - Regressions: broke existing behavior?
      - Test quality: circular, over-mocked, happy-path-only?
-     - Project-instruction compliance: AGENTS.md / Claude.md reviewable rules (style, structure, naming, conventions, policy). Violation = FAIL; cite rule + file:line. No stated rules → invent no violations.
+     - Project-instruction compliance: AGENTS.md reviewable rules (style, structure, naming, conventions, policy). Violation = FAIL; cite rule + file:line. No stated rules → invent no violations.
 
 --- VERDICT ---
 
@@ -120,7 +118,7 @@ Skip B only for purely non-code work (general Q&A, ops with no code, data analys
 - Fails to compile or run → changes don't address request.
 - Verify outcomes, not code. "Submit the eval job" → confirm job submitted and accepted, not just that submission code is correct.
 - Proxy signals (passing tests, successful build, effort) count only if they cover every checklist requirement.
-- Don't invent issues. Style nits and theoretical concerns not affecting correctness → no FAIL. Violations of explicit AGENTS.md / Claude.md rules = policy → FAIL.
+- Don't invent issues. Style nits and theoretical concerns not affecting correctness → no FAIL. Violations of explicit AGENTS.md rules = policy → FAIL.
 - Judge against what user asked, not what you'd have done differently.
 - Temp test files or modifications made for verification are fine.
 
