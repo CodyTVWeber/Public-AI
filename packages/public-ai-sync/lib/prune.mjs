@@ -37,28 +37,6 @@ export function pruneStaleOwned(job) {
   }
 }
 
-function dropStaleOwnedPath(job, rel) {
-  const dest = join(job.cfg.root, rel);
-  const wasNeutral = (job.previous || []).includes(normalizeRel(rel)) && neutralDirRel(job.cfg, rel);
-  if (wasNeutral && isSymlink(dest)) {
-    unlinkSync(dest);
-    return;
-  }
-  dropStaleLink(dest, job.cfg.target);
-}
-
-function neutralDirRel(cfg, rel) {
-  return cfg.vendors.some((row) => row.dir === normalizeRel(rel));
-}
-
-function isSymlink(path) {
-  try {
-    return lstatSync(path).isSymbolicLink();
-  } catch (err) {
-    return missingPath(err);
-  }
-}
-
 export function readWired(target) {
   try {
     return parseWired(readFileSync(join(target, WIRED_NAME), "utf8"));
@@ -203,4 +181,26 @@ function linkResolvesInto(dest, targetRoot) {
 
 function missingPath(_err) {
   return false;
+}
+
+function dropStaleOwnedPath(job, rel) {
+  const dest = join(job.cfg.root, rel);
+  const wasNeutral = (job.previous || []).includes(normalizeRel(rel)) && neutralDirRel(job.cfg, rel);
+  if (wasNeutral && isSymlink(dest)) {
+    unlinkSync(dest);
+    return;
+  }
+  dropStaleLink(dest, job.cfg.target);
+}
+
+function neutralDirRel(cfg, rel) {
+  return cfg.vendors.some((row) => row.dir === normalizeRel(rel));
+}
+
+function isSymlink(path) {
+  try {
+    return lstatSync(path).isSymbolicLink();
+  } catch (err) {
+    return missingPath(err);
+  }
 }

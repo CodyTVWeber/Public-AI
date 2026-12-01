@@ -33,13 +33,13 @@ function linkNeutralDirs(cfg) {
   if (!cfg.paths.includes(cfg.neutralDir)) return [];
   const src = join(cfg.root, cfg.neutralDir);
   if (!isRealDir(src)) return [];
-  return cfg.neutralLinks.flatMap((rel) => neutralLink(join(cfg.root, rel), src, rel));
+  return cfg.neutralLinks.flatMap((rel) => neutralLink({ dest: join(cfg.root, rel), src, rel }));
 }
 
-function neutralLink(dest, src, rel) {
-  if (hasLstat(dest)) return [];
-  makeLink(dest, src);
-  return [rel];
+function neutralLink(job) {
+  if (hasLstat(job.dest)) return [];
+  makeLink(job.dest, job.src);
+  return [job.rel];
 }
 
 function wirePath(job) {

@@ -17,7 +17,7 @@ export function resolveVendors(extra) {
 }
 
 export function parseVendorRows(value) {
-  const parsed = typeof value === "string" ? parseJson(value) : value;
+  const parsed = isText(value) ? parseJson(value) : value;
   return Array.isArray(parsed) ? parsed : [];
 }
 
@@ -40,28 +40,30 @@ export function neutralLinkDirs(vendors, neutralDir) {
 }
 
 function cleanRow(row) {
-  if (!row || typeof row !== "object" || typeof row.name !== "string" || !row.name.trim()) {
+  if (!row || typeof row !== "object" || !isText(row.name) || !row.name.trim()) {
     return null;
   }
   const out = { name: row.name.trim() };
-  for (const key of ["entry", "dir"]) addRel(out, key, row[key]);
+  for (const key of ["entry", "dir"]) {
+    const rel = relOrEmpty(row[key]);
+    if (rel) out[key] = rel;
+  }
   if (typeof row.neutralLink === "boolean") out.neutralLink = row.neutralLink;
-  if (typeof row.what === "string") out.what = row.what;
+  if (isText(row.what)) out.what = row.what;
   return out;
 }
 
-function addRel(out, key, value) {
-  const rel = relOrEmpty(value);
-  if (rel) out[key] = rel;
-}
-
 function relOrEmpty(value) {
-  if (typeof value !== "string") return "";
+  if (!isText(value)) return "";
   const raw = value.trim().replaceAll("\\", "/");
   if (!raw || posix.isAbsolute(raw)) return "";
   const rel = posix.normalize(raw).replace(/\/$/, "");
   if (!rel || rel === "." || rel === ".." || rel.startsWith("../")) return "";
   return rel;
+}
+
+function isText(value) {
+  return typeof value === "string";
 }
 
 function parseJson(text) {

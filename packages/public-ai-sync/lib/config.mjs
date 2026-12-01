@@ -24,22 +24,15 @@ export function loadConfig(env = process.env) {
   const source = env.PUBLIC_AI_SYNC_SOURCE || field.source || DEFAULT_SOURCE;
   const targetRel = canonicalRel(env.PUBLIC_AI_SYNC_TARGET || field.target || DEFAULT_TARGET)
     || DEFAULT_TARGET;
-  const neutralDir = canonicalRel(env.PUBLIC_AI_SYNC_NEUTRAL_DIR || field.neutralDir || "")
-    || DEFAULT_NEUTRAL_DIR;
-  const vendors = resolveVendors(parseVendorRows(env.PUBLIC_AI_SYNC_VENDORS || field.vendors));
-  const defaultPaths = defaultPathsFor(vendors, neutralDir);
+  const agent = agentConfig(env, field);
   return {
     skip: envFlag(env.PUBLIC_AI_SYNC_SKIP) || skipSelf(root, pkg),
     skipHooks: envFlag(env.PUBLIC_AI_SYNC_SKIP_HOOKS),
     root,
     source: resolveSource(root, source),
     ref: env.PUBLIC_AI_SYNC_REF || field.ref || DEFAULT_REF,
-    paths: listedPaths(env, field, defaultPaths),
-    defaultPaths,
-    vendors,
-    neutralDir,
-    mergeTops: mergeTopsFor(vendors, neutralDir),
-    neutralLinks: neutralLinkDirs(vendors, neutralDir),
+    paths: listedPaths(env, field, agent.defaultPaths),
+    ...agent,
     targetRel,
     target: join(root, targetRel),
   };
@@ -51,6 +44,19 @@ export function consumerRoot(env = process.env) {
 
 export function canonicalRel(rel) {
   return collapseRel(rel);
+}
+
+function agentConfig(env, field) {
+  const neutralDir = canonicalRel(env.PUBLIC_AI_SYNC_NEUTRAL_DIR || field.neutralDir || "")
+    || DEFAULT_NEUTRAL_DIR;
+  const vendors = resolveVendors(parseVendorRows(env.PUBLIC_AI_SYNC_VENDORS || field.vendors));
+  return {
+    vendors,
+    neutralDir,
+    defaultPaths: defaultPathsFor(vendors, neutralDir),
+    mergeTops: mergeTopsFor(vendors, neutralDir),
+    neutralLinks: neutralLinkDirs(vendors, neutralDir),
+  };
 }
 
 function listedPaths(env, field, defaults) {
