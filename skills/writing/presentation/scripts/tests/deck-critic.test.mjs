@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { critiqueDeck } from "../deck-critic.mjs";
 
 const slide = (inner, { cls = "", notes = "n", attrs = "" } = {}) =>
@@ -133,4 +134,9 @@ test("maintainer-perspective terms are flagged, and terms are configurable", () 
 test("data-critic-ok silences one rule on that slide only", () => {
   const html = deck(slide("<h2>Build → ship</h2>", { attrs: 'data-critic-ok="multi-step"' }), slide("<h2>Build → ship</h2>"));
   assert.deepEqual(critiqueDeck(html).map(f => f.slide), [2]);
+});
+
+test("the shipped template sample has no critic findings", () => {
+  const template = readFileSync(new URL("../../template.html", import.meta.url), "utf8");
+  assert.deepEqual(critiqueDeck(template), []);
 });

@@ -19,6 +19,7 @@ Single-file HTML deck from [template.html](template.html). Pure CSS and SVG, no 
 | 5 | **Data proves the point** | Every measurable claim gets a table or data strip plus a source line. No data → `.placeholder` or "illustrative". Never invent numbers |
 | 6 | **Delegated numbers are leads** | Any number from a subagent, tool, or model: re-derive before it goes on a slide ([data](references/data.md)) |
 | 7 | **One focal point, one accent** | Color carries meaning: accent = goal, warm = today or human, bad = risk |
+| 8 | **Audience gain** | Each slide changes what the viewer does, decides, or knows. Maintainer hygiene or internals → cut or reframe as viewer gain |
 
 ## Story skeleton
 
@@ -38,21 +39,22 @@ Single-file HTML deck from [template.html](template.html). Pure CSS and SVG, no 
 2. **Scaffold.** Output dir is the user's choice; default `./presentations/<deck>/`. `mkdir -p <dir>/data`, copy `template.html` → `<dir>/<deck>.html`, delete unused sample slides, set title and footer
 3. **Build** from [components](references/components.md). Rebrand via [theme](references/theme.md)
 4. **Data** per [data](references/data.md). Save query script and aggregated results (no personal names) in `<dir>/data/`
-5. **Check.** Run both; fix findings; rerun until clean
-   - `node scripts/deck-lint.mjs <deck>.html`: leftover `[tokens]`, long headlines, missing notes or sources, broken nav. Exit 0
+5. **Critique.**
    - `bash scripts/shot.sh -o <shots-dir> <deck>.html`: PNG per slide at 1600x900. Read each; fix overflow, wrapped flows, crowded tables
-6. **Ship.** Commit the deck and `data/`; never the screenshots
+   - `node scripts/deck-critic.mjs <deck>.html`: duplicates, multi-step headlines, undrawn loops, non-outcome proof, thin sections, story order, maintainer terms. Heuristic; wrong finding → `data-critic-ok="rule"` on that slide
+   - Spawn a fresh read-only agent with [critic](references/critic.md), deck + PNGs. It returns one row per slide (keep, merge, cut, split, redraw, needs-evidence, reframe) and never edits
+   - Apply cut → merge → split → redraw; rebuild; rerun until no unexplained finding
+6. **Check.** `node scripts/deck-lint.mjs <deck>.html`: leftover `[tokens]`, long headlines, missing notes or sources, broken nav. Fix; rerun to exit 0. Reshoot after layout fixes
+7. **Ship.** Commit the deck and `data/`; never the screenshots
 
 ## Don'ts
 
-- Paragraphs on slides; one point on two slides
+- Paragraphs on slides; one point on two slides; maintainer-view slides
 - Numbers from memory, vendor blogs, or unverified delegated output
 - Counts across teams or systems without a size or definition caveat
-- Fabricated stats on the proof slide
 
 ## Self-check
 
-- [ ] Slides 2-4 are problem, proof, solution
-- [ ] Every number has a source line or "illustrative"
-- [ ] `deck-lint.mjs` exits 0; every PNG read, none overflows
-- [ ] Notes carry what the slide leaves out
+- [ ] Every number has a source line or "illustrative"; proof = outcomes with window and denominator
+- [ ] Every slide: who gains, what the viewer does after
+- [ ] Critic table applied; `deck-lint.mjs` exits 0; every PNG read, none overflows
