@@ -2,19 +2,7 @@
 
 Polished single-file HTML decks that lead with problem, proof, solution and back every claim with data. Pure CSS and SVG; one theme block to rebrand.
 
-## Install
-
-### Claude Code
-
-```bash
-cp <path-to-this-repo>/skills/writing/presentation/presentation.md ~/.claude/commands/presentation.md
-```
-
-### Other agents
-
-```bash
-ln -sfn <path-to-this-repo>/skills/writing/presentation ~/.agents/skills/presentation
-```
+Install: link this folder into your agent's skills dir ([vendor paths](../../../AI-setup/README.md#vendor-paths)).
 
 ## Invoke
 

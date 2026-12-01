@@ -49,17 +49,9 @@ Applies when ticket type is Discovery or Technical Planning, or user says the pl
 
 Any host that can plan, write the plan file, then delegate to implementers can run this skill as the lead ([implement §Project AI](../../build/implement/implement.md)). The plan file in the repo is the contract; host-native plan stores are drafts.
 
-| Host | Plan surface | Delegation |
-|---|---|---|
-| Cursor | Projects (inner loop); Plan mode writes Markdown plans | async, nestable subagents; `/worktree`, CLI `--worktree` |
-| Claude Code | plan mode; plan written to a file on request | subagents (Agent tool), background agents, worktrees |
-| OpenAI Codex | plan in the task before edits | parallel cloud tasks, one sandbox each |
-| Google Jules | plan shown for approval before coding | async tasks in cloud VMs |
-| Other / unknown | ask the agent to write the plan file | separate background process per implementer |
-
-- Host plan store (e.g. `.cursor/plans/`) → copy the final plan to this skill's path; never leave the only copy there
-- Not verified from primary docs: Cursor Projects internals, Codex and Jules plan-file output. Check the host's docs before relying on them
-- Meta: no planner-delegator agent product known; use Other
+- Planner runs on the `strong` tier. Plan surfaces and delegation per host: [planner hosts](../../chains/plan-implement-review/references/implementers.md#planner-hosts)
+- Host plan store → copy the final plan to this skill's path; never leave the only copy there
+- Unknown host: ask the agent to write the plan file; separate background process per implementer
 
 ## 0. Always start from fresh latest main (non-negotiable)
 

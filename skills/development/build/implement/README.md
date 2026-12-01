@@ -8,19 +8,7 @@ If the work came from a **tracker task** (e.g. Asana), post one Implement rN com
 
 ## Install
 
-### Grok
-
-```bash
-ln -sfn <path-to-this-repo>/skills/development/build/implement ~/.grok/skills/implement
-# SKILL.md → implement.md inside that dir
-```
-
-### Claude Code
-
-```bash
-cp <path-to-this-repo>/skills/development/build/implement/implement.md ~/.claude/commands/implement.md
-# or symlink into a project .claude/skills/implement/SKILL.md
-```
+Install: link this folder into your agent's skills dir ([vendor paths](../../../../AI-setup/README.md#vendor-paths)).
 
 ## Invoke
 

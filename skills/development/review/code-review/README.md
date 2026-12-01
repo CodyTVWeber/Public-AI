@@ -4,4 +4,4 @@ Strict maintainability review: code judo, file-size growth, spaghetti branching,
 
 If the work came from a **tracker task** (e.g. Asana), post one Review rN comment — rules in [tracker-comments.md](../../chains/plan-implement-review/references/tracker-comments.md).
 
-Install: copy or symlink this folder to `~/.grok/skills/code-review` (or project `.grok/skills/`).
+Install: link this folder into your agent's skills dir ([vendor paths](../../../../AI-setup/README.md#vendor-paths)).

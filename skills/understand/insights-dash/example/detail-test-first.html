@@ -50,7 +50,7 @@
     <div class="hero">
       <div class="hero-label" style="color: #f59e0b;">Focus — Test-First Discipline</div>
       <div class="hero-title">Write tests first</div>
-      <div class="hero-sub">Implementation without tests is a guess. Tests make Claude's feedback loop instant.</div>
+      <div class="hero-sub">Implementation without tests is a guess. Tests make the agent's feedback loop instant.</div>
       <div class="prog-row">
         <div class="prog-bar">
           <div class="prog-fill" style="width: 40%; background: #f59e0b;"></div>
@@ -64,7 +64,7 @@
     <div class="card">
       <ul class="why-list">
         <li>Tests written after implementation tend to match the code, not the requirement — they confirm the code runs, not that it works</li>
-        <li>Claude can enter an autonomous fix loop when tests exist — without them it must ask you for feedback after every change</li>
+        <li>The agent can enter an autonomous fix loop when tests exist — without them it must ask you for feedback after every change</li>
         <li>Debugging is faster when you know exactly which assertion is failing</li>
       </ul>
     </div>
@@ -74,12 +74,12 @@
 
     <div class="card">
       <p><strong>New feature</strong></p>
-      <p>You said "implement X." Claude built it, then you found edge cases in manual testing. The fix took longer than the original build.</p>
+      <p>You said "implement X." The agent built it, then you found edge cases in manual testing. The fix took longer than the original build.</p>
     </div>
 
     <div class="card">
       <p><strong>Refactor</strong></p>
-      <p>You said "refactor Y." Claude moved things around. Nothing broke immediately, but a regression surfaced two days later with no clear cause.</p>
+      <p>You said "refactor Y." The agent moved things around. Nothing broke immediately, but a regression surfaced two days later with no clear cause.</p>
     </div>
 
     <h2>How to build the habit</h2>
@@ -87,11 +87,11 @@
       <ol class="step-list">
         <li>
           <strong>Start every task with failing tests</strong>
-          Ask Claude to write failing tests first — describe the acceptance criteria, not the implementation. Review the tests before any code is written.
+          Ask the agent to write failing tests first — describe the acceptance criteria, not the implementation. Review the tests before any code is written.
         </li>
         <li>
-          <strong>Tell Claude the loop</strong>
-          "Write tests, then implement, then run tests, loop until green." Claude can run this autonomously.
+          <strong>Tell the agent the loop</strong>
+          "Write tests, then implement, then run tests, loop until green." The agent can run this autonomously.
         </li>
         <li>
           <strong>Track it per PR</strong>

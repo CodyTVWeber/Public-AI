@@ -14,6 +14,23 @@ Portable global agent rules: density-first, clean-code floor, safe external writ
 
 Products that already read `AGENTS.md` (Cursor, Codex, Copilot) get that file only.
 
+## Vendor paths
+
+Every skill README links here for installing. Evidence column: `verified` names the test that proves it; everything else is `claimed, not verified`.
+
+| Agent | Entry file | Skills | Hooks | Evidence |
+|---|---|---|---|---|
+| Claude Code | `CLAUDE.md` redirect (`@AGENTS.md`); user level `~/.claude/CLAUDE.md` | Repo: `.claude/skills/<name>` symlinks. User: `~/.claude/skills/<name>` (symlink the skill folder) | Repo: `.claude/settings.json`, or `.claude/settings.local.json` in local mode. Statusline: `~/.claude/statusline-command.sh` + `statusLine` in `~/.claude/settings.json` | Verified: redirect text, repo skill links, hook files (`skills/repo/setup-repo/scripts/tests/bootstrap.test.sh`, `bootstrap-local.test.sh`). Claimed, not verified: that Claude Code loads each path; user-level paths; statusline |
+| Gemini CLI | `GEMINI.md` redirect (`@AGENTS.md`); user level `~/.gemini/GEMINI.md` | none documented here | none documented here | Verified: redirect text (`bootstrap.test.sh`). Claimed, not verified: that Gemini CLI reads it; user-level path |
+| Cursor | reads `AGENTS.md`; no second file | none documented here | `.cursor/` is a Cursor-owned path | Claimed, not verified |
+| Codex | reads `AGENTS.md`; no second file | none documented here | none documented here | Claimed, not verified |
+| Copilot | reads `AGENTS.md`; no second file | none documented here | none documented here | Claimed, not verified |
+| Grok | `AGENTS.md` | `~/.grok/skills/<name>` (symlink the skill folder; the skill's `.md` doubles as `SKILL.md`) | none documented here | Claimed, not verified |
+| Other | `AGENTS.md` | `~/.agents/skills/<name>` | none | Claimed, not verified |
+
+- A skill folder installs by symlink, so repo edits stay live. Skills that ship `scripts/` need the whole folder linked and `chmod +x scripts/*.sh`
+- A product that only reads its own filename gets a redirect file, never a copy of the rules ([agent-source](../rules/agent-source.md))
+
 ## Setup
 
 ```bash
