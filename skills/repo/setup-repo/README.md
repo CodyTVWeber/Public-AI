@@ -35,7 +35,7 @@ exit 0 ok, 1 check failed, 2 usage, 3 precondition.
 |---|---|
 | `--plan` / `--apply` | print the JSON plan (default) / execute it |
 | `--profile minimal\|standard\|factory\|local`, `--local` | starting feature set; `--local` is `--profile local` |
-| `--with a,b` / `--without a,b` | add or drop features: `rules`, `git-hooks`, `claude-hooks`, `post-git-hook`, `agents-doc`, `skills`, `ci`, `ai-risk`, `pr-template`, `approval-gate`, `privacy`, `research-ref` |
+| `--with a,b` / `--without a,b` | add or drop features: `rules`, `git-hooks`, `agent-hooks`, `post-git-hook`, `agents-doc`, `skills`, `ci`, `ai-risk`, `pr-template`, `approval-gate`, `privacy`, `research-ref` |
 | `--hooks-via auto\|githooks\|husky\|lefthook\|precommit\|none` | git hook adapter; `auto` follows `detect-repo.sh` |
 | `--skills SET`, `--skills-from PATH` | skill set and the Public-AI clone to link from (`PATH`, else `$PUBLIC_AI_DIR`; with neither, the skills step is a `manual` step) |
 | `--upgrade` | re-apply only files whose source changed since install; locally modified files are kept and reported |
@@ -59,7 +59,7 @@ auto-merge off, tier scripts), `pr-template` (the verify-change body as the forg
 
 | Piece | Standard | Local |
 |---|---|---|
-| Claude hooks | `.claude/settings.json` | `.claude/settings.local.json` |
+| Agent hooks (Claude adapters) | `.claude/settings.json` | `.claude/settings.local.json` |
 | Git hooks | `.githooks` plus `core.hooksPath` (or the detected system) | `.git/hooks` only; `core.hooksPath` is never set, and an existing one makes git hooks a `manual` step |
 | AGENTS.md section | written | not written; the note goes to `.git/info/local-guardrails.md` |
 | Install record | `.claude/ai-guardrails.json` | `.git/info/local-guardrails.json` |
@@ -75,6 +75,7 @@ The install record holds the source repo's commit (`git rev-parse HEAD`, else `u
 `bootstrap.sh --apply --upgrade` re-applies only `changed-upstream` files; `modified-locally` files stay untouched and appear as `manual` steps and notes until `--force`.
 Record-less upgrade: a differing file whose blob matches a past upstream version (`stale-copy`) is replaced by `--upgrade`.
 A plain re-run keeps every differing file and names `--upgrade` in the step reason.
+Old-name installs (feature `claude-hooks`, `claude-pre-tool-guard.sh`, unadapted hook commands in settings) are flagged by `detect-repo` (`legacy_install`) and `verify-repo` (`names` check); `--upgrade` rewrites settings in place, removes unchanged old files, renames the record feature, and prints a notice to re-run `--upgrade` in every repo installed earlier. Locally edited old files stay as `manual` steps.
 
 ## Adapter matrix
 
@@ -112,8 +113,8 @@ skills/repo/setup-repo/scripts/install.sh /path/to/repo
 ```
 
 The only code that copies files into a target; `bootstrap.sh` decides, merges JSON and AGENTS.md, and calls it for every copy (core files and add-ons).
-Installs rules, scripts, `.githooks`, Claude hooks, and an appended "Clean code and small MRs" section. Flags: `--force`,
-`--no-claude-hook`, `--claude-hooks LIST`, `--no-post-git`, `--no-githooks`, `--no-rules`, `--no-doc`, `--dry-run`,
+Installs rules, scripts, `.githooks`, agent hooks (Claude adapters), and an appended "Clean code and small MRs" section. Flags: `--force`,
+`--no-agent-hooks`, `--agent-hooks LIST`, `--no-post-git`, `--no-githooks`, `--no-rules`, `--no-doc`, `--dry-run`,
 `--copy SRC DEST` (copy-only mode, repeatable), `--overwrite DEST` (replace one differing file). Stdout is a JSON report; each file lists its `src`.
 
 ## Use as a skill
@@ -215,7 +216,7 @@ scripts/install.sh          the one file writer (rules, scripts, hooks, add-on c
 scripts/lib/                Node modules behind the wrappers (setuplib/*.mjs)
 assets/rules                clean-code.md, ban-comments.md, ban-worktrees.md, docs-current-or-dated.md, small-mrs.md, research-latest-main.md
 assets/scripts              check-mr-size.sh, check-mr-size-app.sh, check-mr-size-support.sh, check-mr-size-docs.sh,
-                            check-clean-code.sh, claude-pre-tool-guard.sh, post-git-check.sh,
+                            check-clean-code.sh, push-mr-guard.sh, post-git-check.sh,
                             pre-push-gate.sh, git-scan.sh, lint-docs.sh, code-quality-check.sh
 assets/scripts/cleancode    the analyzer package (lexer, language structure, rules, git diff, hooks, CLI)
 assets/scripts/gitscan      shared git-command scanner used by the guards and the post-git check

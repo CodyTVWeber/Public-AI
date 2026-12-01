@@ -27,10 +27,10 @@ function settingsStep(ctx, spec, groups) {
   return new Step(id, outcome.status, rel, reason, { run: () => mergeSettings(file, specsFor(groups)) });
 }
 
-export function claudeHookSteps(ctx) {
+export function agentHookSteps(ctx) {
   const steps = [];
-  if (ctx.on("claude-hooks")) {
-    steps.push(settingsStep(ctx, ["claude-hooks", "PreToolUse size guard, PostToolUse docs lint and analyzer, Stop analyzer"],
+  if (ctx.on("agent-hooks")) {
+    steps.push(settingsStep(ctx, ["agent-hooks", "PreToolUse size guard, PostToolUse docs lint and analyzer, Stop analyzer"],
       ["guard", "docs-lint", "analyzer", "stop"]));
   }
   if (ctx.on("post-git-hook")) {

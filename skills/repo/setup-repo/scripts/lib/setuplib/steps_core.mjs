@@ -10,7 +10,7 @@ function githooksActive(ctx) {
 }
 
 function installFlags(ctx) {
-  const flags = ["--no-claude-hook", "--no-doc"];
+  const flags = ["--no-agent-hooks", "--no-doc"];
   if (!ctx.on("rules")) flags.push("--no-rules");
   if (!githooksActive(ctx)) flags.push("--no-githooks");
   if (ctx.options.force) flags.push("--force");

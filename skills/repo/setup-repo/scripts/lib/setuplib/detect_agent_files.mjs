@@ -29,7 +29,7 @@ function hookEvents(repo) {
   return hooks && typeof hooks === "object" && !Array.isArray(hooks) ? Object.keys(hooks).sort() : [];
 }
 
-export function detectClaude(repo) {
+export function detectAgentFiles(repo) {
   const claudeMd = repo.has("CLAUDE.md") ? repo.read("CLAUDE.md") : "";
   return {
     settings: { present: repo.has(".claude/settings.json"), hook_events: hookEvents(repo) },

@@ -5,8 +5,8 @@ usage() {
   cat <<'USAGE'
 Usage: install.sh <target-repo> [flags]
   --force           overwrite files that already exist (default: skip and report)
-  --no-claude-hook  skip every Claude Code hook
-  --claude-hooks L  comma list of hook groups to register (default: guard,docs-lint,analyzer,stop,post-git;
+  --no-agent-hooks  skip every agent hook
+  --agent-hooks L   comma list of hook groups to register (default: guard,docs-lint,analyzer,stop,post-git;
                     also: approval-gate, research-ref)
   --no-post-git     leave post-git-check.sh (PostToolUse on Bash git commands) out of the default groups
   --no-githooks     skip .githooks and core.hooksPath; the target wires scripts/clean-code/* into its own hooks
@@ -33,8 +33,8 @@ copies=(); overwrites=(); target=""; force=0; githooks=1; rules=1; doc=1; dry=0;
 while [ $# -gt 0 ]; do
   case "$1" in
     --force) force=1 ;;
-    --no-claude-hook) groups="" ;;
-    --claude-hooks) shift; [ $# -gt 0 ] || { usage >&2; exit 2; }; groups="$1" ;;
+    --no-agent-hooks) groups="" ;;
+    --agent-hooks) shift; [ $# -gt 0 ] || { usage >&2; exit 2; }; groups="$1" ;;
     --no-post-git) post_git=0 ;;
     --no-githooks) githooks=0 ;;
     --no-rules) rules=0 ;;
@@ -166,7 +166,7 @@ install_doc() {
     return 0
   fi
   if [ "$dry" -ne 1 ]; then
-    { [ -f "$target/$name" ] && echo; cat "$ASSETS/CLAUDE.snippet.md"; } >> "$target/$name"
+    { [ -f "$target/$name" ] && echo; cat "$ASSETS/doc-snippet.md"; } >> "$target/$name"
   fi
   doc_json="$(jq -nc --arg p "$name" '{status:"create",path:$p}')"
 }
@@ -191,15 +191,21 @@ else
   linters="$(linter_hints)"
 fi
 
+legacy_install() {
+  [ -f "$target/scripts/clean-code/claude-pre-tool-guard.sh" ] && return 0
+  grep -qs 'claude-pre-tool-guard' "$target/.claude/settings.json" "$target/.claude/settings.local.json"
+}
+
 jq -nc --arg t "$target" --argjson dry "$dry" --argjson files "$files_json" --argjson s "$settings" \
   --argjson g "$git_hooks" --argjson d "$doc_json" --argjson l "$linters" \
   '{target:$t,dry_run:($dry==1),files:$files,settings:$s,git_hooks:$g,doc:$d,linters:$l}'
 
 {
+  ! legacy_install || echo "notice: hook scripts and flags were renamed (claude-hooks is now agent-hooks, claude-pre-tool-guard.sh is now push-mr-guard.sh); re-run bootstrap.sh $target --upgrade"
   echo "setup-repo install$([ "$dry" -eq 1 ] && echo ' (dry run)'): $(jq -r '[.[] | select(.status=="create" or .status=="overwrite")] | length' <<<"$files_json") files written"
   jq -r '.[] | select(.status=="differs") | "skipped (exists, differs; use --force): " + .path' <<<"$files_json"
   jq -r '.note // empty' <<<"$git_hooks"
-  jq -r '"claude hooks: " + .status' <<<"$settings"
+  jq -r '"agent hooks: " + .status' <<<"$settings"
   jq -r '"doc: " + .status + " " + (.path // "")' <<<"$doc_json"
   jq -r 'if length == 0 then "no known stack detected: pick a linter that can cap nesting, params and function length" else "linter snippets to merge by hand (SKILL.md step 7):", (.[] | "  " + .) end' <<<"$linters"
 } >&2

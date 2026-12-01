@@ -56,7 +56,7 @@ assert_contains "snippet in AGENTS.md" "$(cat "$b/AGENTS.md")" "## Clean code an
 assert_eq "pointer CLAUDE.md untouched" "@AGENTS.md" "$(cat "$b/CLAUDE.md")"
 
 c="$TMPROOT/c"; mk "$c"
-out="$("$install" "$c" --no-claude-hook 2>&1)"; assert_rc "no-claude-hook install ok" 0 $?
+out="$("$install" "$c" --no-agent-hooks 2>&1)"; assert_rc "no-agent-hooks install ok" 0 $?
 [ -e "$c/.claude/settings.json" ] && bad "claude hooks skipped" "settings.json exists" || ok
 
 d="$TMPROOT/d"; mk "$d"
@@ -88,7 +88,7 @@ f="$TMPROOT/f"; mk "$f"
 "$install" "$f" --no-post-git --no-doc --no-githooks >/dev/null 2>&1
 assert_not_contains "no-post-git leaves the hook out" "$(cat "$f/.claude/settings.json")" "post-git-check.sh"
 [ -e "$f/CLAUDE.md" ] && bad "no-doc writes no doc" "CLAUDE.md exists" || ok
-"$install" "$f" --no-githooks --claude-hooks approval-gate,research-ref >/dev/null 2>&1
+"$install" "$f" --no-githooks --agent-hooks approval-gate,research-ref >/dev/null 2>&1
 assert_contains "explicit group registered" "$(cat "$f/.claude/settings.json")" "git-approval-guard.sh"
 assert_contains "session group registered" "$(jq -c '.hooks.SessionStart' "$f/.claude/settings.json")" "adapters/claude/research-ref.sh"
 

@@ -5,13 +5,14 @@ import { GROUPS, PROJECT_DIR } from "./hookspec.mjs";
 import { gitPath, LOCAL_NOTE_RELATIVE } from "./record.mjs";
 import { Repo } from "./repo.mjs";
 import { isExecutable, isFile, run } from "./util.mjs";
+import { legacyFindings } from "./legacy.mjs";
 import { CORE_SCRIPTS, fileHas, isLocal, loadManifest, result, settingsFile } from "./verify_common.mjs";
 import { checkDrift, checkLocalClean, driftOf } from "./verify_drift.mjs";
 import { checkGitHooks } from "./verify_git.mjs";
 
 const CHECK_TIMEOUT_MS = 60000;
 const CORE_PACKAGES = ["cleancode/cli.mjs", "cleancode/adapters/claude/main.mjs", "gitscan/cli.mjs"];
-const HOOK_GROUPS_BY_FEATURE = { "claude-hooks": ["guard", "docs-lint", "analyzer", "stop"], "post-git-hook": ["post-git"],
+const HOOK_GROUPS_BY_FEATURE = { "agent-hooks": ["guard", "docs-lint", "analyzer", "stop"], "post-git-hook": ["post-git"],
   "approval-gate": ["approval-gate"], "research-ref": ["research-ref"] };
 const SEEDED_VIOLATION = "export const probe = 1;\n// a note\n";
 const SEEDED_CLEAN = "export const probe = 1;\n";
@@ -125,6 +126,12 @@ function checkSkills(root, manifest) {
   return result("skills", links.length ? "pass" : "skip", links.length + " skill links resolve");
 }
 
+function checkNames(root, manifest) {
+  const found = legacyFindings(root, manifest);
+  if (!found.length) return result("names", "pass", "no old-name hook scripts, features or settings");
+  return result("names", "fail", "old-name install, rerun bootstrap.sh <target> --upgrade: " + found.join("; "));
+}
+
 function checkCi(root, manifest) {
   if (!manifest || !manifest.features.includes("ci")) return result("ci", "skip", "ci not in the install record");
   const candidates = [".gitlab/ci/ai-guardrails.yml", ".github/workflows/ai-guardrails.yml"];
@@ -148,6 +155,6 @@ export function runChecks(root) {
   const drift = driftOf(root, manifest);
   const checks = [checkScripts(root), checkGitHooks(root, repo, manifest), checkSettings(root, manifest),
     checkHookScripts(root, manifest), checkAnalyzer(root), checkPostGit(root), checkSkills(root, manifest),
-    checkCi(root, manifest), checkDoc(root, manifest), checkDrift(drift, manifest), checkLocalClean(root, manifest)];
+    checkCi(root, manifest), checkDoc(root, manifest), checkNames(root, manifest), checkDrift(drift, manifest), checkLocalClean(root, manifest)];
   return [checks, [manifest, drift]];
 }

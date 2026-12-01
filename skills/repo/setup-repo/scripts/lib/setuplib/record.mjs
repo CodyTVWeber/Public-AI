@@ -35,7 +35,7 @@ function fileEntries(ctx, previous) {
   const base = sourceRoot();
   const files = {};
   for (const [file, entry] of Object.entries((previous && previous.files) || {})) {
-    if (fs.existsSync(path.join(ctx.root, file))) files[file] = entry;
+    if (fs.existsSync(path.join(ctx.root, file)) && !ctx.removed.has(file)) files[file] = entry;
   }
   for (const [file, src] of [...ctx.installed.entries()].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) {
     files[file] = { hash: fileHash(src), source: path.relative(base, src) };

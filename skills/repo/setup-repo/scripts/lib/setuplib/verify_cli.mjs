@@ -20,6 +20,7 @@ without it, infers from what exists.
   skills        .claude/skills links resolve
   ci            the guardrails job file exists when ci was installed
   agents-doc    the AI guardrails section exists when agents-doc was installed (local: .git/info/local-guardrails.md)
+  names         no old-name hook scripts, features or settings (claude-hooks, claude-pre-tool-guard.sh): fails, rerun bootstrap.sh --upgrade
   drift         installed files against the record and the source: changed-upstream, modified-locally and removed-upstream warn, missing fails
   local-clean   local profile only: no installed path shows in git status
 Stdout: JSON {ok, target, installed_record, mode, drift:[{path, status: changed-upstream|modified-locally|removed-upstream|missing}],

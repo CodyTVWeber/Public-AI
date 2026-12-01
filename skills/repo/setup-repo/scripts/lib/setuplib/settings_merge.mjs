@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { specsFor } from "./hookspec.mjs";
+import { LEGACY_COMMANDS, specsFor } from "./hookspec.mjs";
 import { print, runMain } from "./util.mjs";
 
 const INVALID_EXIT = 3;
@@ -15,10 +15,48 @@ function registered(entries, command) {
   return entries.some((entry) => (entry.hooks ?? []).some((hook) => hook.command === command));
 }
 
+function eachHook(data, visit) {
+  for (const entries of Object.values(data.hooks ?? {})) {
+    for (const entry of Array.isArray(entries) ? entries : []) (entry.hooks ?? []).forEach(visit);
+  }
+}
+
+export function legacyIn(data) {
+  const found = [];
+  eachHook(data, (hook) => {
+    if (hook.command in LEGACY_COMMANDS) found.push(hook.command);
+  });
+  return found;
+}
+
+export function legacyRegistered(file) {
+  try {
+    return legacyIn(load(file));
+  } catch {
+    return [];
+  }
+}
+
+export function migrateLegacy(file, dryRun = false) {
+  let data;
+  try {
+    data = load(file);
+  } catch {
+    return { status: "invalid", rewritten: [] };
+  }
+  const rewritten = legacyIn(data);
+  if (!rewritten.length) return { status: "skip", rewritten };
+  eachHook(data, (hook) => {
+    if (hook.command in LEGACY_COMMANDS) hook.command = LEGACY_COMMANDS[hook.command];
+  });
+  if (!dryRun) write(file, data);
+  return { status: "merge", rewritten };
+}
+
 function addSpec(data, spec) {
   data.hooks ??= {};
   const entries = (data.hooks[spec.event] ??= []);
-  if (registered(entries, spec.command)) return false;
+  if (registered(entries, spec.command) || (spec.legacy && registered(entries, spec.legacy))) return false;
   let group = entries.find((entry) => (entry.matcher ?? null) === spec.matcher);
   if (!group) {
     group = spec.matcher === null ? { hooks: [] } : { matcher: spec.matcher, hooks: [] };
