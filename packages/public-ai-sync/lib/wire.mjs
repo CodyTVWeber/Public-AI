@@ -9,7 +9,6 @@ import {
 import { dirname, join, relative } from "node:path";
 import { npmScripts } from "./tools.mjs";
 import {
-  MERGE_TOPS,
   dropOwnedTree,
   hasLstat,
   isOurLink,
@@ -22,11 +21,25 @@ import {
 const JSON_INDENT = 2;
 
 export function wireConsumer(cfg, previous = []) {
-  const links = cfg.paths.flatMap((rel) => wirePath({ cfg, rel }));
+  const wired = cfg.paths.flatMap((rel) => wirePath({ cfg, rel }));
+  const links = [...wired, ...linkNeutralDirs(cfg)];
   pruneStaleOwned({ cfg, kept: links, previous });
   writeWired(cfg.target, links);
   injectNpmScripts(cfg.root);
   return links;
+}
+
+function linkNeutralDirs(cfg) {
+  if (!cfg.paths.includes(cfg.neutralDir)) return [];
+  const src = join(cfg.root, cfg.neutralDir);
+  if (!isRealDir(src)) return [];
+  return cfg.neutralLinks.flatMap((rel) => neutralLink({ dest: join(cfg.root, rel), src, rel }));
+}
+
+function neutralLink(job) {
+  if (hasLstat(job.dest)) return [];
+  makeLink(job.dest, job.src);
+  return [job.rel];
 }
 
 function wirePath(job) {
@@ -35,12 +48,12 @@ function wirePath(job) {
     dropOwnedTree(join(job.cfg.root, job.rel), job.cfg.target);
     return [];
   }
-  if (isMergeRoot(job.rel)) return mergeDir(job);
+  if (isMergeRoot(job)) return mergeDir(job);
   return placeLink(job, src);
 }
 
-function isMergeRoot(rel) {
-  return MERGE_TOPS.includes(rel);
+function isMergeRoot(job) {
+  return job.cfg.mergeTops.includes(job.rel);
 }
 
 function mergeDir(job) {
@@ -79,11 +92,12 @@ function refreshOrSkip(state) {
 }
 
 function canMerge(state) {
-  return underMergeTop(state.job.rel) && isRealDir(state.dest) && isRealDir(state.src);
+  return underMergeTop(state.job) && isRealDir(state.dest) && isRealDir(state.src);
 }
 
-function underMergeTop(rel) {
-  return MERGE_TOPS.some((top) => rel === top || rel.startsWith(`${top}/`));
+function underMergeTop(job) {
+  const rel = job.rel;
+  return job.cfg.mergeTops.some((top) => rel === top || rel.startsWith(`${top}/`));
 }
 
 function linkChildren(state) {
