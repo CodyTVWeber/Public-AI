@@ -105,8 +105,10 @@ install_files() {
   fi
   copy_dir "$ASSETS/scripts" "$target/scripts/clean-code" '*.sh'
   copy_dir "$ASSETS/scripts/cleancode" "$target/scripts/clean-code/cleancode" '*.mjs'
+  copy_dir "$ASSETS/scripts/cleancode/adapters/claude" "$target/scripts/clean-code/cleancode/adapters/claude" '*.mjs'
   copy_dir "$ASSETS/scripts/gitscan" "$target/scripts/clean-code/gitscan" '*.mjs'
-  [ "$dry" -eq 1 ] || chmod +x "$target"/scripts/clean-code/*.sh 2>/dev/null || true
+  copy_dir "$ASSETS/scripts/adapters/claude" "$target/scripts/clean-code/adapters/claude" '*.sh'
+  [ "$dry" -eq 1 ] || chmod +x "$target"/scripts/clean-code/*.sh "$target"/scripts/clean-code/adapters/claude/*.sh 2>/dev/null || true
   return 0
 }
 

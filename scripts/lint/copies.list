@@ -2,3 +2,4 @@ rules/*.md	skills/repo/setup-repo/assets/rules/
 !rules/README.md
 rules/conversation/*.md	skills/repo/setup-repo/assets/rules/conversation/
 scripts/lint/lint-docs.sh	skills/repo/setup-repo/assets/scripts/lint-docs.sh
+scripts/lint/adapters/claude/lint-docs.sh	skills/repo/setup-repo/assets/scripts/adapters/claude/lint-docs.sh

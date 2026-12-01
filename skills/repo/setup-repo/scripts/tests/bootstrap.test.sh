@@ -193,7 +193,7 @@ assert_contains "privacy script reads the local patterns file" "$(cat "$m/script
 [ -x "$m/scripts/lint/check-languages.sh" ] && ok || bad "language check installed"
 assert_eq "privacy patterns manual step is listed" "manual" "$(step_action "$(plan "$m" --with privacy)" privacy:patterns)"
 assert_contains "patterns step names the strict switch" "$(plan "$m" --with privacy | jq -r '.steps[] | select(.id == "privacy:patterns") | .reason')" "PRIVACY_REQUIRE_PATTERNS=1"
-decision="$(jq -nc --arg c 'git push' '{tool_name:"Bash",tool_input:{command:$c}}' | (cd "$m" && scripts/guard/git-approval-guard.sh) | jq -r '.hookSpecificOutput.permissionDecision')"
+decision="$(jq -nc --arg c 'git push' '{tool_name:"Bash",tool_input:{command:$c}}' | (cd "$m" && scripts/guard/adapters/claude/git-approval-guard.sh) | jq -r '.hookSpecificOutput.permissionDecision')"
 assert_eq "installed approval gate asks on push" "ask" "$decision"
 
 q="$TMPROOT/privacy-chain"; go_bare "$q"

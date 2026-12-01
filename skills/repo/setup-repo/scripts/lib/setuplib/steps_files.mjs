@@ -40,19 +40,23 @@ export function claudeHookSteps(ctx) {
 }
 
 const guardSpec = (ctx, id, name) => ({ id, path: "scripts/guard/" + name, src: source(ctx, "scripts/guard/" + name), reason: GUARD_REASONS[id] });
+const adapterSpec = (ctx, id, name) => {
+  const rel = "scripts/guard/adapters/claude/" + name;
+  return { id: id + ":adapter", path: rel, src: source(ctx, rel), reason: "Claude hook adapter for " + name };
+};
 
 function approvalGateSteps(ctx) {
   if (!ctx.on("approval-gate")) return [];
   if (!ctx.publicRoot) return missingClone("approval-gate");
-  const spec = guardSpec(ctx, "approval-gate", "git-approval-guard.sh");
-  return [...copySteps(ctx, [spec]), settingsStep(ctx, ["approval-gate-hook", "PreToolUse(Bash) approval gate"], ["approval-gate"])];
+  const specs = [guardSpec(ctx, "approval-gate", "git-approval-guard.sh"), adapterSpec(ctx, "approval-gate", "git-approval-guard.sh")];
+  return [...copySteps(ctx, specs), settingsStep(ctx, ["approval-gate-hook", "PreToolUse(Bash) approval gate"], ["approval-gate"])];
 }
 
 function researchRefSteps(ctx) {
   if (!ctx.on("research-ref")) return [];
   if (!ctx.publicRoot) return missingClone("research-ref");
-  const spec = guardSpec(ctx, "research-ref", "research-ref.sh");
-  return [...copySteps(ctx, [spec]),
+  const specs = [guardSpec(ctx, "research-ref", "research-ref.sh"), adapterSpec(ctx, "research-ref", "research-ref.sh")];
+  return [...copySteps(ctx, specs),
     settingsStep(ctx, ["research-ref-hook", "SessionStart hook speaks up when the checkout is behind"], ["research-ref"])];
 }
 

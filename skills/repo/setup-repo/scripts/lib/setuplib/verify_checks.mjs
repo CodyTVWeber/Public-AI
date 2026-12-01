@@ -10,7 +10,7 @@ import { checkDrift, checkLocalClean, driftOf } from "./verify_drift.mjs";
 import { checkGitHooks } from "./verify_git.mjs";
 
 const CHECK_TIMEOUT_MS = 60000;
-const CORE_PACKAGES = ["cleancode/cli.mjs", "gitscan/cli.mjs"];
+const CORE_PACKAGES = ["cleancode/cli.mjs", "cleancode/adapters/claude/main.mjs", "gitscan/cli.mjs"];
 const HOOK_GROUPS_BY_FEATURE = { "claude-hooks": ["guard", "docs-lint", "analyzer", "stop"], "post-git-hook": ["post-git"],
   "approval-gate": ["approval-gate"], "research-ref": ["research-ref"] };
 const SEEDED_VIOLATION = "export const probe = 1;\n// a note\n";
@@ -102,8 +102,8 @@ function checkAnalyzer(root) {
 }
 
 function checkPostGit(root) {
-  const hook = path.join(root, "scripts", "clean-code", "post-git-check.sh");
-  if (!isExecutable(hook)) return result("post-git", "skip", "post-git-check.sh not installed");
+  const hook = path.join(root, "scripts", "clean-code", "adapters", "claude", "post-git-check.sh");
+  if (!isExecutable(hook)) return result("post-git", "skip", "adapters/claude/post-git-check.sh not installed");
   const payload = JSON.stringify({ tool_name: "Bash", tool_input: { command: "ls" }, cwd: root });
   const outcome = run(hook, [], { input: payload, timeout: CHECK_TIMEOUT_MS });
   if (outcome && outcome.status === 0 && !outcome.stdout.trim()) return result("post-git", "pass", "silent on a non-git command");

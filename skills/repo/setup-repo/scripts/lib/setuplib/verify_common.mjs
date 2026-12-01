@@ -4,7 +4,8 @@ import { loadRecord } from "./record.mjs";
 
 export const CORE_SCRIPTS = ["code-quality-check.sh", "check-clean-code.sh", "check-mr-size.sh",
   "check-mr-size-app.sh", "check-mr-size-support.sh", "check-mr-size-docs.sh", "pre-push-gate.sh",
-  "claude-pre-tool-guard.sh", "post-git-check.sh", "git-scan.sh", "lint-docs.sh"];
+  "push-mr-guard.sh", "post-git-check.sh", "git-scan.sh", "lint-docs.sh", "adapters/claude/push-mr-guard.sh",
+  "adapters/claude/post-git-check.sh", "adapters/claude/code-quality-check.sh", "adapters/claude/lint-docs.sh"];
 
 export function result(id, status, detail) {
   return { id, status, detail };

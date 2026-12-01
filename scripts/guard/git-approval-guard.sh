@@ -3,59 +3,64 @@ set -euo pipefail
 
 usage() {
   cat <<'EOF2'
-Usage: git-approval-guard.sh [--command STRING] [-h|--help]
+Usage: git-approval-guard.sh --command STRING [--cwd DIR] [--unparsed] [-h|--help]
 
-Claude Code PreToolUse(Bash) hook. Reads hook JSON on stdin (.tool_input.command, .cwd).
+Agent-neutral core. Takes the shell command an agent is about to run; prints a verdict.
   git commit / git push, any spelling (-C dir, --no-pager, env X=1, sh -c "...", chained, aliases)
   merge, cherry-pick, revert, am, rebase -x, commit-tree, update-ref, submodule foreach -> commit gate
   send-pack -> push gate
-      -> permissionDecision "ask", naming the gate (commit or push)
+      -> ask, naming the gate (commit or push)
   gh pr merge|create, glab mr merge|create, gh/glab api writes (-X POST|PUT|PATCH|DELETE, -f/-F/--input)
   an unknown git subcommand (possible alias), a command word built at runtime that names
   commit/push/merge, text piped into a shell, inline code in python/perl/ruby/node/awk, xargs
-      -> permissionDecision "ask"
+      -> ask
   --no-verify (also --no-v... abbreviations) on commit, push, merge, cherry-pick, revert, am, pull,
   rebase; -n on commit or am; any core.hooksPath write (git -c, git config, GIT_CONFIG_KEY_n,
   GIT_CONFIG_PARAMETERS, --config-env); CLEAN_CODE_SKIP=<non-0>, SKIP=..., HUSKY=0 on a gated command
-      -> permissionDecision "deny"
-  low-risk repo (top-level .mr-size has `risk: low`, cwd from hook JSON) and the command stays in it
-  (no -C, --git-dir, --work-tree, cd) and parses cleanly -> commit, push, merge, forge writes
-      -> permissionDecision "allow"; force/delete push there -> "deny"
-  anything else -> exit 0, no output
---command STRING  analyse STRING instead of stdin (testing).
+      -> deny
+  low-risk repo (top-level .mr-size has `risk: low`, in --cwd or the current directory) and the
+  command stays in it (no -C, --git-dir, --work-tree, cd) and parses cleanly -> commit, push, merge,
+  forge writes -> allow; force/delete push there -> deny
+  anything else -> no output
+--command STRING  the command to analyse
+--cwd DIR         directory the command runs in (default: current directory)
+--unparsed        the caller could not parse its own input: treat the command as only partly parsed
+Stdout: first line `ask`, `deny` or `allow`; the following lines are the reason. Nothing = no objection.
+Exit: 0 none or allow, 1 deny, 3 ask, 2 usage
+Hook wiring: adapters/<agent>/ (Claude: adapters/claude/git-approval-guard.sh reads hook JSON on stdin).
 Known limit: a script, Makefile target, or package script that runs git inside (./push.sh, make push,
 npm run release) cannot be analysed and passes unless its command line names commit or push.
 Backstop for the AGENTS.md approval gate, not a substitute for it.
-Exit: 0 decision (or none) emitted, 2 usage. Parse doubt on a commit/push -> ask.
 EOF2
 }
 
-input=""
-case "${1:-}" in
-  -h|--help) usage; exit 0 ;;
-  --command)
-    [ $# -ge 2 ] || { usage >&2; exit 2; }
-    input="$(jq -nc --arg c "$2" '{tool_name:"Bash",tool_input:{command:$c}}' 2>/dev/null || printf '{"tool_input":{"command":"%s"}}' "$2")"
-    ;;
-  "") input="$(cat)" ;;
-  *) usage >&2; exit 2 ;;
-esac
+command_text=""
+cwd="$PWD"
+unparsed=0
+have_command=0
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -h|--help) usage; exit 0 ;;
+    --command) [ $# -ge 2 ] || { usage >&2; exit 2; }; command_text="$2"; have_command=1; shift ;;
+    --cwd) [ $# -ge 2 ] || { usage >&2; exit 2; }; cwd="$2"; shift ;;
+    --unparsed) unparsed=1 ;;
+    *) usage >&2; exit 2 ;;
+  esac
+  shift
+done
+[ "$have_command" -eq 1 ] || { usage >&2; exit 2; }
 
 shopt -s nocasematch
-case "$input" in
+case " $command_text" in
   *git*|*commit*|*push*|*merge*|*cherry*|*revert*|*rebase*|*send-pack*|*update-ref*|*hookspath*|*SKIP*|*HUSKY*|*[[:space:]\;\&\|\(\`/\"\'\{]gh[[:space:]]*|*glab*|*" am "*) ;;
   *) exit 0 ;;
 esac
 shopt -u nocasematch
 
+verdict_rc=0
 emit() {
-  local decision="$1" reason="$2"
-  if command -v jq >/dev/null 2>&1; then
-    jq -nc --arg d "$decision" --arg r "$reason" \
-      '{hookSpecificOutput:{hookEventName:"PreToolUse",permissionDecision:$d,permissionDecisionReason:$r}}'
-  else
-    printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"%s","permissionDecisionReason":"%s"}}\n' "$decision" "$reason"
-  fi
+  printf '%s\n%s\n' "$1" "$2"
+  case "$1" in deny) verdict_rc=1 ;; ask) verdict_rc=3 ;; esac
 }
 
 ASK_TAIL="Show git status and git diff --staged first, then wait for explicit approval. Approving a commit is not approving a push."
@@ -66,12 +71,14 @@ for candidate in "$here/../clean-code/git-scan.sh" "$here/../../skills/repo/setu
   [ -x "$candidate" ] && { scan="$candidate"; break; }
 done
 
+scan_flags=(--cwd "$cwd")
+[ "$unparsed" -eq 1 ] && scan_flags+=(--unparsed)
 tags=""
-if [ -z "$scan" ] || ! tags="$("$scan" <<<"$input" 2>/dev/null)"; then
-  case "$input" in
+if [ -z "$scan" ] || ! tags="$("$scan" "${scan_flags[@]}" "$command_text" 2>/dev/null)"; then
+  case "$command_text" in
     *git*commit*|*git*push*|*git*merge*)
       emit ask "Approval gate: could not parse this git command; treated as commit/push. $ASK_TAIL"
-      exit 0 ;;
+      exit 3 ;;
     *) exit 0 ;;
   esac
 fi
@@ -101,13 +108,11 @@ ask_reasons() {
 }
 
 low_risk_repo() {
-  local dir top
-  dir="$(jq -r '.cwd // empty' <<<"$input" 2>/dev/null || true)"
-  [ -n "$dir" ] || dir="$PWD"
-  top="$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null)" || return 1
+  local top
+  top="$(git -C "$cwd" rev-parse --show-toplevel 2>/dev/null)" || return 1
   grep -Eq '^[[:space:]]*risk:[[:space:]]*low[[:space:]]*$' "$top/.mr-size" 2>/dev/null
 }
-targets_elsewhere() { [[ "$input" =~ (-C[[:space:]]|--git-dir|--work-tree|(^|[^a-z])cd[[:space:]]) ]]; }
+targets_elsewhere() { [[ "$command_text" =~ (-C[[:space:]]|--git-dir|--work-tree|(^|[^a-z])cd[[:space:]]) ]]; }
 opaque() { has_any ask-unknown-git ask-dynamic ask-interpreter unparsed; }
 
 gates="$(gate_names)"
@@ -126,4 +131,4 @@ elif [ -n "$reasons" ] && low_risk_repo && ! targets_elsewhere && ! opaque; then
 elif [ -n "$reasons" ]; then
   emit ask "Approval gate: $reasons $ASK_TAIL"
 fi
-exit 0
+exit "$verdict_rc"

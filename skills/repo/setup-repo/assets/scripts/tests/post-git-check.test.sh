@@ -9,9 +9,10 @@ repo="$TMPROOT/repo"
 new_repo "$repo"
 git -C "$repo" checkout -q -b main
 mkdir -p "$repo/scripts/clean-code"
-cp -R "$scripts"/*.sh "$scripts/cleancode" "$scripts/gitscan" "$repo/scripts/clean-code/"
+cp -R "$scripts"/*.sh "$scripts/cleancode" "$scripts/gitscan" "$scripts/adapters" "$repo/scripts/clean-code/"
 printf 'scripts/\n' >> "$repo/.git/info/exclude"
-hook="$repo/scripts/clean-code/post-git-check.sh"
+core="$repo/scripts/clean-code/post-git-check.sh"
+hook="$repo/scripts/clean-code/adapters/claude/post-git-check.sh"
 
 run() {
   local out="${2:-}"
@@ -125,7 +126,37 @@ jq -nc --arg d "$plain" '{tool_name:"Bash",tool_input:{command:"git commit -m x"
 mv "$repo/scripts/clean-code/git-scan.sh" "$repo/scripts/clean-code/git-scan.off"
 run 'git push'; assert_rc "missing scanner passes" 0 $?
 assert_eq "missing scanner silent" "" "$(cat "$TMPROOT/out")"
-assert_contains "help says errors never exit 2" "$("$hook" --help)" "never exits 2"
+assert_contains "help says errors never exit 2" "$("$core" --help)" "exit is 0 always"
+"$core" --help >/dev/null; assert_rc "core help" 0 $?
+"$core" >/dev/null 2>&1; assert_rc "core needs --command" 2 $?
+"$core" --bogus >/dev/null 2>&1; assert_rc "core bad flag" 2 $?
 "$hook" --help >/dev/null; assert_rc "help" 0 $?
 "$hook" --bogus >/dev/null 2>&1; assert_rc "bad flag" 2 $?
+
+mv "$repo/scripts/clean-code/git-scan.off" "$repo/scripts/clean-code/git-scan.sh"
+core_run() { (cd "$TMPROOT" && MR_BASE=main "$core" "$@" 2>"$TMPROOT/err"); }
+git -C "$repo" checkout -q more
+out="$(core_run --cwd "$repo" --command 'git push origin more')"; rc=$?
+assert_rc "core push exits 0" 0 $rc
+assert_contains "core prints plain text, not JSON" "$out" "exactly one PR/MR"
+assert_not_contains "core output is not hook JSON" "$out" "hookSpecificOutput"
+out="$(core_run --cwd "$repo" --command 'ls')"; rc=$?
+assert_rc "core non-git exits 0" 0 $rc
+assert_eq "core non-git silent" "" "$out"
+out="$(core_run --unparsed --cwd "$repo" --command 'garbage git push {')"
+assert_contains "core --unparsed still finds a push" "$out" "exactly one PR/MR"
+out="$(cd "$repo" && MR_BASE=main "$core" --command 'git push')"
+assert_contains "core defaults cwd to the current directory" "$out" "exactly one PR/MR"
+out="$(POST_GIT_SKIP=1 core_run --cwd "$repo" --command 'git push')"
+assert_eq "core honours skip env" "" "$out"
+out="$(core_run --cwd /nonexistent-dir --command 'git push')"; rc=$?
+assert_rc "core bad cwd exits 0" 0 $rc
+assert_eq "core bad cwd silent" "" "$out"
+out="$(printf '%s' '{"tool_name":"Read","tool_input":{"file_path":"git"},"cwd":"'"$repo"'"}' | "$hook")"
+assert_eq "adapter ignores non-Bash tools" "" "$out"
+out="$(printf 'git push' | (cd "$repo" && "$hook"))"
+assert_contains "adapter scans unreadable input coarsely" "$out" "exactly one PR/MR"
+out="$(printf '%s' '{"tool_name":"Bash","tool_input":{"command":"git push"}}' | (cd "$TMPROOT" && CLAUDE_PROJECT_DIR="$repo" "$hook"))"
+assert_contains "adapter falls back to CLAUDE_PROJECT_DIR" "$(printf '%s' "$out" | jq -r '.hookSpecificOutput.additionalContext')" "exactly one PR/MR"
+"$hook" --help >/dev/null; assert_rc "adapter help" 0 $?
 finish

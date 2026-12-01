@@ -1,9 +1,8 @@
 export class UsageError extends Error {}
 
-const MODES = ["staged", "changed", "range", "hook", "stop_hook", "list_rules"];
+const MODES = ["staged", "changed", "range", "list_rules"];
 const FLAGS = {
-  "--staged": "staged", "--hook": "hook", "--stop-hook": "stop_hook",
-  "--list-rules": "list_rules", "--all-lines": "all_lines",
+  "--staged": "staged", "--list-rules": "list_rules", "--all-lines": "all_lines",
 };
 
 function setMode(args, mode, value) {

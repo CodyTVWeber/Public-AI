@@ -19,8 +19,8 @@ for f in .claude/rules/ban-comments.md .claude/rules/ban-worktrees.md .claude/ru
   [ -e "$a/$f" ] && ok || bad "installed $f"
 done
 assert_eq "hooksPath set" ".githooks" "$(git -C "$a" config --local core.hooksPath)"
-assert_contains "claude hooks wired" "$(cat "$a/.claude/settings.json")" "lint-docs.sh --hook"
-assert_contains "pre-tool guard wired" "$(cat "$a/.claude/settings.json")" "claude-pre-tool-guard.sh"
+assert_contains "claude hooks wired" "$(cat "$a/.claude/settings.json")" "adapters/claude/lint-docs.sh"
+assert_contains "pre-tool guard wired" "$(cat "$a/.claude/settings.json")" "adapters/claude/push-mr-guard.sh"
 assert_contains "snippet in CLAUDE.md" "$(cat "$a/CLAUDE.md")" "## Clean code and small MRs"
 assert_contains "snippet says a miss fails the change" "$(cat "$a/CLAUDE.md")" "fail the change on a miss"
 assert_contains "snippet names the worktree ban" "$(cat "$a/CLAUDE.md")" "ban-worktrees.md"
@@ -28,13 +28,17 @@ for f in scripts/clean-code/code-quality-check.sh scripts/clean-code/cleancode/c
   [ -e "$a/$f" ] && ok || bad "installed $f"
 done
 [ -x "$a/scripts/clean-code/code-quality-check.sh" ] && ok || bad "analyzer wrapper executable"
+for f in adapters/claude/push-mr-guard.sh adapters/claude/post-git-check.sh adapters/claude/code-quality-check.sh adapters/claude/lint-docs.sh; do
+  [ -x "$a/scripts/clean-code/$f" ] && ok || bad "adapter $f installed and executable"
+done
+[ -f "$a/scripts/clean-code/cleancode/adapters/claude/main.mjs" ] && ok || bad "node hook adapter installed"
 assert_eq "PostToolUse analyzer matcher" '"Write|Edit|MultiEdit"' "$(jq -c '.hooks.PostToolUse[] | select(.hooks[].command | endswith("code-quality-check.sh --hook")) | .matcher' "$a/.claude/settings.json")"
 assert_contains "Stop hook wired" "$(cat "$a/.claude/settings.json")" "code-quality-check.sh --stop-hook"
 assert_contains "post-git hook wired on Bash" "$(jq -c '[.hooks.PostToolUse[] | select(.matcher == "Bash") | .hooks[].command]' "$a/.claude/settings.json")" "post-git-check.sh"
 assert_eq "Stop group has no matcher" "null" "$(jq -c '.hooks.Stop[0].matcher' "$a/.claude/settings.json")"
 assert_contains "installed analyzer runs" "$(cd "$a" && scripts/clean-code/code-quality-check.sh --list-rules)" "param-count"
 printf 'export const x = 1;\n// note\n' > "$a/probe.ts"
-(cd "$a" && jq -nc --arg f "$a/probe.ts" '{tool_input:{file_path:$f},cwd:"."}' | scripts/clean-code/code-quality-check.sh --hook >/dev/null 2>&1); assert_rc "installed hook blocks an added comment" 2 $?
+(cd "$a" && jq -nc --arg f "$a/probe.ts" '{tool_input:{file_path:$f},cwd:"."}' | scripts/clean-code/adapters/claude/code-quality-check.sh --hook >/dev/null 2>&1); assert_rc "installed hook blocks an added comment" 2 $?
 rm "$a/probe.ts"
 
 out="$("$install" "$a" 2>&1)"; assert_rc "reinstall ok" 0 $?
@@ -64,8 +68,8 @@ out="$("$install" "$d" --no-rules --no-githooks 2>&1)"; assert_rc "no-rules inst
 [ -e "$d/.claude/rules" ] && bad "no-rules skips rules" ".claude/rules exists" || ok
 [ -e "$d/scripts/clean-code/cleancode/cli.mjs" ] && ok || bad "no-rules still installs the analyzer"
 assert_eq "existing permissions kept" '["Bash(ls)"]' "$(jq -c '.permissions.allow' "$d/.claude/settings.json")"
-assert_eq "existing PostToolUse hook kept and merged into its group" '["echo mine","\"$CLAUDE_PROJECT_DIR\"/scripts/clean-code/code-quality-check.sh --hook"]' "$(jq -c '[.hooks.PostToolUse[] | select(.matcher == "Write|Edit|MultiEdit") | .hooks[].command]' "$d/.claude/settings.json")"
-assert_eq "existing Stop hook kept and merged into its group" '["echo done","\"$CLAUDE_PROJECT_DIR\"/scripts/clean-code/code-quality-check.sh --stop-hook"]' "$(jq -c '[.hooks.Stop[0].hooks[].command]' "$d/.claude/settings.json")"
+assert_eq "existing PostToolUse hook kept and merged into its group" '["echo mine","\"$CLAUDE_PROJECT_DIR\"/scripts/clean-code/adapters/claude/code-quality-check.sh --hook"]' "$(jq -c '[.hooks.PostToolUse[] | select(.matcher == "Write|Edit|MultiEdit") | .hooks[].command]' "$d/.claude/settings.json")"
+assert_eq "existing Stop hook kept and merged into its group" '["echo done","\"$CLAUDE_PROJECT_DIR\"/scripts/clean-code/adapters/claude/code-quality-check.sh --stop-hook"]' "$(jq -c '[.hooks.Stop[0].hooks[].command]' "$d/.claude/settings.json")"
 "$install" "$d" --no-rules --no-githooks >/dev/null 2>&1
 assert_eq "merge is idempotent" "2" "$(jq '[.hooks.Stop[0].hooks[]] | length' "$d/.claude/settings.json")"
 
@@ -86,7 +90,7 @@ assert_not_contains "no-post-git leaves the hook out" "$(cat "$f/.claude/setting
 [ -e "$f/CLAUDE.md" ] && bad "no-doc writes no doc" "CLAUDE.md exists" || ok
 "$install" "$f" --no-githooks --claude-hooks approval-gate,research-ref >/dev/null 2>&1
 assert_contains "explicit group registered" "$(cat "$f/.claude/settings.json")" "git-approval-guard.sh"
-assert_contains "session group registered" "$(jq -c '.hooks.SessionStart' "$f/.claude/settings.json")" "research-ref.sh --hook"
+assert_contains "session group registered" "$(jq -c '.hooks.SessionStart' "$f/.claude/settings.json")" "adapters/claude/research-ref.sh"
 
 g="$TMPROOT/g"; mk "$g"
 git -C "$g" config --local core.hooksPath custom-hooks
@@ -110,11 +114,11 @@ assert_eq "force overwrites" "overwrite" "$(jq -r '.files[] | select(.path == "s
 "$install" "$a" --bogus >/dev/null 2>&1; assert_rc "bad flag" 2 $?
 
 assert_eq "every default hook registers an explicit timeout" "true" "$(jq -r '[.hooks[][].hooks[] | .timeout | type == "number"] | all' "$a/.claude/settings.json")"
-assert_eq "guard timeout" "20" "$(jq -r '.hooks.PreToolUse[].hooks[] | select(.command | endswith("claude-pre-tool-guard.sh")) | .timeout' "$a/.claude/settings.json")"
+assert_eq "guard timeout" "20" "$(jq -r '.hooks.PreToolUse[].hooks[] | select(.command | endswith("push-mr-guard.sh")) | .timeout' "$a/.claude/settings.json")"
 assert_eq "post-git timeout" "20" "$(jq -r '.hooks.PostToolUse[].hooks[] | select(.command | endswith("post-git-check.sh")) | .timeout' "$a/.claude/settings.json")"
 assert_eq "stop timeout" "60" "$(jq -r '.hooks.Stop[].hooks[].timeout' "$a/.claude/settings.json")"
 assert_eq "analyzer timeout" "20" "$(jq -r '.hooks.PostToolUse[].hooks[] | select(.command | endswith("code-quality-check.sh --hook")) | .timeout' "$a/.claude/settings.json")"
-assert_eq "docs-lint timeout" "10" "$(jq -r '.hooks.PostToolUse[].hooks[] | select(.command | endswith("lint-docs.sh --hook")) | .timeout' "$a/.claude/settings.json")"
+assert_eq "docs-lint timeout" "10" "$(jq -r '.hooks.PostToolUse[].hooks[] | select(.command | endswith("lint-docs.sh")) | .timeout' "$a/.claude/settings.json")"
 assert_eq "add-on hooks have timeouts" "true" "$(jq -r '[.hooks[][].hooks[] | .timeout | type == "number"] | all' "$f/.claude/settings.json")"
 
 k="$TMPROOT/k"; mk "$k"

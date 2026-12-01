@@ -3,10 +3,9 @@ set -uo pipefail
 
 usage() {
   cat <<'USAGE'
-Usage: post-git-check.sh [-h|--help]
+Usage: post-git-check.sh --command STRING [--cwd DIR] [--unparsed] [-h|--help]
 
-Claude Code PostToolUse hook (matcher: Bash). Reads hook JSON on stdin (.tool_input.command,
-.tool_response, .cwd). The git command has already run; this hook never undoes it.
+Agent-neutral core, run after a shell command finished. The git command has already run; this never undoes it.
   git commit       clean-code analyzer on the commit's changed lines (code-quality-check.sh
                    --range PARENT..HEAD, so the working tree never counts; a merge commit: its
                    conflict-resolved files), subject over POST_GIT_SUBJECT_MAX chars (default 72),
@@ -14,21 +13,34 @@ Claude Code PostToolUse hook (matcher: Bash). Reads hook JSON on stdin (.tool_in
   git push         reminder to keep exactly one PR/MR for the branch (pr-find.sh when installed)
                    and to run the watch skill until the pipeline is green
   git merge, pull  conflicts left in the tree, or the analyzer on conflict-resolved files
-  anything else    exit 0, no output
-Every finding, analyzer errors included, arrives as hookSpecificOutput.additionalContext with exit 0.
-The hook never exits 2, so a finished commit never forces a follow-up commit; the errors are fixed in
-the next planned change and the push gate re-checks them.
-Env: POST_GIT_SKIP=1, CLEAN_CODE_SKIP=1 or CC_SKIP=1 skip the hook.
+  anything else    no output
+--cwd DIR     directory the command ran in (default: current directory)
+--unparsed    the caller could not parse its input; COMMAND is scanned coarsely
+Stdout: the findings as plain text for the agent to read; nothing when clean. Analyzer errors
+are findings too: exit is 0 always, so a finished commit never forces a follow-up commit; the
+errors are fixed in the next planned change and the push gate re-checks them.
+Env: POST_GIT_SKIP=1, CLEAN_CODE_SKIP=1 or CC_SKIP=1 skip the check.
 Needs jq, node and git-scan.sh next to this script; any missing piece exits 0.
 Exit: 0 always (2 only for a usage error)
+Hook wiring: adapters/<agent>/ (Claude: adapters/claude/post-git-check.sh, PostToolUse on Bash).
 USAGE
 }
 
-case "${1:-}" in
-  -h|--help) usage; exit 0 ;;
-  "") ;;
-  *) usage >&2; exit 2 ;;
-esac
+command_text=""
+cwd=""
+unparsed=0
+have_command=0
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -h|--help) usage; exit 0 ;;
+    --command) [ $# -ge 2 ] || { usage >&2; exit 2; }; command_text="$2"; have_command=1; shift ;;
+    --cwd) [ $# -ge 2 ] || { usage >&2; exit 2; }; cwd="$2"; shift ;;
+    --unparsed) unparsed=1 ;;
+    *) usage >&2; exit 2 ;;
+  esac
+  shift
+done
+[ "$have_command" -eq 1 ] || { usage >&2; exit 2; }
 
 SUBJECT_MAX="${POST_GIT_SUBJECT_MAX:-72}"
 EMPTY_TREE="4b825dc642cb6eb9a060e54bf8d69288fbee4904"
@@ -149,18 +161,17 @@ emit_result() {
   [ -n "$errors" ] && context="$(error_intro)${notes:+
 $notes}"
   [ -n "$context" ] || exit 0
-  jq -nc --arg c "$context" '{hookSpecificOutput:{hookEventName:"PostToolUse",additionalContext:$c}}'
+  printf '%s\n' "$context"
 }
 
-input="$(cat)"
-case "$input" in *git*|*merge*|*pull*) ;; *) exit 0 ;; esac
+case "$command_text" in *git*|*merge*|*pull*) ;; *) exit 0 ;; esac
 skipped && exit 0
-command -v jq >/dev/null 2>&1 || exit 0
 [ -x "$here/git-scan.sh" ] || exit 0
-tags="$("$here/git-scan.sh" <<<"$input" 2>/dev/null)" || exit 0
+scan_flags=()
+[ "$unparsed" -eq 0 ] || scan_flags+=(--unparsed)
+tags="$("$here/git-scan.sh" "${scan_flags[@]+"${scan_flags[@]}"}" "$command_text" 2>/dev/null)" || exit 0
 [ -n "$tags" ] || exit 0
-cwd="$(printf '%s' "$input" | jq -r '.cwd // empty' 2>/dev/null)"
-cd "${cwd:-${CLAUDE_PROJECT_DIR:-.}}" 2>/dev/null || exit 0
+cd "${cwd:-.}" 2>/dev/null || exit 0
 git rev-parse --is-inside-work-tree >/dev/null 2>&1 || exit 0
 
 has commit && after_commit
