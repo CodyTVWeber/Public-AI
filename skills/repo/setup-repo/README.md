@@ -1,9 +1,9 @@
 # setup-repo
 
 Bootstraps a whole repo with the AI guardrails, shaped to what the repo already has: clean-code rules and
-analyzer, git hooks, Claude Code hooks on git commands (before and after), an AGENTS.md section, and skill
+analyzer, git hooks, agent hooks on git commands (before and after; Claude adapters today), an AGENTS.md section, and skill
 links from a Public-AI clone. Pipeline pieces are opt-in. Works with any agent that can run a shell; the
-Claude Code hooks are optional.
+agent hooks are optional.
 
 ## Fast start
 
@@ -25,7 +25,7 @@ exit 0 ok, 1 check failed, 2 usage, 3 precondition.
 | Profile | Installs |
 |---|---|
 | `minimal` | rules, clean-code scripts, git pre-commit and pre-push hooks, AGENTS.md section (floors, and that a miss fails the check) |
-| `standard` (default) | minimal + Claude Code hooks (PreToolUse guard, PostToolUse git check, PostToolUse analyzer and docs lint, Stop analyzer) + core skill symlinks |
+| `standard` (default) | minimal + agent hooks (Claude adapters: PreToolUse guard, PostToolUse git check, PostToolUse analyzer and docs lint, Stop analyzer) + core skill symlinks |
 | `factory` | standard + `ci` + `ai-risk` + `pr-template` (no approval gate: factories run unattended) |
 | `local` (alias `--local`) | standard guardrails without changing tracked files; see Local profile |
 

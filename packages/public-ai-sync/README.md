@@ -21,7 +21,7 @@ Install is not a full consumer setup. Linked files are gitignored. CI, Husky, li
 Empty git repo with a `package.json`:
 
 1. `npm install --save-dev public-ai-sync`
-2. Confirm `.public-ai/` is filled and root links exist (`rules`, `skills`, `scripts/lint`, `<neutral dir>/settings.json`)
+2. Confirm `.public-ai/` is filled and root links exist (`rules`, `skills`, `scripts/lint`, `.claude/settings.json`)
 3. Copy [github-ai-guardrails-npm.yml](../../skills/repo/setup-repo/assets/ci/github-ai-guardrails-npm.yml) (or the GitLab sibling) into the consumer CI. The job **must** `npm ci` before any linked script; those paths are gitignored
 4. Point git hooks at `skills/repo/setup-repo/assets/scripts/check-clean-code.sh` (pre-commit) and `skills/repo/setup-repo/assets/scripts/pre-push-gate.sh` (pre-push). Husky example:
 
@@ -48,10 +48,11 @@ skills/repo/setup-repo/assets/scripts/pre-push-gate.sh || exit $?
 
 ### Already has files
 
-- Real `AGENTS.md`, vendor entry files, `<neutral dir>/settings.json`, Husky: left in place
-- `<neutral dir>/rules` is linked next to a real neutral dir
+- Real `AGENTS.md`, vendor entry files, `.claude/settings.json`, Husky: left in place
+- `.ai/rules` is linked next to a real `.ai`
+- `.claude` links to `.ai` only when the name is free. This pack ships `.claude/settings.json`, so `.claude` stays a real dir and gets no `rules` or `skills` link; the consumer's own `.claude/rules` link (from `setup-repo`) is untouched
 - Tracked `scripts/install-hooks.sh` that is not a pack link runs as-is (a no-op stub keeps Husky even on an empty `.husky` miss)
-- Product skills stay in `<neutral dir>/skills/`; pack skills live at gitignored `skills/`
+- Product skills stay in `.ai/skills/`; pack skills live at gitignored `skills/`
 
 ## What install does
 
@@ -78,7 +79,7 @@ One table, `DEFAULT_VENDORS` in `lib/vendors.mjs`, names every agent-specific fi
 | `claude` | `CLAUDE.md` | `.claude` | `true` |
 | `gemini` | `GEMINI.md` | none | none |
 
-- Neutral dir (`neutralDir`, default `.claude`): the dir that holds hooks, settings, rules, and skills in the source. A vendor dir is an optional link to it
+- Neutral dir (`neutralDir`, default `.ai`): vendor-free dir that holds rules and skills in the source. A vendor row with `neutralLink` links its `dir` to it when the name is free. Vendor settings and hooks (`.claude/settings.json`) live in the vendor dir, which then stays real
 - Rows join the default paths only when `paths` is omitted; an explicit `paths` list is used as given. Merge dirs always include every row's `dir`
 - Extend: `publicAiSync.vendors` array, or env `PUBLIC_AI_SYNC_VENDORS` (JSON array, wins)
 

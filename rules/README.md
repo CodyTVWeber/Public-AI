@@ -4,10 +4,10 @@ Canonical, repo-independent rules. Copy into any project's `.ai/rules/`, or boot
 
 | Rule | One line | Enforced by |
 | --- | --- | --- |
-| [ban-comments.md](ban-comments.md) | No comments; rename or extract. Machine-read lines only. | `code-quality-check.sh` (PostToolUse, Stop, pre-commit), `check-clean-code.sh`, `scripts/lint/lint-clean-code.sh` |
+| [ban-comments.md](ban-comments.md) | No comments; rename or extract. Machine-read lines only. | `code-quality-check.sh` (agent hooks, pre-commit), `check-clean-code.sh`, `scripts/lint/lint-clean-code.sh` |
 | [ban-worktrees.md](ban-worktrees.md) | Never create, use, or merge git worktrees; merges drop changes. | agent judgment; `setup-repo` copies into `.ai/rules/` |
 | [docs-current-or-dated.md](docs-current-or-dated.md) | Docs are current state, or a dated immutable snapshot. | `scripts/lint/lint-docs.sh` |
-| [clean-code.md](clean-code.md) | Portable floor: size, order, nesting, params, naming. | `code-quality-check.sh` (PostToolUse, Stop, pre-commit), linters in `skills/repo/setup-repo/assets/lint/` |
+| [clean-code.md](clean-code.md) | Portable floor: size, order, nesting, params, naming. | `code-quality-check.sh` (agent hooks, pre-commit), linters in `skills/repo/setup-repo/assets/lint/` |
 | [muscles-and-skeleton.md](muscles-and-skeleton.md) | Scripts, CI, hooks take compute; AI is glue and judgment. | review, when writing skills / rules / hooks |
 | [deterministic-checks.md](deterministic-checks.md) | Scripts decide mechanical checks. AI judges only the gaps. | the scripts that file names |
 | [density.md](density.md) | Thinking, AI files, replies: fewest tokens that still pick the action; reply caps. | review |
