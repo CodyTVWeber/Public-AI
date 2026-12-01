@@ -1,5 +1,6 @@
 import path from "node:path";
 import { blockNeeded, writeBlock } from "./exclude.mjs";
+import { CLAUDE_LINK, CLAUDE_RULES } from "./layout.mjs";
 import { Step, writeBytes } from "./plan_model.mjs";
 import { gitPath, LOCAL_NOTE_RELATIVE } from "./record.mjs";
 import { readText } from "./util.mjs";
@@ -7,7 +8,7 @@ import { readText } from "./util.mjs";
 const EXCLUDE_TAG = "local";
 const SETTINGS_ENTRY = ".claude/settings.local.json";
 const SCRIPTS_DIR = "scripts/clean-code/";
-const SETTINGS_FEATURES = ["claude-hooks", "post-git-hook", "approval-gate", "research-ref"];
+const SETTINGS_FEATURES = ["agent-hooks", "post-git-hook", "approval-gate", "research-ref"];
 const NOTE_HEADER = "<!-- Local guardrails note: written to the git dir, not to AGENTS.md, so tracked files stay unchanged. -->\n\n";
 
 function shown(ctx, file) {
@@ -26,6 +27,7 @@ export function localDocStep(ctx, section) {
 
 function excludeEntries(ctx) {
   const entries = new Set(SETTINGS_FEATURES.some((name) => ctx.on(name)) ? [SETTINGS_ENTRY] : []);
+  if (ctx.on("rules") && ctx.on(CLAUDE_LINK)) entries.add(CLAUDE_RULES);
   for (const file of ctx.installed.keys()) entries.add(file.startsWith(SCRIPTS_DIR) ? SCRIPTS_DIR : file);
   return [...entries].sort();
 }

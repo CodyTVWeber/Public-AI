@@ -148,5 +148,5 @@ if [ "$#" -eq 0 ] && [ -x "$analyzer" ]; then
   CC_DISABLE="${CC_DISABLE:+$CC_DISABLE,}$skip_legacy" "$analyzer" --staged >/dev/null || failed=1
 fi
 
-[ "$failed" -ne 0 ] && echo "clean-code: BLOCKED (see .claude/rules/clean-code.md and ban-comments.md; one-off override: CLEAN_CODE_SKIP=1)"
+[ "$failed" -ne 0 ] && echo "clean-code: BLOCKED (see .ai/rules/clean-code.md and ban-comments.md; one-off override: CLEAN_CODE_SKIP=1)"
 exit "$failed"

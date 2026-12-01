@@ -16,9 +16,11 @@ seq 1 50 > "$repo/big.txt"
 git -C "$repo" add -- big.txt
 git -C "$repo" commit -q -m big
 mkdir -p "$repo/guard"
-cp "$scripts/claude-pre-tool-guard.sh" "$scripts/check-mr-size.sh" "$scripts/git-scan.sh" "$repo/guard/"
+cp "$scripts/push-mr-guard.sh" "$scripts/check-mr-size.sh" "$scripts/git-scan.sh" "$repo/guard/"
 cp -R "$scripts/gitscan" "$repo/guard/gitscan"
-guard="$repo/guard/claude-pre-tool-guard.sh"
+cp -R "$scripts/adapters" "$repo/guard/adapters"
+core="$repo/guard/push-mr-guard.sh"
+guard="$repo/guard/adapters/claude/push-mr-guard.sh"
 
 run() {
   printf '%s' "$(jq -nc --arg c "$1" '{tool_name:"Bash",tool_input:{command:$c}}')" \
@@ -91,7 +93,10 @@ rm -f "$repo/guard/check-mr-size.sh"
 out="$(run 'git push')"; rc=$?
 assert_eq "missing checker asks" ask "$(printf '%s' "$out" | jq -r '.hookSpecificOutput.permissionDecision')"
 
-out="$("$guard" --help)"; assert_rc "help" 0 $?
+out="$("$guard" --help)"; assert_rc "adapter help" 0 $?
+out="$("$core" --help)"; assert_rc "core help" 0 $?
+"$core" >/dev/null 2>&1; assert_rc "core without --command is usage" 2 $?
+"$core" --bogus >/dev/null 2>&1; assert_rc "core bad flag is usage" 2 $?
 
 dirty="$TMPROOT/dirty"
 new_repo "$dirty"
@@ -102,23 +107,23 @@ git -C "$dirty" commit -q -m a
 git -C "$dirty" checkout -q -b feature
 mkdir -p "$dirty/guard"
 printf 'guard/\n' >> "$dirty/.git/info/exclude"
-cp -R "$scripts"/*.sh "$scripts/cleancode" "$scripts/gitscan" "$dirty/guard/"
+cp -R "$scripts"/*.sh "$scripts/cleancode" "$scripts/gitscan" "$scripts/adapters" "$dirty/guard/"
 printf 'export const b = 1;\n// note\n' > "$dirty/b.ts"
 git -C "$dirty" add -- b.ts
 git -C "$dirty" commit -q -m b
 push_json='{"tool_name":"Bash","tool_input":{"command":"git push"}}'
-out="$(printf '%s' "$push_json" | (cd "$dirty" && MR_BASE=main "$dirty/guard/claude-pre-tool-guard.sh" 2>&1))"; rc=$?
+out="$(printf '%s' "$push_json" | (cd "$dirty" && MR_BASE=main "$dirty/guard/adapters/claude/push-mr-guard.sh" 2>&1))"; rc=$?
 assert_rc "clean-code errors on the branch block a push" 2 $rc
 assert_contains "clean-code block names the rule" "$out" "added-comment"
 git -C "$dirty" rm -q -f b.ts
 printf 'export const b = 1;\n' > "$dirty/b.ts"
 git -C "$dirty" add -- b.ts
 git -C "$dirty" commit -q -m b2
-out="$(printf '%s' "$push_json" | (cd "$dirty" && MR_BASE=main "$dirty/guard/claude-pre-tool-guard.sh" 2>&1))"; rc=$?
+out="$(printf '%s' "$push_json" | (cd "$dirty" && MR_BASE=main "$dirty/guard/adapters/claude/push-mr-guard.sh" 2>&1))"; rc=$?
 assert_rc "clean branch push allowed" 0 $rc
 
 printf 'const scratch = 1;\n// untracked note\n' > "$dirty/scratch.ts"
-out="$(printf '%s' "$push_json" | (cd "$dirty" && MR_BASE=main "$dirty/guard/claude-pre-tool-guard.sh" 2>&1))"; rc=$?
+out="$(printf '%s' "$push_json" | (cd "$dirty" && MR_BASE=main "$dirty/guard/adapters/claude/push-mr-guard.sh" 2>&1))"; rc=$?
 assert_rc "untracked scratch file does not block a push" 0 $rc
 
 remote="$TMPROOT/remote.git"
@@ -140,13 +145,13 @@ git -C "$up" add -- c.txt
 git -C "$up" commit -q -m c
 printf 'guard/\n' >> "$up/.git/info/exclude"
 mkdir -p "$up/guard"
-cp -R "$scripts"/*.sh "$scripts/cleancode" "$scripts/gitscan" "$up/guard/"
-out="$(printf '%s' "$push_json" | (cd "$up" && MR_BASE=main "$up/guard/claude-pre-tool-guard.sh" 2>&1))"; rc=$?
+cp -R "$scripts"/*.sh "$scripts/cleancode" "$scripts/gitscan" "$scripts/adapters" "$up/guard/"
+out="$(printf '%s' "$push_json" | (cd "$up" && MR_BASE=main "$up/guard/adapters/claude/push-mr-guard.sh" 2>&1))"; rc=$?
 assert_rc "only the commits being pushed are analysed" 0 $rc
 git -C "$up" checkout -q -b fresh main
 git -C "$up" checkout -q feature -- b.ts
 git -C "$up" commit -q -m again
-out="$(printf '%s' "$push_json" | (cd "$up" && MR_BASE=main "$up/guard/claude-pre-tool-guard.sh" 2>&1))"; rc=$?
+out="$(printf '%s' "$push_json" | (cd "$up" && MR_BASE=main "$up/guard/adapters/claude/push-mr-guard.sh" 2>&1))"; rc=$?
 assert_rc "a branch with no upstream is analysed against the base" 2 $rc
 
 "$scripts/check-mr-size.sh" --help >/dev/null; assert_rc "mr-size help" 0 $?
@@ -164,4 +169,31 @@ assert_contains "low-risk keeps size table" "$out" "changed lines in"
 allowed 'git push'
 rm -f "$repo/.mr-size"
 out="$(cd "$small" && MR_BASE=main "$scripts/check-mr-size.sh" --print-base)"; assert_eq "print-base" main "$out"
+
+cp "$scripts/check-mr-size.sh" "$repo/guard/"
+core_run() { (cd "$TMPROOT" && MR_BASE=main MR_SIZE_HARD=10 MR_SIZE_SOFT=5 "$core" "$@" 2>/dev/null); }
+out="$(core_run --cwd "$repo" --command 'git push')"; rc=$?
+assert_rc "core deny exits 1" 1 $rc
+assert_eq "core deny verdict" deny "$(printf '%s\n' "$out" | sed -n 1p)"
+assert_contains "core deny reason" "$out" "Split this work"
+out="$(core_run --cwd "$repo" --command 'git status')"; rc=$?
+assert_rc "core allow exits 0" 0 $rc
+assert_eq "core allow is silent" "" "$out"
+out="$(core_run --cwd "$repo" --command 'CLEAN_CODE_SKIP=1 git push')"; rc=$?
+assert_rc "core ask exits 3" 3 $rc
+assert_eq "core ask verdict" ask "$(printf '%s\n' "$out" | sed -n 1p)"
+out="$(core_run --cwd "$small" --command 'git push')"; rc=$?
+assert_rc "core --cwd selects the repo measured" 0 $rc
+out="$(core_run --unparsed --cwd "$repo" --command 'garbage git push {')"; rc=$?
+assert_rc "core --unparsed still catches a push" 1 $rc
+out="$(core_run --cwd /nonexistent/dir --command 'git push')"; rc=$?
+assert_rc "core with unusable cwd allows" 0 $rc
+
+out="$(printf '%s' '{"tool_name":"Read","tool_input":{"file_path":"x"}}' | (cd "$repo" && "$guard"))"; rc=$?
+assert_rc "adapter ignores non-Bash tools" 0 $rc
+assert_eq "adapter non-Bash is silent" "" "$out"
+out="$(printf '%s' 'not json git push' | (cd "$repo" && MR_BASE=main MR_SIZE_HARD=10 "$guard" 2>/dev/null))"; rc=$?
+assert_rc "adapter unreadable JSON still blocks a push" 2 $rc
+out="$(printf '' | (cd "$repo" && "$guard"))"; rc=$?
+assert_rc "adapter empty input allows" 0 $rc
 finish

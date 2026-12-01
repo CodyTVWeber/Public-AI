@@ -9,8 +9,8 @@ repo="$TMPROOT/repo"
 make_repo "$repo"
 printf 'export const note = 1;\n// human wip\n' > "$repo/wip.ts"
 
-edit() { jq -nc --arg f "$1" --arg c "$repo" --arg s "${2-}" '{session_id:$s,tool_input:{file_path:$f},cwd:$c} | if .session_id == "" then del(.session_id) else . end' | "$CQ" --hook; }
-stop() { jq -nc --arg c "$repo" --arg s "${1-}" '{session_id:$s,stop_hook_active:false,cwd:$c} | if .session_id == "" then del(.session_id) else . end' | "$CQ" --stop-hook; }
+edit() { jq -nc --arg f "$1" --arg c "$repo" --arg s "${2-}" '{session_id:$s,tool_input:{file_path:$f},cwd:$c} | if .session_id == "" then del(.session_id) else . end' | "$HOOK_CQ" --hook; }
+stop() { jq -nc --arg c "$repo" --arg s "${1-}" '{session_id:$s,stop_hook_active:false,cwd:$c} | if .session_id == "" then del(.session_id) else . end' | "$HOOK_CQ" --stop-hook; }
 log_of() { printf '%s/cc-session-%s.edited' "$TMPDIR" "$1"; }
 
 out="$(stop none 2>&1)"; rc=$?

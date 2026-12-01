@@ -48,7 +48,7 @@ assert_eq "skills check fails" "fail" "$(status_of "$json" skills)"
 fake_clone "$clone" review
 
 f="$TMPROOT/broken-script"; applied "$f"
-chmod -x "$f/scripts/clean-code/post-git-check.sh"
+chmod -x "$f/scripts/clean-code/adapters/claude/post-git-check.sh"
 json="$("$VERIFY" "$f" 2>/dev/null)"; assert_rc "non-executable hook script fails" 1 $?
 assert_eq "hook-scripts check fails" "fail" "$(status_of "$json" hook-scripts)"
 

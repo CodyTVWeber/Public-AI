@@ -22,7 +22,7 @@ export class Step {
 
 export class Context {
   constructor(fields) {
-    Object.assign(this, { cache: {}, installed: new Map(), upgradePaths: new Set(), driftMap: new Map(), drift: [] }, fields);
+    Object.assign(this, { cache: {}, installed: new Map(), removed: new Set(), upgradePaths: new Set(), driftMap: new Map(), drift: [], relinkRules: false }, fields);
   }
 
   get assets() {

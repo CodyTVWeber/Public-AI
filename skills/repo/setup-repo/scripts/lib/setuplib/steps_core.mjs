@@ -1,17 +1,19 @@
 import { differsReason } from "./drift.mjs";
+import { CLAUDE_LINK, CLAUDE_RULES, RULES_DIR } from "./layout.mjs";
 import { noteInstalled, overwriteFlags, runInstall } from "./installer.mjs";
 import { Step } from "./plan_model.mjs";
 import { takeStale } from "./stale.mjs";
 
-const GROUP_PREFIXES = [["rules", ".claude/rules/"], ["scripts", "scripts/clean-code/"], ["git-hooks", ".githooks/"]];
+const GROUP_PREFIXES = [["rules", RULES_DIR + "/"], ["scripts", "scripts/clean-code/"], ["git-hooks", ".githooks/"]];
 
 function githooksActive(ctx) {
   return ctx.on("git-hooks") && ctx.hooksVia === "githooks";
 }
 
 function installFlags(ctx) {
-  const flags = ["--no-claude-hook", "--no-doc"];
+  const flags = ["--no-agent-hooks", "--no-doc"];
   if (!ctx.on("rules")) flags.push("--no-rules");
+  if (!ctx.on(CLAUDE_LINK)) flags.push("--no-claude-link");
   if (!githooksActive(ctx)) flags.push("--no-githooks");
   if (ctx.options.force) flags.push("--force");
   return flags;
@@ -55,12 +57,23 @@ function groupSteps(ctx, spec, files) {
   return steps;
 }
 
+function claudeLinkSteps(ctx, link) {
+  if (!ctx.on("rules") || !ctx.on(CLAUDE_LINK)) return [];
+  const reason = "links " + CLAUDE_RULES + " to " + RULES_DIR + " so Claude Code loads the rules";
+  if (link.status === "same") return [new Step(CLAUDE_LINK, "skip", CLAUDE_RULES, "link already in place")];
+  if (link.status === "create" || (link.status === "conflict" && ctx.relinkRules)) {
+    return [new Step(CLAUDE_LINK, "create", CLAUDE_RULES, reason, { run: () => runCore(ctx) })];
+  }
+  return [new Step(CLAUDE_LINK, "manual", CLAUDE_RULES, link.note + "; rerun with --without claude-link to skip the link")];
+}
+
 export function coreSteps(ctx) {
   const preview = corePreview(ctx);
   const steps = [];
   if (ctx.on("rules")) {
     steps.push(...groupSteps(ctx, ["rules", "clean-code, ban-comments, ban-worktrees, small-MR, docs and research rules"],
       groupFiles(preview, GROUP_PREFIXES[0][1])));
+    steps.push(...claudeLinkSteps(ctx, preview.claude_link));
   }
   steps.push(...groupSteps(ctx, ["scripts", "analyzer, size gate, git guards and git-command scanner"],
     groupFiles(preview, GROUP_PREFIXES[1][1])));

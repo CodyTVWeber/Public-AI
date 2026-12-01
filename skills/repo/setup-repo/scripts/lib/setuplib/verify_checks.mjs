@@ -5,13 +5,15 @@ import { GROUPS, PROJECT_DIR } from "./hookspec.mjs";
 import { gitPath, LOCAL_NOTE_RELATIVE } from "./record.mjs";
 import { Repo } from "./repo.mjs";
 import { isExecutable, isFile, run } from "./util.mjs";
+import { CLAUDE_LINK, CLAUDE_RULES, CLAUDE_SKILLS, RULES_DIR, SKILLS_DIR } from "./layout.mjs";
+import { legacyFindings } from "./legacy.mjs";
 import { CORE_SCRIPTS, fileHas, isLocal, loadManifest, result, settingsFile } from "./verify_common.mjs";
 import { checkDrift, checkLocalClean, driftOf } from "./verify_drift.mjs";
 import { checkGitHooks } from "./verify_git.mjs";
 
 const CHECK_TIMEOUT_MS = 60000;
-const CORE_PACKAGES = ["cleancode/cli.mjs", "gitscan/cli.mjs"];
-const HOOK_GROUPS_BY_FEATURE = { "claude-hooks": ["guard", "docs-lint", "analyzer", "stop"], "post-git-hook": ["post-git"],
+const CORE_PACKAGES = ["cleancode/cli.mjs", "cleancode/adapters/claude/main.mjs", "gitscan/cli.mjs"];
+const HOOK_GROUPS_BY_FEATURE = { "agent-hooks": ["guard", "docs-lint", "analyzer", "stop"], "post-git-hook": ["post-git"],
   "approval-gate": ["approval-gate"], "research-ref": ["research-ref"] };
 const SEEDED_VIOLATION = "export const probe = 1;\n// a note\n";
 const SEEDED_CLEAN = "export const probe = 1;\n";
@@ -102,8 +104,8 @@ function checkAnalyzer(root) {
 }
 
 function checkPostGit(root) {
-  const hook = path.join(root, "scripts", "clean-code", "post-git-check.sh");
-  if (!isExecutable(hook)) return result("post-git", "skip", "post-git-check.sh not installed");
+  const hook = path.join(root, "scripts", "clean-code", "adapters", "claude", "post-git-check.sh");
+  if (!isExecutable(hook)) return result("post-git", "skip", "adapters/claude/post-git-check.sh not installed");
   const payload = JSON.stringify({ tool_name: "Bash", tool_input: { command: "ls" }, cwd: root });
   const outcome = run(hook, [], { input: payload, timeout: CHECK_TIMEOUT_MS });
   if (outcome && outcome.status === 0 && !outcome.stdout.trim()) return result("post-git", "pass", "silent on a non-git command");
@@ -115,14 +117,40 @@ function isLink(file) {
 }
 
 function checkSkills(root, manifest) {
-  const base = path.join(root, ".claude", "skills");
+  const base = path.join(root, SKILLS_DIR);
   const links = fs.existsSync(base) ? fs.readdirSync(base).sort().map((name) => path.join(base, name)) : [];
   const dangling = links.filter((link) => isLink(link) && !fs.existsSync(link)).map((link) => path.basename(link));
   if (dangling.length) return result("skills", "fail", "dangling skill links: " + dangling.join(", "));
   if (manifest && manifest.features.includes("skills") && !links.length) {
-    return result("skills", "fail", "skills are in the install record but .claude/skills is empty");
+    return result("skills", "fail", "skills are in the install record but " + SKILLS_DIR + " is empty");
   }
   return result("skills", links.length ? "pass" : "skip", links.length + " skill links resolve");
+}
+
+function claudeLinkProblems(root, manifest) {
+  const problems = [];
+  if (manifest.features.includes("rules") && !fs.existsSync(path.join(root, CLAUDE_RULES, "clean-code.md"))) {
+    problems.push(CLAUDE_RULES + " does not resolve to " + RULES_DIR);
+  }
+  const base = path.join(root, SKILLS_DIR);
+  const names = manifest.features.includes("skills") && fs.existsSync(base) ? fs.readdirSync(base).sort() : [];
+  for (const name of names) {
+    if (!fs.existsSync(path.join(root, CLAUDE_SKILLS, name))) problems.push(CLAUDE_SKILLS + "/" + name + " does not resolve");
+  }
+  return problems;
+}
+
+function checkClaudeLink(root, manifest) {
+  if (!manifest || !manifest.features.includes(CLAUDE_LINK)) return result(CLAUDE_LINK, "skip", "claude-link not in the install record");
+  const problems = claudeLinkProblems(root, manifest);
+  if (problems.length) return result(CLAUDE_LINK, "fail", problems.join("; "));
+  return result(CLAUDE_LINK, "pass", "Claude Code paths resolve to .ai");
+}
+
+function checkNames(root, manifest) {
+  const found = legacyFindings(root, manifest);
+  if (!found.length) return result("names", "pass", "no old-name hook scripts, features or settings");
+  return result("names", "fail", "old-name install, rerun bootstrap.sh <target> --upgrade: " + found.join("; "));
 }
 
 function checkCi(root, manifest) {
@@ -147,7 +175,7 @@ export function runChecks(root) {
   const manifest = loadManifest(root);
   const drift = driftOf(root, manifest);
   const checks = [checkScripts(root), checkGitHooks(root, repo, manifest), checkSettings(root, manifest),
-    checkHookScripts(root, manifest), checkAnalyzer(root), checkPostGit(root), checkSkills(root, manifest),
-    checkCi(root, manifest), checkDoc(root, manifest), checkDrift(drift, manifest), checkLocalClean(root, manifest)];
+    checkHookScripts(root, manifest), checkAnalyzer(root), checkPostGit(root), checkSkills(root, manifest), checkClaudeLink(root, manifest),
+    checkCi(root, manifest), checkDoc(root, manifest), checkNames(root, manifest), checkDrift(drift, manifest), checkLocalClean(root, manifest)];
   return [checks, [manifest, drift]];
 }

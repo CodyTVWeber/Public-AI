@@ -29,15 +29,15 @@ function hookEvents(repo) {
   return hooks && typeof hooks === "object" && !Array.isArray(hooks) ? Object.keys(hooks).sort() : [];
 }
 
-export function detectClaude(repo) {
+export function detectAgentFiles(repo) {
   const claudeMd = repo.has("CLAUDE.md") ? repo.read("CLAUDE.md") : "";
   return {
     settings: { present: repo.has(".claude/settings.json"), hook_events: hookEvents(repo) },
     claude_md: { present: repo.has("CLAUDE.md"), pointer_to_agents: Boolean(claudeMd) && isPointer(claudeMd) },
     agents_md: repo.has("AGENTS.md"),
-    rules: repo.match(".claude/rules/*.md").sort(),
-    skills_dir: repo.has(".claude/skills"),
-    skills_linked: repo.files.filter((name) => name.startsWith(".claude/skills/")).sort(),
+    rules: [...repo.match(".ai/rules/*.md"), ...repo.match(".claude/rules/*.md")].sort(),
+    skills_dir: repo.has(".ai/skills") || repo.has(".claude/skills"),
+    skills_linked: repo.files.filter((name) => name.startsWith(".ai/skills/") || name.startsWith(".claude/skills/")).sort(),
     comment_rules: docCommentRules(repo, ["AGENTS.md", "CLAUDE.md"]),
   };
 }
