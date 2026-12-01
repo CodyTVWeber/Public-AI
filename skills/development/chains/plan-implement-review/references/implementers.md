@@ -1,114 +1,78 @@
-# Implementer registry
+# Implementer tiers and host adapters
 
-Profiles for cheap / fast / low-effort coding agent. Orchestrator (stronger model) plans and reviews. Implementer only codes.
+Skills name capability tiers. This file maps tiers to host products: the only place vendor model slugs, spawn flags, and CLI flags live. Host data, vendor-named by design.
+
+## Tiers
+
+| Tier | Role | Model class | Effort |
+|---|---|---|---|
+| `strong` | planner, reviewer, orchestrator | strongest available | host default |
+| `cheap` | implementer, fixer (same agent as launch) | cheap/fast | `medium` |
+| `cheap-low` | mechanical implementer: renames, docs, config, one file, no logic change | cheap/fast | `low` |
+
+- Never default the implementer to the orchestrator's model when a cheaper tier exists
+- Host without subagents → run `scripts/run-implementer.sh` (see Script profiles)
+- Hard work stays on `strong`. Two failed rounds at `medium` = plan unclear or task needs the orchestrator; hand back, never raise effort
 
 ## "Spawn" = connected background agent
 
 | Preferred | Fallback |
-|-----------|----------|
-| Host **background subagent** (`spawn_subagent`, `background: true`). Orchestrator stays connected, can `resume_from` | Detached CLI via `scripts/run-implementer.sh` when no agent API exists |
+|---|---|
+| Host background subagent the orchestrator stays connected to and can resume | `scripts/run-implementer.sh` when the host has no agent API |
 
-Always persist **`subagent_id`** (background agent) and/or **`session_id`** (CLI) with `skills/development/chains/plan-implement-review/scripts/pir-state.sh set` (state: `/tmp/pir-<topic>/state.json`) for fix rounds. Feature role uses `subagent_id` / `session_id`. ATDD and script roles use `atdd_subagent_id` / `atdd_session_id` and `script_subagent_id` / `script_session_id`. `run-implementer.sh` is the feature role only.
+Persist `subagent_id` (agent) and/or `session_id` (script) with `scripts/pir-state.sh set` (state: `/tmp/pir-<topic>/state.json`). Feature role uses `subagent_id` / `session_id`; ATDD and script roles use `atdd_*` and `script_*`. `run-implementer.sh` is the feature role only.
 
-## Availability check
+## Host adapters
 
-```bash
-command -v grok
-command -v claude
-# optional: list models
-grok models 2>/dev/null | head -20
-```
+| Host | `strong` slug | `cheap` / `cheap-low` slug | Spawn | Resume | Skills dir |
+|---|---|---|---|---|---|
+| Cursor/Grok | Task `cursor-grok-4.6-medium` | Task `composer-2.5` | `spawn_subagent` with `model`, `background: true`, `description: "[implementer] <topic> rN"`, `capability_mode` allowing edit + git | `spawn_subagent` + `resume_from: <subagent_id>`, same slug. Model switch fails with `MODEL_SWITCH_INCOMPATIBLE_AGENT` | `~/.grok/skills/` |
+| Claude | Sonnet or Opus | Haiku | Background agent / Task with model `haiku` | Resume the same agent | `~/.claude/skills/` |
+| Other | host's strongest | host's cheapest | host subagent API | same agent id | per host; [AI-setup](../../../../../AI-setup/README.md) |
 
-## Profiles
+- Host cannot set effort on spawn → put `reasoning_effort: <tier effort>` in the agent prompt
+- Orchestrator model unknown → cheapest installed tier row; none → `run-implementer.sh`
+- Resume uses the same slug and effort as launch. Never change effort mid-session; a fresh agent after handoff may pick again
 
-### `grok-medium`: medium-tier implementer
+## Script profiles
 
-| Field | Value |
-|-------|--------|
-| CLI | `grok` |
-| Model | `<grok model>` |
-| Task | `composer-2.5` |
-| Effort | **`medium`** (`--reasoning-effort medium`). Same launch and resume shapes as `grok-low` with `medium` substituted |
-| Notes | Medium Cursor/Grok work. Task `composer-2.5`. Resume uses that same slug. CLI fallback uses the script's model id |
+Data: [implementer-profiles.psv](implementer-profiles.psv), read by `scripts/run-implementer.sh`. Pass a tier or a profile id.
 
-### `grok-low`: Grok implementer for mechanical plans
+| Profile id (aliases) | Tier | CLI | Model | Effort |
+|---|---|---|---|---|
+| `composer-2.5` | `cheap` | `grok` | `grok-composer-2.5-fast` | host default |
+| `grok-medium` | `cheap` | `grok` | `grok-4.5` | `medium` |
+| `grok-low` (`grok-4.5-low`, `grok-4.5-low-effort`, `grok45-low`) | `cheap-low` | `grok` | `grok-4.5` | `low` |
+| `claude-haiku` | `cheap`, `cheap-low` | `claude` | `haiku` | host default |
+| `grok-4.5` | `strong` | `grok` | `grok-4.5` | host default |
+| `claude-sonnet` | `strong` | `claude` | `sonnet` | host default |
 
-| Field | Value |
-|-------|--------|
-| CLI | `grok` |
-| Model | `<grok model>` |
-| Task | `composer-2.5` |
-| Effort | **`low`** (`--reasoning-effort low` / `--effort low`) |
-| Background agent | `spawn_subagent` with `model: "composer-2.5"`, `background: true`, `description: "[implementer] …"`. If host can't set effort on spawn, put `reasoning_effort: low` in agent prompt. Prefer CLI flags when using CLI fallback |
-| Launch (CLI fallback) | `grok --model <grok model> --reasoning-effort low --always-approve --session-id <uuid> --max-turns 80 --output-format json --prompt-file <file>` |
-| Resume (CLI) | `grok --model <grok model> --reasoning-effort low --always-approve --resume <sessionId> --cwd <repo> --max-turns 60 --output-format json --prompt-file <file>` |
-| Resume (agent) | `spawn_subagent` + `resume_from: <subagent_id>` + same Task model. Don't change effort mid-session |
-| Session id | Pre-generate UUID with `--session-id` on launch, or parse JSON `sessionId` / `session_id`. Write immediately with `pir-state.sh set session_id=…` |
-| Notes | Mechanical plan on Cursor/Grok uses the easy tier. Task `composer-2.5`. Resume uses that same slug. CLI fallback uses the script's model id |
+- Ids are aliases of tiers. A tier picks the first table row whose CLI is installed. `strong` only when the user forces it
+- `.psv` rows: `profile|ids|tiers|cli|model|effort|effort_args` and `cli|name|base_args|launch_args|resume_args`. `{placeholder}` words with an empty value drop out. `PIR_EXTRA_ARGS` replaces `effort_args`
+- Check CLIs: `command -v grok`, `command -v claude`; list models with `grok models`
+- Skip a profile whose model id the CLI does not list
+- Session id: pre-generated UUID passed on launch, or parsed from JSON `sessionId` / `session_id`; saved with `pir-state.sh set session_id=…`
 
-### `composer-2.5` — Composer 2.5 (easy and medium)
+## Selection
 
-| Field | Value |
-|-------|--------|
-| CLI | `grok` |
-| Model | `<composer model>` (only if `grok models` lists it) |
-| Task | `composer-2.5` |
-| Launch / resume | See Composer flags. **Skip profile** if model id unknown |
-| Resume caveat | Composer may bind agent type. Resume must use same model |
-| Notes | Default Cursor/Grok implementer and fixer. Easy and medium work. Resume uses Task `composer-2.5` |
-
-### `grok-4.5` — full/default effort Grok implementer
-
-| Field | Value |
-|-------|--------|
-| CLI | `grok` |
-| Model | `<grok model>` |
-| Effort | default/high (omit `--reasoning-effort low`) |
-| Notes | **Only** when user forces `implementer=grok-4.5` or low path is broken. Not the default. |
-
-### `claude-haiku`: default Claude implementer (cheap)
-
-| Field | Value |
-|-------|--------|
-| CLI | `claude` |
-| Model | `haiku` |
-| Background agent | Host Claude background agent / Task with Haiku when available |
-| Launch (CLI) | `claude -p --model haiku --dangerously-skip-permissions --output-format json --session-id <uuid> "$(cat prompt)"` |
-| Resume | `claude -p --resume <sessionId> --dangerously-skip-permissions --output-format json "$(cat feedback)"` |
-| Notes | Prefer when orchestrator is Claude Sonnet/Opus |
-
-### `claude-sonnet`: stronger Claude implementer
-
-| Field | Value |
-|-------|--------|
-| CLI | `claude` |
-| Model | `sonnet` |
-| Notes | Only if user asks, or Haiku fails / task too hard for Haiku |
-
-## Selection algorithm
-
-1. User set `implementer=<id>` → use it (error if CLI/model missing).
-2. Else detect **orchestrator stack**, pick **cheap pair**:
-   - Cursor/Grok → **`composer-2.5`** (Task `composer-2.5`) for easy and medium work. Hard work (planner, reviewer) uses Task `cursor-grok-4.6-medium`.
-   - Claude Sonnet/Opus → **`claude-haiku`**.
-   - Unknown → first available in order: `composer-2.5` → `grok-medium` → `grok-low` → `claude-haiku` → `claude-sonnet` → full-effort Grok profile.
-3. Prefer **background agent** launch. CLI script only as fallback.
-4. Always a **separate** agent/process from orchestrator (isolation + resume). Resume uses the same Task model as launch.
+1. User set `implementer=<tier or id>` → use it; error if CLI or model missing
+2. Else map the orchestrator host to its `cheap` adapter row; unknown host → first installed script profile in table order
+3. Prefer background agent; script only as fallback
+4. Implementer is a separate agent or process from the orchestrator (isolation, resume)
 
 ## Effort and context
 
 | Rule | Value |
 |---|---|
-| Default effort | `medium` where host sets effort |
-| `low` | Mechanical plan: renames, docs, config, one file, no logic change |
-| `high` | Never auto-selected. Two failed rounds at `medium` = plan unclear or task needs orchestrator. Hand back instead of raising effort |
+| Default effort | `medium` where the host sets effort |
+| `low` | `cheap-low` tier only |
+| `high` | Never auto-selected |
 | Context cap | 200k tokens per implementer agent. `implement` §Budget defines checkpoint |
-| Effort changes | Never mid-session. Fresh agent after handoff may pick again |
 
 ## Worktrees
 
-Don't pass `--worktree` for single implementer. It works on plan/feat branch in main checkout. Orchestrator doesn't hard-reset that branch mid-run. Worktrees only for parallel implement slices (implement §Parallel slices), merged and removed before phase ends. Repo forbidding worktrees → `--mode clone`.
+Single implementer: no `--worktree`. It works on the plan/feature branch in the main checkout; the orchestrator never hard-resets that branch mid-run. Worktrees only for parallel implement slices (implement §Parallel slices), merged and removed before the phase ends. Repo forbidding worktrees → `--mode clone`.
 
 ## Permissions
 
-Implementer may use auto-approve / skip-permissions **only in its own agent process**. Orchestrator keeps normal project approval rules for prod and migrations.
+Implementer may auto-approve only inside its own agent process. Orchestrator keeps normal project approval rules for prod and migrations.
