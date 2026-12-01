@@ -11,7 +11,8 @@ All live in [template.html](../template.html). Copy the block, fill the `[bracke
 | Numbered points | `.points > .point > p` | Problem, asks, 3 key ideas. Badge number is automatic |
 | Today vs goal | `.compare > .card ×2` | Solution, before/after. First card quiet, second featured |
 | Cards | `.grid` (3) · `.grid.two` · `.grid.four` `> .card` | Detail facts. `.warm` = warm title, `.bad` = red |
-| Flow strip | `.loop > .box` + `span.arrow` | Process. `.box.warm` = contrast step |
+| Flow strip | `.loop > .box` + `span.arrow` | One-way process. `.box.warm` = contrast step |
+| Loop (cycle) | `.cycle > .loop` + `.back > span` | Any step that repeats (review → fix → recheck). Return arrow under the strip; plain `.loop` is one-way |
 | Timeline pair | `.track.today` then `.track.goal` `> .stop` | High-level end to end. `style="--n:5"` sets stop count |
 | Stop parts | `em` owner · `i` number · `span` stage · `u` tag | Per stage |
 | Stop tags | `u.strong` filled · `u` tint · `u.warm` · `u.maybe` dashed | Opportunity per stage |
