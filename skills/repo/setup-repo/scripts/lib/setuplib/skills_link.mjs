@@ -45,7 +45,8 @@ function claudeTarget(name) {
   return "../../" + SKILLS_DIR + "/" + name;
 }
 
-function claudeState(dest, name, src, options) {
+function claudeState(job, options) {
+  const { dest, name, src } = job;
   if (!lexists(dest)) return "create";
   if (!isLink(dest)) return "conflict";
   const current = fs.readlinkSync(dest);
@@ -68,7 +69,7 @@ export function planLinks(places, names, options) {
     }
     const dest = path.join(root, SKILLS_DIR, name);
     const claudeDest = path.join(root, CLAUDE_SKILLS, name);
-    const claude = options.claude ? claudeState(claudeDest, name, src, options) : null;
+    const claude = options.claude ? claudeState({ dest: claudeDest, name, src }, options) : null;
     links.push({ name, status: linkState(dest, src, options.force), src, dest, claude, claudeDest });
   }
   return [links, warnings];
