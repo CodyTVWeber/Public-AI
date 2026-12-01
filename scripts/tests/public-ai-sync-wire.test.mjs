@@ -20,12 +20,14 @@ import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import { DEFAULT_PATHS, loadConfig } from "../../packages/public-ai-sync/lib/config.mjs";
+import { DEFAULT_NEUTRAL_DIR, DEFAULT_VENDORS } from "../../packages/public-ai-sync/lib/vendors.mjs";
 import { sync } from "../../packages/public-ai-sync/lib/run.mjs";
 import { TOOLS } from "../../packages/public-ai-sync/lib/tools.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const BIN = join(ROOT, "packages", "public-ai-sync", "bin", "sync.mjs");
-const SETTINGS = join(ROOT, ".claude", "settings.json");
+const NEUTRAL = DEFAULT_NEUTRAL_DIR;
+const SETTINGS = join(ROOT, NEUTRAL, "settings.json");
 const SHELL_STUB = "#!/usr/bin/env bash\nexit 0\n";
 const EXEC_MODE = 0o755;
 const LINT_PREFIX = "scripts/lint/";
@@ -38,13 +40,13 @@ test("default paths include the full AI environment", () => {
     assert.deepEqual(cfg.paths, DEFAULT_PATHS);
     assert.ok(DEFAULT_PATHS.includes("scripts"));
     assert.ok(DEFAULT_PATHS.includes("PRIVACY.md"));
-    assert.ok(DEFAULT_PATHS.includes(".claude"));
+    for (const row of DEFAULT_VENDORS) assertVendorPaths(row);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
 });
 
-test("default paths cover Claude hook commands", () => {
+test("default paths cover agent hook commands", () => {
   for (const rel of hookRels(readSettings())) {
     assert.ok(coveredByDefaults(rel), rel);
   }
@@ -66,10 +68,10 @@ test("sync links boot paths and gitignores directory symlinks", () => {
     assert.match(ignore, /^\/\.public-ai\/$/m);
     assert.match(ignore, /^\/AGENTS\.md$/m);
     assert.match(ignore, /^\/scripts\/lint$/m);
-    assert.equal(lstatSync(join(root, ".claude")).isSymbolicLink(), false);
-    assert.equal(lstatSync(join(root, ".claude", "settings.json")).isSymbolicLink(), true);
-    assert.match(ignore, /^\/\.claude\/settings\.json$/m);
-    assertIgnored(root, ".claude/settings.json");
+    assert.equal(lstatSync(join(root, NEUTRAL)).isSymbolicLink(), false);
+    assert.equal(lstatSync(join(root, NEUTRAL, "settings.json")).isSymbolicLink(), true);
+    assert.match(ignore, new RegExp(`^/${escapeRe(NEUTRAL)}/settings\\.json$`, "m"));
+    assertIgnored(root, `${NEUTRAL}/settings.json`);
     assertIgnored(root, "scripts/lint");
     assertIgnored(root, "AGENTS.md");
     assertNotIgnored(root, "pkg/AGENTS.md");
@@ -90,16 +92,16 @@ test("existing agent file stays in place", () => {
   }
 });
 
-test("existing claude dir keeps real files and links the rest", () => {
+test("existing agent config dir keeps real files and links the rest", () => {
   const root = seedPack();
   try {
-    mkdirSync(join(root, ".claude"));
-    writeFileSync(join(root, ".claude", "settings.json"), "mine\n");
-    writeTree(join(root, "ai-source"), { ".claude/rules/sample.md": "rule-v1\n" });
+    mkdirSync(join(root, NEUTRAL));
+    writeFileSync(join(root, NEUTRAL, "settings.json"), "mine\n");
+    writeTree(join(root, "ai-source"), { [`${NEUTRAL}/rules/sample.md`]: "rule-v1\n" });
     assert.equal(sync(cfgOf(root)), 0);
-    assert.equal(lstatSync(join(root, ".claude")).isSymbolicLink(), false);
-    assert.equal(readFileSync(join(root, ".claude", "settings.json"), "utf8"), "mine\n");
-    assert.equal(lstatSync(join(root, ".claude", "rules")).isSymbolicLink(), true);
+    assert.equal(lstatSync(join(root, NEUTRAL)).isSymbolicLink(), false);
+    assert.equal(readFileSync(join(root, NEUTRAL, "settings.json"), "utf8"), "mine\n");
+    assert.equal(lstatSync(join(root, NEUTRAL, "rules")).isSymbolicLink(), true);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
@@ -128,7 +130,7 @@ test("second sync removes a boot link omitted from paths", () => {
     assert.equal(lstatSync(join(root, "skills")).isSymbolicLink(), true);
     assertIgnored(root, "skills");
     const narrower = loadConfig(baseEnv(root, {
-      PUBLIC_AI_SYNC_PATHS: "AGENTS.md,rules,scripts,.claude",
+      PUBLIC_AI_SYNC_PATHS: `AGENTS.md,rules,scripts,${NEUTRAL}`,
     }));
     assert.equal(sync(narrower), 0);
     assert.throws(() => lstatSync(join(root, "skills")), { code: "ENOENT" });
@@ -325,7 +327,7 @@ test("install skips git hooks when skip-hooks env is set", () => {
   const root = seedPack();
   try {
     const cfg = loadConfig(baseEnv(root, {
-      PUBLIC_AI_SYNC_PATHS: "AGENTS.md,rules,scripts,skills,.claude",
+      PUBLIC_AI_SYNC_PATHS: `AGENTS.md,rules,scripts,skills,${NEUTRAL}`,
       PUBLIC_AI_SYNC_SKIP_HOOKS: "1",
     }));
     assert.equal(sync(cfg), 0);
@@ -380,7 +382,7 @@ function sourceFiles() {
     "rules/sample.md": "rule-v1\n",
     "scripts/install-hooks.sh": "#!/usr/bin/env bash\nprintf 'yes\\n' > hooked\n",
     "skills/repo/setup-repo/assets/scripts/code-quality-check.sh": "#!/usr/bin/env bash\nprintf 'quality-ok\\n' > quality.out\n",
-    ".claude/settings.json": "{}\n",
+    [`${NEUTRAL}/settings.json`]: "{}\n",
   };
   for (const rel of Object.values(TOOLS)) if (!files[rel]) files[rel] = SHELL_STUB;
   for (const rel of hookRels(readSettings())) if (!files[rel]) files[rel] = SHELL_STUB;
@@ -389,7 +391,7 @@ function sourceFiles() {
 
 function cfgOf(root) {
   return loadConfig(baseEnv(root, {
-    PUBLIC_AI_SYNC_PATHS: "AGENTS.md,rules,scripts,skills,.claude",
+    PUBLIC_AI_SYNC_PATHS: `AGENTS.md,rules,scripts,skills,${NEUTRAL}`,
   }));
 }
 
@@ -436,11 +438,19 @@ function collectCommands(node) {
 }
 
 function hookRel(command) {
-  return command.replace(/^"\$CLAUDE_PROJECT_DIR"\//, "").split(/\s+/)[0];
+  return command.replace(/^"\$[A-Z_]+_PROJECT_DIR"\//, "").split(/\s+/)[0];
 }
 
 function coveredByDefaults(rel) {
   return DEFAULT_PATHS.some((path) => rel === path || rel.startsWith(`${path}/`));
+}
+
+function assertVendorPaths(row) {
+  for (const rel of [row.entry, row.dir]) if (rel) assert.ok(DEFAULT_PATHS.includes(rel), rel);
+}
+
+function escapeRe(text) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
 function assertIgnored(root, rel) {
