@@ -5,17 +5,9 @@ You bring an idea. The line carries it to production.
 ## Start here
 
 > [!TIP]
-> Say **`/idea-to-production`** and the idea.
+> Say **`/apirwm`** and the idea.
 >
-> That name spells the whole range: from the idea to production.
-
-`/idea-to-prod` is the short form of the same range.
-
-| You want | Say |
-| --- | --- |
-| Nothing on the line yet, and you want it working | `/build` |
-| A run that ends with something shipped | `/deliver` |
-| This run to move one station forward | `/advance` |
+> The letters spell the line: Align, Plan, Implement, Review, Verify, Watch, Monitor. `/apirvw` stops at Watch.
 
 Unsure which skill? **[`/start-here`](skills/start-here/SKILL.md)** 🧭 is the explainer for how to interact with this repo.
 
@@ -45,16 +37,13 @@ Operator manual: [AGENTS.md](AGENTS.md). Rules: [rules/](rules/README.md).
 
 Type the example, or say it in plain words. Each skill ends with the artifact named in the last column. Full list: [skills/README.md](skills/README.md), [skills/CATALOG.md](skills/CATALOG.md).
 
-### Entry points
+### The whole line
 
-Pick a range; the stations below run inside it.
+Letter strings run a range of stations in order; the stations below run inside it.
 
 | Skill and when | Example | How it runs | You end with |
 | --- | --- | --- | --- |
-| `/idea-to-production`: the idea should ride the whole line | `/idea-to-production add CSV export to the reports page` | You give the idea. The AI runs Align through Watch in order; a failed check is a fix round back to Implement | A watched pull request; Watch never merges |
-| `/build`: nothing on the line yet, you want it working | `/build a CSV export for reports` | You name the work. The AI takes it from nothing to working | Working change |
-| `/deliver`: the run must end shipped | `/deliver the CSV export` | You name the work. The AI carries the run through to shipped | Something shipped |
-| `/advance`: move this run one station forward | `/advance` | The AI moves the current run one station forward | One more station done |
+| `/apirwm`: the idea should ride the whole line | `/apirwm add CSV export to the reports page window=1h cadence=10m` | You give the idea. The AI runs Align through Watch in order; a failed check is a fix round back to Implement. Monitor starts once the change is deployed to PROD, else one line names what is missing; resume with `phases=monitor` | Plan path, PR URL, verdict, pipeline state, unresolved threads, monitor verdict. Watch never merges |
 | [`start-here`](skills/start-here/SKILL.md): unsure which skill | `/start-here fix a flaky checkout test` | You describe the task. The AI routes it | One named skill to run |
 
 ### The line, one station at a time
