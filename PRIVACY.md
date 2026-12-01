@@ -52,7 +52,7 @@ pin anywhere, build-file version elements, `@vN` action pins, `name-N.N` model-v
   overwrites a second one.
 - False positive? Add a narrow regex to `.privacyallow` — each entry is a hole in the gate, keep it short.
 - `git commit --no-verify` bypasses the commit hooks; `git push --no-verify` bypasses `pre-push`. Use deliberately, not to get unstuck.
-- Agents are also gated by a Claude Code hook (`scripts/guard/git-approval-guard.sh`) that asks before
+- Agents are also gated by an agent hook (core `scripts/guard/git-approval-guard.sh`, Claude adapter in `scripts/guard/adapters/claude/`) that asks before
   any commit or push and denies `--no-verify`. It backs up the gate; it does not replace it.
 
 **Limit to know:** the hook matches *named* patterns. It cannot detect employer-specific behaviour,
