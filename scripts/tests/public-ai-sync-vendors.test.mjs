@@ -26,10 +26,10 @@ test("default vendor table keeps Claude and Gemini", () => {
     const cfg = cfgOf(root);
     assert.deepEqual(cfg.vendors, DEFAULT_VENDORS);
     assert.deepEqual(cfg.paths, DEFAULT_PATHS);
-    for (const rel of ["CLAUDE.md", "GEMINI.md", ".claude"]) assert.ok(cfg.paths.includes(rel), rel);
-    assert.deepEqual(cfg.mergeTops, ["scripts", ".claude"]);
-    assert.equal(cfg.neutralDir, ".claude");
-    assert.deepEqual(cfg.neutralLinks, []);
+    for (const rel of ["CLAUDE.md", "GEMINI.md", ".ai", ".claude"]) assert.ok(cfg.paths.includes(rel), rel);
+    assert.deepEqual(cfg.mergeTops, ["scripts", ".ai", ".claude"]);
+    assert.equal(cfg.neutralDir, ".ai");
+    assert.deepEqual(cfg.neutralLinks, [".claude"]);
   } finally {
     cleanup(root);
   }

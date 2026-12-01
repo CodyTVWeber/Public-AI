@@ -1,6 +1,6 @@
 import { posix } from "node:path";
 
-export const DEFAULT_NEUTRAL_DIR = ".claude";
+export const DEFAULT_NEUTRAL_DIR = ".ai";
 export const DEFAULT_VENDORS = [
   { name: "claude", entry: "CLAUDE.md", dir: ".claude", neutralLink: true, what: "Claude Code redirect and hooks" },
   { name: "gemini", entry: "GEMINI.md", what: "Gemini redirect" },

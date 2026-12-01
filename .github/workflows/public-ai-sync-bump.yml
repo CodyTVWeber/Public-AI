@@ -12,6 +12,7 @@ on:
       - "GEMINI.md"
       - "PRIVACY.md"
       - "scripts/**"
+      - ".ai/**"
       - ".claude/**"
       - ".func-size"
       - ".mr-size"
