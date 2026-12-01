@@ -34,12 +34,19 @@ Write inside these budgets while editing. pre-push and MR creation fail when any
 - Mechanical changes (renames, formatting, moves, regenerated clients) go alone so reviewers can skim
 - Ship preparatory refactor first, then the feature that gets small because of it
 - Slice vertically (thin end-to-end path) or along natural seams: schema vs code using it, backend vs frontend, library vs call sites
-- Stack dependent MRs; each targets the one below; merges flow upward (merge, don't rebase shared branches)
+- Stack dependent MRs within one ticket; each targets the one below; merges flow upward (merge, don't rebase shared branches). Never stack across tickets ([below](#stack-within-one-ticket-never-across))
 - Hide unfinished work behind a flag instead of a long-lived branch
 - Open a draft early. Large unfinished branch = signal to cut the next slice now
 - Tests and the code they cover ship together, same MR, even if it grows slightly
 - One logical change per commit, message says why. Reviewers go commit by commit. Moves and renames get own commit
 - Review own diff before asking. Comment inline on any hunk whose reason isn't obvious
+
+## Stack within one ticket, never across
+
+- A stack is the MRs of a single ticket. Every MR in it carries that ticket
+- Different tickets → separate MRs, each targeting the default branch. Never base one ticket's branch on another's
+- Ticket B needs ticket A's change → block B on A (issue-tracker link), start B after A merges. Don't stack it on A's branch
+- Why: a stack merges bottom to top. A cross-ticket stack ties one ticket's release, revert, and review to another's, and a stalled lower MR blocks unrelated work
 
 ## Order a stack by risk: safest first, riskiest last
 
