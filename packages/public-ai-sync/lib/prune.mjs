@@ -8,9 +8,8 @@ import {
   writeFileSync,
 } from "node:fs";
 import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
-import { DEFAULT_PATHS, canonicalRel } from "./config.mjs";
+import { canonicalRel } from "./config.mjs";
 
-export const MERGE_TOPS = ["scripts", ".claude"];
 const SKIP_NAMES = new Set(["node_modules", ".git", ".public-ai"]);
 const WIRED_NAME = ".wired";
 
@@ -34,7 +33,29 @@ export function pruneStaleOwned(job) {
   const keptSet = new Set(job.kept.map(normalizeRel));
   for (const rel of staleCandidates(job)) {
     if (keptSet.has(normalizeRel(rel))) continue;
-    dropStaleLink(join(job.cfg.root, rel), job.cfg.target);
+    dropStaleOwnedPath(job, rel);
+  }
+}
+
+function dropStaleOwnedPath(job, rel) {
+  const dest = join(job.cfg.root, rel);
+  const wasNeutral = (job.previous || []).includes(normalizeRel(rel)) && neutralDirRel(job.cfg, rel);
+  if (wasNeutral && isSymlink(dest)) {
+    unlinkSync(dest);
+    return;
+  }
+  dropStaleLink(dest, job.cfg.target);
+}
+
+function neutralDirRel(cfg, rel) {
+  return cfg.vendors.some((row) => row.dir === normalizeRel(rel));
+}
+
+function isSymlink(path) {
+  try {
+    return lstatSync(path).isSymbolicLink();
+  } catch (err) {
+    return missingPath(err);
   }
 }
 
@@ -75,10 +96,10 @@ function staleCandidates(job) {
 
 function candidateRels(job) {
   return [
-    ...DEFAULT_PATHS,
+    ...job.cfg.defaultPaths,
     ...job.cfg.paths,
     ...rootLinkRels(job.cfg),
-    ...mergeOwnedRels(job.cfg.root),
+    ...mergeOwnedRels(job.cfg),
     ...(job.previous || []),
   ];
 }
@@ -108,8 +129,8 @@ function ownedRootRel(cfg, name) {
   return [name];
 }
 
-function mergeOwnedRels(root) {
-  return MERGE_TOPS.flatMap((top) => ownedRelsUnder(root, top));
+function mergeOwnedRels(cfg) {
+  return cfg.mergeTops.flatMap((top) => ownedRelsUnder(cfg.root, top));
 }
 
 function ownedRelsUnder(root, top) {

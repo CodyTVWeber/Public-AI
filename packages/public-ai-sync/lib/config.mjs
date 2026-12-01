@@ -1,22 +1,19 @@
 import { existsSync, readFileSync } from "node:fs";
 import { isAbsolute, join, posix } from "node:path";
+import {
+  DEFAULT_NEUTRAL_DIR,
+  DEFAULT_VENDORS,
+  defaultPathsFor,
+  mergeTopsFor,
+  neutralLinkDirs,
+  parseVendorRows,
+  resolveVendors,
+} from "./vendors.mjs";
 
 export const DEFAULT_SOURCE = "https://github.com/CodyTVWeber/Public-AI";
 export const DEFAULT_TARGET = ".public-ai";
 export const DEFAULT_REF = "main";
-export const DEFAULT_PATHS = [
-  "rules",
-  "skills",
-  "AI-setup",
-  "AGENTS.md",
-  "CLAUDE.md",
-  "GEMINI.md",
-  "PRIVACY.md",
-  ".claude",
-  ".func-size",
-  ".mr-size",
-  "scripts",
-];
+export const DEFAULT_PATHS = defaultPathsFor(DEFAULT_VENDORS, DEFAULT_NEUTRAL_DIR);
 export const FIELD = "publicAiSync";
 export const PKG_NAME = "public-ai-sync";
 
@@ -27,13 +24,22 @@ export function loadConfig(env = process.env) {
   const source = env.PUBLIC_AI_SYNC_SOURCE || field.source || DEFAULT_SOURCE;
   const targetRel = canonicalRel(env.PUBLIC_AI_SYNC_TARGET || field.target || DEFAULT_TARGET)
     || DEFAULT_TARGET;
+  const neutralDir = canonicalRel(env.PUBLIC_AI_SYNC_NEUTRAL_DIR || field.neutralDir || "")
+    || DEFAULT_NEUTRAL_DIR;
+  const vendors = resolveVendors(parseVendorRows(env.PUBLIC_AI_SYNC_VENDORS || field.vendors));
+  const defaultPaths = defaultPathsFor(vendors, neutralDir);
   return {
     skip: envFlag(env.PUBLIC_AI_SYNC_SKIP) || skipSelf(root, pkg),
     skipHooks: envFlag(env.PUBLIC_AI_SYNC_SKIP_HOOKS),
     root,
     source: resolveSource(root, source),
     ref: env.PUBLIC_AI_SYNC_REF || field.ref || DEFAULT_REF,
-    paths: listedPaths(env, field),
+    paths: listedPaths(env, field, defaultPaths),
+    defaultPaths,
+    vendors,
+    neutralDir,
+    mergeTops: mergeTopsFor(vendors, neutralDir),
+    neutralLinks: neutralLinkDirs(vendors, neutralDir),
     targetRel,
     target: join(root, targetRel),
   };
@@ -47,12 +53,12 @@ export function canonicalRel(rel) {
   return collapseRel(rel);
 }
 
-function listedPaths(env, field) {
+function listedPaths(env, field, defaults) {
   const fromEnv = splitRaw(env.PUBLIC_AI_SYNC_PATHS);
   if (fromEnv) return uniqueRels(fromEnv);
   const fromField = arrayPaths(field.paths);
   if (fromField) return uniqueRels(fromField);
-  return DEFAULT_PATHS;
+  return uniqueRels(defaults);
 }
 
 function splitRaw(raw) {
