@@ -60,7 +60,7 @@ Edit `growth-rules.md` directly to:
 
 ## Templates
 
-[`templates/`](templates/) — the HTML scaffold the skill uses when bootstrapping a new dashboard. Claude fills in your focus areas, scores, and period history on first run. All focus cards and list items are fully linked to their detail pages.
+[`templates/`](templates/) — the HTML scaffold the skill uses when bootstrapping a new dashboard. The agent fills in your focus areas, scores, and period history on first run. All focus cards and list items are fully linked to their detail pages.
 
 | File | Purpose |
 |---|---|
