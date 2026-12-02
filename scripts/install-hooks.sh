@@ -11,6 +11,7 @@ Installs git hooks (once per clone):
                skills/repo/setup-repo/assets/scripts/check-clean-code.sh (the canonical copy; it also
                runs the code-quality analyzer in --staged mode), then
                scripts/lint/check-languages.sh --staged when present (Bash or JavaScript only), then
+               scripts/lint/check-db-outcome.sh --staged when present (no single migration file quotes in tests), then
                scripts/lint/check-skill-catalog.sh when present (skill names match the catalog), then
                scripts/lint/check-links.sh when present (relative markdown links under skills/ and rules/ resolve)
   commit-msg   scripts/check-privacy.sh --message  (the commit message)
@@ -76,6 +77,8 @@ clean_code="$root/scripts/clean-code/check-clean-code.sh"
 [ -x "$clean_code" ] && { "$clean_code" || exit $?; }
 languages="$root/scripts/lint/check-languages.sh"
 [ -x "$languages" ] && { "$languages" --staged || exit $?; }
+db_outcome="$root/scripts/lint/check-db-outcome.sh"
+[ -x "$db_outcome" ] && { "$db_outcome" --staged || exit $?; }
 catalog="$root/scripts/lint/check-skill-catalog.sh"
 [ -x "$catalog" ] && { "$catalog" || exit $?; }
 links="$root/scripts/lint/check-links.sh"

@@ -11,6 +11,7 @@ export const TOOLS = {
   "lint-explainer": "scripts/lint/lint-explainer.sh",
   lint: "scripts/lint/lint-clean-code.sh",
   "check-languages": "scripts/lint/check-languages.sh",
+  "check-db-outcome": "scripts/lint/check-db-outcome.sh",
   "check-copies": "scripts/lint/check-copies.sh",
   "check-duplicates": "scripts/lint/check-duplicates.sh",
   "check-skill-catalog": "scripts/lint/check-skill-catalog.sh",
