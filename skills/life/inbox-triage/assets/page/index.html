@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Inbox triage</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#cards">Skip to tasks</a>
+<header class="top">
+  <div class="wrap">
+    <div class="titlerow">
+      <div>
+        <h1 id="page-title">Inbox triage</h1>
+        <p class="sub" id="page-date"></p>
+      </div>
+      <div class="controls">
+        <label class="toggle"><input type="checkbox" id="hide-done"> Hide completed</label>
+        <button type="button" id="reset" class="btn ghost small">Reset</button>
+      </div>
+    </div>
+    <div class="overall" aria-live="polite">
+      <div class="bar" role="progressbar" aria-label="Overall progress" aria-valuemin="0" aria-valuemax="100" id="overall-bar"><span id="overall-fill"></span></div>
+      <span id="overall-text"></span>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="reminder" id="reminder" role="note"></div>
+  <nav class="order" id="order" aria-label="Suggested order"></nav>
+  <section class="bulk" id="bulk"></section>
+  <p class="alldone" id="alldone" hidden>All steps done.</p>
+  <div id="cards"></div>
+  <details class="coverage" id="coverage"></details>
+</main>
+<noscript><p class="wrap">JavaScript is required to render this page.</p></noscript>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
