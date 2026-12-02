@@ -1,0 +1,63 @@
+---
+name: deploy
+description: After a PR/MR is merged, observe merge → default-branch pipeline → release/deploy to PROD until the change is live; hand deployed-to-PROD proof to monitor. Strictly read-only; on failure reports with log tail and asks. Use for "watch the deploy", "is it in prod yet", /deploy, or the deploy phase of plan-implement-review-watch.
+argument-hint: "<number> [env=prod] [max-time=2h]"
+---
+
+# Deploy
+
+Phase after [`watch`](../watch/watch.md), before [`monitor`](../monitor/monitor.md). `watch` ends at merged or closed; `deploy` starts at merged and ends at live in PROD. Self-paced, read-only, one orchestrator. Host CLI: `gh` or `glab`.
+
+## Each tick (read-only)
+
+- `skills/development/chains/plan-implement-review/scripts/mr-state.sh <n>` → `state` must be `merged`. `open` → stop: not watch's end yet. `closed` → stop: nothing to deploy
+- Merge commit: `gh pr view <n> --json mergeCommit` · `glab api projects/:id/merge_requests/<n>` (`merge_commit_sha`)
+- Default-branch pipeline for that commit: `gh run list --commit <sha>` · `glab api "projects/:id/pipelines?sha=<sha>"`
+- Release/deploy record: deploy jobs in that pipeline, or a release pipeline and environment deployment: `gh api repos/:owner/:repo/deployments -f sha=<sha>` · `glab api "projects/:id/deployments?environment=<env>"`
+- Exit 3 from a script = CLI missing or unauthenticated: stop, tell user
+
+## States
+
+| Seen | Do |
+|---|---|
+| Pipeline running or pending | Wait |
+| Manual gate or approval pending | Report once: job name, who can approve. Never approve or play it |
+| Deploy job running | Wait |
+| Deploy succeeded, proof found (below) | Stop, hand off |
+| Pipeline or deploy job failed | Stop, report failure (below) |
+| No pipeline or deploy record for the commit after ~15 min | Report what was searched, ask |
+
+## Proof of deployed to PROD
+
+One of, tied to the merge commit:
+
+- Deploy link or environment record `success` for `env=`
+- Version or commit visible in the health endpoint (check with the repo's approved tool or a script's own HTTP client; never `curl`/`wget`)
+
+Hand off `{commit, env, proof link or version, deployed_at}` to `monitor`; window starts at `deployed_at`. Proof missing → ask once. Never report an undeployed change as deployed.
+
+## Failure
+
+Failed job name, URL, last ~80 log lines (`gh run view <id> --log-failed` · `glab api projects/:id/jobs/<id>/trace`, tail). Ask the human what to do. Never retry, re-run, rollback, revert, flag flip, or fix forward.
+
+## Cadence
+
+| Item | Rule |
+|---|---|
+| Running pipeline or deploy | Wake ~5 min later |
+| Waiting on a human gate | ≥20 min |
+| End time | `max-time=` (default `2h`); no unbounded loop: [loop-limits](../../../../rules/loop-limits.md) |
+| Quiet ticks | Say nothing. Report only state changes, ≤3 lines |
+
+## Stop when
+
+Proof found, failure reported, user says stop, `max-time` reached (report state and what is pending, never reschedule), or no deploy exists to observe. A wakeup that fires after stop: one read-only check, end, do not reschedule.
+
+## Never
+
+- Write anything: no merge, approve, play gate, retry, rollback, redeploy, ticket, or message
+- Cloud CLIs: verify the identity is read-only before each command; any other role → stop, report it
+
+## Report
+
+PR/MR URL · merge commit · pipeline state · deploy state · proof (link or version) · handoff to `monitor` or failure with log tail.

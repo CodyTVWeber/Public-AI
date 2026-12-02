@@ -8,18 +8,19 @@ Every skill in this pack, one class. Classes come from `skills/repo/setup-repo/a
 | `align` | core | Two-way context conversation before planning |
 | `apir` | aliases | Align through review |
 | `apirvw` | aliases | Align through watch |
+| `apirvwdm` | aliases | Align through monitor |
 | `apirw` | aliases | Align through watch |
-| `apirwm` | aliases | Align through monitor |
 | `atpir` | aliases | Align, ticket, plan, implement, review |
 | `atpirvw` | aliases | Align, ticket, through watch |
-| `atpirvwm` | aliases | Align, ticket, through monitor |
+| `atpirvwdm` | aliases | Align, ticket, through monitor |
 | `atpirw` | aliases | Align, ticket, through watch |
-| `atpirwm` | aliases | Align, ticket, through monitor |
+| `atpirwdm` | aliases | Align, ticket, through monitor |
 | `calendar-facts` | other | Calendar events that carry their own facts |
 | `check-work` | other | A verification pass over a diff |
 | `code-review` | aliases | Strict maintainability review |
 | `codebase-design` | design | Depth, seam, and interface |
 | `context-reuse` | experimental | Opt-in session memory |
+| `deploy` | support | Watch a merged change reach PROD, read-only |
 | `diagnosing-bugs` | design | A gated loop for a bug that will not stay reproduced |
 | `discover` | other | Parallel search, then one answer |
 | `email-style` | other | Plain, scannable outbound email |
@@ -78,7 +79,7 @@ Every skill in this pack, one class. Classes come from `skills/repo/setup-repo/a
 | `verify-change` | support | Proof in the PR body |
 | `verify-database` | support | PR proof for a database change, via the shared success predicate |
 | `verify-ui` | support | PR proof for a UI change, via the shared success predicate |
-| `watch` | core | Watch a PR until the pipeline is green |
+| `watch` | core | Watch a PR before merge until the pipeline is green |
 | `watch-mr-pipeline` | other | Watch a PR pipeline on a schedule |
 | `weekend-list` | other | A printable weekend checklist |
 | `write-plan` | core | Write the plan, then open the PR |

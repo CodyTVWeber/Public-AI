@@ -4,7 +4,7 @@ set -uo pipefail
 usage() {
   cat <<'EOF'
 Usage: lint-docs.sh [BASE]   (default BASE: HEAD; covers staged, unstaged and untracked .md files)
-       lint-docs.sh --hook   (Claude Code PostToolUse: reads hook JSON on stdin, reports only the edited file, exit 2 on violation)
+       lint-docs.sh --file PATH   (only PATH, a .md file, against HEAD; same JSON and exit codes)
 
 Enforces rules/docs-current-or-dated.md on changed Markdown:
   historical = basename YYYY-MM-DD-<slug>.md, basename doc-<n>.md, or a YYYY-MM-DD path segment (not under docs/plans/)
@@ -15,14 +15,18 @@ Enforces rules/docs-current-or-dated.md on changed Markdown:
 Env:  DOCS_LINT_SKIP_PATHS  extra ERE of paths to skip (default skips CHANGELOG*, node_modules, docs-current-or-dated.md)
       DOCS_LINT_SKIP=1      skip all checks
 Stdout: JSON {violations:[{file,line,rule,detail}]}   Exit: 0 clean, 1 violations, 2 usage, 3 not a git repo
+Hook wiring: adapters/<agent>/ (Claude: adapters/claude/lint-docs.sh, PostToolUse on Write|Edit).
 EOF
 }
 
 case "${1:-}" in -h|--help) usage; exit 0 ;; esac
 
-HOOK=0
-[[ "${1:-}" == --hook ]] && HOOK=1
-if [[ $HOOK -eq 0 ]]; then
+FILE=""
+if [[ "${1:-}" == --file ]]; then
+  [[ $# -eq 2 && -n "$2" ]] || { usage >&2; exit 2; }
+  FILE="$2"
+fi
+if [[ -z "$FILE" ]]; then
   [[ $# -le 1 ]] || { usage >&2; exit 2; }
   [[ "${DOCS_LINT_SKIP:-}" == 1 ]] && { echo '{"violations":[]}'; exit 0; }
   git rev-parse --git-dir >/dev/null 2>&1 || { echo "not a git repo" >&2; exit 3; }
@@ -180,30 +184,29 @@ report_and_exit() {
   exit 1
 }
 
-run_hook() {
-  local target dir top rel status
-  target="$(jq -r '.tool_input.file_path // empty' 2>/dev/null)"
-  [[ "$target" == *.md ]] || exit 0
-  dir="$(cd "$(dirname "$target")" 2>/dev/null && pwd -P)" || exit 0
-  top="$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null)" || exit 0
+run_file() {
+  local dir top rel status
+  [[ "$FILE" == *.md ]] || return 0
+  dir="$(cd "$(dirname "$FILE")" 2>/dev/null && pwd -P)" || return 0
+  top="$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null)" || return 0
   rel="${dir#"$top"}"
   rel="${rel#/}"
-  rel="${rel:+$rel/}$(basename "$target")"
-  cd "$top" || exit 0
+  rel="${rel:+$rel/}$(basename "$FILE")"
+  cd "$top" || return 0
   BASE=HEAD
-  git rev-parse --verify --quiet HEAD >/dev/null || exit 0
+  git rev-parse --verify --quiet HEAD >/dev/null || return 0
   status="$(git diff --name-status --no-renames HEAD -- "$rel" | cut -f1)"
   if [[ -n "$status" ]]; then
     check_tracked "$status" "$rel"
   elif [[ -n "$(git ls-files --others --exclude-standard -- "$rel")" ]]; then
     check_untracked "$rel"
   fi
-  [[ ${#violations[@]} -eq 0 ]] && exit 0
-  printf 'docs check failed in %s (rules/docs-current-or-dated.md). This edit fails until the file meets the rule: %s\n' "$rel" "$(printf '%s\n' "${violations[@]}" | jq -sc .)" >&2
-  exit 2
 }
 
-[[ $HOOK -eq 1 ]] && run_hook
+if [[ -n "$FILE" ]]; then
+  run_file
+  report_and_exit
+fi
 
 while IFS=$'\t' read -r status path; do
   [[ -z "$path" ]] && continue

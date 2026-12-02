@@ -126,12 +126,16 @@ test("bump workflow drops an empty auth token and keeps the registry", () => {
   const yaml = readFileSync(join(ROOT, ".github", "workflows", "public-ai-sync-bump.yml"), "utf8");
   const npmrc = join(tempDir(), ".npmrc");
   writeFileSync(npmrc, "//registry.npmjs.org/:_authToken=\nregistry=https://registry.npmjs.org/\n");
-  const result = spawnSync("sed", ["-i", "/_authToken=/d", npmrc], { encoding: "utf8" });
-  assert.equal(result.status, 0);
+  const step = yaml.match(/name: Remove empty registry token so OIDC runs\n\s+run: (.+)/);
+  assert.ok(step, "token step missing");
+  const result = spawnSync("bash", ["-c", step[1]], {
+    encoding: "utf8",
+    env: { ...process.env, NPM_CONFIG_USERCONFIG: npmrc },
+  });
+  assert.equal(result.status, 0, result.stderr);
   assert.equal(readFileSync(npmrc, "utf8").includes("_authToken"), false);
   assert.match(readFileSync(npmrc, "utf8"), /registry=https:\/\/registry\.npmjs\.org\//);
   assert.match(yaml, /registry-url: "https:\/\/registry\.npmjs\.org"/);
-  assert.match(yaml, /_authToken=/);
 });
 
 test("bump dry-run publishes from GitHub Actions without a token", () => {

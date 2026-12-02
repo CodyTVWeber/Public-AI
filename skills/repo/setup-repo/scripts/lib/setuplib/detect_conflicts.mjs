@@ -29,8 +29,8 @@ const commentConflicts = (rules) => rules.map((item) => ({
   resolution: "the guardrails ban comments in code you add; reconcile this line by hand",
 }));
 
-const ruleConflicts = (repo) => RULE_FILES.filter((name) => repo.has(".claude/rules/" + name)).map((name) => ({
-  id: "existing-rule", path: ".claude/rules/" + name,
+const ruleConflicts = (repo) => RULE_FILES.filter((name) => repo.has(".ai/rules/" + name)).map((name) => ({
+  id: "existing-rule", path: ".ai/rules/" + name,
   detail: "rule file exists: kept unless --force when it differs", resolution: "diff it and keep the stricter value",
 }));
 

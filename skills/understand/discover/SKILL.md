@@ -3,7 +3,7 @@ name: discover
 description: >
   Broad parallel discovery. A leader agent splits a target area (repos,
   directories, the whole computer, web pages) into slices, spawns many cheap
-  scout subagents (Haiku) to search them at once, collects evidence-backed
+  scout subagents to search them at once, collects evidence-backed
   findings, then synthesizes one answer on a topic. Use when asked to
   "discover", "/discover", "find everything about X", "search broadly",
   "what do we have on X", or for a question whose answer may be scattered
@@ -26,7 +26,7 @@ Targets: repos, directories, named roots on the computer, URLs, a git forge's re
 | Role | Model | Does |
 |---|---|---|
 | Leader | the session's model | Frame, slice, spawn, dedupe, verify the claims that matter, synthesize |
-| Scout | `haiku` | Search one slice, return findings in the fixed format |
+| Scout | `cheap` tier ([adapters](../../development/chains/plan-implement-review/references/implementers.md#host-adapters)) | Search one slice, return findings in the fixed format |
 
 ## Steps
 
@@ -42,7 +42,7 @@ Targets: repos, directories, named roots on the computer, URLs, a git forge's re
    - search angle: names and synonyms, data model, endpoints, UI, ownership
    - source type: code, docs, forge requests and issues, pages
    Slices differ in what they read. Overlapping angles are fine; they cross-check each other.
-4. **Spawn every scout in one message** so they run in parallel: `model: "haiku"`, `subagent_type: "Explore"` when read-only search is enough. Use the scout prompt below.
+4. **Spawn every scout in one message** so they run in parallel: `cheap` tier model; a read-only search subagent type when the host has one and read-only search is enough. Use the scout prompt below.
 5. **Collect and triage.**
    - Merge and dedupe by evidence location.
    - Mark contradictions between scouts.

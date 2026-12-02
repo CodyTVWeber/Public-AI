@@ -3,40 +3,31 @@ set -euo pipefail
 
 usage() {
   cat <<'EOF'
-Usage: research-ref.sh [repo] [--hook] [-h|--help]
+Usage: research-ref.sh [repo] [-h|--help]
 
 Fetches the default branch from origin and reports how far HEAD is from it.
 Prints JSON: {"ref","sha","behind","ahead","fetched"}.
-  repo    path inside a git repo (default: current directory; --hook: .cwd from stdin JSON)
-  --hook  SessionStart hook: reads hook JSON on stdin, prints additionalContext only when
-          behind > 0 (silent otherwise), always exits 0
+  repo    path inside a git repo (default: current directory)
+Hook wiring: adapters/<agent>/ (Claude: adapters/claude/research-ref.sh, SessionStart).
 Env: RESEARCH_REF_TIMEOUT seconds for the fetch (default 8).
 Exit: 0 ok (even when behind), 2 usage, 3 precondition failed (no repo/origin/default branch,
       or fetch failed; JSON still printed with fetched=false when a ref exists)
 EOF
 }
 
-hook=0
 repo=""
 for arg in "$@"; do
   case "$arg" in
     -h|--help) usage; exit 0 ;;
-    --hook) hook=1 ;;
     -*) usage >&2; exit 2 ;;
     *) repo="$arg" ;;
   esac
 done
 
-if [ "$hook" -eq 1 ]; then
-  input="$(cat 2>/dev/null || true)"
-  hook_cwd="$(printf '%s' "$input" | jq -r '.cwd // empty' 2>/dev/null || true)"
-  repo="${repo:-${hook_cwd:-${CLAUDE_PROJECT_DIR:-.}}}"
-fi
 repo="${repo:-.}"
 
 fail() {
   echo "research-ref: $1" >&2
-  [ "$hook" -eq 1 ] && exit 0
   exit 3
 }
 
@@ -80,20 +71,8 @@ sha="$(git -C "$repo" rev-parse --verify --quiet "$ref" 2>/dev/null || true)"
 counts="$(git -C "$repo" rev-list --left-right --count "HEAD...$ref" 2>/dev/null || echo "0 0")"
 ahead="${counts%%[[:space:]]*}"
 behind="${counts##*[[:space:]]}"
-short="${sha:0:9}"
-
 json="$(jq -nc --arg ref "$ref" --arg sha "$sha" --argjson behind "$behind" --argjson ahead "$ahead" \
   --argjson fetched "$fetched" '{ref:$ref,sha:$sha,behind:$behind,ahead:$ahead,fetched:$fetched}')"
-
-if [ "$hook" -eq 1 ]; then
-  if [ "$behind" -gt 0 ]; then
-    stale=""
-    [ "$fetched" = false ] && stale=" (fetch failed; ref may be stale)"
-    jq -nc --arg ctx "$ref @ $short, local behind $behind — research from origin ref per rules/research-latest-main.md$stale" \
-      '{hookSpecificOutput:{hookEventName:"SessionStart",additionalContext:$ctx}}'
-  fi
-  exit 0
-fi
 
 printf '%s\n' "$json"
 [ "$fetched" = true ] || exit 3

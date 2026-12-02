@@ -5,7 +5,7 @@ usage() {
   cat <<'EOF2'
 Usage: check-duplicates.sh <other-repo>
 Lists tracked, non-empty files in <other-repo> that are byte-identical to a tracked file of this repo
-and absent from the install record (<other-repo>/.claude/ai-guardrails.json, `.files` keys).
+and absent from the install record (<other-repo>/.ai/guardrails.json, or the old .claude/ai-guardrails.json; `.files` keys).
 Such files are hand-copied duplicates: install them through setup-repo or delete them. LICENSE is allowed.
 Stdout: JSON {duplicates:[{path,matches}]}   Exit: 0 none, 1 duplicates, 2 usage
 EOF2
@@ -21,9 +21,12 @@ root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 [ -d "$other/.git" ] || { echo "check-duplicates: $other is not a git repo" >&2; exit 2; }
 other="$(cd "$other" && pwd)"
 
-record="$other/.claude/ai-guardrails.json"
 installed="[]"
-[ -f "$record" ] && installed="$(jq -c '(.files // {}) | keys' "$record")"
+for record in "$other/.ai/guardrails.json" "$other/.claude/ai-guardrails.json"; do
+  [ -f "$record" ] || continue
+  installed="$(jq -c '(.files // {}) | keys' "$record")"
+  break
+done
 
 index="$(mktemp)"
 trap 'rm -f "$index"' EXIT

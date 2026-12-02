@@ -80,6 +80,15 @@ eq "max-rounds 1 second blocked" "$?" 3
 "$S" init --topic "../bad" --state-root "$root/c" >/dev/null 2>&1
 eq "bad topic rc" "$?" 2
 
+eq "forever_original default" "$(st get forever_original)" no
+eq "forever_confirmed default" "$(st get forever_confirmed)" no
+eq "forever_ok default" "$(st status | jq -c .forever_ok)" false
+st set forever_original=yes >/dev/null
+eq "one forever is not ok" "$(st status | jq -c .forever_ok)" false
+st set forever_confirmed=yes >/dev/null
+eq "both forever is ok" "$(st status | jq -c .forever_ok)" true
+st set forever_confirmed=maybe >/dev/null 2>&1
+eq "bad forever value rc" "$?" 2
 eq "no temp or lock left" "$(ls -A "$root/a")" "state.json"
 eq "valid json" "$(jq -e . "$root/a/state.json" >/dev/null && echo yes)" yes
 

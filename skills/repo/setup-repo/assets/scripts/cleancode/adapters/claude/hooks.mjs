@@ -1,11 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
-import { fileTargets } from "./filetargets.mjs";
-import { GitError } from "./gitdiff.mjs";
-import { exitCode, headline, renderHuman, warningsOf } from "./report.mjs";
-import { analyzeAll } from "./runner.mjs";
+import { fileTargets } from "../../filetargets.mjs";
+import { GitError } from "../../gitdiff.mjs";
+import { exitCode, headline, renderHuman, warningsOf } from "../../report.mjs";
+import { analyzeAll } from "../../runner.mjs";
 import * as session from "./session.mjs";
-import { fileOptions, trackedTargets } from "./targets.mjs";
+import { fileOptions, trackedTargets } from "../../targets.mjs";
 
 const BLOCKING = 2;
 const HOOK_OPTIONS = fileOptions({ skipIgnored: true, requireRepo: true });

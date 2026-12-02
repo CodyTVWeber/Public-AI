@@ -9,10 +9,11 @@ fixtures="$here/fixtures"
 NL=$'\n'
 
 decision() {
-  local cmd="${1//<NL>/$NL}" out
-  out="$("$guard" --command "$cmd" 2>/dev/null)" || { echo "error"; return; }
+  local cmd="${1//<NL>/$NL}" out rc
+  out="$("$guard" --command "$cmd" 2>/dev/null)"; rc=$?
+  case "$rc" in 0|1|3) ;; *) echo "error"; return ;; esac
   [ -z "$out" ] && { echo "none"; return; }
-  printf '%s' "$out" | jq -r '.hookSpecificOutput.permissionDecision'
+  printf '%s' "${out%%$NL*}"
 }
 
 while IFS=$'\t' read -r want cmd; do

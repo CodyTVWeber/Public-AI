@@ -57,8 +57,8 @@ eq "default stays without align" "$(field .phases)" '["plan","implement","review
 for pair in "t:ticket" "atpir:align,ticket,plan,implement,review" \
   "atpirw:align,ticket,plan,implement,review,verify,watch" \
   "atpirvw:align,ticket,plan,implement,review,verify,watch" \
-  "atpirwm:align,ticket,plan,implement,review,verify,watch,monitor" \
-  "atpirvwm:align,ticket,plan,implement,review,verify,watch,monitor" \
+  "atpirwdm:align,ticket,plan,implement,review,verify,watch,deploy,monitor" \
+  "atpirvwdm:align,ticket,plan,implement,review,verify,watch,deploy,monitor" \
   "ticket,plan:ticket,plan" "align,ticket:align,ticket" "align,ticket,plan:align,ticket,plan"; do
   run "x phases=${pair%%:*}"
   eq "ticket alias ${pair%%:*}" "$(jq -r '.phases | join(",")' <<<"$out")" "${pair#*:}"
@@ -73,11 +73,16 @@ eq "apirw keeps ticket phase out" "$(jq -r '.phases | join(",")' <<<"$out")" "al
 run "x phases=m"
 eq "monitor alone rc" "$rc" 0
 eq "monitor alone" "$(field .phases)" '["monitor"]'
+run "x phases=d"
+eq "deploy alone" "$(field .phases)" '["deploy"]'
+run "x phases=deploy"
+eq "deploy long" "$(field .phases)" '["deploy"]'
 run "x phases=monitor"
 eq "monitor long" "$(field .phases)" '["monitor"]'
-for pair in "apirwm:align,plan,implement,review,verify,watch,monitor" \
-  "align-plan-implement-review-watch-monitor:align,plan,implement,review,verify,watch,monitor" \
-  "watch,monitor:watch,monitor" "review,watch,monitor:review,verify,watch,monitor"; do
+for pair in "apirvwdm:align,plan,implement,review,verify,watch,deploy,monitor" \
+  "align-plan-implement-review-watch-deploy-monitor:align,plan,implement,review,verify,watch,deploy,monitor" \
+  "deploy,monitor:deploy,monitor" "watch,deploy,monitor:watch,deploy,monitor" \
+  "review,watch,deploy,monitor:review,verify,watch,deploy,monitor"; do
   run "x phases=${pair%%:*}"
   eq "monitor alias ${pair%%:*}" "$(jq -r '.phases | join(",")' <<<"$out")" "${pair#*:}"
 done
@@ -85,11 +90,19 @@ run "x phases=plan,monitor"
 eq "monitor skips phases rc" "$rc" 2
 run "x phases=review,monitor"
 eq "monitor skips watch rc" "$rc" 2
+run "x phases=watch,monitor"
+eq "monitor skips deploy rc" "$rc" 2
+run "x phases=monitor,deploy"
+eq "deploy after monitor rc" "$rc" 2
+run "x phases=review,deploy"
+eq "deploy skips watch rc" "$rc" 2
 run "x phases=monitor,watch"
 eq "monitor first order rc" "$rc" 2
+run "x phases=apirwm"
+eq "retired alias rc" "$rc" 2
 run "x"
 eq "default excludes monitor" "$(field .phases)" '["plan","implement","review","verify","watch"]'
-run "ship it phases=apirwm window=2h cadence=5m"
+run "ship it phases=apirvwdm window=2h cadence=5m"
 eq "window" "$(field .window)" '"2h"'
 eq "cadence" "$(field .cadence)" '"5m"'
 eq "monitor task" "$(field .task)" '"ship it"'
@@ -106,6 +119,32 @@ run "x cadence=5m"
 eq "cadence without monitor rc" "$rc" 2
 for bad in "window=1w" "window=h" "window=0m" "window=1.5h" "window=" "cadence=ten" "cadence=-5m"; do
   run "x phases=monitor $bad"
+  eq "bad $bad rc" "$rc" 2
+done
+
+run "x phases=watch max-time=4h"
+eq "max-time" "$(field .max_time)" '"4h"'
+eq "forever false" "$(field .forever_requested)" false
+run "x phases=deploy max-time=90m"
+eq "max-time deploy" "$(field .max_time)" '"90m"'
+run "x"
+eq "max-time default null" "$(field .max_time)" null
+eq "forever default false" "$(field .forever_requested)" false
+run "x phases=watch max-time=forever"
+eq "max-time forever parses" "$rc" 0
+eq "max-time forever value" "$(field .max_time)" '"forever"'
+eq "max-time forever flagged" "$(field .forever_requested)" true
+run "x phases=monitor window=forever"
+eq "window forever flagged" "$(field .forever_requested)" true
+eq "window forever value" "$(field .window)" '"forever"'
+run "x phases=monitor cadence=forever"
+eq "cadence forever rc" "$rc" 2
+run "x max-time=2h phases=review"
+eq "max-time without watch or deploy rc" "$rc" 2
+run "x phases=plan max-time=2h"
+eq "max-time on plan rc" "$rc" 2
+for bad in "max-time=1w" "max-time=0h" "max-time=" "max-time=Forever" "max-time=1.5h"; do
+  run "x phases=watch $bad"
   eq "bad $bad rc" "$rc" 2
 done
 
@@ -132,7 +171,7 @@ eq "verify before review rc" "$rc" 2
 run "x fix-comments=no"
 eq "fix-comments no" "$(field .fix_comments)" false
 
-run "x phases=deploy"
+run "x phases=bogus"
 eq "unknown phase rc" "$rc" 2
 run "x phases=plan,review"
 eq "gap rc" "$rc" 2
@@ -152,6 +191,15 @@ eq "explicit beats default" "$(field .phases)" '["review","verify","watch"]'
 
 "$S" a b >/dev/null 2>&1
 eq "two args rc" "$?" 2
+
+help="$("$S" -h 2>&1)"
+eq "help lists max-time" "$([[ "$help" == *"max-time=<n>s|m|h|d"* ]] && echo yes)" yes
+eq "help names forever" "$([[ "$help" == *forever_requested* ]] && echo yes)" yes
+run "x phases=watch,deploy max-time=forever window=2h"
+eq "window without monitor rc" "$rc" 2
+run "x phases=deploy,monitor max-time=2h window=forever"
+eq "window forever with max-time" "$(field .forever_requested)" true
+eq "max-time kept" "$(field .max_time)" '"2h"'
 
 echo "pir-args.test: pass=$pass fail=$fail"
 [[ $fail -eq 0 ]]

@@ -1,20 +1,32 @@
-const PROJECT_DIR_VAR = '"$CLAUDE_PROJECT_DIR"';
-export const PROJECT_DIR = PROJECT_DIR_VAR;
-const ANALYZER = PROJECT_DIR + "/scripts/clean-code/code-quality-check.sh";
-const WRITE_MATCHER = "Write|Edit|MultiEdit";
+export const PROJECT_DIR = '"$CLAUDE_PROJECT_DIR"';
+const ADAPTER_DIR = "/adapters/claude/";
 
-const spec = ([event, matcher, command, timeout]) => ({ event, matcher, command, timeout });
-const cleanCode = (name) => PROJECT_DIR + "/scripts/clean-code/" + name;
-const guard = (name) => PROJECT_DIR + "/scripts/guard/" + name;
+const CLAUDE_EVENTS = {
+  "before-shell": ["PreToolUse", "Bash"],
+  "after-shell": ["PostToolUse", "Bash"],
+  "after-doc-edit": ["PostToolUse", "Write|Edit"],
+  "after-code-edit": ["PostToolUse", "Write|Edit|MultiEdit"],
+  "session-start": ["SessionStart", null],
+  "turn-end": ["Stop", null],
+};
+
+const hook = (moment, command, extra) => {
+  const [event, matcher] = CLAUDE_EVENTS[moment];
+  return { event, matcher, command, ...extra };
+};
+const oldCleanCode = (name) => PROJECT_DIR + "/scripts/clean-code/" + name;
+const oldGuard = (name) => PROJECT_DIR + "/scripts/guard/" + name;
+const cleanCode = (name) => PROJECT_DIR + "/scripts/clean-code" + ADAPTER_DIR + name;
+const guard = (name) => PROJECT_DIR + "/scripts/guard" + ADAPTER_DIR + name;
 
 export const GROUPS = {
-  guard: [spec(["PreToolUse", "Bash", cleanCode("claude-pre-tool-guard.sh"), 20])],
-  "docs-lint": [spec(["PostToolUse", "Write|Edit", cleanCode("lint-docs.sh") + " --hook", 10])],
-  analyzer: [spec(["PostToolUse", WRITE_MATCHER, ANALYZER + " --hook", 20])],
-  stop: [spec(["Stop", null, ANALYZER + " --stop-hook", 60])],
-  "post-git": [spec(["PostToolUse", "Bash", cleanCode("post-git-check.sh"), 20])],
-  "approval-gate": [spec(["PreToolUse", "Bash", guard("git-approval-guard.sh"), 10])],
-  "research-ref": [spec(["SessionStart", null, guard("research-ref.sh") + " --hook", 20])],
+  guard: [hook("before-shell", cleanCode("push-mr-guard.sh"), { timeout: 20, legacy: oldCleanCode("claude-pre-tool-guard.sh") })],
+  "docs-lint": [hook("after-doc-edit", cleanCode("lint-docs.sh"), { timeout: 10, legacy: oldCleanCode("lint-docs.sh --hook") })],
+  analyzer: [hook("after-code-edit", cleanCode("code-quality-check.sh") + " --hook", { timeout: 20, legacy: oldCleanCode("code-quality-check.sh --hook") })],
+  stop: [hook("turn-end", cleanCode("code-quality-check.sh") + " --stop-hook", { timeout: 60, legacy: oldCleanCode("code-quality-check.sh --stop-hook") })],
+  "post-git": [hook("after-shell", cleanCode("post-git-check.sh"), { timeout: 20, legacy: oldCleanCode("post-git-check.sh") })],
+  "approval-gate": [hook("before-shell", guard("git-approval-guard.sh"), { timeout: 10, legacy: oldGuard("git-approval-guard.sh") })],
+  "research-ref": [hook("session-start", guard("research-ref.sh"), { timeout: 20, legacy: oldGuard("research-ref.sh --hook") })],
 };
 
 export function specsFor(names) {
@@ -22,3 +34,5 @@ export function specsFor(names) {
   if (unknown.length) throw new Error(unknown.join(", "));
   return names.flatMap((name) => GROUPS[name]);
 }
+
+export const LEGACY_COMMANDS = Object.fromEntries(Object.values(GROUPS).flat().map((item) => [item.legacy, item.command]));

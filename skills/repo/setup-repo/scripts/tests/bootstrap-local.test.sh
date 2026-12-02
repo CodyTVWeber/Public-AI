@@ -26,16 +26,20 @@ assert_eq "hooks land in settings.local.json" "true" "$(jq -r '[.hooks.PostToolU
 assert_eq "every registered hook has a timeout" "true" "$(jq -r '[.hooks[][].hooks[] | has("timeout")] | all' "$a/.claude/settings.local.json")"
 assert_contains "note goes to the git dir" "$(cat "$a/.git/info/local-guardrails.md")" "## AI guardrails"
 assert_eq "record mode is local" "local" "$(jq -r .mode "$a/.git/info/local-guardrails.json")"
-[ -e "$a/.claude/ai-guardrails.json" ] && bad "no tracked-path record" || ok
+[ -e "$a/.ai/guardrails.json" ] && bad "no tracked-path record" || ok
 assert_eq "hooksPath never set" "" "$(git -C "$a" config --local --get core.hooksPath || true)"
 [ -x "$a/.git/hooks/pre-commit" ] && [ -x "$a/.git/hooks/pre-push" ] && ok || bad "git hooks live in .git/hooks"
 [ -e "$a/.githooks" ] && bad "no .githooks directory" || ok
 assert_contains "installed scripts excluded" "$(cat "$a/.git/info/exclude")" "scripts/clean-code/"
-assert_contains "rules excluded per file" "$(cat "$a/.git/info/exclude")" ".claude/rules/clean-code.md"
-assert_contains "worktree ban excluded per file" "$(cat "$a/.git/info/exclude")" ".claude/rules/ban-worktrees.md"
+assert_contains "rules excluded per file" "$(cat "$a/.git/info/exclude")" ".ai/rules/clean-code.md"
+assert_contains "worktree ban excluded per file" "$(cat "$a/.git/info/exclude")" ".ai/rules/ban-worktrees.md"
 assert_contains "settings.local.json excluded" "$(cat "$a/.git/info/exclude")" ".claude/settings.local.json"
 assert_contains "skill links excluded" "$(cat "$a/.git/info/exclude")" ".claude/skills/review"
-assert_eq "skills linked as usual" "$clone/skills/review" "$(readlink "$a/.claude/skills/review")"
+assert_contains "rules link excluded" "$(cat "$a/.git/info/exclude")" ".claude/rules"
+assert_contains "neutral skill links excluded" "$(cat "$a/.git/info/exclude")" ".ai/skills/review"
+assert_eq "skills linked into .ai" "$clone/skills/review" "$(readlink "$a/.ai/skills/review")"
+assert_eq "claude skill link is relative" "../../.ai/skills/review" "$(readlink "$a/.claude/skills/review")"
+assert_eq "claude rules link is relative" "../.ai/rules" "$(readlink "$a/.claude/rules")"
 
 out="$(apply "$a" --profile local)"
 assert_eq "re-apply creates nothing" "" "$(jq -r '[.steps[] | select(.action == "create") | .id] | join(" ")' <<<"$out")"

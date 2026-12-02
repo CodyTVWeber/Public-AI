@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 640" role="img" aria-labelledby="wheel-title wheel-desc" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif">
   <title id="wheel-title">Public AI flywheel</title>
-  <desc id="wheel-desc">Align, Plan, Implement, Review, Verify, Watch, then Monitor. Results feed the next turn. A failing check returns to Implement. Stages do not skip.</desc>
+  <desc id="wheel-desc">Align, Plan, Implement, Review, Verify, Watch, Deploy, then Monitor. Results feed the next turn. A failing check returns to Implement. Stages do not skip.</desc>
   <rect width="1000" height="640" fill="#ffffff"/>
   <circle cx="500" cy="300" r="168" fill="#f8fafc" stroke="#0f172a" stroke-width="1.5"/>
   <circle cx="500" cy="300" r="228" fill="none" stroke="#0e7490" stroke-width="3" stroke-dasharray="10 8"/>
@@ -11,29 +11,32 @@
     <text x="500" y="348" fill="#0e7490">results feed the next turn</text>
   </g>
   <g font-size="12">
-    <rect x="436" y="52" width="128" height="58" rx="10" fill="#0f766e"/>
-    <text x="500" y="75" text-anchor="middle" fill="#fff" font-weight="800">Align</text>
-    <text x="500" y="94" text-anchor="middle" fill="#ccfbf1" font-size="10.5">/align · agree</text>
-    <rect x="600" y="131" width="128" height="58" rx="10" fill="#0e7490"/>
-    <text x="664" y="154" text-anchor="middle" fill="#fff" font-weight="800">Plan</text>
-    <text x="664" y="173" text-anchor="middle" fill="#cffafe" font-size="10.5">/plan · write</text>
-    <rect x="641" y="309" width="128" height="58" rx="10" fill="#0369a1"/>
-    <text x="705" y="332" text-anchor="middle" fill="#fff" font-weight="800">Implement</text>
-    <text x="705" y="351" text-anchor="middle" fill="#e0f2fe" font-size="10.5">/implement · make</text>
-    <rect x="527" y="451" width="128" height="58" rx="10" fill="#1d4ed8"/>
-    <text x="591" y="474" text-anchor="middle" fill="#fff" font-weight="800">Review</text>
-    <text x="591" y="493" text-anchor="middle" fill="#dbeafe" font-size="10.5">/review · check</text>
-    <rect x="345" y="451" width="128" height="58" rx="10" fill="#4338ca"/>
-    <text x="409" y="474" text-anchor="middle" fill="#fff" font-weight="800">Verify</text>
-    <text x="409" y="493" text-anchor="middle" fill="#e0e7ff" font-size="10.5">/verify · prove</text>
-    <rect x="231" y="309" width="128" height="58" rx="10" fill="#6d28d9"/>
-    <text x="295" y="332" text-anchor="middle" fill="#fff" font-weight="800">Watch</text>
-    <text x="295" y="351" text-anchor="middle" fill="#ede9fe" font-size="10.5">/watch · green</text>
-    <rect x="272" y="131" width="128" height="58" rx="10" fill="#a21caf"/>
-    <text x="336" y="154" text-anchor="middle" fill="#fff" font-weight="800">Monitor</text>
-    <text x="336" y="173" text-anchor="middle" fill="#fae8ff" font-size="10.5">/monitor · live</text>
+    <rect x="436" y="43" width="128" height="58" rx="10" fill="#0f766e"/>
+    <text x="500" y="66" text-anchor="middle" fill="#fff" font-weight="800">Align</text>
+    <text x="500" y="85" text-anchor="middle" fill="#ccfbf1" font-size="10.5">/align · agree</text>
+    <rect x="597" y="110" width="128" height="58" rx="10" fill="#0e7490"/>
+    <text x="661" y="133" text-anchor="middle" fill="#fff" font-weight="800">Plan</text>
+    <text x="661" y="152" text-anchor="middle" fill="#cffafe" font-size="10.5">/plan · write</text>
+    <rect x="664" y="271" width="128" height="58" rx="10" fill="#0369a1"/>
+    <text x="728" y="294" text-anchor="middle" fill="#fff" font-weight="800">Implement</text>
+    <text x="728" y="313" text-anchor="middle" fill="#e0f2fe" font-size="10.5">/implement · make</text>
+    <rect x="597" y="432" width="128" height="58" rx="10" fill="#1d4ed8"/>
+    <text x="661" y="455" text-anchor="middle" fill="#fff" font-weight="800">Review</text>
+    <text x="661" y="474" text-anchor="middle" fill="#dbeafe" font-size="10.5">/review · check</text>
+    <rect x="436" y="499" width="128" height="58" rx="10" fill="#4338ca"/>
+    <text x="500" y="522" text-anchor="middle" fill="#fff" font-weight="800">Verify</text>
+    <text x="500" y="541" text-anchor="middle" fill="#e0e7ff" font-size="10.5">/verify · prove</text>
+    <rect x="275" y="432" width="128" height="58" rx="10" fill="#6d28d9"/>
+    <text x="339" y="455" text-anchor="middle" fill="#fff" font-weight="800">Watch</text>
+    <text x="339" y="474" text-anchor="middle" fill="#ede9fe" font-size="10.5">/watch · green</text>
+    <rect x="208" y="271" width="128" height="58" rx="10" fill="#7e22ce"/>
+    <text x="272" y="294" text-anchor="middle" fill="#fff" font-weight="800">Deploy</text>
+    <text x="272" y="313" text-anchor="middle" fill="#f3e8ff" font-size="10.5">/deploy · ship</text>
+    <rect x="275" y="110" width="128" height="58" rx="10" fill="#a21caf"/>
+    <text x="339" y="133" text-anchor="middle" fill="#fff" font-weight="800">Monitor</text>
+    <text x="339" y="152" text-anchor="middle" fill="#fae8ff" font-size="10.5">/monitor · live</text>
   </g>
-  <text x="500" y="560" text-anchor="middle" fill="#dc2626" font-size="12" font-weight="700">A failing check returns to Implement</text>
-  <text x="500" y="590" text-anchor="middle" font-size="13" fill="#0f172a">Clockwise, and the result returns to Align. Stages do not skip.</text>
-  <text x="500" y="614" text-anchor="middle" font-size="12" fill="#0f172a"><tspan font-weight="800">/idea-to-production</tspan> is one turn. <tspan font-weight="800">/apirwm</tspan> closes it.</text>
+  <text x="500" y="584" text-anchor="middle" fill="#dc2626" font-size="12" font-weight="700">A failing check returns to Implement</text>
+  <text x="500" y="606" text-anchor="middle" font-size="13" fill="#0f172a">Clockwise, and the result returns to Align. Stages do not skip.</text>
+  <text x="500" y="628" text-anchor="middle" font-size="12" fill="#0f172a"><tspan font-weight="800">/apirvwdm</tspan> is one turn. <tspan font-weight="800">/apirvw</tspan> stops at Watch.</text>
 </svg>

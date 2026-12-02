@@ -73,17 +73,20 @@ out="$("$scan" 'git commit -m "unterminated')"
 assert_contains "unterminated quote falls back to commit" "$out" "commit"
 assert_contains "unterminated quote is flagged" "$out" "unparsed"
 
-json='{"tool_name":"Bash","tool_input":{"command":"git merge x"},"cwd":"."}'
-assert_eq "hook JSON on stdin" "commit-like merge" "$(printf '%s' "$json" | "$scan" | paste -sd' ' -)"
-assert_eq "non-Bash tool ignored" "" "$(printf '%s' '{"tool_name":"Edit","tool_input":{"command":"git push"}}' | "$scan")"
-assert_contains "malformed JSON is treated as text" "$(printf 'git push' | "$scan")" "push"
+assert_eq "command text on stdin" "commit-like merge" "$(printf '%s' 'git merge x' | "$scan" | paste -sd' ' -)"
+assert_eq "stdin and argument agree" "$(printf '%s' 'git push --force' | "$scan")" "$("$scan" 'git push --force')"
+assert_contains "--unparsed adds the tag" "$("$scan" --unparsed 'git push')" "unparsed"
+assert_not_contains "no unparsed tag by default" "$("$scan" 'git push')" "unparsed"
+assert_contains "--unparsed keeps the tags found" "$("$scan" --unparsed 'git push')" "push"
 
 repo="$TMPROOT/repo"
 new_repo "$repo"
 git -C "$repo" config alias.ship 'push origin'
 git -C "$repo" config alias.sync '!git pull && git push'
-assert_eq "git alias to push" "push" "$(printf '%s' '{"tool_input":{"command":"git ship"},"cwd":"'"$repo"'"}' | "$scan")"
-assert_eq "shell alias" "pull push" "$(printf '%s' '{"tool_input":{"command":"git sync"},"cwd":"'"$repo"'"}' | "$scan" | paste -sd' ' -)"
+assert_eq "git alias to push via --cwd" "push" "$("$scan" --cwd "$repo" 'git ship')"
+assert_eq "shell alias via --cwd" "pull push" "$("$scan" --cwd "$repo" 'git sync' | paste -sd' ' -)"
+assert_eq "alias read from stdin with --cwd" "push" "$(printf '%s' 'git ship' | "$scan" --cwd "$repo")"
+assert_contains "alias unknown without --cwd" "$("$scan" 'git ship')" "ask-unknown-git"
 
 "$scan" --help >/dev/null; assert_rc "help" 0 $?
 "$scan" --bogus >/dev/null 2>&1; assert_rc "bad flag" 2 $?

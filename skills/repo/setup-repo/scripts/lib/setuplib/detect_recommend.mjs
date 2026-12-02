@@ -89,6 +89,7 @@ export function recommend(parts) {
   if (approval) flags.push({ flag: approval[0], reason: approval[1] });
   flags.push(skillsFlag(sourceDir(null)));
   const notes = [debtNote(parts.legacy_debt)].filter(Boolean);
+  if (parts.legacy_install.length) notes.push("old-name install (" + parts.legacy_install.join("; ") + "): rerun bootstrap.sh --upgrade");
   if (parts.monorepo.is_monorepo) notes.push("monorepo: install once at the root; wire linter snippets per package dir");
   return { profile: "standard", profile_reason: "hooks on git commands plus Claude Code hooks, no pipeline changes",
     hooks_via: via, flags, questions: buildQuestions(parts, ciChoice), notes };

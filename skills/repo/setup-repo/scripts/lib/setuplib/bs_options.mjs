@@ -1,11 +1,13 @@
+import { CLAUDE_LINK } from "./layout.mjs";
+import { RENAMED_FEATURES } from "./legacy.mjs";
 import { validSet } from "./skills_sets.mjs";
 
 const AGENTS_DOC = "agents-doc";
 const SKILLS = "skills";
-export const FEATURES = ["rules", "git-hooks", "claude-hooks", "post-git-hook", AGENTS_DOC, SKILLS, "ci", "ai-risk",
-  "pr-template", "approval-gate", "privacy", "research-ref"];
-const MINIMAL = ["rules", "git-hooks", AGENTS_DOC];
-const STANDARD = [...MINIMAL, "claude-hooks", "post-git-hook", SKILLS];
+export const FEATURES = ["rules", "git-hooks", "agent-hooks", "post-git-hook", AGENTS_DOC, SKILLS, "ci", "ai-risk",
+  "pr-template", "approval-gate", "privacy", "research-ref", CLAUDE_LINK];
+const MINIMAL = ["rules", "git-hooks", AGENTS_DOC, CLAUDE_LINK];
+const STANDARD = [...MINIMAL, "agent-hooks", "post-git-hook", SKILLS];
 const PROFILES = { minimal: MINIMAL, standard: STANDARD, factory: [...STANDARD, "ci", "ai-risk", "pr-template"], local: STANDARD };
 const HOOKS_VIA = ["auto", "githooks", "husky", "lefthook", "precommit", "none"];
 
@@ -13,25 +15,26 @@ export const USAGE = `Usage: bootstrap.sh <target> [--plan | --apply] [--profile
                     [--with a,b] [--without a,b] [--hooks-via auto|githooks|husky|lefthook|precommit|none]
                     [--skills-from PATH] [--skills SET] [--force] [--yes] [-h|--help]
 
-Repo-aware bootstrap of the AI guardrails (rules, clean-code scripts, git and Claude Code hooks).
+Repo-aware bootstrap of the AI guardrails (rules, clean-code scripts, git and agent hooks).
 Prints the plan as JSON on stdout and a digest on stderr. --plan (default) writes nothing; --apply executes it.
 
 Profiles:
-  minimal   rules, clean-code scripts, git pre-commit and pre-push hooks, AGENTS.md guardrails section
+  minimal   rules (.ai/rules, linked from .claude/rules), clean-code scripts, git pre-commit and pre-push hooks, AGENTS.md guardrails section
             (the floors, and that a miss fails the check)
-  standard  minimal + Claude Code hooks (PreToolUse git guard, PostToolUse git check, PostToolUse analyzer and
-            docs lint, Stop analyzer) + core skill symlinks (default)
+  standard  minimal + agent hooks (push and MR guard, post-git check, analyzer and docs lint after edits,
+            analyzer at turn end; Claude adapters only) + core skill symlinks in .ai/skills (default)
   factory   standard + ci + ai-risk + pr-template (no approval-gate: factories run unattended)
   local     standard guardrails without changing tracked files (alias --local): hooks in .claude/settings.local.json,
             git hooks in .git/hooks, a note in .git/info/local-guardrails.md instead of AGENTS.md, every installed
             path in .git/info/exclude, install record in .git/info/local-guardrails.json; --with ci is refused
-Skills (--skills): core (write-plan, align, implement, review, watch, plan-implement-review-watch, plus the support skills they call: plan-implement-review, verify-change, ticket, monitor, review-*; default),
-  core+aliases (adds the one-line aliases, apirw, apirwm, atpirw and code-review), all, none, or a comma list of names. The source is --skills-from PATH or
+Skills (--skills): core (write-plan, align, implement, review, watch, plan-implement-review-watch, plus the support skills they call: plan-implement-review, verify-change, ticket, deploy, monitor, review-*; default),
+  core+aliases (adds the one-line aliases, apirw, apirvwdm, atpirw and code-review), all, none, or a comma list of names. The source is --skills-from PATH or
   $PUBLIC_AI_DIR; with neither, the skills step is a manual step.
-Drift: .claude/ai-guardrails.json (local: .git/info/local-guardrails.json) records the source commit and a hash per
+Drift: .ai/guardrails.json (local: .git/info/local-guardrails.json) records the source commit and a hash per
   installed file; --upgrade re-applies only files changed upstream and keeps locally modified ones unless --force.
-Features for --with and --without: rules, git-hooks, claude-hooks, post-git-hook, agents-doc, skills, ci, ai-risk,
-  pr-template, approval-gate, privacy, research-ref.
+Features for --with and --without: rules, git-hooks, agent-hooks, post-git-hook, agents-doc, skills, ci, ai-risk,
+  pr-template, approval-gate, privacy, research-ref, claude-link (the .claude/rules and .claude/skills links; Claude Code reads
+  those paths, other agents read .ai/rules and .ai/skills).
 Plan step: {id, action: create|merge|skip|manual, path, reason}. Idempotent: a second --apply changes nothing.
 Existing differing files are kept unless --force. --apply on a dirty working tree needs --yes.
 Exit: 0 ok, 1 a step failed, 2 usage, 3 precondition (not a git repo, dirty tree without --yes)`;
@@ -105,7 +108,7 @@ class ArgvReader {
 
 function resolveFeatures(profile, withList, without) {
   const unknown = [...withList, ...without].filter((name) => !FEATURES.includes(name));
-  if (unknown.length) throw new UsageError("unknown feature: " + unknown.join(", "));
+  if (unknown.length) throw new UsageError("unknown feature: " + unknown.map((name) => name + (name in RENAMED_FEATURES ? " (renamed " + RENAMED_FEATURES[name] + ")" : "")).join(", "));
   const chosen = new Set([...PROFILES[profile], ...withList]);
   for (const name of without) chosen.delete(name);
   return FEATURES.filter((name) => chosen.has(name));

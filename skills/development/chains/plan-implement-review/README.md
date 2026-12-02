@@ -2,7 +2,7 @@
 
 AI-agnostic **plan → implement → review** stretch of the flywheel (max 3 implement/review rounds).
 
-Works from Grok, Claude Code, Cursor, or any agent that can:
+Works from any agent that can:
 
 1. Write/edit plan markdown and ensure a PR exists (create only if none for that branch)
 2. **Spawn a cheap/fast implementer as a background agent** the orchestrator stays connected to
@@ -14,11 +14,7 @@ When the work came from a **tracker task**, post one short progress comment per 
 
 ## “Spawn” means connected background agent
 
-Not a detached `nohup` process. Prefer host tools:
-
-- Grok: `spawn_subagent` with `background: true`, then wait / `resume_from`
-- Claude: background agent / Task with resume
-- CLI `scripts/run-implementer.sh`: **fallback only**
+Not a detached `nohup` process. Prefer the host's background-subagent primitive ([host adapters](references/implementers.md#host-adapters)). `scripts/run-implementer.sh` is the fallback for hosts without subagents.
 
 Always keep **`subagent_id` and/or `session_id`** in `/tmp/pir-<topic>/state.json`.
 
@@ -30,57 +26,28 @@ Always keep **`subagent_id` and/or `session_id`** in `/tmp/pir-<topic>/state.jso
 | **Plan builder** | Same as orchestrator unless overridden | Sibling [write-plan](../../plan/write-plan/) |
 | **Implementer** | **Cheap/fast background agent** | Codes from plan; commits + pushes |
 
-### Default pairing
+### Tiers
 
-| Orchestrator | Implementer |
-|--------------|-------------|
-| Cursor/Grok (hard: `cursor-grok-4.6-medium`) | Task `composer-2.5` (easy and medium; `grok-low` and `grok-medium` also Task `composer-2.5`) |
-| Claude Sonnet/Opus | **Claude Haiku** |
+| Role | Tier |
+|---|---|
+| Orchestrator, planner, reviewer | `strong` |
+| Implementer, fixer | `cheap` (`cheap-low` for mechanical plans) |
 
-## Built-in implementer profiles
-
-See [references/implementers.md](references/implementers.md).
-
-| ID | Typical use |
-|----|-------------|
-| `composer-2.5` | **Default Cursor/Grok implementer** (easy and medium). Task `composer-2.5` |
-| `grok-medium` | Medium Cursor/Grok work. Task `composer-2.5` |
-| `grok-low` | Mechanical plans (easy). Cursor/Grok Task `composer-2.5` |
-| `claude-haiku` | **Default Claude implementer** |
-| `claude-sonnet` | Stronger Claude when forced |
-| `grok-4.5` | Full-effort Grok when forced |
+Tier to model slug, spawn call, and CLI profile: [references/implementers.md](references/implementers.md). Script profile ids are aliases of tiers (listed there).
 
 ## Install
 
-### Grok
-
-```bash
-ln -sfn <path-to-this-repo>/skills/development/chains/plan-implement-review ~/.grok/skills/plan-implement-review
-ln -sfn plan-implement-review.md ~/.grok/skills/plan-implement-review/SKILL.md
-chmod +x ~/.grok/skills/plan-implement-review/scripts/*.sh
-```
-
-### Claude Code
-
-```bash
-cp <path-to-this-repo>/skills/development/chains/plan-implement-review/plan-implement-review.md \
-  ~/.claude/commands/plan-implement-review.md
-mkdir -p ~/.claude/skills/plan-implement-review
-cp -R <path-to-this-repo>/skills/development/chains/plan-implement-review/scripts \
-  ~/.claude/skills/plan-implement-review/
-cp -R <path-to-this-repo>/skills/development/chains/plan-implement-review/references \
-  ~/.claude/skills/plan-implement-review/
-```
+Install: link this folder into your agent's skills dir ([vendor paths](../../../../AI-setup/README.md#vendor-paths)).
 
 ## Invoke
 
 - `/plan-implement-review`
-- “Write a plan, implement with a background low agent, review up to 3 times”
-- “Plan loop with implementer grok-low”
+- “Write a plan, implement with a background cheap agent, review up to 3 times”
+- “Plan loop with implementer cheap-low”
 
 Optional args:
 
-- `implementer=grok-medium|grok-low|haiku|sonnet|<other profile id>`
+- `implementer=cheap|cheap-low|strong|<profile id>`
 - `plan-builder=self|…`
 - `max-rounds=3`
 - `plan-only` / `implement-only` / `review-only`
@@ -90,9 +57,11 @@ Optional args:
 | Path | Purpose |
 |------|---------|
 | `plan-implement-review.md` | Agent instructions (`SKILL.md` symlink) |
-| `references/implementers.md` | Profiles, selection, resume |
+| `references/implementers.md` | Tiers, host adapters, script profiles, selection, resume |
+| `references/implementer-profiles.psv` | Script profile data: CLI templates, model, effort per profile id and tier |
 | `references/tracker-comments.md` | Shared tracker progress-comment format (Plan / Implement rN / Review rN) |
-| `scripts/run-implementer.sh` | CLI **fallback** launch/resume |
+| `scripts/run-implementer.sh` | CLI **fallback** launch/resume (tier or profile id) |
+| `scripts/lib-profiles.sh` | Profile and CLI-template resolution for `run-implementer.sh` |
 | `scripts/lib-forge.sh` | Shared helpers sourced by the forge scripts below |
 | `scripts/forge-ctx.sh` | Host (GitLab/GitHub), project, branch, base, clean/dirty, behind/ahead as JSON |
 | `scripts/fresh-branch.sh` | Fetch, refuse a dirty tree, `checkout -b` from the remote default |
