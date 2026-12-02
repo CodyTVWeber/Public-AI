@@ -2,6 +2,8 @@
 
 Phase loops and one-line aliases over align, plan, implement, review, verify, watch, deploy, monitor.
 
+Every watch, deploy, and monitor loop has an end time: [loop-limits](../../../rules/loop-limits.md).
+
 | Skill | Does |
 |---|---|
 | [apir](apir/SKILL.md) | Align through review |

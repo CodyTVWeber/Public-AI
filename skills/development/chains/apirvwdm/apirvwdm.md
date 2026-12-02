@@ -6,4 +6,4 @@ argument-hint: "<task> [ticket=X] [no-plan] [fix-comments=yes] [window=1h] [cade
 
 # apirvwdm
 
-Alias. Load `plan-implement-review-watch` with `phases=align,plan,implement,review,verify,watch,deploy,monitor` + user args. Follow unchanged.
+Alias. Load `plan-implement-review-watch` with `phases=align,plan,implement,review,verify,watch,deploy,monitor` + user args. Follow unchanged. End times: [loop-limits](../../../../rules/loop-limits.md).

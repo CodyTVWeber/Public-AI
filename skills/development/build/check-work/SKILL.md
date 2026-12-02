@@ -37,7 +37,7 @@ Loop: spawn verifier → read verdict → fix → repeat until PASS.
    - Exit 0 PASS · 1 FAIL · 2 no verdict (counts as FAIL).
    - No script: read last verdict line yourself.
 3. PASS → summarize what verifier confirmed. Stop.
-4. FAIL or no verdict → fix issues, go to Step 1. Repeat up to 3 times.
+4. FAIL or no verdict → fix issues, go to Step 1. Repeat up to 3 times, then stop and report what still fails ([loop-limits](../../../../rules/loop-limits.md)).
 
 ## VERIFIER PROMPT
 
