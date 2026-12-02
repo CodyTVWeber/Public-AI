@@ -37,6 +37,7 @@ Find the bet worth a card. Upstream of [`align`](../align/align.md). Ends at a h
 | Script | Use |
 |---|---|
 | `scripts/check-bet.sh <bet.md>` | Sections, ids, ≥ 3 solutions (full) or ≥ 1 (quick), a test with `Pass when`, `Bet:`, `Confirmed by:`; JSON `{ok, mode, errors[]}`; exit 0, 1, 2 |
+| `scripts/voice-replay.sh <session.json>` | Mode B turn shape: exit 1 on a turn over ~12 words, more than one ask, or a re-asked slot ([quick](references/quick.md#b-two-way-voice)) |
 ## Related
 
 - [`scout`](../../../understand/scout/SKILL.md): parallel search when the evidence is scattered across repos or pages
