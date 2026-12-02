@@ -93,7 +93,7 @@ A bundle cuts across domains and classes; its members keep their own class. Memb
 
 | Kind | Members |
 | --- | --- |
-| Skills, writing | [email-style](writing/email-style/SKILL.md) · [outline-output](writing/outline-output/SKILL.md) · [presentation](writing/presentation/SKILL.md) · [process-recording](writing/process-recording/SKILL.md) |
+| Skills, writing | [email-style](writing/email-style/SKILL.md) · [feedback](writing/feedback/SKILL.md) · [outline-output](writing/outline-output/SKILL.md) · [presentation](writing/presentation/SKILL.md) · [process-recording](writing/process-recording/SKILL.md) |
 | Skills, life | [calendar-facts](life/calendar-facts/SKILL.md) · [event-prep](life/event-prep/SKILL.md) · [payments](life/payments/SKILL.md) · [weekend-list](life/weekend-list/SKILL.md) · [inbox-triage](life/inbox-triage/SKILL.md) |
 | Rules (installed by the `rules` feature) | [teaching-mode](../rules/conversation/teaching-mode.md) · [external-system-writes](../rules/conversation/external-system-writes.md) · [density](../rules/density.md) · [frustration-fix-agent](../rules/frustration-fix-agent.md) |
 | Hooks | None |

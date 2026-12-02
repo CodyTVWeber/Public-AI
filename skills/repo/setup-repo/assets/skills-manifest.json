@@ -96,6 +96,7 @@
     "assistant": {
       "skills": [
         "email-style",
+        "feedback",
         "outline-output",
         "presentation",
         "process-recording",
