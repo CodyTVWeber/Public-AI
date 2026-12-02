@@ -27,20 +27,36 @@ assert_eq "seconds form" 4 "$(jq .tick_count <<<"$out")"
 run --duration 100m --cadence 30m --start "$start"
 assert_eq "partial last interval drops" 4 "$(jq .tick_count <<<"$out")"
 
-run --start "$start"
-assert_eq "default 1h at 10m" 7 "$(jq .tick_count <<<"$out")"
+run --duration 1h --start "$start"
+assert_eq "1h at default cadence 10m" 7 "$(jq .tick_count <<<"$out")"
+assert_eq "not forever" false "$(jq .forever <<<"$out")"
 
 run --duration 30d --cadence 1m --start "$start"
 assert_rc "capped plan is ok" 0 "$rc"
 assert_eq "capped at 288" 288 "$(jq '.ticks | length' <<<"$out")"
 assert_eq "capped flag" true "$(jq .capped <<<"$out")"
 
+run --duration 1h
+assert_rc "start defaults to the clock" 0 "$rc"
+assert_eq "clock tick count" 7 "$(jq .tick_count <<<"$out")"
+
 run
-assert_rc "defaults use the clock" 0 "$rc"
-assert_eq "default tick count" 7 "$(jq .tick_count <<<"$out")"
+assert_rc "absent duration refused" 2 "$rc"
+run --start "$start"
+assert_rc "absent duration with start refused" 2 "$rc"
+run --duration forever --start "$start"
+assert_rc "forever unconfirmed refused" 2 "$rc"
+run --duration 1h --forever-confirmed --start "$start"
+assert_rc "confirm flag without forever" 0 "$rc"
+assert_eq "confirm flag keeps bound" 2026-01-01T01:00:00Z "$(jq -r .end <<<"$out")"
+run --duration forever --forever-confirmed --cadence 1h --start "$start"
+assert_rc "forever confirmed" 0 "$rc"
+assert_eq "forever flag" true "$(jq .forever <<<"$out")"
+assert_eq "forever end null" null "$(jq .end <<<"$out")"
+assert_eq "forever first page capped" 288 "$(jq .tick_count <<<"$out")"
 
 for args in "--duration 2x" "--duration h" "--duration 0m" "--cadence 0s" "--duration 10m --cadence 1h" \
-  "--start 2026-02-30T00:00:00Z" "--start yesterday" "--bogus" "--duration"; do
+  "--start 2026-02-30T00:00:00Z" "--start yesterday" "--bogus" "--duration" "--duration 0s" "--duration 0"; do
   run $args
   assert_rc "invalid: $args" 2 "$rc"
 done

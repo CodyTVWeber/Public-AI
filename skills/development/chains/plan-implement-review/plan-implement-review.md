@@ -62,14 +62,14 @@ Tier to model slug, spawn call, and CLI profile per host: [references/implemente
 
 ## Configuration (parse from user message)
 
-`skills/development/chains/plan-implement-review/scripts/pir-args.sh --default plan,implement,review "<args>"` → JSON `{phases, ticket, plan_builder, no_plan, implementer, fix_comments, max_rounds, window, cadence, task}`. Exit 2 (unknown phase, gap in phases, bad value) → ask once.
+`skills/development/chains/plan-implement-review/scripts/pir-args.sh --default plan,implement,review "<args>"` → JSON `{phases, ticket, plan_builder, no_plan, implementer, fix_comments, max_rounds, window, cadence, max_time, forever_requested, task}`. Exit 2 (unknown phase, gap in phases, bad value) → ask once.
 
 | Key | Default | Notes |
 |-----|---------|-------|
 | `implementer` | `cheap` | tier or profile id ([implementers](references/implementers.md)) |
 | `plan-builder` | `self` | `self` = orchestrator; or profile id |
 | `max-rounds` | `3` | Implement attempts (not review count alone) |
-| `phases=` · `plan-only` / `implement-only` / `review-only` / `verify-only` | `plan,implement,review` | Contiguous run of `align`, `ticket` (optional), `plan`, `implement`, `review`, `verify`, `watch`, `deploy`, `monitor` (+ `window=`, `cadence=` for monitor). Aliases (`apir`, `apirw`, `apirvw`, `apirvwdm`, `atpir`, `atpirw`, `atpirvwdm`, `pi`, `ir`, `pir`, `pirvw`, …) in [plan-implement-review-watch](../plan-implement-review-watch/) |
+| `phases=` · `plan-only` / `implement-only` / `review-only` / `verify-only` | `plan,implement,review` | Contiguous run of `align`, `ticket` (optional), `plan`, `implement`, `review`, `verify`, `watch`, `deploy`, `monitor` (+ `window=`, `cadence=` for monitor; `max-time=` for watch and deploy; defaults and `forever` rule in [loop-limits](references/loop-limits.md)). Aliases (`apir`, `apirw`, `apirvw`, `apirvwdm`, `atpir`, `atpirw`, `atpirvwdm`, `pi`, `ir`, `pir`, `pirvw`, …) in [plan-implement-review-watch](../plan-implement-review-watch/) |
 
 State: `skills/development/chains/plan-implement-review/scripts/pir-state.sh init --topic <topic> --max-rounds <n>` creates `/tmp/pir-<topic>/state.json` (exit 3 = exists → `get`). Read and write only via `pir-state.sh get [KEY]` · `set KEY=VALUE…` · `status`. Never hand-edit. Keys:
 

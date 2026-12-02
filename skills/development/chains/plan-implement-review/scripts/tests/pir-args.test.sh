@@ -122,6 +122,32 @@ for bad in "window=1w" "window=h" "window=0m" "window=1.5h" "window=" "cadence=t
   eq "bad $bad rc" "$rc" 2
 done
 
+run "x phases=watch max-time=4h"
+eq "max-time" "$(field .max_time)" '"4h"'
+eq "forever false" "$(field .forever_requested)" false
+run "x phases=deploy max-time=90m"
+eq "max-time deploy" "$(field .max_time)" '"90m"'
+run "x"
+eq "max-time default null" "$(field .max_time)" null
+eq "forever default false" "$(field .forever_requested)" false
+run "x phases=watch max-time=forever"
+eq "max-time forever parses" "$rc" 0
+eq "max-time forever value" "$(field .max_time)" '"forever"'
+eq "max-time forever flagged" "$(field .forever_requested)" true
+run "x phases=monitor window=forever"
+eq "window forever flagged" "$(field .forever_requested)" true
+eq "window forever value" "$(field .window)" '"forever"'
+run "x phases=monitor cadence=forever"
+eq "cadence forever rc" "$rc" 2
+run "x max-time=2h phases=review"
+eq "max-time without watch or deploy rc" "$rc" 2
+run "x phases=plan max-time=2h"
+eq "max-time on plan rc" "$rc" 2
+for bad in "max-time=1w" "max-time=0h" "max-time=" "max-time=Forever" "max-time=1.5h"; do
+  run "x phases=watch $bad"
+  eq "bad $bad rc" "$rc" 2
+done
+
 run "x phases=plan,implement"
 eq "list" "$(field .phases)" '["plan","implement"]'
 run "x phases=review"

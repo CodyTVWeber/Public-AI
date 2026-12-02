@@ -5,7 +5,7 @@ usage() {
   cat >&2 <<'USAGE'
 Usage: pir-args.sh [--default PHASES] "<argstring>"
   Parses a plan-implement-review argument string into JSON on stdout:
-  {phases[],ticket,plan_builder,no_plan,implementer,fix_comments,max_rounds,window,cadence,task}
+  {phases[],ticket,plan_builder,no_plan,implementer,fix_comments,max_rounds,window,cadence,max_time,forever_requested,task}
 Tokens:
   phases=<list|alias>   comma list of align,ticket,plan,implement,review,verify,watch,deploy,monitor
                         (contiguous, in order; ticket optional between align and plan)
@@ -17,6 +17,9 @@ Tokens:
                         (orchestrator overlap, not a phase-order change). Merge waits for verify
   ticket=X implementer=X plan-builder=X fix-comments=yes|no max-rounds=N
   window=<n>s|m|h|d cadence=<n>s|m|h|d   monitor phase window and tick spacing (null when absent)
+  max-time=<n>s|m|h|d   end time of the watch and deploy loops (null when absent; defaults in loop-limits.md)
+  forever               window=forever or max-time=forever parses, sets forever_requested true. Honored
+                        only after a second explicit confirmation (orchestrator; references/loop-limits.md)
   no-plan               skip the plan phase (checklist in the implementer prompt)
   plan-only | implement-only | review-only | verify-only   same as phases=plan | implement | review | verify
   anything else         joins the task text
@@ -113,6 +116,7 @@ validate_phases() {
 }
 
 valid_duration() { [[ "$2" =~ ^[1-9][0-9]*[smhd]$ ]] || die "bad $1: $2"; }
+valid_limit() { [[ "$2" == forever ]] || valid_duration "$1" "$2"; }
 
 default_phases="$ALL"
 while [[ $# -gt 0 ]]; do
@@ -135,6 +139,7 @@ fix_comments=false
 max_rounds=3
 window=""
 cadence=""
+max_time=""
 task=""
 
 read -r -a toks <<<"$argstring" || true
@@ -153,7 +158,8 @@ for tok in ${toks[@]+"${toks[@]}"}; do
     max-rounds=*)
       max_rounds="${tok#max-rounds=}"
       [[ "$max_rounds" =~ ^[1-9][0-9]*$ ]] || die "bad max-rounds: $max_rounds" ;;
-    window=*) window="${tok#window=}"; valid_duration window "$window" ;;
+    window=*) window="${tok#window=}"; valid_limit window "$window" ;;
+    max-time=*) max_time="${tok#max-time=}"; valid_limit max-time "$max_time" ;;
     cadence=*) cadence="${tok#cadence=}"; valid_duration cadence "$cadence" ;;
     no-plan) no_plan=true ;;
     plan-only) phases="plan" ;;
@@ -170,6 +176,11 @@ validate_phases "$phases"
 if [[ ( -n "$window" || -n "$cadence" ) && ",$phases," != *,monitor,* ]]; then
   die "window= and cadence= need the monitor phase"
 fi
+if [[ -n "$max_time" && ",$phases," != *,watch,* && ",$phases," != *,deploy,* ]]; then
+  die "max-time= needs the watch or deploy phase"
+fi
+forever_requested=false
+[[ "$window" == forever || "$max_time" == forever ]] && forever_requested=true
 
 jq -n \
   --arg phases "$phases" \
@@ -181,6 +192,8 @@ jq -n \
   --argjson max_rounds "$max_rounds" \
   --arg window "$window" \
   --arg cadence "$cadence" \
+  --arg max_time "$max_time" \
+  --argjson forever_requested "$forever_requested" \
   --arg task "$task" \
   '{
     phases: ($phases | split(",")),
@@ -192,5 +205,7 @@ jq -n \
     max_rounds: $max_rounds,
     window: (if $window == "" then null else $window end),
     cadence: (if $cadence == "" then null else $cadence end),
+    max_time: (if $max_time == "" then null else $max_time end),
+    forever_requested: $forever_requested,
     task: $task
   }'

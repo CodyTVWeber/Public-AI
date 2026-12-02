@@ -16,6 +16,7 @@ Keys: topic plan_path plan_branch plan_pr feat_branch implement_pr implementer_i
       script_implementer_id script_session_id script_subagent_id
       round max_rounds verify_round max_verify_rounds regression_command regression_status
       regression_status: pending|passed|failed|skipped; round keys: integers
+      forever_original forever_confirmed: yes|no, default no; both yes = unbounded loops allowed (status forever_ok)
       max_verify_rounds defaults to 3 (extra implement/review cycles after verify fails)
 State root defaults to /tmp/pir-<topic>; state file is <root>/state.json.
 --topic is required for init and for any command without --state-root.
@@ -25,7 +26,7 @@ USAGE
 
 die() { echo "pir-state: $1" >&2; exit "${2:-2}"; }
 
-STRING_KEYS="topic plan_path plan_branch plan_pr feat_branch implement_pr implementer_id session_id subagent_id reasoning_effort atdd_implementer_id atdd_session_id atdd_subagent_id script_implementer_id script_session_id script_subagent_id regression_command regression_status"
+STRING_KEYS="forever_original forever_confirmed topic plan_path plan_branch plan_pr feat_branch implement_pr implementer_id session_id subagent_id reasoning_effort atdd_implementer_id atdd_session_id atdd_subagent_id script_implementer_id script_session_id script_subagent_id regression_command regression_status"
 INT_KEYS="round max_rounds verify_round max_verify_rounds"
 
 is_key() {
@@ -125,7 +126,8 @@ case "$cmd" in
       atdd_implementer_id: null, atdd_session_id: null, atdd_subagent_id: null,
       script_implementer_id: null, script_session_id: null, script_subagent_id: null,
       round: 0, max_rounds: $max, verify_round: 0, max_verify_rounds: 3,
-      regression_command: null, regression_status: "pending"
+      regression_command: null, regression_status: "pending",
+      forever_original: "no", forever_confirmed: "no"
     }')"
     jq . "$file"
     ;;
@@ -155,6 +157,9 @@ case "$cmd" in
         if [[ "$k" == "regression_status" ]]; then
           case "$v" in pending|passed|failed|skipped) ;; *) die "bad regression_status: $v" ;; esac
         fi
+        if [[ "$k" == forever_* ]]; then
+          case "$v" in yes|no) ;; *) die "bad $k (yes|no): $v" ;; esac
+        fi
         state="$(jq --arg k "$k" --arg v "$v" '.[$k] = (if $v == "" then null else $v end)' <<<"$state")"
       fi
     done
@@ -178,7 +183,8 @@ case "$cmd" in
       verify_exhausted: ((.verify_round // 0) >= (.max_verify_rounds // 3)),
       implementer_id, session_id, subagent_id,
       atdd_implementer_id, atdd_subagent_id, script_implementer_id, script_subagent_id,
-      plan_pr, implement_pr, regression_status
+      plan_pr, implement_pr, regression_status,
+      forever_ok: (.forever_original == "yes" and .forever_confirmed == "yes")
     }' "$file"
     ;;
 esac

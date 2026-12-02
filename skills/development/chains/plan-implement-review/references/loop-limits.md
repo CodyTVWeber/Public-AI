@@ -1,0 +1,24 @@
+# Loop limits
+
+Every loop or self-paced skill has an end time. Unbounded only after the user says `forever` twice.
+
+| Skill | Arg | Default |
+|---|---|---|
+| `watch` | `max-time=` | `8h` |
+| `watch-mr-pipeline` | `max-time=` | `8h` |
+| `deploy` | `max-time=` | `2h` |
+| `monitor` | `window=` | `1h` |
+
+- Format `<n>s|m|h|d`. Clock starts at the skill's first tick. Only the human raises it; the agent never does
+- At the limit: stop, report state and what is still pending, never reschedule. A wakeup after the limit: one read-only check, end
+- Loop scripts refuse an absent, zero, or `forever` duration (`window.sh --duration`; `--forever-confirmed` only after both statements)
+
+## Forever
+
+`max-time=forever` or `window=forever` is honored only when both hold:
+
+1. Original request says it (`pir-args.sh` → `forever_requested: true`)
+2. Orchestrator asks once, "forever = no end time, confirm?", and the user explicitly confirms
+
+- One mention, a yes without the original, or any other wording → use the default, say so in one line
+- Record both: `pir-state.sh set forever_original=yes forever_confirmed=yes` (`status` → `forever_ok`). A skill run alone records them in its first report line
