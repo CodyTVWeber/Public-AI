@@ -4,10 +4,11 @@ import { validSet } from "./skills_sets.mjs";
 
 const AGENTS_DOC = "agents-doc";
 const SKILLS = "skills";
+const UI_LISTS = "ui-lists";
 export const FEATURES = ["rules", "git-hooks", "agent-hooks", "post-git-hook", AGENTS_DOC, SKILLS, "ci", "ai-risk",
-  "pr-template", "approval-gate", "privacy", "research-ref", CLAUDE_LINK];
+  "pr-template", "approval-gate", "privacy", "research-ref", CLAUDE_LINK, UI_LISTS];
 const MINIMAL = ["rules", "git-hooks", AGENTS_DOC, CLAUDE_LINK];
-const STANDARD = [...MINIMAL, "agent-hooks", "post-git-hook", SKILLS];
+const STANDARD = [...MINIMAL, "agent-hooks", "post-git-hook", SKILLS, UI_LISTS];
 const PROFILES = { minimal: MINIMAL, standard: STANDARD, factory: [...STANDARD, "ci", "ai-risk", "pr-template"], local: STANDARD };
 const HOOKS_VIA = ["auto", "githooks", "husky", "lefthook", "precommit", "none"];
 
@@ -22,7 +23,7 @@ Profiles:
   minimal   rules (.ai/rules, linked from .claude/rules), clean-code scripts, git pre-commit and pre-push hooks, AGENTS.md guardrails section
             (the floors, and that a miss fails the check)
   standard  minimal + agent hooks (push and MR guard, post-git check, analyzer and docs lint after edits,
-            analyzer at turn end; Claude adapters only) + core skill symlinks in .ai/skills (default)
+            analyzer at turn end; Claude adapters only) + core skill symlinks in .ai/skills + ui-lists (default)
   factory   standard + ci + ai-risk + pr-template (no approval-gate: factories run unattended)
   local     standard guardrails without changing tracked files (alias --local): hooks in .claude/settings.local.json,
             git hooks in .git/hooks, a note in .git/info/local-guardrails.md instead of AGENTS.md, every installed
@@ -34,7 +35,8 @@ Drift: .ai/guardrails.json (local: .git/info/local-guardrails.json) records the 
   installed file; --upgrade re-applies only files changed upstream and keeps locally modified ones unless --force.
 Features for --with and --without: rules, git-hooks, agent-hooks, post-git-hook, agents-doc, skills, ci, ai-risk,
   pr-template, approval-gate, privacy, research-ref, claude-link (the .claude/rules and .claude/skills links; Claude Code reads
-  those paths, other agents read .ai/rules and .ai/skills).
+  those paths, other agents read .ai/rules and .ai/skills), ui-lists (.ai/ui/branding.json and design-systems.json,
+  each with one generic default entry).
 Plan step: {id, action: create|merge|skip|manual, path, reason}. Idempotent: a second --apply changes nothing.
 Existing differing files are kept unless --force. --apply on a dirty working tree needs --yes.
 Exit: 0 ok, 1 a step failed, 2 usage, 3 precondition (not a git repo, dirty tree without --yes)`;

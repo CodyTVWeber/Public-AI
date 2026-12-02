@@ -45,7 +45,7 @@ Run from this skill's directory. `<t>` = target (argument, else current repo; mu
 | Profile | Installs |
 |---|---|
 | `minimal` | rules, clean-code scripts, git pre-commit and pre-push hooks, AGENTS.md section (floors, and that a miss fails the check) |
-| `standard` (default) | minimal + Claude Code hooks (PreToolUse guard on push and MR create, PostToolUse git check, PostToolUse analyzer and docs lint, Stop analyzer) + core skill symlinks |
+| `standard` (default) | minimal + Claude Code hooks (PreToolUse guard on push and MR create, PostToolUse git check, PostToolUse analyzer and docs lint, Stop analyzer) + core skill symlinks + `ui-lists` scaffold (`--without ui-lists` skips) |
 | `factory` | standard + ci + ai-risk + pr-template; no approval gate (factories run unattended) |
 | `local` | standard guardrails, tracked files unchanged: `settings.local.json`, `.git/hooks`, `.git/info/exclude`, note in `.git/info/local-guardrails.md`; no `ci` |
 

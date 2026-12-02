@@ -102,6 +102,13 @@ function prTemplateSteps(ctx) {
   return copySteps(ctx, specs);
 }
 
+function uiListsSteps(ctx) {
+  if (!ctx.on("ui-lists")) return [];
+  const specs = ["branding.json", "design-systems.json"].map((name) => ({ id: "ui-lists:" + name, path: ".ai/ui/" + name,
+    src: path.join(ctx.assets, "ui", name), reason: "precedence list with one generic default entry: add brand or design-system entries above it" }));
+  return copySteps(ctx, specs);
+}
+
 export function addonFileSteps(ctx) {
-  return [...privacySteps(ctx), ...approvalGateSteps(ctx), ...researchRefSteps(ctx), ...aiRiskSteps(ctx), ...prTemplateSteps(ctx)];
+  return [...uiListsSteps(ctx), ...privacySteps(ctx), ...approvalGateSteps(ctx), ...researchRefSteps(ctx), ...aiRiskSteps(ctx), ...prTemplateSteps(ctx)];
 }
