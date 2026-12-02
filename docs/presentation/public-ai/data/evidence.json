@@ -1,0 +1,60 @@
+{
+  "parameters": {
+    "excludedSessions": 1,
+    "dedupe": "tool_use id",
+    "repoPattern": "Public-AI, pir-public-ai, public-ai-deck-work"
+  },
+  "bashRunsInRepo": 1333,
+  "sessions": 6,
+  "window": {
+    "firstDay": "2026-11-24",
+    "lastDay": "2026-12-01"
+  },
+  "checks": [
+    {
+      "label": "Clean-code check",
+      "runs": 34,
+      "caught": 6,
+      "passedClean": 28,
+      "unclear": 0,
+      "firstDay": "2026-11-24",
+      "lastDay": "2026-11-30"
+    },
+    {
+      "label": "Docs lint",
+      "runs": 40,
+      "caught": 1,
+      "passedClean": 39,
+      "unclear": 0,
+      "firstDay": "2026-11-24",
+      "lastDay": "2026-12-01"
+    },
+    {
+      "label": "Link check",
+      "runs": 10,
+      "caught": 6,
+      "passedClean": 4,
+      "unclear": 0,
+      "firstDay": "2026-11-30",
+      "lastDay": "2026-11-30"
+    }
+  ],
+  "gitHistory": {
+    "commit": "7039af57dbf03e9288feab7aec7287a758b6fd1f",
+    "commits": 158,
+    "firstDay": "2026-09-18",
+    "lastDay": "2026-12-01",
+    "activeDays": 12,
+    "byType": {
+      "chore": 13,
+      "ci": 1,
+      "docs": 14,
+      "feat": 41,
+      "fix": 2,
+      "merge": 28,
+      "other": 55,
+      "refactor": 4
+    },
+    "reverts": 0
+  }
+}

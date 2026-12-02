@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Public AI: the line from idea to production</title>
+<style>
+  :root {
+    --ink:#17191e; --dim:#5a5f68; --accent:#067a55; --accent-hi:#4fdc9f; --warm:#7c4ddb; --warm-ink:#6d3fd6; --warm-hi:#a98bff; --bad:#c8281c; --bad-hi:#ff7b6e;
+    --panel:#fffdf9; --line:#e3ddd1; --bg:#faf8f4; --deep:#0f1115; --deep-2:#1c2128;
+    --dim-hi:#b4b9c2; --foot:#6b7078; --foot-hi:#9aa0aa; --shadow-rgb:23,25,30; --notes-bg:rgba(15,17,21,.96);
+    --font:ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono:ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    --radius: 1.2rem; --s1:.6rem; --s2: 1.2rem; --s3:2rem; --s4:3rem; --s5: 4.8rem;
+    --wash:color-mix(in srgb, var(--accent) 12%, transparent);
+    --glow-a:color-mix(in srgb, var(--accent) 55%, transparent);
+    --glow-b:color-mix(in srgb, var(--warm) 30%, transparent);
+    --shadow:0 .2rem .6rem rgba(var(--shadow-rgb),.05), 0 1.4rem 3rem -1.2rem rgba(var(--shadow-rgb),.18);
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html { font-size:min(1vw, 1.7778vh); }
+  html, body { height:100%; background:var(--deep); font-family:var(--font); overflow:hidden; -webkit-font-smoothing:antialiased; }
+  body { counter-reset:sec; }
+
+  .slide { position:absolute; inset:0; padding:4rem 8rem 6.4rem; display:flex; flex-direction:column; justify-content:center; gap:var(--s3); overflow:hidden;
+    color:var(--ink); background:radial-gradient(60rem 38rem at 100% 0%, var(--wash), transparent 70%), linear-gradient(165deg, #fff, var(--bg));
+    opacity:0; visibility:hidden; transform:translateY(.8rem); transition:opacity .35s ease, transform .35s ease, visibility 0s .35s; }
+  .slide.active { opacity:1; visibility:visible; transform:none; transition:opacity .35s ease, transform .35s ease; }
+  .slide > * { position:relative; z-index:1; }
+
+  .slide.dark, .slide.hero, .slide.section { --ink:#fff; --dim:var(--dim-hi); --accent:var(--accent-hi); --warm-ink:var(--warm-hi); --bad:var(--bad-hi); --panel:rgba(255,255,255,.07); --line:rgba(255,255,255,.18); }
+  .slide.dark { background:radial-gradient(55rem 36rem at 0% 0%, var(--glow-a), transparent 70%), linear-gradient(160deg, var(--deep), var(--deep-2)); }
+  .slide.hero, .slide.section { align-items:center; text-align:center; justify-content:center;
+    background:radial-gradient(70rem 48rem at 88% -5%, var(--glow-a), transparent 65%), radial-gradient(48rem 36rem at 0% 105%, var(--glow-b), transparent 65%), linear-gradient(135deg, var(--deep), var(--deep-2)); }
+  .slide.hero::before, .slide.section::before { content:""; position:absolute; z-index:0; right:-16rem; top:-18rem; width:58rem; height:58rem; border-radius:50%; border: 3.2rem solid rgba(255,255,255,.04); }
+  .slide.hero::after, .slide.section::after { content:""; position:absolute; z-index:0; left:4rem; bottom:7rem; width:22rem; height:11rem; opacity:.5;
+    background:radial-gradient(circle, rgba(255,255,255,.35) .12rem, transparent .14rem) 0 0/1.6rem 1.6rem; }
+  .slide.section { counter-increment:sec; }
+  .slide.section::before { content:counter(sec, decimal-leading-zero); right:auto; top:auto; left:50%; top:50%; transform:translate(-50%, -50%); width:auto; height:auto; border:0; border-radius:0;
+    font-size:36rem; font-weight:800; line-height:1; letter-spacing:-.04em; color:rgba(255,255,255,.045); }
+
+  h1, h2, h3, th { font-weight:700; }
+  h1 { font-size: 5.8rem; line-height: 1.04; letter-spacing:-.03em; max-width:70rem; }
+  h2 { font-size: 3.5rem; line-height: 1.1; letter-spacing:-.02em; max-width:84rem; }
+  h2 small { display:block; font-size: 1.2rem; font-weight:700; color:var(--accent); text-transform:uppercase; letter-spacing:.16em; margin-bottom:var(--s1); }
+  h2::after { content:""; display:block; width:13rem; height: 1.1rem; margin-top:var(--s1); background:var(--accent);
+    -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12' preserveAspectRatio='none'%3E%3Cpath d='M3 8 C 40 2, 90 11, 130 5 S 185 4, 197 7' fill='none' stroke='black' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E") left/100% 100% no-repeat;
+    mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12' preserveAspectRatio='none'%3E%3Cpath d='M3 8 C 40 2, 90 11, 130 5 S 185 4, 197 7' fill='none' stroke='black' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E") left/100% 100% no-repeat; }
+  .hero h2::after, .section h2::after { margin-inline:auto; }
+  .section h2 { font-size:5rem; max-width:none; }
+  .section h2::after { width:20rem; height: 1.5rem; }
+  .hero h1 .dim { background:linear-gradient(90deg, var(--accent-hi), var(--warm-hi)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  p, li { font-size:2rem; line-height: 1.4; }
+  .big { font-size: 2.6rem; line-height: 1.3; }
+  mark { color:inherit; background:linear-gradient(transparent 62%, color-mix(in srgb, var(--accent) 32%, transparent) 62%); }
+  .dim { color:var(--dim); } .accent { color:var(--accent); } .warm { color:var(--warm-ink); } .bad { color:var(--bad); } .center { text-align:center; }
+  .eyebrow { font-size: 1.5rem; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:var(--accent); }
+  .src { font-size: 1.05rem; color:var(--dim); }
+  code { font-family:var(--mono); font-size:.92em; font-weight:600; padding:.1em .45em; border-radius:.5rem; background:color-mix(in srgb, var(--accent) 12%, transparent); }
+  .wide { width:100%; text-align:left; }
+
+  .grid, .compare, .points { display:grid; gap:var(--s3); grid-template-columns:repeat(3, 1fr); }
+  .grid.two, .compare { grid-template-columns:repeat(2, 1fr); }
+  .grid.four { grid-template-columns:repeat(4, 1fr); }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:var(--s2) var(--s3); box-shadow:var(--shadow); position:relative; }
+  .dark .card, .hero .card { box-shadow:none; }
+  .card h3 { font-size: 1.7rem; color:var(--accent); margin-bottom:var(--s1); }
+  .card p { font-size: 1.4rem; color:var(--dim); }
+  .card p.big { font-size: 2.6rem; line-height: 1.3; color:var(--ink); }
+  .card.warm h3 { color:var(--warm-ink); } .card.bad h3 { color:var(--bad); }
+  .compare { gap:var(--s5); align-items:stretch; }
+  .compare .card { padding:var(--s3) var(--s4); }
+  .compare .card:first-child h3 { color:var(--dim); }
+  .compare .card:first-child { box-shadow:none; background:transparent; border-style:dashed; }
+  .compare .card:last-child { border-color:var(--accent); background:linear-gradient(160deg, var(--panel), var(--wash)); }
+  .compare .card + .card::before { content:""; position:absolute; left:-3.9rem; top:50%; width:3rem; height:3rem; margin-top:-1.5rem; border-radius:50%; background:var(--accent);
+    box-shadow:0 .4rem 1.2rem -.2rem color-mix(in srgb, var(--accent) 60%, transparent); }
+  .compare .card + .card::after { content:""; position:absolute; left:-2.75rem; top:50%; width:.7rem; height:.7rem; margin-top:-.45rem; border-top:.2rem solid #fff; border-right:.2rem solid #fff; transform:rotate(45deg); }
+
+  .points { counter-reset:pt; gap:var(--s4); }
+  .point { counter-increment:pt; display:flex; flex-direction:column; gap:var(--s2); align-items:flex-start; }
+  .point::before { content:counter(pt); width: 5.6rem; height: 5.6rem; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size: 2.6rem; font-weight:800; color:#fff;
+    background:linear-gradient(145deg, var(--accent), color-mix(in srgb, var(--accent) 60%, var(--deep-2))); box-shadow:0 .6rem 1.6rem -.4rem color-mix(in srgb, var(--accent) 60%, transparent); }
+  .dark .point::before { color:var(--deep); }
+  .point p { font-size: 2.2rem; line-height: 1.3; font-weight:600; }
+  .point p small { display:block; margin-top:var(--s1); font-size: 1.5rem; font-weight:500; color:var(--dim); }
+
+  .dense td.num { font-variant-numeric:tabular-nums; }
+  .dense td.caught { color:var(--warm-ink); font-weight: 700; }
+  .placeholder { border:.2rem dashed var(--warm); border-radius:var(--radius); padding:var(--s1) var(--s3); text-align:center; color:var(--warm-ink); font-size: 1.4rem; font-weight: 600;
+    background:repeating-linear-gradient(135deg, color-mix(in srgb, var(--warm) 9%, transparent) 0 1rem, transparent 1rem 2rem); }
+  .split { display:grid; grid-template-columns: 1fr 1.3fr; gap:var(--s4); align-items:center; }
+  .points.stack { grid-template-columns: 1fr; gap:var(--s2); }
+  .points.stack .point { flex-direction:row; align-items:center; gap:var(--s2); }
+  .points.stack .point::before { flex:none; width: 4.4rem; height: 4.4rem; font-size: 2.2rem; }
+  .meme { display:grid; grid-template-columns: 1fr 1fr; border-radius:var(--radius); overflow:hidden; border: 1px solid var(--line); box-shadow:var(--shadow); }
+  .meme-panel { padding:var(--s2) var(--s3); display:flex; flex-direction:column; gap:var(--s1); }
+  .meme-panel b { font-size: 1.1rem; letter-spacing:.16em; text-transform:uppercase; }
+  .meme-panel p { font-size: 1.8rem; font-weight: 600; line-height: 1.25; }
+  .meme-panel.rule { background:var(--panel); } .meme-panel.rule b { color:var(--accent); }
+  .meme-panel.shrug { background:linear-gradient(160deg, var(--deep-2), var(--deep)); color:#fff; } .meme-panel.shrug b { color:var(--bad-hi); }
+  .meme-caption { grid-column: 1 / -1; background:var(--deep); padding:var(--s2) var(--s3); text-align:center; color:#fff; font-family:Impact, "Arial Black", "Helvetica Neue", var(--font); font-weight: 900;
+    font-size: 3.4rem; line-height: 1.1; letter-spacing:.02em; text-transform:uppercase; text-shadow:.2rem .2rem 0 var(--warm); }
+  .meme-caption em { font-style:normal; color:var(--accent-hi); }
+  .punch { font-size: 2.4rem; font-weight:700; line-height: 1.25; }
+  .punch mark { background:linear-gradient(transparent 62%, color-mix(in srgb, var(--warm) 32%, transparent) 62%); }
+  .dg { display:block; width:100%; height:auto; max-height:42rem; }
+  .dg text { font-family:var(--font); font-size: 22px; font-weight:500; fill:var(--ink); }
+  .dg .t { font-size: 28px; font-weight:700; }
+  .dg .big { font-size: 26px; }
+  .dg .s { fill:var(--dim); }
+  .dg .m { font-family:var(--mono); font-weight:600; }
+  .dg .tl { font-size: 25px; font-weight:700; }
+  .dg .ex { font-size: 20px; }
+  .dg .l { font-weight:700; fill:var(--accent); }
+  .dg .accent { fill:var(--accent); }
+  .dg .warmink, .dg .l.w { fill:var(--warm-ink); }
+  .dg .l.b { fill:var(--bad); }
+  .dg .l.d { fill:var(--dim); }
+  .dg .nd { fill:var(--panel); stroke:var(--line); stroke-width: 2; }
+  .dg .nd.ac { fill:color-mix(in srgb, var(--accent) 13%, var(--panel)); stroke:var(--accent); stroke-width: 3; }
+  .dg .nd.wm { fill:color-mix(in srgb, var(--warm) 11%, var(--panel)); stroke:var(--warm-ink); stroke-width: 3; }
+  .dg .nd.bd { fill:color-mix(in srgb, var(--bad) 10%, var(--panel)); stroke:var(--bad); stroke-width: 3; }
+  .dg .nd.dsh { fill:none; stroke:var(--dim); stroke-dasharray:8 6; }
+  .dg .row { fill:color-mix(in srgb, var(--ink) 7%, transparent); }
+  .dg .hl { fill:color-mix(in srgb, var(--accent) 18%, transparent); }
+  .dg .bar { fill:var(--line); }
+  .dg .ed { fill:none; stroke:var(--accent); stroke-width: 4; stroke-linecap:round; stroke-linejoin:round; }
+  .dg .ed.w { stroke:var(--warm-ink); } .dg .ed.b { stroke:var(--bad); } .dg .ed.d { stroke:var(--dim); }
+  .dg .ed.thick { stroke-width: 6; } .dg .ed.dsh { stroke-dasharray:9 7; }
+  .dg .mk-a { fill:var(--accent); } .dg .mk-w { fill:var(--warm-ink); } .dg .mk-b { fill:var(--bad); } .dg .mk-d { fill:var(--dim); }
+
+  .cr { display:grid; grid-template-columns: 1.5fr 1fr; gap:var(--s3); align-items:start; }
+  .cr-pane { background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); overflow:hidden; }
+  .cr-head { display:flex; align-items:center; gap:var(--s1); padding: .9rem 1.4rem; border-bottom:1px solid var(--line); background:color-mix(in srgb, var(--ink) 4%, transparent); }
+  .cr-head .fn { font-family:var(--mono); font-size: 1.4rem; font-weight:700; }
+  .cr-chip { font-size: 1.15rem; font-weight:600; padding:.25rem .9rem; border-radius:2rem; border:1px solid var(--line); color:var(--dim); }
+  .cr-chip.bad { margin-left:auto; color:#fff; background:var(--bad); border-color:var(--bad); }
+  .cr-code { font-family:var(--mono); font-size: 1.45rem; padding:.6rem 0; }
+  .cr-ln { display:grid; grid-template-columns: 4rem 2.4rem 1fr; line-height: 2.3rem; white-space:pre; }
+  .cr-ln i { font-style:normal; text-align:right; padding-right:1rem; color:var(--dim); }
+  .cr-ln b { font-weight:700; color:var(--dim); }
+  .cr-ln code { font-size:inherit; font-weight:500; padding:0; background:none; border-radius:0; }
+  .cr-ln.rm { background:color-mix(in srgb, var(--bad) 13%, transparent); } .cr-ln.rm b { color:var(--bad); }
+  .cr-ln.add { background:color-mix(in srgb, var(--accent) 15%, transparent); } .cr-ln.add b { color:var(--accent); }
+  .cr-cmt { margin: .4rem 1.4rem 1.2rem 6.4rem; border:.2rem solid var(--bad); border-radius: 1rem; padding: .9rem 1.4rem; background:var(--panel); }
+  .cr-who { display:flex; align-items:center; gap:var(--s1); margin-bottom:.4rem; }
+  .cr-who b { font-size: 1.4rem; }
+  .cr-who .av { width: 2.4rem; height: 2.4rem; border-radius:50%; background:var(--warm-ink); color:#fff; font-size: 1.3rem; font-weight:800; display:flex; align-items:center; justify-content:center; }
+  .cr-badge { font-size: 1.1rem; font-weight:700; padding:.2rem .8rem; border-radius:2rem; border:.15rem solid var(--warm-ink); color:var(--warm-ink); }
+  .cr-cmt p { font-size: 1.5rem; line-height: 1.35; color:var(--ink); }
+  .cr-cmt small { display:block; margin-top:.4rem; font-size: 1.15rem; color:var(--dim); }
+  .cr-flow { position:relative; display:flex; flex-direction:column; gap: 1.9rem; padding-right: 5.5rem; }
+  .cr-st { position:relative; height: 4.8rem; padding:0 1.4rem; display:flex; flex-direction:column; justify-content:center; border:1px solid var(--line); border-radius:1rem; background:var(--panel); box-shadow:var(--shadow); }
+  .cr-st b { font-size: 1.7rem; line-height: 1.2; }
+  .cr-st span { font-size: 1.25rem; line-height: 1.2; color:var(--dim); }
+  .cr-st small { font-size: 1.05rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--dim); }
+  .cr-st.bad { border:.2rem solid var(--bad); } .cr-st.bad b { color:var(--bad); }
+  .cr-st.warm { border:.2rem solid var(--warm-ink); } .cr-st.warm b { color:var(--warm-ink); }
+  .cr-st.ok { border:.2rem solid var(--accent); background:color-mix(in srgb, var(--accent) 12%, var(--panel)); } .cr-st.ok b { color:var(--accent); }
+  .cr-st.cap { border:.2rem dashed var(--bad); } .cr-st.cap b { color:var(--bad); }
+  .cr-end { position:relative; display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+  .cr-end .cr-st { height: 6.8rem; padding:0 1rem; }
+  .cr-flow > .cr-st + .cr-st::before, .cr-flow > .cr-st + .cr-end::before { content:"\2193"; position:absolute; top:-1.9rem; left:50%; width:3rem; margin-left:-1.5rem; text-align:center; font-size: 1.6rem; line-height: 1.9rem; font-weight:800; color:var(--accent); }
+  .cr-ret { position:absolute; right: 2.9rem; top: 9.1rem; width: 2.6rem; height: 6.7rem; border:.3rem solid var(--warm-ink); border-left:0; border-radius:0 1rem 1rem 0; }
+  .cr-ret::before { content:""; position:absolute; left:-.2rem; top:-.7rem; border-top:.6rem solid transparent; border-bottom:.6rem solid transparent; border-right:.9rem solid var(--warm-ink); }
+  .cr-ret span { position:absolute; left: 3.2rem; top:50%; transform:translateY(-50%); writing-mode:vertical-rl; white-space:nowrap; font-size: 1.3rem; font-weight:700; color:var(--warm-ink); }
+  .table-wrap { border:1px solid var(--line); border-radius:var(--radius); background:var(--panel); overflow:hidden; }
+  table { border-collapse:collapse; width:100%; }
+  th, td { text-align:left; padding: 1.3rem 1.8rem; font-size: 1.6rem; border-bottom:1px solid var(--line); }
+  .dense th, .dense td { padding:.55rem 1.8rem; font-size: 1.4rem; }
+  tr:last-child td { border-bottom:0; }
+  th { color:var(--accent); font-size: 1.2rem; text-transform:uppercase; letter-spacing:.12em; background:rgba(255,255,255,.04); }
+  td:first-child { font-weight:600; }
+  td.accent { font-weight:700; }
+  td code { font-size:.9em; }
+
+  .loop { display:flex; align-items:center; gap:var(--s2); flex-wrap:wrap; }
+  .box { background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding: 1.1rem 1.8rem; font-size: 1.6rem; font-weight:600; text-align:center; box-shadow:var(--shadow); }
+  .box.warm { border-color:var(--warm); background:color-mix(in srgb, var(--warm) 10%, var(--panel)); }
+  .arrow { width:1rem; height:1rem; border-top:.28rem solid var(--accent); border-right:.28rem solid var(--accent); transform:rotate(45deg); margin:0 .6rem; }
+
+  .track { display:grid; grid-template-columns:repeat(var(--n, 5), 1fr); position:relative; margin:var(--s3) 0 var(--s2); }
+  .track::before { content:""; position:absolute; left:calc(50% / var(--n, 5)); right:calc(50% / var(--n, 5)); top: 4.5rem; height:.7rem; border-radius:1rem; background:var(--trk); }
+  .track.today { --trk:var(--warm); } .track.goal { --trk:var(--accent); }
+  .stop { display:flex; flex-direction:column; align-items:center; position:relative; z-index:1; text-align:center; }
+  .stop em { height: 2.8rem; display:flex; align-items:flex-end; font-style:normal; font-weight:600; font-size: 1.3rem; color:var(--warm-ink); padding-bottom:.5rem; }
+  .stop i { font-style:normal; display:flex; align-items:center; justify-content:center; width: 3.4rem; height: 3.4rem; border-radius:50%; background:var(--trk); color:#fff; font-weight:700; font-size: 1.6rem; border:.3rem solid #fff; }
+  .stop.pin i { box-shadow:0 0 0 .35rem var(--warm); }
+  .goal .stop.warm i { background:var(--warm); }
+  .stop span { margin-top:var(--s2); font-size: 1.5rem; font-weight:600; }
+  .stop u { text-decoration:none; margin-top:.7rem; font-size: 1.1rem; font-weight:700; padding:.3rem 1rem; border-radius:2rem; background:color-mix(in srgb, var(--accent) 14%, transparent); color:var(--accent); }
+  .stop u.strong { background:var(--accent); color:#fff; }
+  .stop u.warm { background:color-mix(in srgb, var(--warm) 22%, transparent); color:var(--warm-ink); }
+  .stop u.maybe { background:transparent; border:.15rem dashed var(--accent); }
+  .section .track { --trk:var(--accent-hi); width:100%; margin:var(--s4) 0 0; }
+  .section .stop i, .dark .stop i { color:var(--deep); border-color:var(--deep); }
+
+  .data { display:flex; gap:var(--s2); flex-wrap:wrap; align-items:stretch; }
+  .datum { flex:1 1 0; max-width:30rem; background:linear-gradient(160deg, var(--deep), var(--deep-2)); color:#fff; border-radius:var(--radius); padding:var(--s2) var(--s3); min-width:17rem; }
+  .datum b { font-size: 2.8rem; line-height: 1.1; letter-spacing:-.02em; }
+  .datum .us { color:var(--accent-hi); } .datum .vs { font-size: 1.2rem; font-weight:500; color:var(--dim-hi); }
+  .datum p { font-size: 1.15rem; color:var(--dim-hi); margin-top:.3rem; }
+  .data .src { flex-basis:100%; }
+
+  .footer { position:fixed; left:0; right:0; bottom:0; padding: 1.6rem 8rem; display:flex; justify-content:space-between; font-size: 1.1rem; color:var(--foot); z-index:5; }
+  .on-dark .footer { color:var(--foot-hi); }
+  .bar { position:fixed; left:0; top:0; height:.4rem; background:linear-gradient(90deg, var(--accent), var(--warm)); transition:width .3s; z-index:6; }
+  .notes { position:fixed; left:0; right:0; bottom:0; background:var(--notes-bg); color:#fff; padding:var(--s3) 8rem 3.6rem; font-size: 1.5rem; line-height: 1.45; display:none; z-index:9; border-top:.2rem solid var(--accent); }
+  .notes.on { display:block; }
+
+  .nav { position:fixed; top:50%; z-index:7; width: 4.8rem; height:12rem; margin-top:-6rem; border:0; border-radius:var(--radius); background:transparent; color:var(--dim); cursor:pointer; opacity:.4; transition:opacity .2s ease, background .2s ease; }
+  .nav.prev { left: 1.6rem; } .nav.next { right: 1.6rem; }
+  .nav::before { content:""; position:absolute; top:50%; left:50%; width: 1.4rem; height: 1.4rem; margin:-.7rem 0 0 -.7rem; border-top:.35rem solid currentColor; border-right:.35rem solid currentColor; }
+  .nav.prev::before { transform:translateX(.3rem) rotate(-135deg); } .nav.next::before { transform:translateX(-.3rem) rotate(45deg); }
+  .nav:hover, .nav:focus-visible { opacity:1; background:color-mix(in srgb, var(--accent) 14%, transparent); }
+  .nav:focus-visible { outline:.25rem solid var(--accent); outline-offset:.2rem; }
+  .nav[hidden] { display:none; }
+  .on-dark .nav { color:var(--dim-hi); }
+  .on-dark .nav:hover, .on-dark .nav:focus-visible { color:#fff; background:rgba(255,255,255,.12); }
+  .on-dark .nav:focus-visible { outline-color:var(--accent-hi); }
+
+  @media (prefers-reduced-motion: reduce) { .slide, .slide.active, .bar, .nav { transition:none; transform:none; } }
+  [data-still] .slide, [data-still] .bar, [data-still] .nav { transition:none !important; }
+  [data-still] .slide { transform:none !important; }
+</style>
+</head>
+<body>
+<div class="bar" id="bar"></div>
+
+<section class="slide hero" data-notes="Thesis: Public AI is a line of eight stations that takes an idea to production. Scripts pass or fail every check they can implement; the agent judges only the gaps. The repo is public and MIT licensed. Nothing in this deck claims speed, adoption, or quality gains, because none were measured.">
+  <p class="eyebrow">Public AI</p>
+  <h1>You bring an idea.<br><span class="dim">The line ships it.</span></h1>
+  <p class="big dim">Eight stations from idea to production.</p>
+</section>
+
+<section class="slide" data-notes="Problem framing, not measured. Each failure mode is a pattern of unstructured agent use: steps get skipped because nothing forces them, scope grows because nothing bounds it, and claims go unproven because nothing demands evidence. No counts are shown because none were collected. The meme is illustrative, not data: a written rule that nothing enforces gets treated as a guideline, so the line enforces what it can with scripts. The next slide shows how often those checks caught something.">
+  <h2><small>The problem</small>Ad hoc agents skip, sprawl, and guess</h2>
+  <div class="split">
+    <div class="points stack">
+      <div class="point"><p>Skip<small>Tests only if you ask</small></p></div>
+      <div class="point"><p>Sprawl<small>Scope grows with every prompt</small></p></div>
+      <div class="point"><p>Guess<small>Done means the agent said so</small></p></div>
+    </div>
+    <div class="meme" role="img" aria-label="Illustrative meme: the rule says ask before you push; nothing enforces it, so it sounds like a guideline">
+      <div class="meme-panel rule"><b>The rule</b><p>Ask before you push.</p></div>
+      <div class="meme-panel shrug"><b>Nothing enforces it</b><p>Sounds like a guideline.</p></div>
+      <div class="meme-caption">The rules are really more like <em>guidelines</em>.</div>
+    </div>
+  </div>
+  <p class="punch">A rule nothing enforces is <mark>only a guideline</mark>.</p>
+</section>
+
+<section class="slide dark" data-notes="Outcome evidence, not rule counts, for the checks an adopter gets: the clean-code analyzer, docs lint, and link check. Source: data/derive-evidence.mjs over Claude Code session transcripts; counts only, no commands or output are kept. Window 2026-11-24 to 2026-12-01; 6 sessions; 1333 shell calls in this repo or its clones. Denominator per row is the runs of that check. Caught means the check own failure text is in the output; passed clean means no failure text and no error; calls that errored without that text would be excluded (none for these three). Calls that chain several checks are excluded. Dedupe: one run per tool call id. The session that built this deck is excluded. Selection bias: one author, one repo, and many runs happened while these checks were being built, so some failures are test fixtures or first drafts. Caught is not would have shipped broken: it means the check failed, not that bad code would have merged. Not shown: commit and push approvals leave no event in the transcripts, so there is no re-runnable count of guard asks or denials.">
+  <h2><small>Proof · one author, one repo</small>What the checks actually caught</h2>
+  <div class="table-wrap dense">
+    <table>
+      <tr><th>Check</th><th>Runs</th><th>Caught</th><th>Passed clean</th><th>Window</th></tr>
+      <tr><td>Docs lint</td><td class="num">40</td><td class="num caught">1</td><td class="num">39</td><td>Nov 24 – Dec 1</td></tr>
+      <tr><td>Clean-code check</td><td class="num">34</td><td class="num caught">6</td><td class="num">28</td><td>Nov 24 – Nov 30</td></tr>
+      <tr><td>Link check</td><td class="num">10</td><td class="num caught">6</td><td class="num">4</td><td>Nov 30</td></tr>
+    </table>
+  </div>
+  <div class="placeholder">Commit and push approval asks: no re-runnable source, so no count</div>
+  <p class="src">Session transcripts, deduped by tool call · caught is not would-have-shipped-broken · 2026-11-24 to 2026-12-01 · data/derive-evidence.mjs</p>
+</section>
+
+<section class="slide" data-notes="Today versus goal in one frame. Today you prompt, read, re-prompt, and decide when it is done. Goal: you say the idea and agree the work; the line runs the stations, and a failed check returns to Implement instead of skipping ahead. One-line start: /apirvwdm runs Align, Plan, Implement, Review, Verify, Watch, Deploy, Monitor (skills/development/chains/apirvwdm).">
+  <h2><small>The solution</small>Today: ad hoc. Goal: one line.</h2>
+  <div class="compare">
+    <div class="card"><h3>Today</h3><p class="big">You prompt, steer, and check every step.</p></div>
+    <div class="card"><h3>Goal</h3><p class="big">Say the idea. <mark>Eight stations</mark> run it to production.</p></div>
+  </div>
+</section>
+
+<section class="slide" data-notes="Illustrative, not measured: a typical ad hoc session from the human side. Every hand-off between steps depends on you remembering it. The goal track on the next slide keeps the same end points, idea to production, with the steps owned by the line.">
+  <h2><small>Idea → PROD · today</small>Today: you steer every step</h2>
+  <div class="track today" style="--n:6">
+    <div class="stop"><em>You</em><i>1</i><span>Idea</span><u class="warm">starts</u></div>
+    <div class="stop"><em>You</em><i>2</i><span>Prompt</span><u class="warm">ad hoc</u></div>
+    <div class="stop pin"><em>You</em><i>3</i><span>Steer</span><u class="warm">every step</u></div>
+    <div class="stop"><em>You</em><i>4</i><span>Re-check</span><u class="warm">by eye</u></div>
+    <div class="stop"><em>You</em><i>5</i><span>Fix</span><u class="warm">by hand</u></div>
+    <div class="stop"><em>You</em><i>6</i><span>Ship</span><u class="warm">unproven</u></div>
+  </div>
+  <p class="big dim center">Illustrative: every hand-off depends on you.</p>
+</section>
+<section class="slide" data-notes="Goal track, same layout. Eight stations: Align, Plan, Implement, Review, Verify, Watch, Deploy, Monitor, plus an optional Ticket step after Align when no ticket exists. You agree the work at Align; after that the stations run in order. A failing check is a fix round back to Implement, never a skip. The human still reviews, approves, and merges the PR; no station merges for you. A drawn arrow returns a failed check from any later station to Implement. Watch is pre-merge and may start while Verify runs; merge waits for Verify. Watch never merges. Deploy follows the merge to PROD read-only; Monitor is read-only after deploy. Every loop has an end time (rules/loop-limits.md). Source: README.md, skills/start-here/SKILL.md.">
+  <h2><small>Idea → PROD · goal</small>Goal: say the idea, see it live</h2>
+  <div class="track goal" style="--n:8">
+    <div class="stop warm pin"><em>You + AI</em><i>1</i><span>Align</span><u class="warm">you agree</u></div>
+    <div class="stop"><em>AI</em><i>2</i><span>Plan</span><u>doc + PR</u></div>
+    <div class="stop"><em>Workers</em><i>3</i><span>Implement</span><u>tested</u></div>
+    <div class="stop"><em>AI</em><i>4</i><span>Review</span><u class="strong">read-only</u></div>
+    <div class="stop"><em>Scripts + AI</em><i>5</i><span>Verify</span><u class="strong">proof on PR</u></div>
+    <div class="stop"><em>AI</em><i>6</i><span>Watch</span><u>pre-merge</u></div>
+    <div class="stop"><em>AI</em><i>7</i><span>Deploy</span><u>to PROD</u></div>
+    <div class="stop"><em>AI</em><i>8</i><span>Monitor</span><u class="maybe">read-only</u></div>
+  </div>
+  <svg class="dg" viewBox="0 0 1300 104" role="img" aria-label="A failed check returns from Watch back to Implement"><defs><marker id="ga" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path class="mk-a" d="M0 0 L10 5 L0 10 z"/></marker><marker id="gw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path class="mk-w" d="M0 0 L10 5 L0 10 z"/></marker><marker id="gb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path class="mk-b" d="M0 0 L10 5 L0 10 z"/></marker><marker id="gd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path class="mk-d" d="M0 0 L10 5 L0 10 z"/></marker></defs><path class="ed w thick" d="M894 6 V58 H406 V14" marker-end="url(#gw)"/><text class="l w" x="650" y="92" text-anchor="middle">failed check</text></svg>
+  <p class="big dim center">A failed check goes back to Implement. <mark>You still approve and merge the PR.</mark></p>
+</section>
+
+<section class="slide" data-notes="Station 1, Align. What: you and the AI agree what work needs doing, in writing, before any code. Who: you answer; the AI restates the work in five lines or fewer, asks up to four questions per round, and drafts after you confirm. Produces: alignment brief, spec with numbered acceptance criteria, decision records, glossary. These are working notes and are never committed; the plan folds them in once. Gate: Aligned: yes needs your explicit yes in the conversation, a named confirmer, and no open blocking question. Scripts in skills/development/plan/align/scripts: assess.sh sizes the work, new-doc.sh scaffolds the docs, check-align.sh must exit 0 before hand-off. Ticket is optional and follows Align when none exists (skills/development/plan/ticket). Diagram: you and the AI loop through questions and answers; the AI ends its turn after asking and waits. Only your explicit yes reaches Aligned: yes, and if there is no yes, the chain stops.">
+  <h2><small>Station 1</small>Align: nothing moves without your yes</h2>
+  <svg class="dg" viewBox="0 0 1300 340" role="img" aria-label="You and the AI loop through questions and answers; only your yes reaches Aligned and then Plan"><defs><marker id="ala" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path class="mk-a" d="M0 0 L10 5 L0 10 z"/></marker><marker id="alw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path class="mk-w" d="M0 0 L10 5 L0 10 z"/></marker><marker id="alb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path class="mk-b" d="M0 0 L10 5 L0 10 z"/></marker><marker id="ald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path class="mk-d" d="M0 0 L10 5 L0 10 z"/></marker></defs><rect class="nd " x="40" y="30" width="300" height="90" rx="16"/><text class="t" x="190" y="71" text-anchor="middle">AI restates, asks</text><text class="s" x="190" y="98" text-anchor="middle">up to 4 questions</text><rect class="nd " x="40" y="230" width="300" height="90" rx="16"/><text class="t" x="190" y="271" text-anchor="middle">You answer</text><text class="s" x="190" y="298" text-anchor="middle">in the conversation</text><path class="ed" d="M100 124 V224" marker-end="url(#ala)"/><text class="l" x="112" y="182" text-anchor="start">questions</text><path class="ed" d="M280 226 V126" marker-end="url(#ala)"/><text class="l" x="292" y="182" text-anchor="start">answers</text><path class="ed" d="M344 275 H462" marker-end="url(#ala)"/><text class="l " x="403" y="258" text-anchor="middle">confirm</text><rect class="nd wm" x="466" y="230" width="230" height="90" rx="16"/><text class="t" x="581" y="271" text-anchor="middle">Your yes?</text><text class="s" x="581" y="298" text-anchor="middle">explicit yes only</text><path class="ed" d="M700 275 H826" marker-end="url(#ala)"/><text class="l " x="763" y="258" text-anchor="middle">yes</text><rect class="nd ac" x="830" y="230" width="260" height="90" rx="16"/><text class="t" x="960" y="271" text-anchor="middle">Aligned: yes</text><text class="s" x="960" y="298" text-anchor="middle">docs written</text><path class="ed" d="M1094 275 H1156" marker-end="url(#ala)"/><rect class="nd " x="1160" y="230" width="130" height="90" rx="16"/><text class="t" x="1225" y="285" text-anchor="middle">Plan</text><path class="ed w thick" d="M580 226 C580 90 470 75 348 75" marker-end="url(#alw)"/><text class="l w" x="600" y="160" text-anchor="start">not yet</text><text class="l b big" x="730" y="84" text-anchor="start">No yes, the chain stops.</text></svg>
+  <div class="data"><div class="datum"><b><span class="us">assess.sh</span></b><p>sizes the work</p></div><div class="datum"><b><span class="us">check-align.sh</span></b><p>exit 0 before hand-off</p></div><p class="src">skills/development/plan/align · commit e3f069b</p></div>
+</section>
+
+<section class="slide" data-notes="Station 2, Plan. What: one durable plan doc with context, why this approach, concrete steps, risks, verification, and out of scope. Who: the AI plan builder; you review the result in the PR. Produces: a dated doc under docs/plans, written on a fresh branch from the latest default branch, committed, pushed, and opened as a draft PR. Align docs are folded in once and never committed. Scripts: chains/plan-implement-review/scripts/fresh-branch.sh branches from the latest default branch only; pr-find.sh decides reuse or create so a topic never gets a second PR; build/verify-change/scripts/check-pyramid.sh must exit 0 on the Verification section. Source: skills/development/plan/write-plan. Diagram: the align docs fold once into one plan doc inside one draft PR, and later the code lands on that same PR.">
+  <h2><small>Station 2</small>Plan: one doc, one PR</h2>
+  <svg class="dg" viewBox="0 0 1300 280" role="img" aria-label="Align docs fold once into one plan doc in one draft PR, and the code lands on the same PR"><defs><marker id="pla" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path class="mk-a" d="M0 0 L10 5 L0 10 z"/></marker><marker id="plw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path class="mk-w" d="M0 0 L10 5 L0 10 z"/></marker><marker id="plb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path class="mk-b" d="M0 0 L10 5 L0 10 z"/></marker><marker id="pld" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path class="mk-d" d="M0 0 L10 5 L0 10 z"/></marker></defs><rect class="nd dsh" x="10" y="34" width="170" height="48" rx="12"/><text class="t" x="95" y="67" text-anchor="middle">brief</text><rect class="nd dsh" x="10" y="98" width="170" height="48" rx="12"/><text class="t" x="95" y="131" text-anchor="middle">spec</text><rect class="nd dsh" x="10" y="162" width="170" height="48" rx="12"/><text class="t" x="95" y="195" text-anchor="middle">decisions</text><text class="s" x="95" y="252" text-anchor="middle">never committed</text><path class="ed" d="M184 122 H370" marker-end="url(#pla)"/><text class="l " x="277" y="104" text-anchor="middle">fold in once</text><rect class="nd ac" x="376" y="20" width="914" height="230" rx="22"/><text class="l" x="404" y="62" text-anchor="start">One draft PR</text><rect class="nd " x="410" y="100" width="330" height="110" rx="16"/><text class="t" x="575" y="151" text-anchor="middle">Plan doc</text><text class="s" x="575" y="178" text-anchor="middle">steps, risks, proof</text><path class="ed" d="M744 155 H946" marker-end="url(#pla)"/><text class="l " x="845" y="136" text-anchor="middle">then, same PR</text><rect class="nd " x="950" y="100" width="310" height="110" rx="16"/><text class="t" x="1105" y="151" text-anchor="middle">Code</text><text class="s" x="1105" y="178" text-anchor="middle">workers push here</text></svg>
+  <div class="data"><div class="datum"><b><span class="us">fresh-branch.sh</span></b><p>branches from latest main</p></div><div class="datum"><b><span class="us">pr-find.sh</span></b><p>never a second PR</p></div><div class="datum"><b><span class="us">check-pyramid.sh</span></b><p>verification must pass</p></div><p class="src">skills/development/plan/write-plan · commit e3f069b</p></div>
+</section>
+
+<section class="slide" data-notes="Implement spawns workers; it does not write the product. The orchestrator spawns, briefs, resumes, merges slices, and reports, with no product edits. Workers edit, test, commit, push, and make sure a PR exists. Fix rounds resume the same worker. Source: skills/development/build/implement/SKILL.md and rules/delegate-work.md. Diagram: the lead briefs up to max-slices (4) parallel workers on disjoint paths and merges their slices; workers do not merge. A failed check after merge returns to the worker that owns the failing path for a fix round; implement allows up to 3 rounds, then hands the findings to you.">
+  <h2><small>Station 3</small>Implement: workers build, lead does not</h2>
+  <svg class="dg" viewBox="0 0 1300 410" role="img" aria-label="A lead briefs parallel workers on disjoint paths, merges, and a failed check returns to the worker that owns the failing path"><defs><marker id="ima" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path class="mk-a" d="M0 0 L10 5 L0 10 z"/></marker><marker id="imw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path class="mk-w" d="M0 0 L10 5 L0 10 z"/></marker><marker id="imb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path class="mk-b" d="M0 0 L10 5 L0 10 z"/></marker><marker id="imd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path class="mk-d" d="M0 0 L10 5 L0 10 z"/></marker></defs><text class="l" x="395" y="26" text-anchor="middle">parallel, disjoint paths</text><rect class="nd dsh" x="250" y="36" width="290" height="290" rx="20"/><rect class="nd " x="10" y="129" width="170" height="100" rx="16"/><text class="t" x="95" y="175" text-anchor="middle">Lead</text><text class="s" x="95" y="202" text-anchor="middle">briefs only</text><rect class="nd " x="270" y="44" width="250" height="70" rx="16"/><text class="t" x="395" y="75" text-anchor="middle">Worker 1</text><text class="s" x="395" y="102" text-anchor="middle">its own paths</text><path class="ed" d="M184 179 C225 179 225 79 264 79" marker-end="url(#ima)"/><path class="ed" d="M524 79 C565 79 565 179 606 179"/><rect class="nd " x="270" y="144" width="250" height="70" rx="16"/><text class="t" x="395" y="175" text-anchor="middle">Worker 2</text><text class="s" x="395" y="202" text-anchor="middle">its own paths</text><path class="ed" d="M184 179 C225 179 225 179 264 179" marker-end="url(#ima)"/><path class="ed" d="M524 179 C565 179 565 179 606 179"/><rect class="nd " x="270" y="244" width="250" height="70" rx="16"/><text class="t" x="395" y="275" text-anchor="middle">Worker 3</text><text class="s" x="395" y="302" text-anchor="middle">its own paths</text><path class="ed" d="M184 179 C225 179 225 279 264 279" marker-end="url(#ima)"/><path class="ed" d="M524 279 C565 279 565 179 606 179"/><rect class="nd " x="610" y="129" width="200" height="100" rx="16"/><text class="t" x="710" y="175" text-anchor="middle">Merge</text><text class="s" x="710" y="202" text-anchor="middle">lead merges</text><path class="ed" d="M814 179 H886" marker-end="url(#ima)"/><rect class="nd " x="890" y="129" width="180" height="100" rx="16"/><text class="t" x="980" y="175" text-anchor="middle">Check</text><text class="s" x="980" y="202" text-anchor="middle">tests pass?</text><path class="ed" d="M1074 179 H1146" marker-end="url(#ima)"/><text class="l " x="1110" y="160" text-anchor="middle">pass</text><rect class="nd ac" x="1150" y="129" width="140" height="100" rx="16"/><text class="t" x="1220" y="189" text-anchor="middle">PR open</text><path class="ed w thick" d="M980 233 C980 372 395 372 395 334" marker-end="url(#imw)"/><text class="l w" x="690" y="398" text-anchor="middle">failed check: back to the owning worker, up to 3 rounds</text></svg>
+  <p class="src">skills/development/build/implement · rules/delegate-work.md · commit e3f069b</p>
+</section>
+
+<section class="slide" data-notes="Station 4, Review, as a capped loop. Review is read-only and never edits code. Any bug from any stage means fix required. On fix required the orchestrator writes a review-roundN.md file and resumes the same implementer, who makes the fixes; the reviewer never does. Then review runs again on the branch. Approve leads to the regression gate on the branch tip. The cap is max-rounds, default 3 implement attempts, enforced by pir-state.sh inc-round; verdict.sh routes each result as gate, fix, hand_off, done, or wait. When rounds are spent the loop stops and hands the findings and the implementer id to you; it never starts a fourth round on its own. Verify may later start up to 3 more implement and review cycles, counted separately. stages.sh picks only the review-* stage skills the diff needs; the plan stage always runs; 12 review stage skills exist, re-derived by data/derive-facts.mjs at commit e3f069b. Source: skills/development/review/review/SKILL.md; skills/development/chains/plan-implement-review/README.md and scripts/verdict.sh; plan-implement-review-watch section C to E. Diagram: a code-review screen mock with illustrative code. The reviewer comment is read-only: the reviewer has no edit access. The status flow is Fix required, Fix round, Re-review, then Approved to the regression gate, or Round cap which hands the findings to you.">
+  <h2><small>Station 4</small>Review reads, never writes</h2>
+  <div class="cr">
+    <div class="cr-pane">
+      <div class="cr-head"><span class="fn">src/save.js</span><span class="cr-chip">stages: plan + what the diff needs</span><span class="cr-chip bad">Fix required</span></div>
+      <div class="cr-code">
+        <div class="cr-ln"><i>12</i><b></b><code>function save(user) {</code></div>
+        <div class="cr-ln rm"><i>13</i><b>-</b><code>  db.write(user);</code></div>
+        <div class="cr-ln add"><i>13</i><b>+</b><code>  db.write(user.id, user);</code></div>
+        <div class="cr-ln add"><i>14</i><b>+</b><code>  return true;</code></div>
+        <div class="cr-ln"><i>15</i><b></b><code>}</code></div>
+      </div>
+      <div class="cr-cmt">
+        <div class="cr-who"><span class="av">R</span><b>Reviewer</b><span class="cr-badge">read-only</span></div>
+        <p>Bug: save returns true even when the write fails.</p>
+        <small>No edit access. Findings go to the implementer.</small>
+      </div>
+    </div>
+    <div class="cr-flow cycle">
+      <div class="cr-st bad"><b>Fix required</b><span>any one bug blocks</span></div>
+      <div class="cr-st warm"><b>Fix round</b><span>fixer commit, same implementer</span></div>
+      <div class="cr-st"><b>Re-review</b><span>reviewer reads again</span></div>
+      <div class="cr-end">
+        <div class="cr-st ok"><small>clean</small><b>Approved</b><span>regression gate</span></div>
+        <div class="cr-st cap"><small>rounds spent</small><b>Round cap</b><span>findings to you</span></div>
+      </div>
+      <div class="cr-ret"><span>still failing</span></div>
+    </div>
+  </div>
+  <p class="src">Illustrative screen · skills/development/review/ · cap: max-rounds, default 3 · plan stage always on · commit e3f069b</p>
+</section>
+
+<section class="slide" data-notes="Station 5, Verify: assemble proof on the PR from the tests and scripts the plan already named; the AI assembles proof and does not author it. Steps: check-pyramid.sh on the plan, run the atdd rows, run the plan-folder scripts and copy their stdout into out/, capture extra UI or video only for gaps, then fill the PR body. The PR body leads with Proof, plus a Try it line. A missing test or script means a verify round back to the matching implementer, up to 3 extra implement, review and verify cycles. Proof does not change the merge policy. Watch may start while Verify runs; marking ready or merging waits for Verify. Source: skills/development/build/verify-change.">
+  <h2><small>Station 5</small>Verify: proof goes on the PR</h2>
+  <svg class="dg" viewBox="0 0 1300 330" role="img" aria-label="The plan's tests and scripts run, their output is attached, and the PR body leads with Proof"><defs><marker id="vfa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path class="mk-a" d="M0 0 L10 5 L0 10 z"/></marker><marker id="vfw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path class="mk-w" d="M0 0 L10 5 L0 10 z"/></marker><marker id="vfb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path class="mk-b" d="M0 0 L10 5 L0 10 z"/></marker><marker id="vfd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path class="mk-d" d="M0 0 L10 5 L0 10 z"/></marker></defs><rect class="nd " x="10" y="100" width="200" height="100" rx="16"/><text class="t" x="110" y="146" text-anchor="middle">Plan</text><text class="s" x="110" y="173" text-anchor="middle">names the proof</text><path class="ed" d="M214 150 H290" marker-end="url(#vfa)"/><text class="l " x="252" y="132" text-anchor="middle">run</text><rect class="nd " x="294" y="100" width="270" height="100" rx="16"/><text class="t" x="429" y="146" text-anchor="middle">Run</text><text class="s" x="429" y="173" text-anchor="middle">named tests + scripts</text><path class="ed" d="M568 150 H650" marker-end="url(#vfa)"/><text class="l " x="609" y="132" text-anchor="middle">copy</text><rect class="nd " x="654" y="100" width="230" height="100" rx="16"/><text class="t" x="769" y="146" text-anchor="middle">Evidence</text><text class="s" x="769" y="173" text-anchor="middle">stdout in out/</text><path class="ed" d="M888 150 H990" marker-end="url(#vfa)"/><text class="l " x="939" y="132" text-anchor="middle">attach</text><rect class="nd ac" x="994" y="20" width="296" height="260" rx="18"/><text class="s" x="1018" y="62" text-anchor="start">PR body</text><rect class="hl" x="1006" y="78" width="272" height="50" rx="10"/><text class="t big accent" x="1018" y="114" text-anchor="start">Proof</text><text class="t" x="1018" y="168" text-anchor="start">Try it</text><rect class="bar" x="1018" y="196" width="220" height="10" rx="5"/><rect class="bar" x="1018" y="220" width="180" height="10" rx="5"/><rect class="bar" x="1018" y="244" width="240" height="10" rx="5"/><path class="ed b dsh" d="M429 204 V244" marker-end="url(#vfb)"/><text class="l b" x="445" y="232" text-anchor="start">no test or script, up to 3 cycles</text><text class="l" x="1290" y="318" text-anchor="end">Merge waits for this proof.</text><rect class="nd bd" x="284" y="248" width="290" height="56" rx="16"/><text class="t" x="429" y="286" text-anchor="middle">Back to implementer</text></svg>
+  <p class="src">skills/development/build/verify-change · commit e3f069b</p>
+</section>
+
+<section class="slide" data-notes="Station 6, Watch: pre-merge only, a self-paced loop on one PR. It may start while Verify is still running, because the PR pipeline and threads are independent of proof; marking ready or merging still waits for Verify. Each tick is read-only (mr-state.sh returns what to do next): wait, fix a failing check (retry a flake once; hand a real failure to the same implementer; max 2 fix rounds, separate from implement), report unresolved human threads, or stop when the pipeline is green with no open human threads. The loop ends at max-time, default 8h (rules/loop-limits.md); at the limit it reports and never reschedules. It never merges, approves, marks ready, or force-pushes; you merge, then Deploy takes over. Source: skills/development/ship/watch, plan-implement-review-watch.md.">
+  <h2><small>Station 6 · pre-merge</small>Watch the PR. Never merge it.</h2>
+  <svg class="dg" viewBox="0 0 1300 490" role="img" aria-label="Verify may run alongside. Each read-only tick reads the PR: wait, fix, or report loops back until max-time; green and quiet hands the merge to you once Verify is done"><defs><marker id="wta" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path class="mk-a" d="M0 0 L10 5 L0 10 z"/></marker><marker id="wtw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path class="mk-w" d="M0 0 L10 5 L0 10 z"/></marker><marker id="wtb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path class="mk-b" d="M0 0 L10 5 L0 10 z"/></marker><marker id="wtd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path class="mk-d" d="M0 0 L10 5 L0 10 z"/></marker></defs><rect class="nd dsh" x="10" y="8" width="930" height="64" rx="16"/><text class="t" x="34" y="49" text-anchor="start">Verify</text><text class="s" x="140" y="49" text-anchor="start">may still be running: Watch can start now</text><path class="ed" d="M944 40 H1175 V104" marker-end="url(#wta)"/><text class="l" x="1010" y="30" text-anchor="start">merge waits for Verify</text><rect class="nd " x="10" y="230" width="320" height="100" rx="16"/><text class="t" x="170" y="276" text-anchor="middle">Read PR state</text><text class="s" x="170" y="303" text-anchor="middle">read-only tick</text><rect class="nd ac" x="640" y="110" width="300" height="64" rx="16"/><text class="t" x="790" y="138" text-anchor="middle">Ready for review</text><text class="s" x="790" y="165" text-anchor="middle">green, no open threads</text><path class="ed" d="M334 280 C480 280 480 142 634 142" marker-end="url(#wta)"/><rect class="nd " x="640" y="202" width="300" height="64" rx="16"/><text class="t" x="790" y="230" text-anchor="middle">Wait</text><text class="s" x="790" y="257" text-anchor="middle">pipeline running</text><path class="ed" d="M334 280 C480 280 480 234 634 234" marker-end="url(#wta)"/><rect class="nd " x="640" y="294" width="300" height="64" rx="16"/><text class="t" x="790" y="322" text-anchor="middle">Fix failing check</text><text class="s" x="790" y="349" text-anchor="middle">max 2 fix rounds</text><path class="ed" d="M334 280 C480 280 480 326 634 326" marker-end="url(#wta)"/><rect class="nd " x="640" y="386" width="300" height="64" rx="16"/><text class="t" x="790" y="414" text-anchor="middle">Report threads</text><text class="s" x="790" y="441" text-anchor="middle">unresolved human threads</text><path class="ed" d="M334 280 C480 280 480 418 634 418" marker-end="url(#wta)"/><path class="ed" d="M944 142 H1056" marker-end="url(#wta)"/><rect class="nd wm" x="1060" y="110" width="230" height="64" rx="16"/><text class="t" x="1175" y="138" text-anchor="middle">You merge</text><text class="s" x="1175" y="165" text-anchor="middle">Watch never does</text><path class="ed w thick" d="M944 234 H1000 V480 H170 V336" marker-end="url(#wtw)"/><path class="ed w thick" d="M944 326 H1000"/><path class="ed w thick" d="M944 418 H1000"/><text class="l w" x="190" y="460" text-anchor="start">next tick, until max-time (8h)</text></svg>
+  <p class="src">skills/development/ship/watch · rules/loop-limits.md · commit e3f069b</p>
+</section>
+
+<section class="slide" data-notes="Station 7, Deploy: starts once the PR is merged and follows the merge commit through the main pipeline and the release or deploy job to PROD. Strictly read-only: it never merges, approves a gate, retries, re-runs, rolls back, reverts, or redeploys. A manual gate is reported once with who can approve. On a failed pipeline or deploy job it reports the job, URL, and log tail, then asks you what to do. Proof of PROD is a deploy link or environment record tied to the merge commit, or the served version; it hands commit, env, proof, and deployed_at to Monitor, whose window starts at deployed_at. Ticks about every 5 minutes; the loop ends at max-time, default 2h (rules/loop-limits.md). Source: skills/development/ship/deploy.">
+  <h2><small>Station 7</small>Deploy: follow the merge to PROD</h2>
+  <svg class="dg" viewBox="0 0 1300 360" role="img" aria-label="Merge, main pipeline, deploy to PROD, and proof handed to Monitor; running loops back until max-time; a failure is reported and you are asked"><defs><marker id="dpa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path class="mk-a" d="M0 0 L10 5 L0 10 z"/></marker><marker id="dpw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path class="mk-w" d="M0 0 L10 5 L0 10 z"/></marker><marker id="dpb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path class="mk-b" d="M0 0 L10 5 L0 10 z"/></marker><marker id="dpd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path class="mk-d" d="M0 0 L10 5 L0 10 z"/></marker></defs><rect class="nd " x="10" y="130" width="190" height="100" rx="16"/><text class="t" x="105" y="176" text-anchor="middle">Merged</text><text class="s" x="105" y="203" text-anchor="middle">by you</text><path class="ed" d="M204 180 H256" marker-end="url(#dpa)"/><rect class="nd " x="260" y="130" width="230" height="100" rx="16"/><text class="t" x="375" y="176" text-anchor="middle">Main pipeline</text><text class="s" x="375" y="203" text-anchor="middle">merge commit</text><path class="ed" d="M494 180 H546" marker-end="url(#dpa)"/><rect class="nd " x="550" y="130" width="250" height="100" rx="16"/><text class="t" x="675" y="176" text-anchor="middle">Deploy to PROD</text><text class="s" x="675" y="203" text-anchor="middle">release job</text><path class="ed" d="M804 180 H846" marker-end="url(#dpa)"/><rect class="nd ac" x="850" y="130" width="210" height="100" rx="16"/><text class="t" x="955" y="176" text-anchor="middle">PROD proof</text><text class="s" x="955" y="203" text-anchor="middle">link or version</text><path class="ed" d="M1064 180 H1096" marker-end="url(#dpa)"/><rect class="nd " x="1100" y="130" width="190" height="100" rx="16"/><text class="t" x="1195" y="176" text-anchor="middle">Monitor</text><text class="s" x="1195" y="203" text-anchor="middle">window starts</text><path class="ed w thick" d="M675 126 V70 H375 V122" marker-end="url(#dpw)"/><text class="l w" x="525" y="52" text-anchor="middle">running: next tick, until max-time (2h)</text><path class="ed b" d="M375 234 V315 H476" marker-end="url(#dpb)"/><path class="ed b" d="M675 234 V276" marker-end="url(#dpb)"/><text class="l b" x="362" y="300" text-anchor="end">failed</text><rect class="nd bd" x="480" y="280" width="390" height="70" rx="16"/><text class="t" x="675" y="313" text-anchor="middle">Report and ask you</text><text class="s" x="675" y="339" text-anchor="middle">failed job and log tail</text></svg>
+  <div class="data"><div class="datum"><b><span class="us">read-only</span></b><p>never retries, rolls back, or approves</p></div><div class="datum"><b><span class="us">2h</span></b><p>default end time</p></div><div class="datum"><b><span class="us">proof</span></b><p>handed to Monitor</p></div><p class="src">skills/development/ship/deploy · rules/loop-limits.md · commit e3f069b</p></div>
+</section>
+
+<section class="slide" data-notes="Station 8, Monitor: starts after the change is deployed to production; the proof Deploy hands over is required, and a Monitoring plan must pass check-plan.sh. Window defaults to 1 hour and cadence to 10 minutes; the loop ends when the window ends and never reschedules (rules/loop-limits.md). It is strictly read-only: it writes nothing, database access is SELECT only, and the cloud role must be read-only. Verdicts are healthy, degraded, or unknown. Degraded stops the loop, reports evidence and a recommended action, and asks a human; it never acts. Source: skills/development/ship/monitor.">
+  <h2><small>Station 8</small>Monitor: read-only after deploy</h2>
+  <svg class="dg" viewBox="0 0 1300 360" role="img" aria-label="After deploy, a read-only check repeats; degraded stops the loop and asks a human"><defs><marker id="moa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path class="mk-a" d="M0 0 L10 5 L0 10 z"/></marker><marker id="mow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path class="mk-w" d="M0 0 L10 5 L0 10 z"/></marker><marker id="mob" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path class="mk-b" d="M0 0 L10 5 L0 10 z"/></marker><marker id="mod" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path class="mk-d" d="M0 0 L10 5 L0 10 z"/></marker></defs><rect class="nd " x="10" y="155" width="210" height="100" rx="16"/><text class="t" x="115" y="201" text-anchor="middle">Deploy</text><text class="s" x="115" y="228" text-anchor="middle">proof handed over</text><path class="ed" d="M224 205 H296" marker-end="url(#moa)"/><rect class="nd " x="300" y="150" width="290" height="110" rx="16"/><text class="t" x="445" y="201" text-anchor="middle">Read-only check</text><text class="s" x="445" y="228" text-anchor="middle">every 10 min, 1 h window</text><text class="l" x="10" y="310" text-anchor="start">Writes nothing. DB: SELECT only.</text><rect class="nd ac" x="720" y="70" width="250" height="70" rx="16"/><text class="t" x="845" y="115" text-anchor="middle">healthy</text><path class="ed" d="M594 205 C655 205 655 105 714 105" marker-end="url(#moa)"/><rect class="nd " x="720" y="170" width="250" height="70" rx="16"/><text class="t" x="845" y="215" text-anchor="middle">unknown</text><path class="ed" d="M594 205 C655 205 655 205 714 205" marker-end="url(#moa)"/><rect class="nd bd" x="720" y="270" width="250" height="70" rx="16"/><text class="t" x="845" y="315" text-anchor="middle">degraded</text><path class="ed b" d="M594 205 C655 205 655 305 714 305" marker-end="url(#mob)"/><path class="ed w thick" d="M974 105 H1020 V36 H445 V146" marker-end="url(#mow)"/><path class="ed w thick" d="M974 205 H1020"/><path class="ed w thick" d="M1020 105 V205"/><text class="l w" x="730" y="26" text-anchor="middle">healthy or unknown: next check, until the window ends</text><path class="ed b" d="M974 305 H1076" marker-end="url(#mob)"/><rect class="nd bd" x="1080" y="265" width="210" height="80" rx="16"/><text class="t" x="1185" y="301" text-anchor="middle">Ask a human</text><text class="s" x="1185" y="328" text-anchor="middle">it never acts</text></svg>
+  <p class="src">skills/development/ship/monitor · rules/loop-limits.md · commit e3f069b</p>
+</section>
+
+<section class="slide section" data-notes="Section two: enforcement. AGENTS.md states the rule: scripts decide every check they implement; the agent does not re-judge a script result and judges only what no script covers. Scripts named here: code-quality-check.sh, lint-docs.sh, check-mr-size.sh, check-languages.sh (rules/deterministic-checks.md). What the AI still judges: one definition per business rule, names that match their docs, and the right extraction boundary. The next slides show the guards, the clean-code floor, and how one source travels to any repo. Source: AGENTS.md, rules/deterministic-checks.md.">
+  <h2><small>Enforcement</small>Scripts decide. AI judges the gaps.</h2>
+  <svg class="dg" viewBox="0 0 1300 340" role="img" aria-label="Scripts decide the checks they implement; the AI judges only the gaps no script covers"><defs><marker id="dva" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path class="mk-a" d="M0 0 L10 5 L0 10 z"/></marker><marker id="dvw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path class="mk-w" d="M0 0 L10 5 L0 10 z"/></marker><marker id="dvb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path class="mk-b" d="M0 0 L10 5 L0 10 z"/></marker><marker id="dvd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path class="mk-d" d="M0 0 L10 5 L0 10 z"/></marker></defs><rect class="nd" x="10" y="0" width="620" height="340" rx="20"/><text class="t accent" x="40" y="48" text-anchor="start">Script decides</text><rect class="row" x="40" y="70" width="560" height="44" rx="10"/><text class="m" x="58" y="100" text-anchor="start">code-quality-check.sh</text><rect class="row" x="40" y="126" width="560" height="44" rx="10"/><text class="m" x="58" y="156" text-anchor="start">lint-docs.sh</text><rect class="row" x="40" y="182" width="560" height="44" rx="10"/><text class="m" x="58" y="212" text-anchor="start">check-mr-size.sh</text><rect class="row" x="40" y="238" width="560" height="44" rx="10"/><text class="m" x="58" y="268" text-anchor="start">check-languages.sh</text><text class="l" x="40" y="322" text-anchor="start">Exit code is the verdict.</text><rect class="nd wm" x="670" y="0" width="620" height="340" rx="20"/><text class="t warmink" x="700" y="48" text-anchor="start">AI judges the gaps</text><rect class="row" x="700" y="70" width="560" height="60" rx="10"/><text class="" x="718" y="108" text-anchor="start">one definition per business rule</text><rect class="row" x="700" y="146" width="560" height="60" rx="10"/><text class="" x="718" y="184" text-anchor="start">names that match their docs</text><rect class="row" x="700" y="222" width="560" height="60" rx="10"/><text class="" x="718" y="260" text-anchor="start">the right extraction boundary</text><text class="l w" x="700" y="322" text-anchor="start">Only what no script covers.</text><path class="ed d" d="M634 170 H666" marker-end="url(#dvd)"/></svg>
+</section>
+
+<section class="slide" data-notes="Guards protect you from the agent acting behind your back. git-approval-guard.sh runs on Claude Code PreToolUse for Bash. Normal repo: before any commit or push the agent asks you, and the guard also catches disguised forms such as git -C, sh -c, chained commands, and aliases. Low-risk repo: a root .mr-size file with risk: low marks a repo where commit, push, and merge run without asking; force push and delete push are still denied. Always denied in any repo: skipping the checks with --no-verify, -n on commit, core.hooksPath writes, or SKIP and HUSKY=0 style bypass variables. Not caught: git run inside scripts, Makefiles, or package scripts; encoded text such as base64 -d piped to sh; plain rebase and pull. Source: AGENTS.md automation table, scripts/guard/git-approval-guard.sh.">
+  <h2><small>Guards</small>No commit or push without your say</h2>
+  <svg class="dg" viewBox="0 0 1300 350" role="img" aria-label="The agent's commit or push reaches a guard: asks you in a normal repo, runs freely in a repo you mark low-risk, and is always blocked when it skips checks"><defs><marker id="gda" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path class="mk-a" d="M0 0 L10 5 L0 10 z"/></marker><marker id="gdw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path class="mk-w" d="M0 0 L10 5 L0 10 z"/></marker><marker id="gdb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path class="mk-b" d="M0 0 L10 5 L0 10 z"/></marker><marker id="gdd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path class="mk-d" d="M0 0 L10 5 L0 10 z"/></marker></defs><rect class="nd " x="10" y="130" width="230" height="100" rx="16"/><text class="t" x="125" y="176" text-anchor="middle">Agent</text><text class="s" x="125" y="203" text-anchor="middle">git commit / push</text><path class="ed" d="M244 180 H316" marker-end="url(#gda)"/><rect class="nd " x="320" y="110" width="200" height="140" rx="16"/><text class="t" x="420" y="176" text-anchor="middle">Guard</text><text class="s" x="420" y="203" text-anchor="middle">runs first</text><path class="ed w" d="M524 180 C560 180 560 60 594 60" marker-end="url(#gdw)"/><rect class="nd " x="598" y="20" width="300" height="80" rx="16"/><text class="t" x="748" y="56" text-anchor="middle">Normal repo</text><text class="s" x="748" y="83" text-anchor="middle">the default</text><path class="ed w" d="M902 60 H974" marker-end="url(#gdw)"/><rect class="nd wm" x="978" y="20" width="312" height="80" rx="16"/><text class="t" x="1134" y="56" text-anchor="middle">Asks you first</text><text class="s" x="1134" y="83" text-anchor="middle">even disguised commands</text><path class="ed" d="M524 180 C560 180 560 180 594 180" marker-end="url(#gda)"/><rect class="nd " x="598" y="140" width="300" height="80" rx="16"/><text class="t" x="748" y="176" text-anchor="middle">Low-risk repo</text><text class="s" x="748" y="203" text-anchor="middle">you mark it low-risk</text><path class="ed" d="M902 180 H974" marker-end="url(#gda)"/><rect class="nd ac" x="978" y="140" width="312" height="80" rx="16"/><text class="t" x="1134" y="176" text-anchor="middle">Runs freely</text><text class="s" x="1134" y="203" text-anchor="middle">force push still blocked</text><path class="ed b" d="M524 180 C560 180 560 300 594 300" marker-end="url(#gdb)"/><rect class="nd " x="598" y="260" width="300" height="80" rx="16"/><text class="t" x="748" y="296" text-anchor="middle">Skip the checks</text><text class="s" x="748" y="323" text-anchor="middle">--no-verify, hook bypass</text><path class="ed b" d="M902 300 H974" marker-end="url(#gdb)"/><rect class="nd bd" x="978" y="260" width="312" height="80" rx="16"/><text class="t" x="1134" y="296" text-anchor="middle">Always blocked</text><text class="s" x="1134" y="323" text-anchor="middle">in every repo</text></svg>
+  <p class="src">scripts/guard/git-approval-guard.sh · AGENTS.md · commit e3f069b</p>
+</section>
+
+<section class="slide" data-notes="code-quality-check.sh checks only the lines you changed, so existing debt stays silent. It runs as a PostToolUse hook on edits, as a Stop hook over files edited in the session, and at git pre-commit. Checks include added comments, TODO markers, empty catch, function length, parameter count, nesting, function order, guard clauses, file size, magic numbers, parameter mutation, and boolean flags. Function length uses profile b: warn at 20, error at 40 (.func-size, AGENTS.md). Count of 17 analyzer rules from code-quality-check.sh --list-rules, re-derived by data/derive-facts.mjs. Source: rules/clean-code.md. Diagram: a code diff where only the changed lines are checked; untouched lines and old debt stay silent.">
+  <h2><small>Clean code</small>Clean code, enforced on changed lines</h2>
+  <svg class="dg" viewBox="0 0 1300 316" role="img" aria-label="Only the changed lines of a diff are checked; untouched code and old debt are ignored"><defs><marker id="cca" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path class="mk-a" d="M0 0 L10 5 L0 10 z"/></marker><marker id="ccw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path class="mk-w" d="M0 0 L10 5 L0 10 z"/></marker><marker id="ccb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path class="mk-b" d="M0 0 L10 5 L0 10 z"/></marker><marker id="ccd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path class="mk-d" d="M0 0 L10 5 L0 10 z"/></marker></defs><rect class="nd" x="10" y="0" width="760" height="304" rx="16"/><text class="m s" x="56" y="38" text-anchor="end">1</text><text class="m accent" x="74" y="38" text-anchor="start"></text><text class="m s" x="100" y="38" text-anchor="start">function price(order) {</text><text class="m s" x="56" y="74" text-anchor="end">2</text><text class="m accent" x="74" y="74" text-anchor="start"></text><text class="m s" x="100" y="74" text-anchor="start">  return order.qty * order.unit;</text><text class="m s" x="56" y="110" text-anchor="end">3</text><text class="m accent" x="74" y="110" text-anchor="start"></text><text class="m s" x="100" y="110" text-anchor="start">}</text><rect class="hl" x="14" y="120" width="752" height="34" rx="6"/><text class="m s" x="56" y="146" text-anchor="end">4</text><text class="m accent" x="74" y="146" text-anchor="start">+</text><text class="m" x="100" y="146" text-anchor="start">function ship(order) {</text><rect class="hl" x="14" y="156" width="752" height="34" rx="6"/><text class="m s" x="56" y="182" text-anchor="end">5</text><text class="m accent" x="74" y="182" text-anchor="start">+</text><text class="m" x="100" y="182" text-anchor="start">  const fee = 42;</text><text class="l b" x="560" y="182" text-anchor="start">magic number</text><rect class="hl" x="14" y="192" width="752" height="34" rx="6"/><text class="m s" x="56" y="218" text-anchor="end">6</text><text class="m accent" x="74" y="218" text-anchor="start">+</text><text class="m" x="100" y="218" text-anchor="start">  return order.qty * fee;</text><rect class="hl" x="14" y="228" width="752" height="34" rx="6"/><text class="m s" x="56" y="254" text-anchor="end">7</text><text class="m accent" x="74" y="254" text-anchor="start">+</text><text class="m" x="100" y="254" text-anchor="start">}</text><text class="m s" x="56" y="290" text-anchor="end">8</text><text class="m accent" x="74" y="290" text-anchor="start"></text><text class="m s" x="100" y="290" text-anchor="start">function legacy(a, b, c, d, e) {}</text><path class="ed d" d="M800 16 V114"/><text class="l d" x="822" y="74" text-anchor="start">Untouched: ignored</text><path class="ed" d="M800 124 V260"/><text class="l" x="822" y="184" text-anchor="start">Changed lines: checked</text><text class="s" x="822" y="218" text-anchor="start">after each edit, at stop,</text><text class="s" x="822" y="246" text-anchor="start">and at pre-commit</text><path class="ed d" d="M800 270 V298"/><text class="l d" x="822" y="292" text-anchor="start">Old debt: stays silent</text></svg>
+  <div class="data"><div class="datum"><b><span class="us">17</span></b><p>analyzer rules</p></div><div class="datum"><b><span class="us">20</span> <span class="vs">warn</span> 40 <span class="vs">error</span></b><p>function lines, profile b</p></div><p class="src">code-quality-check.sh --list-rules · .func-size · commit e3f069b</p></div>
+</section>
+
+<section class="slide" data-notes="AGENTS.md is the single source of rules; CLAUDE.md and GEMINI.md only redirect to it (AI-setup/README.md, rules/agent-source.md). Agent hooks: each core script is vendor-free, arguments in and verdict out; a thin adapter per vendor parses that vendor's hook JSON and calls the core. Only Claude Code has adapters (adapters/claude/); other agents get the AGENTS.md redirect, the rules and skills in .ai/, and the git hooks, with no hook registration. setup-repo bootstrap.sh installs rules to .ai/rules and skills to .ai/skills; the claude-link feature, on by default, adds the .claude/rules and .claude/skills links Claude Code reads. Not claimed: tested support for any other named tool. Package and license: public-ai-sync on registry.npmjs.org matches packages/public-ai-sync/package.json; license MIT; checked with data/derive-facts.mjs --registry (version left out so it never goes stale). Counts at commit e3f069b: 80 skills, 24 rules plus 3 conversation rules. Source: AGENTS.md, skills/repo/setup-repo.">
+  <h2><small>Portable</small>One source, vendor-free core, any repo</h2>
+  <div class="grid">
+    <div class="card"><h3>One source</h3><p>CLAUDE.md and GEMINI.md point at AGENTS.md.</p></div>
+    <div class="card"><h3>Vendor-free hooks</h3><p>Core scripts; a thin Claude adapter calls them.</p></div>
+    <div class="card warm"><h3>Neutral install</h3><p>Rules and skills in <code>.ai/</code>, optional <code>.claude</code> link.</p></div>
+  </div>
+  <div class="data">
+    <div class="datum"><b><span class="us">npm</span></b><p>public-ai-sync, latest published</p></div>
+    <div class="datum"><b><span class="us">MIT</span></b><p>license</p></div>
+    <div class="datum"><b><span class="us">80</span> <span class="vs">skills</span></b><p>24 rules, 3 conversation rules</p></div>
+    <p class="src">AGENTS.md · skills/repo/setup-repo · registry.npmjs.org (public-ai-sync, latest) · repo LICENSE · counts at commit e3f069b</p>
+  </div>
+</section>
+
+<section class="slide" data-notes="A menu, not a tour. The line you just saw is the development group. Public AI holds 80 skills in 8 groups under skills/: development 57, engineering 3, understand 3, writing 5, repo 2, life 5, experimental 4 (install by hand), start-here 1 (routes a task to one skill). Beside the skills: 24 rules, installed into a project's .ai/rules/ (plus 3 conversation rules), and scripts: 2 guard and 11 lint scripts. Each tile names one real skill, rule or script from the tree. Counts re-derived by data/derive-facts.mjs at origin/main commit e3f069b. Source: skills/README.md, skills/CATALOG.md, rules/README.md.">
+  <h2><small>More to pick</small>The line is one slice. Pick the rest.</h2>
+  <svg class="dg" viewBox="0 0 1300 470" role="img" aria-label="Menu of what Public AI holds: 80 skills in 8 groups, plus rules and scripts"><text class="l" x="0" y="28">80 skills in 8 groups</text><rect class="nd ac" x="0" y="44" width="244" height="170" rx="16"/><text class="l" x="122" y="80" text-anchor="middle">what you saw</text><text class="tl" x="122" y="122" text-anchor="middle">Idea to PROD</text><text class="s" x="122" y="158" text-anchor="middle">57 skills</text><text class="m ex" x="122" y="192" text-anchor="middle">implement</text><rect class="nd " x="264" y="44" width="244" height="170" rx="16"/><text class="tl" x="386" y="122" text-anchor="middle">Design, debug</text><text class="s" x="386" y="158" text-anchor="middle">3 skills</text><text class="m ex" x="386" y="192" text-anchor="middle">tdd</text><rect class="nd " x="528" y="44" width="244" height="170" rx="16"/><text class="tl" x="650" y="122" text-anchor="middle">Explain, search</text><text class="s" x="650" y="158" text-anchor="middle">3 skills</text><text class="m ex" x="650" y="192" text-anchor="middle">explain-code</text><rect class="nd " x="792" y="44" width="244" height="170" rx="16"/><text class="tl" x="914" y="122" text-anchor="middle">Write it up</text><text class="s" x="914" y="158" text-anchor="middle">5 skills</text><text class="m ex" x="914" y="192" text-anchor="middle">email-style</text><rect class="nd " x="1056" y="44" width="244" height="170" rx="16"/><text class="tl" x="1178" y="122" text-anchor="middle">Guard a repo</text><text class="s" x="1178" y="158" text-anchor="middle">2 skills</text><text class="m ex" x="1178" y="192" text-anchor="middle">setup-repo</text><rect class="nd " x="0" y="282" width="244" height="170" rx="16"/><text class="tl" x="122" y="360" text-anchor="middle">Personal tasks</text><text class="s" x="122" y="396" text-anchor="middle">5 skills</text><text class="m ex" x="122" y="430" text-anchor="middle">weekend-list</text><rect class="nd " x="264" y="282" width="244" height="170" rx="16"/><text class="tl" x="386" y="360" text-anchor="middle">Find the skill</text><text class="s" x="386" y="396" text-anchor="middle">1 skill</text><text class="m ex" x="386" y="430" text-anchor="middle">start-here</text><rect class="nd dsh" x="528" y="282" width="244" height="170" rx="16"/><text class="tl" x="650" y="360" text-anchor="middle">Try early</text><text class="s" x="650" y="396" text-anchor="middle">4 skills, by hand</text><text class="m ex" x="650" y="430" text-anchor="middle">context-reuse</text><text class="l w" x="792" y="266">Beside the skills</text><rect class="nd wm" x="792" y="282" width="244" height="170" rx="16"/><text class="tl" x="914" y="360" text-anchor="middle">Rules to copy</text><text class="s" x="914" y="396" text-anchor="middle">24 rules</text><text class="m ex" x="914" y="430" text-anchor="middle">clean-code</text><rect class="nd wm" x="1056" y="282" width="244" height="170" rx="16"/><text class="tl" x="1178" y="360" text-anchor="middle">Checks to run</text><text class="s" x="1178" y="396" text-anchor="middle">2 guards, 11 lint</text><text class="m ex" x="1178" y="430" text-anchor="middle">lint-docs.sh</text></svg>
+  <p class="src">skills/README.md · skills/CATALOG.md · rules/README.md · scripts/ · counts at origin/main commit e3f069b</p>
+</section>
+
+<section class="slide hero" data-notes="Three install paths, as written in the repo docs. 1) In an npm repo: npm i -D public-ai-sync, then wire the consumer per packages/public-ai-sync/README.md under Wire a consumer: CI job that runs npm ci, git hooks, linter ignores, and the AGENTS guardrails block. 2) Without npm: run skills/repo/setup-repo/scripts/detect-repo.sh on the repo, then bootstrap.sh on the same repo. 3) On your machine: AI-setup/README.md links AI-setup/AGENTS.md into ~/.claude and ~/.gemini along with the CLAUDE.md and GEMINI.md redirects. Then say /apirvwdm and the idea. Source: README.md, packages/public-ai-sync/README.md, AI-setup/README.md.">
+  <p class="eyebrow">Next step</p>
+  <h2>Install it. Say <span class="accent">/apirvwdm</span> and the idea.</h2>
+  <div class="table-wrap wide">
+    <table>
+      <tr><th>Where</th><th>Do</th></tr>
+      <tr><td>In an npm repo</td><td><code>npm i -D public-ai-sync</code>, then wire the consumer</td></tr>
+      <tr><td>Without npm</td><td><code>detect-repo.sh</code>, then <code>bootstrap.sh</code></td></tr>
+      <tr><td>On your machine</td><td>Link <code>AGENTS.md</code> into <code>~/.claude</code> and <code>~/.gemini</code></td></tr>
+    </table>
+  </div>
+  <p class="src">Source: README.md · packages/public-ai-sync/README.md · AI-setup/README.md</p>
+</section>
+
+<div class="footer"><span>Public AI</span><span id="count"></span><span>← → navigate · N notes · F fullscreen</span></div>
+<button class="nav prev" id="prev" type="button" aria-label="Previous slide"></button>
+<button class="nav next" id="next" type="button" aria-label="Next slide"></button>
+<div class="notes" id="notes"></div>
+
+<script>
+  const slides = [...document.querySelectorAll('.slide')];
+  const bar = document.getElementById('bar'), count = document.getElementById('count'), notes = document.getElementById('notes');
+  const prev = document.getElementById('prev'), next = document.getElementById('next');
+  const clamp = n => Math.max(0, Math.min(slides.length - 1, n));
+  let i = clamp((parseInt(location.hash.slice(1)) || 1) - 1);
+  if (/[?&]still\b/.test(location.search)) document.documentElement.dataset.still = '';
+  function show(n) {
+    i = clamp(n);
+    slides.forEach((s, k) => { s.classList.toggle('active', k === i); s.setAttribute('aria-hidden', k !== i); });
+    document.body.classList.toggle('on-dark', slides[i].matches('.hero, .section, .dark'));
+    bar.style.width = ((i + 1) / slides.length * 100) + '%';
+    count.textContent = (i + 1) + ' / ' + slides.length;
+    notes.textContent = slides[i].dataset.notes || '';
+    prev.hidden = i === 0;
+    next.hidden = i === slides.length - 1;
+    history.replaceState(null, '', location.search + '#' + (i + 1));
+  }
+  document.addEventListener('keydown', e => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.target.closest('button') && [' ', 'Enter'].includes(e.key)) return;
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); show(i + 1); }
+    else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); show(i - 1); }
+    else if (e.key === 'Home') show(0);
+    else if (e.key === 'End') show(slides.length - 1);
+    else if (e.key.toLowerCase() === 'n') notes.classList.toggle('on');
+    else if (e.key.toLowerCase() === 'f') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+  });
+  prev.addEventListener('click', () => show(i - 1));
+  next.addEventListener('click', () => show(i + 1));
+  window.addEventListener('hashchange', () => show((parseInt(location.hash.slice(1)) || 1) - 1));
+  show(i);
+</script>
+</body>
+</html>
