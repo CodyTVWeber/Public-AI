@@ -1,6 +1,6 @@
 ---
 name: review-proof
-description: Check whether a PR/MR description proves the change (screenshots, video, script or query output, a short Try it pointer) per verify-change. Used by the verify phase, not a review stage. Usable alone for "does this PR prove itself".
+description: Check whether a PR/MR description proves the change (platter sections, screenshots, video, script or query output) per verify-change. Used by the verify phase, not a review stage. Usable alone for "does this PR prove itself".
 argument-hint: "[PR/MR number | branch] [plan path]"
 ---
 
@@ -27,7 +27,11 @@ Judge by eye what scripts can't:
 | Look of a screen | Image blank or login wall, or before captured on the feature branch |
 | Behavior | A click, type, motion, or sequence has no short video |
 | Backend, Database | Response, trace, or result doesn't show the change, or database not named |
-| Try it | More than two steps, or a walkthrough instead of a pointer (run this script; go to this URL and click these buttons) |
+| Diagram | Missing on a runtime change |
+| Where | No markdown link or path |
+| Proof | Result or stdout missing |
+| Edge | Edge function has no re-runnable script in Proof |
+| Try it | Over 8 steps, or a step that omits the action or the expected sight |
 
 - Open every image. Play every video. Judge by eye, not filenames
 - Any fail → `fix required`. Missing proof for a runtime change = bug-severity finding

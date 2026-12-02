@@ -47,6 +47,25 @@ assert_rc "client deployed" 0 "$rc"
 assert_eq "client status" noted "$(jq -r .status <<<"$out")"
 assert_eq "client route" logging "$(jq -r .route <<<"$out")"
 
+run --type edge --where local
+assert_rc "edge local" 0 "$rc"
+assert_eq "edge local route" pr-proof "$(jq -r .route <<<"$out")"
+assert_eq "edge local status" noted "$(jq -r .status <<<"$out")"
+ev="$(jq -r '.evidence | join(" ")' <<<"$out")"
+assert_contains "edge evidence script" "$ev" "script"
+assert_contains "edge evidence diagram" "$ev" "diagram"
+assert_not_contains "edge no success" "$out" '"success"'
+
+ui_ev="$(jq -r '.evidence | join(" ")' <<<"$("$tool" --type ui --where local)")"
+assert_contains "ui local diagram" "$ui_ev" "diagram"
+
+defs="$here/../definitions.json"
+while IFS= read -r t; do
+  [ -n "$t" ] || continue
+  run --type "$t" --where local
+  assert_rc "type $t local" 0 "$rc"
+done < <(jq -r '.types | keys[]' "$defs")
+
 for args in "--type no-such --where deployed" "--where side" "--type ui --where" \
   "--bogus"; do
   run $args
@@ -58,7 +77,6 @@ assert_rc "help" 0 "$rc"
 assert_contains "help names ui" "$out" "ui"
 assert_contains "help names deployed" "$out" "deployed"
 
-defs="$here/../definitions.json"
 md_files=(
   "$skill_root/success.md"
   "$repo/skills/development/build/verify-change/verify-change.md"
@@ -67,6 +85,7 @@ md_files=(
   "$repo/skills/development/build/verify-database/verify-database.md"
   "$repo/skills/development/ship/monitor-ui/monitor-ui.md"
   "$repo/skills/development/ship/monitor-database/monitor-database.md"
+  "$skill_root/references/edge.md"
 )
 while IFS= read -r sentence; do
   [ -n "$sentence" ] || continue

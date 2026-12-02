@@ -60,6 +60,7 @@ Timing is the post-deploy window. The predicate is `skills/development/shared/su
 | Database | [`monitor-database`](../monitor-database/monitor-database.md) (emulate human steps) |
 | Backend | noted; logging plus trace id from stdout |
 | Client | noted; logging |
+| Edge | noted; logging |
 
 ## Database
 

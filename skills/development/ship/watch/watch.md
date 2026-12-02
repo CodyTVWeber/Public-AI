@@ -26,7 +26,7 @@ Self-paced loop on one PR/MR. Host CLI: `gh` or `glab`. Orchestrator supplies br
 | `threads.bot_count` > 0 | Report counts; fix only findings inside this diff |
 | `rebase_needed` | Report behind N / conflicts (`branch-behind.sh`). Never merge target in or push without user confirmation. If confirmed: merge, never rebase |
 | Push rejected / remote force-updated | Never force-push. Backup branch, reset to remote, cherry-pick new commits, recheck, push fast-forward |
-| Evidence changed | Re-upload; refresh Build, Proof, Try it in the description |
+| Evidence changed | Re-upload; refresh Where, Diagram, Proof, and Try it in the description |
 | `done` | Stop (below) |
 
 ## Cadence and budget

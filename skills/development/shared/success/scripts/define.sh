@@ -8,7 +8,7 @@ usage() {
   cat <<'USAGE'
 Usage: define.sh --type TYPE --where WHERE [-h|--help]
 
-Types: ui, database, backend, client
+Types: ui, database, backend, client, edge
 Where: local, deployed
 
 Prints JSON predicate for verify or monitor sub-skills.
@@ -42,7 +42,7 @@ parse_args() {
 }
 
 validate() {
-  case "$type" in ui|database|backend|client) ;; *) die_usage "unknown type: $type" ;; esac
+  case "$type" in ui|database|backend|client|edge) ;; *) die_usage "unknown type: $type" ;; esac
   case "$where" in local|deployed) ;; *) die_usage "unknown where: $where" ;; esac
 }
 

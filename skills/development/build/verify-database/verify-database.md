@@ -19,7 +19,7 @@ Follow [database](../verify-change/references/database.md). Steps are BEFORE, AP
 
 ## Route
 
-Stdout `route` is PR Proof. Paste reviewer script output into the Proof table. Kinds: `query` and `script`.
+Stdout `route` is PR Proof. Paste reviewer script output into the Proof table. Evidence kinds come from stdout `evidence`. A runtime change also has a **Diagram** section.
 
 ## Cross-layer
 

@@ -15,7 +15,7 @@ skills/development/shared/success/scripts/define.sh --type ui --where local
 
 ## Route and evidence
 
-Route is PR Proof. Evidence kinds come from stdout (`image`, `video`, `log`). Put captures in the PR Proof table.
+Route is PR Proof. Evidence kinds come from stdout `evidence` (for example `image`, `video`, `log`, `diagram`). Put captures in the PR Proof table. A runtime change also has a **Diagram** section.
 
 ## Cross-layer
 

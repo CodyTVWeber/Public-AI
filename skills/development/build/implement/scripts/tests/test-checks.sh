@@ -196,5 +196,17 @@ sed '/No behavior change/d' "$tmp/nobehave.md" >"$tmp/nobehave2.md"
 run "$here/proof-check.sh" "$tmp/nobehave2.md" "$tmp/empty-kinds.json"
 check pc-empty-kinds-line "1" "$code"
 
+printf '## What changed\n\nEdge handler.\n\n## Risk\n\n`low`: edge. Merge policy: balanced.\n\n## Review guide\n\n- **Start here:** `supabase/functions/hi/index.ts`\n- **Look hard:** handler\n- **Not in this change:** UI\n\n## Build\n\n- Command: `npm test`\n- CI: https://ci.example.test/run/1\n- Result: green\n\n## Proof\n\n| Claim | Kind | Evidence |\n| --- | --- | --- |\n| edge call | script | `docs/plans/x/verify.sh` |\n\n## Try it\n\n1. Run the script\n' >"$tmp/edge.md"
+echo '{"edge_changed":true,"kinds":["script"]}' >"$tmp/edge.json"
+run "$here/proof-check.sh" "$tmp/edge.md" "$tmp/edge.json"
+check pc-edge-sh "0" "$code"
+sed 's/verify.sh/verify/' "$tmp/edge.md" >"$tmp/noedge-sh.md"
+run "$here/proof-check.sh" "$tmp/noedge-sh.md" "$tmp/edge.json"
+check pc-edge-need-sh "1" "$code"
+check pc-edge-item "true" "$(jq '.missing | index("proof:script") != null' "$tmp/out")"
+echo '{"edge_changed":true,"kinds":[]}' >"$tmp/edge-nobehave.json"
+run "$here/proof-check.sh" "$tmp/nobehave.md" "$tmp/edge-nobehave.json"
+check pc-edge-empty-kinds "0" "$code"
+
 echo "passed=$pass failed=$fail"
 [ "$fail" -eq 0 ]

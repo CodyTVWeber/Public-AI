@@ -111,9 +111,9 @@ Parallel slices follow implement §Parallel slices. Orchestrator owns merging an
 
 Own stage, after the review loop reaches `done`. Not part of review.
 
-When phases include `verify`: run [`verify-change`](../../build/verify-change/verify-change.md). It runs pyramid tests and plan-folder scripts already written; it does not write them. Docs, comments, renames, formatting, or any diff with no runtime behavior: light path (`kinds: []`, **no behavior change** line, no screenshots or scripts). Otherwise plan sibling folder + a lean PR description (evidence first, then one or two Try it lines). Blocking: `check-pyramid.sh`, `check-pr-body.sh`, `proof-check.sh` (with `kinds.json` when present), `check-evidence-dir.sh` when the folder exists, `evidence-check.sh` for media.
+When phases include `verify`: run [`verify-change`](../../build/verify-change/verify-change.md). It runs pyramid tests and plan-folder scripts already written; it does not write them. Docs, comments, renames, formatting, or any diff with no runtime behavior: light path (`kinds: []`, **no behavior change** line, no screenshots or scripts). Otherwise plan sibling folder + the [platter](../../build/verify-change/references/platter.md) on the PR. Blocking: `check-pyramid.sh`, `check-pr-body.sh`, `proof-check.sh` (with `kinds.json` when present), `check-evidence-dir.sh` when the folder exists, `evidence-check.sh` for media.
 
-Completion: pyramid rows pass, scripts ran, evidence on the PR, Try it a pointer not a walkthrough. The reviewer's job is looking at that and saying yes.
+Completion: pyramid rows pass, scripts ran, the platter on the PR. The reviewer's job is looking at that and saying yes.
 
 If only the description is thin: stay in V and fill it. Do not burn a round.
 

@@ -22,40 +22,40 @@ scenario() {
 }
 
 flags() {
-  printf '%s' "$out" | jq -c '[.docs_only, .ui_changed, .backend_changed, .db_changed, .test_only]'
+  printf '%s' "$out" | jq -c '[.docs_only, .ui_changed, .backend_changed, .db_changed, .edge_changed, .test_only]'
 }
 
 scenario docs README.md docs/guide.txt
-check "docs flags" '[true,false,false,false,false]' "$(flags)"
+check "docs flags" '[true,false,false,false,false,false]' "$(flags)"
 
 scenario ui src/components/Button.tsx styles/app.css
-check "ui flags" '[false,true,false,false,false]' "$(flags)"
+check "ui flags" '[false,true,false,false,false,false]' "$(flags)"
 
 scenario backend src/main/java/Foo.java
-check "backend flags" '[false,false,true,false,false]' "$(flags)"
+check "backend flags" '[false,false,true,false,false,false]' "$(flags)"
 
 scenario backendtest src/main/java/Foo.java src/test/java/FooTest.java
-check "backend+test flags" '[false,false,true,false,false]' "$(flags)"
+check "backend+test flags" '[false,false,true,false,false,false]' "$(flags)"
 
 scenario testonly src/test/java/FooTest.java web/app.test.ts tests/helper.py
-check "test-only flags" '[false,false,false,false,true]' "$(flags)"
+check "test-only flags" '[false,false,false,false,false,true]' "$(flags)"
 
 scenario db db/migrations/001_init.sql
-check "db flags" '[false,false,false,true,false]' "$(flags)"
+check "db flags" '[false,false,false,true,false,false]' "$(flags)"
 
 scenario mixed README.md web/pages/index.tsx server/app.go db/schema.sql
-check "mixed flags" '[false,true,true,true,false]' "$(flags)"
+check "mixed flags" '[false,true,true,true,false,false]' "$(flags)"
 
 scenario upper README.MD DOCS/Notes.TXT
-check "case-insensitive docs" '[true,false,false,false,false]' "$(flags)"
+check "case-insensitive docs" '[true,false,false,false,false,false]' "$(flags)"
 
 scenario spaces "docs/my file.md"
 jcheck "space file listed" .files '["docs/my file.md"]'
-check "space docs" '[true,false,false,false,false]' "$(flags)"
+check "space docs" '[true,false,false,false,false,false]' "$(flags)"
 
 git checkout -q -B t-empty main
 run "$ds" main
-check "empty flags" '[false,false,false,false,false]' "$(flags)"
+check "empty flags" '[false,false,false,false,false,false]' "$(flags)"
 jcheck "empty files" .files '[]'
 
 run "$ds" origin/main
@@ -66,5 +66,11 @@ run "$ds"
 check "no args exit" 2 "$rc"
 run "$ds" --help
 check "help exit" 0 "$rc"
+
+scenario edge supabase/functions/hello/index.ts
+check "edge path" '[false,false,false,false,true,false]' "$(flags)"
+
+scenario serverapp server/app.ts
+check "server app backend" '[false,false,true,false,false,false]' "$(flags)"
 
 finish

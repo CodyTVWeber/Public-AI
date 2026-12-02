@@ -15,7 +15,8 @@ Classify files changed in `git diff <base>...HEAD` by path glob (case-insensitiv
            *.erb *.ftl *.stories.* */components/* */pages/* */views/* */templates/* */styles/* */assets/*
   backend  *.java *.kt *.kts *.scala *.go *.py *.rb *.rs *.cs *.php *.ex *.exs *.swift *.ts *.js *.mjs *.cjs
            (after test/docs/db/ui) plus */src/main/* */server/* */api/* */services/*
-stdout: {docs_only, ui_changed, backend_changed, db_changed, test_only, files[]}
+stdout: {docs_only, ui_changed, backend_changed, db_changed, edge_changed, test_only, files[]}
+  edge     supabase/functions/* */supabase/functions/* edge-functions/* */edge-functions/*
 docs_only/test_only: every changed file is docs/test (false when nothing changed).
 exit: 0 ok, 2 usage, 3 precondition (not a repo, bad base)
 USAGE
@@ -70,6 +71,13 @@ is_ui() {
   return 1
 }
 
+is_edge() {
+  case "$1" in
+    supabase/functions/* | */supabase/functions/* | edge-functions/* | */edge-functions/*) return 0 ;;
+  esac
+  return 1
+}
+
 is_backend() {
   case "$1" in
     *.java | *.kt | *.kts | *.scala | *.go | *.py | *.rb | *.rs | *.cs | *.php | *.ex | *.exs | *.swift | *.ts | *.js | *.mjs | *.cjs) return 0 ;;
@@ -79,7 +87,7 @@ is_backend() {
 }
 
 shopt -s nocasematch
-total=0 docs=0 tests=0 ui=false be=false db=false
+total=0 docs=0 tests=0 ui=false be=false db=false edge=false
 list=$(mktemp)
 trap 'rm -f "$list"' EXIT
 while IFS= read -r -d '' f; do
@@ -91,6 +99,8 @@ while IFS= read -r -d '' f; do
     docs=$((docs + 1))
   elif is_db "$f"; then
     db=true
+  elif is_edge "$f"; then
+    edge=true
   elif is_ui "$f"; then
     ui=true
   elif is_backend "$f"; then
@@ -103,5 +113,5 @@ test_only=false
 [ "$total" -gt 0 ] && [ "$docs" -eq "$total" ] && docs_only=true
 [ "$total" -gt 0 ] && [ "$tests" -eq "$total" ] && test_only=true
 
-jq -Rnc --argjson d "$docs_only" --argjson u "$ui" --argjson b "$be" --argjson s "$db" --argjson t "$test_only" \
-  '{docs_only: $d, ui_changed: $u, backend_changed: $b, db_changed: $s, test_only: $t, files: [inputs]}' <"$list"
+jq -Rnc --argjson d "$docs_only" --argjson u "$ui" --argjson b "$be" --argjson s "$db" --argjson e "$edge" --argjson t "$test_only" \
+  '{docs_only: $d, ui_changed: $u, backend_changed: $b, db_changed: $s, edge_changed: $e, test_only: $t, files: [inputs]}' <"$list"

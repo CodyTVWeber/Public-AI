@@ -17,7 +17,7 @@ watch and lacks verify (`/pirw`, `/pirvw`, `/rw`, …). `/pir` and `/apir` do no
 
 ## What the reviewer gets
 
-Lead with evidence. Then one or two lines that point at how to re-run. Nothing more.
+The [platter](references/platter.md): Where, Diagram, Proof (Claim, Kind, Checked, Result), and Try it with up to eight numbered steps.
 
 | Change | Proof |
 | --- | --- |
@@ -32,8 +32,8 @@ Lead with evidence. Then one or two lines that point at how to re-run. Nothing m
 
 Pick the rows that prove this solution. Empty kinds is a pick, not a miss.
 
-**Try it** points at the scenario: run this script, or go to this URL and click these buttons.
-It does not dump every step.
+**Try it** lists numbered steps: each step is an action and what the reviewer should see.
+Include running the plan-folder script when one exists.
 
 The **Review guide** tells the reviewer where to start, where to look hard, what to skim and what
 is deliberately missing. Who may merge is the repo's merge policy (`ai-risk`); proof in the

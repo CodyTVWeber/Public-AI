@@ -15,6 +15,7 @@ description: Whether a UI or database change succeeded, as one predicate both ve
 | database | defined |
 | backend | noted |
 | client | noted |
+| edge | noted |
 
 Defined types get a sub-skill under `build/` or `ship/`. Noted types stay in the parent playbook with the route and evidence from `define.sh`.
 
@@ -36,5 +37,6 @@ When `cross_layer.solved` is false, record the flag on the PR or monitoring log 
 | --- | --- |
 | [references/backend.md](references/backend.md) | Deployed backend checks |
 | [references/client.md](references/client.md) | Deep client logic |
+| [references/edge.md](references/edge.md) | Edge HTTP handlers |
 
 Callers: [`verify-change`](../../build/verify-change/verify-change.md), [`monitor`](../../ship/monitor/monitor.md).
