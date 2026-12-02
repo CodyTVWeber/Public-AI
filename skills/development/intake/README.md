@@ -1,7 +1,10 @@
 # Intake
 
-Factory stations that admit external signals into work items.
+The layer in front of align. A sub-intake prints a signal. The core writes a dated issue and routes it.
 
 | Skill | Does |
-|---|---|
-| [intake-logs](intake-logs/README.md) | Admit error log lines into plan-implement-review. |
+| --- | --- |
+| [intake](SKILL.md) | Recreate the issue, mock a greenfield surface, route to plan or align |
+| [intake-logs](intake-logs/SKILL.md) | Admit an error log line as a signal |
+| [intake-bugs](intake-bugs/SKILL.md) | Admit a bug form as a signal |
+| [intake-ci](intake-ci/SKILL.md) | Admit a failed check as a signal |

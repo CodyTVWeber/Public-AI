@@ -29,7 +29,10 @@ Every skill in this pack, one class. Classes come from `skills/repo/setup-repo/a
 | `implement-review` | aliases | Implement, then review |
 | `implement-review-watch` | aliases | Implement, review, then watch the PR |
 | `insights-dash` | other | A growth dashboard at a path the user names |
-| `intake-logs` | experimental | Admit matching error log lines into the factory |
+| `intake` | experimental | Normalize a signal into a dated issue and route to plan or align |
+| `intake-bugs` | experimental | Turn a bug form into an intake signal |
+| `intake-ci` | experimental | Turn a failed check into an intake signal |
+| `intake-logs` | experimental | Turn a matching error log into an intake signal |
 | `ir` | aliases | Implement, then review |
 | `irw` | aliases | Implement, review, then watch the PR |
 | `monitor` | support | Watch a deployed change for a set window |
