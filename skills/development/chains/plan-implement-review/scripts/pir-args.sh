@@ -13,6 +13,8 @@ Tokens:
                         review when the list includes watch and lacks verify.
                         apirv and pirv list verify themselves. Ranges that end at
                         review do not insert
+                        Order is verify then watch; watch may start while verify runs
+                        (orchestrator overlap, not a phase-order change). Merge waits for verify
   ticket=X implementer=X plan-builder=X fix-comments=yes|no max-rounds=N
   window=<n>s|m|h|d cadence=<n>s|m|h|d   monitor phase window and tick spacing (null when absent)
   no-plan               skip the plan phase (checklist in the implementer prompt)
