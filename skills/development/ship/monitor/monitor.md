@@ -50,6 +50,10 @@ Phase after [`watch`](../watch/watch.md). `watch` ends when change is merged and
 7. Stop at window end, on `degraded`, or when human says stop. Write `scripts/log-entry.sh <log> final`.
 8. Final report ≤ 10 lines: verdict · window · signals table (ok/warn/fail/unknown) · evidence links · recommended action.
 
+## Database
+
+A migration loads [database](references/database.md). Each change names its SELECT. The watch stays read-only.
+
 ## Signal map
 
 | Kind | Checks | Typical source |
