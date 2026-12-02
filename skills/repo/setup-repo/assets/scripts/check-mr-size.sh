@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 
 set -uo pipefail
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+. "$here/omit-generated.sh"
 
 APP_SOFT_DEFAULT=400
 APP_HARD_DEFAULT=800
@@ -114,12 +116,8 @@ if [ "$PRINT_BASE" -eq 1 ]; then
 fi
 [ -z "$BASE" ] && { echo "mr-size: no base ref found; pass one as an argument"; exit 3; }
 
-EXCLUDES=(
-  ':(exclude)*.lock' ':(exclude)*lock.json' ':(exclude)*lock.yaml' ':(exclude)*.snap'
-  ':(exclude)*.min.js' ':(exclude)*/generated/*' ':(exclude)*.generated.*'
-)
 RANGE="$BASE...HEAD"
-stat="$(git diff --numstat -M "$RANGE" -- . "${EXCLUDES[@]}")"
+stat="$(GIT_LITERAL_PATHSPECS= git diff --numstat -M "$RANGE" -- .)"
 if [ -z "$stat" ]; then
   echo "mr-size: no changes against $BASE"
   exit 2
@@ -128,11 +126,13 @@ fi
 app_lines=0; app_files=0
 support_lines=0; support_files=0
 docs_lines=0; docs_files=0
-added="" deleted="" path="" dest="" kind="" n=0
+added="" deleted="" path="" dest="" kind="" n=0 kept=""
 while IFS=$'\t' read -r added deleted path; do
   [ -n "$path" ] || continue
   [ "$added" = "-" ] && continue
   dest="$(rename_dest "$path")"
+  omitted "$dest" && continue
+  kept="${kept:+$kept$'\n'}$added"$'\t'"$deleted"$'\t'"$path"
   kind="$(bucket_of "$dest")"
   n=$((added + deleted))
   case "$kind" in
@@ -181,7 +181,7 @@ report docs "$docs_lines $docs_files"
 
 if [ -z "$ONLY" ]; then
   echo "by directory:"
-  printf '%s\n' "$stat" \
+  printf '%s\n' "$kept" \
     | awk '$1!="-"{n=split($3,p,"/"); d=(n>1)?p[1]"/"((n>2)?p[2]:""):"."; t[d]+=$1+$2} END{for(d in t) printf "%6d  %s\n", t[d], d}' \
     | sort -rn | head -8
 fi

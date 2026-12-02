@@ -94,4 +94,25 @@ assert_rc "nested app hooks and rules still block as app" 1 $rc
 assert_contains "app code under hooks/ stays on the app budget" "$out" "mr-size app: 69 changed lines"
 assert_contains "support total ignores nested app dirs" "$out" "mr-size support: 118 changed lines"
 
+add_file package-lock.json 40
+add_file nested/foo/package-lock.json 20
+add_file yarn.lock 15
+add_file pnpm-lock.yaml 12
+add_file bun.lock 8
+add_file bun.lockb 6
+add_file npm-shrinkwrap.json 9
+add_file go.sum 11
+add_file src/generated/api.ts 30
+add_file src/__generated__/types.ts 18
+add_file src/client.generated.ts 14
+add_file src/app.min.js 22
+add_file src/app.min.css 7
+add_file src/Thing.snap 16
+out="$(GIT_LITERAL_PATHSPECS=1 run_size "$check")"; rc=$?
+assert_rc "generated and lock files do not change the exit" 1 $rc
+assert_contains "lockfiles omitted from app" "$out" "mr-size app: 69 changed lines"
+assert_contains "support total ignores lockfiles" "$out" "mr-size support: 118 changed lines"
+assert_not_contains "directory table omits package-lock" "$out" "package-lock"
+assert_not_contains "directory table omits generated dir" "$out" "generated/"
+
 finish
