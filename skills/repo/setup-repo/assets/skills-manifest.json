@@ -90,5 +90,27 @@
     "watch-mr-pipeline",
     "weekend-list"
   ],
-  "all": "*"
+  "all": "*",
+  "bundles": {
+    "assistant": {
+      "skills": [
+        "email-style",
+        "outline-output",
+        "presentation",
+        "process-recording",
+        "calendar-facts",
+        "event-prep",
+        "payments",
+        "weekend-list",
+        "inbox-triage"
+      ],
+      "rules": [
+        "conversation/teaching-mode.md",
+        "conversation/external-system-writes.md",
+        "density.md",
+        "frustration-fix-agent.md"
+      ],
+      "hooks": []
+    }
+  }
 }

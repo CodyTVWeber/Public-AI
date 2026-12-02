@@ -83,3 +83,16 @@ Every skill in this pack, one class. Classes come from `skills/repo/setup-repo/a
 | `watch-mr-pipeline` | other | Watch a PR pipeline on a schedule |
 | `weekend-list` | other | A printable weekend checklist |
 | `write-plan` | core | Write the plan, then open the PR |
+
+## Bundles
+
+A bundle cuts across domains and classes; its members keep their own class. Members live in the manifest `bundles` key; `check-skill-catalog.sh` fails on a name with no skill or rule file. Install: `bootstrap.sh <repo> --skills <bundle>` ([setup-repo](repo/setup-repo/README.md)).
+
+### Personal assistant (`assistant`)
+
+| Kind | Members |
+| --- | --- |
+| Skills, writing | [email-style](writing/email-style/SKILL.md) · [outline-output](writing/outline-output/SKILL.md) · [presentation](writing/presentation/SKILL.md) · [process-recording](writing/process-recording/SKILL.md) |
+| Skills, life | [calendar-facts](life/calendar-facts/SKILL.md) · [event-prep](life/event-prep/SKILL.md) · [payments](life/payments/SKILL.md) · [weekend-list](life/weekend-list/SKILL.md) · [inbox-triage](life/inbox-triage/SKILL.md) |
+| Rules (installed by the `rules` feature) | [teaching-mode](../rules/conversation/teaching-mode.md) · [external-system-writes](../rules/conversation/external-system-writes.md) · [density](../rules/density.md) · [frustration-fix-agent](../rules/frustration-fix-agent.md) |
+| Hooks | None |

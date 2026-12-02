@@ -36,6 +36,21 @@ apply "$e" --skills review,check-work >/dev/null
 assert_eq "explicit list links exactly those" "check-work review" "$(linked "$e")"
 "$BOOTSTRAP" "$e" --skills 'Bad Name' >/dev/null 2>&1; assert_rc "invalid set is usage" 2 $?
 
+ASSISTANT="email-style outline-output presentation process-recording calendar-facts event-prep payments weekend-list inbox-triage"
+ASSISTANT_RULES="conversation/teaching-mode.md conversation/external-system-writes.md density.md frustration-fix-agent.md"
+pa="$TMPROOT/pa-clone"; mkdir -p "$pa"; pa="$(cd "$pa" && pwd -P)"
+fake_clone "$pa" $CORE $ASSISTANT check-work
+s="$TMPROOT/assistant"; go_bare "$s"
+"$BOOTSTRAP" "$s" --apply --yes --skills-from "$pa" --skills assistant >/dev/null 2>&1
+assert_eq "assistant links exactly its 9 skills" "$(sorted "$ASSISTANT")" "$(linked "$s")"
+for rule in $ASSISTANT_RULES; do
+  [ -f "$s/.claude/rules/$rule" ] && ok || bad "assistant rule installed: $rule"
+done
+json="$("$BOOTSTRAP" "$s" --plan --skills-from "$pa" --skills assistant --without rules 2>/dev/null)"
+assert_eq "assistant without rules is a manual step" "manual" "$(step_action "$json" skills:assistant-rules)"
+json="$("$BOOTSTRAP" "$s" --plan --skills-from "$pa" --skills assistant 2>/dev/null)"
+assert_eq "assistant with rules adds no rules step" "" "$(step_action "$json" skills:assistant-rules)"
+
 x="$TMPROOT/excludes"; go_bare "$x"
 mkdir -p "$x/.claude/skills/team-skill"; printf 'x\n' > "$x/.claude/skills/team-skill/SKILL.md"
 apply "$x" >/dev/null

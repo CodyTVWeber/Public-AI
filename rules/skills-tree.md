@@ -15,6 +15,7 @@ Inherits [business-capability-structure](business-capability-structure.md): spok
 - `plan` holds `align` → `ticket` → `write-plan`; `ticket` runs only when no ticket exists
 - `intake` is the core in this folder. Sub-intakes `intake-logs`, `intake-bugs`, `intake-ci` print a signal. A full recreate routes to `plan`. A thin issue routes to `align`. Greenfield writes `index.html`, `app.css`, and `app.js` before either route
 - Edges: sub-intakes → `intake`; `intake` → `align` or `plan`; `chains` → `plan`, `build`, `review`, `ship`; `review`, `ship` → `build/verify-change` (proof); `development` → `rules/`
+- Bundles (manifest `bundles`, e.g. `assistant`) cut across domains; members stay in their domain folder ([CATALOG](../skills/CATALOG.md#bundles))
 - Skill name = directory name = frontmatter `name`. The parent path is not part of the name
 - Each group folder has a `README.md`: one line per child; `start-here` stays at the top (router, not a domain)
 - `development/shared/success`: shared predicate; callers are `build/verify-change` and `ship/monitor`
