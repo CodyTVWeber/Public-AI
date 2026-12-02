@@ -6,7 +6,7 @@ argument-hint: "<task> [phases=align,ticket,plan,implement,review,verify,watch,m
 
 # Plan → Implement → Review → Verify → Watch
 
-Orchestrator drives. Each phase = own skill, run in order. Extends [plan-implement-review](../plan-implement-review/) with a [`verify-change`](../../build/verify-change/verify-change.md) stage after review, then watch. Letters: P, I, R, V, W (PIRVW; APIRVW when align is on).
+Orchestrator drives one turn of the flywheel. Each stage is its own skill. Stage order stays, and the result feeds the next turn. Extends [plan-implement-review](../plan-implement-review/) with a [`verify-change`](../../build/verify-change/verify-change.md) stage after review, then watch. Letters: P, I, R, V, W (PIRVW; APIRVW when align is on).
 
 | Phase | Skill | Who runs it |
 |---|---|---|

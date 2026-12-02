@@ -1,6 +1,6 @@
 # Intake
 
-The layer in front of align. A sub-intake prints a signal. The core writes a dated issue and routes it.
+The layer in front of align. A sub-intake prints a signal. The core writes a dated issue and routes it. That route is the next input.
 
 | Skill | Does |
 | --- | --- |

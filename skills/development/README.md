@@ -1,13 +1,13 @@
 # Development
 
-Take work from agreement to a merged, watched change.
+One turn of the flywheel: agree the work, make the change, and feed the result forward.
 
 | Skill | Does |
 |---|---|
-| [plan](plan/README.md) | Agree the work and write the plan. |
-| [build](build/README.md) | Build the plan and prove the change. |
-| [review](review/README.md) | Read-only review stages and their gate. |
-| [ship](ship/README.md) | Watch the pull request and the deployed change. |
+| [plan](plan/README.md) | The idea enters here. Agree the work and write the plan. |
+| [build](build/README.md) | The change is made here, and the proof is what a person can check. |
+| [review](review/README.md) | Read-only check of the change. A miss returns to Implement. |
+| [ship](ship/README.md) | Watch the pull request, then the deployed result. That result is the next input. |
 | [shared](shared/README.md) | Predicates and modules build and ship both use. |
-| [chains](chains/README.md) | Phase loops and one-line aliases over plan, implement, review, verify, watch. |
+| [chains](chains/README.md) | One turn, and shorter ranges, over plan, implement, review, verify, watch. |
 | [intake](intake/README.md) | Normalize a signal and route it to plan or align. |

@@ -1,6 +1,6 @@
 # Ship
 
-Watch the pull request and the deployed change.
+Watch the pull request, then the deployed result. That result is the next input.
 
 | Skill | Does |
 |---|---|

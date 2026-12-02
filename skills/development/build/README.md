@@ -1,6 +1,6 @@
 # Build
 
-Build the plan and prove the change.
+The change is made here, and the proof is what a person can check.
 
 | Skill | Does |
 |---|---|
