@@ -16,11 +16,12 @@ A person can finish one job. The screen looks considered.
 
 ## Order
 
-1. **Read the project.** Primitives, tokens, theme. Name two or three similar pieces and compose from them. The second copy of a block becomes a shared primitive
-2. **[Interaction](../ui-interaction/ui-interaction.md).** Job, primary action, feedback, errors, states, access
-3. **[Craft](../ui-craft/ui-craft.md).** Hierarchy, space, color, motion
-4. **Fidelity.** A frame is pixel authority only when the plan marks it `exact` ([figma-fidelity](../../development/plan/align/references/figma-fidelity.md)). `partial` and `reference` do not override the project system
-5. **Proof.** Motion that travels gets a short recording ([verify-change](../../development/build/verify-change/verify-change.md))
+1. **Resolve brand and design system.** Per [ui-lists](references/ui-lists.md): look from `.ai/ui/branding.json`, build from `.ai/ui/design-systems.json`. First entry that answers wins; note `source: <name>`. Lists present: run `scripts/check-ui-lists.mjs`; exit 1 → fix the list first
+2. **Read the project.** Primitives, tokens, theme. Name two or three similar pieces and compose from them. The second copy of a block becomes a shared primitive
+3. **[Interaction](../ui-interaction/ui-interaction.md).** Job, primary action, feedback, errors, states, access
+4. **[Craft](../ui-craft/ui-craft.md).** Hierarchy, space, color, motion
+5. **Fidelity.** A frame is pixel authority only when the plan marks it `exact` ([figma-fidelity](../../development/plan/align/references/figma-fidelity.md)). `partial` and `reference` do not override the project system
+6. **Proof.** Motion that travels gets a short recording ([verify-change](../../development/build/verify-change/verify-change.md))
 
 ## Screen note
 
@@ -33,11 +34,12 @@ States:
 Motion:
 Refused:
 Primitives:
+Sources:
 ```
 
 ## Sources
 
-Project tokens and components win when they conflict with the defaults below. The defaults are the public bars, plus a motion budget taken from a production gallery (shipped motion kept, rejected motion written down) and stated here without that product's names.
+The resolved list entries, then project tokens and components, win when they conflict with the defaults below. The defaults are the public bars, plus a motion budget taken from a production gallery (shipped motion kept, rejected motion written down) and stated here without that product's names.
 
 | Bar | From |
 |---|---|

@@ -6,7 +6,7 @@ argument-hint: "[screen or flow]"
 
 # Interaction
 
-How a person finishes the job. Order of work: [ui](../ui/ui.md). Look and motion: [ui-craft](../ui-craft/ui-craft.md). Sources live on [ui](../ui/ui.md#sources).
+How a person finishes the job. Order of work: [ui](../ui/ui.md). Look and motion: [ui-craft](../ui-craft/ui-craft.md). Sources live on [ui](../ui/ui.md#sources). **Resolve brand and design system** first per [ui-lists](../ui/references/ui-lists.md): voice and look from branding, components from design systems; note `source: <name>`.
 
 ## Job
 

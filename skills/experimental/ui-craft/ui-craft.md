@@ -10,7 +10,7 @@ How the screen looks and moves. The path is [ui-interaction](../ui-interaction/u
 
 ## Before drawing
 
-- **Tokens and primitives first.** Read the project's components, type, color, space, radius, shadow, and motion. Compose from them
+- **Resolve brand and design system first** ([ui-lists](../ui/references/ui-lists.md)): look from branding, build from design systems, first entry that answers wins, note `source: <name>`. Then read the project's components, type, color, space, radius, shadow, and motion. Compose from them
 - Match two or three pieces on nearby screens
 - A block in two places becomes a shared primitive. Pass the record. Use slots for chrome
 - Theme is data. A color, radius, or duration that belongs to the theme is not a literal on the page
@@ -38,7 +38,7 @@ How the screen looks and moves. The path is [ui-interaction](../ui-interaction/u
 
 ## Motion
 
-Project tokens win. With none, use this budget.
+The resolved branding entry, then project tokens, win. With none, use this budget.
 
 | Token | Value | Use |
 |---|---|---|

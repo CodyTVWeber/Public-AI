@@ -25,7 +25,7 @@ assert_eq "actions come from the contract" "true" "$(jq -r '[.steps[].action] | 
 json="$(plan "$a" --profile minimal)"
 assert_eq "minimal steps" "rules claude-link scripts git-hooks agents-doc agents-doc:pointer agents-doc:gemini manifest" "$(step_ids "$json")"
 json="$(plan "$a")"
-assert_eq "standard steps" "rules claude-link scripts git-hooks agent-hooks post-git-hook skills agents-doc agents-doc:pointer agents-doc:gemini manifest" "$(step_ids "$json")"
+assert_eq "standard steps" "rules claude-link scripts ui-lists:branding.json ui-lists:design-systems.json git-hooks agent-hooks post-git-hook skills agents-doc agents-doc:pointer agents-doc:gemini manifest" "$(step_ids "$json")"
 assert_eq "standard has no ci step" "" "$(step_action "$json" ci)"
 assert_contains "no-pipeline note" "$(jq -r '.notes | join(" ")' <<<"$json")" "No pipeline jobs installed: local and Claude hooks are the guardrails"
 json="$(plan "$a" --profile factory)"
@@ -39,6 +39,7 @@ assert_contains "add-ons via --with" "$(step_ids "$json")" "approval-gate"
 assert_contains "privacy add-on" "$(step_ids "$json")" "privacy:check-privacy.sh"
 assert_eq "without removes a feature" "false" "$(jq -r '.features | index("agents-doc") != null' <<<"$(plan "$a" --without agents-doc)")"
 assert_contains "agents-doc opt-out is named" "$(jq -r '.notes | join(" ")' <<<"$(plan "$a" --without agents-doc)")" "without the AGENTS section"
+assert_not_contains "without ui-lists drops the scaffold" "$(step_ids "$(plan "$a" --without ui-lists)")" "ui-lists"
 
 "$BOOTSTRAP" "$a" --profile bogus >/dev/null 2>&1; assert_rc "bad profile is usage" 2 $?
 "$BOOTSTRAP" "$a" --with nonsense >/dev/null 2>&1; assert_rc "unknown feature is usage" 2 $?
@@ -56,6 +57,7 @@ assert_eq "hooksPath set" ".githooks" "$(git -C "$a" config --local core.hooksPa
 for f in .ai/rules/clean-code.md .ai/rules/ban-worktrees.md scripts/clean-code/post-git-check.sh scripts/clean-code/gitscan/cli.mjs .githooks/pre-push .claude/settings.json .ai/guardrails.json AGENTS.md CLAUDE.md GEMINI.md; do
   [ -e "$a/$f" ] && ok || bad "applied $f"
 done
+assert_rc "scaffolded ui lists are valid" 0 "$(node "$here/../../../../experimental/ui/scripts/check-ui-lists.mjs" --root "$a" >/dev/null; echo $?)"
 assert_eq "pointer CLAUDE.md" "@AGENTS.md" "$(cat "$a/CLAUDE.md")"
 assert_eq "pointer GEMINI.md" "@AGENTS.md" "$(cat "$a/GEMINI.md")"
 assert_eq "skills linked with absolute paths" "$clone/skills/review" "$(readlink "$a/.ai/skills/review")"

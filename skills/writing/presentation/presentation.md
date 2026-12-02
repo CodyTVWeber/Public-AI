@@ -36,7 +36,7 @@ Single-file HTML deck from [template.html](template.html). Pure CSS and SVG, no 
 
 1. **Outline first.** Slide headlines only, in skeleton order. Confirm with the user before building
 2. **Scaffold.** Output dir is the user's choice; default `./presentations/<deck>/`. `mkdir -p <dir>/data`, copy `template.html` → `<dir>/<deck>.html`, delete unused sample slides, set title and footer
-3. **Build** from [components](references/components.md). Rebrand via [theme](references/theme.md)
+3. **Build** from [components](references/components.md). Rebrand via [theme](references/theme.md), `.ai/ui/branding.json` first
 4. **Data** per [data](references/data.md). Save query script and aggregated results (no personal names) in `<dir>/data/`
 5. **Check.** Run both; fix findings; rerun until clean
    - `node scripts/deck-lint.mjs <deck>.html`: leftover `[tokens]`, long headlines, missing notes or sources, broken nav. Exit 0
