@@ -10,6 +10,7 @@ Every loop or self-paced skill has an end time. Unbounded only after the user sa
 | `monitor` | `window=` | `1h` |
 | `discover` test rounds | `rounds=` | `3` |
 | `discover quick` voice (mode B) | `max-time=` | `20m` |
+| `intake` triage read-back | `rounds=` | `3` |
 | `check-work`, fix loops | rounds | skill's round cap |
 
 - Format `<n>s|m|h|d`. Clock starts at the skill's first tick. Only the human raises it; the agent never does

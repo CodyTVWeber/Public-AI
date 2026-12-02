@@ -1,14 +1,19 @@
 ---
 name: intake
-description: Normalize a sub-intake signal into a dated issue and route it to plan or align. Use for /intake, an error log, a bug form, a CI failure, or any source that should enter the factory.
-argument-hint: "[sub-intake] [input]"
+description: Front door of the board. Any source in (pasted text, a file, a monitor final report, discover draft cards) → triage (dedupe against the board, classify, rank) → read-back → explicit yes → ticket. A sub-intake signal (error log, bug form, CI failure) becomes a dated issue routed to plan or align. Use for /intake, "triage these", a bug report, complaints, new errors, or any source that should enter the factory.
+argument-hint: "[sub-intake | triage] [input or path]"
 ---
 
 # Intake
 
-One layer in front of align. A sub-intake prints a signal. This skill writes one dated issue, recreates it, and routes. It does not ask a person.
+One layer in front of align and `ticket`. Two paths:
 
-## Steps
+| Source | Path |
+|---|---|
+| Text, file, `monitor` final report, `discover` cards (a person is here) | **Triage**: [references/triage.md](references/triage.md). Dedupe, classify, rank, read-back, explicit yes, then `ticket` |
+| Sub-intake signal (log, bug form, CI) | Signal steps below. Writes one dated issue, recreates it, routes. Does not ask a person |
+
+## Signal steps
 
 1. Run the sub-intake. Empty stdout → stop.
 2. `scripts/check-signal.mjs` on each object. Exit 1 → drop that line.
@@ -29,3 +34,4 @@ One layer in front of align. A sub-intake prints a signal. This skill writes one
 | `scripts/write-issue.mjs` | Dated issue from a signal |
 | `scripts/route-issue.mjs` | `plan`, `align`, or blocked |
 | `scripts/check-mock.mjs` | Three files, external css and js, 80-line cap |
+| `scripts/check-triage.sh <triage.md>` | Card ids, class, levels, ranks 1..n, duplicates rank `-`, `Confirmed by:`; JSON `{ok, cards, errors[]}`; exit 0, 1, 2 |

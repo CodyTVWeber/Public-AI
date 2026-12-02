@@ -32,7 +32,7 @@ Every skill in this pack, one class. Classes come from `skills/repo/setup-repo/a
 | `implement-review-watch` | aliases | Implement, review, then watch the PR |
 | `inbox-triage` | other | Triage flagged email, check sources, build a todo page |
 | `insights-dash` | other | A growth dashboard at a path the user names |
-| `intake` | experimental | Normalize a signal into a dated issue and route to plan or align |
+| `intake` | experimental | Triage any source into ranked cards, yes, then ticket; or a signal into a dated issue routed to plan or align |
 | `intake-bugs` | experimental | Turn a bug form into an intake signal |
 | `intake-ci` | experimental | Turn a failed check into an intake signal |
 | `intake-logs` | experimental | Turn a matching error log into an intake signal |
