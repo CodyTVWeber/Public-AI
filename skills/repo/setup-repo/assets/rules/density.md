@@ -6,7 +6,7 @@ Fewest tokens that still pick the correct action. Accuracy does not excuse lengt
 
 - Lead with the answer; fragments, no filler, hedges, preamble, apology
 - Tables and nested outlines > flat bullets > prose. Indentation carries hierarchy; a child drops any word its parent set
-- One fact once; link instead of repeat. Reasoning, evidence, tradeoffs → the plan doc, once
+- One fact once; link instead of repeat ([single-source-docs](single-source-docs.md)). Reasoning, evidence, tradeoffs → the plan doc, once
 - Cut test: delete a line; if no decision changes, keep it deleted. Shorter words; never pad to a count, never cut real information to hit one
 - Imperatives ("Run X", "Never Y"); why only when it changes a decision
 - Symbols fine (`→ · ≤ ≥ ✓ ✗`); abbreviate only if standard (`PR`, `CI`); no ASCII art, banners, emoji

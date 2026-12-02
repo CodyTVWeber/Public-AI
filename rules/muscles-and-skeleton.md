@@ -32,6 +32,7 @@ Pattern: artifact → script → findings → AI judges only gaps ([deterministi
 | Lint, comments, nesting, function size, call order | `code-quality-check.sh` | Extraction boundary, names vs docs |
 | MR size | `check-mr-size.sh` | How to slice the concern |
 | Docs kind | `lint-docs.sh` | Which facts belong in which doc |
+| Doc duplication | `check-doc-dry.mjs` | Same fact in different words |
 | Script language · copy drift | `check-languages.sh` · `check-copies.sh` | — |
 | DB outcome in tests | `check-db-outcome.sh` | Query after every migration vs file quote |
 

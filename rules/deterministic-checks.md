@@ -6,6 +6,7 @@ Split: [muscles-and-skeleton.md](muscles-and-skeleton.md). A script's result is 
 |---|---|
 | File size, function order, length, params, nesting, guard wraps, comments, magic numbers, mutation, boolean flags, duplicate strings, inline try/catch, layer folders | `code-quality-check.sh` |
 | Docs: current state or dated snapshot | `lint-docs.sh` |
+| Doc duplication, owned sections | `check-doc-dry.mjs` |
 | MR size | `check-mr-size.sh` |
 | Script language | `check-languages.sh` |
 | DB outcome in tests | `check-db-outcome.sh` |

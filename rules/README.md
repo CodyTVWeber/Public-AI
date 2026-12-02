@@ -7,6 +7,7 @@ Canonical, repo-independent rules. Copy into any project's `.claude/rules/`, or 
 | [ban-comments.md](ban-comments.md) | No comments; rename or extract. Machine-read lines only. | `code-quality-check.sh` (PostToolUse, Stop, pre-commit), `check-clean-code.sh`, `scripts/lint/lint-clean-code.sh` |
 | [ban-worktrees.md](ban-worktrees.md) | Never create, use, or merge git worktrees; merges drop changes. | agent judgment; `setup-repo` copies into `.claude/rules/` |
 | [docs-current-or-dated.md](docs-current-or-dated.md) | Docs are current or historical. | `scripts/lint/lint-docs.sh` |
+| [single-source-docs.md](single-source-docs.md) | One owner file per fact; open questions, glossary, decisions each one file per topic; link, never copy. | `scripts/lint/check-doc-dry.mjs` (git `pre-commit`, PostToolUse), review for paraphrases |
 | [clean-code.md](clean-code.md) | Portable floor: size, order, nesting, params, naming. | `code-quality-check.sh` (PostToolUse, Stop, pre-commit), linters in `skills/repo/setup-repo/assets/lint/` |
 | [muscles-and-skeleton.md](muscles-and-skeleton.md) | Scripts, CI, hooks take compute; AI is glue and judgment. | review, when writing skills / rules / hooks |
 | [deterministic-checks.md](deterministic-checks.md) | Scripts decide mechanical checks. AI judges only the gaps. | the scripts that file names |
