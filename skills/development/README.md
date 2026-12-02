@@ -9,3 +9,4 @@ Take work from agreement to a merged, watched change.
 | [review](review/README.md) | Read-only review stages and their gate. |
 | [ship](ship/README.md) | Watch the pull request and the deployed change. |
 | [chains](chains/README.md) | Phase loops and one-line aliases over plan, implement, review, verify, watch. |
+| [intake](intake/README.md) | Admit external signals into factory work items. |

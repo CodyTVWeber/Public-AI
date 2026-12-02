@@ -58,6 +58,7 @@
   ],
   "experimental": [
     "context-reuse",
+    "intake-logs",
     "ui",
     "ui-craft",
     "ui-interaction"
