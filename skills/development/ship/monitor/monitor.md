@@ -45,9 +45,9 @@ Phase after [`deploy`](../deploy/deploy.md). `deploy` ends when change is live i
 2. `scripts/check-plan.sh <plan>` → fix `violations[]` until exit 0.
 3. Discover sources in this session. Mark each signal `available` or `manual` (see Signal map). `manual` signals reported, never silently skipped.
 4. Baseline: pre-deploy values from `baseline=`, or same queries run against pre-deploy period. None → capture at tick 0, mark baseline `weak`. Write with `scripts/log-entry.sh <log> baseline`.
-5. Plan ticks: `scripts/window.sh --duration <window> --cadence <cadence> --start <deploy time>`. Self-paced: schedule each wake-up with harness scheduling or loop facility. Never busy-poll.
+5. Plan ticks: `scripts/window.sh --duration <window> --cadence <cadence> --start <deploy time>` (add `--forever-confirmed` only when both `forever` statements are recorded). Self-paced: schedule each wake-up with harness scheduling or loop facility. Never busy-poll.
 6. Each tick: collect every due signal into CURRENT JSON → `scripts/compare.sh baseline.json current.json rules.json` → `scripts/log-entry.sh <log> tick` with compare output. Tick ≤ 8 lines in chat; quiet tick = one line.
-7. Stop at window end, on `degraded`, or when human says stop. Write `scripts/log-entry.sh <log> final`.
+7. Stop at window end (report what is pending, never reschedule), on `degraded`, or when human says stop. Write `scripts/log-entry.sh <log> final`.
 8. Final report ≤ 10 lines: verdict · window · signals table (ok/warn/fail/unknown) · evidence links · recommended action.
 
 ## Signal map

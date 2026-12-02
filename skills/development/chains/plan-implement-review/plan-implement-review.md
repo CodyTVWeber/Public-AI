@@ -69,7 +69,10 @@ Tier to model slug, spawn call, and CLI profile per host: [references/implemente
 | `implementer` | `cheap` | tier or profile id ([implementers](references/implementers.md)) |
 | `plan-builder` | `self` | `self` = orchestrator; or profile id |
 | `max-rounds` | `3` | Implement attempts (not review count alone) |
-| `phases=` · `plan-only` / `implement-only` / `review-only` / `verify-only` | `plan,implement,review` | Contiguous run of `align`, `ticket` (optional), `plan`, `implement`, `review`, `verify`, `watch`, `deploy`, `monitor` (+ `window=`, `cadence=` for monitor; `max-time=` for watch and deploy; defaults and `forever` rule in [loop-limits](../../../../rules/loop-limits.md)). Aliases (`apir`, `apirw`, `apirvw`, `apirvwdm`, `atpir`, `atpirw`, `atpirvwdm`, `pi`, `ir`, `pir`, `pirvw`, …) in [plan-implement-review-watch](../plan-implement-review-watch/) |
+| `phases=` · `plan-only` / `implement-only` / `review-only` / `verify-only` | `plan,implement,review` | Contiguous run of `align`, `ticket` (optional), `plan`, `implement`, `review`, `verify`, `watch`, `deploy`, `monitor` (+ loop keys below). Aliases (`apir`, `apirw`, `apirvw`, `apirvwdm`, `atpir`, `atpirw`, `atpirvwdm`, `pi`, `ir`, `pir`, `pirvw`, …) in [plan-implement-review-watch](../plan-implement-review-watch/) |
+| `max-time=` | null → skill default | `<n>s\|m\|h\|d` or `forever`; needs `watch` or `deploy` phase. End times and `forever` twice: [loop-limits](../../../../rules/loop-limits.md) |
+| `window=` · `cadence=` | null → monitor defaults | `<n>s\|m\|h\|d`; `window=forever` as `max-time`; needs `monitor` phase |
+| (`forever_requested`) | `false` | `true` when `max-time` or `window` is `forever`; orchestrator then asks once to confirm |
 
 State: `skills/development/chains/plan-implement-review/scripts/pir-state.sh init --topic <topic> --max-rounds <n>` creates `/tmp/pir-<topic>/state.json` (exit 3 = exists → `get`). Read and write only via `pir-state.sh get [KEY]` · `set KEY=VALUE…` · `status`. Never hand-edit. Keys:
 
@@ -97,9 +100,13 @@ State: `skills/development/chains/plan-implement-review/scripts/pir-state.sh ini
   "verify_round": 0,
   "max_verify_rounds": 3,
   "regression_command": "make regression",
-  "regression_status": "pending"
+  "regression_status": "pending",
+  "forever_original": "no",
+  "forever_confirmed": "no"
 }
 ```
+
+- `forever_original` / `forever_confirmed`: the two `forever` statements ([loop-limits](../../../../rules/loop-limits.md)); `status` → `forever_ok`.
 
 - `subagent_id`: host background-agent id (resume with it). `session_id`: CLI/host session id.
 - Write id right after launch (`pir-state.sh set subagent_id=<id>`). Prefer one durable id.
