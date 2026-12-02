@@ -16,7 +16,7 @@ Unsure which skill? **[`/start-here`](skills/start-here/SKILL.md)** 🧭 is the 
 Each stage is a skill. A script passes or fails the check. The agent judges only what a script cannot. One turn is Align, Plan, Implement, Review, Verify, Watch, Deploy, Monitor. An idea comes in. The stages make the change. Results come out. Those results are the next input.
 
 <p align="center">
-  <img src="the-line.svg" alt="Flywheel of eight skills: Align, Plan, Implement, Review, Verify, Watch, Deploy, Monitor. Results return as the next input. A failing check returns to Implement. Stages do not skip." width="100%" />
+  <img src="the-line.svg" alt="Flywheel of eight skills in three zones: Upstream (discover, intake, Align, ticket), Kanban (Plan, Implement, Review, Verify, Watch, Deploy under a WIP limit), and Bridge (Monitor). Results return as the next input. A failing check returns to Implement. Stages do not skip." width="100%" />
 </p>
 
 A failing check returns to Implement. Review is read-only. Verify puts proof on the pull request. Watch never merges. Monitor is read-only after deploy, and that reading is the next input.
@@ -48,15 +48,32 @@ Letter strings run a range of stations in order; the stations below run inside i
 
 ### The line, one station at a time
 
+Three zones. Upstream ends at `ticket`, the commitment point. Kanban pulls the top Ready card under the board's WIP limit. Bridge measures the result and feeds it back upstream.
+
+#### Upstream
+
 | Skill and when | Example | How it runs | You end with |
 | --- | --- | --- | --- |
+| [`discover`](skills/development/plan/discover/SKILL.md): the outcome is fuzzy, or what to build is open | `/discover quick more people finish checkout` | Full: outcome, opportunity tree, at least 3 solutions, assumption tests. Quick: a recording, two-way voice, or typed; one question at a time. Ends at a read-back and your yes | `docs/align/<topic>/bet.md` with one bet and draft cards; never committed |
+| [`intake`](skills/development/intake/SKILL.md): notes, complaints, a bug, or a `monitor` report should become cards | `/intake triage docs/monitor/2026-12-01-checkout.md` | The AI drafts cards, dedupes them against the board, classifies, ranks, and reads them back; you say yes | `triage.md` with ranked cards, then one ticket per yes card |
 | [`align`](skills/development/plan/align/SKILL.md): work is vague or large | `/align add CSV export to the reports page` | The AI restates the work and asks up to 4 questions, then stops. You answer and confirm; it writes the docs and reads them back; you say yes | `docs/align/<topic>/` with `alignment.md` (`Aligned: yes`), `spec.md`, `adr/`, `glossary.md`; never committed |
+| [`ticket`](skills/development/plan/ticket/SKILL.md): work is agreed, no ticket yet | `/ticket docs/align/csv-export` | The AI drafts the ticket from the align docs, shows it, and creates it on your yes | One tracker ticket in Ready; `Ticket:` filled in `alignment.md` |
+
+#### Kanban
+
+| Skill and when | Example | How it runs | You end with |
+| --- | --- | --- | --- |
 | [`write-plan`](skills/development/plan/write-plan/SKILL.md) (`/plan`): work is agreed, record it | `/write-plan CSV export for reports` | The AI branches from fresh `origin/main`, writes the plan, commits, pushes | `docs/plans/YYYY/MM/YYYY-MM-DD_<topic>.md` and one draft PR |
 | [`implement`](skills/development/build/implement/SKILL.md): a plan exists, code is next | `/implement docs/plans/2026/12/2026-12-01_csv-export.md` | The AI spawns workers; they edit, test, commit, push | Code and tests on the plan's branch, one PR |
 | [`review`](skills/development/review/review/SKILL.md): the diff needs a verdict | `/review 42 docs/plans/2026/12/2026-12-01_csv-export.md` | The AI picks the review stages the diff needs, runs them read-only, then the regression gate | Verdict (approve or fix required), stages run, findings table, regression status |
 | [`verify`](skills/development/build/verify-change/SKILL.md): put proof on the PR | `/verify 42` | The AI runs the plan's system and api checks and scripts, then fills the PR description | PR description led by Proof, with Try it and a Review guide |
 | [`watch`](skills/development/ship/watch/SKILL.md): PR is open, wait for green | `/watch 42` | The AI polls the PR until merged, closed, or its [end time](rules/loop-limits.md), retries flakes, fixes real CI failures, reports review threads | Report: PR URL, pipeline state, unresolved threads, fix rounds. Never merges |
 | [`deploy`](skills/development/ship/deploy/SKILL.md): PR is merged, wait for PROD | `/deploy 42` | The AI follows merge, main pipeline, and release read-only, up to its [end time](rules/loop-limits.md); on failure it reports the log tail and asks | Deployed-to-PROD proof (deploy link or served version) handed to Monitor. Never acts |
+
+#### Bridge
+
+| Skill and when | Example | How it runs | You end with |
+| --- | --- | --- | --- |
 | [`monitor`](skills/development/ship/monitor/SKILL.md): change is deployed to PROD | `/monitor window=2h cadence=10m plan=docs/plans/2026/12/2026-12-01_csv-export.md` | The AI checks the plan's signals each tick until the window [ends](rules/loop-limits.md), read-only, and asks before any action | Dated log under `docs/monitor/` and a verdict: healthy, degraded, or unknown |
 
 ### Other groups
@@ -75,17 +92,18 @@ One well-known skill from each group.
 
 ## Commands
 
-The stages, one at a time:
+The stages, one at a time, by zone:
 
+- Upstream: `/discover` and `/intake` (no letter) — find the work and triage it
 - `/align` (A) — agree the work with the human
-- `/ticket` (T) — file the ticket when none exists
-- `/plan` (P) — write it down
+- `/ticket` (T) — file the ticket when none exists; the card lands in Ready
+- Kanban: `/plan` (P) — pull the top Ready card under the WIP limit, write it down
 - `/implement` (I) — make it work
 - `/review` (R) — check it against the plan
 - `/verify` (V) — prove it on the pull request
 - `/watch` (W) — wait for a green pipeline before merge
 - `/deploy` (D) — follow the merge to PROD
-- `/monitor` (M) — watch the live change
+- Bridge: `/monitor` (M) — watch the live change; results go back to `discover` and `intake`
 
 String the letters to run a turn. `/apirvw` is A through W. `/apirvwdm` adds Deploy and Monitor and closes the turn. `/atpirw` adds Ticket after Align.
 

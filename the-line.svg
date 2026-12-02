@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 640" role="img" aria-labelledby="wheel-title wheel-desc" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif">
   <title id="wheel-title">Public AI flywheel</title>
-  <desc id="wheel-desc">Align, Plan, Implement, Review, Verify, Watch, Deploy, then Monitor. Results feed the next turn. A failing check returns to Implement. Stages do not skip.</desc>
+  <desc id="wheel-desc">Three zones. Upstream: discover, intake with triage, Align, and ticket, ending at a card in Ready. Kanban: Plan, Implement, Review, Verify, Watch, and Deploy under the board WIP limit; Plan pulls the top Ready card. Bridge: Monitor and the Validating column. Results feed the next turn. A failing check returns to Implement. Stages do not skip.</desc>
   <rect width="1000" height="640" fill="#ffffff"/>
   <circle cx="500" cy="300" r="168" fill="#f8fafc" stroke="#0f172a" stroke-width="1.5"/>
   <circle cx="500" cy="300" r="228" fill="none" stroke="#0e7490" stroke-width="3" stroke-dasharray="10 8"/>
@@ -35,6 +35,22 @@
     <rect x="275" y="110" width="128" height="58" rx="10" fill="#a21caf"/>
     <text x="339" y="133" text-anchor="middle" fill="#fff" font-weight="800">Monitor</text>
     <text x="339" y="152" text-anchor="middle" fill="#fae8ff" font-size="10.5">/monitor · live</text>
+  </g>
+  <g font-size="12" fill="#0f172a">
+    <text x="500" y="26" text-anchor="middle"><tspan font-weight="800" fill="#0f766e">UPSTREAM</tspan> · discover · intake (triage) · Align · ticket → Ready</text>
+    <rect x="812" y="236" width="4" height="128" fill="#0369a1"/>
+    <text x="826" y="252" font-weight="800" fill="#0369a1">KANBAN</text>
+    <text x="826" y="274">Plan through Deploy</text>
+    <text x="826" y="294">WIP limit from the board</text>
+    <text x="826" y="314">Plan pulls the top</text>
+    <text x="826" y="334">Ready card first</text>
+    <text x="826" y="356" fill="#64748b" font-size="11">no pull station</text>
+    <rect x="28" y="96" width="4" height="108" fill="#a21caf"/>
+    <text x="42" y="112" font-weight="800" fill="#a21caf">BRIDGE</text>
+    <text x="42" y="134">Monitor, column</text>
+    <text x="42" y="154">Validating</text>
+    <text x="42" y="174">results back to</text>
+    <text x="42" y="194">discover and intake</text>
   </g>
   <text x="500" y="584" text-anchor="middle" fill="#dc2626" font-size="12" font-weight="700">A failing check returns to Implement</text>
   <text x="500" y="606" text-anchor="middle" font-size="13" fill="#0f172a">Clockwise, and the result returns to Align. Stages do not skip.</text>

@@ -86,6 +86,16 @@ Every skill in this pack, one class. Classes come from `skills/repo/setup-repo/a
 | `weekend-list` | other | A printable weekend checklist |
 | `write-plan` | core | Write the plan, then open the PR |
 
+## Stations by zone
+
+Chain letters stay A, T, P, I, R, V, W, D, M. Pull is the first step of `write-plan`, not a station.
+
+| Zone | Stations | Ends at |
+| --- | --- | --- |
+| Upstream | [discover](development/plan/discover/SKILL.md) · [intake](development/intake/SKILL.md) (triage) · [align](development/plan/align/SKILL.md) · [ticket](development/plan/ticket/SKILL.md) | A card in Ready: the commitment point |
+| Kanban | [write-plan](development/plan/write-plan/SKILL.md) · [implement](development/build/implement/SKILL.md) · [review](development/review/review/SKILL.md) · [verify-change](development/build/verify-change/SKILL.md) · [watch](development/ship/watch/SKILL.md) · [deploy](development/ship/deploy/SKILL.md) | PROD, under the board's WIP limit |
+| Bridge | [monitor](development/ship/monitor/SKILL.md), column Validating | Results back to the `discover` outcome and to `intake` |
+
 ## Bundles
 
 A bundle cuts across domains and classes; its members keep their own class. Members live in the manifest `bundles` key; `check-skill-catalog.sh` fails on a name with no skill or rule file. Install: `bootstrap.sh <repo> --skills <bundle>` ([setup-repo](repo/setup-repo/README.md)).
