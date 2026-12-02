@@ -13,7 +13,8 @@ Installs git hooks (once per clone):
                scripts/lint/check-languages.sh --staged when present (Bash or JavaScript only), then
                scripts/lint/check-db-outcome.sh --staged when present (no single migration file quotes in tests), then
                scripts/lint/check-skill-catalog.sh when present (skill names match the catalog), then
-               scripts/lint/check-links.sh when present (relative markdown links under skills/ and rules/ resolve)
+               scripts/lint/check-links.sh when present (relative markdown links under skills/ and rules/ resolve), then
+               scripts/lint/check-doc-dry.mjs --staged when present (staged docs repeat no text from another doc)
   commit-msg   scripts/check-privacy.sh --message  (the commit message)
   pre-push     scripts/check-privacy.sh --range auto (added lines, names, messages and binaries of the
                commits being pushed; blocks on findings), then the app, support, and docs MR size checks
@@ -82,7 +83,9 @@ db_outcome="$root/scripts/lint/check-db-outcome.sh"
 catalog="$root/scripts/lint/check-skill-catalog.sh"
 [ -x "$catalog" ] && { "$catalog" || exit $?; }
 links="$root/scripts/lint/check-links.sh"
-[ -x "$links" ] && { "$links" || exit $?; }'
+[ -x "$links" ] && { "$links" || exit $?; }
+doc_dry="$root/scripts/lint/check-doc-dry.mjs"
+[ -x "$doc_dry" ] && { "$doc_dry" --staged || exit $?; }'
 COMMIT_MSG_BODY='"$root/scripts/check-privacy.sh" --message "$1" || exit $?'
 PRE_PUSH_BODY='"$root/scripts/check-privacy.sh" --range auto || exit $?
 size_dir="$root/scripts/clean-code"

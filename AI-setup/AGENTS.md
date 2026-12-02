@@ -11,6 +11,7 @@ Portable agent rules. This file is the source. `CLAUDE.md` and `GEMINI.md` only 
 - No comments: [rules/ban-comments.md](../rules/ban-comments.md). Extract a named function or rename instead
 - No worktrees: [rules/ban-worktrees.md](../rules/ban-worktrees.md). Merging them drops changes; use stacked branches and PRs, and split agents to minimize conflicts
 - Docs are current or historical: [rules/docs-current-or-dated.md](../rules/docs-current-or-dated.md)
+- One owner file per fact; link, never copy: [rules/single-source-docs.md](../rules/single-source-docs.md)
 
 ## Thinking
 

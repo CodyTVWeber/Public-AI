@@ -9,7 +9,10 @@ const guard = (name) => PROJECT_DIR + "/scripts/guard/" + name;
 
 export const GROUPS = {
   guard: [spec(["PreToolUse", "Bash", cleanCode("claude-pre-tool-guard.sh"), 20])],
-  "docs-lint": [spec(["PostToolUse", "Write|Edit", cleanCode("lint-docs.sh") + " --hook", 10])],
+  "docs-lint": [
+    spec(["PostToolUse", "Write|Edit", cleanCode("lint-docs.sh") + " --hook", 10]),
+    spec(["PostToolUse", "Write|Edit", cleanCode("check-doc-dry.mjs") + " --hook", 10]),
+  ],
   analyzer: [spec(["PostToolUse", WRITE_MATCHER, ANALYZER + " --hook", 20])],
   stop: [spec(["Stop", null, ANALYZER + " --stop-hook", 60])],
   "post-git": [spec(["PostToolUse", "Bash", cleanCode("post-git-check.sh"), 20])],

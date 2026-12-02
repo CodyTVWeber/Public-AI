@@ -71,6 +71,23 @@ printf '# ok\n' > "$repo10/skills/g/missing.md"
 git -C "$repo10" add -- skills/g/missing.md
 git -C "$repo10" commit -q -m 'docs: link' >/dev/null 2>&1; assert_rc "pre-commit passes once the link resolves" 0 $?
 
+repo11="$TMPROOT/repo11"
+new_repo "$repo11"
+mkdir -p "$repo11/scripts/lint"
+cp "$here/../check-privacy.sh" "$here/../install-hooks.sh" "$repo11/scripts/"
+cp "$here/../lint/check-doc-dry.mjs" "$repo11/scripts/lint/"
+cp -R "$here/../lint/doc-dry" "$repo11/scripts/lint/"
+: > "$repo11/.privacyallow"
+(cd "$repo11" && scripts/install-hooks.sh >/dev/null 2>&1)
+sentence="alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi"
+printf '%s\n' "$sentence" > "$repo11/one.md"
+git -C "$repo11" add -- one.md
+git -C "$repo11" commit -q -m 'docs: one' >/dev/null 2>&1; assert_rc "pre-commit passes the first doc" 0 $?
+printf '%s\n' "$sentence" > "$repo11/two.md"
+git -C "$repo11" add -- two.md
+out="$(git -C "$repo11" commit -m 'docs: two' 2>&1)"; assert_rc "pre-commit blocks a copied doc" 1 $?
+assert_contains "names the duplicate" "$out" '"rule":"duplicate"'
+
 repo3="$TMPROOT/repo3"
 new_repo "$repo3"
 mkdir -p "$repo3/scripts/clean-code"

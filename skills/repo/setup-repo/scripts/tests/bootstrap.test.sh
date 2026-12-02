@@ -23,9 +23,9 @@ assert_eq "every step has the contract fields" "true" "$(jq -r '[.steps[] | has(
 assert_eq "actions come from the contract" "true" "$(jq -r '[.steps[].action] | all(. == "create" or . == "merge" or . == "skip" or . == "manual")' <<<"$json")"
 
 json="$(plan "$a" --profile minimal)"
-assert_eq "minimal steps" "rules scripts git-hooks agents-doc agents-doc:pointer agents-doc:gemini manifest" "$(step_ids "$json")"
+assert_eq "minimal steps" "rules scripts doc-dry-config git-hooks agents-doc agents-doc:pointer agents-doc:gemini manifest" "$(step_ids "$json")"
 json="$(plan "$a")"
-assert_eq "standard steps" "rules scripts git-hooks claude-hooks post-git-hook skills agents-doc agents-doc:pointer agents-doc:gemini manifest" "$(step_ids "$json")"
+assert_eq "standard steps" "rules scripts doc-dry-config git-hooks claude-hooks post-git-hook skills agents-doc agents-doc:pointer agents-doc:gemini manifest" "$(step_ids "$json")"
 assert_eq "standard has no ci step" "" "$(step_action "$json" ci)"
 assert_contains "no-pipeline note" "$(jq -r '.notes | join(" ")' <<<"$json")" "No pipeline jobs installed: local and Claude hooks are the guardrails"
 json="$(plan "$a" --profile factory)"

@@ -2,3 +2,5 @@ rules/*.md	skills/repo/setup-repo/assets/rules/
 !rules/README.md
 rules/conversation/*.md	skills/repo/setup-repo/assets/rules/conversation/
 scripts/lint/lint-docs.sh	skills/repo/setup-repo/assets/scripts/lint-docs.sh
+scripts/lint/check-doc-dry.mjs	skills/repo/setup-repo/assets/scripts/check-doc-dry.mjs
+scripts/lint/doc-dry/*.mjs	skills/repo/setup-repo/assets/scripts/doc-dry/

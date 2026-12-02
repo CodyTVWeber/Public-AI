@@ -3,6 +3,7 @@ import { noteInstalled, overwriteFlags, runInstall } from "./installer.mjs";
 import { Step } from "./plan_model.mjs";
 import { takeStale } from "./stale.mjs";
 
+const DOC_DRY_CONFIG = ".doc-dry.json";
 const GROUP_PREFIXES = [["rules", ".claude/rules/"], ["scripts", "scripts/clean-code/"], ["git-hooks", ".githooks/"]];
 
 function githooksActive(ctx) {
@@ -46,7 +47,7 @@ function groupSteps(ctx, spec, files) {
   const written = [...files.filter((item) => ["create", "overwrite"].includes(item.status)), ...replaced];
   const steps = differing.map((item) => new Step(stepId + ":" + item.path, "manual", item.path,
     differsReason(ctx.driftMap, item.path, stale.get(item.path))));
-  const dir = files[0].path.slice(0, files[0].path.lastIndexOf("/")) + "/";
+  const dir = files[0].path.includes("/") ? files[0].path.slice(0, files[0].path.lastIndexOf("/")) + "/" : files[0].path;
   if (written.length) {
     steps.unshift(new Step(stepId, "create", dir, reason + " (" + written.length + " files)", { run: () => runCore(ctx) }));
   } else if (!differing.length) {
@@ -64,6 +65,8 @@ export function coreSteps(ctx) {
   }
   steps.push(...groupSteps(ctx, ["scripts", "analyzer, size gate, git guards and git-command scanner"],
     groupFiles(preview, GROUP_PREFIXES[1][1])));
+  steps.push(...groupSteps(ctx, ["doc-dry-config", "default doc DRY config: owners, ignore globs, shingle size"],
+    groupFiles(preview, DOC_DRY_CONFIG)));
   return steps;
 }
 

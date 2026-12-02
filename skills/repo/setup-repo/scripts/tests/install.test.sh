@@ -20,6 +20,12 @@ for f in .claude/rules/ban-comments.md .claude/rules/ban-worktrees.md .claude/ru
 done
 assert_eq "hooksPath set" ".githooks" "$(git -C "$a" config --local core.hooksPath)"
 assert_contains "claude hooks wired" "$(cat "$a/.claude/settings.json")" "lint-docs.sh --hook"
+assert_contains "doc dry hook wired" "$(cat "$a/.claude/settings.json")" "check-doc-dry.mjs --hook"
+for f in scripts/clean-code/check-doc-dry.mjs scripts/clean-code/doc-dry/modes.mjs .claude/rules/single-source-docs.md .doc-dry.json; do
+  [ -f "$a/$f" ] && ok || bad "installed $f"
+done
+[ -x "$a/scripts/clean-code/check-doc-dry.mjs" ] && ok || bad "check-doc-dry.mjs executable"
+(cd "$a" && scripts/clean-code/check-doc-dry.mjs >/dev/null 2>&1); assert_rc "installed doc dry check runs" 0 $?
 assert_contains "pre-tool guard wired" "$(cat "$a/.claude/settings.json")" "claude-pre-tool-guard.sh"
 assert_contains "snippet in CLAUDE.md" "$(cat "$a/CLAUDE.md")" "## Clean code and small MRs"
 assert_contains "snippet says a miss fails the change" "$(cat "$a/CLAUDE.md")" "fail the change on a miss"
@@ -39,7 +45,7 @@ rm "$a/probe.ts"
 
 out="$("$install" "$a" 2>&1)"; assert_rc "reinstall ok" 0 $?
 assert_eq "snippet appended once" "1" "$(grep -c '## Clean code and small MRs' "$a/CLAUDE.md")"
-assert_eq "PostToolUse hooks registered once" "3" "$(jq '[.hooks.PostToolUse[].hooks[]] | length' "$a/.claude/settings.json")"
+assert_eq "PostToolUse hooks registered once" "4" "$(jq '[.hooks.PostToolUse[].hooks[]] | length' "$a/.claude/settings.json")"
 assert_eq "Stop hook registered once" "1" "$(jq '[.hooks.Stop[].hooks[]] | length' "$a/.claude/settings.json")"
 
 b="$TMPROOT/b"; mk "$b"
@@ -115,6 +121,7 @@ assert_eq "post-git timeout" "20" "$(jq -r '.hooks.PostToolUse[].hooks[] | selec
 assert_eq "stop timeout" "60" "$(jq -r '.hooks.Stop[].hooks[].timeout' "$a/.claude/settings.json")"
 assert_eq "analyzer timeout" "20" "$(jq -r '.hooks.PostToolUse[].hooks[] | select(.command | endswith("code-quality-check.sh --hook")) | .timeout' "$a/.claude/settings.json")"
 assert_eq "docs-lint timeout" "10" "$(jq -r '.hooks.PostToolUse[].hooks[] | select(.command | endswith("lint-docs.sh --hook")) | .timeout' "$a/.claude/settings.json")"
+assert_eq "doc dry timeout" "10" "$(jq -r '.hooks.PostToolUse[].hooks[] | select(.command | endswith("check-doc-dry.mjs --hook")) | .timeout' "$a/.claude/settings.json")"
 assert_eq "add-on hooks have timeouts" "true" "$(jq -r '[.hooks[][].hooks[] | .timeout | type == "number"] | all' "$f/.claude/settings.json")"
 
 k="$TMPROOT/k"; mk "$k"

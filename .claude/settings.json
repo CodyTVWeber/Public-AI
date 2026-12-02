@@ -41,6 +41,11 @@
             "type": "command",
             "command": "\"$CLAUDE_PROJECT_DIR\"/scripts/lint/lint-docs.sh --hook",
             "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/scripts/lint/check-doc-dry.mjs --hook",
+            "timeout": 10
           }
         ]
       },

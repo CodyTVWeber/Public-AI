@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
 root="$(git rev-parse --show-toplevel)"
 [ -x "$root/scripts/check-privacy.sh" ] && { "$root/scripts/check-privacy.sh" || exit $?; }
+doc_dry="$root/scripts/clean-code/check-doc-dry.mjs"
+[ -x "$doc_dry" ] && command -v node >/dev/null 2>&1 && { "$doc_dry" --staged || exit $?; }
 exec "$root/scripts/clean-code/check-clean-code.sh"
