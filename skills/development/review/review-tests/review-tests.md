@@ -17,6 +17,7 @@ One stage of [review](../review/review.md). Findings: format per [review](../rev
 - Unhappy paths named by review-non-happy-logic covered
 - Styling-only change: snapshot diffs are class-string or structure only
 - Deterministic: no sleeps, real clocks, network, ordering luck. Small factories over shared god setup
+- A test that quotes one migration file does not prove database behavior; ask for a query after every migration. A path built without a filename literal is still that bug
 
 ## Not here
 
