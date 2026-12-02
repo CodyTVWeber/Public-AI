@@ -22,7 +22,6 @@ Every skill in this pack, one class. Classes come from `skills/repo/setup-repo/a
 | `context-reuse` | experimental | Opt-in session memory |
 | `deploy` | support | Watch a merged change reach PROD, read-only |
 | `diagnosing-bugs` | design | A gated loop for a bug that will not stay reproduced |
-| `discover` | other | Parallel search, then one answer |
 | `email-style` | other | Plain, scannable outbound email |
 | `event-prep` | other | Work backward from an event start |
 | `explain-code` | other | Animated HTML for a hard bug or path |
@@ -68,6 +67,7 @@ Every skill in this pack, one class. Classes come from `skills/repo/setup-repo/a
 | `review-ui` | support | Design fidelity, accessibility, states |
 | `review-watch` | aliases | Review, then watch the PR |
 | `rw` | aliases | Review, then watch the PR |
+| `scout` | other | Parallel search, then one answer |
 | `setup-repo` | other | Bootstrap guardrails shaped to the repo |
 | `success` | support | Whether a UI or database change succeeded |
 | `start-here` | design | Route a task to one skill |

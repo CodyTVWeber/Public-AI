@@ -10,8 +10,10 @@ export const RENAMED_FILES = {
   "scripts/clean-code/cleancode/hooks.mjs": "scripts/clean-code/cleancode/adapters/claude/hooks.mjs",
   "scripts/clean-code/cleancode/session.mjs": "scripts/clean-code/cleancode/adapters/claude/session.mjs",
 };
-export const UPGRADE_NOTICE = "notice: hook scripts, flags and the claude-hooks feature were renamed, and rules, skills and the record moved to .ai/ "
-  + "(claude-hooks is now agent-hooks, claude-pre-tool-guard.sh is now push-mr-guard.sh, .claude/rules is now .ai/rules); "
+export const RENAMED_SKILLS = { discover: { now: "scout", from: "skills/understand/discover" } };
+export const UPGRADE_NOTICE = "notice: hook scripts, flags, skills and the claude-hooks feature were renamed, and rules, skills and the record moved to .ai/ "
+  + "(claude-hooks is now agent-hooks, claude-pre-tool-guard.sh is now push-mr-guard.sh, .claude/rules is now .ai/rules, "
+  + "the discover skill (parallel scouts) is now scout); "
   + "re-run bootstrap.sh <target> --upgrade in every repo installed earlier";
 const SETTINGS = [".claude/settings.json", ".claude/settings.local.json"];
 
@@ -40,12 +42,20 @@ export function oldSkillLinks(root) {
   });
 }
 
+export function renamedSkillLinks(root) {
+  return Object.entries(RENAMED_SKILLS).filter(([old, { from }]) => {
+    const file = path.join(root, SKILLS_DIR, old);
+    return lexists(file) && fs.lstatSync(file).isSymbolicLink() && fs.readlinkSync(file).endsWith("/" + from);
+  }).map(([old, { now }]) => ({ old, now }));
+}
+
 function layoutFindings(root, manifest) {
   const found = [];
   if (isFile(path.join(root, OLD_RECORD_PATH))) found.push(OLD_RECORD_PATH + " is now " + RECORD_PATH);
   if (oldRulesDir(root, manifest)) found.push(CLAUDE_RULES + " is now " + RULES_DIR + " (and a link)");
   const links = oldSkillLinks(root);
   if (links.length) found.push(links.length + " skill links in " + CLAUDE_SKILLS + " point at the clone: they move to " + SKILLS_DIR);
+  for (const { old, now } of renamedSkillLinks(root)) found.push("skill " + old + " is now " + now);
   return found;
 }
 

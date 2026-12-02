@@ -1,10 +1,10 @@
-# discover
+# scout
 
 Leader and scouts. The leader splits a target area into slices and spawns many cheap scout subagents to search them in parallel. Scouts return evidence in a fixed format; the leader verifies the key findings and synthesizes one answer.
 
 Install: link this folder into your agent's skills dir ([vendor paths](../../../AI-setup/README.md#vendor-paths)).
 
-Use: `/discover <topic or question> [in <targets>]`
+Use: `/scout <topic or question> [in <targets>]`
 
 | Target | How scouts read it |
 |---|---|

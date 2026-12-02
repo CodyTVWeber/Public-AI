@@ -101,4 +101,27 @@ assert_eq "nested link targets the skill dir" "$nest/skills/grp/sub/alpha" "$(re
 h="$TMPROOT/nested-list"; go_bare "$h"
 "$BOOTSTRAP" "$h" --apply --yes --skills-from "$nest" --skills beta,alpha >/dev/null 2>&1
 assert_eq "named nested skills link by name" "alpha beta" "$(linked "$h")"
+
+ren="$TMPROOT/ren-clone"; mkdir -p "$ren"; ren="$(cd "$ren" && pwd -P)"
+fake_clone "$ren" $CORE
+mkdir -p "$ren/skills/understand/scout" "$ren/skills/plan/discover"
+printf -- "---\nname: scout\n---\n" > "$ren/skills/understand/scout/SKILL.md"
+printf -- "---\nname: discover\n---\n" > "$ren/skills/plan/discover/SKILL.md"
+seed_scouts() {
+  go_bare "$1"; mkdir -p "$1/.ai/skills" "$1/.claude/skills"
+  ln -s "$ren/skills/understand/discover" "$1/.ai/skills/discover"
+  ln -s ../../.ai/skills/discover "$1/.claude/skills/discover"
+}
+r="$TMPROOT/rename"; seed_scouts "$r"
+json="$("$BOOTSTRAP" "$r" --plan --skills-from "$ren" 2>/dev/null)"
+assert_eq "old scouts link without --upgrade is manual" "manual" "$(step_action "$json" skills-rename:discover)"
+err="$("$BOOTSTRAP" "$r" --apply --yes --upgrade --skills-from "$ren" 2>&1 >/dev/null)"
+assert_eq "upgrade links scout" "$ren/skills/understand/scout" "$(readlink "$r/.ai/skills/scout")"
+[ -L "$r/.ai/skills/discover" ] || [ -L "$r/.claude/skills/discover" ] && bad "upgrade removes the old discover links" || ok
+assert_contains "upgrade prints the re-run notice" "$err" "discover skill (parallel scouts) is now scout"
+assert_not_contains "scout link is hidden" "$(git -C "$r" status --porcelain --untracked-files=all)" ".ai/skills/scout"
+r2="$TMPROOT/rename-all"; seed_scouts "$r2"
+"$BOOTSTRAP" "$r2" --apply --yes --upgrade --skills-from "$ren" --skills all >/dev/null 2>&1
+assert_eq "upgrade repoints discover at the new skill" "$ren/skills/plan/discover" "$(readlink "$r2/.ai/skills/discover")"
+assert_eq "upgrade also links scout" "$ren/skills/understand/scout" "$(readlink "$r2/.ai/skills/scout")"
 finish

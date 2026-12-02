@@ -1,7 +1,11 @@
-import { CLAUDE_LINK, RULES_DIR, SKILLS_DIR } from "./layout.mjs";
+import fs from "node:fs";
+import path from "node:path";
+import { CLAUDE_LINK, CLAUDE_SKILLS, RULES_DIR, SKILLS_DIR } from "./layout.mjs";
+import { renamedSkillLinks } from "./legacy.mjs";
 import { Step } from "./plan_model.mjs";
 import { applyLinks, excludeNeeded, planLinks } from "./skills_link.mjs";
 import { SOURCE_HINT, bundleOf, skillNames, sourceDir } from "./skills_sets.mjs";
+import { lexists } from "./util.mjs";
 
 const LINK_PATH = SKILLS_DIR + "/";
 const MANUAL = "manual";
@@ -16,8 +20,11 @@ function linkSteps(ctx) {
   if (source === null) {
     return [new Step("skills", MANUAL, LINK_PATH, "no Public-AI clone: " + SOURCE_HINT + ", then rerun bootstrap or link-skills.sh")];
   }
-  const names = skillNames(ctx.skillDir, source, ctx.options.skills);
-  const [links, warnings] = planLinks([ctx.root, source], names, { force: ctx.options.force, upgrade: ctx.options.upgrade, claude: ctx.on(CLAUDE_LINK) });
+  const renamed = renamedSkillLinks(ctx.root);
+  const moved = ctx.options.upgrade ? renamed : [];
+  const names = [...new Set([...skillNames(ctx.skillDir, source, ctx.options.skills), ...moved.map((entry) => entry.now)])];
+  const options = { force: ctx.options.force, upgrade: ctx.options.upgrade, claude: ctx.on(CLAUDE_LINK), renamed: moved.map((entry) => entry.old) };
+  const [links, warnings] = planLinks([ctx.root, source], names, options);
   const changes = links.filter((link) => ["create", "replace"].includes(link.status) || ["create", "replace"].includes(link.claude));
   const steps = conflictSteps(links);
   const extra = warnings.length ? { warnings } : {};
@@ -25,7 +32,22 @@ function linkSteps(ctx) {
     const reason = "symlinks " + changes.length + " skills from the Public-AI clone into .ai/skills (and .claude/skills), one .git/info/exclude entry per link";
     steps.unshift(new Step("skills", "create", LINK_PATH, reason, { run: () => applyLinks(ctx.root, links), extra }));
   } else steps.unshift(new Step("skills", "skip", LINK_PATH, "skill links already in place", { extra }));
-  return steps;
+  return [...renameSteps(ctx, renamed, names), ...steps];
+}
+
+function removeOldLinks(root, name) {
+  for (const dir of [SKILLS_DIR, CLAUDE_SKILLS]) {
+    const file = path.join(root, dir, name);
+    if (lexists(file) && fs.lstatSync(file).isSymbolicLink()) fs.unlinkSync(file);
+  }
+}
+
+function renameSteps(ctx, renamed, names) {
+  return renamed.filter((entry) => !names.includes(entry.old)).map(({ old, now }) => {
+    const id = "skills-rename:" + old;
+    if (!ctx.options.upgrade) return new Step(id, MANUAL, LINK_PATH + old, "skill renamed to " + now + ": rerun with --upgrade");
+    return new Step(id, "merge", LINK_PATH + old, "skill renamed to " + now + ": removes the old links", { run: () => removeOldLinks(ctx.root, old) });
+  });
 }
 
 function conflictSteps(links) {

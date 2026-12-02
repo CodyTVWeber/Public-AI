@@ -4,7 +4,7 @@ import { CLAUDE_SKILLS, SKILLS_DIR } from "./layout.mjs";
 import { blockEntries, blockNeeded, writeBlock } from "./exclude.mjs";
 import { SKILL_DIR } from "./sources.mjs";
 import { SKILL_FILE, SOURCE_HINT, findSkills, skillNames, sourceDir, validSet } from "./skills_sets.mjs";
-import { isFile, lexists, print, printErr, realpath, runMain } from "./util.mjs";
+import { lexists, print, printErr, realpath, runMain } from "./util.mjs";
 
 const EXCLUDE_TAG = "skills";
 const NO_SOURCE_EXIT = 3;
@@ -71,7 +71,8 @@ export function planLinks(places, names, options) {
     const dest = path.join(root, SKILLS_DIR, name);
     const claudeDest = path.join(root, CLAUDE_SKILLS, name);
     const claude = options.claude ? claudeState({ dest: claudeDest, name, src }, options) : null;
-    links.push({ name, status: linkState(dest, src, options.force), src, dest, claude, claudeDest });
+    const replaceable = options.force || (options.renamed || []).includes(name);
+    links.push({ name, status: linkState(dest, src, replaceable), src, dest, claude, claudeDest });
   }
   return [links, warnings];
 }

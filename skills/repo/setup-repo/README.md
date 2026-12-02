@@ -76,7 +76,7 @@ The install record holds the source repo's commit (`git rev-parse HEAD`, else `u
 Record-less upgrade: a differing file whose blob matches a past upstream version (`stale-copy`) is replaced by `--upgrade`.
 A plain re-run keeps every differing file and names `--upgrade` in the step reason.
 Old-layout installs (rules in a real `.claude/rules`, record `.claude/ai-guardrails.json`, direct `.claude/skills` links to the clone) migrate to `.ai/` the same way: unmodified rule copies move, a `.claude/rules` holding other files is refused with a `manual` step, and `claude-link` adds the `.claude` links.
-Old-name installs (feature `claude-hooks`, `claude-pre-tool-guard.sh`, unadapted hook commands in settings) are flagged by `detect-repo` (`legacy_install`) and `verify-repo` (`names` check); `--upgrade` rewrites settings in place, removes unchanged old files, renames the record feature, and prints a notice to re-run `--upgrade` in every repo installed earlier. Locally edited old files stay as `manual` steps.
+Old-name installs (feature `claude-hooks`, `claude-pre-tool-guard.sh`, unadapted hook commands in settings) are flagged by `detect-repo` (`legacy_install`) and `verify-repo` (`names` check); `--upgrade` rewrites settings in place, removes unchanged old files, renames the record feature, relinks renamed skills (`discover` scouts → `scout`), and prints a notice to re-run `--upgrade` in every repo installed earlier. Locally edited old files stay as `manual` steps.
 
 ## Adapter matrix
 

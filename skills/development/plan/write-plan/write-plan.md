@@ -33,11 +33,11 @@ Work from a **tracker task** (e.g. Asana): follow [`../plan-implement-review/ref
 2. Align dir exists (`docs/align/<topic>/`, or `align=<path>`): `spec.md` is the scope source. Read `Ticket:` from `alignment.md` (filled, not `none`) → use it for the branch name and commit subjects; none and the work has no ticket → offer [`ticket`](../ticket/ticket.md) first. Fold spec, ADRs, glossary into the plan once (Terms, Decisions, Acceptance criteria sections). An `architecture.md` in the align dir lists agreed facts the code cannot hold. Merge those facts into the repo's current architecture doc (the stable file already in the repo, else `docs/architecture.md` or `doc/architecture.md` per the align convention). Commit that file with the plan. Skip the merge when the file is absent or still a fill-in. The align dir stays uncommitted. `(non-blocking)` open questions → Risks. `Aligned: no` or a `(blocking)` question → stop and ask
 3. `ui` true: before planning, ask once for Figma link(s) (none → plan from the repo's design system, say so) and run [figma-fidelity](../align/references/figma-fidelity.md). Plan carries its **Design source of truth** table; implementer and reviewer treat only `exact` frames as pixel-authority. Also name the job, the primary action, and empty, loading, error, and success ([ui](../../../experimental/ui/ui.md))
 
-## Discover first (Discovery and Technical Planning tasks)
+## Scout first (Discovery and Technical Planning tasks)
 
 Applies when ticket type is Discovery or Technical Planning, or user says the plan starts from unknowns. Skip when scope is known.
 
-1. Run [`discover`](../../../understand/discover/SKILL.md) on the ticket's question. Targets: repos and forge projects the ticket names, else inferred. One wave, ≤8 scouts; forge slice optional. Read-only; writes nothing
+1. Run [`scout`](../../../understand/scout/SKILL.md) on the ticket's question. Targets: repos and forge projects the ticket names, else inferred. One wave, ≤8 scouts; forge slice optional. Read-only; writes nothing
 2. Output into the plan:
    - **Answer**, **Corrections** → Context, Why this approach
    - **Gaps** → concrete steps or open questions
@@ -139,7 +139,7 @@ Plan builder inside `/plan-implement-review`:
 - Asserting code locations without verification
 - Implementing the plan in the same turn unless the user asked for the full loop
 - Planning while `suggest_align` is true unless the user declined align
-- Planning a discovery or technical-planning ticket from memory or a stale checkout when `discover` could gather context first
+- Planning a discovery or technical-planning ticket from memory or a stale checkout when `scout` could gather context first
 - Coding against a design frame whose fidelity nobody confirmed
 - Monitored run with no Monitoring plan, or baseline first captured after the deploy
 - Leaving agreed architecture facts only in the uncommitted align dir
@@ -148,6 +148,6 @@ Plan builder inside `/plan-implement-review`:
 
 - Sibling skill [`implement`](../../build/implement/implement.md) (`/implement`): codes the plan; same one-PR rules
 - [`plan-implement-review`](../../chains/plan-implement-review/plan-implement-review.md): full loop
-- [`discover`](../../../understand/discover/SKILL.md): parallel scouts for the context a discovery or technical-planning plan starts from
+- [`scout`](../../../understand/scout/SKILL.md): parallel scouts for the context a discovery or technical-planning plan starts from
 - [`align`](../align/align.md): spec, ADRs, glossary this plan folds in; [figma-fidelity](../align/references/figma-fidelity.md): design frame check
 - [`monitor`](../../ship/monitor/monitor.md): runs the Monitoring plan after the PROD deploy
