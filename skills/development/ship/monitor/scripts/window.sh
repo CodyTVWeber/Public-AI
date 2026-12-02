@@ -19,7 +19,7 @@ Usage: window.sh --duration SPAN [--cadence 10m] [--start ISO] [--forever-confir
 
 Plans the monitoring window: one tick at the start (baseline) and one per cadence until the end.
   --duration  <n>s|m|h|d, required; absent or zero is refused
-              "forever" also needs --forever-confirmed (user said forever twice: loop-limits.md)
+              "forever" also needs --forever-confirmed (user said forever twice: rules/loop-limits.md)
   --cadence   <n>s|m|h|d, default 10m; must not exceed the duration
   --start     UTC ISO-8601 (YYYY-MM-DDTHH:MM:SSZ), default the current time
 Ticks are capped at 288; a capped plan sets "capped": true. A forever plan is the first 288 ticks, end null.

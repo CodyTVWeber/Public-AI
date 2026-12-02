@@ -24,6 +24,7 @@ Canonical, repo-independent rules. Copy into any project's `.ai/rules/`, or boot
 | [skills-tree.md](skills-tree.md) | Skill domains, nodes, edges under `skills/`; inherits the parent rule. | review, `scripts/lint/check-links.sh` |
 | [conversation.md](conversation.md) | Human interaction on every channel; index into `conversation/`. Not PR-body-only. | agent judgment |
 | [chase-root-cause.md](chase-root-cause.md) | Follow an issue to the root cause; fix what this agent can; exact human steps for the rest. | agent judgment |
+| [loop-limits.md](loop-limits.md) | Every loop has an end time (watch `8h`, deploy `2h`, monitor `1h`); `forever` only when said twice. | `pir-args.sh`, `pir-state.sh`, `window.sh` |
 
 `conversation/` holds [examples.md](conversation/examples.md), [teaching-mode.md](conversation/teaching-mode.md), [external-system-writes.md](conversation/external-system-writes.md) — same enforcement: agent judgment.
 

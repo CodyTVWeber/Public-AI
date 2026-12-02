@@ -33,7 +33,7 @@ Self-paced loop on one PR/MR, pre-merge only: PR pipeline and review threads. Ne
 
 | Item | Rule |
 |---|---|
-| End time | `max-time=` (default `8h`); no unbounded loop: [loop-limits](../../chains/plan-implement-review/references/loop-limits.md) |
+| End time | `max-time=` (default `8h`); no unbounded loop: [loop-limits](../../../../rules/loop-limits.md) |
 | Running pipeline | Wake ~5 min later |
 | Green, waiting on humans | ≥20 min |
 | Fix rounds | Max 2, separate from the implement loop's 3. Still red → hand off with failing log |

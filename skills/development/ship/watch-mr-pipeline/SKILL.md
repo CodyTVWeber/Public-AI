@@ -16,7 +16,7 @@ Scheduled variant of [`watch`](../watch/watch.md). **Policy from `watch`**: neve
 2. Number: the argument, else `pr-find.sh <branch>` → `head_pr.number`. None → say so, stop
 3. `mr-state.sh <n>` must exit 0 (3 = CLI missing or unauthenticated → stop)
 4. Fixes need a clean local clone on the PR/MR branch. None → watch read-only, report only
-5. Schedule a recurring job (~5 min, off the :00/:30 marks) running the loop below. Tell the user: job id, interval, deletes itself when done or at `max-time` (default `8h`, never unbounded: [loop-limits](../../chains/plan-implement-review/references/loop-limits.md)), session-only
+5. Schedule a recurring job (~5 min, off the :00/:30 marks) running the loop below. Tell the user: job id, interval, deletes itself when done or at `max-time` (default `8h`, never unbounded: [loop-limits](../../../../rules/loop-limits.md)), session-only
 
 ## Each run
 

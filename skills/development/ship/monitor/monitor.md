@@ -12,7 +12,7 @@ Phase after [`deploy`](../deploy/deploy.md). `deploy` ends when change is live i
 
 | Arg | Default | Meaning |
 |---|---|---|
-| `window=` | `1h` | Monitoring duration; `<n>s\|m\|h\|d`. Always ends: `forever` only per [loop-limits](../../chains/plan-implement-review/references/loop-limits.md) |
+| `window=` | `1h` | Monitoring duration; `<n>s\|m\|h\|d`. Always ends: `forever` only per [loop-limits](../../../../rules/loop-limits.md) |
 | `cadence=` | `10m` | Time between ticks |
 | `env=` | `prod` | Environment under watch |
 | `plan=` | none | Path to Monitoring plan (section or doc) |

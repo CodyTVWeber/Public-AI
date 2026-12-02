@@ -8,6 +8,7 @@ Every loop or self-paced skill has an end time. Unbounded only after the user sa
 | `watch-mr-pipeline` | `max-time=` | `8h` |
 | `deploy` | `max-time=` | `2h` |
 | `monitor` | `window=` | `1h` |
+| `check-work`, fix loops | rounds | skill's round cap |
 
 - Format `<n>s|m|h|d`. Clock starts at the skill's first tick. Only the human raises it; the agent never does
 - At the limit: stop, report state and what is still pending, never reschedule. A wakeup after the limit: one read-only check, end

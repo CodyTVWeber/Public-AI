@@ -12,7 +12,7 @@ Symlink or copy this directory to the agent's skills folder (`SKILL.md` points t
 
 - `/monitor window=2h cadence=10m plan=docs/plans/2026/03/2026-03-04-gallery.md`
 - "Monitor the release for an hour"
-- Phase H of `plan-implement-review-watch`: alias `apirvwdm` (align through monitor) or `m` (monitor alone); `window=` and `cadence=` pass through; every loop has an end time ([loop-limits](../../chains/plan-implement-review/references/loop-limits.md))
+- Phase H of `plan-implement-review-watch`: alias `apirvwdm` (align through monitor) or `m` (monitor alone); `window=` and `cadence=` pass through; every loop has an end time ([loop-limits](../../../../rules/loop-limits.md))
 
 ## What it checks
 

@@ -46,7 +46,7 @@ Failed job name, URL, last ~80 log lines (`gh run view <id> --log-failed` · `gl
 |---|---|
 | Running pipeline or deploy | Wake ~5 min later |
 | Waiting on a human gate | ≥20 min |
-| End time | `max-time=` (default `2h`); no unbounded loop: [loop-limits](../../chains/plan-implement-review/references/loop-limits.md) |
+| End time | `max-time=` (default `2h`); no unbounded loop: [loop-limits](../../../../rules/loop-limits.md) |
 | Quiet ticks | Say nothing. Report only state changes, ≤3 lines |
 
 ## Stop when

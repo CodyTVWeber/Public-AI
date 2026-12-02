@@ -62,7 +62,7 @@ Starting mid-chain needs that phase's input. Missing → ask once.
 ## 0. Setup
 
 1. Parse args: `skills/development/chains/plan-implement-review/scripts/pir-args.sh "<args>"` → JSON `{phases, ticket, no_plan, implementer, fix_comments, max_rounds, window, cadence, max_time, forever_requested, task}`. Exit 2 (unknown phase, non-contiguous run, bad value) → ask once.
-   - Every loop (watch, deploy, monitor) has an end time: [loop-limits](../plan-implement-review/references/loop-limits.md). `forever_requested` true → ask the one confirmation there; else defaults.
+   - Every loop (watch, deploy, monitor) has an end time: [loop-limits](../../../../rules/loop-limits.md). `forever_requested` true → ask the one confirmation there; else defaults.
    - `ticket` null → plain branch names, commits `<type>: <desc>`.
    - `implementer` null → cheap tier of orchestrator's model family.
 2. Vague term in task → one-line flag: what was said, what it could mean, which you assume.

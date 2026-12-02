@@ -78,6 +78,7 @@ The gate covers commit-like and push-like commands per the guard row. Not caught
 - Conversation with humans (chat, voice, email, tickets, comments; not PR-only): [conversation](rules/conversation.md)
 - Frustration or vague "work harder": the agent's setup is the likely fault. Suggest rules, skills, hooks, model, effort, strategy, guidance, or `setup-repo`. Then cleanup rounds: extract shared copies, group by domain. Vague "better UI" also needs a reference screen and the terms for it: [frustration-fix-agent](rules/frustration-fix-agent.md)
 - Chase an issue to the root cause. Fix what this agent can. Exact human steps for the rest: [chase-root-cause](rules/chase-root-cause.md)
+- Every loop has an end time; unbounded only after `forever` twice: [loop-limits](rules/loop-limits.md)
 - Business-capability tree: top folders are spoken domains; nested folders inherit that context. Same part, 2 consumers → lift guideline into `shared/`; 3 → near-hard. No depth cap; a crowded folder → group deeper. Growing `shared/` is a smell; extract a generic kit (design system or other) once it has a shape. Agents lift, never sink: [business-capability-structure](rules/business-capability-structure.md)
 - Scripts are Bash or JavaScript: [scripting-languages](rules/scripting-languages.md)
 - Commit, push, open MR by default; merge in low-risk repos: [commit-and-ship](rules/commit-and-ship.md)

@@ -17,9 +17,9 @@ Tokens:
                         (orchestrator overlap, not a phase-order change). Merge waits for verify
   ticket=X implementer=X plan-builder=X fix-comments=yes|no max-rounds=N
   window=<n>s|m|h|d cadence=<n>s|m|h|d   monitor phase window and tick spacing (null when absent)
-  max-time=<n>s|m|h|d   end time of the watch and deploy loops (null when absent; defaults in loop-limits.md)
+  max-time=<n>s|m|h|d   end time of the watch and deploy loops (null when absent; defaults in rules/loop-limits.md)
   forever               window=forever or max-time=forever parses, sets forever_requested true. Honored
-                        only after a second explicit confirmation (orchestrator; references/loop-limits.md)
+                        only after a second explicit confirmation (orchestrator; rules/loop-limits.md)
   no-plan               skip the plan phase (checklist in the implementer prompt)
   plan-only | implement-only | review-only | verify-only   same as phases=plan | implement | review | verify
   anything else         joins the task text
