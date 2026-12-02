@@ -64,5 +64,14 @@ done
 run -h
 assert_rc "help" 0 "$rc"
 assert_contains "help names the cap" "$out" "288"
+assert_contains "help says duration required" "$out" "required"
+
+for args in "--forever-confirmed" "--forever-confirmed --start $start" "--duration 0m --forever-confirmed" \
+  "--duration 0 --forever-confirmed" "--duration Forever --forever-confirmed"; do
+  run $args
+  assert_rc "refused even when confirmed: $args" 2 "$rc"
+done
+run --duration forever --cadence 1h --start "$start"
+assert_contains "unconfirmed forever names the flag" "$out" "--forever-confirmed"
 
 finish

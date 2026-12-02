@@ -192,5 +192,14 @@ eq "explicit beats default" "$(field .phases)" '["review","verify","watch"]'
 "$S" a b >/dev/null 2>&1
 eq "two args rc" "$?" 2
 
+help="$("$S" -h 2>&1)"
+eq "help lists max-time" "$([[ "$help" == *"max-time=<n>s|m|h|d"* ]] && echo yes)" yes
+eq "help names forever" "$([[ "$help" == *forever_requested* ]] && echo yes)" yes
+run "x phases=watch,deploy max-time=forever window=2h"
+eq "window without monitor rc" "$rc" 2
+run "x phases=deploy,monitor max-time=2h window=forever"
+eq "window forever with max-time" "$(field .forever_requested)" true
+eq "max-time kept" "$(field .max_time)" '"2h"'
+
 echo "pir-args.test: pass=$pass fail=$fail"
 [[ $fail -eq 0 ]]
