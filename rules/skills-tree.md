@@ -4,7 +4,7 @@ Inherits [business-capability-structure](business-capability-structure.md): spok
 
 | Domain | Nodes under `skills/` |
 |---|---|
-| `development` | `plan` · `build` · `review` · `ship` · `chains` (each holds skills) |
+| `development` | `plan` · `build` · `review` · `ship` · `shared` · `chains` (each holds skills) |
 | `repo` | repo guardrails, risk tier and merge policy |
 | `understand` | explain, search, track what exists |
 | `writing` | outbound text, recorded speech |
@@ -16,6 +16,7 @@ Inherits [business-capability-structure](business-capability-structure.md): spok
 - Edges: `chains` → `plan`, `build`, `review`, `ship`; `review`, `ship` → `build/verify-change` (proof); `development` → `rules/`
 - Skill name = directory name = frontmatter `name`. The parent path is not part of the name
 - Each group folder has a `README.md`: one line per child; `start-here` stays at the top (router, not a domain)
-- `development/shared/`: none yet. Lift candidate: `chains/plan-implement-review/scripts` (used by `plan`, `build`, `ship`)
+- `development/shared/success`: shared predicate; callers are `build/verify-change` and `ship/monitor`
+- Lift candidate: `chains/plan-implement-review/scripts` (used by `plan`, `build`, `ship`)
 - Moves are their own commit; `scripts/lint/check-links.sh` must pass after
 - Enforced by: review; `check-links.sh`, `check-skill-catalog.sh`

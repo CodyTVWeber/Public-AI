@@ -1,5 +1,7 @@
 # Database watch
 
+The predicate is `skills/development/shared/success/scripts/define.sh --type database --where deployed`. This file is the procedure.
+
 Read-only. The change names each SELECT. The shape is shared.
 
 | Signal | Query returns | Fail |

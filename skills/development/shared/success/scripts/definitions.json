@@ -1,0 +1,56 @@
+{
+  "cross_layer": {
+    "status": "flagged",
+    "solved": false,
+    "note": "Each layer can pass and a failure between layers can still be missed. Record the flag. Do not reconcile the layers."
+  },
+  "types": {
+    "ui": {
+      "status": "defined",
+      "success": [
+        "The person finishes the named job on the screen",
+        "Empty, loading, error, and success states match the claim"
+      ],
+      "where": {
+        "local": { "route": "pr-proof", "evidence": ["image", "video", "log"] },
+        "deployed": { "route": "logging", "evidence": ["log"] }
+      }
+    },
+    "database": {
+      "status": "defined",
+      "success": [
+        "The stored object matches the claimed outcome",
+        "A read of that object shows the same claim a person would check"
+      ],
+      "where": {
+        "local": {
+          "route": "pr-proof",
+          "evidence": ["query", "script"],
+          "steps": ["BEFORE", "APPLIED", "AFTER", "ROLLED_BACK"]
+        },
+        "deployed": {
+          "route": "emulate-human-steps",
+          "evidence": ["query"],
+          "read_only": true,
+          "steps": ["BASELINE", "AFTER"]
+        }
+      }
+    },
+    "backend": {
+      "status": "noted",
+      "note": "Logging plus a trace id that correlates a request log to a session. No sub-skill.",
+      "where": {
+        "local": { "route": "pr-proof", "evidence": ["curl", "log"] },
+        "deployed": { "route": "logging", "evidence": ["log"], "trace_id": true }
+      }
+    },
+    "client": {
+      "status": "noted",
+      "note": "Deep client-side logic. Deployed signals are logs. No sub-skill.",
+      "where": {
+        "local": { "route": "pr-proof", "evidence": ["log", "video"] },
+        "deployed": { "route": "logging", "evidence": ["log"] }
+      }
+    }
+  }
+}
