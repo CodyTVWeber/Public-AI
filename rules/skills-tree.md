@@ -13,7 +13,8 @@ Inherits [business-capability-structure](business-capability-structure.md): spok
 | `experimental` | in development; not linked by `--skills all` |
 
 - `plan` holds `align` → `ticket` → `write-plan`; `ticket` runs only when no ticket exists
-- Edges: `chains` → `plan`, `build`, `review`, `ship`; `review`, `ship` → `build/verify-change` (proof); `development` → `rules/`
+- `intake` holds `intake-logs`; an admitted log line hands a ticket to `chains`
+- Edges: `intake` → `chains`; `chains` → `plan`, `build`, `review`, `ship`; `review`, `ship` → `build/verify-change` (proof); `development` → `rules/`
 - Skill name = directory name = frontmatter `name`. The parent path is not part of the name
 - Each group folder has a `README.md`: one line per child; `start-here` stays at the top (router, not a domain)
 - `development/shared/`: none yet. Lift candidate: `chains/plan-implement-review/scripts` (used by `plan`, `build`, `ship`)

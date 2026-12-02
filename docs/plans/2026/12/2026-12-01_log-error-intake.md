@@ -2,7 +2,7 @@
 
 Date: 2026-12-01
 **Branch:** `cursor/log-error-intake-8bb9`
-**Status:** draft
+**Status:** implemented
 
 ## Context
 

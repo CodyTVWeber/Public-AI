@@ -29,7 +29,10 @@ test('admitted error line prints ticket and spawn and writes files', () => {
   assert.equal(out.ticket.source, 'logs');
   assert.equal(out.ticket.kind, 'bug');
   assert.equal(out.ticket.title, 'api: unhandled boom');
+  assert.equal(out.ticket.source_id, out.ticket.fingerprint);
+  assert.match(out.ticket.fingerprint, /^[a-f0-9]{64}$/);
   assert.equal(out.spawn.flow, 'plan-implement-review');
+  assert.deepEqual(out.spawn.phases, ['plan', 'implement', 'review']);
 });
 
 test('info level yields empty stdout and no files', () => {
