@@ -7,7 +7,7 @@ Usage: pir-args.sh [--default PHASES] "<argstring>"
   Parses a plan-implement-review argument string into JSON on stdout:
   {phases[],ticket,plan_builder,no_plan,implementer,fix_comments,max_rounds,window,cadence,task}
 Tokens:
-  phases=<list|alias>   comma list of align,ticket,plan,implement,review,verify,watch,monitor
+  phases=<list|alias>   comma list of align,ticket,plan,implement,review,verify,watch,deploy,monitor
                         (contiguous, in order; ticket optional between align and plan)
                         or an alias. verify is inserted after
                         review when the list includes watch and lacks verify.
@@ -18,9 +18,9 @@ Tokens:
   no-plan               skip the plan phase (checklist in the implementer prompt)
   plan-only | implement-only | review-only | verify-only   same as phases=plan | implement | review | verify
   anything else         joins the task text
-Aliases: a align | t ticket | ap align-plan | apir | apirv | apirw | apirvw | apirwm
-         atpir | atpirw | atpirvw | atpirwm | atpirvwm (align, ticket, then the rest)
-         m monitor | pi plan-implement | ir implement-review | rw review-watch
+Aliases: a align | t ticket | ap align-plan | apir | apirv | apirw | apirvw | apirvwdm
+         atpir | atpirw | atpirvw | atpirwdm | atpirvwdm (align, ticket, then the rest)
+         d deploy | m monitor | pi plan-implement | ir implement-review | rw review-watch
          pir | pirv | pirw | pirvw | irw | verify
 --default PHASES  phases when none given (default: plan,implement,review,verify,watch)
 Exit: 0 ok, 2 usage / unknown phase / bad value
@@ -37,13 +37,14 @@ alias_phases() {
     t) echo "ticket" ;;
     atpir) echo "align,ticket,plan,implement,review" ;;
     atpirw|atpirvw) echo "align,ticket,$ALL" ;;
-    atpirwm|atpirvwm) echo "align,ticket,$ALL,monitor" ;;
+    atpirwdm|atpirvwdm) echo "align,ticket,$ALL,deploy,monitor" ;;
     ap|align-plan) echo "align,plan" ;;
     apir|align-plan-implement-review) echo "align,plan,implement,review" ;;
     apirv) echo "align,plan,implement,review,verify" ;;
     apirw|apirvw|align-plan-implement-review-watch) echo "align,$ALL" ;;
+    d) echo "deploy" ;;
     m) echo "monitor" ;;
-    apirwm|align-plan-implement-review-watch-monitor) echo "align,$ALL,monitor" ;;
+    apirvwdm|align-plan-implement-review-watch-deploy-monitor) echo "align,$ALL,deploy,monitor" ;;
     pi|plan-implement) echo "plan,implement" ;;
     ir|implement-review) echo "implement,review" ;;
     rw|review-watch) echo "review,watch" ;;
@@ -65,7 +66,8 @@ phase_index() {
     review) echo 4 ;;
     verify) echo 5 ;;
     watch) echo 6 ;;
-    monitor) echo 7 ;;
+    deploy) echo 7 ;;
+    monitor) echo 8 ;;
     *) return 1 ;;
   esac
 }

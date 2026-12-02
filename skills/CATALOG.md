@@ -8,13 +8,13 @@ Every skill in this pack, one class. Classes come from `skills/repo/setup-repo/a
 | `align` | core | Agree the work with the human before planning |
 | `apir` | aliases | Align through review |
 | `apirvw` | aliases | Align through watch |
+| `apirvwdm` | aliases | Align through monitor |
 | `apirw` | aliases | Align through watch |
-| `apirwm` | aliases | Align through monitor |
 | `atpir` | aliases | Align, ticket, plan, implement, review |
 | `atpirvw` | aliases | Align, ticket, through watch |
-| `atpirvwm` | aliases | Align, ticket, through monitor |
+| `atpirvwdm` | aliases | Align, ticket, through monitor |
 | `atpirw` | aliases | Align, ticket, through watch |
-| `atpirwm` | aliases | Align, ticket, through monitor |
+| `atpirwdm` | aliases | Align, ticket, through monitor |
 | `calendar-facts` | other | Calendar events that carry their own facts |
 | `check-work` | other | A verification pass over a diff |
 | `code-review` | aliases | Strict maintainability review |
