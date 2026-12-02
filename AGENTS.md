@@ -84,6 +84,7 @@ The gate covers commit-like and push-like commands per the guard row. Not caught
 - Business-capability tree: top folders are spoken domains; nested folders inherit that context. Same part, 2 consumers → lift guideline into `shared/`; 3 → near-hard. No depth cap; a crowded folder → group deeper. Growing `shared/` is a smell; extract a generic kit (design system or other) once it has a shape. Agents lift, never sink: [business-capability-structure](rules/business-capability-structure.md)
 - Scripts are Bash or JavaScript: [scripting-languages](rules/scripting-languages.md)
 - Commit, push, open MR by default; merge in low-risk repos: [commit-and-ship](rules/commit-and-ship.md)
+- Low-risk or `yolo` repo: act, then report; ask only on a real blocker: [bias-to-action](rules/bias-to-action.md)
 - Root `.mr-size` = `risk: low`: each size hard block (app, support, docs) → advisory. Low-risk repos only ([small-mrs](rules/small-mrs.md#low-risk-repos))
 - Root `.func-size` = `size: b`: function-length profile `b` (warn 20 / error 40). `a` is 40/80, `c` is 50/100 ([clean-code](rules/clean-code.md))
 

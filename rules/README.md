@@ -24,6 +24,7 @@ Canonical, repo-independent rules. Copy into any project's `.ai/rules/`, or boot
 | [business-capability-structure.md](business-capability-structure.md) | Business-capability tree; 2/3 DRY; nest when a folder is crowded (no depth cap); extract generic kits from `shared/`; agents lift, never sink. | review |
 | [skills-tree.md](skills-tree.md) | Skill domains, nodes, edges under `skills/`; inherits the parent rule. | review, `scripts/lint/check-links.sh` |
 | [conversation.md](conversation.md) | Human interaction on every channel; index into `conversation/`. Not PR-body-only. | agent judgment |
+| [bias-to-action.md](bias-to-action.md) | Low-risk or `yolo` repo: change, commit, merge, push without a confirmation round; ask only on a real blocker. | agent judgment |
 | [chase-root-cause.md](chase-root-cause.md) | Follow an issue to the root cause; fix what this agent can; exact human steps for the rest. | agent judgment |
 | [loop-limits.md](loop-limits.md) | Every loop has an end time; `forever` only when said twice. | `pir-args.sh`, `pir-state.sh`, `window.sh` |
 
