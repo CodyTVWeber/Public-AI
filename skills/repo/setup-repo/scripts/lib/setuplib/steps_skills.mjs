@@ -32,7 +32,15 @@ function linkSteps(ctx) {
     const reason = "symlinks " + changes.length + " skills from the Public-AI clone into .ai/skills (and .claude/skills), one .git/info/exclude entry per link";
     steps.unshift(new Step("skills", "create", LINK_PATH, reason, { run: () => applyLinks(ctx.root, links), extra }));
   } else steps.unshift(new Step("skills", "skip", LINK_PATH, "skill links already in place", { extra }));
-  return [...renameSteps(ctx, renamed, names), ...steps];
+  return [...renameSteps(ctx, { renamed, names }), ...steps];
+}
+
+function renameSteps(ctx, rename) {
+  return rename.renamed.filter((entry) => !rename.names.includes(entry.old)).map(({ old, now }) => {
+    const id = "skills-rename:" + old;
+    if (!ctx.options.upgrade) return new Step(id, MANUAL, LINK_PATH + old, "skill renamed to " + now + ": rerun with --upgrade");
+    return new Step(id, "merge", LINK_PATH + old, "skill renamed to " + now + ": removes the old links", { run: () => removeOldLinks(ctx.root, old) });
+  });
 }
 
 function removeOldLinks(root, name) {
@@ -40,14 +48,6 @@ function removeOldLinks(root, name) {
     const file = path.join(root, dir, name);
     if (lexists(file) && fs.lstatSync(file).isSymbolicLink()) fs.unlinkSync(file);
   }
-}
-
-function renameSteps(ctx, renamed, names) {
-  return renamed.filter((entry) => !names.includes(entry.old)).map(({ old, now }) => {
-    const id = "skills-rename:" + old;
-    if (!ctx.options.upgrade) return new Step(id, MANUAL, LINK_PATH + old, "skill renamed to " + now + ": rerun with --upgrade");
-    return new Step(id, "merge", LINK_PATH + old, "skill renamed to " + now + ": removes the old links", { run: () => removeOldLinks(ctx.root, old) });
-  });
 }
 
 function conflictSteps(links) {
