@@ -33,6 +33,8 @@ Every skill in this pack, one class. Classes come from `skills/repo/setup-repo/a
 | `ir` | aliases | Implement, then review |
 | `irw` | aliases | Implement, review, then watch the PR |
 | `monitor` | support | Watch a deployed change for a set window |
+| `monitor-database` | support | Post-deploy database signals as read-only checks, via the shared success predicate |
+| `monitor-ui` | support | Post-deploy UI signals from logs, via the shared success predicate |
 | `outline-output` | other | Dense outline form for agent output |
 | `payments` | other | Estimated, agreed, and receipted amounts |
 | `pi` | aliases | Plan, then implement |
@@ -61,6 +63,7 @@ Every skill in this pack, one class. Classes come from `skills/repo/setup-repo/a
 | `review-watch` | aliases | Review, then watch the PR |
 | `rw` | aliases | Review, then watch the PR |
 | `setup-repo` | other | Bootstrap guardrails shaped to the repo |
+| `success` | support | Whether a UI or database change succeeded |
 | `start-here` | design | Route a task to one skill |
 | `tdd` | design | Failing test first, at a named seam |
 | `ticket` | support | Create a tracker ticket from the align docs |
@@ -69,6 +72,8 @@ Every skill in this pack, one class. Classes come from `skills/repo/setup-repo/a
 | `ui-interaction` | experimental | How a person moves through a screen |
 | `verify` | aliases | Prove the change on the pull request |
 | `verify-change` | support | Proof in the PR body |
+| `verify-database` | support | PR proof for a database change, via the shared success predicate |
+| `verify-ui` | support | PR proof for a UI change, via the shared success predicate |
 | `watch` | core | Watch a PR until the pipeline is green |
 | `watch-mr-pipeline` | other | Watch a PR pipeline on a schedule |
 | `weekend-list` | other | A printable weekend checklist |

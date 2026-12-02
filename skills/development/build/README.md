@@ -8,3 +8,5 @@ Build the plan and prove the change.
 | [implement](implement/SKILL.md) | Build the plan and open the PR |
 | [verify](verify/SKILL.md) | Prove the change on the pull request |
 | [verify-change](verify-change/SKILL.md) | Proof in the PR body |
+| [verify-database](verify-database/SKILL.md) | PR proof for a database change, via the shared success predicate |
+| [verify-ui](verify-ui/SKILL.md) | PR proof for a UI change, via the shared success predicate |

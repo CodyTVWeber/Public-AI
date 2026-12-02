@@ -42,7 +42,7 @@ exit 0 ok, 1 check failed, 2 usage, 3 precondition.
 | `--force` | overwrite differing files (default: keep and report a `manual` step) |
 | `--yes` | apply on a working tree with uncommitted changes |
 
-Skill sets: `core` (default: `write-plan`, `align`, `implement`, `review`, `watch`, `plan-implement-review-watch`, plus the support skills they call: `plan-implement-review`, `verify-change`, `ticket`, `monitor`, eleven `review-*` stage skills, and `review-proof` as the verify check),
+Skill sets: `core` (default: `write-plan`, `align`, `implement`, `review`, `watch`, `plan-implement-review-watch`, plus the support skills they call: `plan-implement-review`, `verify-change`, `verify-database`, `verify-ui`, `success`, `ticket`, `monitor`, `monitor-database`, `monitor-ui`, eleven `review-*` stage skills, and `review-proof` as the verify check),
 `core+aliases` (core plus the one-line aliases `pirw`, `pirvw`, `ir`, `irw`, `rw`, `pi`, `pir`, `review-watch`, `implement-review`,
 `implement-review-watch`, `plan-implement`, `plan`, `verify`, `apir`, `apirw`, `apirvw`, `apirwm`, `atpir`, `atpirw`, `atpirvw`, `atpirwm`, `atpirvwm`, `code-review`), `all` (every skill with a `SKILL.md`), `none`, or a comma list of names.
 Aliases overlap plugin skills of the same name, so they stay opt-in. One `.git/info/exclude` entry per link
@@ -215,7 +215,7 @@ scripts/install.sh          the one file writer (rules, scripts, hooks, add-on c
 scripts/lib/                Node modules behind the wrappers (setuplib/*.mjs)
 assets/rules                clean-code.md, ban-comments.md, ban-worktrees.md, docs-current-or-dated.md, small-mrs.md, research-latest-main.md
 assets/scripts              check-mr-size.sh, check-mr-size-app.sh, check-mr-size-support.sh, check-mr-size-docs.sh,
-                            check-clean-code.sh, claude-pre-tool-guard.sh, post-git-check.sh,
+                            omit-generated.sh, check-clean-code.sh, claude-pre-tool-guard.sh, post-git-check.sh,
                             pre-push-gate.sh, git-scan.sh, lint-docs.sh, code-quality-check.sh
 assets/scripts/cleancode    the analyzer package (lexer, language structure, rules, git diff, hooks, CLI)
 assets/scripts/gitscan      shared git-command scanner used by the guards and the post-git check

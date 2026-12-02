@@ -16,6 +16,8 @@ App bands: ≤ 200 ideal, 201-400 fine, 401-800 warn, > 800 block. Support is th
 
 A file matches the first row that fits: docs, then support, then app. A rename counts as the destination. Tests that sit with the app count as app.
 
+Omitted from every budget: lockfiles (`package-lock.json`, `npm-shrinkwrap.json`, `yarn.lock`, `pnpm-lock.yaml`, `bun.lock`, `bun.lockb`, `go.sum`, `composer.lock`, `Gemfile.lock`, `Cargo.lock`, `poetry.lock`, `Pipfile.lock`, `flake.lock`, `*.lock`, `*lock.json`, `*lock.yaml`), snapshots (`*.snap`), minified (`*.min.js`, `*.min.css`), and generated paths (`generated/`, `__generated__/`, `*.generated.*`).
+
 Env, per check: `MR_SIZE_SOFT` / `MR_SIZE_HARD` (app), `MR_SIZE_SUPPORT_SOFT` / `MR_SIZE_SUPPORT_HARD`, `MR_SIZE_DOCS_SOFT` / `MR_SIZE_DOCS_HARD`.
 
 Write inside these budgets while editing. pre-push and MR creation fail when any check is over its hard cap, until the change is split.

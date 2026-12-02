@@ -10,8 +10,13 @@
   "support": [
     "plan-implement-review",
     "verify-change",
+    "verify-database",
+    "verify-ui",
     "ticket",
     "monitor",
+    "monitor-database",
+    "monitor-ui",
+    "success",
     "review-plan",
     "review-logic",
     "review-non-happy-logic",

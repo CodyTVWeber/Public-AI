@@ -43,9 +43,20 @@ Standalone `/verify` with no prior atdd/script implementers: run what exists; st
 
 Use `kinds.json` already in the plan folder. Menu: [kinds](references/kinds.md). Empty `kinds: []` means no product evidence. `diff-scope.sh` is a hint when the file is missing.
 
+## Change types
+
+Timing is the pull request, before merge. The predicate is `skills/development/shared/success/scripts/define.sh`. Record `cross_layer` from stdout; do not reconcile layers.
+
+| Type | Sub-skill |
+| --- | --- |
+| UI | [`verify-ui`](../verify-ui/verify-ui.md) |
+| Database | [`verify-database`](../verify-database/verify-database.md) |
+| Backend | no sub-skill; `status: noted`. Kinds `curl` and `log` still apply |
+| Client | no sub-skill; `status: noted`. Kinds `log` and `video` still apply |
+
 ## Database
 
-A diff that adds or replaces a database object loads [database](references/database.md). Proof is the reviewer script stdout (BEFORE, APPLIED, AFTER, ROLLED_BACK). A unit test that reads one migration file is not that proof.
+A diff that adds or replaces a database object loads [`verify-database`](../verify-database/verify-database.md). Procedure lines stay in [database](references/database.md).
 
 ## No product evidence
 
