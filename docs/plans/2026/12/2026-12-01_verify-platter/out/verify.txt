@@ -8,5 +8,5 @@ passed=36 failed=0
 PASS test-checks.sh
 {"violations":[]}
 PASS check-pyramid.sh
-{"ok":true,"missing":[],"kinds":["script","diagram"],"files":[{"path":"evidence.md","bytes":125},{"path":"kinds.json","bytes":102},{"path":"out/verify.txt","bytes":264},{"path":"verify.sh","bytes":1136}]}
+{"ok":true,"missing":[],"kinds":["script","diagram"],"files":[{"path":"evidence.md","bytes":166},{"path":"kinds.json","bytes":102},{"path":"out/verify.txt","bytes":264},{"path":"verify.sh","bytes":1136}]}
 PASS check-evidence-dir.sh
