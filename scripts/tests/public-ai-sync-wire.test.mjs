@@ -476,7 +476,7 @@ function writeTree(dir, files) {
     const path = join(dir, rel);
     mkdirSync(dirname(path), { recursive: true });
     writeFileSync(path, body);
-    if (rel.endsWith(".sh")) chmodSync(path, EXEC_MODE);
+    if (/\.(sh|mjs)$/.test(rel)) chmodSync(path, EXEC_MODE);
   }
 }
 
