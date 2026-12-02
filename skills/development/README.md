@@ -10,4 +10,4 @@ One turn of the flywheel: agree the work, make the change, and feed the result f
 | [ship](ship/README.md) | Watch the pull request, then the deployed result. That result is the next input. |
 | [shared](shared/README.md) | Predicates and modules build and ship both use. |
 | [chains](chains/README.md) | One turn, and shorter ranges, over plan, implement, review, verify, watch. |
-| [intake](intake/README.md) | Admit external signals as the next input. |
+| [intake](intake/README.md) | Normalize a signal and route it to plan or align. |
