@@ -8,6 +8,7 @@ Split: [muscles-and-skeleton.md](muscles-and-skeleton.md). A script's result is 
 | Docs: current state or dated snapshot | `lint-docs.sh` |
 | MR size | `check-mr-size.sh` |
 | Script language | `check-languages.sh` |
+| DB outcome in tests | `check-db-outcome.sh` |
 | Copy drift | `check-copies.sh` |
 
 - Repo-local `lint-clean-code.sh BASE` runs the comment and banner grep, then the same `code-quality-check.sh` rules

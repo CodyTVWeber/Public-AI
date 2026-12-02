@@ -16,6 +16,7 @@ One stage of [review](../review/review.md). Findings: format per [review](../rev
 - Transactions cover writes that must succeed together. Queries parameterized
 - Code rollback leaves data readable. No data loss on revert
 - Personal or sensitive columns named, protected, retention covered
+- Behavior of a migration is a query after every migration, not the file text
 
 ## Not here
 
