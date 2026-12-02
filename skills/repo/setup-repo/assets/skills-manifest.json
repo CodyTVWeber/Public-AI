@@ -63,6 +63,9 @@
   ],
   "experimental": [
     "context-reuse",
+    "intake",
+    "intake-bugs",
+    "intake-ci",
     "intake-logs",
     "ui",
     "ui-craft",

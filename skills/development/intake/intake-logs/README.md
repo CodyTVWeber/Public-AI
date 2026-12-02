@@ -1,1 +1,1 @@
-Admits matching NDJSON log lines into plan-implement-review via `scripts/intake-log.mjs`.
+Turns a matching error log line into an intake signal.
