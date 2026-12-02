@@ -3,7 +3,7 @@ set -euo pipefail
 
 usage() {
   cat <<'USAGE'
-Usage: new-doc.sh spec|adr|glossary|alignment <topic> [--slug S] [--date YYYY-MM-DD] [--root DIR]
+Usage: new-doc.sh spec|adr|glossary|alignment|architecture <topic> [--slug S] [--date YYYY-MM-DD] [--root DIR]
        new-doc.sh -h|--help
 
 Scaffolds one doc from assets/templates and prints JSON:
@@ -114,7 +114,7 @@ parse_args() {
 }
 
 validate() {
-  case "$KIND" in spec|adr|glossary|alignment) ;; *) usage >&2; exit 2 ;; esac
+  case "$KIND" in spec|adr|glossary|alignment|architecture) ;; *) usage >&2; exit 2 ;; esac
   [[ -n "$TOPIC" && -n "$(slugify "$TOPIC")" ]] || die "topic needed"
   [[ "$DATE" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || die "bad --date: $DATE"
   ROOT="${ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}"

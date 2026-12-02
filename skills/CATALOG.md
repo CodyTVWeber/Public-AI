@@ -5,7 +5,7 @@ Every skill in this pack, one class. Classes come from `skills/repo/setup-repo/a
 | Skill | Class | Does |
 | --- | --- | --- |
 | `ai-risk` | other | Risk tier and merge policy before a ship |
-| `align` | core | Agree the work with the human before planning |
+| `align` | core | Two-way context conversation before planning |
 | `apir` | aliases | Align through review |
 | `apirvw` | aliases | Align through watch |
 | `apirw` | aliases | Align through watch |

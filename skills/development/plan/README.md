@@ -4,7 +4,7 @@ Agree the work and write the plan.
 
 | Skill | Does |
 |---|---|
-| [align](align/SKILL.md) | Agree the work with the human before planning |
+| [align](align/SKILL.md) | Two-way context conversation before planning |
 | [ticket](ticket/SKILL.md) | Create a tracker ticket from the align docs when none exists |
 | [plan](plan/SKILL.md) | Alias of write-plan |
 | [write-plan](write-plan/SKILL.md) | Write the plan, then open the PR |
