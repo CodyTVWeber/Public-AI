@@ -26,6 +26,12 @@ Work from a **tracker task** (e.g. Asana): follow [`../plan-implement-review/ref
 - Read existing comments **before** writing. If they already point at a plan/PR for this task, reuse it (overrides "always a new branch" in §0)
 - After the plan PR exists, post **one Plan** comment. No task, no comments
 
+## Pull first (Kanban)
+
+1. Board exists (tracker not `none`): WIP check before any new card. `skills/development/plan/ticket/scripts/board-read.sh` (Jira, Linear: read the board through the host MCP into its `--help` shape) piped to `board-wip.sh [--wip NAME] [--ready NAME]`
+   - Exit 1: at the limit. Refuse a new card; name the in-progress cards; stop. Exit 3: no limit on the board; ask the human once, rerun with `--limit N`, reuse it this session
+   - Exit 0: no task named → take `next` (top Ready card) as the ticket. A named task or ticket replaces `next`, never the check
+
 ## Align first
 
 1. `skills/development/plan/align/scripts/assess.sh "<task>"` (absent → skip). `suggest_align` true → say why in one line (`reasons`), run [`align`](../align/align.md). Do not plan until `Aligned: yes`. Declined → write "align skipped by user" in Context

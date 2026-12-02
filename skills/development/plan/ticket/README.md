@@ -21,6 +21,6 @@ Symlink or copy this directory into the agent's skills folder. `SKILL.md` points
 | Path | Holds |
 |---|---|
 | `ticket.md` | playbook |
-| `scripts/` | `find-ticket.sh`, `draft-ticket.mjs` (+ `draft-lib.mjs`), `detect-tracker.sh`, `tests/` |
+| `scripts/` | `find-ticket.sh`, `draft-ticket.mjs` (+ `draft-lib.mjs`), `detect-tracker.sh`, `board-read.sh` and `board-wip.sh` (WIP check for the pull in `write-plan`), `tests/` |
 
 Run all tests: `scripts/tests/run-all.sh` in the repo root.

@@ -46,6 +46,8 @@ Each prints JSON, has `--help`. Exit 0 ok, 1 check failed, 2 usage, 3 preconditi
 | `scripts/find-ticket.sh [--ticket T] [--branch B] [--dir D]` | `{found, ticket, source}`; exit 1 when none |
 | `scripts/draft-ticket.mjs <topic dir> [--attribution T] [--markdown]` | `{title, body, labels?}` from `alignment.md` + `spec.md` |
 | `scripts/detect-tracker.sh [--remote URL] [--clis LIST]` | `{tracker: jira\|gitlab\|github\|linear\|none, how}` |
+| `scripts/board-read.sh [--tracker T] [--board ID] [--project N --owner O]` | Board as `{tracker, columns[{name, limit, cards}]}` (GitLab, GitHub; Jira and Linear via MCP, exit 3) |
+| `scripts/board-wip.sh [BOARD] [--wip NAME] [--ready NAME] [--limit N]` | WIP check for `write-plan`'s pull: exit 0 with `next` card, 1 at the limit, 3 no limit (ask) |
 
 ## Related
 
