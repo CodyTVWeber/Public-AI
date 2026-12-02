@@ -79,11 +79,6 @@ check_proof_header() {
   [ "$rows" -ge 3 ] || missing+=("Proof: at least one table row under the header")
 }
 
-proof_needs_fence() {
-  local kind="$1"
-  case "$kind" in script|curl|query|log) return 0 ;; *) return 1 ;; esac
-}
-
 check_proof_fences() {
   has_header "Proof" || return 0
   p="$(section Proof)"
@@ -92,9 +87,24 @@ check_proof_fences() {
   while IFS= read -r k; do
     [ -n "$k" ] || continue
     proof_needs_fence "$k" || continue
-    printf '%s\n' "$p" | awk '/^```/{if(!done){if($0!~/mermaid/)done=1}} END{exit !done}' || \
-      missing+=("Proof: stdout fence required for kind $k")
+    printf '%s\n' "$p" | proof_has_stdout || missing+=("Proof: stdout fence required for kind $k")
   done <<<"$kinds"
+}
+
+proof_needs_fence() {
+  local kind="$1"
+  case "$kind" in script|curl|query|log) return 0 ;; *) return 1 ;; esac
+}
+
+proof_has_stdout() {
+  awk '
+    /^```/ {
+      if (open) { open = 0; next }
+      open = 1
+      if ($0 !~ /^```mermaid/) found = 1
+    }
+    END { exit !found }
+  '
 }
 
 check_try_it() {

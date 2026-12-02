@@ -179,6 +179,12 @@ out="$("$tool" "$TMPROOT/noscriptfence.md")"; rc=$?
 assert_rc "script kind no fence fails" 1 $rc
 assert_contains "stdout fence" "$(printf '%s' "$out" | jq -r '.missing | join(" ")')" "stdout fence"
 
+awk '/^## Try it$/{print "```mermaid"; print "A --> B"; print "```"; print ""} 1' \
+  "$TMPROOT/noscriptfence.md" > "$TMPROOT/mermonly.md"
+out="$("$tool" "$TMPROOT/mermonly.md")"; rc=$?
+assert_rc "mermaid fence is not stdout" 1 $rc
+assert_contains "mermaid is not stdout" "$(printf '%s' "$out" | jq -r '.missing | join(" ")')" "stdout fence"
+
 out="$("$tool" "$template")"; rc=$?
 assert_rc "unfilled template fails" 1 $rc
 assert_eq "template missing list not empty" true "$(printf '%s' "$out" | jq '.missing | length > 0')"

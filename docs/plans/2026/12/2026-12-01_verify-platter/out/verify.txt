@@ -1,6 +1,6 @@
 define.test.sh: 74 passed, 0 failed
 PASS define.test.sh
-check-pr-body.test.sh: 26 passed, 0 failed
+check-pr-body.test.sh: 28 passed, 0 failed
 PASS check-pr-body.test.sh
 diff-scope.test.sh: pass=29 fail=0
 PASS diff-scope.test.sh
