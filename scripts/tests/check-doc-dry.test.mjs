@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -52,6 +52,14 @@ test("clean docs pass", () => {
     const out = lint(dir, ".");
     assert.equal(out.rc, 0);
     assert.deepEqual(out.violations, []);
+  });
+});
+
+test("a symlinked doc is not a duplicate of its target", () => {
+  withDir((dir) => {
+    put(dir, "skill/guide.md", `# A\n\n${FACT}\n`);
+    symlinkSync("guide.md", join(dir, "skill", "entry.md"));
+    assert.deepEqual(lint(dir, ".").violations, []);
   });
 });
 

@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { existsSync, lstatSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative, resolve, sep } from "node:path";
 import { UsageError, git } from "./common.mjs";
 import { DEFAULT_IGNORE, keepDoc } from "./config.mjs";
@@ -19,7 +19,7 @@ export function listRepoDocs(dir) {
 }
 
 export function loadDocs(files, config) {
-  return files.filter((abs) => keepDoc(abs, config) && existsSync(abs)).map((abs) => loadDoc(abs, config.root));
+  return files.filter((abs) => keepDoc(abs, config) && isRegularFile(abs)).map((abs) => loadDoc(abs, config.root));
 }
 
 export function changedLines(spec) {
@@ -28,6 +28,10 @@ export function changedLines(spec) {
   if (!tracked || !tracked.trim()) return null;
   const diff = git(["diff", "-U0", "--no-color", ...spec.diffBase, "--", rel], spec.root);
   return diff === null ? null : addedLines(diff);
+}
+
+function isRegularFile(abs) {
+  return existsSync(abs) && lstatSync(abs).isFile();
 }
 
 function walk(dir) {
