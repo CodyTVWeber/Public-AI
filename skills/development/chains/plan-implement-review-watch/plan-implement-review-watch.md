@@ -1,12 +1,12 @@
 ---
 name: plan-implement-review-watch
-description: Run the full chain [align → [ticket →]] plan → implement → review → verify → watch [→ monitor] as separate skills, with a capped fix loop, a distinct verify stage after review, a final watch, and an optional post-deploy monitor. Use for "plan implement review watch", /plan-implement-review-watch, /pirw or /pirvw, /apir to start with align and stop after review, /apirw or /apirvw to start with align, /atpirw or /atpirvwm to add the ticket phase after align, or /apirwm to end with monitor.
+description: Run the full chain [align → [ticket →]] plan → implement → review → verify → watch [→ deploy → monitor] as separate skills, with a capped fix loop, a distinct verify stage after review, a pre-merge watch (which may start during verify), a post-merge deploy watch, and a post-deploy monitor. Use for "plan implement review watch", /plan-implement-review-watch, /pirw or /pirvw, /apir to start with align and stop after review, /apirw or /apirvw to start with align, /atpirw or /atpirvwdm to add the ticket phase after align, or /apirvwdm for the whole line through monitor.
 argument-hint: "<task> [phases=align,ticket,plan,implement,review,verify,watch,monitor] [ticket=X] [no-plan] [implementer=<cheap model>] [fix-comments=yes] [max-rounds=3] [window=1h] [cadence=10m]"
 ---
 
 # Plan → Implement → Review → Verify → Watch
 
-Orchestrator drives. Each phase = own skill, run in order. Extends [plan-implement-review](../plan-implement-review/) with a [`verify-change`](../../build/verify-change/verify-change.md) stage after review, then watch. Letters: P, I, R, V, W (PIRVW; APIRVW when align is on).
+Orchestrator drives. Each phase = own skill, run in order. Extends [plan-implement-review](../plan-implement-review/) with a [`verify-change`](../../build/verify-change/verify-change.md) stage after review, then watch. Letters: P, I, R, V, W, D, M (PIRVW; APIRVW when align is on; APIRVWDM is the whole line).
 
 | Phase | Skill | Who runs it |
 |---|---|---|
@@ -18,12 +18,13 @@ Orchestrator drives. Each phase = own skill, run in order. Extends [plan-impleme
 | D Fix | `implement` again | Same implementer, resumed with `review-roundN.md` |
 | E Gate | `skills/development/chains/plan-implement-review/scripts/regression-gate.sh` (`review` §4) | Orchestrator |
 | V Verify | `verify-change` (alias `verify`) | Orchestrator |
-| F Watch | `watch` | Orchestrator, self-paced |
-| G Monitor | `monitor` | Orchestrator, self-paced, read-only, starts after change deployed to PROD |
+| F Watch | `watch` | Orchestrator, self-paced. Pre-merge only: PR pipeline and review threads; ends at merged or closed |
+| G Deploy | `deploy` | Orchestrator, self-paced, read-only. Post-merge: merge → default-branch pipeline → release/deploy to PROD |
+| H Monitor | `monitor` | Orchestrator, self-paced, read-only, starts after `deploy` proves the change is live in PROD |
 
 ## Phases and aliases
 
-`phases=` picks a contiguous run of the eight skills; `ticket` is optional between `align` and `plan`. Default `plan` through `watch` (PIRVW). `align`, `ticket` (letter `t`), and `monitor` only when asked. `pir-args` inserts `verify` after `review` only when the run includes watch and lacks verify. Aliases only set it:
+`phases=` picks a contiguous run of the nine skills; `ticket` is optional between `align` and `plan`. Default `plan` through `watch` (PIRVW). `align`, `ticket` (letter `t`), `deploy` (`d`), and `monitor` (`m`) only when asked. `pir-args` inserts `verify` after `review` only when the run includes watch and lacks verify. Aliases only set it:
 
 | Phases | Short | Long |
 |---|---|---|
@@ -37,15 +38,16 @@ Orchestrator drives. Each phase = own skill, run in order. Extends [plan-impleme
 | implement → review → verify → watch | `irw` | `implement-review-watch` |
 | plan → implement → review → verify → watch | `pirw`, `pirvw` | `plan-implement-review-watch` |
 | align → plan → implement → review → verify → watch | `apirw`, `apirvw` | — |
-| align → plan → implement → review → verify → watch → monitor | `apirwm` | — |
+| align → plan → implement → review → verify → watch → deploy → monitor | `apirvwdm` | — |
 | align → ticket → plan → implement → review | `atpir` | — |
 | align → ticket → plan → implement → review → verify → watch | `atpirw`, `atpirvw` | — |
-| align → ticket → plan → implement → review → verify → watch → monitor | `atpirwm`, `atpirvwm` | — |
+| align → ticket → plan → implement → review → verify → watch → deploy → monitor | `atpirwdm`, `atpirvwdm` | — |
 | ticket | `t` | — |
 | verify | `verify` | `verify-change` |
+| deploy | `d` | — |
 | monitor | `m` | — |
 
-`plan` alone = `write-plan` (same as `phases=plan`). Other runs via `phases=`, e.g. `phases=align,plan`, `phases=align`, `phases=watch,monitor`.
+`plan` alone = `write-plan` (same as `phases=plan`). Other runs via `phases=`, e.g. `phases=align,plan`, `phases=align`, `phases=deploy,monitor`.
 
 Starting mid-chain needs that phase's input. Missing → ask once.
 - align: task or document
@@ -54,6 +56,7 @@ Starting mid-chain needs that phase's input. Missing → ask once.
 - review: branch/PR (+ plan)
 - verify: branch/PR (+ plan path)
 - watch: PR/MR number
+- deploy: merged PR/MR number (or merge commit)
 - monitor: proof of PROD deploy + Monitoring plan or diff
 
 ## 0. Setup
@@ -129,14 +132,26 @@ If the product is wrong (proof shows a failure, or a runtime change with no evid
 
 ## F. Watch
 
+Pre-merge only: PR pipeline and review threads. Stops at merged or closed; never claims a deploy.
+
 Interim note first (URL, gate result, evidence summary). Then run `watch <n>` with `fix-comments`. Final report held until last phase run stops or hands off.
 
-## G. Monitor
+**Overlap with V.** Order stays verify → watch, but watch may start while verify is still running: pre-merge pipeline and threads are independent of proof. Only watch tasks overlap. Marking ready for review or merging still needs V done (`done` from `verdict.sh --phase verify`); `watch` itself never merges or marks ready. Verify pushes during overlap are ordinary pushes the watch tick sees. Run is not complete until both stop.
+
+## G. Deploy
+
+Run `deploy <n>` when watch reports merged (`phases` include `deploy`). Read-only: observe merge → default-branch pipeline → release/deploy to PROD.
+
+- Ends with deployed-to-PROD proof (deploy link, or version/commit in health endpoint) handed to H.
+- Failure → failing job, log tail, ask human. Never retry, rollback, or fix forward.
+- Watch ended `closed` → nothing to deploy; stop.
+
+## H. Monitor
 
 Run `monitor` with `window=` (default `1h`) and `cadence=` (default `10m`).
 
 - Input: plan's Monitoring plan, else one built from diff ([write-plan](../../plan/write-plan/write-plan.md) §1).
-- Starts only when watch reports merged **and** deployed to PROD, with proof (deploy link or served version). Otherwise one line naming what's missing. Resume with `phases=monitor`.
+- Starts only with `deploy`'s PROD proof (deploy link or served version). Otherwise one line naming what's missing. Resume with `phases=deploy,monitor` or `phases=monitor`.
 - Read-only: observe and report, never act.
 - `degraded` → stop, give evidence + recommended action, ask human.
 - Final report line: monitor verdict · window · signals ok/warn/fail/unknown.
@@ -151,4 +166,4 @@ Run `monitor` with `window=` (default `1h`) and `cadence=` (default `10m`).
 
 ## Final report
 
-Plan path (or "no plan") · PR/MR URL · implementer id · rounds used · verify rounds used · verdict · regression status · evidence (count, uncaptured screens) · pipeline state · unresolved threads · fix rounds in watch · monitor verdict (when run).
+Plan path (or "no plan") · PR/MR URL · implementer id · rounds used · verify rounds used · verdict · regression status · evidence (count, uncaptured screens) · pipeline state · unresolved threads · fix rounds in watch · deploy state and proof (when run) · monitor verdict (when run).

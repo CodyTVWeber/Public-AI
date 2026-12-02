@@ -5,18 +5,18 @@ You bring an idea. The line carries it to production.
 ## Start here
 
 > [!TIP]
-> Say **`/apirwm`** and the idea.
+> Say **`/apirvwdm`** and the idea.
 >
-> The letters spell the line: Align, Plan, Implement, Review, Verify, Watch, Monitor. `/apirvw` stops at Watch.
+> The letters spell the line: Align, Plan, Implement, Review, Verify, Watch, Deploy, Monitor. `/apirvw` stops at Watch.
 
 Unsure which skill? **[`/start-here`](skills/start-here/SKILL.md)** 🧭 is the explainer for how to interact with this repo.
 
 ## The line
 
-Each station is a skill. A script passes or fails the check. The agent judges only what a script cannot. The seven run in order as one factory.
+Each station is a skill. A script passes or fails the check. The agent judges only what a script cannot. The eight run in order as one line.
 
 <p align="center">
-  <img src="the-line.svg" alt="Factory line of seven skills: Align, Plan, Implement, Review, Verify, Watch, Monitor. A failing check is a fix round back to Implement. Stations do not skip." width="100%" />
+  <img src="the-line.svg" alt="Line of eight skills: Align, Plan, Implement, Review, Verify, Watch, Deploy, Monitor. A failing check is a fix round back to Implement. Stations do not skip." width="100%" />
 </p>
 
 A fail is a fix round back to Implement, not a skip. Review is read-only. Verify puts proof on the pull request. Watch never merges. Monitor is read-only after deploy.
@@ -43,7 +43,7 @@ Letter strings run a range of stations in order; the stations below run inside i
 
 | Skill and when | Example | How it runs | You end with |
 | --- | --- | --- | --- |
-| `/apirwm`: the idea should ride the whole line | `/apirwm add CSV export to the reports page window=1h cadence=10m` | You give the idea. The AI runs Align through Watch in order; a failed check is a fix round back to Implement. Monitor starts once the change is deployed to PROD, else one line names what is missing; resume with `phases=monitor` | Plan path, PR URL, verdict, pipeline state, unresolved threads, monitor verdict. Watch never merges |
+| `/apirvwdm`: the idea should ride the whole line | `/apirvwdm add CSV export to the reports page window=1h cadence=10m` | You give the idea. The AI runs Align through Watch in order; a failed check is a fix round back to Implement. Watch may start during Verify. Deploy starts once the PR is merged and ends with proof of PROD; Monitor starts from that proof, else one line names what is missing; resume with `phases=deploy,monitor` | Plan path, PR URL, verdict, pipeline state, unresolved threads, deploy proof, monitor verdict. Watch never merges |
 | [`start-here`](skills/start-here/SKILL.md): unsure which skill | `/start-here fix a flaky checkout test` | You describe the task. The AI routes it | One named skill to run |
 
 ### The line, one station at a time
@@ -55,7 +55,8 @@ Letter strings run a range of stations in order; the stations below run inside i
 | [`implement`](skills/development/build/implement/SKILL.md): a plan exists, code is next | `/implement docs/plans/2026/12/2026-12-01_csv-export.md` | The AI spawns workers; they edit, test, commit, push | Code and tests on the plan's branch, one PR |
 | [`review`](skills/development/review/review/SKILL.md): the diff needs a verdict | `/review 42 docs/plans/2026/12/2026-12-01_csv-export.md` | The AI picks the review stages the diff needs, runs them read-only, then the regression gate | Verdict (approve or fix required), stages run, findings table, regression status |
 | [`verify`](skills/development/build/verify-change/SKILL.md): put proof on the PR | `/verify 42` | The AI runs the plan's system and api checks and scripts, then fills the PR description | PR description led by Proof, with Try it and a Review guide |
-| [`watch`](skills/development/ship/watch/SKILL.md): PR is open, wait for green | `/watch 42` | The AI polls the PR, retries flakes, fixes real CI failures, reports review threads | Report: PR URL, pipeline state, unresolved threads, fix rounds. Never merges |
+| [`watch`](skills/development/ship/watch/SKILL.md): PR is open, wait for green | `/watch 42` | The AI polls the PR until merged or closed, retries flakes, fixes real CI failures, reports review threads | Report: PR URL, pipeline state, unresolved threads, fix rounds. Never merges |
+| [`deploy`](skills/development/ship/deploy/SKILL.md): PR is merged, wait for PROD | `/deploy 42` | The AI follows merge, main pipeline, and release read-only; on failure it reports the log tail and asks | Deployed-to-PROD proof (deploy link or served version) handed to Monitor. Never acts |
 | [`monitor`](skills/development/ship/monitor/SKILL.md): change is deployed to PROD | `/monitor window=2h cadence=10m plan=docs/plans/2026/12/2026-12-01_csv-export.md` | The AI checks the plan's signals each tick, read-only, and asks before any action | Dated log under `docs/monitor/` and a verdict: healthy, degraded, or unknown |
 
 ### Other groups
@@ -82,9 +83,10 @@ The stations, one at a time:
 - `/implement` (I) — make it work
 - `/review` (R) — check it against the plan
 - `/verify` (V) — prove it on the pull request
-- `/watch` (W) — wait for a green pipeline
-- `/monitor` (M) — watch the deploy
+- `/watch` (W) — wait for a green pipeline before merge
+- `/deploy` (D) — follow the merge to PROD
+- `/monitor` (M) — watch the live change
 
-String the letters to run a range. `/apirvw` is A through W. `/apirwm` adds Monitor. `/atpirw` adds Ticket after Align.
+String the letters to run a range. `/apirvw` is A through W. `/apirvwdm` adds Deploy and Monitor. `/atpirw` adds Ticket after Align.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-2F9E8F)](LICENSE)

@@ -6,7 +6,7 @@ argument-hint: "[PR/MR number or branch] [plan path]"
 
 # Verify the change
 
-Own stage after review, before watch. Letters: P, I, R, **V**, W (PIRVW; APIRVW when align is on). Not a review stage. The PR description is the proof.
+Own stage after review, before watch. Watch (pre-merge pipeline and threads) may start during verify; marking ready for review or merging still needs verify done. Letters: P, I, R, **V**, W (PIRVW; APIRVW when align is on). Not a review stage. The PR description is the proof.
 
 Plan and align already named the observables ([pyramid](references/pyramid.md)). ATDD and script implementers already wrote the top-of-pyramid tests and the plan-folder recipe. This stage runs that work, adds only extra checks that are still useful, and puts evidence on the PR. It does not write the tests or the recipe.
 

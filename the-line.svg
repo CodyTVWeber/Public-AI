@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 400" role="img" aria-labelledby="line-title line-desc" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif">
-  <title id="line-title">Idea to production: seven skills on one line</title>
-  <desc id="line-desc">Align, plan, implement, review, verify, watch, then monitor. A failing check is a fix round back to implement. Stations do not skip.</desc>
+  <title id="line-title">Idea to production: eight skills on one line</title>
+  <desc id="line-desc">Align, plan, implement, review, verify, watch, deploy, then monitor. A failing check is a fix round back to implement. Stations do not skip.</desc>
   <defs>
     <marker id="line-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0f172a"/></marker>
   </defs>
@@ -10,7 +10,7 @@
   <rect x="215" y="10" width="470" height="250" rx="14" fill="#ecfeff" stroke="#0e7490" stroke-dasharray="5 4"/>
   <text x="450" y="34" text-anchor="middle" font-size="12" font-weight="800" fill="#0e7490">FACTORY · scripts pass or fail</text>
   <rect x="700" y="10" width="290" height="250" rx="14" fill="#fef2f2" stroke="#0f172a" stroke-width="2"/>
-  <text x="845" y="34" text-anchor="middle" font-size="12" font-weight="800" fill="#0f172a">LIVE · after deploy</text>
+  <text x="845" y="34" text-anchor="middle" font-size="12" font-weight="800" fill="#0f172a">AFTER MERGE · read-only</text>
   <g font-size="11.5">
     <rect x="25" y="55" width="160" height="58" rx="10" fill="#fff" stroke="#cbd5e1"/>
     <text x="105" y="77" text-anchor="middle" font-weight="700">Align</text>
@@ -41,51 +41,57 @@
     <line x1="525" y1="94" x2="538" y2="94" stroke="#0f172a" stroke-width="1.6" marker-end="url(#line-a)"/>
     <rect x="345" y="160" width="327" height="80" rx="10" fill="#0f766e"/>
     <text x="508" y="184" text-anchor="middle" fill="#fff" font-weight="800">Watch · /watch</text>
-    <text x="508" y="204" text-anchor="middle" fill="#ccfbf1" font-size="10.5">pipeline green · threads quiet</text>
-    <text x="508" y="222" text-anchor="middle" fill="#ccfbf1" font-size="10.5">never merge</text>
+    <text x="508" y="204" text-anchor="middle" fill="#ccfbf1" font-size="10.5">PR pipeline green · threads quiet</text>
+    <text x="508" y="222" text-anchor="middle" fill="#ccfbf1" font-size="10.5">before merge · never merge</text>
     <line x1="606" y1="133" x2="606" y2="157" stroke="#0f172a" stroke-width="1.6" marker-end="url(#line-a)"/>
     <text x="232" y="196" fill="#dc2626" font-size="11" font-weight="700">✕ check fails</text>
     <text x="232" y="212" fill="#dc2626" font-size="11" font-weight="700">→ fix round,</text>
     <text x="232" y="228" fill="#dc2626" font-size="11" font-weight="700">back to Implement</text>
-    <rect x="715" y="55" width="260" height="46" rx="10" fill="#fff" stroke="#0f172a"/>
-    <text x="845" y="74" text-anchor="middle" font-weight="800">Monitor · /monitor</text>
-    <text x="845" y="90" text-anchor="middle" font-size="10.5">starts when deploy is proven</text>
-    <rect x="715" y="112" width="260" height="130" rx="10" fill="#fff" stroke="#0f172a"/>
-    <text x="730" y="133" font-weight="800" font-size="12">Read-only live window</text>
+    <rect x="715" y="50" width="260" height="42" rx="10" fill="#fff" stroke="#0f172a"/>
+    <text x="845" y="68" text-anchor="middle" font-weight="800">Deploy · /deploy</text>
+    <text x="845" y="84" text-anchor="middle" font-size="10.5">merge → main pipeline → PROD proof</text>
+    <line x1="845" y1="92" x2="845" y2="102" stroke="#0f172a" stroke-width="1.6" marker-end="url(#line-a)"/>
+    <rect x="715" y="104" width="260" height="42" rx="10" fill="#fff" stroke="#0f172a"/>
+    <text x="845" y="122" text-anchor="middle" font-weight="800">Monitor · /monitor</text>
+    <text x="845" y="138" text-anchor="middle" font-size="10.5">starts when deploy is proven</text>
+    <rect x="715" y="156" width="260" height="84" rx="10" fill="#fff" stroke="#0f172a"/>
+    <text x="730" y="174" font-weight="800" font-size="12">Read-only live window</text>
     <g font-size="11">
-      <text x="730" y="153">1 proof of the deploy</text>
-      <text x="730" y="170">2 window · cadence ticks</text>
-      <text x="730" y="187">3 compare vs baseline</text>
-      <text x="730" y="204" fill="#dc2626" font-weight="700">4 fail → report, never act</text>
-      <text x="730" y="221">5 verdict · ask the human</text>
+      <text x="730" y="190">1 window · cadence ticks</text>
+      <text x="730" y="204">2 compare vs baseline</text>
+      <text x="730" y="218" fill="#dc2626" font-weight="700">3 fail → report, never act</text>
+      <text x="730" y="232">4 verdict · ask the human</text>
     </g>
-    <path d="M672 200 C 700 200, 690 78, 712 78" fill="none" stroke="#0f172a" stroke-width="2" marker-end="url(#line-a)"/>
-    <text x="845" y="256" text-anchor="middle" font-size="10" fill="#64748b">◀ watch reports deployed · then here</text>
+    <path d="M672 200 C 700 200, 690 71, 712 71" fill="none" stroke="#0f172a" stroke-width="2" marker-end="url(#line-a)"/>
+    <text x="845" y="255" text-anchor="middle" font-size="10" fill="#64748b">◀ watch ends at merge · then here</text>
     <g font-size="11" font-weight="800">
-      <polygon points="10,285 135,285 155,310 135,335 10,335" fill="#0f766e"/>
-      <text x="72" y="315" text-anchor="middle" fill="#fff">Align</text>
-      <polygon points="150,285 275,285 295,310 275,335 150,335 170,310" fill="#0e7490"/>
-      <text x="212" y="315" text-anchor="middle" fill="#fff">Plan</text>
-      <polygon points="290,285 415,285 435,310 415,335 290,335 310,310" fill="#0369a1"/>
-      <text x="352" y="315" text-anchor="middle" fill="#fff">Implement</text>
-      <polygon points="430,285 555,285 575,310 555,335 430,335 450,310" fill="#1d4ed8"/>
-      <text x="492" y="315" text-anchor="middle" fill="#fff">Review</text>
-      <polygon points="570,285 695,285 715,310 695,335 570,335 590,310" fill="#4338ca"/>
-      <text x="632" y="315" text-anchor="middle" fill="#fff">Verify</text>
-      <polygon points="710,285 835,285 855,310 835,335 710,335 730,310" fill="#6d28d9"/>
-      <text x="772" y="315" text-anchor="middle" fill="#fff">Watch</text>
-      <polygon points="850,285 990,285 990,335 850,335 870,310" fill="#a21caf"/>
-      <text x="920" y="315" text-anchor="middle" fill="#fff">Monitor</text>
+      <polygon points="10,285 115,285 135,310 115,335 10,335" fill="#0f766e"/>
+      <text x="62" y="315" text-anchor="middle" fill="#fff">Align</text>
+      <polygon points="132,285 237,285 257,310 237,335 132,335 152,310" fill="#0e7490"/>
+      <text x="187" y="315" text-anchor="middle" fill="#fff">Plan</text>
+      <polygon points="254,285 359,285 379,310 359,335 254,335 274,310" fill="#0369a1"/>
+      <text x="309" y="315" text-anchor="middle" fill="#fff">Implement</text>
+      <polygon points="376,285 481,285 501,310 481,335 376,335 396,310" fill="#1d4ed8"/>
+      <text x="431" y="315" text-anchor="middle" fill="#fff">Review</text>
+      <polygon points="498,285 603,285 623,310 603,335 498,335 518,310" fill="#4338ca"/>
+      <text x="553" y="315" text-anchor="middle" fill="#fff">Verify</text>
+      <polygon points="620,285 725,285 745,310 725,335 620,335 640,310" fill="#6d28d9"/>
+      <text x="675" y="315" text-anchor="middle" fill="#fff">Watch</text>
+      <polygon points="742,285 847,285 867,310 847,335 742,335 762,310" fill="#7e22ce"/>
+      <text x="797" y="315" text-anchor="middle" fill="#fff">Deploy</text>
+      <polygon points="864,285 990,285 990,335 864,335 884,310" fill="#a21caf"/>
+      <text x="932" y="315" text-anchor="middle" fill="#fff">Monitor</text>
     </g>
     <g font-size="10.5" fill="#475569">
-      <text x="72" y="352" text-anchor="middle">A · agree</text>
-      <text x="212" y="352" text-anchor="middle">P · write</text>
-      <text x="352" y="352" text-anchor="middle">I · make</text>
-      <text x="492" y="352" text-anchor="middle">R · check</text>
-      <text x="632" y="352" text-anchor="middle">V · prove</text>
-      <text x="772" y="352" text-anchor="middle">W · green</text>
-      <text x="920" y="352" text-anchor="middle">M · live</text>
+      <text x="62" y="352" text-anchor="middle">A · agree</text>
+      <text x="187" y="352" text-anchor="middle">P · write</text>
+      <text x="309" y="352" text-anchor="middle">I · make</text>
+      <text x="431" y="352" text-anchor="middle">R · check</text>
+      <text x="553" y="352" text-anchor="middle">V · prove</text>
+      <text x="675" y="352" text-anchor="middle">W · green</text>
+      <text x="797" y="352" text-anchor="middle">D · ship</text>
+      <text x="932" y="352" text-anchor="middle">M · live</text>
     </g>
-    <text x="500" y="385" text-anchor="middle" font-size="11.5" fill="#0f172a"><tspan font-weight="800">/apirwm</tspan> is A through M. /apirvw stops at W. No skip.</text>
+    <text x="500" y="385" text-anchor="middle" font-size="11.5" fill="#0f172a"><tspan font-weight="800">/apirvwdm</tspan> is A through M. /apirvw stops at W. No skip.</text>
   </g>
 </svg>
