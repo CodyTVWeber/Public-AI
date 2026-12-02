@@ -1,0 +1,212 @@
+{
+  "source": {
+    "commit": "e3f069beedfe4a5c014b71864086c45d724cf853"
+  },
+  "skills": {
+    "skillFiles": 80,
+    "catalogRows": 80,
+    "byClass": {
+      "core": 6,
+      "support": 22,
+      "aliases": 23,
+      "design": 4,
+      "experimental": 8,
+      "other": 17
+    },
+    "manifestClassSizes": {
+      "core": 6,
+      "support": 22,
+      "aliases": 23,
+      "design": 4,
+      "experimental": 8,
+      "other": 17
+    },
+    "byDomain": {
+      "development": 57,
+      "engineering": 3,
+      "experimental": 4,
+      "life": 5,
+      "repo": 2,
+      "start-here": 1,
+      "understand": 3,
+      "writing": 5
+    },
+    "reviewStages": 12,
+    "chainSkillDirs": 22,
+    "stationSkillsPresent": [
+      "align",
+      "write-plan",
+      "implement",
+      "review",
+      "verify-change",
+      "watch",
+      "deploy",
+      "monitor"
+    ],
+    "ticketOptional": true
+  },
+  "rules": {
+    "topLevel": 24,
+    "conversation": 3,
+    "scriptBacked": [
+      "ban-comments",
+      "clean-code",
+      "commit-and-ship",
+      "db-outcome-tests",
+      "docs-current-or-dated",
+      "loop-limits",
+      "research-latest-main",
+      "scripting-languages",
+      "skills-tree",
+      "small-mrs"
+    ],
+    "judgmentOnly": [
+      "agent-neutral-names",
+      "agent-source",
+      "ban-worktrees",
+      "bias-to-action",
+      "business-capability-structure",
+      "chase-root-cause",
+      "context-window",
+      "conversation",
+      "delegate-work",
+      "density",
+      "frustration-fix-agent",
+      "glossary-overloaded-terms",
+      "muscles-and-skeleton"
+    ],
+    "meta": [
+      "deterministic-checks"
+    ],
+    "scriptBackedDetail": [
+      {
+        "rule": "ban-comments",
+        "kind": "script",
+        "cell": "`code-quality-check.sh` (agent hooks, pre-commit), `check-clean-code.sh`, `scripts/lint/lint-clean-code.sh`",
+        "scripts": [],
+        "named": [
+          "code-quality-check.sh",
+          "check-clean-code.sh",
+          "scripts/lint/lint-clean-code.sh"
+        ]
+      },
+      {
+        "rule": "clean-code",
+        "kind": "script",
+        "cell": "`code-quality-check.sh` (agent hooks, pre-commit), linters in `skills/repo/setup-repo/assets/lint/`",
+        "scripts": [
+          "scripts/lint/lint-clean-code.sh"
+        ],
+        "named": [
+          "code-quality-check.sh"
+        ]
+      },
+      {
+        "rule": "commit-and-ship",
+        "kind": "script",
+        "cell": "",
+        "scripts": [
+          "scripts/guard/git-approval-guard.sh"
+        ],
+        "named": []
+      },
+      {
+        "rule": "db-outcome-tests",
+        "kind": "script",
+        "cell": "`scripts/lint/check-db-outcome.sh` (git `pre-commit`, CI)",
+        "scripts": [
+          "scripts/lint/check-db-outcome.sh"
+        ],
+        "named": [
+          "scripts/lint/check-db-outcome.sh"
+        ]
+      },
+      {
+        "rule": "docs-current-or-dated",
+        "kind": "script",
+        "cell": "`scripts/lint/lint-docs.sh`",
+        "scripts": [
+          "scripts/lint/adapters/claude/lint-docs.sh",
+          "scripts/lint/lint-docs.sh",
+          "skills/repo/setup-repo/assets/scripts/adapters/claude/lint-docs.sh"
+        ],
+        "named": [
+          "scripts/lint/lint-docs.sh"
+        ]
+      },
+      {
+        "rule": "loop-limits",
+        "kind": "script",
+        "cell": "`pir-args.sh`, `pir-state.sh`, `window.sh`",
+        "scripts": [],
+        "named": [
+          "pir-args.sh",
+          "pir-state.sh",
+          "window.sh"
+        ]
+      },
+      {
+        "rule": "research-latest-main",
+        "kind": "script",
+        "cell": "`scripts/guard/research-ref.sh`",
+        "scripts": [
+          "scripts/guard/adapters/claude/research-ref.sh"
+        ],
+        "named": [
+          "scripts/guard/research-ref.sh"
+        ]
+      },
+      {
+        "rule": "scripting-languages",
+        "kind": "script",
+        "cell": "`scripts/lint/check-languages.sh` (git `pre-commit`)",
+        "scripts": [
+          "scripts/lint/check-languages.sh"
+        ],
+        "named": [
+          "scripts/lint/check-languages.sh"
+        ]
+      },
+      {
+        "rule": "skills-tree",
+        "kind": "script",
+        "cell": "review, `scripts/lint/check-links.sh`",
+        "scripts": [],
+        "named": [
+          "scripts/lint/check-links.sh"
+        ]
+      },
+      {
+        "rule": "small-mrs",
+        "kind": "script",
+        "cell": "`check-mr-size-app.sh`, `check-mr-size-support.sh`, `check-mr-size-docs.sh`, `post-git-check.sh` (size note after a commit)",
+        "scripts": [],
+        "named": [
+          "check-mr-size-app.sh",
+          "check-mr-size-support.sh",
+          "check-mr-size-docs.sh",
+          "post-git-check.sh"
+        ]
+      }
+    ]
+  },
+  "tooling": {
+    "lintScripts": 11,
+    "guardScripts": 2,
+    "privacyCheck": true,
+    "installHooks": true,
+    "claudeHookEvents": [
+      "PreToolUse",
+      "SessionStart",
+      "PostToolUse",
+      "Stop"
+    ],
+    "codeQualityRules": 17,
+    "testFiles": 97,
+    "license": "MIT License"
+  },
+  "npm": {
+    "registryMatchesLocal": true,
+    "license": "MIT"
+  }
+}

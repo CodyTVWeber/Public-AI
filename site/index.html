@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Public AI: you bring an idea, the line ships it</title>
+<meta name="description" content="Public AI is a set of agent skills and rules. Eight stages, each a skill, run one turn from idea to production. A script passes or fails each check.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero">
+  <nav class="top">
+    <span class="brand">Public AI</span>
+    <span class="links">
+      <a href="deck/public-ai.html">Deck</a>
+      <a href="https://github.com/CodyTVWeber/Public-AI">GitHub</a>
+    </span>
+  </nav>
+  <div class="hero-body">
+    <p class="kicker">Agent skills and rules</p>
+    <h1>You bring an idea.<br><span class="grad">The line ships it.</span></h1>
+    <p class="lede">Eight stages, each a skill, run one turn from idea to production. A script passes or fails each check. The agent judges only what a script cannot.</p>
+    <p class="say">Say <code>/apirvwdm</code> and the idea.</p>
+    <div class="cta">
+      <a class="btn primary" href="deck/public-ai.html">View the deck</a>
+      <a class="btn" href="https://github.com/CodyTVWeber/Public-AI">Browse the repo</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="flow" aria-labelledby="flow-h">
+    <p class="kicker">One turn</p>
+    <h2 id="flow-h">Eight stations, idea to production</h2>
+    <ol class="stations">
+      <li><b>1</b><span>Align</span><em>your yes</em></li>
+      <li><b>2</b><span>Plan</span><em>one doc</em></li>
+      <li class="hot"><b>3</b><span>Implement</span><em>workers</em></li>
+      <li><b>4</b><span>Review</span><em>read-only</em></li>
+      <li><b>5</b><span>Verify</span><em>proof on PR</em></li>
+      <li><b>6</b><span>Watch</span><em>pre-merge</em></li>
+      <li><b>7</b><span>Deploy</span><em>to PROD</em></li>
+      <li><b>8</b><span>Monitor</span><em>read-only</em></li>
+    </ol>
+    <div class="loops">
+      <p><span class="dot bad"></span>A failing check returns to Implement.</p>
+      <p><span class="dot warm"></span>Stages do not skip.</p>
+      <p><span class="dot ok"></span>Monitor results feed the next turn.</p>
+    </div>
+  </section>
+
+  <section class="tiles" aria-label="Benefits">
+    <article>
+      <h3>Scripts decide</h3>
+      <p>A script passes or fails the check. The agent judges only what a script cannot.</p>
+    </article>
+    <article>
+      <h3>Review never writes</h3>
+      <p>Review is read-only. A failing check returns to Implement.</p>
+    </article>
+    <article>
+      <h3>Proof on the PR</h3>
+      <p>Verify puts proof on the pull request.</p>
+    </article>
+    <article>
+      <h3>You keep the merge</h3>
+      <p>Watch never merges. Monitor is read-only after deploy.</p>
+    </article>
+  </section>
+
+  <section class="install" aria-labelledby="install-h">
+    <p class="kicker">Install</p>
+    <h2 id="install-h">Pick your setup</h2>
+    <dl>
+      <div>
+        <dt>Rules on your own machine</dt>
+        <dd><a href="https://github.com/CodyTVWeber/Public-AI/blob/main/AI-setup/README.md">AI-setup</a></dd>
+      </div>
+      <div>
+        <dt>This turn in another npm repo</dt>
+        <dd><code>npm i -D public-ai-sync</code>, then <a href="https://github.com/CodyTVWeber/Public-AI/blob/main/packages/public-ai-sync/README.md#wire-a-consumer">wire the consumer</a></dd>
+      </div>
+      <div>
+        <dt>Tracked copies / local profile / no npm</dt>
+        <dd><code>skills/repo/setup-repo/scripts/detect-repo.sh &lt;repo&gt;</code>, then <code>bootstrap.sh &lt;repo&gt;</code></dd>
+      </div>
+    </dl>
+  </section>
+
+  <section class="more" aria-label="Links">
+    <a href="deck/public-ai.html"><b>The deck</b><span>Every station, with diagrams</span></a>
+    <a href="https://github.com/CodyTVWeber/Public-AI#how-to-use-the-skills"><b>Examples</b><span>How to use the skills</span></a>
+    <a href="https://github.com/CodyTVWeber/Public-AI/blob/main/skills/CATALOG.md"><b>Catalog</b><span>Stage manuals and every skill</span></a>
+    <a href="https://github.com/CodyTVWeber/Public-AI"><b>Repo</b><span>Source, MIT license</span></a>
+  </section>
+</main>
+
+<footer>Public AI · MIT · <a href="https://github.com/CodyTVWeber/Public-AI">github.com/CodyTVWeber/Public-AI</a></footer>
+</body>
+</html>
