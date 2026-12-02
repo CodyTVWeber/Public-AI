@@ -1,0 +1,22 @@
+{
+  "mode": "quick-b",
+  "slots": ["outcome", "who", "pain", "workaround", "smallest test", "constraints", "done-when"],
+  "turns": [
+    { "role": "ai", "text": "What should change, and how would you measure it?", "asks": ["outcome"] },
+    { "role": "human", "text": "More people should finish checkout. Completion rate, sixty to seventy percent.", "fills": ["outcome"] },
+    { "role": "ai", "text": "Checkout completion, sixty to seventy. Who struggles most today?", "asks": ["who"] },
+    { "role": "human", "text": "Shoppers who start on the phone and finish on a laptop. Their cart is gone.", "fills": ["who", "pain"] },
+    { "role": "ai", "text": "Cart lost across devices. What do they do now?", "asks": ["workaround"] },
+    { "role": "human", "text": "They email links to themselves, or give up.", "fills": ["workaround"] },
+    { "role": "ai", "text": "Smallest first try: saved carts, or an emailed cart link?", "asks": ["smallest test"] },
+    { "role": "human", "text": "Saved carts for signed-in shoppers.", "fills": ["smallest test"] },
+    { "role": "ai", "text": "Anything we must not break or spend?", "asks": ["constraints"] },
+    { "role": "human", "text": "No new sign-up step.", "fills": ["constraints"] },
+    { "role": "ai", "text": "How will we know it worked?", "asks": ["done-when"] },
+    { "role": "human", "text": "Five percent of carts restored in two weeks.", "fills": ["done-when"] },
+    { "role": "ai", "text": "Chunk one: checkout completion, sixty to seventy. Right?", "asks": [] },
+    { "role": "human", "text": "Yes.", "fills": [] },
+    { "role": "ai", "text": "Chunk two: saved carts, five percent restored. Right?", "asks": [] },
+    { "role": "human", "text": "Yes, that's it.", "fills": [] }
+  ]
+}

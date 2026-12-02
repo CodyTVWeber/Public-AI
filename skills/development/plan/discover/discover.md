@@ -8,6 +8,8 @@ argument-hint: "[quick] [topic=<slug>] [outcome, notes, or path]"
 
 Find the bet worth a card. Upstream of [`align`](../align/align.md). Ends at a human yes; cards go through [`intake`](../../intake/SKILL.md) triage, then [`ticket`](../ticket/ticket.md).
 
+`discover quick` (new to this, or no outcome yet) → [references/quick.md](references/quick.md): recording, two-way voice, or typed. Everything below is the full path.
+
 ## Output
 
 `docs/align/<topic>/bet.md` from [assets/templates/bet.md](assets/templates/bet.md). Same topic dir as `align`. Never committed; transcripts and interview notes stay beside it.
