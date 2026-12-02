@@ -2,6 +2,12 @@
 
 You bring an idea. The flywheel turns it, and the result comes back around.
 
+## Mission
+
+This work is done to honor and glorify God: "Whatever you do, work heartily, as for the Lord and not for men" ([Colossians 3:23](https://www.biblegateway.com/passage/?search=Colossians+3%3A23&version=ESV)); "whether you eat or drink, or whatever you do, do all to the glory of God" ([1 Corinthians 10:31](https://www.biblegateway.com/passage/?search=1+Corinthians+10%3A31&version=ESV)).
+
+God loves you. Jesus died for our sins and rose again, and whoever trusts in Him has eternal life. Come know Jesus: [John 3:16-17](https://www.biblegateway.com/passage/?search=John+3%3A16-17&version=ESV).
+
 ## Start here
 
 > [!TIP]
