@@ -2,7 +2,18 @@ Human-facing tone and structure for every channel: [rules/conversation.md](../..
 
 ## What changed
 
-One or two sentences. Name the behavior a reviewer can observe. Link the task or issue for the why.
+`<behavior a reviewer can observe>`. Link the task or issue for the why.
+
+## Where
+
+- [`<path:line>`](<forge-permalink>) — `<screen URL or endpoint>`
+
+## Diagram
+
+```mermaid
+flowchart LR
+  Caller --> Changed
+```
 
 ## Proof
 
@@ -10,15 +21,16 @@ UI: screenshots or a short video here first.
 
 Non-UI: paste the script, query, or command output that proves it.
 
-| Claim | Kind | Evidence |
-| --- | --- | --- |
-| `<what the reviewer can see>` | image, video, script, query, log, or — | `<the screenshot, video, or output>` |
+| Claim | Kind | Checked | Result |
+| --- | --- | --- | --- |
+| `<what the reviewer can see>` | image, video, script, query, log, or — | `<command, script, or action>` | `<pass or fail plus output>` |
 
 Docs-only: one row, **no behavior change**, no media.
 
 ## Try it
 
-1. `<run this script, or go to this URL, log in, and click these buttons>`
+1. `<action>` — `<what the reviewer should see>`
+2. `<second step if needed>` — `<expected sight>`
 
 ## Risk
 
@@ -32,7 +44,7 @@ Docs-only: one row, **no behavior change**, no media.
 - **Skim:** `<mechanical, generated, renamed or moved files>`
 - **Not in this change:** `<what a reviewer might expect but is deliberately left out, and where it goes>`
 - **Stack:** `<stands alone | depends on !nn | followed by !nn (the riskier one)>`
-- **Decisions to check:** `<the one or two judgment calls where you want a second opinion>`
+- **Decisions to check:** `<the judgment calls where you want a second opinion>`
 
 ## Build
 

@@ -123,6 +123,15 @@ function noBehaviorLine(prose, add) {
   if (!/no behaviou?r change/i.test(prose)) add("build:no_behavior_change_line");
 }
 
+function checkEdge(scope, parsed, light, kinds, add) {
+  if (!scope.edge_changed) return;
+  if (light) return;
+  const picked = Array.isArray(scope.kinds);
+  const product = picked ? productKinds(kinds) : null;
+  if (product !== null && product.length === 0) return;
+  if (!/\.sh\b/.test(parsed.prose)) add("proof:script");
+}
+
 function productKinds(list) {
   return list.filter((k) => k && k !== "build");
 }
@@ -144,6 +153,7 @@ function run(body, scope) {
   else if (kinds.length) checkPickedKinds(kinds, { parsed, counts }, add);
   else if (!light) checkProof({ parsed, flag, counts }, add);
   else noBehaviorLine(parsed.prose, add);
+  checkEdge(scope, parsed, light, kinds, add);
   if (/`<[^`>\n]+>`|replace with the real call/.test(body)) add("template:placeholder_left");
   const out = { image: counts.imgs, video: counts.vids, curl: counts.curls, http: counts.https, sql: counts.sqls.length, mermaid: counts.merm };
   return { missing, counts: out };

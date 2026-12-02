@@ -20,8 +20,7 @@ Done when all of these hold:
 - Writer=`atdd` rows pass (the commands or files the plan names)
 - Plan-folder `*.sh` ran; stdout on the PR (omit the folder when kinds is empty)
 - Extra manual checks only for gaps those rows do not cover
-- The PR body leads with **Proof**: UI screenshots or video, or the script/query/command/test output that proves a non-UI change
-- **Try it** is one or two lines that point at the scenario (run this script; go to this URL and click these buttons). It does not walk through the scenario
+- The PR body is the [platter](references/platter.md): **Where**, **Diagram** (runtime only), **Proof** with Claim, Kind, Checked, Result, and **Try it** with 1 to 8 numbered steps (action plus what the reviewer should see)
 - `check-pr-body.sh`, `proof-check.sh` (with `kinds.json` when present), `check-evidence-dir.sh` when the folder exists, `evidence-check.sh` for media all pass
 - Docs-only: **no behavior change** line, no invented screenshots or scripts
 
@@ -53,6 +52,7 @@ Timing is the pull request, before merge. The predicate is `skills/development/s
 | Database | [`verify-database`](../verify-database/verify-database.md) |
 | Backend | no sub-skill; `status: noted`. Kinds `curl` and `log` still apply |
 | Client | no sub-skill; `status: noted`. Kinds `log` and `video` still apply |
+| Edge | no sub-skill; `status: noted`. Local evidence `script` and `diagram` |
 
 ## Database
 
@@ -82,11 +82,13 @@ Never commit images, video, or other binaries. Those go on the PR. `check-eviden
 
 ## PR description
 
-Fill `assets/pr-body.md`. Stay lean. The body makes saying yes a breeze: show the evidence, point at how to re-run, stop.
+Fill `assets/pr-body.md` and [platter](references/platter.md). The body makes saying yes a breeze: Where, Diagram, Proof, Try it.
 
-1. **What changed.** One or two sentences. Link the task; do not retell it
-2. **Proof.** UI: screenshots or video first. Non-UI: the output that proves it (pyramid test, script stdout, query result). One table row per claim
-3. **Try it.** One or two lines. Point at the scenario; do not dump the steps. Simple UI: "go to this URL and click these buttons." Then Risk, Review guide, Build
+1. **What changed.** Link the task; do not retell it
+2. **Where.** Link each changed place and the screen URL or endpoint
+3. **Diagram.** One mermaid of the changed hop (omit when the diff has no runtime behavior)
+4. **Proof.** Columns Claim, Kind, Checked, Result. UI: images and/or video. Edge: script path and stdout
+5. **Try it.** 1 to 8 numbered steps; each is an action and what the reviewer should see. Then Risk, Review guide, Build
 
 Before opening or updating the PR: `scripts/check-pr-body.sh <body-file>`
 
@@ -108,7 +110,10 @@ Match proof to the solution. Use the kinds already picked. A still image does no
 
 - A claim with no proof row
 - Still image standing in for a behavior
-- Try it that walks through the scenario instead of pointing at it
+- Runtime change with no Diagram section
+- Where with no markdown link or path
+- Edge function with no script stdout in Proof
+- Try it over 8 steps or a step with no expected sight
 - Proof showing a failure: fix the product, capture again
 - Top-of-pyramid tests or scripts missing: resume the atdd or script implementer, not this stage
 

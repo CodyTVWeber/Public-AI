@@ -12,7 +12,7 @@
         "Empty, loading, error, and success states match the claim"
       ],
       "where": {
-        "local": { "route": "pr-proof", "evidence": ["image", "video", "log"] },
+        "local": { "route": "pr-proof", "evidence": ["image", "video", "log", "diagram"] },
         "deployed": { "route": "logging", "evidence": ["log"] }
       }
     },
@@ -25,7 +25,7 @@
       "where": {
         "local": {
           "route": "pr-proof",
-          "evidence": ["query", "script"],
+          "evidence": ["query", "script", "diagram"],
           "steps": ["BEFORE", "APPLIED", "AFTER", "ROLLED_BACK"]
         },
         "deployed": {
@@ -40,7 +40,7 @@
       "status": "noted",
       "note": "Logging plus a trace id that correlates a request log to a session. No sub-skill.",
       "where": {
-        "local": { "route": "pr-proof", "evidence": ["curl", "log"] },
+        "local": { "route": "pr-proof", "evidence": ["curl", "log", "diagram"] },
         "deployed": { "route": "logging", "evidence": ["log"], "trace_id": true }
       }
     },
@@ -48,7 +48,15 @@
       "status": "noted",
       "note": "Deep client-side logic. Deployed signals are logs. No sub-skill.",
       "where": {
-        "local": { "route": "pr-proof", "evidence": ["log", "video"] },
+        "local": { "route": "pr-proof", "evidence": ["log", "video", "diagram"] },
+        "deployed": { "route": "logging", "evidence": ["log"] }
+      }
+    },
+    "edge": {
+      "status": "noted",
+      "note": "An HTTP handler at the edge. Local proof is a script the reviewer re-runs. No sub-skill.",
+      "where": {
+        "local": { "route": "pr-proof", "evidence": ["script", "diagram"] },
         "deployed": { "route": "logging", "evidence": ["log"] }
       }
     }
