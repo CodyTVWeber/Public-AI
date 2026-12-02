@@ -43,6 +43,10 @@ Standalone `/verify` with no prior atdd/script implementers: run what exists; st
 
 Use `kinds.json` already in the plan folder. Menu: [kinds](references/kinds.md). Empty `kinds: []` means no product evidence. `diff-scope.sh` is a hint when the file is missing.
 
+## Database
+
+A diff that adds or replaces a database object loads [database](references/database.md). Proof is the reviewer script stdout (BEFORE, APPLIED, AFTER, ROLLED_BACK). A unit test that reads one migration file is not that proof.
+
 ## No product evidence
 
 Docs, comments, rules text, renames, formatting, or any diff with no runtime behavior: skip line in **Verification**, `kinds: []` and a `reason`. Do not invent screenshots, videos, curls, queries, or scripts.
