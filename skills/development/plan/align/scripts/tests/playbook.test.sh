@@ -5,7 +5,7 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 playbook="$here/../../align.md"
 body="$(cat "$playbook")"
-line_of() { grep -n "$1" "$playbook" | head -n 1 | cut -d: -f1; }
+line_of() { grep -nF -- "$1" "$playbook" | head -n 1 | cut -d: -f1; }
 before() { [ -n "$1" ] && [ -n "$2" ] && [ "$1" -lt "$2" ]; }
 
 assert_contains "intake first" "$body" "**Intake.**"

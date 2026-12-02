@@ -1,6 +1,6 @@
 # insights-dash
 
-A Claude Code skill that maintains a personal growth tracking dashboard — an HTML report scored from shell commands, git history, or any measurable signal you define.
+A skill that maintains a personal growth tracking dashboard — an HTML report scored from shell commands, git history, or any measurable signal you define.
 
 ## What it does
 
@@ -13,9 +13,7 @@ A Claude Code skill that maintains a personal growth tracking dashboard — an H
 
 **1. Install the skill**
 
-```bash
-cp insights-dash.md ~/.claude/commands/insights-dash.md
-```
+Install: link this folder into your agent's skills dir ([vendor paths](../../../AI-setup/README.md#vendor-paths)).
 
 **2. Create your dashboard directory**
 
@@ -31,7 +29,7 @@ mkdir ~/my-growth-dash
 /insights-dash
 ```
 
-Claude will ask you a few questions and generate `growth-rules.md` and a starter `report.html` in your chosen directory.
+The agent asks you a few questions and generates `growth-rules.md` and a starter `report.html` in your chosen directory.
 
 ## How it works
 
@@ -50,7 +48,7 @@ Because `growth-rules.md` is yours and not part of this repo, the skill stays ge
 /insights-dash
 ```
 
-Claude reads your existing `growth-rules.md`, gathers fresh data, and updates `report.html`. A new period card is added if the date range has changed.
+The agent reads your existing `growth-rules.md`, gathers fresh data, and updates `report.html`. A new period card is added if the date range has changed.
 
 ## Customization
 
@@ -62,7 +60,7 @@ Edit `growth-rules.md` directly to:
 
 ## Templates
 
-[`templates/`](templates/) — the HTML scaffold the skill uses when bootstrapping a new dashboard. Claude fills in your focus areas, scores, and period history on first run. All focus cards and list items are fully linked to their detail pages.
+[`templates/`](templates/) — the HTML scaffold the skill uses when bootstrapping a new dashboard. The agent fills in your focus areas, scores, and period history on first run. All focus cards and list items are fully linked to their detail pages.
 
 | File | Purpose |
 |---|---|

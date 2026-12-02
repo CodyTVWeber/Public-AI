@@ -70,7 +70,7 @@
     <div class="card">
       <ul class="why-list">
         <li>When a session goes sideways, there's no checkpoint to roll back to</li>
-        <li>Without commits, Claude has no memory of what shipped — it can't reference prior decisions</li>
+        <li>Without commits, the agent has no memory of what shipped — it can't reference prior decisions</li>
         <li>Small, frequent commits make reviews easier and bad changes easier to revert</li>
       </ul>
     </div>
@@ -83,8 +83,8 @@
           Every time a test suite goes green, stop and commit before moving on. Don't wait for the feature to be complete.
         </li>
         <li>
-          <strong>Tell Claude to commit</strong>
-          End any implementation prompt with "commit when tests pass." Claude will do it if you ask.
+          <strong>Tell the agent to commit</strong>
+          End any implementation prompt with "commit when tests pass." The agent will do it if you ask.
         </li>
         <li>
           <strong>Build a /commit skill</strong>
@@ -107,7 +107,7 @@
       <p><strong>Scaffold the /commit skill:</strong></p>
       <div class="code-block">
         <button class="copy-btn" onclick="copyCode(this)">Copy</button>
-        <code>Create ~/.claude/commands/commit.md with these instructions:
+        <code>Create a /commit command in your agent's commands dir with these instructions:
 When invoked: run git status and git diff, group changes into logical commits, write a Conventional Commits message referencing the ticket ID from the branch name, show the proposed message and wait for approval before running git commit.</code>
       </div>
     </div>

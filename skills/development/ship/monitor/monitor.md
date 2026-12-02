@@ -6,13 +6,13 @@ argument-hint: "[window=1h] [cadence=10m] [env=prod] [plan=<path>] [baseline=<pa
 
 # Monitor
 
-Phase after [`watch`](../watch/watch.md). `watch` ends when change is merged and deployed to PROD. `monitor` starts there, runs for set window. Self-paced, read-only, one orchestrator.
+Phase after [`deploy`](../deploy/deploy.md). `deploy` ends when change is live in PROD, with proof. `monitor` starts there, runs for set window. Self-paced, read-only, one orchestrator.
 
 ## Args
 
 | Arg | Default | Meaning |
 |---|---|---|
-| `window=` | `1h` | Monitoring duration; `<n>s\|m\|h\|d` |
+| `window=` | `1h` | Monitoring duration; `<n>s\|m\|h\|d`. Always ends: `forever` only per [loop-limits](../../../../rules/loop-limits.md) |
 | `cadence=` | `10m` | Time between ticks |
 | `env=` | `prod` | Environment under watch |
 | `plan=` | none | Path to Monitoring plan (section or doc) |
@@ -45,9 +45,9 @@ Phase after [`watch`](../watch/watch.md). `watch` ends when change is merged and
 2. `scripts/check-plan.sh <plan>` → fix `violations[]` until exit 0.
 3. Discover sources in this session. Mark each signal `available` or `manual` (see Signal map). `manual` signals reported, never silently skipped.
 4. Baseline: pre-deploy values from `baseline=`, or same queries run against pre-deploy period. None → capture at tick 0, mark baseline `weak`. Write with `scripts/log-entry.sh <log> baseline`.
-5. Plan ticks: `scripts/window.sh --duration <window> --cadence <cadence> --start <deploy time>`. Self-paced: schedule each wake-up with harness scheduling or loop facility. Never busy-poll.
+5. Plan ticks: `scripts/window.sh --duration <window> --cadence <cadence> --start <deploy time>` (add `--forever-confirmed` only when both `forever` statements are recorded). Self-paced: schedule each wake-up with harness scheduling or loop facility. Never busy-poll.
 6. Each tick: collect every due signal into CURRENT JSON → `scripts/compare.sh baseline.json current.json rules.json` → `scripts/log-entry.sh <log> tick` with compare output. Tick ≤ 8 lines in chat; quiet tick = one line.
-7. Stop at window end, on `degraded`, or when human says stop. Write `scripts/log-entry.sh <log> final`.
+7. Stop at window end (report what is pending, never reschedule), on `degraded`, or when human says stop. Write `scripts/log-entry.sh <log> final`.
 8. Final report ≤ 10 lines: verdict · window · signals table (ok/warn/fail/unknown) · evidence links · recommended action.
 
 ## Change types
@@ -97,7 +97,7 @@ Dated doc ([docs-current-or-dated](../../../../rules/docs-current-or-dated.md)):
 
 | Script | Use | Exit |
 |---|---|---|
-| `scripts/window.sh --duration 2h --cadence 10m [--start ISO]` | Tick schedule JSON, capped at 288 ticks | 2 usage |
+| `scripts/window.sh --duration 2h --cadence 10m [--start ISO]` | Tick schedule JSON, capped at 288 ticks. `--duration` required; refuses zero and unconfirmed `forever` | 2 usage |
 | `scripts/compare.sh BASELINE CURRENT RULES` | Verdict and per-signal status | 0 healthy, 1 degraded, 3 unknown, 2 usage |
 | `scripts/log-entry.sh LOG tick\|baseline\|final` | Append entry from stdin JSON | 3 log frozen, 2 usage |
 | `scripts/check-plan.sh PLAN.md` | Validate Monitoring plan | 1 violations, 3 no file |
@@ -110,3 +110,4 @@ All print JSON on stdout and take `-h`.
 - Treat missing value, failed query, or unreachable source as healthy.
 - Read prod secret or personal data into log. Record counts, rates, signature names.
 - Extend window or cadence without human saying so.
+- Run without an end time. Absent or unconfirmed `forever` → `1h`

@@ -1,9 +1,9 @@
 # setup-repo
 
 Bootstraps a whole repo with the AI guardrails, shaped to what the repo already has: clean-code rules and
-analyzer, git hooks, Claude Code hooks on git commands (before and after), an AGENTS.md section, and skill
+analyzer, git hooks, agent hooks on git commands (before and after; Claude adapters today), an AGENTS.md section, and skill
 links from a Public-AI clone. Pipeline pieces are opt-in. Works with any agent that can run a shell; the
-Claude Code hooks are optional.
+agent hooks are optional.
 
 ## Fast start
 
@@ -25,7 +25,7 @@ exit 0 ok, 1 check failed, 2 usage, 3 precondition.
 | Profile | Installs |
 |---|---|
 | `minimal` | rules, clean-code scripts, git pre-commit and pre-push hooks, AGENTS.md section (floors, and that a miss fails the check) |
-| `standard` (default) | minimal + Claude Code hooks (PreToolUse guard, PostToolUse git check, PostToolUse analyzer and docs lint, Stop analyzer) + core skill symlinks |
+| `standard` (default) | minimal + agent hooks (Claude adapters: PreToolUse guard, PostToolUse git check, PostToolUse analyzer and docs lint, Stop analyzer) + core skill symlinks + `ui-lists` |
 | `factory` | standard + `ci` + `ai-risk` + `pr-template` (no approval gate: factories run unattended) |
 | `local` (alias `--local`) | standard guardrails without changing tracked files; see Local profile |
 
@@ -35,18 +35,18 @@ exit 0 ok, 1 check failed, 2 usage, 3 precondition.
 |---|---|
 | `--plan` / `--apply` | print the JSON plan (default) / execute it |
 | `--profile minimal\|standard\|factory\|local`, `--local` | starting feature set; `--local` is `--profile local` |
-| `--with a,b` / `--without a,b` | add or drop features: `rules`, `git-hooks`, `claude-hooks`, `post-git-hook`, `agents-doc`, `skills`, `ci`, `ai-risk`, `pr-template`, `approval-gate`, `privacy`, `research-ref` |
+| `--with a,b` / `--without a,b` | add or drop features: `rules`, `git-hooks`, `agent-hooks`, `post-git-hook`, `agents-doc`, `skills`, `ci`, `ai-risk`, `pr-template`, `approval-gate`, `privacy`, `research-ref`, `claude-link`, `ui-lists` (`.ai/ui/branding.json` and `design-systems.json`, one generic default entry each; [schema](../../experimental/ui/references/ui-lists.md)) |
 | `--hooks-via auto\|githooks\|husky\|lefthook\|precommit\|none` | git hook adapter; `auto` follows `detect-repo.sh` |
 | `--skills SET`, `--skills-from PATH` | skill set and the Public-AI clone to link from (`PATH`, else `$PUBLIC_AI_DIR`; with neither, the skills step is a `manual` step) |
 | `--upgrade` | re-apply only files whose source changed since install; locally modified files are kept and reported |
 | `--force` | overwrite differing files (default: keep and report a `manual` step) |
 | `--yes` | apply on a working tree with uncommitted changes |
 
-Skill sets: `core` (default: `write-plan`, `align`, `implement`, `review`, `watch`, `plan-implement-review-watch`, plus the support skills they call: `plan-implement-review`, `verify-change`, `verify-database`, `verify-ui`, `success`, `ticket`, `monitor`, `monitor-database`, `monitor-ui`, eleven `review-*` stage skills, and `review-proof` as the verify check),
+Skill sets: `core` (default: `write-plan`, `align`, `implement`, `review`, `watch`, `plan-implement-review-watch`, plus the support skills they call: `plan-implement-review`, `verify-change`, `verify-database`, `verify-ui`, `success`, `ticket`, `deploy`, `monitor`, `monitor-database`, `monitor-ui`, eleven `review-*` stage skills, and `review-proof` as the verify check),
 `core+aliases` (core plus the one-line aliases `pirw`, `pirvw`, `ir`, `irw`, `rw`, `pi`, `pir`, `review-watch`, `implement-review`,
-`implement-review-watch`, `plan-implement`, `plan`, `verify`, `apir`, `apirw`, `apirvw`, `apirwm`, `atpir`, `atpirw`, `atpirvw`, `atpirwm`, `atpirvwm`, `code-review`), `all` (every skill with a `SKILL.md`), `none`, or a comma list of names.
+`implement-review-watch`, `plan-implement`, `plan`, `verify`, `apir`, `apirw`, `apirvw`, `apirvwdm`, `atpir`, `atpirw`, `atpirvw`, `atpirwdm`, `atpirvwdm`, `code-review`), `assistant` (the [Personal assistant bundle](../../CATALOG.md#personal-assistant-assistant): writing and life skills; its rules ride on the `rules` feature, and `--without rules` turns them into a `manual` step), `all` (every skill with a `SKILL.md`), `none`, or a comma list of names.
 Aliases overlap plugin skills of the same name, so they stay opt-in. One `.git/info/exclude` entry per link
-(`.claude/skills/<name>`) hides the links and leaves the team's own skills visible; entries of removed links drop on the next run.
+(`.ai/skills/<name>`, and `.claude/skills/<name>` for Claude Code) hides the links and leaves the team's own skills visible; entries of removed links drop on the next run.
 
 Add-ons: `ci` (job file that runs the installed scripts), `ai-risk` (risk tiers, merge policy `conservative`,
 auto-merge off, tier scripts), `pr-template` (the verify-change body as the forge's template plus
@@ -59,11 +59,11 @@ auto-merge off, tier scripts), `pr-template` (the verify-change body as the forg
 
 | Piece | Standard | Local |
 |---|---|---|
-| Claude hooks | `.claude/settings.json` | `.claude/settings.local.json` |
+| Agent hooks (Claude adapters) | `.claude/settings.json` | `.claude/settings.local.json` |
 | Git hooks | `.githooks` plus `core.hooksPath` (or the detected system) | `.git/hooks` only; `core.hooksPath` is never set, and an existing one makes git hooks a `manual` step |
 | AGENTS.md section | written | not written; the note goes to `.git/info/local-guardrails.md` |
-| Install record | `.claude/ai-guardrails.json` | `.git/info/local-guardrails.json` |
-| Installed paths | tracked once committed | each one in `.git/info/exclude` (scripts as one directory, rules per file) |
+| Install record | `.ai/guardrails.json` | `.git/info/local-guardrails.json` |
+| Installed paths | tracked once committed | each one in `.git/info/exclude` (scripts as one directory, rules per file, plus the `.claude/rules` link) |
 | `ci` add-on | allowed | refused: it edits `.gitlab-ci.yml` or adds a workflow |
 
 `verify-repo.sh` reads the record, checks `settings.local.json` and the note, and fails `local-clean` when an installed path shows in `git status`.
@@ -75,6 +75,8 @@ The install record holds the source repo's commit (`git rev-parse HEAD`, else `u
 `bootstrap.sh --apply --upgrade` re-applies only `changed-upstream` files; `modified-locally` files stay untouched and appear as `manual` steps and notes until `--force`.
 Record-less upgrade: a differing file whose blob matches a past upstream version (`stale-copy`) is replaced by `--upgrade`.
 A plain re-run keeps every differing file and names `--upgrade` in the step reason.
+Old-layout installs (rules in a real `.claude/rules`, record `.claude/ai-guardrails.json`, direct `.claude/skills` links to the clone) migrate to `.ai/` the same way: unmodified rule copies move, a `.claude/rules` holding other files is refused with a `manual` step, and `claude-link` adds the `.claude` links.
+Old-name installs (feature `claude-hooks`, `claude-pre-tool-guard.sh`, unadapted hook commands in settings) are flagged by `detect-repo` (`legacy_install`) and `verify-repo` (`names` check); `--upgrade` rewrites settings in place, removes unchanged old files, renames the record feature, and prints a notice to re-run `--upgrade` in every repo installed earlier. Locally edited old files stay as `manual` steps.
 
 ## Adapter matrix
 
@@ -112,15 +114,15 @@ skills/repo/setup-repo/scripts/install.sh /path/to/repo
 ```
 
 The only code that copies files into a target; `bootstrap.sh` decides, merges JSON and AGENTS.md, and calls it for every copy (core files and add-ons).
-Installs rules, scripts, `.githooks`, Claude hooks, and an appended "Clean code and small MRs" section. Flags: `--force`,
-`--no-claude-hook`, `--claude-hooks LIST`, `--no-post-git`, `--no-githooks`, `--no-rules`, `--no-doc`, `--dry-run`,
+Installs rules, scripts, `.githooks`, agent hooks (Claude adapters), and an appended "Clean code and small MRs" section. Flags: `--force`,
+`--no-agent-hooks`, `--agent-hooks LIST`, `--no-post-git`, `--no-githooks`, `--no-rules`, `--no-claude-link`, `--no-doc`, `--dry-run`,
 `--copy SRC DEST` (copy-only mode, repeatable), `--overwrite DEST` (replace one differing file). Stdout is a JSON report; each file lists its `src`.
 
 ## Use as a skill
 
 Symlink or copy this directory to your agent's skills folder, then ask: "set up this repo". SKILL.md is the playbook.
 
-The AGENTS.md section (local: `.git/info/local-guardrails.md`) states these floors and that a miss fails the check, so the agent sees them while editing. Claude Code also loads `.claude/rules/`.
+The AGENTS.md section (local: `.git/info/local-guardrails.md`) states these floors and that a miss fails the check, so the agent sees them while editing. Rules live in the neutral `.ai/rules/`; Claude Code loads them through the `.claude/rules` link.
 
 ## What it enforces
 
@@ -215,12 +217,12 @@ scripts/install.sh          the one file writer (rules, scripts, hooks, add-on c
 scripts/lib/                Node modules behind the wrappers (setuplib/*.mjs)
 assets/rules                clean-code.md, ban-comments.md, ban-worktrees.md, docs-current-or-dated.md, small-mrs.md, research-latest-main.md
 assets/scripts              check-mr-size.sh, check-mr-size-app.sh, check-mr-size-support.sh, check-mr-size-docs.sh,
-                            omit-generated.sh, check-clean-code.sh, claude-pre-tool-guard.sh, post-git-check.sh,
+                            omit-generated.sh, check-clean-code.sh, push-mr-guard.sh, post-git-check.sh,
                             pre-push-gate.sh, git-scan.sh, lint-docs.sh, code-quality-check.sh
 assets/scripts/cleancode    the analyzer package (lexer, language structure, rules, git diff, hooks, CLI)
 assets/scripts/gitscan      shared git-command scanner used by the guards and the post-git check
 assets/githooks             pre-commit, pre-push, commit-msg
 assets/ci                   GitLab and GitHub job templates
 assets/lint                 eslint, detekt, ruff snippets
-assets/AGENTS.guardrails.md section template; assets/skills-manifest.json core and alias skill lists
+assets/AGENTS.guardrails.md section template; assets/skills-manifest.json core and alias skill lists, plus bundles
 ```

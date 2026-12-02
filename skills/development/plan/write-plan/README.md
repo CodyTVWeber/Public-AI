@@ -16,21 +16,7 @@ A change that deploys also gets a Monitoring plan ([template](../../ship/monitor
 
 Runtime work carries a **Verification** pyramid (system + api observables, not unit tests), checked by `skills/development/build/verify-change/scripts/check-pyramid.sh`. ATDD and script implementers code against those rows; [`verify-change`](../../build/verify-change/) runs them.
 
-## Install
-
-### Grok
-
-```bash
-# Prefer symlink so repo edits are live:
-ln -sfn <repo>/skills/development/plan/write-plan ~/.grok/skills/write-plan
-# SKILL.md already → write-plan.md inside that dir
-```
-
-### Claude Code
-
-```bash
-cp <repo>/skills/development/plan/write-plan/write-plan.md ~/.claude/commands/write-plan.md
-```
+Install: link this folder into your agent's skills dir ([vendor paths](../../../../AI-setup/README.md#vendor-paths)).
 
 ## Invoke
 

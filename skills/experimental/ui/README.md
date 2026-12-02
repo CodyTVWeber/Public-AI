@@ -33,3 +33,5 @@ ln -sfn <path-to-this-repo>/skills/experimental/ui-craft ~/.agents/skills/ui-cra
 | `ui.md` (`SKILL.md` links to it) | Agent instructions |
 | `../ui-interaction/ui-interaction.md` | Interaction bar |
 | `../ui-craft/ui-craft.md` | Craft and motion bar |
+| `references/ui-lists.md` | Branding and design-system lists: schema, resolution |
+| `scripts/check-ui-lists.mjs` | Validates `.ai/ui/` lists |

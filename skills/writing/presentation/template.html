@@ -100,6 +100,11 @@
   .box.warm { border-color:var(--warm); background:color-mix(in srgb, var(--warm) 10%, var(--panel)); }
   .arrow { width:1rem; height:1rem; border-top:.28rem solid var(--accent); border-right:.28rem solid var(--accent); transform:rotate(45deg); margin:0 .6rem; }
 
+  .cycle { position:relative; width:fit-content; padding-bottom: 6.4rem; }
+  .cycle .back { position:absolute; left: 6rem; right: 6rem; bottom: 2.4rem; height: 3rem; border: .28rem solid var(--accent); border-top: 0; border-radius: 0 0 var(--radius) var(--radius); display:flex; align-items:flex-end; justify-content:center; font-size: 1.4rem; font-weight: 600; color:var(--accent); }
+  .cycle .back::before { content:""; position:absolute; left: -.9rem; top: -.2rem; width: 1rem; height: 1rem; border-top: .28rem solid var(--accent); border-left: .28rem solid var(--accent); transform:translateY(-50%) rotate(45deg); }
+  .cycle .back span { position:relative; top: 2.6rem; }
+
   .track { display:grid; grid-template-columns:repeat(var(--n, 5), 1fr); position:relative; margin:var(--s3) 0 var(--s2); }
   .track::before { content:""; position:absolute; left:calc(50% / var(--n, 5)); right:calc(50% / var(--n, 5)); top: 4.5rem; height:.7rem; border-radius:1rem; background:var(--trk); }
   .track.today { --trk:var(--warm); } .track.goal { --trk:var(--accent); }
@@ -213,6 +218,18 @@
   <div class="data">
     <div class="datum"><b><span class="us">[n]</span> <span class="vs">vs</span> [n]</b><p>[Metric]</p></div>
     <p class="src">[Source · window]</p>
+  </div>
+</section>
+
+<section class="slide" data-notes="[Why the loop repeats and what ends it.]">
+  <h2><small>[Topic]</small>[Loop headline.]</h2>
+  <div class="cycle">
+    <div class="loop">
+      <div class="box">[Step]</div><span class="arrow"></span>
+      <div class="box">[Check]</div><span class="arrow"></span>
+      <div class="box warm">[Done]</div>
+    </div>
+    <div class="back"><span>[Fail: fix, rerun]</span></div>
   </div>
 </section>
 

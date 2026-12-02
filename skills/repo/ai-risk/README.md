@@ -17,6 +17,7 @@ merging, applying changes to a live data store, or continuing past the slice it 
 | `rules/merge-policy.md` | **The organization's choice.** Who may merge each tier under `conservative`, `balanced` and `yolo`, and how a repo declares its profile |
 | `rules/agent-stops.md` | Who may ask an agent to continue. One slice, then stop |
 | `rules/shipping.md` | Branch, pull request, local proof, controls that back the rules, and what an agent does not do to a live system |
+| [bias-to-action](../setup-repo/assets/rules/bias-to-action.md) | Low-risk or `yolo` repo: act, commit, merge, and push without a confirmation round; ask only on a real blocker |
 
 | Profile | Approval |
 | --- | --- |

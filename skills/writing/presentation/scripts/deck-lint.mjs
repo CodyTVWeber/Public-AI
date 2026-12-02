@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
+import { splitSlides, stripMarkup } from "./deck-parse.mjs";
 
 const MAX_HEADLINE_WORDS = 8;
-const SLIDE_SPLIT = /(?=<section class="slide)/;
 const PLACEHOLDER = /\{\{[A-Z][A-Z0-9_]*\}\}|\[[^\]\d\[][^\]\[]*\]/;
 const NAV_REQUIRED = ["keydown", "requestFullscreen", "location.hash", "dataset.notes"];
 
@@ -11,9 +11,6 @@ const USAGE = `Usage: deck-lint.mjs DECK.html
 Prints JSON [{slide, rule, text}]. Rules: placeholder, headline-long, notes-missing,
 data-source, nav-missing, script-balance, id-missing, no-slides.
 Exit: 0 clean, 1 violations, 2 usage`;
-
-const stripMarkup = html => html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
-const withoutCode = html => html.replace(/<(script|style)[\s\S]*?<\/\1>/g, "");
 
 function main(args) {
   if (args.length !== 1 || args[0].startsWith("-")) {
@@ -64,10 +61,6 @@ function headlineWords(slide) {
   if (!heading) return 0;
   const text = stripMarkup(heading[1].replace(/<small[\s\S]*?<\/small>/g, ""));
   return text ? text.split(" ").length : 0;
-}
-
-function splitSlides(html) {
-  return withoutCode(html).split(SLIDE_SPLIT).filter(part => part.startsWith("<section"));
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) process.exit(main(process.argv.slice(2)));

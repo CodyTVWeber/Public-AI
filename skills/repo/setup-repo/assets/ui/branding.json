@@ -1,0 +1,9 @@
+[
+  {
+    "name": "generic-default",
+    "source": "skill defaults",
+    "fidelity": "reference",
+    "tokens": {},
+    "notes": "Add product, then company brand entries above this one; empty tokens defer to each skill's defaults."
+  }
+]

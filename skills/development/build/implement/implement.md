@@ -22,19 +22,18 @@ Lead hands off here ([delegate-work](../../../../rules/delegate-work.md)). Worke
 
 ## Spawn
 
-Default: one worker per role the plan names (`feature`; plus `atdd` / `script` when those rows exist). Cheap/fast profile ([implementers](../../chains/plan-implement-review/references/implementers.md)). This skill spawns the implementer and the fixer, not the planner or the reviewer.
+Default: one worker per role the plan names (`feature`; plus `atdd` / `script` when those rows exist). Cheap/fast tier ([implementers](../../chains/plan-implement-review/references/implementers.md)). This skill spawns the implementer and the fixer, not the planner or the reviewer.
 
-| Role | Cursor/Grok Task `model` |
+| Role | Tier ([adapters](../../chains/plan-implement-review/references/implementers.md#host-adapters)) |
 | --- | --- |
-| planner | `cursor-grok-4.6-medium` (hard) |
-| reviewer | `cursor-grok-4.6-medium` (hard) |
-| implementer | `composer-2.5` (easy and medium) |
-| fixer | same slug as launch |
-| mechanical implementer | `composer-2.5` (easy) |
+| planner, reviewer | `strong` |
+| implementer | `cheap` |
+| mechanical implementer | `cheap-low` |
+| fixer | same tier and agent as launch |
 
 1. Resolve inputs (§0) enough to brief: plan path, branch, roles
-2. Spawn a background agent per role. Prompt: this file, `role=…`, plan path, branch, owned paths. Pre-authorize feature-branch git when the parent run allows. Cursor/Grok: Task `model` from the table (`composer-2.5` for easy and medium, or `cursor-grok-4.6-medium` when the task is hard)
-3. Wait. Resume the same worker for fix rounds, same Task model as launch. Never fill the gap yourself
+2. Spawn a background agent per role. Prompt: this file, `role=…`, plan path, branch, owned paths. Pre-authorize feature-branch git when the parent run allows. Model from the tier table (`strong` only when the task is hard)
+3. Wait. Resume the same worker for fix rounds, same model as launch. Never fill the gap yourself
 4. Slices: §Parallel slices. You merge; workers do not
 
 Host cannot spawn → `skills/development/chains/plan-implement-review/scripts/run-implementer.sh`. Still not inline.
@@ -92,7 +91,7 @@ Pyramid rows are observables, not internals ([pyramid](../verify-change/referenc
    - `partial` → follow agreed parts, ask on rest. `reference` → inspiration only ([figma-fidelity](../../plan/align/references/figma-fidelity.md)).
    - A screen follows [ui](../../../experimental/ui/ui.md): interaction, then craft, on top of that fidelity.
 2. Grep/read before editing. Match project `AGENTS.md` / red lines (migrations immutable, no remote DB without approval, etc.).
-   - Write to the repo's clean-code and other floors while editing (AGENTS.md guardrails, `.claude/rules/`). Analyzer, lint, docs lint, and git hooks fail the change on a miss. Fix the code; never disable the check.
+   - Write to the repo's clean-code and other floors while editing (AGENTS.md guardrails, the repo rules dir). Analyzer, lint, docs lint, and git hooks fail the change on a miss. Fix the code; never disable the check.
    - Behavior change: load `tdd` when that skill is installed. Seams come from the plan. Skill absent → tests cover the public boundary the plan names, failing test first.
 3. Run project checks until green, e.g. `npm run lint && npm run test` (or equivalent). Never disable tests/lint.
 4. **Commits: approval + format**
@@ -182,7 +181,7 @@ One background agent per repo: plans its slice, loads this skill to spawn. Orche
 - Result: `git worktree list` shows main checkout only. Report states it (`worktrees_left: 0`).
 - Unmerged slice commits, uncommitted changes, or skipped slices block cleanup (`kept[]`/`skipped[]`, exit 1). List them to human. `--force` discards them; use only on human decision.
 
-**Fallback `--mode clone`.** Use when repo `AGENTS.md`/`CLAUDE.md` forbids worktrees (search both for a worktree ban) or `git worktree` fails.
+**Fallback `--mode clone`.** Use when repo agent instructions (`AGENTS.md` and any entry file it redirects from) forbid worktrees (search them for a worktree ban) or `git worktree` fails.
 - One local clone per slice at `<root>/<slice>`.
 - `worktree-merge.sh --mode clone` first fetches each slice branch (forced, so reruns after amend/reset work) into `refs/pir/<topic>/<slice>`.
 - Cleanup: `worktree-clean.sh --mode clone`. Everything else identical.

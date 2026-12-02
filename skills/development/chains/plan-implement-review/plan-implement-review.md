@@ -23,13 +23,13 @@ Provider-agnostic. Prefer **connected background agents** over detached shell pr
 | Do | Don't |
 |----|--------|
 | Launch **background subagent** orchestrator stays connected to | Fire-and-forget `nohup` / detached CLI with no tool channel back |
-| Host primitives: Grok `spawn_subagent` (`background: true`), Claude Task/background agent, etc. | Assume "spawn" = only `scripts/run-implementer.sh` |
-| Wait via host wait/poll (`get_command_or_subagent_output`, task notifications) | Poll blind PID only, lose transcript |
-| **Resume same agent** (`resume_from` / same `session_id` / subagent id) for fix rounds | Cold agent every round unless resume failed |
+| Host subagent primitive ([adapters](references/implementers.md#host-adapters)) | Assume "spawn" = only `scripts/run-implementer.sh` |
+| Wait via host wait/poll or task notifications | Poll blind PID only, lose transcript |
+| **Resume same agent** (same subagent id / `session_id`) for fix rounds | Cold agent every round unless resume failed |
 
 - **Orchestrator stays in charge:** plan, review, stop conditions, user updates.
 - Implementer writes code, commits, pushes on feature branch only.
-- Detached CLI (`scripts/run-implementer.sh`) = **fallback** when host has no background-agent API.
+- Host without subagents → `scripts/run-implementer.sh` (fallback).
 
 ## Roles
 
@@ -47,35 +47,32 @@ Provider-agnostic. Prefer **connected background agents** over detached shell pr
 - Implement phase: load `implement`. That skill spawns workers. Do not implement inline. Do not spawn workers outside it.
 - `/implement` alone: same. That skill covers every role the plan names by spawning, not by writing.
 
-### Default pairing (same product, medium effort)
+### Tiers
 
-| Role | Cursor/Grok Task `model` |
-|------|--------------------------|
-| planner | `cursor-grok-4.6-medium` (hard) |
-| reviewer | `cursor-grok-4.6-medium` (hard) |
-| implementer | `composer-2.5` (easy and medium; profile `composer-2.5` or `grok-medium`) |
-| fixer | same slug as launch |
-| mechanical implementer | `composer-2.5` (easy; profile `grok-low` or `composer-2.5`) |
+| Role | Tier |
+|---|---|
+| planner, reviewer, orchestrator | `strong` |
+| implementer | `cheap` (`cheap-low` for mechanical plans: renames, docs, config, one file) |
+| fixer | same tier and agent as launch |
+| host without subagents | run `scripts/run-implementer.sh` |
 
-| Orchestrator (plan + review) | Default implementer |
-|------------------------------|---------------------|
-| Cursor/Grok (`cursor-grok-4.6-medium`) | Background agent: Task `composer-2.5` (easy and medium); mechanical plans use the same slug |
-| Grok Composer / unknown Grok | Task `composer-2.5` when that slug exists; else cheapest installed profile |
-| Claude Sonnet / Opus orchestrator | Background agent: **Claude Haiku** |
-| Explicit `implementer=...` | That profile only |
+Tier to model slug, spawn call, and CLI profile per host: [references/implementers.md](references/implementers.md). Explicit `implementer=<tier or profile id>` → that only.
 
-**Rule:** never default implementer to same high-effort model as orchestrator when low/cheap variant exists. Implement phase = load `implement` (spawns). Never implement inline.
+**Rule:** never default implementer to the orchestrator's model when a cheaper tier exists. Implement phase = load `implement` (spawns). Never implement inline.
 
 ## Configuration (parse from user message)
 
-`skills/development/chains/plan-implement-review/scripts/pir-args.sh --default plan,implement,review "<args>"` → JSON `{phases, ticket, plan_builder, no_plan, implementer, fix_comments, max_rounds, window, cadence, task}`. Exit 2 (unknown phase, gap in phases, bad value) → ask once.
+`skills/development/chains/plan-implement-review/scripts/pir-args.sh --default plan,implement,review "<args>"` → JSON `{phases, ticket, plan_builder, no_plan, implementer, fix_comments, max_rounds, window, cadence, max_time, forever_requested, task}`. Exit 2 (unknown phase, gap in phases, bad value) → ask once.
 
 | Key | Default | Notes |
 |-----|---------|-------|
-| `implementer` | cheap/fast for current stack | IDs in `references/implementers.md` (e.g. `grok-medium`) |
+| `implementer` | `cheap` | tier or profile id ([implementers](references/implementers.md)) |
 | `plan-builder` | `self` | `self` = orchestrator; or profile id |
 | `max-rounds` | `3` | Implement attempts (not review count alone) |
-| `phases=` · `plan-only` / `implement-only` / `review-only` / `verify-only` | `plan,implement,review` | Contiguous run of `align`, `ticket` (optional), `plan`, `implement`, `review`, `verify`, `watch`, `monitor` (+ `window=`, `cadence=` for monitor). Aliases (`apir`, `apirw`, `apirvw`, `apirwm`, `atpir`, `atpirw`, `atpirvwm`, `pi`, `ir`, `pir`, `pirvw`, …) in [plan-implement-review-watch](../plan-implement-review-watch/) |
+| `phases=` · `plan-only` / `implement-only` / `review-only` / `verify-only` | `plan,implement,review` | Contiguous run of `align`, `ticket` (optional), `plan`, `implement`, `review`, `verify`, `watch`, `deploy`, `monitor` (+ loop keys below). Aliases (`apir`, `apirw`, `apirvw`, `apirvwdm`, `atpir`, `atpirw`, `atpirvwdm`, `pi`, `ir`, `pir`, `pirvw`, …) in [plan-implement-review-watch](../plan-implement-review-watch/) |
+| `max-time=` | null → skill default | `<n>s\|m\|h\|d` or `forever`; needs `watch` or `deploy` phase. End times and `forever` twice: [loop-limits](../../../../rules/loop-limits.md) |
+| `window=` · `cadence=` | null → monitor defaults | `<n>s\|m\|h\|d`; `window=forever` as `max-time`; needs `monitor` phase |
+| (`forever_requested`) | `false` | `true` when `max-time` or `window` is `forever`; orchestrator then asks once to confirm |
 
 State: `skills/development/chains/plan-implement-review/scripts/pir-state.sh init --topic <topic> --max-rounds <n>` creates `/tmp/pir-<topic>/state.json` (exit 3 = exists → `get`). Read and write only via `pir-state.sh get [KEY]` · `set KEY=VALUE…` · `status`. Never hand-edit. Keys:
 
@@ -87,7 +84,7 @@ State: `skills/development/chains/plan-implement-review/scripts/pir-state.sh ini
   "plan_pr": "https://...",
   "feat_branch": "feat/...",
   "implement_pr": "https://...",
-  "implementer_id": "composer-2.5",
+  "implementer_id": "cheap",
   "session_id": "...",
   "subagent_id": "...",
   "atdd_implementer_id": "...",
@@ -103,11 +100,15 @@ State: `skills/development/chains/plan-implement-review/scripts/pir-state.sh ini
   "verify_round": 0,
   "max_verify_rounds": 3,
   "regression_command": "make regression",
-  "regression_status": "pending"
+  "regression_status": "pending",
+  "forever_original": "no",
+  "forever_confirmed": "no"
 }
 ```
 
-- `subagent_id`: host background-agent id (use with `resume_from`). `session_id`: CLI/host session id.
+- `forever_original` / `forever_confirmed`: the two `forever` statements ([loop-limits](../../../../rules/loop-limits.md)); `status` → `forever_ok`.
+
+- `subagent_id`: host background-agent id (resume with it). `session_id`: CLI/host session id.
 - Write id right after launch (`pir-state.sh set subagent_id=<id>`). Prefer one durable id.
 
 ## Effort and context budget
@@ -120,8 +121,8 @@ State: `skills/development/chains/plan-implement-review/scripts/pir-state.sh ini
 Background agents **finish a turn**, but context is kept when you **resume the same agent**.
 
 1. Round 1 launch → capture `subagent_id` and/or `session_id`.
-2. Rounds 2–3 → **resume same agent** with review feedback (`resume_from=<subagent_id>` or CLI `--resume <session_id>`).
-3. Resume **must** use same model + effort as launch. Grok: model switch can fail with `MODEL_SWITCH_INCOMPATIBLE_AGENT`.
+2. Rounds 2–3 → **resume same agent** with review feedback (by `subagent_id`, or `run-implementer.sh resume <session_id>`).
+3. Resume **must** use same model + effort as launch; a model switch can fail ([adapters](references/implementers.md#host-adapters)).
 
 Resume fails → re-launch with full plan path + all prior review notes (degraded; warn user). Details per profile: `references/implementers.md`.
 
@@ -142,8 +143,8 @@ Skip if `implement-only`, or plan exists and user says use it.
 
 **Canonical:** [`write-plan`](../../plan/write-plan/write-plan.md) (also `/write-plan`). Don't fork a second plan workflow. Load and execute **write-plan**.
 
-1. `plan-builder=self` (default): orchestrator runs write-plan fully. On Cursor/Grok that orchestrator Task model is `cursor-grok-4.6-medium` (hard).
-2. `plan-builder=<profile-id>`: spawn that profile as background agent with `write-plan.md` + user task. Wait for draft plan PR URL. A spawned planner on Cursor/Grok uses Task `cursor-grok-4.6-medium`, not `composer-2.5`.
+1. `plan-builder=self` (default): orchestrator runs write-plan fully. Orchestrator runs on the `strong` tier.
+2. `plan-builder=<tier or profile id>`: spawn that as background agent with `write-plan.md` + user task. Wait for draft plan PR URL. A spawned planner uses the `strong` tier, never `cheap`.
 3. Success: `pir-state.sh set plan_path=… plan_branch=… plan_pr=…`.
 4. Respect project red lines: migrations immutable, no force-push through conflicts, approval before risky deploys.
 
@@ -152,7 +153,7 @@ Skip if `implement-only`, or plan exists and user says use it.
 When user assigns model tiers to roles, **orchestrator must not pre-digest substantive research itself**, even before Phase A starts, if it feeds the plan.
 
 - Orchestrator / cheap scouts may do narrow, mechanical fact-finding: grep a symbol, confirm file/endpoint exists, list call sites.
-- Planner (assigned tier, e.g. Opus) must do anything needing synthesis or judgment: reconcile contradictory findings across repos, decide whether a code path is truly dead, check whether one endpoint supersedes another, cross-repo dead-code verification.
+- Planner (`strong` tier) must do anything needing synthesis or judgment: reconcile contradictory findings across repos, decide whether a code path is truly dead, check whether one endpoint supersedes another, cross-repo dead-code verification.
 - If orchestrator is weighing evidence, resolving a contradiction, or forming a verdict ("safe to remove" / "not superseded") instead of reporting a grep result → stop, hand that to planner.
 - Why: this reasoning *is* planning. Doing it solo with the wrong tier defeats the tier assignment and yields a plan the assigned planner never vetted.
 
@@ -174,22 +175,22 @@ Before every **feature** attempt (launch or resume): `skills/development/chains/
 
 ### Preferred: background agent (connected)
 
-1. Resolve cheap/fast profile: `composer-2.5` (Task `composer-2.5`) when orchestrator is Cursor/Grok, for easy and medium work; same slug for a mechanical plan. Hard implement uses Task `cursor-grok-4.6-medium` only when asked.
-2. **Round 1:** `spawn_subagent` (or host equivalent) with:
-   - `background: true`. Orchestrator stays connected. Don't block chat forever without a wait handle.
-   - `model` / effort matching profile. Cursor/Grok: Task `composer-2.5` (easy and medium) or `cursor-grok-4.6-medium` (hard). If effort can't be set on spawn, pass `reasoning_effort: medium` in prompt and use CLI flags when falling back.
-   - `description`: `[implementer] <topic> r1`
+1. Resolve the `cheap` tier (`cheap-low` for a mechanical plan) from [adapters](references/implementers.md#host-adapters). `strong` for hard implement only when asked.
+2. **Round 1:** spawn a background subagent with:
+   - Background mode. Orchestrator stays connected. Don't block chat forever without a wait handle.
+   - Model and effort of the resolved tier. If effort can't be set on spawn, pass `reasoning_effort: medium` in prompt.
+   - Description: `[implementer] <topic> r1`
    - Prompt: absolute plan path, branch, implement skill path, one-PR rules, project red lines.
-   - `capability_mode` allowing code edit + git (not read-only).
-3. Save returned **`subagent_id`** (`pir-state.sh set subagent_id=<id> implementer_id=<profile>`).
+   - Permissions allowing code edit + git (not read-only).
+3. Save returned **`subagent_id`** (`pir-state.sh set subagent_id=<id> implementer_id=<tier>`).
 4. Wait via host wait tool. Don't abandon agent.
-5. **Rounds 2–3:** `spawn_subagent` with `resume_from: <subagent_id>` + review feedback file contents. Same Task model/effort as launch (`composer-2.5` or `cursor-grok-4.6-medium`).
+5. **Rounds 2–3:** resume the same subagent by `subagent_id` with review feedback file contents. Same model and effort as launch.
 6. On failure: surface agent output. Don't pretend green.
 7. Consolidate plan-only vs implement PR per **implement** §1.
 
 ### Fallback only: detached CLI
 
-Use `skills/development/chains/plan-implement-review/scripts/run-implementer.sh` only if background agents unavailable. It validates profile and CLI, counts round, stores `session_id` via `pir-state.sh`, prints JSON `{round, profile, model, session_id, exit_code, out, err}`. Exit 3 = rounds spent. Exit 1 = implementer CLI failed (see `err`).
+Use `skills/development/chains/plan-implement-review/scripts/run-implementer.sh <launch|resume> … <tier or profile id>` only if background agents unavailable. It resolves the tier, validates the CLI, counts round, stores `session_id` via `pir-state.sh`, prints JSON `{round, profile, model, session_id, exit_code, out, err}`. Exit 3 = rounds spent. Exit 1 = implementer CLI failed (see `err`).
 
 Project rules: repo forbids worktrees → parallel slices use `--mode clone`. Otherwise isolated work = fresh clone. Worktrees only for parallel implement slices (implement §Parallel slices), merged and removed before phase ends.
 
@@ -266,7 +267,7 @@ Run on **implement branch** tip. Never substitute unit tests alone when full reg
 
 ### Implementer prompt addition
 
-"Write to the repo clean-code floors while editing (AGENTS.md guardrails, `.claude/rules/`). Analyzer, lint, and hooks fail the change on a miss. Unit/lint green required each commit. **Orchestrator** runs project regression gate after review approve. You may run it if its local dependencies are up and it speeds feedback."
+"Write to the repo clean-code floors while editing (AGENTS.md guardrails, the repo rules dir). Analyzer, lint, and hooks fail the change on a miss. Unit/lint green required each commit. **Orchestrator** runs project regression gate after review approve. You may run it if its local dependencies are up and it speeds feedback."
 
 ## Phase V: Verify
 
@@ -290,7 +291,3 @@ Attempt 1 = first code. 2–3 = fix passes. Stop on approve **+ Phase E** (+ Pha
 - Rounds used
 - Verdict + remaining issues
 - **Regression:** command run + `passed` / `failed` / `skipped` (reason)
-
-## Install note for Grok
-
-Grok loads `SKILL.md`. Copy or symlink this file to `~/.grok/skills/plan-implement-review/SKILL.md` (see README).

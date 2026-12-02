@@ -19,5 +19,6 @@ Install: [context-reuse/README.md](context-reuse/README.md).
 | [ui](ui/ui.md) | Order of work, the screen note, sources |
 | [ui-interaction](ui-interaction/ui-interaction.md) | Job, action, feedback, errors, states, access |
 | [ui-craft](ui-craft/ui-craft.md) | Hierarchy, space, color, motion |
+| [ui-lists](ui/references/ui-lists.md) | Branding and design-system precedence lists in `.ai/ui/`; checker `check-ui-lists.mjs` |
 
 Install steps: [ui/README.md](ui/README.md).

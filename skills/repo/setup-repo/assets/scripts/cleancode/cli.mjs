@@ -3,7 +3,6 @@ import { describeRules } from "./catalog.mjs";
 import { fileTargets } from "./filetargets.mjs";
 import { GitError } from "./gitdiff.mjs";
 import { HELP, USAGE } from "./help.mjs";
-import * as hooks from "./hooks.mjs";
 import { exitCode, headline, renderHuman, skippedJson, toJson } from "./report.mjs";
 import { analyzeAll } from "./runner.mjs";
 import { ConfigError, loadConfig, skipReason } from "./settings.mjs";
@@ -19,7 +18,6 @@ export function main(argv, env = process.env) {
   if (early !== null) return early;
   const config = configOrFail(env);
   if (config === null) return USAGE_ERROR;
-  if (args.hook || args.stop_hook) return runHook(args, config);
   if (!hasMode(args)) return missingMode();
   return runChecked(args, config);
 }
@@ -30,7 +28,7 @@ function earlyExit(args, env) {
     return 0;
   }
   const reason = skipReason(env);
-  if (reason) return skipRun(args, reason);
+  if (reason) return skipRun(reason);
   if (!args.list_rules) return null;
   process.stdout.write(JSON.stringify(describeRules(), null, 2) + "\n");
   return 0;
@@ -55,15 +53,9 @@ function reportRun(targets, config) {
   return exitCode(findings);
 }
 
-function runHook(args, config) {
-  const payload = hooks.readPayload();
-  const session = new hooks.HookSession(config, process.stdout, process.stderr);
-  return args.hook ? session.postToolUse(payload) : session.stop(payload);
-}
-
-function skipRun(args, reason) {
+function skipRun(reason) {
   process.stderr.write(`clean-code: skipped (${reason}=1)\n`);
-  if (!(args.hook || args.stop_hook)) process.stdout.write(skippedJson() + "\n");
+  process.stdout.write(skippedJson() + "\n");
   return 0;
 }
 

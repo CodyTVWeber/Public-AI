@@ -1,0 +1,10 @@
+[
+  {
+    "name": "html-css",
+    "source": "plain HTML and CSS",
+    "fidelity": "reference",
+    "package": "",
+    "docs": "https://developer.mozilla.org/en-US/docs/Web/HTML",
+    "notes": "Add repo components, company design-system package, then framework design system entries above this one."
+  }
+]

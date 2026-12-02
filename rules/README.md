@@ -1,13 +1,13 @@
 # Rules
 
-Canonical, repo-independent rules. Copy into any project's `.claude/rules/`, or bootstrap a whole repo with `skills/repo/setup-repo/scripts/bootstrap.sh <repo>` (`detect-repo.sh` first).
+Canonical, repo-independent rules. Copy into any project's `.ai/rules/`, or bootstrap a whole repo with `skills/repo/setup-repo/scripts/bootstrap.sh <repo>` (`detect-repo.sh` first).
 
 | Rule | One line | Enforced by |
 | --- | --- | --- |
-| [ban-comments.md](ban-comments.md) | No comments; rename or extract. Machine-read lines only. | `code-quality-check.sh` (PostToolUse, Stop, pre-commit), `check-clean-code.sh`, `scripts/lint/lint-clean-code.sh` |
-| [ban-worktrees.md](ban-worktrees.md) | Never create, use, or merge git worktrees; merges drop changes. | agent judgment; `setup-repo` copies into `.claude/rules/` |
+| [ban-comments.md](ban-comments.md) | No comments; rename or extract. Machine-read lines only. | `code-quality-check.sh` (agent hooks, pre-commit), `check-clean-code.sh`, `scripts/lint/lint-clean-code.sh` |
+| [ban-worktrees.md](ban-worktrees.md) | Never create, use, or merge git worktrees; merges drop changes. | agent judgment; `setup-repo` copies into `.ai/rules/` |
 | [docs-current-or-dated.md](docs-current-or-dated.md) | Docs are current or historical. | `scripts/lint/lint-docs.sh` |
-| [clean-code.md](clean-code.md) | Portable floor: size, order, nesting, params, naming. | `code-quality-check.sh` (PostToolUse, Stop, pre-commit), linters in `skills/repo/setup-repo/assets/lint/` |
+| [clean-code.md](clean-code.md) | Portable floor: size, order, nesting, params, naming. | `code-quality-check.sh` (agent hooks, pre-commit), linters in `skills/repo/setup-repo/assets/lint/` |
 | [muscles-and-skeleton.md](muscles-and-skeleton.md) | Scripts, CI, hooks take compute; AI is glue and judgment. | review, when writing skills / rules / hooks |
 | [deterministic-checks.md](deterministic-checks.md) | Scripts decide mechanical checks. AI judges only the gaps. | the scripts that file names |
 | [density.md](density.md) | Thinking, AI files, replies: fewest tokens that still pick the action; reply caps. | review |
@@ -24,7 +24,9 @@ Canonical, repo-independent rules. Copy into any project's `.claude/rules/`, or 
 | [business-capability-structure.md](business-capability-structure.md) | Business-capability tree; 2/3 DRY; nest when a folder is crowded (no depth cap); extract generic kits from `shared/`; agents lift, never sink. | review |
 | [skills-tree.md](skills-tree.md) | Skill domains, nodes, edges under `skills/`; inherits the parent rule. | review, `scripts/lint/check-links.sh` |
 | [conversation.md](conversation.md) | Human interaction on every channel; index into `conversation/`. Not PR-body-only. | agent judgment |
+| [bias-to-action.md](bias-to-action.md) | Low-risk or `yolo` repo: change, commit, merge, push without a confirmation round; ask only on a real blocker. | agent judgment |
 | [chase-root-cause.md](chase-root-cause.md) | Follow an issue to the root cause; fix what this agent can; exact human steps for the rest. | agent judgment |
+| [loop-limits.md](loop-limits.md) | Every loop has an end time; `forever` only when said twice. | `pir-args.sh`, `pir-state.sh`, `window.sh` |
 
 `conversation/` holds [examples.md](conversation/examples.md), [teaching-mode.md](conversation/teaching-mode.md), [external-system-writes.md](conversation/external-system-writes.md) — same enforcement: agent judgment.
 

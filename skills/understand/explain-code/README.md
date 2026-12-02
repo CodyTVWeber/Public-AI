@@ -1,6 +1,6 @@
 # explain-code
 
-A Claude Code skill that turns a hard-to-hold-in-your-head bug (a race condition, a stale-snapshot
+A skill that turns a hard-to-hold-in-your-head bug (a race condition, a stale-snapshot
 rollback, a cache clobber, an ordering bug) into a self-contained, animated HTML that shows the
 before/after behavior side by side, instead of just describing it in prose.
 
@@ -12,11 +12,7 @@ before/after behavior side by side, instead of just describing it in prose.
   code diff underneath
 - Traces the generated JS by hand (and recommends independent verification) before calling it done
 
-## Setup
-
-```bash
-cp explain-code.md ~/.claude/commands/explain-code.md
-```
+Install: link this folder into your agent's skills dir ([vendor paths](../../../AI-setup/README.md#vendor-paths)).
 
 ## Usage
 
@@ -24,9 +20,9 @@ cp explain-code.md ~/.claude/commands/explain-code.md
 /explain-code <path to plan/investigation doc, or describe the bug>
 ```
 
-Claude will re-verify the diagnosis against the real code, pick real numbers/constants for the
-scenario, fill in `templates/explainer.html`, write a narrative matching the real execution order,
-and save the result next to the plan doc it illustrates.
+The agent re-verifies the diagnosis against the real code, picks real numbers/constants for the
+scenario, fills in `templates/explainer.html`, writes a narrative matching the real execution order,
+and saves the result next to the plan doc it illustrates.
 
 ## Why this exists
 

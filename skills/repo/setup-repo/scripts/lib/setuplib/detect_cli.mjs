@@ -1,10 +1,12 @@
-import { detectCi, detectClaude, detectTemplates } from "./detect_claude.mjs";
+import { detectAgentFiles, detectCi, detectTemplates } from "./detect_agent_files.mjs";
 import { detectCommands } from "./detect_commands.mjs";
 import { detectConflicts } from "./detect_conflicts.mjs";
 import { detectDebt } from "./detect_debt.mjs";
 import { detectGit } from "./detect_git.mjs";
 import { recommend } from "./detect_recommend.mjs";
 import { detectMonorepo, detectStacks, languageCounts } from "./detect_stacks.mjs";
+import { legacyFindings } from "./legacy.mjs";
+import { loadRecord } from "./record.mjs";
 import { detectHookSystems, detectLinters, looseEslintRules } from "./detect_tooling.mjs";
 import { probeVisibility } from "./detect_visibility.mjs";
 import { Repo } from "./repo.mjs";
@@ -27,6 +29,7 @@ Read-only profile of a repo for setup-repo. Prints JSON on stdout, a short summa
   ci           {provider, files[], gitlab_includes[]}   templates {gitlab_mr[], github_pr}
   visibility   public|private|unknown; unknown unless --probe-visibility (uses gh or glab when present)
   conflicts    [{id, path, detail, resolution}]
+  legacy_install [string]: old-name hook scripts, features or settings from before the agent-neutral rename; rerun bootstrap.sh --upgrade
   legacy_debt  {files_over_400_lines, files_with_comment_density_high, files_scanned}
   recommend    {profile, hooks_via, flags[{flag, reason}], questions[], notes[]}
 Exit: 0 ok, 2 usage, 3 target is not a directory
@@ -45,14 +48,14 @@ function parse(argv) {
 
 export function buildProfile(repo, probe) {
   const git = detectGit(repo);
-  const claude = detectClaude(repo);
+  const claude = detectAgentFiles(repo);
   const linters = detectLinters(repo);
   const parts = {
     target: repo.root, git, stacks: detectStacks(repo), languages: languageCounts(repo),
     monorepo: detectMonorepo(repo), linters, commands: detectCommands(repo),
     hook_systems: detectHookSystems(repo), claude, ci: detectCi(repo), templates: detectTemplates(repo),
     visibility: probe ? probeVisibility(repo.root, git.forge) : "unknown",
-    legacy_debt: detectDebt(repo), eslint_loose: looseEslintRules(repo, linters),
+    legacy_debt: detectDebt(repo), legacy_install: legacyFindings(repo.root, loadRecord(repo.root)), eslint_loose: looseEslintRules(repo, linters),
     doc_text: ["AGENTS.md", "CLAUDE.md"].filter((name) => repo.has(name)).map((name) => repo.read(name)),
   };
   parts.conflicts = detectConflicts(repo, parts);

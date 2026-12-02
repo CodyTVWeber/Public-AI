@@ -1,5 +1,6 @@
 . "$here/../../../../../../scripts/tests/lib.sh"
 CQ="$here/../code-quality-check.sh"
+HOOK_CQ="$here/../adapters/claude/code-quality-check.sh"
 
 fx() { mkdir -p "$(dirname "$TMPROOT/$1")"; cat > "$TMPROOT/$1"; }
 

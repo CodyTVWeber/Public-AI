@@ -3,11 +3,11 @@ import path from "node:path";
 import { computeDrift, MISSING } from "./drift.mjs";
 import { runGit } from "./repo.mjs";
 import { sourceRoot } from "./sources.mjs";
+import { CLAUDE_RULES, CLAUDE_SKILLS, SKILLS_DIR } from "./layout.mjs";
 import { isDir } from "./util.mjs";
 import { isLocal, result } from "./verify_common.mjs";
 
 const SETTINGS_LOCAL = ".claude/settings.local.json";
-const LINK_DIR = ".claude/skills";
 const STATUS_COLUMNS = 3;
 
 export function driftOf(root, manifest) {
@@ -24,11 +24,12 @@ export function checkDrift(drift, manifest) {
 }
 
 function installedPaths(root, manifest) {
-  const paths = new Set([...Object.keys(manifest.files || {}), SETTINGS_LOCAL]);
-  const base = path.join(root, LINK_DIR);
-  if (isDir(base)) {
+  const paths = new Set([...Object.keys(manifest.files || {}), SETTINGS_LOCAL, CLAUDE_RULES]);
+  for (const dir of [SKILLS_DIR, CLAUDE_SKILLS]) {
+    const base = path.join(root, dir);
+    if (!isDir(base)) continue;
     for (const name of fs.readdirSync(base)) {
-      if (fs.lstatSync(path.join(base, name)).isSymbolicLink()) paths.add(LINK_DIR + "/" + name);
+      if (fs.lstatSync(path.join(base, name)).isSymbolicLink()) paths.add(dir + "/" + name);
     }
   }
   return paths;

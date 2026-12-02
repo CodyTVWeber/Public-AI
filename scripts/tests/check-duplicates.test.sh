@@ -40,6 +40,11 @@ out="$("$tool" "$other")"
 assert_not_contains "installed file allowed" "$out" '"path":"rules/one.md"'
 assert_contains "uninstalled still listed" "$out" rules/renamed.md
 
+mkdir -p "$other/.ai"; mv "$other/.claude/ai-guardrails.json" "$other/.ai/guardrails.json"
+git -C "$other" add -A
+out="$("$tool" "$other")"
+assert_not_contains "neutral record allows the installed file" "$out" '"path":"rules/one.md"'
+
 "$tool" "$TMPROOT/missing" >/dev/null 2>&1; assert_rc "non-repo is usage error" 2 $?
 "$tool" --help | grep -q '^Usage' && ok || bad "help prints usage"
 finish

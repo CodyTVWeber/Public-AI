@@ -7,7 +7,7 @@ import { isLocal } from "./verify_common.mjs";
 const NOT_A_REPO = 3;
 const USAGE = `Usage: verify-repo.sh <target> [-h|--help]
 
-Checks that the AI guardrails installed in <target> are live. Reads .claude/ai-guardrails.json, or
+Checks that the AI guardrails installed in <target> are live. Reads .ai/guardrails.json, or
 .git/info/local-guardrails.json for the local profile (written by bootstrap.sh), to know what was installed;
 without it, infers from what exists.
   scripts       analyzer, guards, scanner present and executable
@@ -17,9 +17,11 @@ without it, infers from what exists.
   hook-scripts  every registered $CLAUDE_PROJECT_DIR script exists and is executable
   analyzer      a seeded file with a comment exits 1, then 0 once clean (runs in a temp repo)
   post-git      post-git-check.sh stays silent on a non-git command
-  skills        .claude/skills links resolve
+  skills        .ai/skills links resolve
+  claude-link   .claude/rules and .claude/skills links resolve to .ai when claude-link was installed
   ci            the guardrails job file exists when ci was installed
   agents-doc    the AI guardrails section exists when agents-doc was installed (local: .git/info/local-guardrails.md)
+  names         no old-name hook scripts, features, settings or layout (claude-hooks, claude-pre-tool-guard.sh, .claude/rules, .claude/ai-guardrails.json): fails, rerun bootstrap.sh --upgrade
   drift         installed files against the record and the source: changed-upstream, modified-locally and removed-upstream warn, missing fails
   local-clean   local profile only: no installed path shows in git status
 Stdout: JSON {ok, target, installed_record, mode, drift:[{path, status: changed-upstream|modified-locally|removed-upstream|missing}],

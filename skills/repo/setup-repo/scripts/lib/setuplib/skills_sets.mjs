@@ -58,5 +58,12 @@ export function skillNames(skillDir, source, nameSet) {
     const extra = nameSet === "core+aliases" ? manifest.aliases : [];
     return [...manifest.core, ...manifest.support, ...extra];
   }
+  const bundle = bundleOf(skillDir, nameSet);
+  if (bundle) return [...bundle.skills];
   return nameSet.split(",").filter(Boolean);
+}
+
+export function bundleOf(skillDir, nameSet) {
+  const bundles = readManifest(skillDir).bundles || {};
+  return Object.hasOwn(bundles, nameSet) ? bundles[nameSet] : null;
 }

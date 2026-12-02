@@ -8,7 +8,7 @@ Deterministic systems are the **skeleton**: scripts, linters, CI jobs, git hooks
 |---|---|
 | Math, counts, diffs, grep, lint, size, order | Judgment a script cannot encode |
 | Repeatable, cheap, same result every run | Glue between rigid tools; one-off synthesis |
-| CI, git hooks, PostToolUse analyzers | Write, wire, and refine those checks |
+| CI, git hooks, agent-hook analyzers | Write, wire, and refine those checks |
 
 Never spend tokens on work a script can finish in milliseconds. Work that can be a script becomes a script before the next similar task.
 

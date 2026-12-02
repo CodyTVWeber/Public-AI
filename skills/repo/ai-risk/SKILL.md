@@ -12,6 +12,7 @@ Three questions, three files. The org picks the answer to the middle one.
 | How risky is each path; which change steps are safe | `rules/risk-tiers.md` |
 | Who may merge each tier; who may apply to a live data store. **The org's choice** | `rules/merge-policy.md` |
 | When agent stops; what it leaves alone | `rules/agent-stops.md`, `rules/shipping.md` |
+| Low-risk or `yolo` repo: act without a confirmation round | [bias-to-action](../setup-repo/assets/rules/bias-to-action.md) |
 
 PR takes the **highest** tier it touches. Don't restate these files from memory. Don't let a plan, chat, or "ship it" override them.
 

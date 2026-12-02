@@ -2,19 +2,7 @@
 
 Draft outbound email in a plain, scannable business voice: nested outline, delta only, light source tags, document-shaped asks. Never sends; drafts are files awaiting a go-ahead.
 
-## Install
-
-### Claude Code
-
-```bash
-cp <path-to-this-repo>/skills/writing/email-style/email-style.md ~/.claude/commands/email-style.md
-```
-
-### Other agents
-
-```bash
-ln -sfn <path-to-this-repo>/skills/writing/email-style ~/.agents/skills/email-style
-```
+Install: link this folder into your agent's skills dir ([vendor paths](../../../AI-setup/README.md#vendor-paths)).
 
 ## Invoke
 

@@ -31,6 +31,9 @@ export FAKE_LOG="$tmp/fake.log"
 runs() { grep -c '^run$' "$FAKE_LOG" || true; }
 withcli() { PATH="$tmp/fakebin:$tools" "$S" "$@"; }
 nocli() { PATH="$tools" "$S" "$@"; }
+mkdir -p "$tmp/only-one"
+cp "$tmp/fakebin/claude" "$tmp/only-one/claude"
+onecli() { PATH="$tmp/only-one:$tools" "$S" "$@"; }
 
 echo "do the work" >"$tmp/prompt.md"
 sd="$tmp/pir-demo"
@@ -106,6 +109,35 @@ sd4="$tmp/pir-custom"
 PIR_MAX_ROUNDS=1 withcli launch "$sd4" "$tmp/prompt.md" claude-haiku >/dev/null 2>&1
 withcli launch "$sd4" "$tmp/prompt.md" claude-haiku >/dev/null 2>&1
 eq "PIR_MAX_ROUNDS honoured" "$?" 3
+
+sd5="$tmp/pir-tier"
+out="$(withcli launch "$sd5" "$tmp/prompt.md" cheap 2>/dev/null)"
+eq "tier cheap picks first table row" "$(jq -r .profile <<<"$out")" composer-2.5
+sd6="$tmp/pir-tier-one"
+out="$(onecli launch "$sd6" "$tmp/prompt.md" cheap 2>/dev/null)"
+eq "tier cheap falls to installed CLI" "$(jq -r .profile <<<"$out")" claude-haiku
+out="$(withcli launch "$tmp/pir-tier-low" "$tmp/prompt.md" cheap-low 2>/dev/null)"
+eq "tier cheap-low profile" "$(jq -r .profile <<<"$out")" grok-low
+out="$(withcli launch "$tmp/pir-tier-strong" "$tmp/prompt.md" strong 2>/dev/null)"
+eq "tier strong profile" "$(jq -r .profile <<<"$out")" grok-4.5
+nocli launch "$tmp/pir-tier-none" "$tmp/prompt.md" cheap >/dev/null 2>&1
+eq "tier without any CLI rc" "$?" 127
+eq "tier without any CLI: no state" "$(ls "$tmp/pir-tier-none" 2>/dev/null | wc -l | tr -d ' ')" 0
+
+: >"$FAKE_LOG"
+printf 'a & b "quoted" $HOME\n' >"$tmp/odd.md"
+withcli launch "$tmp/pir-odd" "$tmp/odd.md" claude-haiku >/dev/null 2>&1
+eq "prompt passed verbatim as one argument" "$(grep -c -- 'a & b "quoted" \$HOME' "$FAKE_LOG")" 1
+
+: >"$FAKE_LOG"
+withcli launch "$tmp/pir-wt" "$tmp/prompt.md" grok-low wt-name wt-ref >/dev/null 2>&1
+eq "worktree flags passed" "$(grep -c -- '--worktree=wt-name --worktree-ref=wt-ref' "$FAKE_LOG")" 1
+: >"$FAKE_LOG"
+withcli launch "$tmp/pir-nowt" "$tmp/prompt.md" grok-low >/dev/null 2>&1
+eq "no worktree flags when unset" "$(grep -c -- '--worktree' "$FAKE_LOG")" 0
+: >"$FAKE_LOG"
+PIR_EXTRA_ARGS="--reasoning-effort high" withcli launch "$tmp/pir-extra" "$tmp/prompt.md" grok-low >/dev/null 2>&1
+eq "PIR_EXTRA_ARGS replaces effort args" "$(grep -c -- '--reasoning-effort high' "$FAKE_LOG")" 1
 
 echo "run-implementer.test: pass=$pass fail=$fail"
 [[ $fail -eq 0 ]]

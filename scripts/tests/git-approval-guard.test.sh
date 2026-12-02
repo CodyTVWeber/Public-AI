@@ -8,12 +8,13 @@ cd "$TMPROOT"
 guard="$here/../guard/git-approval-guard.sh"
 
 decision() {
-  local out
-  out="$("$guard" --command "$1" 2>/dev/null)" || { echo "error"; return; }
+  local out rc
+  out="$("$guard" --command "$1" 2>/dev/null)"; rc=$?
+  case "$rc" in 0|1|3) ;; *) echo "error"; return ;; esac
   [ -z "$out" ] && { echo "none"; return; }
-  printf '%s' "$out" | jq -r '.hookSpecificOutput.permissionDecision'
+  printf '%s' "${out%%$'\n'*}"
 }
-reason() { "$guard" --command "$1" 2>/dev/null | jq -r '.hookSpecificOutput.permissionDecisionReason'; }
+reason() { "$guard" --command "$1" 2>/dev/null | tail -n +2; }
 expect() { assert_eq "$2 :: $1" "$1" "$(decision "$2")"; }
 
 expect none 'ls -la'
@@ -81,18 +82,14 @@ repo="$TMPROOT/repo"
 new_repo "$repo"
 git -C "$repo" config alias.ci commit
 git -C "$repo" config alias.sendit '!git push'
-out="$(printf '%s' "{\"tool_name\":\"Bash\",\"cwd\":\"$repo\",\"tool_input\":{\"command\":\"git ci -m x\"}}" | "$guard")"
-assert_eq "alias to commit asks" ask "$(printf '%s' "$out" | jq -r '.hookSpecificOutput.permissionDecision')"
-out="$(printf '%s' "{\"tool_name\":\"Bash\",\"cwd\":\"$repo\",\"tool_input\":{\"command\":\"git sendit\"}}" | "$guard")"
-assert_eq "shell alias to push asks" ask "$(printf '%s' "$out" | jq -r '.hookSpecificOutput.permissionDecision')"
+assert_eq "alias to commit asks" ask "$("$guard" --cwd "$repo" --command 'git ci -m x' | head -1)"
+assert_eq "shell alias to push asks" ask "$("$guard" --cwd "$repo" --command 'git sendit' | head -1)"
 
-out="$(printf '%s' '{"tool_name":"Bash","tool_input":{"command":"git push"}}' | "$guard")"
-assert_eq "hook event name" PreToolUse "$(printf '%s' "$out" | jq -r '.hookSpecificOutput.hookEventName')"
-out="$(printf '%s' '{"tool_name":"Edit","tool_input":{"command":"git push"}}' | "$guard")"
-assert_eq "non-Bash tool ignored" "" "$out"
-out="$(printf '%s' 'not json but git push here' | "$guard")"
-assert_eq "unparseable input with git push asks" ask "$(printf '%s' "$out" | jq -r '.hookSpecificOutput.permissionDecision')"
-out="$(printf '' | "$guard")"; assert_rc "empty stdin ok" 0 $?
+"$guard" --command 'git push' >/dev/null; assert_rc "ask exits 3" 3 $?
+"$guard" --command 'git push --no-verify' >/dev/null; assert_rc "deny exits 1" 1 $?
+"$guard" --command 'ls' >/dev/null; assert_rc "none exits 0" 0 $?
+assert_eq "unparsed flag asks on a push" ask "$("$guard" --unparsed --command 'git push' | head -1)"
+"$guard" >/dev/null 2>&1; assert_rc "missing --command is usage" 2 $?
 out="$("$guard" --bogus 2>&1)"; assert_rc "bad flag" 2 $?
 out="$("$guard" --help)"; assert_rc "help" 0 $?
 assert_contains "help documents the script limit" "$out" "Makefile"
@@ -100,7 +97,7 @@ assert_contains "help documents the script limit" "$out" "Makefile"
 low="$TMPROOT/lowrisk"; mkdir -p "$low"; git -C "$low" init -q
 printf 'risk: low\n' > "$low/.mr-size"
 hi="$TMPROOT/highrisk"; mkdir -p "$hi"; git -C "$hi" init -q
-in_repo() { printf '{"tool_name":"Bash","cwd":"%s","tool_input":{"command":"%s"}}' "$1" "$2" | "$guard" | jq -r '.hookSpecificOutput.permissionDecision // "none"'; }
+in_repo() { local out; out="$("$guard" --cwd "$1" --command "$2")"; printf '%s' "${out%%$'\n'*}" | sed 's/^$/none/'; }
 assert_eq "low-risk commit allowed" "allow" "$(in_repo "$low" "git commit -m x")"
 assert_eq "low-risk push allowed" "allow" "$(in_repo "$low" "git push origin main")"
 assert_eq "low-risk merge allowed" "allow" "$(in_repo "$low" "gh pr merge 3")"

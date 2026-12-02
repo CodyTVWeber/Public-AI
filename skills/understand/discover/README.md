@@ -2,7 +2,7 @@
 
 Leader and scouts. The leader splits a target area into slices and spawns many cheap scout subagents to search them in parallel. Scouts return evidence in a fixed format; the leader verifies the key findings and synthesizes one answer.
 
-Install: copy or symlink this folder into the agent's skills directory (user-level, or a project's `.claude/skills/`).
+Install: link this folder into your agent's skills dir ([vendor paths](../../../AI-setup/README.md#vendor-paths)).
 
 Use: `/discover <topic or question> [in <targets>]`
 

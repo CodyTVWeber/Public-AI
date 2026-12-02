@@ -57,7 +57,7 @@ Check `growth-rules.md` for `public_repo:`. If present:
 
 ### 6a: Sensitivity scan
 
-- Load blocked patterns from `~/.claude/rules/public-repo-sensitivity.md`. Scan all content destined for public repo.
+- Load blocked patterns from the `sensitivity_rules:` path in `growth-rules.md` (missing → ask the user for the file). Scan all content destined for public repo.
 - Match → report what matched, stop, ask user how to handle. Write nothing until resolved.
 
 ### 6b: Apply aliases and write
@@ -95,6 +95,8 @@ Substitute cadence (daily, weekly, per-sprint). Tell user:
 
 Goal: <one sentence describing what you are trying to get better at>
 Last updated: <date>
+public_repo: <optional path of the public repo to sync>
+sensitivity_rules: <optional path of a blocked-patterns file for the sync scan>
 
 ## Focus Areas
 

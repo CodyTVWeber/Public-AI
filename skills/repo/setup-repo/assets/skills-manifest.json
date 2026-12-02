@@ -13,6 +13,7 @@
     "verify-database",
     "verify-ui",
     "ticket",
+    "deploy",
     "monitor",
     "monitor-database",
     "monitor-ui",
@@ -46,12 +47,12 @@
     "apir",
     "apirw",
     "apirvw",
-    "apirwm",
+    "apirvwdm",
     "atpir",
     "atpirw",
     "atpirvw",
-    "atpirwm",
-    "atpirvwm",
+    "atpirwdm",
+    "atpirvwdm",
     "pirvw",
     "code-review"
   ],
@@ -79,6 +80,7 @@
     "email-style",
     "event-prep",
     "explain-code",
+    "feedback",
     "inbox-triage",
     "insights-dash",
     "outline-output",
@@ -89,5 +91,28 @@
     "watch-mr-pipeline",
     "weekend-list"
   ],
-  "all": "*"
+  "all": "*",
+  "bundles": {
+    "assistant": {
+      "skills": [
+        "email-style",
+        "feedback",
+        "outline-output",
+        "presentation",
+        "process-recording",
+        "calendar-facts",
+        "event-prep",
+        "payments",
+        "weekend-list",
+        "inbox-triage"
+      ],
+      "rules": [
+        "conversation/teaching-mode.md",
+        "conversation/external-system-writes.md",
+        "density.md",
+        "frustration-fix-agent.md"
+      ],
+      "hooks": []
+    }
+  }
 }

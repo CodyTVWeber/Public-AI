@@ -27,10 +27,10 @@ function settingsStep(ctx, spec, groups) {
   return new Step(id, outcome.status, rel, reason, { run: () => mergeSettings(file, specsFor(groups)) });
 }
 
-export function claudeHookSteps(ctx) {
+export function agentHookSteps(ctx) {
   const steps = [];
-  if (ctx.on("claude-hooks")) {
-    steps.push(settingsStep(ctx, ["claude-hooks", "PreToolUse size guard, PostToolUse docs lint and analyzer, Stop analyzer"],
+  if (ctx.on("agent-hooks")) {
+    steps.push(settingsStep(ctx, ["agent-hooks", "PreToolUse size guard, PostToolUse docs lint and analyzer, Stop analyzer"],
       ["guard", "docs-lint", "analyzer", "stop"]));
   }
   if (ctx.on("post-git-hook")) {
@@ -40,19 +40,23 @@ export function claudeHookSteps(ctx) {
 }
 
 const guardSpec = (ctx, id, name) => ({ id, path: "scripts/guard/" + name, src: source(ctx, "scripts/guard/" + name), reason: GUARD_REASONS[id] });
+const adapterSpec = (ctx, id, name) => {
+  const rel = "scripts/guard/adapters/claude/" + name;
+  return { id: id + ":adapter", path: rel, src: source(ctx, rel), reason: "Claude hook adapter for " + name };
+};
 
 function approvalGateSteps(ctx) {
   if (!ctx.on("approval-gate")) return [];
   if (!ctx.publicRoot) return missingClone("approval-gate");
-  const spec = guardSpec(ctx, "approval-gate", "git-approval-guard.sh");
-  return [...copySteps(ctx, [spec]), settingsStep(ctx, ["approval-gate-hook", "PreToolUse(Bash) approval gate"], ["approval-gate"])];
+  const specs = [guardSpec(ctx, "approval-gate", "git-approval-guard.sh"), adapterSpec(ctx, "approval-gate", "git-approval-guard.sh")];
+  return [...copySteps(ctx, specs), settingsStep(ctx, ["approval-gate-hook", "PreToolUse(Bash) approval gate"], ["approval-gate"])];
 }
 
 function researchRefSteps(ctx) {
   if (!ctx.on("research-ref")) return [];
   if (!ctx.publicRoot) return missingClone("research-ref");
-  const spec = guardSpec(ctx, "research-ref", "research-ref.sh");
-  return [...copySteps(ctx, [spec]),
+  const specs = [guardSpec(ctx, "research-ref", "research-ref.sh"), adapterSpec(ctx, "research-ref", "research-ref.sh")];
+  return [...copySteps(ctx, specs),
     settingsStep(ctx, ["research-ref-hook", "SessionStart hook speaks up when the checkout is behind"], ["research-ref"])];
 }
 
@@ -104,6 +108,13 @@ function prTemplateSteps(ctx) {
   return copySteps(ctx, specs);
 }
 
+function uiListsSteps(ctx) {
+  if (!ctx.on("ui-lists")) return [];
+  const specs = ["branding.json", "design-systems.json"].map((name) => ({ id: "ui-lists:" + name, path: ".ai/ui/" + name,
+    src: path.join(ctx.assets, "ui", name), reason: "precedence list with one generic default entry: add brand or design-system entries above it" }));
+  return copySteps(ctx, specs);
+}
+
 export function addonFileSteps(ctx) {
-  return [...privacySteps(ctx), ...approvalGateSteps(ctx), ...researchRefSteps(ctx), ...aiRiskSteps(ctx), ...prTemplateSteps(ctx)];
+  return [...uiListsSteps(ctx), ...privacySteps(ctx), ...approvalGateSteps(ctx), ...researchRefSteps(ctx), ...aiRiskSteps(ctx), ...prTemplateSteps(ctx)];
 }

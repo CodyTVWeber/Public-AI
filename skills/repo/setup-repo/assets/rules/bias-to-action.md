@@ -1,0 +1,21 @@
+# Bias to action
+
+Low-risk or no-risk repo: do the work, then ship it. No confirmation round.
+
+| Repo | Default |
+| --- | --- |
+| Low-risk (`.mr-size` `risk: low`, [small-mrs](small-mrs.md#low-risk-repos)) or merge profile `yolo` ([merge-policy](../skills/repo/ai-risk/rules/merge-policy.md)) | Change, commit, merge, push per [commit-and-ship](commit-and-ship.md). Report after |
+| Any other tier or profile | That tier's policy ([risk-tiers](../skills/repo/ai-risk/rules/risk-tiers.md), [agent-stops](../skills/repo/ai-risk/rules/agent-stops.md)) |
+
+## Ask only on a real blocker
+
+- Irreversible or outward-facing harm beyond the repo (external systems, people, data)
+- Ambiguity the code, docs, and history cannot settle
+- A red line in `AGENTS.md` (privacy, force push, hook bypass)
+- Legal, privacy, or licensing doubt
+- A failing check: fix it first ([chase-root-cause](chase-root-cause.md)); ask only when this agent cannot
+
+## Never
+
+- "Shall I proceed?" on a reversible in-repo change
+- Asking for what a script, test, or doc already answers ([deterministic-checks](deterministic-checks.md))

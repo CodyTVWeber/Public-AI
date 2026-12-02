@@ -9,5 +9,5 @@ One turn of the flywheel: agree the work, make the change, and feed the result f
 | [review](review/README.md) | Read-only check of the change. A miss returns to Implement. |
 | [ship](ship/README.md) | Watch the pull request, then the deployed result. That result is the next input. |
 | [shared](shared/README.md) | Predicates and modules build and ship both use. |
-| [chains](chains/README.md) | One turn, and shorter ranges, over plan, implement, review, verify, watch. |
+| [chains](chains/README.md) | One turn, and shorter ranges, over align, plan, implement, review, verify, watch, deploy, monitor. |
 | [intake](intake/README.md) | Normalize a signal and route it to plan or align. |

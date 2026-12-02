@@ -23,9 +23,9 @@ assert_eq "every step has the contract fields" "true" "$(jq -r '[.steps[] | has(
 assert_eq "actions come from the contract" "true" "$(jq -r '[.steps[].action] | all(. == "create" or . == "merge" or . == "skip" or . == "manual")' <<<"$json")"
 
 json="$(plan "$a" --profile minimal)"
-assert_eq "minimal steps" "rules scripts git-hooks agents-doc agents-doc:pointer agents-doc:gemini manifest" "$(step_ids "$json")"
+assert_eq "minimal steps" "rules claude-link scripts git-hooks agents-doc agents-doc:pointer agents-doc:gemini manifest" "$(step_ids "$json")"
 json="$(plan "$a")"
-assert_eq "standard steps" "rules scripts git-hooks claude-hooks post-git-hook skills agents-doc agents-doc:pointer agents-doc:gemini manifest" "$(step_ids "$json")"
+assert_eq "standard steps" "rules claude-link scripts ui-lists:branding.json ui-lists:design-systems.json git-hooks agent-hooks post-git-hook skills agents-doc agents-doc:pointer agents-doc:gemini manifest" "$(step_ids "$json")"
 assert_eq "standard has no ci step" "" "$(step_action "$json" ci)"
 assert_contains "no-pipeline note" "$(jq -r '.notes | join(" ")' <<<"$json")" "No pipeline jobs installed: local and Claude hooks are the guardrails"
 json="$(plan "$a" --profile factory)"
@@ -39,6 +39,7 @@ assert_contains "add-ons via --with" "$(step_ids "$json")" "approval-gate"
 assert_contains "privacy add-on" "$(step_ids "$json")" "privacy:check-privacy.sh"
 assert_eq "without removes a feature" "false" "$(jq -r '.features | index("agents-doc") != null' <<<"$(plan "$a" --without agents-doc)")"
 assert_contains "agents-doc opt-out is named" "$(jq -r '.notes | join(" ")' <<<"$(plan "$a" --without agents-doc)")" "without the AGENTS section"
+assert_not_contains "without ui-lists drops the scaffold" "$(step_ids "$(plan "$a" --without ui-lists)")" "ui-lists"
 
 "$BOOTSTRAP" "$a" --profile bogus >/dev/null 2>&1; assert_rc "bad profile is usage" 2 $?
 "$BOOTSTRAP" "$a" --with nonsense >/dev/null 2>&1; assert_rc "unknown feature is usage" 2 $?
@@ -53,16 +54,24 @@ out="$(apply "$a")"; assert_rc "apply ok" 0 $?
 assert_eq "apply reports applied" "true" "$(jq -r .applied <<<"$out")"
 assert_eq "no step failed" "0" "$(summary "$out" failed)"
 assert_eq "hooksPath set" ".githooks" "$(git -C "$a" config --local core.hooksPath)"
-for f in .claude/rules/clean-code.md .claude/rules/ban-worktrees.md scripts/clean-code/post-git-check.sh scripts/clean-code/gitscan/cli.mjs .githooks/pre-push .claude/settings.json .claude/ai-guardrails.json AGENTS.md CLAUDE.md GEMINI.md; do
+for f in .ai/rules/clean-code.md .ai/rules/ban-worktrees.md scripts/clean-code/post-git-check.sh scripts/clean-code/gitscan/cli.mjs .githooks/pre-push .claude/settings.json .ai/guardrails.json AGENTS.md CLAUDE.md GEMINI.md; do
   [ -e "$a/$f" ] && ok || bad "applied $f"
 done
+assert_rc "scaffolded ui lists are valid" 0 "$(node "$here/../../../../experimental/ui/scripts/check-ui-lists.mjs" --root "$a" >/dev/null; echo $?)"
 assert_eq "pointer CLAUDE.md" "@AGENTS.md" "$(cat "$a/CLAUDE.md")"
 assert_eq "pointer GEMINI.md" "@AGENTS.md" "$(cat "$a/GEMINI.md")"
-assert_eq "skills linked with absolute paths" "$clone/skills/review" "$(readlink "$a/.claude/skills/review")"
-assert_contains "each link has its own exclude entry" "$(cat "$a/.git/info/exclude")" ".claude/skills/review"
-assert_not_contains "no directory-wide exclude hides team skills" "$(cat "$a/.git/info/exclude")" ".claude/skills/"$'\n'
-[ -e "$a/.claude/skills/nameless" ] && bad "skill without SKILL.md is skipped" || ok
-assert_contains "links stay local" "$(cat "$a/.git/info/exclude")" ".claude/skills/"
+assert_eq "skills linked with absolute paths" "$clone/skills/review" "$(readlink "$a/.ai/skills/review")"
+assert_contains "each link has its own exclude entry" "$(cat "$a/.git/info/exclude")" ".ai/skills/review"
+assert_not_contains "no directory-wide exclude hides team skills" "$(cat "$a/.git/info/exclude")" ".ai/skills/"$'\n'
+[ -e "$a/.ai/skills/nameless" ] && bad "skill without SKILL.md is skipped" || ok
+assert_contains "links stay local" "$(cat "$a/.git/info/exclude")" ".ai/skills/"
+assert_eq "claude rules link" "../.ai/rules" "$(readlink "$a/.claude/rules")"
+assert_eq "claude skill link goes through .ai" "../../.ai/skills/review" "$(readlink "$a/.claude/skills/review")"
+assert_contains "record names the link feature" "$(jq -r '.features | join(",")' "$a/.ai/guardrails.json")" "claude-link"
+nl="$TMPROOT/nolink"; go_bare "$nl"
+"$BOOTSTRAP" "$nl" --apply --yes --skills-from "$clone" --without claude-link >/dev/null 2>&1; assert_rc "without claude-link applies" 0 $?
+[ -e "$nl/.claude/rules" ] || [ -e "$nl/.claude/skills" ] && bad "without claude-link writes no .claude links" || ok
+[ -f "$nl/.ai/rules/clean-code.md" ] && [ -L "$nl/.ai/skills/review" ] && ok || bad "without claude-link keeps the neutral install"
 assert_eq "settings registers the git check" "true" "$(jq -r '[.hooks.PostToolUse[] | select(.matcher == "Bash") | .hooks[].command] | any(endswith("post-git-check.sh"))' "$a/.claude/settings.json")"
 assert_eq "agents section once" "1" "$(grep -c 'ai-guardrails:begin' "$a/AGENTS.md")"
 assert_contains "no-ci line in the guardrails section" "$(cat "$a/AGENTS.md")" "No pipeline jobs installed: local and Claude hooks are the guardrails"
@@ -86,13 +95,13 @@ git -C "$a" commit -q -m 'add bad' >/dev/null 2>&1; assert_rc "hooks block an ad
 git -C "$a" reset -q
 rm -f "$a/bad.ts"
 
-printf 'mine\n' > "$a/.claude/rules/ban-comments.md"
+printf 'mine\n' > "$a/.ai/rules/ban-comments.md"
 out="$(plan "$a")"
-assert_eq "differing rule is manual" "manual" "$(step_action "$out" "rules:.claude/rules/ban-comments.md")"
+assert_eq "differing rule is manual" "manual" "$(step_action "$out" "rules:.ai/rules/ban-comments.md")"
 apply "$a" >/dev/null
-assert_eq "differing rule kept" "mine" "$(cat "$a/.claude/rules/ban-comments.md")"
+assert_eq "differing rule kept" "mine" "$(cat "$a/.ai/rules/ban-comments.md")"
 apply "$a" --force >/dev/null
-assert_contains "force overwrites" "$(cat "$a/.claude/rules/ban-comments.md")" "comment"
+assert_contains "force overwrites" "$(cat "$a/.ai/rules/ban-comments.md")" "comment"
 
 f="$TMPROOT/foreign"; go_bare "$f"
 printf '#!/bin/sh\ntouch "%s/foreign-ran"\nexit 0\n' "$TMPROOT" > "$f/.git/hooks/pre-commit"; chmod +x "$f/.git/hooks/pre-commit"
@@ -194,7 +203,7 @@ assert_contains "privacy script reads the local patterns file" "$(cat "$m/script
 [ -x "$m/scripts/lint/check-db-outcome.sh" ] && ok || bad "db outcome check installed"
 assert_eq "privacy patterns manual step is listed" "manual" "$(step_action "$(plan "$m" --with privacy)" privacy:patterns)"
 assert_contains "patterns step names the strict switch" "$(plan "$m" --with privacy | jq -r '.steps[] | select(.id == "privacy:patterns") | .reason')" "PRIVACY_REQUIRE_PATTERNS=1"
-decision="$(jq -nc --arg c 'git push' '{tool_name:"Bash",tool_input:{command:$c}}' | (cd "$m" && scripts/guard/git-approval-guard.sh) | jq -r '.hookSpecificOutput.permissionDecision')"
+decision="$(jq -nc --arg c 'git push' '{tool_name:"Bash",tool_input:{command:$c}}' | (cd "$m" && scripts/guard/adapters/claude/git-approval-guard.sh) | jq -r '.hookSpecificOutput.permissionDecision')"
 assert_eq "installed approval gate asks on push" "ask" "$decision"
 
 q="$TMPROOT/privacy-chain"; go_bare "$q"

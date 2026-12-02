@@ -6,7 +6,8 @@ usage() {
 Usage: check-skill-catalog.sh [--root DIR]
 Fails unless the manifest classes core, support, aliases, design, experimental,
 and other partition every SKILL.md name, and skills/CATALOG.md has one row
-"| name | class |" for that name.
+"| name | class |" for that name. Each manifest bundle must name existing skills
+and rules/ files, and no bundle may share a skill's name.
 Name: frontmatter name, else the skill directory basename.
 Exit: 0 ok, 1 mismatch, 2 usage
 EOF
@@ -95,6 +96,20 @@ check_extra_rows() {
   done < <(grep -oE '^\| `[a-z0-9-]+`' "$catalog" | sed -E 's/^\| `//; s/`$//')
 }
 
+check_bundles() {
+  local bundle name rule
+  while IFS= read -r bundle; do
+    [ -n "$bundle" ] || continue
+    if grep -qxF "$bundle" "$work/skills"; then fail "bundle shares a skill name: $bundle"; fi
+    while IFS= read -r name; do
+      if ! grep -qxF "$name" "$work/skills"; then fail "bundle $bundle names an unknown skill: $name"; fi
+    done < <(jq -r --arg b "$bundle" '.bundles[$b].skills // [] | .[]' "$manifest")
+    while IFS= read -r rule; do
+      if [ ! -f "$root/rules/$rule" ]; then fail "bundle $bundle names a missing rule: $rule"; fi
+    done < <(jq -r --arg b "$bundle" '.bundles[$b].rules // [] | .[]' "$manifest")
+  done < <(jq -r '.bundles // {} | keys[]' "$manifest")
+}
+
 fail() { printf 'check-skill-catalog: %s\n' "$1" >&2; bad=1; }
 
 main() {
@@ -110,6 +125,7 @@ main() {
   report_only "manifest name has no SKILL.md" "$work/manifest-names" "$work/skills"
   check_rows
   check_extra_rows
+  check_bundles
   [ "$bad" -eq 0 ]
 }
 

@@ -1,5 +1,5 @@
 export const USAGE = `usage: code-quality-check.sh [-h]
-                          [--staged | --changed [BASE] | --range BASE..HEAD | --hook | --stop-hook | --list-rules]
+                          [--staged | --changed [BASE] | --range BASE..HEAD | --list-rules]
                           [--all-lines]
                           [FILE ...]
 `;
@@ -14,8 +14,6 @@ options:
   --staged
   --changed [BASE]
   --range BASE..HEAD
-  --hook
-  --stop-hook
   --list-rules
   --all-lines
 `;
@@ -24,20 +22,12 @@ const EPILOG = `
 Findings count only on lines changed vs HEAD (the whole file when it is new or untracked), so
 existing debt stays silent. A function is touched when any of its lines changed.
 
-Modes: FILE... | --staged | --changed [BASE] | --range BASE..HEAD | --hook | --stop-hook | --list-rules
+Modes: FILE... | --staged | --changed [BASE] | --range BASE..HEAD | --list-rules
   --staged       index vs HEAD, reading staged content
   --changed      working tree and untracked files vs BASE (default HEAD); manual and CI use
   --range        committed changes only, reading the text at the end ref: no working tree, no
                  untracked files; BASE..END or BASE...END (merge base), END defaults to HEAD;
                  BASE may be a tree such as the empty tree; push gates call this
-  --hook         Claude Code PostToolUse: stdin JSON, checks tool_input.file_path, skips files
-                 outside any git repo or ignored, appends the path to the session edit log
-  --stop-hook    Claude Code Stop: stdin JSON, checks the files in the session edit log that
-                 still exist (tracked or untracked); with no log or an empty one, only tracked
-                 files with changes, never untracked ones (stop_hook_active true exits 0, so the
-                 agent never loops)
-  Session edit log: \${TMPDIR:-/tmp}/cc-session-<session_id>.edited (per-cwd name without a
-  session_id); CC_SESSION_LOG_MAX=500 caps entries; entries and log files older than 7 days go
   --all-lines    treat every line of FILE... as changed (audit mode)
   --list-rules   print the rule catalog as JSON
 
@@ -58,9 +48,9 @@ Env thresholds (defaults from rules/clean-code.md):
   CC_DISABLE=rule,rule@ext+ext skips named rules (optionally only for extensions); CC_SKIP=1 or CLEAN_CODE_SKIP=1 skips the run
 
 Output: JSON {findings:[{file,line,rule,severity,message,fix_hint}],summary} on stdout, human text on
-stderr. Hook modes print only hook protocol output.
+stderr.
 Exit: 0 clean (warnings allowed), 1 errors found, 2 usage, 3 precondition (not a git repo, bad BASE).
-Hook modes: exit 2 with the findings on stderr feeds them back to the agent.
+Agent hook wiring: adapters/ beside this directory (Claude: adapters/claude/code-quality-check.sh --hook | --stop-hook).
 `;
 
 export const HELP = `${USAGE}\n${DESCRIPTION}\n\n${OPTIONS}\n${EPILOG}`;

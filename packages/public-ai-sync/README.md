@@ -1,6 +1,6 @@
 # public-ai-sync
 
-NPM **dev dependency** that installs this pack's AI environment into a consuming repo: rules, skills, agent files, Claude hooks, scripts (lint, guard, privacy, git hooks), and code-quality runners.
+NPM **dev dependency** that installs this pack's AI environment into a consuming repo: rules, skills, agent entry files, agent hooks, scripts (lint, guard, privacy, git hooks), and code-quality runners.
 
 ## Install
 
@@ -12,7 +12,7 @@ npm install --save-dev public-ai-sync
 
 Default target: `.public-ai/`
 Default source: `https://github.com/CodyTVWeber/Public-AI`
-Default paths: `rules`, `skills`, `AI-setup`, `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `PRIVACY.md`, `.claude`, `.func-size`, `.mr-size`, `scripts`
+Default paths: `rules`, `skills`, `AI-setup`, `AGENTS.md`, `PRIVACY.md`, `.func-size`, `.mr-size`, `scripts`, the neutral dir, plus each vendor row's entry file and config dir ([Vendors](#vendors))
 
 Install is not a full consumer setup. Linked files are gitignored. CI, Husky, linter ignore lists, and size floors still need the steps in **Wire a consumer**.
 
@@ -40,26 +40,57 @@ skills/repo/setup-repo/assets/scripts/pre-push-gate.sh || exit $?
 | --- | --- | --- |
 | `.mr-size` | `risk: low` → size hard caps become advisory | Omit from `publicAiSync.paths` (leave unlinked) |
 | `.func-size` | `size: b` → function warn 20 / error 40 | Omit; keep profile `a` (40/80) or `c` (50/100) via env / own file |
-| `AGENTS.md`, `CLAUDE.md` | Whole-file link when the name is free | Omit when the consumer already has a real file |
+| `AGENTS.md`, vendor entry files | Whole-file link when the name is free | Omit when the consumer already has a real file |
 | `PRIVACY.md`, `scripts/check-privacy.sh` | Privacy grep for this public pack | Omit or leave unhooked on a private product repo |
 | `scripts/install-hooks.sh` | Privacy + language (Bash/JS only) + skill-catalog + size | Skip: Husky / `core.hooksPath` already set, or `PUBLIC_AI_SYNC_SKIP_HOOKS=1`. Language check fails on Python and other languages |
 
-`scripts/` and `.claude/` merge as real directories: each child is linked; a real child file stays. Other default paths link as a whole, or stay if a real file or directory already occupies the name.
+`scripts/`, the neutral dir, and each vendor config dir merge as real directories: each child is linked; a real child file stays. Other default paths link as a whole, or stay if a real file or directory already occupies the name.
 
 ### Already has files
 
-- Real `AGENTS.md`, `CLAUDE.md`, `.claude/settings.json`, Husky: left in place
-- `.claude/rules` is linked next to a real `.claude/`
+- Real `AGENTS.md`, vendor entry files, `.claude/settings.json`, Husky: left in place
+- `.ai/rules` is linked next to a real `.ai`
+- `.claude` links to `.ai` only when the name is free. This pack ships `.claude/settings.json`, so `.claude` stays a real dir and gets no `rules` or `skills` link; the consumer's own `.claude/rules` link (from `setup-repo`) is untouched
 - Tracked `scripts/install-hooks.sh` that is not a pack link runs as-is (a no-op stub keeps Husky even on an empty `.husky` miss)
-- Product skills stay in `.claude/skills/`; pack skills live at gitignored `skills/`
+- Product skills stay in `.ai/skills/`; pack skills live at gitignored `skills/`
 
 ## What install does
 
 1. Copy the default paths into the target folder (atomic replace: staging, then swap)
-2. Create relative symlinks at the consumer root so `$CLAUDE_PROJECT_DIR` hooks resolve. `.claude` and `scripts/` stay real directories; each child is linked. `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `PRIVACY.md`, `rules`, `skills`, `AI-setup`, `.func-size`, and `.mr-size` link as a whole when those names are free. An existing non-link file is left in place
+2. Create relative symlinks at the consumer root so agent hooks (project-dir-relative commands) resolve. The neutral dir, vendor config dirs, and `scripts/` stay real directories; each child is linked. `AGENTS.md`, vendor entry files, `PRIVACY.md`, `rules`, `skills`, `AI-setup`, `.func-size`, and `.mr-size` link as a whole when those names are free. An existing non-link file is left in place
 3. Gitignore the target and every link this package created
 4. Run `scripts/install-hooks.sh` when that script is present **and** the consumer has no `.husky/` directory and no `core.hooksPath`. A consumer that is not a git repo, or that already has a foreign hook plus a `.bak`, does not fail the install
 5. Add `public-ai:*` npm scripts when those names are free: `public-ai:sync` (manual re-run), `public-ai:lint-docs`, `public-ai:lint-explainer`, `public-ai:lint`, `public-ai:check-languages`, `public-ai:check-copies`, `public-ai:check-duplicates`, `public-ai:check-skill-catalog`, `public-ai:check-1k-cross`, `public-ai:verdict-parse`, `public-ai:code-quality`, `public-ai:privacy`, and `public-ai:install-hooks`. Consumer `postinstall` and `prepare` scripts are not added
+
+## Vendors
+
+One table, `DEFAULT_VENDORS` in `lib/vendors.mjs`, names every agent-specific file. Code reads rows; adding an agent is a row, never code.
+
+| Field | Meaning |
+| --- | --- |
+| `name` | Key. A row with a default name overrides that default |
+| `entry` | Root file that only redirects to `AGENTS.md`. Linked as a whole |
+| `dir` | Optional agent config dir (hooks, settings). Merged as a real dir |
+| `neutralLink` | `true`: when `dir` differs from the neutral dir, link `dir` to the neutral dir if the name is free |
+| `what` | One-line note |
+
+| Default row | `entry` | `dir` | `neutralLink` |
+| --- | --- | --- | --- |
+| `claude` | `CLAUDE.md` | `.claude` | `true` |
+| `gemini` | `GEMINI.md` | none | none |
+
+- Neutral dir (`neutralDir`, default `.ai`): vendor-free dir that holds rules and skills in the source. A vendor row with `neutralLink` links its `dir` to it when the name is free. Vendor settings and hooks (`.claude/settings.json`) live in the vendor dir, which then stays real
+- Rows join the default paths only when `paths` is omitted; an explicit `paths` list is used as given. Merge dirs always include every row's `dir`
+- Extend: `publicAiSync.vendors` array, or env `PUBLIC_AI_SYNC_VENDORS` (JSON array, wins)
+
+```json
+{
+  "publicAiSync": {
+    "neutralDir": ".ai",
+    "vendors": [{ "name": "acme", "entry": "ACME.md", "dir": ".acme", "what": "Acme redirect" }]
+  }
+}
+```
 
 ## Config
 
@@ -76,7 +107,7 @@ Consumer `package.json`:
 }
 ```
 
-Env (wins over `package.json`): `PUBLIC_AI_SYNC_SOURCE`, `PUBLIC_AI_SYNC_REF`, `PUBLIC_AI_SYNC_TARGET`, `PUBLIC_AI_SYNC_PATHS` (comma list), `PUBLIC_AI_SYNC_ROOT`, `PUBLIC_AI_SYNC_SKIP=1`, `PUBLIC_AI_SYNC_SKIP_HOOKS=1`.
+Env (wins over `package.json`): `PUBLIC_AI_SYNC_SOURCE`, `PUBLIC_AI_SYNC_REF`, `PUBLIC_AI_SYNC_TARGET`, `PUBLIC_AI_SYNC_PATHS` (comma list), `PUBLIC_AI_SYNC_VENDORS` (JSON array), `PUBLIC_AI_SYNC_NEUTRAL_DIR`, `PUBLIC_AI_SYNC_ROOT`, `PUBLIC_AI_SYNC_SKIP=1`, `PUBLIC_AI_SYNC_SKIP_HOOKS=1`.
 
 `source` is a git URL or a local directory. Omit `paths` to take the full default list. A supplied env or `publicAiSync.paths` list is used even when every entry canonicalizes away; an empty list then fails at materialize instead of installing the defaults.
 
