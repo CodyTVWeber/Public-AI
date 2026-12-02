@@ -56,8 +56,8 @@ mkdir -p "$x/.claude/skills/team-skill"; printf 'x\n' > "$x/.claude/skills/team-
 apply "$x" >/dev/null
 assert_contains "team skill stays visible to git" "$(git -C "$x" status --porcelain --untracked-files=all)" ".claude/skills/team-skill/SKILL.md"
 assert_not_contains "created links are hidden" "$(git -C "$x" status --porcelain --untracked-files=all)" ".claude/skills/review"
-assert_eq "one entry per link" "22" "$(grep -c '^\.claude/skills/' "$x/.git/info/exclude")"
-assert_eq "one neutral entry per link" "22" "$(grep -c '^\.ai/skills/' "$x/.git/info/exclude")"
+assert_eq "one entry per link" "$(wc -w <<<"$CORE" | tr -d " ")" "$(grep -c '^\.claude/skills/' "$x/.git/info/exclude")"
+assert_eq "one neutral entry per link" "$(wc -w <<<"$CORE" | tr -d " ")" "$(grep -c '^\.ai/skills/' "$x/.git/info/exclude")"
 before="$(cat "$x/.git/info/exclude")"
 apply "$x" >/dev/null
 assert_eq "exclude entries are idempotent" "$before" "$(cat "$x/.git/info/exclude")"
