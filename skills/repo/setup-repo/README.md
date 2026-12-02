@@ -132,7 +132,7 @@ The AGENTS.md section (local: `.git/info/local-guardrails.md`) states these floo
 | `pre-push` | each push | Branch over the hard MR size (default 800 changed lines; documentation and repo-support files omitted) |
 | Git post-check hook | agent ran `git commit`, `push`, `merge` or `pull` (`PostToolUse` on Bash) | Never blocks the finished command and always exits 0; analyzer errors on the commit's lines (`--range PARENT..HEAD`) or conflict-resolved files, subject over 72 chars, branch size, one-PR and watch reminder after push, conflicts left by a merge all go out as `additionalContext` |
 | Claude Code guard | agent runs push or MR/PR create (`PreToolUse` on Bash) | Same size check, plus analyzer errors on `merge-base..HEAD` read through `--range` (never the working tree); exit 2 to the agent |
-| Docs lint hook | agent edits a `.md` file | Time-relative wording in current docs; edits to dated docs, exit 2 to the agent |
+| Docs lint hook | agent edits a `.md` file | Time-relative wording in current docs; edits to historical docs, exit 2 to the agent |
 | Linter snippets | lint step | Nesting, params, function size, parameter mutation |
 
 Env knobs: `MR_SIZE_SOFT`, `MR_SIZE_HARD`, `FILE_SOFT`, `FILE_HARD`, `MR_BASE`, `CC_FUNC_SIZE`; one-off bypass

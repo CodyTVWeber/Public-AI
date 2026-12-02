@@ -23,11 +23,17 @@ printf 'mine\n' > "$r/docs/align/template-gallery/glossary.md"
 assert_rc "glossary exists" 3 $?
 assert_eq "existing file untouched" mine "$(cat "$r/docs/align/template-gallery/glossary.md")"
 
-for kind in glossary alignment; do
+for kind in glossary alignment architecture; do
   fresh
   out="$("$tool" "$kind" "Template Gallery" --root "$r")"
   assert_eq "$kind path" "docs/align/template-gallery/$kind.md" "$(jq -r .path <<<"$out")"
 done
+
+fresh
+out="$("$tool" architecture "Template Gallery" --root "$r")"
+assert_rc "architecture ok" 0 $?
+assert_eq "architecture path" docs/align/template-gallery/architecture.md "$(jq -r .path <<<"$out")"
+assert_contains "architecture heading" "$(cat "$r/docs/align/template-gallery/architecture.md")" "# Architecture: Template Gallery"
 
 fresh
 out="$("$tool" adr "Template Gallery" --slug use-grid --date 2025-01-02 --root "$r")"

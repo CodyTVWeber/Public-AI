@@ -1,6 +1,6 @@
 # align
 
-AI-agnostic skill: work with the human first to agree what work needs doing, then write a spec, dated ADRs, a glossary and a one-page alignment brief under `docs/align/<topic>/`, reusing related docs.
+AI-agnostic skill: a recording or files the human points at, then clarifying questions; the ticket is a ballpark; historical ADRs; architecture delta. Writes spec, glossary, alignment brief, and optional architecture notes under `docs/align/<topic>/`, reusing related docs.
 
 After `Aligned: yes`, [ticket](../ticket/) files a tracker ticket when none exists and writes `Ticket:` into `alignment.md`.
 
