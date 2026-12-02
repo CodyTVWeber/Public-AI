@@ -2,7 +2,7 @@
 
 AI-agnostic skill: after a change is deployed to PROD, monitor it for a set window and report whether it works, shows no related error regressions, and leaves the data and every other checkable system correct.
 
-Follows [watch](../watch/watch.md): watch ends when the change is merged and deployed to PROD; monitor takes over from there. Strictly read-only: it reports a verdict and asks before any action.
+Follows [deploy](../deploy/deploy.md): deploy ends when the change is live in PROD with proof; monitor takes over from there. Strictly read-only: it reports a verdict and asks before any action.
 
 ## Install
 
@@ -12,7 +12,7 @@ Symlink or copy this directory to the agent's skills folder (`SKILL.md` points t
 
 - `/monitor window=2h cadence=10m plan=docs/plans/2026/03/2026-03-04-gallery.md`
 - "Monitor the release for an hour"
-- Phase G of `plan-implement-review-watch`: alias `apirwm` (align through monitor) or `m` (monitor alone); `window=` and `cadence=` pass through
+- Phase G of `plan-implement-review-watch`: alias `apirvwdm` (align through monitor) or `m` (monitor alone); `window=` and `cadence=` pass through
 
 ## What it checks
 

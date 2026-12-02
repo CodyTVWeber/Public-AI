@@ -1,12 +1,12 @@
 ---
 name: watch
-description: Watch a PR/MR until its pipeline is green and review threads are quiet; fix real failures, report threads, never merge. Use for "watch the MR/PR", /watch, or the final phase of plan-implement-review-watch.
+description: Watch a PR/MR before merge until its pipeline is green and review threads are quiet; fix real failures, report threads, never merge. Ends when merged or closed; deploy is a later phase. Use for "watch the MR/PR", /watch, or the watch phase of plan-implement-review-watch.
 argument-hint: "<number> [fix-comments=yes|no]"
 ---
 
 # Watch
 
-Self-paced loop on one PR/MR. Host CLI: `gh` or `glab`. Orchestrator supplies branch and clone path; verify `git branch --show-current` before any git write.
+Self-paced loop on one PR/MR, pre-merge only: PR pipeline and review threads. Never tracks the target-branch pipeline or a deploy ([`deploy`](../deploy/deploy.md) does). Host CLI: `gh` or `glab`. Orchestrator supplies branch and clone path; verify `git branch --show-current` before any git write.
 
 ## Each tick (read-only)
 
@@ -40,7 +40,7 @@ Self-paced loop on one PR/MR. Host CLI: `gh` or `glab`. Orchestrator supplies br
 
 ## Stop when
 
-`next` is `done` (merged or closed; or pipeline green with zero unresolved human threads → report "ready for review"), user says stop, or budget spent. A wakeup that fires after stop: one read-only check, end, do not reschedule.
+`next` is `done` (merged or closed: hand a merged PR to `deploy`, claim nothing about deploy; or pipeline green with zero unresolved human threads → report "ready for review"), user says stop, or budget spent. A wakeup that fires after stop: one read-only check, end, do not reschedule.
 
 ## Never
 

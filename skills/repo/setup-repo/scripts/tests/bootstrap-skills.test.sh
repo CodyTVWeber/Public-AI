@@ -6,7 +6,7 @@ new_tmp
 unset PUBLIC_AI_DIR
 
 clone="$TMPROOT/clone"; mkdir -p "$clone"; clone="$(cd "$clone" && pwd -P)"
-CORE="write-plan align implement review watch plan-implement-review-watch plan-implement-review verify-change ticket monitor review-plan review-logic review-non-happy-logic review-tests review-security review-data review-ui review-dependencies review-infra review-concurrency review-code-quality review-proof"
+CORE="write-plan align implement review watch plan-implement-review-watch plan-implement-review verify-change ticket deploy monitor review-plan review-logic review-non-happy-logic review-tests review-security review-data review-ui review-dependencies review-infra review-concurrency review-code-quality review-proof"
 ALIASES="pirw ir irw rw pi pir review-watch implement-review implement-review-watch plan-implement plan verify apir apirw apirvw apirwm atpir atpirw atpirvw atpirwm atpirvwm pirvw code-review"
 fake_clone "$clone" $CORE $ALIASES check-work setup-repo
 links_of() { jq -r '[.steps[] | select(.id == "skills") | .reason] | join(" ")' <<<"$1"; }

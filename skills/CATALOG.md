@@ -20,6 +20,7 @@ Every skill in this pack, one class. Classes come from `skills/repo/setup-repo/a
 | `code-review` | aliases | Strict maintainability review |
 | `codebase-design` | design | Depth, seam, and interface |
 | `context-reuse` | experimental | Opt-in session memory |
+| `deploy` | support | Watch a merged change reach PROD, read-only |
 | `diagnosing-bugs` | design | A gated loop for a bug that will not stay reproduced |
 | `discover` | other | Parallel search, then one answer |
 | `email-style` | other | Plain, scannable outbound email |
@@ -68,7 +69,7 @@ Every skill in this pack, one class. Classes come from `skills/repo/setup-repo/a
 | `ui-interaction` | experimental | How a person moves through a screen |
 | `verify` | aliases | Prove the change on the pull request |
 | `verify-change` | support | Proof in the PR body |
-| `watch` | core | Watch a PR until the pipeline is green |
+| `watch` | core | Watch a PR before merge until the pipeline is green |
 | `watch-mr-pipeline` | other | Watch a PR pipeline on a schedule |
 | `weekend-list` | other | A printable weekend checklist |
 | `write-plan` | core | Write the plan, then open the PR |

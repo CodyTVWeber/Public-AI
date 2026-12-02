@@ -6,7 +6,7 @@ argument-hint: "[window=1h] [cadence=10m] [env=prod] [plan=<path>] [baseline=<pa
 
 # Monitor
 
-Phase after [`watch`](../watch/watch.md). `watch` ends when change is merged and deployed to PROD. `monitor` starts there, runs for set window. Self-paced, read-only, one orchestrator.
+Phase after [`deploy`](../deploy/deploy.md). `deploy` ends when change is live in PROD, with proof. `monitor` starts there, runs for set window. Self-paced, read-only, one orchestrator.
 
 ## Args
 
