@@ -27,7 +27,7 @@ Per topic dir, default `docs/align/<topic>/`. Working notes only: never committe
    - Host cannot wait (cloud, background, no human this turn) → print restatement + questions, stop. Never `Aligned: yes`
 2. **Confirm the work.** Reply updates the restatement. Loop step 1 until the human confirms it. Then `scripts/new-doc.sh alignment <topic>`; fill Task from that restatement. `Aligned: no`
 3. **Find related docs.** `scripts/find-related-docs.sh <topic words>`. Read every hit. Link; never copy. Stale or contradicting → stop, ask which holds, end the turn. Superseded ADR stays; write one that supersedes it
-4. **Ask remaining gaps.** Same batch rules as step 1. Never ask what a related doc answers; cite it. `ui` true → [figma-fidelity](references/figma-fidelity.md); Design sources table. **End the turn** each round
+4. **Ask remaining gaps.** Same batch rules as step 1. Never ask what a related doc answers; cite it. `ui` true → [figma-fidelity](references/figma-fidelity.md); Design sources table, prefilled from the [ui-lists](../../../experimental/ui/references/ui-lists.md). **End the turn** each round
 5. **Write after they answer.** `scripts/new-doc.sh spec|adr|glossary <topic> [--slug S]`, then fill. Every `[[term]]` has a glossary row. One ADR per decision with real alternatives
 6. **Read back.** ≤ 10 lines: work, agreed, assumptions, open questions. Ask for explicit yes. **End the turn**
    - Yes → `Aligned: yes`, `Confirmed by:` the role or name they give
