@@ -4,6 +4,7 @@ The idea enters here. Agree the work and write the plan.
 
 | Skill | Does |
 |---|---|
+| [discover](discover/SKILL.md) | Continuous discovery: outcome, opportunity tree, assumption tests, one bet |
 | [align](align/SKILL.md) | Two-way context conversation before planning |
 | [ticket](ticket/SKILL.md) | Create a tracker ticket from the align docs when none exists |
 | [plan](plan/SKILL.md) | Alias of write-plan |
