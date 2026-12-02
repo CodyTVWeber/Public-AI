@@ -1,7 +1,7 @@
 ---
 name: align
 description: Short two-way conversation to agree the work, then write spec, ADRs, glossary, alignment brief, and an architecture delta before planning. Use for "align on", /align, a large or vague task, a UI task with a design, or phase A0 of the plan-implement-review chain (apirw).
-argument-hint: "<task or path to a document> [topic=<slug>]"
+argument-hint: "<task, ticket key or URL, or path to a document> [topic=<slug>]"
 ---
 
 # Align
@@ -14,7 +14,7 @@ Per topic dir, default `docs/align/<topic>/`. Working notes only: never committe
 
 | Doc | Kind | Holds |
 |---|---|---|
-| `alignment.md` | Current | work restated in ≤ 5 lines, agreed, assumptions, open questions, `Aligned: yes\|no`, `Confirmed by:`, `Ticket:` (`none` until [`ticket`](../ticket/ticket.md) fills it) |
+| `alignment.md` | Current | work restated in ≤ 5 lines, agreed, assumptions, open questions, `Outcome:` (link to the [`discover`](../discover/discover.md) `bet.md`, never a copy; else `none`), `Aligned: yes\|no`, `Confirmed by:`, `Ticket:` (`none` until [`ticket`](../ticket/ticket.md) fills it) |
 | `spec.md` | Current | goal, users, scope, non-goals, numbered acceptance criteria (`AC-1`…), Verification (top-of-pyramid `system` + `api` observables, not unit tests), constraints, design sources, decisions (links to ADRs), open questions marked `(blocking)` or `(non-blocking)`. Glossary terms marked `[[term]]` |
 | `adr/YYYY-MM-DD-<slug>.md` | Historical | `Date:`, `Status:` proposed, accepted or superseded, `Supersedes:`, Context, Decision, Alternatives, Consequences. Never edited after accept; a later ADR supersedes it ([docs-current-or-dated](../../../../rules/docs-current-or-dated.md)) |
 | `glossary.md` | Current | term, definition, synonyms to avoid, source. Second table: terms the human uses differently than the code |
@@ -23,7 +23,8 @@ Per topic dir, default `docs/align/<topic>/`. Working notes only: never committe
 ## Steps
 
 1. **Intake.** Ticket or task text is a ballpark, not the scope. Restate outcome, in, out in ≤ 5 lines. `scripts/assess.sh` → size, vagueness, ui in one line
-   - Source, one of: a recording ([`process-recording`](../../../writing/process-recording/SKILL.md); transcript is evidence) or files the human points at (read them). Neither yet → ask which, **end the turn**
+   - Source, one of: a ticket key or URL (read it via the tracker), a recording ([`process-recording`](../../../writing/process-recording/SKILL.md); transcript is evidence), or files the human points at (read them). None yet → ask which, **end the turn**
+   - No outcome named and no `bet.md` → suggest `discover quick` once; never block
    - Clarifying questions for what the source leaves unknown. No count cap. One decision each, a default + one reason, free text. `AskUserQuestion` when available. Shortest round that unblocks; further rounds are allowed
    - **End the turn.** No docs, no files, no defaults. Host cannot wait → print restatement + questions, stop. Never `Aligned: yes`
 2. **Confirm the work.** Replies update the restatement. Loop until the human confirms. Then `scripts/new-doc.sh alignment <topic>`. `Aligned: no`
@@ -38,10 +39,9 @@ Per topic dir, default `docs/align/<topic>/`. Working notes only: never committe
 - Human names the work. Do not invent it. Label assumptions `Assumption:`; keep out of Agreed until they confirm
 - Answering your own questions, filling defaults, or writing spec before the work is confirmed → restart at step 1
 - Two docs disagree → stop, ask, end the turn
-- `Aligned: yes` needs explicit yes in this conversation, a named Confirmed by, and no open `(blocking)` question
+- `Aligned: yes` needs explicit yes in this conversation, a named Confirmed by, and no open `(blocking)` question. Chain stops after this phase until then
 - Current docs describe today; decisions go in historical ADRs
 - Keep each round short. Back-and-forth continues until the human confirms. A fixed questionnaire is not the conversation
-- Chain stops after this phase until `Aligned: yes`
 
 ## Scripts
 

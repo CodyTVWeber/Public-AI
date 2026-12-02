@@ -17,6 +17,7 @@ Checks
   task-too-long       alignment Task is at most 5 lines
   aligned-line        alignment has one `Aligned: yes|no` line and a `Confirmed by:` line
   blocking-open       `Aligned: yes` with a blocking question open, or nobody named in Confirmed by
+  outcome-line        `Outcome:` set but not a link to the discover `bet.md`
   unknown-term        every [[term]] in spec.md has a row in glossary.md
   adr-name, adr-field YYYY-MM-DD-<slug>.md; Date equals the file name date; Status
                       proposed|accepted|superseded; Supersedes present and resolving; required headings
@@ -122,9 +123,17 @@ check_alignment() {
   who="$(grep -m1 '^Confirmed by:' "$file" | sed 's/^Confirmed by: *//' || true)"
   [[ -n "$aligned" && "$(grep -c '^Aligned:' "$file")" -eq 1 ]] || v aligned-line alignment.md 0 "need one 'Aligned: yes|no' line"
   grep -q '^Confirmed by:' "$file" || v aligned-line alignment.md 0 "need a 'Confirmed by:' line"
+  check_outcome "$file"
   [[ "$aligned" == yes ]] || return 0
   (( $(blocking_count) == 0 )) || v blocking-open alignment.md 0 "Aligned: yes with a blocking question open"
   [[ -n "$who" && "$who" != none && "$who" != *"{{"* ]] || v blocking-open alignment.md 0 "Aligned: yes without a name in Confirmed by"
+}
+
+check_outcome() {
+  local outcome
+  outcome="$(grep -m1 '^Outcome:' "$1" | sed 's/^Outcome: *//; s/ *$//' || true)"
+  [[ -z "$outcome" || "$outcome" == none || "$outcome" == *bet.md* ]] ||
+    v outcome-line alignment.md 0 "Outcome: links the discover bet.md or is none; never a copy"
 }
 
 glossary_terms() {

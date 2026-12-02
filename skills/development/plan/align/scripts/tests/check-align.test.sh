@@ -55,6 +55,10 @@ d="$(case_dir)"; sed -i.bak '/^Aligned:/d' "$d/alignment.md"; rm "$d/alignment.m
 expect_rule aligned-line "$d"
 d="$(case_dir)"; sed -i.bak '/^Confirmed by:/d' "$d/alignment.md"; rm "$d/alignment.md.bak"
 expect_rule aligned-line "$d"
+d="$(case_dir)"; printf 'Outcome: more checkouts finish\n' >> "$d/alignment.md"
+expect_rule outcome-line "$d"
+d="$(case_dir)"; printf 'Outcome: [bet](bet.md)\n' >> "$d/alignment.md"; printf '# Bet\n' > "$d/bet.md"
+"$tool" "$d" >/dev/null 2>&1; assert_rc "outcome link to bet.md passes" 0 $?
 d="$(case_dir)"; sed -i.bak 's/^- (non-blocking) Should search be fuzzy?/- (blocking) Should search be fuzzy?/' "$d/spec.md"; rm "$d/spec.md.bak"
 expect_rule blocking-open "$d"
 d="$(case_dir)"; sed -i.bak 's/^Confirmed by: .*/Confirmed by: none/' "$d/alignment.md"; rm "$d/alignment.md.bak"
