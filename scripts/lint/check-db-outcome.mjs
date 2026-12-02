@@ -82,12 +82,19 @@ function migrationNameFromLiteral(lit) {
 function pathMigrationLiteral(lit) {
   const normalized = lit.replace(/\\/g, "/");
   if (normalized.includes("*") || normalized.includes("?")) return null;
+  if (!normalized.endsWith(".sql")) return null;
   for (const dir of MIGRATION_DIRS) {
-    const prefix = `${dir}/`;
-    if (!normalized.startsWith(prefix) || !normalized.endsWith(".sql")) continue;
-    const tail = normalized.slice(prefix.length);
-    if (!tail || tail.includes("*") || tail.includes("?")) return null;
-    return normalized;
+    const needle = `${dir}/`;
+    let from = 0;
+    while (from < normalized.length) {
+      const idx = normalized.indexOf(needle, from);
+      if (idx === -1) break;
+      if (idx === 0 || normalized[idx - 1] === "/") {
+        const tail = normalized.slice(idx + needle.length);
+        if (tail) return normalized;
+      }
+      from = idx + 1;
+    }
   }
   return null;
 }

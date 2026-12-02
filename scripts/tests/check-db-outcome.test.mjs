@@ -70,6 +70,23 @@ test("quoted supabase migration path fails", () => {
   }
 });
 
+test("quoted relative migration path fails", () => {
+  const repo = tempDir();
+  try {
+    gitInit(repo);
+    seedTooling(repo);
+    writeFileSync(join(repo, "seed.txt"), "x\n");
+    commitAll(repo, "seed");
+    const rel = `../../${MIGRATION_PATH}`;
+    writeFileSync(join(repo, "relative.test.mjs"), `const p = '${rel}';\n`);
+    const result = runCheck(repo);
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /20261115120000_fetch_reviews_invoker_timeout\.sql/);
+  } finally {
+    rmSync(repo, { recursive: true, force: true });
+  }
+});
+
 test("quoted bare migration filename fails", () => {
   const repo = tempDir();
   try {
