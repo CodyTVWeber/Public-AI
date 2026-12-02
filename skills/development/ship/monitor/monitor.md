@@ -50,9 +50,20 @@ Phase after [`watch`](../watch/watch.md). `watch` ends when change is merged and
 7. Stop at window end, on `degraded`, or when human says stop. Write `scripts/log-entry.sh <log> final`.
 8. Final report ≤ 10 lines: verdict · window · signals table (ok/warn/fail/unknown) · evidence links · recommended action.
 
+## Change types
+
+Timing is the post-deploy window. The predicate is `skills/development/shared/success/scripts/define.sh`. Record `cross_layer` from stdout; do not reconcile layers.
+
+| Type | Sub-skill |
+| --- | --- |
+| UI | [`monitor-ui`](../monitor-ui/monitor-ui.md) (logging) |
+| Database | [`monitor-database`](../monitor-database/monitor-database.md) (emulate human steps) |
+| Backend | noted; logging plus trace id from stdout |
+| Client | noted; logging |
+
 ## Database
 
-A migration loads [database](references/database.md). Each change names its SELECT. The watch stays read-only.
+A migration loads [`monitor-database`](../monitor-database/monitor-database.md). Procedure lines stay in [database](references/database.md). The watch stays read-only.
 
 ## Signal map
 

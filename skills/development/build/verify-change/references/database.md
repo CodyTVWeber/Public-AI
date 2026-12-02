@@ -1,5 +1,7 @@
 # Database proof
 
+The predicate is `skills/development/shared/success/scripts/define.sh --type database --where local`. This file is the procedure.
+
 A migration is proved by a script a reviewer re-runs on a local database. A unit test that reads one migration file does not prove the database.
 
 | Line | Means |
