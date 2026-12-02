@@ -16,7 +16,7 @@ A person can finish one job. The screen looks considered.
 
 ## Order
 
-1. **Resolve brand and design system.** Per [ui-lists](references/ui-lists.md): look from `.ai/ui/branding.json`, build from `.ai/ui/design-systems.json`. First entry that answers wins; note `source: <name>`
+1. **Resolve brand and design system.** Per [ui-lists](references/ui-lists.md): look from `.ai/ui/branding.json`, build from `.ai/ui/design-systems.json`. First entry that answers wins; note `source: <name>`. Lists present: run `scripts/check-ui-lists.mjs`; exit 1 → fix the list first
 2. **Read the project.** Primitives, tokens, theme. Name two or three similar pieces and compose from them. The second copy of a block becomes a shared primitive
 3. **[Interaction](../ui-interaction/ui-interaction.md).** Job, primary action, feedback, errors, states, access
 4. **[Craft](../ui-craft/ui-craft.md).** Hierarchy, space, color, motion
