@@ -14,6 +14,7 @@ One stage of [review](../review/review.md). Findings: format per [review](../rev
 - AI judges only the gaps the script leaves: one definition per business rule, names that match docs, which extraction is the right boundary ([clean-code](../../../../rules/clean-code.md))
 - Depth, seam, and interface the script cannot see: load `codebase-design` when that skill is installed
 - Docs: current or historical ([docs-current-or-dated](../../../../rules/docs-current-or-dated.md)). A current doc whose claim contradicts the code is a finding; a current doc that reads like a changelog is a historical doc in the wrong place
+- Docs DRY: run `scripts/lint/check-doc-dry.mjs --staged` (or `<dir>`) where installed; findings are suggestions. Flag the same fact in different words in two docs: the script matches exact words only ([single-source-docs](../../../../rules/single-source-docs.md))
 
 ## Not here
 

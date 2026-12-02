@@ -15,6 +15,7 @@ One stage of [review](../review/review.md). Findings: format per [review](../rev
 - Unplanned files, drive-by refactors, mixed concerns → findings (suggest split when over small-MR budget)
 - Repo rules files (contributor and agent guidelines, lint and style configs) hold for the diff
 - Docs touched: current-state or dated, per repo docs rule
+- Same fact in different words in two docs: one owner, link the rest ([single-source-docs](../../../../rules/single-source-docs.md))
 
 ## Not here
 
