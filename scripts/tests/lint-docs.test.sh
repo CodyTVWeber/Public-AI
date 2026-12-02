@@ -89,4 +89,59 @@ rm "$repo/docs/hooked.md" "$repo/docs/other-clean.md"
 out="$(run bogus-ref)"; assert_rc "bad base is usage error" 2 $?
 out="$(cd "$TMPROOT" && "$lint" 2>&1)"; assert_rc "outside repo exits 3" 3 $?
 
+printf 'Id: 4\n\nFourth historical note.\n' > "$repo/doc-4.md"
+out="$(run)"; assert_rc "untracked doc-4 with id passes" 0 $?
+printf 'Fourth historical note.\n' > "$repo/doc-4.md"
+out="$(run)"; rc=$?
+assert_rc "doc without id fails" 1 $rc
+assert_contains "missing id rule" "$out" "dated-doc-missing-id"
+printf 'Id: 5\n\nFourth historical note.\n' > "$repo/doc-4.md"
+out="$(run)"; rc=$?
+assert_rc "doc id mismatch fails" 1 $rc
+assert_contains "id mismatch rule" "$out" "dated-doc-id-mismatch"
+rm "$repo/doc-4.md"
+
+printf 'Id: 3\n\nThird note.\n' > "$repo/doc-3.md"
+git -C "$repo" add doc-3.md
+git -C "$repo" commit -qm doc3
+printf 'Id: 3\n\nThird note changed.\n' > "$repo/doc-3.md"
+out="$(run)"; rc=$?
+assert_rc "committed doc edit fails" 1 $rc
+assert_contains "doc edit rule" "$out" "dated-doc-edited"
+git -C "$repo" checkout -q -- doc-3.md
+printf 'Id: 3\n\nThird note.  \n' > "$repo/doc-3.md"
+out="$(run)"; assert_rc "doc whitespace edit passes" 0 $?
+git -C "$repo" checkout -q -- doc-3.md
+git -C "$repo" rm -q doc-3.md
+out="$(run)"; rc=$?
+assert_rc "committed doc delete fails" 1 $rc
+assert_contains "doc delete rule" "$out" "dated-doc-deleted"
+git -C "$repo" checkout -q HEAD -- doc-3.md 2>/dev/null || git -C "$repo" reset -q HEAD doc-3.md && git -C "$repo" checkout -q -- doc-3.md
+
+mkdir -p "$repo/docs/log/2026-01-05"
+printf 'Date: 2026-01-05\n\nFolder note.\n' > "$repo/docs/log/2026-01-05/note.md"
+git -C "$repo" add docs/log/2026-01-05/note.md
+git -C "$repo" commit -qm folder-note
+printf 'Date: 2026-01-05\n\nFolder note edited.\n' > "$repo/docs/log/2026-01-05/note.md"
+out="$(run)"; rc=$?
+assert_rc "folder dated edit fails" 1 $rc
+assert_contains "folder edit rule" "$out" "dated-doc-edited"
+git -C "$repo" checkout -q -- docs/log/2026-01-05/note.md
+printf 'Folder note.\n' > "$repo/docs/log/2026-01-05/other.md"
+out="$(run)"; rc=$?
+assert_rc "folder missing date fails" 1 $rc
+assert_contains "folder missing date" "$out" "dated-doc-missing-date"
+printf 'Date: 2026-01-06\n\nFolder note.\n' > "$repo/docs/log/2026-01-05/other.md"
+out="$(run)"; rc=$?
+assert_rc "folder date mismatch fails" 1 $rc
+assert_contains "folder date mismatch" "$out" "dated-doc-date-mismatch"
+rm -f "$repo/docs/log/2026-01-05/other.md"
+
+mkdir -p "$repo/docs/plans/2026/12"
+printf '# Plan\n\nLive step one.\n' > "$repo/docs/plans/2026/12/2026-12-01_topic.md"
+git -C "$repo" add docs/plans/2026/12/2026-12-01_topic.md
+git -C "$repo" commit -qm live-plan
+printf '# Plan\n\nLive step two.\n' > "$repo/docs/plans/2026/12/2026-12-01_topic.md"
+out="$(run)"; assert_rc "plans path edit passes" 0 $?
+
 finish

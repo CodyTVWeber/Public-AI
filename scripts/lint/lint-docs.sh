@@ -7,13 +7,10 @@ Usage: lint-docs.sh [BASE]   (default BASE: HEAD; covers staged, unstaged and un
        lint-docs.sh --hook   (Claude Code PostToolUse: reads hook JSON on stdin, reports only the edited file, exit 2 on violation)
 
 Enforces rules/docs-current-or-dated.md on changed Markdown:
-  dated doc = basename YYYY-MM-DD-<slug>.md
-  - edited beyond whitespace, renamed or deleted                -> violation
-  - added without a `Date: YYYY-MM-DD` line in its first 10 lines matching the filename -> violation
-  current doc = any other .md
-  - added lines holding time-relative wording (previously, no longer, used to, recently,
-    currently, formerly, newly, soon, as of v…, was changed, we switched, has been
-    renamed/replaced/changed/removed/deprecated, now supports/uses/requires/returns, Update:) -> violation
+  historical = basename YYYY-MM-DD-<slug>.md, basename doc-<n>.md, or a YYYY-MM-DD path segment (not under docs/plans/)
+  - edited beyond whitespace, deleted, or bad Date:/Id: header
+  current = all other .md, including docs/plans/**
+  - time-relative wording in added lines
 
 Env:  DOCS_LINT_SKIP_PATHS  extra ERE of paths to skip (default skips CHANGELOG*, node_modules, docs-current-or-dated.md)
       DOCS_LINT_SKIP=1      skip all checks
@@ -37,7 +34,9 @@ fi
 SKIP_RE='(^|/)(CHANGELOG[^/]*|node_modules/.*)$|(^|/)docs-current-or-dated\.md$'
 [[ -n "${DOCS_LINT_SKIP_PATHS:-}" ]] && SKIP_RE="$SKIP_RE|${DOCS_LINT_SKIP_PATHS}"
 
-DATED_RE='^[0-9]{4}-[0-9]{2}-[0-9]{2}-.+\.md$'
+DATED_BASENAME_RE='^[0-9]{4}-[0-9]{2}-[0-9]{2}-.+\.md$'
+DOC_ID_BASENAME_RE='^doc-[1-9][0-9]*\.md$'
+FOLDER_DATE_RE='/[0-9]{4}-[0-9]{2}-[0-9]{2}(/|$)'
 TERMS='previously|no longer|used to|recently|currently|formerly|newly|soon|as of v[0-9a-z.]+|as of version|was changed|we switched|has been (renamed|replaced|changed|removed|deprecated)|now (supports|uses|requires|returns)|update:'
 TERM_AWK_RE="(^|[^a-z0-9])($TERMS)([^a-z0-9]|$)"
 
@@ -45,6 +44,82 @@ violations=()
 
 add_violation() {
   violations+=("$(jq -cn --arg f "${1%:*}" --argjson l "${1##*:}" --arg r "$2" --arg d "$3" '{file:$f,line:$l,rule:$r,detail:$d}')")
+}
+
+is_current_plans() {
+  [[ "$1" =~ ^docs/plans/ ]]
+}
+
+historical_kind() {
+  local path="$1" base="${1##*/}"
+  is_current_plans "$path" && { echo current; return 0; }
+  [[ "$base" =~ $DATED_BASENAME_RE ]] && { echo dated-basename; return 0; }
+  [[ "$base" =~ $DOC_ID_BASENAME_RE ]] && { echo doc-id; return 0; }
+  [[ "$path" =~ $FOLDER_DATE_RE ]] && { echo dated-folder; return 0; }
+  echo current
+}
+
+folder_date_of() {
+  local path="$1"
+  [[ "$path" =~ /([0-9]{4}-[0-9]{2}-[0-9]{2})(/|$) ]] && echo "${BASH_REMATCH[1]}"
+}
+
+doc_id_of() {
+  local base="${1##*/}"
+  [[ "$base" =~ ^doc-([1-9][0-9]*)\.md$ ]] && echo "${BASH_REMATCH[1]}"
+}
+
+header_line() {
+  local key="$1" file="$2"
+  head -n 10 "$file" | grep -E "^${key}: " | head -n 1 | sed -E "s/^${key}: //; s/[[:space:]]+$//"
+}
+
+check_dated_basename_header() {
+  local file="$1" base expected
+  base="${file##*/}"
+  expected="${base:0:10}"
+  check_date_header "$file" "$expected"
+}
+
+check_date_header() {
+  local file="$1" expected="$2" found
+  found="$(header_line Date "$file")"
+  if [[ -z "$found" ]]; then
+    add_violation "$file:1" "dated-doc-missing-date" "add a 'Date: $expected' line in the first 10 lines"
+  elif [[ "$found" != "$expected" ]]; then
+    add_violation "$file:1" "dated-doc-date-mismatch" "header $found, expected $expected"
+  fi
+}
+
+check_doc_id_header() {
+  local file="$1" expected
+  expected="$(doc_id_of "$file")"
+  local found
+  found="$(header_line Id "$file")"
+  if [[ -z "$found" ]]; then
+    add_violation "$file:1" "dated-doc-missing-id" "add an 'Id: $expected' line in the first 10 lines"
+  elif [[ "$found" != "$expected" ]]; then
+    add_violation "$file:1" "dated-doc-id-mismatch" "header Id: $found, filename id $expected"
+  fi
+}
+
+historical_whitespace_edit() {
+  [[ -z "$(git diff -w --ignore-blank-lines "$BASE" -- "$1")" ]]
+}
+
+check_historical_status() {
+  local status="$1" path="$2" kind="$3"
+  case "$status" in
+    M) historical_whitespace_edit "$path" || add_violation "$path:1" "dated-doc-edited" "historical docs are immutable; write a new historical doc that supersedes this one" ;;
+    D) add_violation "$path:1" "dated-doc-deleted" "historical docs are kept" ;;
+    A)
+      case "$kind" in
+        dated-basename) check_dated_basename_header "$path" ;;
+        dated-folder) check_date_header "$path" "$(folder_date_of "$path")" ;;
+        doc-id) check_doc_id_header "$path" ;;
+      esac
+      ;;
+  esac
 }
 
 scan_current_lines() {
@@ -67,28 +142,13 @@ all_lines_of() {
   awk '{ printf "%d\t%s\n", NR, $0 }' "$1"
 }
 
-check_dated_header() {
-  local file="$1" base_name expected found
-  base_name="${file##*/}"
-  expected="${base_name:0:10}"
-  found=$(head -n 10 "$file" | grep -E '^Date: [0-9]{4}-[0-9]{2}-[0-9]{2}[[:space:]]*$' | head -n 1 | sed -E 's/^Date: //; s/[[:space:]]+$//')
-  if [[ -z "$found" ]]; then
-    add_violation "$file:1" "dated-doc-missing-date" "add a 'Date: $expected' line in the first 10 lines"
-  elif [[ "$found" != "$expected" ]]; then
-    add_violation "$file:1" "dated-doc-date-mismatch" "header $found, filename $expected"
-  fi
-}
-
 check_tracked() {
-  local status="$1" path="$2" name="${2##*/}"
+  local status="$1" path="$2" kind
   [[ "$path" == *.md ]] || return 0
   [[ "$path" =~ $SKIP_RE ]] && return 0
-  if [[ "$name" =~ $DATED_RE ]]; then
-    case "$status" in
-      M) [[ -z "$(git diff -w --ignore-blank-lines "$BASE" -- "$path")" ]] || add_violation "$path:1" "dated-doc-edited" "dated docs are immutable; write a new dated doc that supersedes this one" ;;
-      D) add_violation "$path:1" "dated-doc-deleted" "dated docs are kept" ;;
-      A) check_dated_header "$path" ;;
-    esac
+  kind="$(historical_kind "$path")"
+  if [[ "$kind" != current ]]; then
+    check_historical_status "$status" "$path" "$kind"
     return 0
   fi
   case "$status" in
@@ -97,10 +157,15 @@ check_tracked() {
 }
 
 check_untracked() {
-  local path="$1" name="${1##*/}"
+  local path="$1" kind
   [[ "$path" =~ $SKIP_RE ]] && return 0
-  if [[ "$name" =~ $DATED_RE ]]; then
-    check_dated_header "$path"
+  kind="$(historical_kind "$path")"
+  if [[ "$kind" != current ]]; then
+    case "$kind" in
+      dated-basename) check_dated_basename_header "$path" ;;
+      dated-folder) check_date_header "$path" "$(folder_date_of "$path")" ;;
+      doc-id) check_doc_id_header "$path" ;;
+    esac
     return 0
   fi
   scan_current_lines "$path" < <(all_lines_of "$path")

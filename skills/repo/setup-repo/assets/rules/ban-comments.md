@@ -1,6 +1,6 @@
 # Ban comments
 
-Code ships with no comments. A name, a type, or an extracted function says it instead.
+Code ships with no comments. A name, a type, or an extracted function says it instead. Self-documentation is absolute. Err toward another name, constant, function, or test. Code that reads beats a comment and beats a doc.
 
 **Scope:** every language, every line added or touched, tests included. Generated code and untouched lines are out.
 
@@ -14,7 +14,7 @@ Code ships with no comments. A name, a type, or an extracted function says it in
 | Section banner | Order file: public API first, helpers below |
 | Why an empty catch is fine | Call named helper, e.g. `ignoreOptionalFailure(err)` |
 | What changed in this diff | Write code as it works now. History → commit message |
-| Why a design, quirk, tradeoff | Dated doc ([docs-current-or-dated.md](docs-current-or-dated.md)) or commit message |
+| Why a design, quirk, tradeoff | A name, a test, or the commit message. A doc only when the fact cannot live in code, linking [docs-current-or-dated.md](docs-current-or-dated.md) |
 | `TODO` / `FIXME` | The tracker |
 | What a function returns or accepts | The type and the name |
 | Usage example | A test |

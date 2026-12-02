@@ -17,7 +17,7 @@ Project rules may extend this; this is the floor.
 10. Enum over boolean when outcome has a name
 11. One definition per business rule; never duplicate a predicate or allow-list
 12. Names match their own docs; if they disagree, rename
-13. Docs are current state or dated snapshot, never a diff narrative ([docs-current-or-dated.md](docs-current-or-dated.md))
+13. Docs are current or historical, never a diff narrative ([docs-current-or-dated.md](docs-current-or-dated.md)). Code states what it can; a doc is for the rest
 
 ## Comments
 
@@ -46,7 +46,7 @@ Non-trivial `try`/`catch`, or log-then-throw / log-then-fall-back, lives in a na
 
 - State how system works now: "Retries use exponential backoff", not "this replaced the fixed delay"
 - No `STATUS:` banners
-- History only in: ADRs, dated docs (changelogs, postmortems), docs whose first line says historical
+- History only in historical docs: a date-named file, `doc-<n>.md`, an ADR, a postmortem
 - Plan still worked from = live: rewrite in place as decisions change
 
 ## Tests

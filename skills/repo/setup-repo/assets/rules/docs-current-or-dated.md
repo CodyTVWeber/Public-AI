@@ -1,40 +1,40 @@
-# Docs: current state or dated snapshot
+# Docs: current or historical
 
-Every doc is one kind. Pick at creation; never mix.
+Every doc is one kind. Pick at creation; never mix. The filename stays `docs-current-or-dated.md`. Elsewhere, "Dated" means Historical.
 
-| Kind | Describes | Filename | Edited later? |
+| Kind | Describes | Name | Edited later? |
 | --- | --- | --- | --- |
-| **Current** | How things are now | Stable name: `architecture.md`, `README.md` | Yes. Rewrite in place to stay true |
-| **Dated** | How things were on one date | `YYYY-MM-DD-<slug>.md`, in `log/` or topic folder | No. Typos only. Corrections and supersession = a dated doc |
+| **Historical** | True at one point in time | `YYYY-MM-DD-<slug>.md`, a `YYYY-MM-DD` folder, or `doc-<n>.md` | No. Typos only. Supersession is another historical doc |
+| **Current** | True today | Stable name: `architecture.md`, `README.md` | Yes. Rewrite in place |
 
-Default: **Current**. History, decisions, plans, postmortems, meeting notes, reviews, benchmarks, migration records: **Dated**.
+Default: **Current**. History, decisions, postmortems, meeting notes, reviews, benchmarks, migration records: **Historical**. A file under `docs/plans/` is the live plan and stays editable.
+
+## Code before a doc
+
+Code wins. Self-documentation is absolute ([ban-comments](ban-comments.md)): err toward another name, constant, function, or test.
+
+A doc is for what code cannot hold. Third-party service config is the usual case: console settings, webhook URLs, sender ids (Twilio). Point at the code that calls the service.
 
 ## Current docs
 
-- Present tense, true today. Describe system as it is, never as it changed
+- Present tense. No historical commentary. The system as it is
 - Banned: time-relative words. `now`, `new`, `old`, `previously`, `no longer`, `used to`, `recently`, `currently`, `soon`, `legacy`, `deprecated in favor of`, `as of v…`, `was changed`, `we switched`, `after the migration`
-- Change updates the sentence. No "Update:" appends, no strikethrough
-- Prior state matters → dated doc, linked
-- Stale = wrong. Delete it; don't annotate
+- Rewrite the sentence. No appends, no strikethrough
+- Prior state belongs in a historical doc, linked from here
+- Stale is wrong. On each edit, check claims against the code. Delete a stale sentence; do not annotate it
 
-## Dated docs
+## Historical docs
 
-- Filename date = date content is true
-- First lines: `Date: YYYY-MM-DD`; if replacing one, `Supersedes: <path>`
-- Written as of that date: present tense of that date, anchored `As of YYYY-MM-DD`. No hindsight ("later we found")
-- Never rewritten to match present. Date-ordered folder = log of what was true when
-- Superseded by a dated doc linking back. Superseded file stays
-- Other docs link dated doc as evidence, never as source of current truth
+- Accurate at their id. Written as of that id. No hindsight
+- Date: file `YYYY-MM-DD-<slug>.md`, or any path segment `YYYY-MM-DD`. First lines `Date: YYYY-MM-DD` match that date. `Supersedes:` when replacing one
+- Id: `doc-<n>.md`, n a positive integer, no leading zero. Higher n is later. Walk n, n−1, … backward. First lines `Id: n`
+- The superseded file stays. Other docs link it as evidence, not as current truth
 
 ## Choosing
 
-| Question | Answer |
-| --- | --- |
-| Should a reader trust this as true today? | Current |
-| Is it a record of a moment, decision, or event? | Dated |
-| Both | Current doc states the fact; dated doc holds the record; current links to dated |
+Trust it today → Current. A moment, decision, or event → Historical. Both → Current states the fact and links the record. Code can say it → no doc.
 
 ## Enforcement
 
-- Write to this rule while editing. `lint-docs.sh [BASE]` (shipped by `setup-repo`) fails the edit and the check on time-relative words in changed Current docs, and on any edit to an existing Dated doc beyond whitespace
-- Review check: Current doc reading like changelog = Dated doc in wrong place
+- `lint-docs.sh [BASE]` fails time-relative wording on changed Current docs, and an edit past whitespace, a delete, or a bad header on a Historical doc. `docs/plans/` is Current for this check
+- Review: a Current doc that reads like a changelog, or a claim the code contradicts, is a finding
