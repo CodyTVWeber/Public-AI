@@ -29,6 +29,7 @@ Every skill in this pack, one class. Classes come from `skills/repo/setup-repo/a
 | `implement-review` | aliases | Implement, then review |
 | `implement-review-watch` | aliases | Implement, review, then watch the PR |
 | `insights-dash` | other | A growth dashboard at a path the user names |
+| `intake-logs` | experimental | Admit matching error log lines into the factory |
 | `ir` | aliases | Implement, then review |
 | `irw` | aliases | Implement, review, then watch the PR |
 | `monitor` | support | Watch a deployed change for a set window |

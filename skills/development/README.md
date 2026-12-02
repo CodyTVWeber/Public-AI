@@ -10,3 +10,4 @@ Take work from agreement to a merged, watched change.
 | [ship](ship/README.md) | Watch the pull request and the deployed change. |
 | [shared](shared/README.md) | Predicates and modules build and ship both use. |
 | [chains](chains/README.md) | Phase loops and one-line aliases over plan, implement, review, verify, watch. |
+| [intake](intake/README.md) | Admit external signals into factory work items. |
