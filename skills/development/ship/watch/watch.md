@@ -1,7 +1,7 @@
 ---
 name: watch
 description: Watch a PR/MR before merge until its pipeline is green and review threads are quiet; fix real failures, report threads, never merge. Ends when merged or closed; deploy is a later phase. Use for "watch the MR/PR", /watch, or the watch phase of plan-implement-review-watch.
-argument-hint: "<number> [fix-comments=yes|no]"
+argument-hint: "<number> [fix-comments=yes|no] [max-time=8h]"
 ---
 
 # Watch
@@ -33,6 +33,7 @@ Self-paced loop on one PR/MR, pre-merge only: PR pipeline and review threads. Ne
 
 | Item | Rule |
 |---|---|
+| End time | `max-time=` (default `8h`); no unbounded loop: [loop-limits](../../chains/plan-implement-review/references/loop-limits.md) |
 | Running pipeline | Wake ~5 min later |
 | Green, waiting on humans | ≥20 min |
 | Fix rounds | Max 2, separate from the implement loop's 3. Still red → hand off with failing log |
@@ -40,7 +41,7 @@ Self-paced loop on one PR/MR, pre-merge only: PR pipeline and review threads. Ne
 
 ## Stop when
 
-`next` is `done` (merged or closed: hand a merged PR to `deploy`, claim nothing about deploy; or pipeline green with zero unresolved human threads → report "ready for review"), user says stop, or budget spent. A wakeup that fires after stop: one read-only check, end, do not reschedule.
+`next` is `done` (merged or closed: hand a merged PR to `deploy`, claim nothing about deploy; or pipeline green with zero unresolved human threads → report "ready for review"), user says stop, `max-time` reached (report state and what is pending, never reschedule), or budget spent. A wakeup that fires after stop: one read-only check, end, do not reschedule.
 
 ## Never
 

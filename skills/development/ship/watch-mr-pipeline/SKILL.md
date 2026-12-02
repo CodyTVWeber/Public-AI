@@ -1,7 +1,7 @@
 ---
 name: watch-mr-pipeline
 description: Watch a PR/MR pipeline on a schedule, auto-fix simple lint/format/test failures, report when the branch is behind its target, and stop when the pipeline is green or the PR/MR is merged or closed. Use for "watch this MR", "babysit the pipeline", /watch-mr-pipeline.
-argument-hint: "<pr-or-mr number | branch>"
+argument-hint: "<pr-or-mr number | branch> [max-time=8h]"
 ---
 
 # Watch a PR/MR pipeline
@@ -16,7 +16,7 @@ Scheduled variant of [`watch`](../watch/watch.md). **Policy from `watch`**: neve
 2. Number: the argument, else `pr-find.sh <branch>` → `head_pr.number`. None → say so, stop
 3. `mr-state.sh <n>` must exit 0 (3 = CLI missing or unauthenticated → stop)
 4. Fixes need a clean local clone on the PR/MR branch. None → watch read-only, report only
-5. Schedule a recurring job (~5 min, off the :00/:30 marks) running the loop below. Tell the user: job id, interval, deletes itself when done, session-only
+5. Schedule a recurring job (~5 min, off the :00/:30 marks) running the loop below. Tell the user: job id, interval, deletes itself when done or at `max-time` (default `8h`, never unbounded: [loop-limits](../../chains/plan-implement-review/references/loop-limits.md)), session-only
 
 ## Each run
 
@@ -24,7 +24,7 @@ Scheduled variant of [`watch`](../watch/watch.md). **Policy from `watch`**: neve
 
 | Seen | Do |
 |---|---|
-| `state` merged or closed | Report once, delete job, stop |
+| `state` merged or closed, or `max-time` reached | Report once with what is pending, delete job, stop |
 | `wait` | One-line status, end run |
 | `fix_ci` | `ci-failure-tail.sh <n>`. In scope (below) → fix, commit, push per policy, keep watching. Else report once, keep watching |
 | `reply_threads` | Report author and `file:line`. Fix only if asked |

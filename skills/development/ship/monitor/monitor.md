@@ -12,7 +12,7 @@ Phase after [`deploy`](../deploy/deploy.md). `deploy` ends when change is live i
 
 | Arg | Default | Meaning |
 |---|---|---|
-| `window=` | `1h` | Monitoring duration; `<n>s\|m\|h\|d` |
+| `window=` | `1h` | Monitoring duration; `<n>s\|m\|h\|d`. Always ends: `forever` only per [loop-limits](../../chains/plan-implement-review/references/loop-limits.md) |
 | `cadence=` | `10m` | Time between ticks |
 | `env=` | `prod` | Environment under watch |
 | `plan=` | none | Path to Monitoring plan (section or doc) |
@@ -81,7 +81,7 @@ Dated doc ([docs-current-or-dated](../../../../rules/docs-current-or-dated.md)):
 
 | Script | Use | Exit |
 |---|---|---|
-| `scripts/window.sh --duration 2h --cadence 10m [--start ISO]` | Tick schedule JSON, capped at 288 ticks | 2 usage |
+| `scripts/window.sh --duration 2h --cadence 10m [--start ISO]` | Tick schedule JSON, capped at 288 ticks. `--duration` required; refuses zero and unconfirmed `forever` | 2 usage |
 | `scripts/compare.sh BASELINE CURRENT RULES` | Verdict and per-signal status | 0 healthy, 1 degraded, 3 unknown, 2 usage |
 | `scripts/log-entry.sh LOG tick\|baseline\|final` | Append entry from stdin JSON | 3 log frozen, 2 usage |
 | `scripts/check-plan.sh PLAN.md` | Validate Monitoring plan | 1 violations, 3 no file |
@@ -94,3 +94,4 @@ All print JSON on stdout and take `-h`.
 - Treat missing value, failed query, or unreachable source as healthy.
 - Read prod secret or personal data into log. Record counts, rates, signature names.
 - Extend window or cadence without human saying so.
+- Run without an end time. Absent or unconfirmed `forever` → `1h`

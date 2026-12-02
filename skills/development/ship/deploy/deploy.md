@@ -1,7 +1,7 @@
 ---
 name: deploy
 description: After a PR/MR is merged, observe merge → default-branch pipeline → release/deploy to PROD until the change is live; hand deployed-to-PROD proof to monitor. Strictly read-only; on failure reports with log tail and asks. Use for "watch the deploy", "is it in prod yet", /deploy, or the deploy phase of plan-implement-review-watch.
-argument-hint: "<number> [env=prod]"
+argument-hint: "<number> [env=prod] [max-time=2h]"
 ---
 
 # Deploy
@@ -46,11 +46,12 @@ Failed job name, URL, last ~80 log lines (`gh run view <id> --log-failed` · `gl
 |---|---|
 | Running pipeline or deploy | Wake ~5 min later |
 | Waiting on a human gate | ≥20 min |
+| End time | `max-time=` (default `2h`); no unbounded loop: [loop-limits](../../chains/plan-implement-review/references/loop-limits.md) |
 | Quiet ticks | Say nothing. Report only state changes, ≤3 lines |
 
 ## Stop when
 
-Proof found, failure reported, user says stop, or no deploy exists to observe. A wakeup that fires after stop: one read-only check, end, do not reschedule.
+Proof found, failure reported, user says stop, `max-time` reached (report state and what is pending, never reschedule), or no deploy exists to observe. A wakeup that fires after stop: one read-only check, end, do not reschedule.
 
 ## Never
 

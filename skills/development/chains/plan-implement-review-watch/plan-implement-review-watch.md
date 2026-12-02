@@ -1,7 +1,7 @@
 ---
 name: plan-implement-review-watch
 description: Run the full chain [align → [ticket →]] plan → implement → review → verify → watch [→ deploy → monitor] as separate skills, with a capped fix loop, a distinct verify stage after review, a pre-merge watch (which may start during verify), a post-merge deploy watch, and a post-deploy monitor. Use for "plan implement review watch", /plan-implement-review-watch, /pirw or /pirvw, /apir to start with align and stop after review, /apirw or /apirvw to start with align, /atpirw or /atpirvwdm to add the ticket phase after align, or /apirvwdm for the whole line through monitor.
-argument-hint: "<task> [phases=align,ticket,plan,implement,review,verify,watch,monitor] [ticket=X] [no-plan] [implementer=<cheap model>] [fix-comments=yes] [max-rounds=3] [window=1h] [cadence=10m]"
+argument-hint: "<task> [phases=align,ticket,plan,implement,review,verify,watch,deploy,monitor] [ticket=X] [no-plan] [implementer=<cheap model>] [fix-comments=yes] [max-rounds=3] [window=1h] [cadence=10m] [max-time=8h]"
 ---
 
 # Plan → Implement → Review → Verify → Watch
@@ -61,7 +61,8 @@ Starting mid-chain needs that phase's input. Missing → ask once.
 
 ## 0. Setup
 
-1. Parse args: `skills/development/chains/plan-implement-review/scripts/pir-args.sh "<args>"` → JSON `{phases, ticket, no_plan, implementer, fix_comments, max_rounds, window, cadence, task}`. Exit 2 (unknown phase, non-contiguous run, bad value) → ask once.
+1. Parse args: `skills/development/chains/plan-implement-review/scripts/pir-args.sh "<args>"` → JSON `{phases, ticket, no_plan, implementer, fix_comments, max_rounds, window, cadence, max_time, forever_requested, task}`. Exit 2 (unknown phase, non-contiguous run, bad value) → ask once.
+   - Every loop (watch, deploy, monitor) has an end time: [loop-limits](../plan-implement-review/references/loop-limits.md). `forever_requested` true → ask the one confirmation there; else defaults.
    - `ticket` null → plain branch names, commits `<type>: <desc>`.
    - `implementer` null → cheap tier of orchestrator's model family.
 2. Vague term in task → one-line flag: what was said, what it could mean, which you assume.
@@ -134,13 +135,13 @@ If the product is wrong (proof shows a failure, or a runtime change with no evid
 
 Pre-merge only: PR pipeline and review threads. Stops at merged or closed; never claims a deploy.
 
-Interim note first (URL, gate result, evidence summary). Then run `watch <n>` with `fix-comments`. Final report held until last phase run stops or hands off.
+Interim note first (URL, gate result, evidence summary). Then run `watch <n>` with `fix-comments` and `max-time`. Final report held until last phase run stops or hands off.
 
 **Overlap with V.** Order stays verify → watch, but watch may start while verify is still running: pre-merge pipeline and threads are independent of proof. Only watch tasks overlap. Marking ready for review or merging still needs V done (`done` from `verdict.sh --phase verify`); `watch` itself never merges or marks ready. Verify pushes during overlap are ordinary pushes the watch tick sees. Run is not complete until both stop.
 
 ## G. Deploy
 
-Run `deploy <n>` when watch reports merged (`phases` include `deploy`). Read-only: observe merge → default-branch pipeline → release/deploy to PROD.
+Run `deploy <n>` with `max-time` when watch reports merged (`phases` include `deploy`). Read-only: observe merge → default-branch pipeline → release/deploy to PROD.
 
 - Ends with deployed-to-PROD proof (deploy link, or version/commit in health endpoint) handed to H.
 - Failure → failing job, log tail, ask human. Never retry, rollback, or fix forward.
@@ -148,7 +149,7 @@ Run `deploy <n>` when watch reports merged (`phases` include `deploy`). Read-onl
 
 ## H. Monitor
 
-Run `monitor` with `window=` (default `1h`) and `cadence=` (default `10m`).
+Run `monitor` with `window=` (default `1h`, always ends) and `cadence=` (default `10m`).
 
 - Input: plan's Monitoring plan, else one built from diff ([write-plan](../../plan/write-plan/write-plan.md) §1).
 - Starts only with `deploy`'s PROD proof (deploy link or served version). Otherwise one line naming what's missing. Resume with `phases=deploy,monitor` or `phases=monitor`.
