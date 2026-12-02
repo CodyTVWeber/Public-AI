@@ -1,6 +1,6 @@
 # Chains
 
-Phase loops and one-line aliases over plan, implement, review, verify, watch.
+One turn of the flywheel, and shorter ranges over the same stages.
 
 | Skill | Does |
 |---|---|

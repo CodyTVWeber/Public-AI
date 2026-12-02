@@ -1,6 +1,6 @@
 # Intake
 
-Factory stations that admit external signals into work items.
+Stages that admit external signals as the next input.
 
 | Skill | Does |
 |---|---|

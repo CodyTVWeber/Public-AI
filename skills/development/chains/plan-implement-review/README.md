@@ -1,6 +1,6 @@
 # plan-implement-review
 
-AI-agnostic **plan → implement → review** loop (max 3 implement/review rounds).
+AI-agnostic **plan → implement → review** stretch of the flywheel (max 3 implement/review rounds).
 
 Works from Grok, Claude Code, Cursor, or any agent that can:
 

@@ -1,6 +1,6 @@
 # Review
 
-Read-only review stages and their gate.
+Read-only check of the change. A miss returns to Implement.
 
 | Skill | Does |
 |---|---|

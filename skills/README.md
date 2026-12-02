@@ -4,7 +4,7 @@ Grouped by domain ([skills-tree](../rules/skills-tree.md), parent [business-capa
 
 | Group | Does |
 |---|---|
-| [development](development/README.md) | Agreement to merged, watched change: plan, build, review, ship, shared, chains |
+| [development](development/README.md) | One turn of the flywheel: plan, build, review, ship, shared, chains |
 | [engineering](engineering/README.md) | Design and debugging method |
 | [experimental](experimental/README.md) | In development; install by hand |
 | [life](life/README.md) | Personal planning and household tasks |

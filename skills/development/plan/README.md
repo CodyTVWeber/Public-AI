@@ -1,6 +1,6 @@
 # Plan
 
-Agree the work and write the plan.
+The idea enters here. Agree the work and write the plan.
 
 | Skill | Does |
 |---|---|
