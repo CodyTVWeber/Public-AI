@@ -10,8 +10,8 @@ One stage of [review](../review/review.md). Findings: format per [review](../rev
 
 ## Check
 
-- Run `skills/repo/setup-repo/assets/scripts/code-quality-check.sh --range <base>..HEAD` and `lint-docs.sh <base>` where installed. Error → finding. Warning → suggestion. That script owns file size, function order, length, params, nesting, guard wraps, comments, magic numbers, mutation
-- AI judges only the gaps the script leaves: one definition per business rule, names that match docs, which extraction is the right boundary ([clean-code](../../../../rules/clean-code.md))
+- Run `skills/repo/setup-repo/assets/scripts/code-quality-check.sh --range <base>..HEAD` and `lint-docs.sh <base>` where installed. Error → finding. Warning → suggestion. That script owns file size, function order, length, params, nesting, guard wraps, comments, magic numbers, mutation, long call chains
+- AI judges only the gaps the script leaves: a helper or extension with one caller that is public or in another file (belongs private beside its caller), a shorter inline transform that needs a comment to read (extract a named helper), one definition per business rule, names that match docs, which extraction is the right boundary ([clean-code](../../../../rules/clean-code.md))
 - Depth, seam, and interface the script cannot see: load `codebase-design` when that skill is installed
 - Docs: current or historical ([docs-current-or-dated](../../../../rules/docs-current-or-dated.md)). A current doc whose claim contradicts the code is a finding; a current doc that reads like a changelog is a historical doc in the wrong place
 
