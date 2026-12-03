@@ -36,3 +36,6 @@ grok-4\.5
 
 # Bump commit messages for this repo's own package (not a work-project pin).
 ^[a-z]+(\([a-z-]+\))?: bump public-ai-sync [0-9]+\.[0-9]+\.[0-9]+$
+
+# Fake ticket keys the watch test uses to prove ticket-key changes are detected.
+file skills/development/chains/plan-implement-review/scripts/tests/mr-watch.test.sh # fake ticket keys in fixture JSON
