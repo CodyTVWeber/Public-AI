@@ -74,7 +74,7 @@ Tier to model slug, spawn call, and CLI profile per host: [references/implemente
 | `window=` · `cadence=` | null → monitor defaults | `<n>s\|m\|h\|d`; `window=forever` as `max-time`; needs `monitor` phase |
 | (`forever_requested`) | `false` | `true` when `max-time` or `window` is `forever`; orchestrator then asks once to confirm |
 
-Integration strategy for taking in the base (not a `pir-args.sh` key): `merge` (default) or `rebase`; order `--strategy` flag, env `PIR_INTEGRATE`, repo `.ai/integrate`, user `${XDG_CONFIG_HOME:-$HOME/.config}/public-ai/integrate`; read by `integrate-plan.sh`.
+Integration strategy for taking in the base (not a `pir-args.sh` key): `merge` (default) or `rebase`; order `--strategy` flag, env `PIR_INTEGRATE`, repo `.ai/integrate`, user `${XDG_CONFIG_HOME:-$HOME/.config}/public-ai/integrate`; read by `integrate-plan.sh`. Stack depth (bottom N planned, rest `deferred`, default 3): `--depth`, env `PIR_INTEGRATE_DEPTH`, repo `.ai/integrate-depth`, user `${XDG_CONFIG_HOME:-$HOME/.config}/public-ai/integrate-depth`.
 
 State: `skills/development/chains/plan-implement-review/scripts/pir-state.sh init --topic <topic> --max-rounds <n>` creates `/tmp/pir-<topic>/state.json` (exit 3 = exists → `get`). Read and write only via `pir-state.sh get [KEY]` · `set KEY=VALUE…` · `status`. Never hand-edit. Keys:
 

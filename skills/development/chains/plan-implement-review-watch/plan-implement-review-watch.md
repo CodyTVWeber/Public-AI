@@ -135,7 +135,7 @@ If the product is wrong (proof shows a failure, or a runtime change with no evid
 
 Pre-merge only: PR pipeline and review threads. Stops at merged or closed; never claims a deploy.
 
-Behind base or conflicts: `skills/development/chains/plan-implement-review/scripts/integrate-plan.sh origin/<base>`; run its `command` only when strategy is merge or the user said so; rebase always asks first. Stacked branch: merge the parent into the child.
+Behind base or conflicts: `skills/development/chains/plan-implement-review/scripts/integrate-plan.sh origin/<base>`; run its `command` only when strategy is merge or the user said so; rebase always asks first. Stacked branch: merge the parent into the child. Stack: `--stack b1,b2,...` plans only the bottom N (default 3); the rest come back as `deferred`, left alone (deep stacks burn tokens; the parent merges up when the lower MRs land).
 
 Interim note first (URL, gate result, evidence summary). Then run `watch <n>` with `fix-comments` and `max-time`. Final report held until last phase run stops or hands off.
 
