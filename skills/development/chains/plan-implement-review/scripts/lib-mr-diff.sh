@@ -2,7 +2,7 @@ SNAPSHOT_JQ='
   {state, head_sha, conflicts, behind_target: (.behind_target // 0), merge_status: $x.merge_status,
      pipeline: {status: .pipeline.status, failed_jobs: [.pipeline.failed_jobs[].name]},
      threads: [.threads.human_unresolved[] | . as $t | ($x.last_authors[$t.id] // $t.author) as $last
-               | {id, author, file, line, last_author: $last, waiting: ($last == $x.me)}],
+               | {id, author, file, line, last_author: $last, last_note: (($x.last_notes[$t.id] // $last) | tostring), waiting: ($last == $x.me)}],
      bot_count: .threads.bot_count, notes: $x.notes, title: $x.title, desc_hash: $x.desc_hash,
      ticket_keys: ([($x.title // "") + " " + ($x.description // "") | scan("[A-Z][A-Z0-9]+-[0-9]+")] | unique),
      labels: ($x.labels | sort), draft: $x.draft, target: $x.target, me: $x.me,
@@ -26,7 +26,7 @@ DIFF_JQ='
   | ($c.pipeline.status == "failed" and ($p.pipeline.status != "failed" or $p.head_sha != $c.head_sha
       or (gained($c.pipeline.failed_jobs; $p.pipeline.failed_jobs) | length) > 0)) as $newfail
   | [$c.threads[] | select(.id as $i | $pres | index($i))] as $reopened
-  | ([$p.threads[] | {key: .id, value: .last_author}] | from_entries) as $seen
+  | ([$p.threads[] | {key: .id, value: (.last_note // .last_author)}] | from_entries) as $seen
   | [ (if $c.state != "open" and $p.state != $c.state then chg("state"; "report_only"; $c.state) else empty end),
       (if $newfail
        then chg("pipeline_failed"; "fix_ci"; $c.pipeline.failed_jobs)
@@ -37,9 +37,9 @@ DIFF_JQ='
       (([$c.commits[] | select(.sha as $s | ($p.commits | map(.sha) | index($s)) | not)
          | select((.email // "" | ascii_downcase) != $me_email) | .sha[0:8]]) as $other
        | if ($first | not) and ($other | length) > 0 then chg("head_moved_by_other"; "integrate"; $other) else empty end),
-      (([$c.threads[] | select(.waiting | not) | select($seen[.id] != .last_author)
+      (([$c.threads[] | select(.waiting | not) | select($seen[.id] != .last_note)
          | select(.id as $i | $pres | index($i) | not)
-         | {id, author, file, line, last_author, new: (.id as $i | $seen | has($i) | not)}]) as $act
+         | {id, author, file, line, last_author, last_note, new: (.id as $i | $seen | has($i) | not)}]) as $act
        | if ($act | length) > 0 then chg("threads"; "triage_comments"; $act) else empty end),
       (if ($reopened | length) > 0
        then chg("thread_reopened"; "triage_comments"; [$reopened[] | {id, author, file, line}]) else empty end),

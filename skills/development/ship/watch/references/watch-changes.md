@@ -1,12 +1,12 @@
 # Watch changes
 
-`mr-watch.sh` output: `{first, done, actions[], changes[{kind, action, detail}], snapshot, next_wait_s}`. `next_wait_s` is the sleep before the next tick: first tick or any change 60; quiet doubles the stored previous wait (kept next to the snapshot), capped 300 while a pipeline runs or is pending, else 1200; override with `--min`, `--max-running`, `--max-idle` (seconds). State lives under `$PIR_WATCH_DIR` or `<git dir>/pir-watch` (untracked); `--peek` reads without saving, `--reset` starts over. First tick: threads, notes, pipeline, and merge state count in full; metadata (title, labels, ...) is the baseline.
+`mr-watch.sh` output: `{first, done, actions[], changes[{kind, action, detail}], snapshot, next_wait_s}`. `next_wait_s` is the sleep before the next tick: first tick or any change 60; quiet doubles the stored previous wait (kept next to the snapshot), capped 300 while a pipeline runs or is pending, else 1200; override with `--min`, `--max-running`, `--max-idle` (seconds). State lives under `$PIR_WATCH_DIR` or `<git dir>/pir-watch` (untracked); `--peek` reads without saving, `--reset` starts over. First tick (no snapshot, or `--reset`): every open actionable thread (unresolved, last note not ours, not a bot) and general note is reported in full, plus pipeline and merge state; only metadata (title, labels, ...) is the baseline. Later ticks report a thread again whenever its newest note is a new one by someone other than us, even from the same author.
 
 | Kind | Action | Fires when |
 |---|---|---|
 | `pipeline_failed` | `fix_ci` | pipeline turned failed, new head sha while failed, or a new failed job |
 | `quality_gate_failed` | `fix_ci` | a Sonar or quality-gate status check turned failed |
-| `threads` | `triage_comments` | unresolved human thread is new, or its last note changed to someone other than us |
+| `threads` | `triage_comments` | unresolved human thread is new, or its newest note is new and not ours |
 | `general_notes` | `triage_comments` | new non-resolvable human note (hard: ask in a new note, [Hard flow](comment-triage.md#hard-flow)) |
 | `needs_integrate` | `integrate` | conflicts, behind target, or `need_rebase` appeared or got worse |
 | `head_moved_by_other` | `integrate` | new commits whose author email is not `git user.email` |

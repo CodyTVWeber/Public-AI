@@ -15,6 +15,7 @@ Self-paced loop on one PR/MR, pre-merge only: the whole PR/MR, not just the pipe
 - `actions` empty → sleep `next_wait_s`. Otherwise act per class below; kinds and details: [watch-changes](references/watch-changes.md)
 - `done: true` → stop (below). Helpers: `ci-failure-tail.sh <n> [job]`, `triage-comments.sh <n>`, `mr-state.sh <n>` (core state, `next`)
 - Exit 3 = CLI missing or unauthenticated: stop, tell user
+- A watch (re)start never skips the first-tick actions: its first tick is `mr-watch.sh <n> --reset`, which reports every open actionable thread and general note (unresolved, last note not ours, not a bot). Gaps between watch runs are expected; reviewers comment while no watch runs, and this covers them
 
 ## React
 

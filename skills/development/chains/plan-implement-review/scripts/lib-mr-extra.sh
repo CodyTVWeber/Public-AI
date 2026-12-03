@@ -36,7 +36,10 @@ extra_gitlab() {
                         | select(human(.notes[0].author.username)) | .id],
      last_authors: ([$disc[] | select(any(.notes[]; .resolvable // false))
                      | {key: .id, value: ([.notes[] | select((.system // false) | not)] | last | .author.username)}]
-                    | from_entries)}'
+                    | from_entries),
+     last_notes: ([$disc[] | select(any(.notes[]; .resolvable // false))
+                   | {key: .id, value: ([.notes[] | select((.system // false) | not)] | last | .id | tostring)}]
+                  | from_entries)}'
 }
 
 extra_github() {
@@ -45,7 +48,7 @@ extra_github() {
   repo=${PROJECT#*/}
   pr=$(gh pr view "$n" --json title,body,labels,isDraft,baseRefName,reviewRequests,latestReviews,commits,comments,mergeStateStatus,statusCheckRollup) ||
     die 3 "gh failed for PR $n"
-  gq='query($owner:String!,$name:String!,$number:Int!){repository(owner:$owner,name:$name){pullRequest(number:$number){reviewThreads(first:100){nodes{id isResolved firstc: comments(first:1){nodes{author{login}}} lastc: comments(last:1){nodes{author{login}}}}}}}}'
+  gq='query($owner:String!,$name:String!,$number:Int!){repository(owner:$owner,name:$name){pullRequest(number:$number){reviewThreads(first:100){nodes{id isResolved firstc: comments(first:1){nodes{author{login}}} lastc: comments(last:1){nodes{id author{login}}}}}}}}'
   disc=$(gh api graphql -f query="$gq" -F owner="$owner" -F name="$repo" -F number="$n" |
     jq -c '.data.repository.pullRequest.reviewThreads.nodes // []') || die 3 "gh failed for review threads"
   me=$(gh api user | jq -r '.login // empty') || die 3 "gh failed for user"
@@ -64,5 +67,6 @@ extra_github() {
      notes: [($pr.comments // [])[] | select(human(.author.login))
              | {id: (.id | tostring), author: .author.login, body: (.body // "" | .[0:200])}],
      resolved_threads: [$disc[] | select(.isResolved) | select(human((.firstc.nodes // [])[0].author.login)) | .id],
-     last_authors: ([$disc[] | {key: .id, value: ((.lastc.nodes // [])[0].author.login // null)}] | from_entries)}'
+     last_authors: ([$disc[] | {key: .id, value: ((.lastc.nodes // [])[0].author.login // null)}] | from_entries),
+     last_notes: ([$disc[] | {key: .id, value: ((.lastc.nodes // [])[0].id // null)}] | from_entries)}'
 }

@@ -1,0 +1,75 @@
+#!/usr/bin/env bash
+set -euo pipefail
+. "$(dirname "$0")/forge-helpers.sh"
+mw="$scripts/mr-watch.sh"
+
+make_stub_clis
+mk_repo "$tmp" "https://gitlab.example.test/grp/proj"
+cd "$tmp/work"
+git checkout -q -b feat/widget
+git config user.email me-example
+export PIR_WATCH_DIR="$tmp/watch"
+
+jq -n '{iid: 7, state: "opened", sha: "aaa111", has_conflicts: false, diverged_commits_count: 0,
+  title: "Widget", description: "Adds the widget", target_branch: "main", labels: [],
+  draft: false, detailed_merge_status: "mergeable", reviewers: [],
+  head_pipeline: {id: 55, status: "success"}}' >"$stubs/mr.json"
+cat >"$stubs/mr_list.json" <<'JSON'
+[{"iid": 7, "web_url": "u", "source_branch": "feat/widget", "title": "Widget", "target_branch": "main"}]
+JSON
+echo '{"username": "me"}' >"$stubs/user.json"
+echo '{"approved_by": []}' >"$stubs/approvals.json"
+echo '[{"id": "aaa111", "author_email": "me-example"}]' >"$stubs/commits.json"
+echo '[]' >"$stubs/statuses.json"
+echo '[]' >"$stubs/jobs.json"
+
+thread() {
+  jq -nc --arg id "$1" --argjson notes "$2" '{id: $id, individual_note: false, notes: $notes}'
+}
+note() {
+  jq -nc --argjson id "$1" --arg who "$2" '{id: $id, system: false, resolvable: true, resolved: false,
+    author: {username: $who}, position: {new_path: "src/a.kt", new_line: 3}, body: "text"}'
+}
+write_threads() { printf '%s\n' "$@" | jq -sc . >"$stubs/discussions.json"; }
+tick() { run "$mw" "$@"; check "tick exit" 0 "$rc"; }
+
+write_threads "$(thread d1 "[$(note 1 alice)]")"
+tick
+jcheck "first tick reports an open human thread" '[.actions, .changes[0].detail[0].id, .changes[0].detail[0].new]' '[["triage_comments"],"d1",true]'
+
+tick
+jcheck "same thread is quiet on the next tick" .actions '[]'
+
+write_threads "$(thread d1 "[$(note 1 alice), $(note 2 alice)]")"
+tick
+jcheck "a newer note by the same author is reported" '[.actions, .changes[0].detail[0].id]' '[["triage_comments"],"d1"]'
+
+write_threads "$(thread d1 "[$(note 1 alice), $(note 2 alice), $(note 3 me)]")"
+tick
+jcheck "our last note waits, no action" '[.actions, .snapshot.threads[0].waiting]' '[[],true]'
+
+write_threads "$(thread d1 "[$(note 1 alice), $(note 2 alice), $(note 3 me), $(note 4 alice)]")"
+tick
+jcheck "human reply after ours is reported" '.actions' '["triage_comments"]'
+
+write_threads "$(thread d1 "[$(note 1 alice), $(note 2 alice), $(note 3 me), $(note 4 alice)]")" \
+  "$(thread d2 "[$(note 5 bob)]")"
+tick
+jcheck "thread posted between runs is reported" '[.actions, [.changes[0].detail[] | select(.new) | .id]]' '[["triage_comments"],["d2"]]'
+
+tick --reset
+jcheck "reset reports every open thread again" '[.first, .actions, [.changes[0].detail[].id]]' '[true,["triage_comments"],["d1","d2"]]'
+
+write_threads "$(thread d3 "[$(note 6 me)]")"
+tick --reset
+jcheck "first tick with only our last note has no action" '[.first, .actions]' '[true,[]]'
+
+write_threads "$(thread d4 "[$(note 7 scanner-bot)]")"
+tick --reset
+jcheck "first tick skips a bot thread" '[.first, .actions]' '[true,[]]'
+
+write_threads "$(thread d4 "[$(note 7 scanner-bot)]")" "$(thread d5 "[$(note 8 carol)]")"
+tick --reset
+jcheck "bot ignored, human reported" '[.actions, [.changes[0].detail[].id]]' '[["triage_comments"],["d5"]]'
+
+finish
