@@ -2,7 +2,7 @@
 
 Date: 2026-12-03
 **Branch:** `feat/ui-design-in-flow`
-**Status:** in progress
+**Status:** done
 
 ## Context
 
