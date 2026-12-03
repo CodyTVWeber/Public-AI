@@ -69,3 +69,4 @@ Also cover long text, a narrow width, and a reason when an action is unavailable
 - **Hit area** at least 44 px on a side. 48 when the project follows Material. Space between neighbors so the areas do not overlap
 - **Reduced motion:** honor the OS setting. The budget is in [ui-craft](../ui-craft/ui-craft.md). Meaning never depends on motion alone
 - Help sits beside the field, only where the job is unfamiliar, and lists the steps
+- Form, focus, ARIA, and copy details (`:focus-visible`, `inputmode`, `role="status"`, toggle labels): [interface-cheatsheet](../ui/references/interface-cheatsheet.md)

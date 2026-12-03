@@ -17,7 +17,7 @@ A person can finish one job. The screen looks considered.
 ## Order
 
 1. **Resolve brand and design system.** Per [ui-lists](references/ui-lists.md): look from `.ai/ui/branding.json`, build from `.ai/ui/design-systems.json`. First entry that answers wins; note `source: <name>`. Lists present: run `scripts/check-ui-lists.mjs`; exit 1 → fix the list first
-2. **Read the project.** Primitives, tokens, theme. Name two or three similar pieces and compose from them. The second copy of a block becomes a shared primitive
+2. **Read the project.** Primitives, tokens, theme. A path-scoped design-system rule present: follow it; existing components before new ones. Repo has a design system and no rule: offer [the template](references/design-system-rule.md). Name two or three similar pieces and compose from them. The second copy of a block becomes a shared primitive
 3. **[Interaction](../ui-interaction/ui-interaction.md).** Job, primary action, feedback, errors, states, access
 4. **[Craft](../ui-craft/ui-craft.md).** Hierarchy, space, color, motion
 5. **Fidelity.** A frame is pixel authority only when the plan marks it `exact` ([figma-fidelity](../../development/plan/align/references/figma-fidelity.md)). `partial` and `reference` do not override the project system
@@ -51,3 +51,4 @@ The resolved list entries, then project tokens and components, win when they con
 | Hit area at least 48 dp, with space between targets | [Android touch targets](https://support.google.com/accessibility/android/answer/7101858) |
 | Hierarchy, a spacing scale, quiet chrome, few borders, one light | [Refactoring UI](https://www.refactoringui.com/), Wathan and Schoger |
 | Affordance, signifier, mapping, feedback, constraint | Don Norman, The Design of Everyday Things |
+| Concentric radii, named transition properties, tabular numerals, semantic color naming, focus-visible, input types, outcome-named confirm buttons | [interfaces.dev cheat sheet](https://interfaces.dev/magazine/issues/cheat-sheet), detail in [interface-cheatsheet](references/interface-cheatsheet.md) |
