@@ -1,0 +1,149 @@
+#!/usr/bin/env node
+import { mkdirSync, realpathSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { BROWSERS, PRESETS, parseCaptureArgs, shotName } from "./lib/capture-args.mjs";
+import { contrastFindings, findingsFrom, tally } from "./lib/findings.mjs";
+import { PLAYWRIGHT_HINT, loadPlaywright, resolveAxe } from "./lib/optional-deps.mjs";
+import { pageScript, probeClipped, probeImages, probeLayoutShift, probeOverflow, probeText } from "./lib/probes.mjs";
+
+const USAGE = `Usage: ui-capture.mjs URL... --out DIR [--viewport WxH|${Object.keys(PRESETS).join("|")}]... [--scheme light|dark|both]
+                     [--browser ${BROWSERS.join("|")}] [--channel chrome|msedge] [--storage-state FILE] [--mask SELECTOR]... [--full-page]
+                     [--settle MS] [--timeout MS] [-h|--help]
+Renders each URL at each viewport and color scheme in a headless browser (Playwright, resolved from the
+cwd project, then this script). Writes DIR/<slug>-<W>x<H>-<scheme>.png and DIR/report.json.
+Default viewports: mobile and desktop. --channel uses an installed Chrome or Edge instead of a downloaded build. --storage-state is a read-only session file someone provided.
+--mask hides dynamic regions (dates, ads) in the screenshot.
+Checks per capture: navigation status, console errors, failed requests, broken images, horizontal overflow,
+clipped text, cumulative layout shift, text contrast on solid backgrounds, axe-core when the project has it.
+Findings: {severity: bug|suggestion, check, where, detail}. Contrast on images or gradients counts as unknown.
+Prints the report JSON {ok, axe, captures[], totals}.
+Exit: 0 no bug findings, 1 bug findings, 2 usage, 3 cannot write DIR, 4 Playwright or browser missing`;
+
+const EXIT = { ok: 0, bugs: 1, usage: 2, precondition: 3, missing: 4 };
+const HTTP_ERROR = 400;
+const AXE_TARGETS = 3;
+const here = path.dirname(fileURLToPath(import.meta.url));
+
+export async function main(argv) {
+  const args = parseCaptureArgs(argv);
+  if (args.help) return said(USAGE, EXIT.ok);
+  if (args.usage) return failed("ui-capture: " + args.usage + "\n" + USAGE, EXIT.usage);
+  const playwright = await loadPlaywright(here);
+  if (!playwright) return failed(PLAYWRIGHT_HINT, EXIT.missing);
+  if (!makeDir(args.out)) return failed("ui-capture: cannot write " + args.out, EXIT.precondition);
+  const browser = await launch(playwright, args);
+  if (browser.error) return failed(browser.error, EXIT.missing);
+  const report = await captureAll(browser, args);
+  writeFileSync(path.join(args.out, "report.json"), JSON.stringify(report, null, 2));
+  console.log(JSON.stringify(report));
+  return report.ok ? EXIT.ok : EXIT.bugs;
+}
+
+async function captureAll(browser, args) {
+  const axe = resolveAxe(here);
+  const targets = args.urls.flatMap((url) => args.viewports.flatMap((viewport) => args.schemes.map((scheme) => ({ args, axe, url, viewport, scheme }))));
+  const captures = await captureEach(browser, targets);
+  const totals = tally(captures.flatMap((capture) => capture.findings));
+  return { ok: totals.bug === 0, axe: axe ? "ran" : "absent", captures, totals };
+}
+
+async function captureEach(browser, targets) {
+  const captures = [];
+  try {
+    for (const target of targets) captures.push(await captureOne(browser, target));
+  } finally {
+    await browser.close();
+  }
+  return captures;
+}
+
+async function captureOne(browser, target) {
+  const { args, url, viewport, scheme } = target;
+  const context = await browser.newContext({ viewport, colorScheme: scheme, storageState: args.storageState || undefined });
+  const page = await context.newPage();
+  const seen = listen(page);
+  const navigation = await visit(page, { url, timeout: args.timeoutMs });
+  const file = path.join(args.out, shotName({ url, viewport, scheme }));
+  const facts = navigation.error ? {} : await inspect(page, { ...target, file });
+  await context.close();
+  const all = { ...facts, navigation, console: seen.console, requests: seen.requests };
+  return {
+    url, viewport: viewport.name, width: viewport.width, height: viewport.height, scheme,
+    file: navigation.error ? null : file, findings: findingsFrom(all), contrastUnknown: contrastFindings(facts.text || []).unknown,
+  };
+}
+
+async function inspect(page, target) {
+  await page.waitForTimeout(target.args.settleMs);
+  await page.screenshot({ path: target.file, fullPage: target.args.fullPage, mask: target.args.mask.map((selector) => page.locator(selector)) });
+  return {
+    text: await page.evaluate(pageScript(probeText)),
+    images: await page.evaluate(pageScript(probeImages)),
+    clipped: await page.evaluate(pageScript(probeClipped)),
+    overflow: await page.evaluate(pageScript(probeOverflow)),
+    layoutShift: await page.evaluate(pageScript(probeLayoutShift)),
+    axe: target.axe ? await runAxe(page, target.axe) : [],
+  };
+}
+
+function listen(page) {
+  const seen = { console: [], requests: [] };
+  page.on("console", (message) => message.type() === "error" && seen.console.push({ source: "console", text: message.text() }));
+  page.on("pageerror", (error) => seen.console.push({ source: "pageerror", text: error.message }));
+  page.on("requestfailed", (request) => seen.requests.push({ url: request.url(), resourceType: request.resourceType(), failure: request.failure()?.errorText || "failed" }));
+  page.on("response", (response) => response.status() >= HTTP_ERROR && seen.requests.push(
+    { url: response.url(), resourceType: response.request().resourceType(), status: response.status() }));
+  return seen;
+}
+
+async function visit(page, { url, timeout }) {
+  try {
+    const response = await page.goto(url, { waitUntil: "load", timeout });
+    return { url, status: response ? response.status() : null };
+  } catch (err) {
+    return { url, error: err.message.split("\n")[0] };
+  }
+}
+
+async function runAxe(page, axePath) {
+  try {
+    await page.addScriptTag({ path: axePath });
+    return await page.evaluate(`axe.run(document, { resultTypes: ["violations"] }).then((r) => r.violations.map((v) => ({
+      id: v.id, impact: v.impact, help: v.help, targets: v.nodes.slice(0, ${AXE_TARGETS}).map((n) => n.target.join(" ")) })))`);
+  } catch (err) {
+    return [{ id: "unavailable", impact: "minor", help: "axe-core could not run: " + err.message.split("\n")[0], targets: [] }];
+  }
+}
+
+async function launch(playwright, args) {
+  const name = args.browser;
+  try {
+    return await playwright[name].launch(args.channel ? { channel: args.channel } : {});
+  } catch (err) {
+    return { error: "ui-capture: " + name + " did not launch. Run: npx playwright install " + name + "\n" + err.message.split("\n")[0] };
+  }
+}
+
+function makeDir(dir) {
+  try {
+    mkdirSync(dir, { recursive: true });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function said(text, code) {
+  console.log(text);
+  return code;
+}
+
+function failed(text, code) {
+  console.error(text);
+  return code;
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === realpathSync(process.argv[1])) {
+  process.exitCode = await main(process.argv.slice(2));
+}

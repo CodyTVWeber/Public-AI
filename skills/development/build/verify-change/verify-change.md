@@ -48,7 +48,7 @@ Timing is the pull request, before merge. The predicate is `skills/development/s
 
 | Type | Sub-skill |
 | --- | --- |
-| UI | [`verify-ui`](../verify-ui/verify-ui.md) |
+| UI | [`verify-ui`](../verify-ui/verify-ui.md) (proof plus a UI issue pass on rendered screens) |
 | Database | [`verify-database`](../verify-database/verify-database.md) |
 | Backend | no sub-skill; `status: noted`. Kinds `curl` and `log` still apply |
 | Client | no sub-skill; `status: noted`. Kinds `log` and `video` still apply |

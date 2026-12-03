@@ -56,7 +56,7 @@ Timing is the post-deploy window. The predicate is `skills/development/shared/su
 
 | Type | Sub-skill |
 | --- | --- |
-| UI | [`monitor-ui`](../monitor-ui/monitor-ui.md) (logging) |
+| UI | [`monitor-ui`](../monitor-ui/monitor-ui.md) (logging plus a live look at PROD screens) |
 | Database | [`monitor-database`](../monitor-database/monitor-database.md) (emulate human steps) |
 | Backend | noted; logging plus trace id from stdout |
 | Client | noted; logging |
