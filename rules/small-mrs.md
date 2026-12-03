@@ -26,8 +26,9 @@ Write inside these budgets while editing. pre-push and MR creation fail when any
 
 - Qualifies: ships nothing that runs for users (no deployed app, service, job, or data). E.g. docs, AI config/skills/rules, personal tooling
 - Never qualifies: deployed code, shared libraries, infra
-- Declare: tracked `.mr-size` at repo root, line `risk: low`
+- Declare: tracked `.mr-size` at repo root, line `risk: low` or `risk: none`
 - Effect: any check over its hard limit → advisory line `low-risk repo (.mr-size): size is advisory`, exit 0
+- `none`: everything `low` does, plus push after every green commit and `check-privacy.sh` strict (missing patterns file blocks). For repos where the privacy check is the only gate
 - Split advice unchanged. One concern per commit still applies
 
 ## How to keep it small

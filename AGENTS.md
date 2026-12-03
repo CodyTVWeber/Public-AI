@@ -8,7 +8,7 @@
 
 ## Personal public repo, external to any employer
 
-Low-risk repo (`.mr-size` `risk: low`): commit, push, and merge finished work without asking, per [commit-and-ship](rules/commit-and-ship.md). Never bypass hooks or force-push.
+No-risk repo (`.mr-size` `risk: none`, this repo): superset of `risk: low`. Commit, push, and merge finished work without asking, per [commit-and-ship](rules/commit-and-ship.md); push after every green commit, no batching. The privacy check is the gate and runs strict (missing patterns file blocks). Never bypass hooks or force-push.
 
 - Public repo: git history is permanent; deleted files stay recoverable; pushed commits may stay cached or indexed after removal. Privacy checks below run on every commit and push
 
@@ -17,7 +17,7 @@ Low-risk repo (`.mr-size` `risk: low`): commit, push, and merge finished work wi
 - Run once per clone: `scripts/install-hooks.sh`
 - `scripts/check-privacy.sh` fails commit on: internal hostnames/repo slugs, ticket ids, work email, account ids, version pins, secrets, binaries
 - Employer names and hostnames: untracked `<git-dir>/info/privacy-patterns` (one extended regex per line)
-  - Missing file → warns; blocks under `--strict` or `PRIVACY_REQUIRE_PATTERNS=1`
+  - Missing file → warns; blocks under `--strict`, `PRIVACY_REQUIRE_PATTERNS=1`, or `.mr-size` `risk: none`
 - Catches *named* patterns only. Misses employer-specific behaviour and domain rules paraphrased in prose
 - Lowers odds of a bad commit; review content before shipping
 
@@ -29,7 +29,7 @@ Low-risk repo (`.mr-size` `risk: low`): commit, push, and merge finished work wi
 
 | Script | Enforces | Called by |
 |---|---|---|
-| `scripts/guard/git-approval-guard.sh` | Low-risk repo (`.mr-size` `risk: low`, command stays in repo): allows commit, push, merge, forge writes; denies force/delete push. Elsewhere asks before commit-like (`commit`, `merge`, `cherry-pick`, `revert`, `am`, `rebase -x`, `commit-tree`, `update-ref`) and push-like (`push`, `send-pack`) commands in any spelling (`-C`, `env`, `sh -c`, chained, aliases defined in same command), naming the gate. Asks on forge writes (`gh`/`glab` pr or mr create and merge, api writes), runtime-built command words, unknown git subcommands. Denies `--no-verify`, `-n` on commit, `core.hooksPath` writes, `CLEAN_CODE_SKIP`/`SKIP`/`HUSKY=0`. Parses via `git-scan.sh`. Not caught: scripts, Makefiles, package scripts running git inside; encoded text like `base64 -d \| sh`; plain `rebase` and `pull` | `scripts/guard/adapters/claude/git-approval-guard.sh` (Claude `PreToolUse` Bash) |
+| `scripts/guard/git-approval-guard.sh` | Low-risk repo (`.mr-size` `risk: low` or `none`, command stays in repo): allows commit, push, merge, forge writes; denies force/delete push. Elsewhere asks before commit-like (`commit`, `merge`, `cherry-pick`, `revert`, `am`, `rebase -x`, `commit-tree`, `update-ref`) and push-like (`push`, `send-pack`) commands in any spelling (`-C`, `env`, `sh -c`, chained, aliases defined in same command), naming the gate. Asks on forge writes (`gh`/`glab` pr or mr create and merge, api writes), runtime-built command words, unknown git subcommands. Denies `--no-verify`, `-n` on commit, `core.hooksPath` writes, `CLEAN_CODE_SKIP`/`SKIP`/`HUSKY=0`. Parses via `git-scan.sh`. Not caught: scripts, Makefiles, package scripts running git inside; encoded text like `base64 -d \| sh`; plain `rebase` and `pull` | `scripts/guard/adapters/claude/git-approval-guard.sh` (Claude `PreToolUse` Bash) |
 | `scripts/guard/research-ref.sh` | Fetches default branch; reports `{ref, sha, behind, ahead, fetched}`. Hook speaks up only when local is behind | `scripts/guard/adapters/claude/research-ref.sh` (Claude `SessionStart`) |
 | `scripts/lint/lint-explainer.sh` | Explainer HTML: leftover `{{TOKEN}}`, `getElementById` with no matching `id=`, unbalanced `<script>` | `scripts/lint/adapters/claude/lint-explainer.sh` (Claude `PostToolUse` Write, Edit) |
 | `scripts/lint/lint-docs.sh [BASE]` | Docs rule: time-relative wording in added lines of Current docs; edits, deletes, or bad headers on Historical docs (`YYYY-MM-DD-*.md`, `doc-<n>.md`, a `YYYY-MM-DD` folder; `docs/plans/` stays Current) ([rules/docs-current-or-dated.md](rules/docs-current-or-dated.md)) | `scripts/lint/adapters/claude/lint-docs.sh` (Claude `PostToolUse` Write, Edit; `.md` only) |
@@ -86,7 +86,7 @@ The gate covers commit-like and push-like commands per the guard row. Not caught
 - Commit, push, open MR by default; merge in low-risk repos: [commit-and-ship](rules/commit-and-ship.md)
 - Work is worship: excellent, honest, serving, humble, diligent, kind: [work-as-unto-the-lord](rules/work-as-unto-the-lord.md)
 - Low-risk or `yolo` repo: act, then report; ask only on a real blocker: [bias-to-action](rules/bias-to-action.md)
-- Root `.mr-size` = `risk: low`: each size hard block (app, support, docs) → advisory. Low-risk repos only ([small-mrs](rules/small-mrs.md#low-risk-repos))
+- Root `.mr-size` = `risk: low` or `risk: none`: each size hard block (app, support, docs) → advisory. Low-risk repos only; `none` also pushes after every green commit and runs privacy strict ([small-mrs](rules/small-mrs.md#low-risk-repos))
 - Root `.func-size` = `size: b`: function-length profile `b` (warn 20 / error 40). `a` is 40/80, `c` is 50/100 ([clean-code](rules/clean-code.md))
 
 ## No business-specific content

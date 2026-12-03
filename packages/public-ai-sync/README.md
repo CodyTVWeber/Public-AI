@@ -38,7 +38,7 @@ skills/repo/setup-repo/assets/scripts/pre-push-gate.sh || exit $?
 
 | Path | Default in this pack | Consumer that wants hard product floors |
 | --- | --- | --- |
-| `.mr-size` | `risk: low` → size hard caps become advisory | Omit from `publicAiSync.paths` (leave unlinked) |
+| `.mr-size` | `risk: low` or `none` → size hard caps become advisory | Omit from `publicAiSync.paths` (leave unlinked) |
 | `.func-size` | `size: b` → function warn 20 / error 40 | Omit; keep profile `a` (40/80) or `c` (50/100) via env / own file |
 | `AGENTS.md`, vendor entry files | Whole-file link when the name is free | Omit when the consumer already has a real file |
 | `PRIVACY.md`, `scripts/check-privacy.sh` | Privacy grep for this public pack | Omit or leave unhooked on a private product repo |
