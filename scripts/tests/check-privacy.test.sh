@@ -192,6 +192,16 @@ printf 'zorb''co[a-z]*\n' > "$pfile"
 out="$(cd "$repo" && PRIVACY_REQUIRE_PATTERNS=1 scripts/check-privacy.sh --content 2>&1)"; assert_rc "env: file present passes" 0 $?
 out="$(run --strict --content)"; assert_rc "strict: file present passes" 0 $?
 rm -f "$pfile"
+printf 'risk: none\n' > "$repo/.mr-size"
+out="$(run --content)"; rc=$?
+assert_rc "risk none: missing patterns file blocks" 1 $rc
+assert_contains "risk none: names the file" "$out" "info/privacy-patterns"
+printf 'risk: low\n' > "$repo/.mr-size"
+out="$(run --content)"; assert_rc "risk low: missing patterns file only warns" 0 $?
+printf 'zorb''co[a-z]*\n' > "$pfile"
+printf 'risk: none\n' > "$repo/.mr-size"
+out="$(run --content)"; assert_rc "risk none: file present passes" 0 $?
+rm -f "$pfile" "$repo/.mr-size"
 reset
 
 stage a.txt "uses actions/checkout@v""9 here"

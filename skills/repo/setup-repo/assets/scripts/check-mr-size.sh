@@ -28,7 +28,7 @@ Measures the current branch against its base. Three budgets on the same MR, coun
 A file lands in the first match: docs, then support, then app. A rename counts as its destination.
 Both counts omit lockfiles, snapshots, minified and generated files.
 MR_BASE overrides base detection. CLEAN_CODE_SKIP=1 skips the check.
-Low-risk: a tracked .mr-size at repo root with the line "risk: low" makes every hard limit advisory
+Low-risk: a tracked .mr-size at repo root with the line "risk: low" or "risk: none" makes every hard limit advisory
        (exit 0). Only for repos shipping nothing that runs for users (docs, AI config, personal tooling).
 Exit:  0 ok, warn, or low-risk advisory; 1 over a hard limit; 2 no changes to measure; 3 cannot measure.
 EOF
@@ -186,7 +186,7 @@ if [ -z "$ONLY" ]; then
     | sort -rn | head -8
 fi
 
-if [ "$blocked" -eq 1 ] && grep -Eqx 'risk:[[:space:]]*low[[:space:]]*' "$(git rev-parse --show-toplevel)/.mr-size" 2>/dev/null; then
+if [ "$blocked" -eq 1 ] && grep -Eqx 'risk:[[:space:]]*(low|none)[[:space:]]*' "$(git rev-parse --show-toplevel)/.mr-size" 2>/dev/null; then
   echo "low-risk repo (.mr-size): size is advisory"
   exit 0
 fi

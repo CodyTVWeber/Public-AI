@@ -96,6 +96,8 @@ assert_contains "help documents the script limit" "$out" "Makefile"
 
 low="$TMPROOT/lowrisk"; mkdir -p "$low"; git -C "$low" init -q
 printf 'risk: low\n' > "$low/.mr-size"
+none="$TMPROOT/norisk"; mkdir -p "$none"; git -C "$none" init -q
+printf 'risk: none\n' > "$none/.mr-size"
 hi="$TMPROOT/highrisk"; mkdir -p "$hi"; git -C "$hi" init -q
 in_repo() { local out; out="$("$guard" --cwd "$1" --command "$2")"; printf '%s' "${out%%$'\n'*}" | sed 's/^$/none/'; }
 assert_eq "low-risk commit allowed" "allow" "$(in_repo "$low" "git commit -m x")"
@@ -106,6 +108,14 @@ assert_eq "low-risk no-verify denied" "deny" "$(in_repo "$low" "git commit --no-
 assert_eq "low-risk skip env denied" "deny" "$(in_repo "$low" "CLEAN_CODE_SKIP=1 git push")"
 assert_eq "low-risk -C elsewhere asks" "ask" "$(in_repo "$low" "git -C /tmp/x push")"
 assert_eq "low-risk cd elsewhere asks" "ask" "$(in_repo "$low" "cd /tmp/x && git push")"
+assert_eq "no-risk commit allowed" "allow" "$(in_repo "$none" "git commit -m x")"
+assert_eq "no-risk push allowed" "allow" "$(in_repo "$none" "git push origin main")"
+assert_eq "no-risk merge allowed" "allow" "$(in_repo "$none" "gh pr merge 3")"
+assert_eq "no-risk force push denied" "deny" "$(in_repo "$none" "git push --force origin main")"
+assert_eq "no-risk delete push denied" "deny" "$(in_repo "$none" "git push origin --delete x")"
+assert_eq "no-risk no-verify denied" "deny" "$(in_repo "$none" "git commit --no-verify -m x")"
+assert_eq "no-risk skip env denied" "deny" "$(in_repo "$none" "CLEAN_CODE_SKIP=1 git push")"
+assert_eq "no-risk -C elsewhere asks" "ask" "$(in_repo "$none" "git -C /tmp/x push")"
 assert_eq "high-risk commit asks" "ask" "$(in_repo "$hi" "git commit -m x")"
 printf 'risk: high\n' > "$hi/.mr-size"
 assert_eq "risk high still asks" "ask" "$(in_repo "$hi" "git push")"

@@ -17,7 +17,7 @@ Mechanical privacy gate for this repo (see PRIVACY.md).
 Install as git hooks:  scripts/install-hooks.sh
 Local patterns: the untracked file <git-dir>/info/privacy-patterns, one extended regex per line, blank
      and # lines ignored; matches block like the built-in checks. A missing file warns on stderr on
-     every run, and blocks with --strict or PRIVACY_REQUIRE_PATTERNS=1.
+     every run, and blocks with --strict, PRIVACY_REQUIRE_PATTERNS=1, or a root .mr-size line `risk: none`.
 Binaries: files git reports as binary, and png jpg jpeg gif webp pdf zip gz ico mov mp4 docx xlsx,
      block unless the path is a line of .privacyallow-binaries. Review them by hand first.
 Exempt: .privacyexempt lines `version <path-regex>` or `ticket <path-regex>` skip only the version-pin or
@@ -49,6 +49,7 @@ done
 [ "$mode" != message ] || case "$msgfile" in /*) ;; *) msgfile="$PWD/$msgfile" ;; esac
 root="$(git rev-parse --show-toplevel 2>/dev/null)" || { echo "check-privacy: not a git repo" >&2; exit 3; }
 cd "$root"
+grep -Eqx 'risk:[[:space:]]*none[[:space:]]*' .mr-size 2>/dev/null && strict=1
 [ "$mode" != message ] || [ -f "$msgfile" ] || { echo "check-privacy: no such file: $msgfile" >&2; exit 3; }
 
 ALLOW_FILE=".privacyallow"

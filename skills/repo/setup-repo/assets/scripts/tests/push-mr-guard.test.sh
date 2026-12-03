@@ -167,6 +167,11 @@ assert_rc "low-risk over hard limit exits 0" 0 $rc
 assert_contains "low-risk advisory line" "$out" "low-risk repo (.mr-size): size is advisory"
 assert_contains "low-risk keeps size table" "$out" "changed lines in"
 allowed 'git push'
+printf 'risk: none\n' > "$repo/.mr-size"
+out="$(cd "$repo" && MR_BASE=main MR_SIZE_HARD=10 MR_SIZE_SOFT=5 "$repo/guard/check-mr-size.sh")"; rc=$?
+assert_rc "no-risk over hard limit exits 0" 0 $rc
+assert_contains "no-risk advisory line" "$out" "low-risk repo (.mr-size): size is advisory"
+allowed 'git push'
 rm -f "$repo/.mr-size"
 out="$(cd "$small" && MR_BASE=main "$scripts/check-mr-size.sh" --print-base)"; assert_eq "print-base" main "$out"
 

@@ -18,7 +18,7 @@ Agent-neutral core. Takes the shell command an agent is about to run; prints a v
   rebase; -n on commit or am; any core.hooksPath write (git -c, git config, GIT_CONFIG_KEY_n,
   GIT_CONFIG_PARAMETERS, --config-env); CLEAN_CODE_SKIP=<non-0>, SKIP=..., HUSKY=0 on a gated command
       -> deny
-  low-risk repo (top-level .mr-size has `risk: low`, in --cwd or the current directory) and the
+  low-risk repo (top-level .mr-size has `risk: low` or `risk: none`, in --cwd or the current directory) and the
   command stays in it (no -C, --git-dir, --work-tree, cd) and parses cleanly -> commit, push, merge,
   forge writes -> allow; force/delete push there -> deny
   anything else -> no output
@@ -110,7 +110,7 @@ ask_reasons() {
 low_risk_repo() {
   local top
   top="$(git -C "$cwd" rev-parse --show-toplevel 2>/dev/null)" || return 1
-  grep -Eq '^[[:space:]]*risk:[[:space:]]*low[[:space:]]*$' "$top/.mr-size" 2>/dev/null
+  grep -Eq '^[[:space:]]*risk:[[:space:]]*(low|none)[[:space:]]*$' "$top/.mr-size" 2>/dev/null
 }
 targets_elsewhere() { [[ "$command_text" =~ (-C[[:space:]]|--git-dir|--work-tree|(^|[^a-z])cd[[:space:]]) ]]; }
 opaque() { has_any ask-unknown-git ask-dynamic ask-interpreter unparsed; }
@@ -127,7 +127,7 @@ elif has deny:skip || { [ -n "$gates" ] && has skip-soft; }; then
 elif has push-force && low_risk_repo; then
   emit deny "Blocked: force/delete push in a low-risk repo. Ask the user to run it themselves."
 elif [ -n "$reasons" ] && low_risk_repo && ! targets_elsewhere && ! opaque; then
-  emit allow "Low-risk repo (.mr-size risk: low): commit, push and merge allowed per rules/commit-and-ship.md."
+  emit allow "Low-risk repo (.mr-size risk: low or none): commit, push and merge allowed per rules/commit-and-ship.md."
 elif [ -n "$reasons" ]; then
   emit ask "Approval gate: $reasons $ASK_TAIL"
 fi
