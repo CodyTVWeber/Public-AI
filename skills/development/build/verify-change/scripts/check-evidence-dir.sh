@@ -10,6 +10,7 @@ Usage: check-evidence-dir.sh DIR [--allow-pending]
 Checks the plan sibling folder: kinds.json, evidence.md, no binaries, each file
 ≤ 32768 bytes. kinds includes script → a .sh; query → a .sql or .sh.
 Empty kinds[] (no product evidence) is valid and needs no script.
+try-it.sh (the Try it script a reviewer runs) must start with #! and handle --help.
 Stdout: {"ok","missing":[],"kinds":[],"files":[]}. Exit: 0 ok, 1 missing, 2 usage.
 EOF
 }
@@ -70,6 +71,13 @@ check_kind_files() {
   esac
 }
 
+check_try_it_script() {
+  local f="$dir/try-it.sh"
+  [ -f "$f" ] || return 0
+  head -n1 "$f" | grep -q '^#!' || add "try-it.sh: needs a #! line"
+  grep -Eq -- '--help' "$f" || add "try-it.sh: needs --help"
+}
+
 scan_files() {
   local f rel bytes
   while IFS= read -r -d '' f; do
@@ -92,6 +100,7 @@ files_json="[]"
 check_kinds_file
 check_evidence_md
 [ "$kinds_json" != "[]" ] && check_kind_files "$kinds_json"
+check_try_it_script
 scan_files
 ok=true
 [ "$missing" = "[]" ] || ok=false

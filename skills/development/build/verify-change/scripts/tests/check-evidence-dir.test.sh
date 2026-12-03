@@ -75,6 +75,18 @@ out="$("$tool" "$big" 2>/dev/null)"; rc=$?
 assert_rc "oversize fails" 1 $rc
 assert_contains "oversize" "$(jq -r '.missing | join("|")' <<<"$out")" "over 32768B: out.bin"
 
+ti="$TMPROOT/ti"
+mkdir -p "$ti"
+cp "$good/kinds.json" "$good/evidence.md" "$ti/"
+printf '#!/usr/bin/env bash\n[ "${1:-}" = --help ] && echo usage\necho PASS\n' > "$ti/try-it.sh"
+out="$("$tool" "$ti" 2>/dev/null)"; rc=$?
+assert_rc "try-it.sh with shebang and --help passes" 0 $rc
+printf 'echo PASS\n' > "$ti/try-it.sh"
+out="$("$tool" "$ti" 2>/dev/null)"; rc=$?
+assert_rc "bare try-it.sh fails" 1 $rc
+assert_contains "try-it shebang" "$(jq -r '.missing | join("|")' <<<"$out")" "try-it.sh: needs a #!"
+assert_contains "try-it help" "$(jq -r '.missing | join("|")' <<<"$out")" "try-it.sh: needs --help"
+
 "$tool" >/dev/null 2>&1
 assert_rc "no args" 2 $?
 "$tool" "$TMPROOT/missing" >/dev/null 2>&1

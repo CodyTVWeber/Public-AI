@@ -36,7 +36,13 @@ attempt 2 ok
 
 ## Try it
 
-1. Run `npm run export` — you should see `attempt 2 ok`
+1. Paste into a terminal — expect `PASS retry` and no `FAIL`
+
+```sh
+BASE=http://localhost:3000
+out=$(curl -s "$BASE/export")
+case "$out" in *"attempt 2 ok"*) echo "PASS retry" ;; *) echo "FAIL retry: $out" ;; esac
+```
 
 ## Risk
 
@@ -95,6 +101,10 @@ ok
 1. Step one — see one
 2. Step two — see two
 3. Step three — see three
+
+```sh
+echo "PASS one"; echo "FAIL none"
+```
 
 ## Risk
 
@@ -174,7 +184,7 @@ out="$("$tool" "$TMPROOT/nobehave.md")"; rc=$?
 assert_rc "no-behavior without Diagram passes" 0 $rc
 
 sed 's/| pass: .*$/| pass/' "$body" | sed '/^```/d' > "$TMPROOT/noscriptfence.md"
-sed -i 's/| log |/| script |/' "$TMPROOT/noscriptfence.md"
+sed 's/| log |/| script |/' "$TMPROOT/noscriptfence.md" > "$TMPROOT/nsf.md" && mv "$TMPROOT/nsf.md" "$TMPROOT/noscriptfence.md"
 out="$("$tool" "$TMPROOT/noscriptfence.md")"; rc=$?
 assert_rc "script kind no fence fails" 1 $rc
 assert_contains "stdout fence" "$(printf '%s' "$out" | jq -r '.missing | join(" ")')" "stdout fence"
@@ -184,6 +194,45 @@ awk '/^## Try it$/{print "```mermaid"; print "A --> B"; print "```"; print ""} 1
 out="$("$tool" "$TMPROOT/mermonly.md")"; rc=$?
 assert_rc "mermaid fence is not stdout" 1 $rc
 assert_contains "mermaid is not stdout" "$(printf '%s' "$out" | jq -r '.missing | join(" ")')" "stdout fence"
+
+try_body() {
+  REPL="$1" awk '/^## Try it$/{print; print ""; print ENVIRON["REPL"]; print ""; skip=1; next} /^## /{skip=0} !skip' "$body" > "$TMPROOT/try.md"
+  "$tool" "$TMPROOT/try.md"
+}
+tmiss() { printf '%s' "$1" | jq -r '.missing | join(" | ")'; }
+fence_of() { printf '1. Paste it, expect PASS\n\n```sh\n%s\n```\n' "$1"; }
+
+out="$(try_body "$(fence_of 'echo "PASS ok" || echo "FAIL ok"')")"; rc=$?
+assert_rc "A: paste-and-run block passes" 0 $rc
+
+out="$(try_body "$(fence_of 'ID=<id>; echo "PASS $ID" || echo "FAIL $ID"')")"; rc=$?
+assert_rc "A: <id> placeholder fails" 1 $rc
+assert_contains "A: names placeholder" "$(tmiss "$out")" "placeholder"
+
+long="$(for i in $(seq 1 16); do echo "echo \"PASS $i\" || echo \"FAIL $i\""; done)"
+out="$(try_body "$(fence_of "$long")")"; rc=$?
+assert_rc "A: 16 lines fails" 1 $rc
+assert_contains "A: names cap" "$(tmiss "$out")" "cap 15"
+short="$(printf '%s\n' "$long" | head -15)"
+out="$(try_body "$(fence_of "$short")")"; assert_rc "A: 15 lines passes" 0 $?
+
+out="$(try_body "$(fence_of 'curl -s localhost:3000/export')")"; rc=$?
+assert_rc "A: no pass/fail output fails" 1 $rc
+assert_contains "A: names pass/fail" "$(tmiss "$out")" "pass and fail"
+
+out="$(try_body '1. From the repo root run `bash docs/plans/2026/12/2026-12-03_retry/try-it.sh` — expect every line `PASS`')"; rc=$?
+assert_rc "B: plan-folder script passes" 0 $rc
+
+out="$(try_body '1. Run `bash scripts/try-it.sh` — expect `PASS`')"; rc=$?
+assert_rc "B: script outside a plan folder fails" 1 $rc
+
+out="$(try_body '1. Run `npm run export` — you should see `attempt 2 ok`
+2. Call the endpoint — you get 200')"; rc=$?
+assert_rc "prose steps only fails" 1 $rc
+assert_contains "prose names A or B" "$(tmiss "$out")" "paste-and-run"
+
+sed 's/| log |/| image |/' "$TMPROOT/try.md" > "$TMPROOT/screen.md"
+out="$("$tool" "$TMPROOT/screen.md")"; assert_rc "screen-only proof with prose steps passes" 0 $?
 
 out="$("$tool" "$template")"; rc=$?
 assert_rc "unfilled template fails" 1 $rc
