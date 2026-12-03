@@ -15,7 +15,7 @@ Tokens:
                         review do not insert
                         Order is verify then watch; watch may start while verify runs
                         (orchestrator overlap, not a phase-order change). Merge waits for verify
-  ticket=X implementer=X plan-builder=X fix-comments=yes|no max-rounds=N
+  ticket=X implementer=X plan-builder=X fix-comments=simple|yes|no max-rounds=N
   window=<n>s|m|h|d cadence=<n>s|m|h|d   monitor phase window and tick spacing (null when absent)
   max-time=<n>s|m|h|d   end time of the watch and deploy loops (null when absent; defaults in rules/loop-limits.md)
   forever               window=forever or max-time=forever parses, sets forever_requested true. Honored
@@ -135,7 +135,7 @@ ticket=""
 plan_builder="self"
 no_plan=false
 implementer=""
-fix_comments=false
+fix_comments=simple
 max_rounds=3
 window=""
 cadence=""
@@ -151,8 +151,9 @@ for tok in ${toks[@]+"${toks[@]}"}; do
     implementer=*) implementer="${tok#implementer=}" ;;
     fix-comments=*)
       case "${tok#fix-comments=}" in
-        yes|true|1|on) fix_comments=true ;;
-        no|false|0|off) fix_comments=false ;;
+        simple) fix_comments=simple ;;
+        yes|true|1|on) fix_comments=yes ;;
+        no|false|0|off) fix_comments=no ;;
         *) die "bad fix-comments value: ${tok#fix-comments=}" ;;
       esac ;;
     max-rounds=*)
@@ -188,7 +189,7 @@ jq -n \
   --arg plan_builder "$plan_builder" \
   --argjson no_plan "$no_plan" \
   --arg implementer "$implementer" \
-  --argjson fix_comments "$fix_comments" \
+  --arg fix_comments "$fix_comments" \
   --argjson max_rounds "$max_rounds" \
   --arg window "$window" \
   --arg cadence "$cadence" \

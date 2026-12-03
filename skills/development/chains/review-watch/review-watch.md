@@ -1,7 +1,7 @@
 ---
 name: review-watch
 description: Shorthand for review → verify → watch (plan-implement-review-watch with phases=review,verify,watch). Use when the user says "review-watch" or /review-watch.
-argument-hint: "<task> [ticket=X] [no-plan] [fix-comments=yes] [max-time=8h]"
+argument-hint: "<task> [ticket=X] [no-plan] [fix-comments=simple|yes|no] [max-time=8h]"
 ---
 
 # review-watch

@@ -13,6 +13,7 @@ eq "default phases" "$(field .phases)" '["plan","implement","review","verify","w
 eq "default max" "$(field .max_rounds)" 3
 eq "default ticket" "$(field .ticket)" null
 eq "default task" "$(field .task)" '""'
+eq "default fix_comments" "$(field .fix_comments)" '"simple"'
 
 run "add a retry to the client phases=ir ticket=tkt_7 no-plan implementer=cheap-model fix-comments=yes max-rounds=2"
 eq "full rc" "$rc" 0
@@ -20,7 +21,7 @@ eq "alias phases" "$(field .phases)" '["implement","review"]'
 eq "ticket" "$(field .ticket)" '"tkt_7"'
 eq "no_plan" "$(field .no_plan)" true
 eq "implementer" "$(field .implementer)" '"cheap-model"'
-eq "fix_comments" "$(field .fix_comments)" true
+eq "fix_comments" "$(field .fix_comments)" '"yes"'
 eq "max_rounds" "$(field .max_rounds)" 2
 eq "task" "$(field .task)" '"add a retry to the client"'
 
@@ -169,7 +170,11 @@ eq "no double insert" "$(field .phases)" '["plan","implement","review","verify"]
 run "x phases=plan,implement,verify,review"
 eq "verify before review rc" "$rc" 2
 run "x fix-comments=no"
-eq "fix-comments no" "$(field .fix_comments)" false
+eq "fix-comments no" "$(field .fix_comments)" '"no"'
+run "x fix-comments=simple"
+eq "fix-comments simple" "$(field .fix_comments)" '"simple"'
+run "x fix-comments=false"
+eq "fix-comments false alias" "$(field .fix_comments)" '"no"'
 
 run "x phases=bogus"
 eq "unknown phase rc" "$rc" 2

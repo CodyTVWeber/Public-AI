@@ -1,7 +1,7 @@
 ---
 name: plan-implement-review-watch
 description: Run the full chain [align → [ticket →]] plan → implement → review → verify → watch [→ deploy → monitor] as separate skills, with a capped fix loop, a distinct verify stage after review, a pre-merge watch (which may start during verify), a post-merge deploy watch, and a post-deploy monitor. Use for "plan implement review watch", /plan-implement-review-watch, /pirw or /pirvw, /apir to start with align and stop after review, /apirw or /apirvw to start with align, /atpirw or /atpirvwdm to add the ticket phase after align, or /apirvwdm for the whole line through monitor.
-argument-hint: "<task> [phases=align,ticket,plan,implement,review,verify,watch,deploy,monitor] [ticket=X] [no-plan] [implementer=<cheap model>] [fix-comments=yes] [max-rounds=3] [window=1h] [cadence=10m] [max-time=8h]"
+argument-hint: "<task> [phases=align,ticket,plan,implement,review,verify,watch,deploy,monitor] [ticket=X] [no-plan] [implementer=<cheap model>] [fix-comments=simple|yes|no] [max-rounds=3] [window=1h] [cadence=10m] [max-time=8h]"
 ---
 
 # Plan → Implement → Review → Verify → Watch
