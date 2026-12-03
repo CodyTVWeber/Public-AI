@@ -39,7 +39,7 @@ const RULES = [
     "Return early on the failing condition instead of wrapping the body in if."],
   ["repository-naming", WARN, "Kotlin or Java Repository class or interface in a file that uses an HTTP or Feign client",
     "Name a port that calls an external service Client or Gateway; Repository implies a database."],
-  ["long-chain", WARN, "Four or more calls chained in one expression (one line or a continued chain) in non-test code",
+  ["long-chain", WARN, "Four or more calls, or three or more map/filter/flatMap-style transforms, chained in one expression (one line or a continued chain) in non-test code; a transform chain that is a function's whole body is skipped",
     "Extract the chain into a named private helper that says what it does, placed below its caller."],
 ];
 const HINTS = new Map(RULES.map(([rule, , , hint]) => [rule, hint]));

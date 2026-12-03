@@ -41,8 +41,8 @@ Env thresholds (defaults from rules/clean-code.md):
   CC_FILE_WARN=200 CC_FILE_ERROR=400 (only when the change grows the file)
   function-order (warn): a caller sits below its callee, or a private helper sits above a public function
   in the same block, or a Kotlin companion object sits above the functions of its class (cycles skipped). guard-clause (warn): one if with no else holds the whole body once
-  the function reaches 8 logic lines (Python and brace languages). long-chain (warn): 4+ calls chained in one
-  expression outside tests. repository-naming (warn): a Kotlin or Java *Repository in a file that uses an
+  the function reaches 8 logic lines (Python and brace languages). long-chain (warn): 4+ calls, or 3+ transform calls (map, filter,
+  flatMap, distinct, sorted, ...) next to other statements, chained in one expression outside tests. repository-naming (warn): a Kotlin or Java *Repository in a file that uses an
   HTTP or Feign client.
   Python docstrings on a module, class or function are warnings (docstring); a free-floating string used
   as a comment is an error. Parameter mutation through res, req, ctx, event, self, this or
