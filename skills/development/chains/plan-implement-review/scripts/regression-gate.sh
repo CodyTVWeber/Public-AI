@@ -3,10 +3,10 @@ set -euo pipefail
 
 usage() {
   cat >&2 <<'USAGE'
-Usage: regression-gate.sh <repo-dir> [--base REF] [--discover-only]
+Usage: regression-gate.sh <repo-dir> [--base REF] [--only-failed] [--discover-only]
   Finds the repo's regression command, refuses a dirty tree, runs it, prints JSON on stdout:
-  {status: passed|failed|skipped, command, source, log_tail (last 40 lines)}
-  Never pushes, merges, or posts.
+  {status: passed|failed|skipped, command, source, scope: full|failed-groups, log_tail (last 40 lines)}
+  Failure adds failed_groups[] and env_hints[]. Never pushes, merges, or posts.
 Discovery order (first hit wins; this is the one canonical order for the gate):
   1. Documented gate: first `backticked` command (starting with a known runner) on a line
      mentioning "PIR end gate", "system regression" or "regression gate" in AGENTS.md,
@@ -18,11 +18,24 @@ Discovery order (first hit wins; this is the one canonical order for the gate):
      (lint, typecheck, test; else check) | pom.xml (mvn verify) | Python config
      (ruff check, mypy, pytest when configured)
   Nothing found -> status skipped (exit 0).
---base REF  on failure, rerun in a temporary local clone at REF; each failure line also failing
-            there is labelled pre_existing; adds base_status, pre_existing, new_failures, failures[]
-            (pre_existing true = every failure line also fails on base: report, do not block)
+Failed groups: after a failure the log is read for Maven surefire/failsafe classes (+ module from
+  target/surefire-reports), JS runner `FAIL <path>` files, and pytest `FAILED <nodeid>` ids. Unknown
+  format -> no groups; the full run stays the only mode. With groups, {command, groups, module, sha}
+  is saved in <git-dir>/regression-gate-failed.json (untracked); a passing full run removes it.
+  A saved set narrows only a Maven command (-Dtest, -pl), `<pnpm|npm|yarn> test`, or `pytest`;
+  lint/typecheck parts of a chain are skipped in a narrowed run.
+Default mode with saved groups = failed-first: run the narrowed command; still failing -> report
+  scope failed-groups and stop; passing -> continue with the full run (scope full).
+--only-failed  run just the narrowed command from the saved state; adds full_run_required: true
+               (the full gate is still required before merge-ready). No saved state -> exit 3
+--base REF  on failure, rerun in a temporary local clone at REF (only the narrowed command when a
+            narrowed set exists); each failure also failing there is labelled pre_existing; adds
+            base_status, pre_existing, new_failures, failures[] (failure lines, or group names when
+            narrowed; pre_existing true = every failure also fails on base: report, do not block)
 --discover-only  print {command, source} and exit without running
-Exit: 0 passed/skipped, 1 failed, 2 usage, 3 precondition (not a git repo, dirty tree)
+env_hints: generic log patterns (JDK too old, missing cloud region, registry 401, command not found)
+  mark a failure as likely environmental; status stays failed
+Exit: 0 passed/skipped, 1 failed, 2 usage, 3 precondition (not a git repo, dirty tree, no state for --only-failed)
 USAGE
 }
 
@@ -31,11 +44,13 @@ die() { echo "regression-gate: $1" >&2; exit "${2:-2}"; }
 repo=""
 base=""
 discover_only=false
+only_failed=false
 while [[ $# -gt 0 ]]; do
   case "$1" in
     -h|--help) usage; exit 0 ;;
     --base) [[ $# -ge 2 ]] || die "--base needs a value"; base="$2"; shift 2 ;;
     --discover-only) discover_only=true; shift ;;
+    --only-failed) only_failed=true; shift ;;
     -*) die "unknown flag: $1" ;;
     *) [[ -z "$repo" ]] || die "extra argument: $1"; repo="$1"; shift ;;
   esac
@@ -167,10 +182,63 @@ fi
 
 git -C "$repo" rev-parse --git-dir >/dev/null 2>&1 || die "not a git repo: $repo" 3
 [[ -z "$(git -C "$repo" status --porcelain)" ]] || die "dirty working tree; commit or stash first: $repo" 3
+git_dir="$(git -C "$repo" rev-parse --absolute-git-dir)"
+
+lib_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+. "$lib_dir/lib-gate-groups.sh"
+. "$lib_dir/lib-gate-narrow.sh"
+. "$lib_dir/lib-gate-report.sh"
 
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 ESC="$(printf '\033')"
+NCMD=""
+BASE_SHA=""
+G_JSON="$NO_GROUPS"
+
+run_only_failed() {
+  local log="$tmp/only.log" f
+  f="$(state_path)"
+  [[ -f "$f" ]] || die "no saved failed groups; run the full gate first ($f)" 3
+  CMD="$(jq -r .command "$f")"
+  SOURCE="$(jq -r '.source // ""' "$f")"
+  NCMD="$(narrow_from_state)" || die "saved failed groups cannot narrow: $CMD" 3
+  if ! run_logged "$NCMD" "$log"; then report_failure "$NCMD" "$log" failed-groups; fi
+  passed_json "$NCMD" "$log" failed-groups | jq '. + {full_run_required: true}'
+}
+
+run_failed_first() {
+  local log="$tmp/narrow.log"
+  state_matches_command || return 0
+  NCMD="$(narrow_from_state)" || return 0
+  if run_logged "$NCMD" "$log"; then return 0; fi
+  report_failure "$NCMD" "$log" failed-groups
+}
+
+run_full() {
+  local log="$tmp/head.log"
+  if ! run_logged "$CMD" "$log"; then report_failure "$CMD" "$log" full; fi
+  state_clear
+  passed_json "$CMD" "$log" full
+}
+
+skipped_json() {
+  echo "regression-gate: no regression command found; skipped" >&2
+  jq -n '{status: "skipped", command: null, source: null, log_tail: "", scope: "full"}'
+}
+
+run_logged() {
+  local rc=0
+  run_in "$repo" "$2" "$1" || rc=$?
+  [[ $rc -eq 0 ]] || echo "regression-gate: failed (exit $rc): $1" >&2
+  return "$rc"
+}
+
+run_in() {
+  local dir="$1" log="$2" cmd="${3:-$CMD}" rc=0
+  (cd "$dir" && bash -c "$cmd") >"$log" 2>&1 || rc=$?
+  return "$rc"
+}
 
 clean_log() {
   sed "s/${ESC}\[[0-9;]*[A-Za-z]//g" "$1" | iconv -c -f UTF-8 -t UTF-8 2>/dev/null || cat "$1"
@@ -183,66 +251,11 @@ failure_lines() {
     | sort -u || true
 }
 
-run_in() {
-  local dir="$1" log="$2" rc=0
-  (cd "$dir" && bash -c "$CMD") >"$log" 2>&1 || rc=$?
-  return "$rc"
-}
-
-if [[ -z "$CMD" ]]; then
-  echo "regression-gate: no regression command found; skipped" >&2
-  jq -n '{status: "skipped", command: null, source: null, log_tail: ""}'
-  exit 0
+if [[ "$only_failed" == true ]]; then
+  run_only_failed
+elif [[ -z "$CMD" ]]; then
+  skipped_json
+else
+  run_failed_first
+  run_full
 fi
-
-head_log="$tmp/head.log"
-rc=0
-run_in "$repo" "$head_log" || rc=$?
-tail_text="$(clean_log "$head_log" | tail -n 40)"
-
-if [[ $rc -eq 0 ]]; then
-  jq -n --arg c "$CMD" --arg s "$SOURCE" --arg t "$tail_text" \
-    '{status: "passed", command: $c, source: $s, log_tail: $t}'
-  exit 0
-fi
-
-echo "regression-gate: failed (exit $rc): $CMD" >&2
-
-if [[ -z "$base" ]]; then
-  jq -n --arg c "$CMD" --arg s "$SOURCE" --arg t "$tail_text" \
-    '{status: "failed", command: $c, source: $s, log_tail: $t}'
-  exit 1
-fi
-
-sha="$(git -C "$repo" rev-parse --verify --quiet "${base}^{commit}")" || die "base ref not found: $base"
-git clone -q --local --no-checkout "$repo" "$tmp/base"
-git -C "$tmp/base" checkout -q --detach "$sha"
-[[ -d "$repo/node_modules" ]] && ln -s "$repo/node_modules" "$tmp/base/node_modules"
-
-base_log="$tmp/base.log"
-base_rc=0
-run_in "$tmp/base" "$base_log" || base_rc=$?
-base_status="passed"
-[[ $base_rc -eq 0 ]] || base_status="failed"
-
-failure_lines "$head_log" >"$tmp/head.fail"
-failure_lines "$base_log" >"$tmp/base.fail"
-
-failures_json="$(
-  while IFS= read -r line; do
-    if grep -Fxq -- "$line" "$tmp/base.fail"; then flag=true; else flag=false; fi
-    jq -nc --arg l "$line" --argjson p "$flag" '{line: $l, pre_existing: $p}'
-  done <"$tmp/head.fail" | jq -s '.[:40]'
-)"
-
-jq -n --arg c "$CMD" --arg s "$SOURCE" --arg t "$tail_text" --arg b "$base" \
-  --arg bs "$base_status" --argjson f "$failures_json" '
-  ($f | map(select(.pre_existing | not)) | length) as $new
-  | {
-      status: "failed", command: $c, source: $s, log_tail: $t,
-      base: $b, base_status: $bs,
-      pre_existing: ($bs == "failed" and ($f | length) > 0 and $new == 0),
-      new_failures: $new,
-      failures: $f
-    }'
-exit 1
