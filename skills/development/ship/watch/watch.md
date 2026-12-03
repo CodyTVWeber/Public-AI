@@ -10,7 +10,8 @@ Self-paced loop on one PR/MR, pre-merge only: the whole PR/MR, not just the pipe
 
 ## Each tick (read-only)
 
-- Run `skills/development/chains/plan-implement-review/scripts/mr-watch.sh <n>`: it snapshots everything on the PR/MR (pipeline, head sha and who pushed, threads and who spoke last, general notes, title, description, ticket keys, target, labels, draft, reviewers, approvals, conflicts, behind target, Sonar gate) and diffs against the last tick. Never poll the pipeline alone
+- Run `skills/development/chains/plan-implement-review/scripts/mr-watch.sh <n>`: it snapshots everything on the PR/MR (pipeline, head sha and who pushed, threads and who spoke last, general notes, title, description, ticket keys, target, labels, draft, reviewers, approvals, conflicts, behind target, Sonar gate) and diffs against the last tick. Never poll the pipeline alone, and never hand-roll a snapshot or loop script in its place
+- Run it from the repo clone (the forge CLI needs it). A tick that errors or returns non-JSON stops the loop and reports; never count it as quiet
 - `actions` empty → sleep. Otherwise act per class below; kinds and details: [watch-changes](references/watch-changes.md)
 - `done: true` → stop (below). Helpers: `ci-failure-tail.sh <n> [job]`, `triage-comments.sh <n>`, `mr-state.sh <n>` (core state, `next`)
 - Exit 3 = CLI missing or unauthenticated: stop, tell user
