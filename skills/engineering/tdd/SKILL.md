@@ -24,6 +24,7 @@ One slice: one failing test, the least code that passes, repeat.
 | One slice | No second test until this one passes |
 | Independent expected value | A literal, a worked example, or the spec. Not a copy of the implementation |
 | Public only | Call the seam. Do not assert a private function |
+| No test-only production code | Never add an export, flag, or hook only a test calls. Test helpers and fixtures live in the test tree |
 
 Name the test per [test-names](../../../rules/test-names.md): group = the seam, case = the slice.
 
