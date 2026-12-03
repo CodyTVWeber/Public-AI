@@ -135,6 +135,8 @@ If the product is wrong (proof shows a failure, or a runtime change with no evid
 
 Pre-merge only: PR pipeline and review threads. Stops at merged or closed; never claims a deploy.
 
+Behind base or conflicts: `skills/development/chains/plan-implement-review/scripts/integrate-plan.sh origin/<base>`; run its `command` only when strategy is merge or the user said so; rebase always asks first. Stacked branch: merge the parent into the child.
+
 Interim note first (URL, gate result, evidence summary). Then run `watch <n>` with `fix-comments` and `max-time`. Final report held until last phase run stops or hands off.
 
 **Overlap with V.** Order stays verify → watch, but watch may start while verify is still running: pre-merge pipeline and threads are independent of proof. Only watch tasks overlap. Marking ready for review or merging still needs V done (`done` from `verdict.sh --phase verify`); `watch` itself never merges or marks ready. Verify pushes during overlap are ordinary pushes the watch tick sees. Run is not complete until both stop.

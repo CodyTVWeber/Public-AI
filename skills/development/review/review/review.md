@@ -48,6 +48,8 @@ Run each active stage skill in table order. Any `bug` from any stage → verdict
 
 ## 4. Regression gate (after approve; required)
 
+Before the gate: `skills/development/chains/plan-implement-review/scripts/integrate-plan.sh origin/<base>`; behind base → report `integrate: needed (<strategy>)`. Gate still runs on the tip as is. Stacked branch: merge the parent into the child. Strategy order: [Configuration](../../chains/plan-implement-review/plan-implement-review.md#configuration-parse-from-user-message)
+
 1. Command: repo's documented system-regression / end gate. None → `regression: skipped (no script)`; run lint + typecheck + unit tests on branch tip instead
 2. Run on branch tip, clean tree. Fail → `regression: failed`; treat as `fix required` with log tail
 3. Never call a run merge-ready without a pass or explicit user skip

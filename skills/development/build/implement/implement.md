@@ -102,6 +102,7 @@ Pyramid rows are observables, not internals ([pyramid](../verify-change/referenc
 5. **Push: less often, often never mid-PIR.**
    - Batch checkpoints locally. Don't push after every commit.
    - Push only when user/orchestrator asks, or at clear end milestone if pre-authorized.
+   - Before pushing a fix round: `skills/development/chains/plan-implement-review/scripts/integrate-plan.sh origin/<base>` (strategy order: `--strategy`, `PIR_INTEGRATE`, `.ai/integrate`, user `public-ai/integrate`, default merge). Merge strategy: run its `command`; rebase: ask first. Stacked branch: merge the parent into the child
    - Local commits serve recovery. "Implemented" needs no remote update until push requested.
 6. **Prove it for reviewer.** If this PIR run's phases include `verify`, skip capture and skip writing the plan-folder recipe; atdd/script implementers and the verify phase own that. Otherwise follow [`verify-change`](../verify-change/verify-change.md).
    - No runtime behavior (docs, comments, rename, formatting): **no behavior change** line; no screenshots or scripts.

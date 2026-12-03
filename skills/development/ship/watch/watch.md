@@ -24,7 +24,7 @@ Self-paced loop on one PR/MR, pre-merge only: PR pipeline and review threads. Ne
 | `fix_ci`, real | Hand log to the implementer (same agent), re-run review regression gate, push. Counts as a fix round |
 | `reply_threads` | Tell user: author, `file:line`, ask. Fix only with `fix-comments=yes` |
 | `threads.bot_count` > 0 | Report counts; fix only findings inside this diff |
-| `rebase_needed` | Report behind N / conflicts (`branch-behind.sh`). Never merge target in or push without user confirmation. If confirmed: merge, never rebase |
+| `rebase_needed` | `skills/development/chains/plan-implement-review/scripts/integrate-plan.sh origin/<base>` (order: `--strategy`, `PIR_INTEGRATE`, `.ai/integrate`, user `public-ai/integrate`, default merge). Run its `command` only when strategy is merge or the user said so; rebase always asks first. Stacked branch: merge the parent into the child. Never force-push |
 | Push rejected / remote force-updated | Never force-push. Backup branch, reset to remote, cherry-pick new commits, recheck, push fast-forward |
 | Evidence changed | Re-upload; refresh Where, Diagram, Proof, and Try it in the description |
 | `done` | Stop (below) |
