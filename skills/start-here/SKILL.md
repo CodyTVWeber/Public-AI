@@ -29,6 +29,7 @@ Then run one skill.
 | Bug will not stay reproduced | `diagnosing-bugs` |
 | Behavior change needs tests | `tdd` |
 | Module shape is the question | `codebase-design` |
+| Session had corrections, blocks, or lessons to keep | `learn` |
 | The idea should take a full turn | `/apirvwdm` |
 | User typed a chain alias (`apir`, `pirvw`) | That alias, unchanged |
 

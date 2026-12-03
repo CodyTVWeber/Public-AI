@@ -38,6 +38,7 @@ Every skill in this pack, one class. Classes come from `skills/repo/setup-repo/a
 | `intake-logs` | experimental | Turn a matching error log into an intake signal |
 | `ir` | aliases | Implement, then review |
 | `irw` | aliases | Implement, review, then watch the PR |
+| `learn` | other | Turn session issues and learnings into durable artifacts |
 | `monitor` | support | Watch a deployed change for a set window |
 | `monitor-database` | support | Post-deploy database signals as read-only checks, via the shared success predicate |
 | `monitor-ui` | support | Post-deploy UI signals from logs, via the shared success predicate |

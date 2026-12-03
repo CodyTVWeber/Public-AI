@@ -46,6 +46,7 @@ A named defect still gets fixed. Frustration beside it still fires this rule.
 - Say the miss is likely the agent's setup. Name the levers and the cleanup the words point at
 - Several plausible → list each avenue. Offer to make the ones the agent can make. Model and effort: propose them; the harness applies them
 - A specific defect in the same message: fix that too, then the copies and the structure that made it repeat
+- After the fix: run `learn` to persist it as a script, rule, skill, or note
 
 ## Don't
 
