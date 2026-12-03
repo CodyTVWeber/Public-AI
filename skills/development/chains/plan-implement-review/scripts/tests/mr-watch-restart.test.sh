@@ -64,6 +64,27 @@ write_threads "$(thread d3 "[$(note 6 me)]")"
 tick --reset
 jcheck "first tick with only our last note has no action" '[.first, .actions]' '[true,[]]'
 
+sysnote() {
+  jq -nc --argjson id "$1" --arg who "$2" '{id: $id, system: true, resolvable: false,
+    author: {username: $who}, body: "changed this line in version 2 of the diff"}'
+}
+
+write_threads "$(thread d6 "[$(note 10 alice), $(sysnote 11 me)]")"
+tick --reset
+jcheck "system note by us after a human note keeps the thread actionable" '[.actions, .changes[0].detail[0].last_author, .snapshot.threads[0].waiting]' '[["triage_comments"],"alice",false]'
+
+write_threads "$(thread d6 "[$(note 10 alice), $(sysnote 11 me), $(sysnote 12 alice)]")"
+tick
+jcheck "later system notes are not new" '.actions' '[]'
+
+write_threads "$(thread d7 "[$(note 13 me), $(sysnote 14 alice)]")"
+tick --reset
+jcheck "system note by a human after our reply is not a human note" '[.actions, .snapshot.threads[0].waiting]' '[[],true]'
+
+write_threads "$(thread d7 "[$(note 13 me), $(sysnote 14 alice), $(sysnote 15 alice)]")"
+tick
+jcheck "system notes after our reply stay quiet" '.actions' '[]'
+
 write_threads "$(thread d4 "[$(note 7 scanner-bot)]")"
 tick --reset
 jcheck "first tick skips a bot thread" '[.first, .actions]' '[true,[]]'
