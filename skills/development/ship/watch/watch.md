@@ -6,16 +6,15 @@ argument-hint: "<number> [fix-comments=simple|yes|no] [max-time=8h]"
 
 # Watch
 
-Self-paced loop on one PR/MR, pre-merge only: the whole PR/MR, not just the pipeline. Never tracks the target-branch pipeline or a deploy ([`deploy`](../deploy/deploy.md) does). Host CLI: `gh` or `glab`. Orchestrator supplies branch and clone path; verify `git branch --show-current` before any git write.
+Scripted loop (`watch-loop.sh`) over one PR/MR or a stack, pre-merge only: the whole PR/MR, not just the pipeline. Never tracks the target-branch pipeline or a deploy ([`deploy`](../deploy/deploy.md) does). Host CLI: `gh` or `glab`. Orchestrator supplies branch and clone path; verify `git branch --show-current` before any git write.
 
-## Each tick (read-only)
+## Run
 
-- Run `skills/development/chains/plan-implement-review/scripts/mr-watch.sh <n>`: it snapshots everything on the PR/MR (pipeline, head sha and who pushed, threads and who spoke last, general notes, title, description, ticket keys, target, labels, draft, reviewers, approvals, conflicts, behind target, Sonar gate) and diffs against the last tick. Never poll the pipeline alone, and never hand-roll a snapshot or loop script in its place
-- Run it from the repo clone (the forge CLI needs it). A tick that errors or returns non-JSON stops the loop and reports; never count it as quiet
-- `actions` empty → sleep `next_wait_s`. Otherwise act per class below; kinds and details: [watch-changes](references/watch-changes.md)
-- `done: true` → stop (below). Helpers: `ci-failure-tail.sh <n> [job]`, `triage-comments.sh <n>`, `mr-state.sh <n>` (core state, `next`)
-- Exit 3 = CLI missing or unauthenticated: stop, tell user
-- A watch (re)start never skips the first-tick actions: its first tick is `mr-watch.sh <n> --reset`, which reports every open actionable thread and general note (unresolved, last note not ours, not a bot). Gaps between watch runs are expected; reviewers comment while no watch runs, and this covers them
+- Start `skills/development/chains/plan-implement-review/scripts/watch-loop.sh <n | --stack-from <branch>> --max-time <T>` once, in the background, from the repo clone (the forge CLI needs it). It runs `mr-watch.sh` per PR/MR (the whole stack when given `--stack-from`, re-discovered each pass), sleeps `next_wait_s`, and never exits on a change. Never write a loop, snapshot script, or interval yourself; never watch a hand-picked PR/MR list
+- Read its stdout: one JSON line per event. `change` (`number`, `actions`, `changes`, `done`) → act per class below; kinds and details: [watch-changes](references/watch-changes.md). `end` → stop (below). `error` or non-zero exit (3 = not a repo, CLI missing, or unauthenticated) → report, never count as quiet
+- Host wakes only on process exit: run `watch-loop.sh ... --once` per tick (first call also `--reset`), emit `wait` → sleep `next_wait_s`, run again
+- A loop that ended unexpectedly (crash, killed, host restart) is restarted the same turn, with `--reset`: its first pass reports every open actionable thread and general note (unresolved, last note not ours, not a bot). Gaps between runs are expected; reviewers comment while no watch runs, and this covers them
+- Per-PR/MR single tick, read-only: `mr-watch.sh <n>` (snapshots pipeline, head sha and who pushed, threads and who spoke last, general notes, title, description, ticket keys, target, labels, draft, reviewers, approvals, conflicts, behind target, Sonar gate; diffs against the last tick). Helpers: `ci-failure-tail.sh <n> [job]`, `triage-comments.sh <n>`, `mr-state.sh <n>`
 
 ## React
 
@@ -40,7 +39,7 @@ Self-paced loop on one PR/MR, pre-merge only: the whole PR/MR, not just the pipe
 | Item | Rule |
 |---|---|
 | End time | `max-time=` (default `8h`); no unbounded loop: [loop-limits](../../../../rules/loop-limits.md) |
-| Adaptive wait | Any change (push, note, pipeline, state) → next tick in 1 min. Each quiet tick adds 30 s (60, 90, 120, ...). Cap: 5 min while a pipeline runs or our push is pending; 20 min when green and waiting on humans. `mr-watch.sh` computes it as `next_wait_s` (flags `--min`, `--max-running`, `--max-idle`, `--step`); never hand-pick the interval |
+| Adaptive wait | Any change (push, note, pipeline, state) → next tick in 1 min. Each quiet tick adds 30 s (60, 90, 120, ...). Cap: 5 min while a pipeline runs or our push is pending; 20 min when green and waiting on humans. `mr-watch.sh` computes it as `next_wait_s`; `watch-loop.sh` sleeps the smallest (flags `--min`, `--max-running`, `--max-idle`, `--step`, accepted by both); never hand-pick the interval |
 | Fix rounds | Max 2, separate from the implement loop's 3. Still red → hand off with failing log |
 | Quiet ticks | Say nothing. Report only state changes, ≤3 lines |
 

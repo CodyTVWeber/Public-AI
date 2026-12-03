@@ -1,0 +1,167 @@
+#!/usr/bin/env bash
+set -euo pipefail
+here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+. "$here/lib-forge.sh"
+. "$here/lib-mr-wait.sh"
+
+usage() {
+  cat <<'USAGE'
+usage: watch-loop.sh <number | --stack-from <branch>> [--max-time T] [--once] [--reset] [--min S] [--max-running S] [--max-idle S] [--step S]
+The whole watch loop in one process; agents never write one. Run it from the repo clone, in the background.
+Each pass runs mr-watch.sh per PR/MR (first pass per PR/MR with --reset, so open threads and notes are reported),
+then sleeps the smallest next_wait_s. --stack-from re-discovers the open stack each pass (stack-discover.sh), so
+new PRs/MRs join; a number watches that one. It never exits on a change.
+stdout, one JSON line per event:
+  {event: "change", number, first, done, actions[], changes[], next_wait_s}   actions non-empty, or the PR/MR is done
+  {event: "wait", next_wait_s}                                               --once only: sleep this long, run again
+  {event: "end", reason: "all_done" | "max_time" | "once"}
+  {event: "error", message}                                                  then exit non-zero
+--max-time: <n>[s|m|h|d] or seconds (default 8h); the loop always ends. --once: one pass, no sleeping, for hosts that
+can only wake on process exit; it keeps the snapshot between calls, so pass --reset on the first call of a (re)start.
+--reset: first pass per PR/MR starts over (default in loop mode, off with --once). --min, --max-running, --max-idle, --step: passed to mr-watch.sh.
+exit: 0 ended (all done, max-time, once), 2 usage, 3 precondition (not a repo, no CLI, not authenticated, nothing found)
+USAGE
+}
+
+main() {
+  parse_args "$@"
+  forge_init
+  forge_need_cli
+  START=$(date +%s)
+  KNOWN=""
+  STARTED=" "
+  FINISHED=" "
+  loop
+}
+
+parse_args() {
+  NUMBER="" STACK_FROM="" MAX_TIME=28800 ONCE=0 RESET_FIRST=""
+  while [ "$#" -gt 0 ]; do
+    case "$1" in
+      -h | --help) usage; exit 0 ;;
+      --once) ONCE=1 ;;
+      --reset) RESET_FIRST=1 ;;
+      --stack-from) need_value "$@"; STACK_FROM=$2; shift ;;
+      --max-time) need_value "$@"; MAX_TIME=$(to_seconds "$2"); shift ;;
+      --min) need_value "$@"; check_seconds --min "$2"; WAIT_MIN=$2; shift ;;
+      --max-running) need_value "$@"; check_seconds --max-running "$2"; WAIT_MAX_RUNNING=$2; shift ;;
+      --max-idle) need_value "$@"; check_seconds --max-idle "$2"; WAIT_MAX_IDLE=$2; shift ;;
+      --step) need_value "$@"; check_seconds --step "$2"; WAIT_STEP=$2; shift ;;
+      -*) usage >&2; exit 2 ;;
+      *[!0-9]*) usage >&2; exit 2 ;;
+      *) NUMBER=$1 ;;
+    esac
+    shift
+  done
+  [ -n "$RESET_FIRST" ] || [ "$ONCE" -eq 1 ] || RESET_FIRST=1
+  [ -n "$NUMBER" ] || [ -n "$STACK_FROM" ] || { usage >&2; exit 2; }
+  [ -z "$NUMBER" ] || [ -z "$STACK_FROM" ] || { usage >&2; exit 2; }
+}
+
+need_value() {
+  [ "$#" -ge 2 ] || { usage >&2; exit 2; }
+}
+
+to_seconds() {
+  local n=${1%[smhd]} unit=${1#"${1%[smhd]}"}
+  check_seconds --max-time "$n"
+  case "$unit" in
+    m) printf '%s' $((n * 60)) ;;
+    h) printf '%s' $((n * 3600)) ;;
+    d) printf '%s' $((n * 86400)) ;;
+    *) printf '%s' "$n" ;;
+  esac
+}
+
+loop() {
+  local remaining pause
+  while true; do
+    pass
+    [ "$ONCE" -eq 0 ] || { emit_wait; end_loop once; return 0; }
+    [ "$ACTIVE" -gt 0 ] || { end_loop all_done; return 0; }
+    remaining=$((START + MAX_TIME - $(date +%s)))
+    [ "$remaining" -gt 0 ] || { end_loop max_time; return 0; }
+    pause=$WAIT
+    [ "$pause" -le "$remaining" ] || pause=$remaining
+    sleep "$pause"
+  done
+}
+
+pass() {
+  local n
+  WAIT="" ACTIVE=0
+  resolve_numbers
+  while IFS= read -r n; do
+    [ -n "$n" ] || continue
+    case "$FINISHED" in *" $n "*) continue ;; esac
+    tick_one "$n"
+  done <<<"$KNOWN"
+  [ -n "$WAIT" ] || WAIT=$WAIT_MIN
+}
+
+resolve_numbers() {
+  local found n
+  if [ -n "$NUMBER" ]; then
+    remember "$NUMBER"
+    return 0
+  fi
+  if found=$("$here/stack-discover.sh" "$STACK_FROM" 2>&1); then
+    while IFS= read -r n; do remember "$n"; done < <(jq -r '.stack[].number' <<<"$found")
+  else
+    [ -n "$KNOWN" ] || fail 3 "$found"
+  fi
+}
+
+remember() {
+  [ -n "$1" ] || return 0
+  case "
+$KNOWN
+" in *"
+$1
+"*) return 0 ;; esac
+  KNOWN="${KNOWN:+$KNOWN
+}$1"
+}
+
+tick_one() {
+  local n=$1 out rc=0 reset=""
+  case "$STARTED" in *" $n "*) ;; *) [ -z "$RESET_FIRST" ] || reset=--reset ;; esac
+  out=$("$here/mr-watch.sh" "$n" ${reset:+"$reset"} --min "$WAIT_MIN" --max-running "$WAIT_MAX_RUNNING" --max-idle "$WAIT_MAX_IDLE" --step "$WAIT_STEP" 2>&1 </dev/null) || rc=$?
+  [ "$rc" -eq 0 ] || fail "$rc" "mr-watch.sh $n failed: $out"
+  jq -e . >/dev/null 2>&1 <<<"$out" || fail 3 "mr-watch.sh $n returned non-JSON: $out"
+  STARTED="$STARTED$n "
+  emit_change "$n" "$out"
+  settle "$n" "$out"
+}
+
+settle() {
+  if jq -e .done >/dev/null <<<"$2"; then
+    FINISHED="$FINISHED$1 "
+    return 0
+  fi
+  ACTIVE=$((ACTIVE + 1))
+  local w
+  w=$(jq -r .next_wait_s <<<"$2")
+  if [ -z "$WAIT" ] || [ "$w" -lt "$WAIT" ]; then WAIT=$w; fi
+}
+
+emit_change() {
+  jq -e '(.actions | length) > 0 or .done' >/dev/null <<<"$2" || return 0
+  jq -c --argjson n "$1" '{event: "change", number: $n, first, done, actions, changes, next_wait_s}' <<<"$2"
+}
+
+emit_wait() {
+  jq -nc --argjson w "$WAIT" '{event: "wait", next_wait_s: $w}'
+}
+
+end_loop() {
+  jq -nc --arg r "$1" '{event: "end", reason: $r}'
+}
+
+fail() {
+  jq -nc --arg m "$2" '{event: "error", message: $m}'
+  printf '%s\n' "$2" >&2
+  exit "$1"
+}
+
+main "$@"

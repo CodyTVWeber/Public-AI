@@ -85,6 +85,11 @@ if [ -f "$STUBS/cli.fail" ]; then
   echo "auth error" >&2
   exit 1
 fi
+mr_file() {
+  local n=${1##*merge_requests/}
+  n=${n%%[!0-9]*}
+  if [ -f "$STUBS/mr-$n.json" ]; then echo "mr-$n.json"; else echo mr.json; fi
+}
 case "$*" in
   *merge_requests/*/discussions*) cat "$STUBS/discussions.json" ;;
   *merge_requests/*/approvals*) cat "$STUBS/approvals.json" ;;
@@ -93,7 +98,7 @@ case "$*" in
   "api user") cat "$STUBS/user.json" ;;
   *pipelines/*/jobs*) cat "$STUBS/jobs.json" ;;
   *jobs/*/trace*) cat "$STUBS/trace.txt" ;;
-  *merge_requests/[0-9]*) cat "$STUBS/mr.json" ;;
+  *merge_requests/[0-9]*) cat "$STUBS/$(mr_file "$*")" ;;
   *merge_requests\?*) cat "$STUBS/mr_list.json" ;;
   *)
     echo "unexpected: $*" >&2
