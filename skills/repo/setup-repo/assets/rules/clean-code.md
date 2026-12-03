@@ -10,7 +10,7 @@ Project rules may extend this; this is the floor.
 3. Function body ≤ the `CC_FUNC_SIZE` warn cap (default `b`: ~20 lines of logic)
 4. Params: 0-1 ideal, 2 ok, 3 painful, 4+ → options object or split
 5. Nesting ≤ 2-3; early return / guard clause over pyramids
-6. Public/entry points on top, private helpers below; callers above callees. A helper or extension with one caller is private and sits beside that caller, never in a separate public file
+6. Public/entry points on top, private helpers below; callers above callees. Definitions sit below their usages: a companion object, constants, and test helper functions go at the bottom of the class or file. A helper or extension with one caller is private and sits beside that caller, never in a separate public file
 7. Non-trivial try/catch and log-and-throw branches live in named functions
 8. Magic numbers → named constants
 9. No parameter mutation: compute and return; caller assigns. If mutation is the point, name says so
@@ -19,6 +19,7 @@ Project rules may extend this; this is the floor.
 12. Names match their own docs; if they disagree, rename
 13. Docs are current or historical, never a diff narrative ([docs-current-or-dated.md](docs-current-or-dated.md)). Code states what it can; a doc is for the rest
 14. Inline multi-step transform (3+ chained steps, or one that needs a comment to read) → named private helper; the name says what it does (`parseCsvList(raw)`)
+15. Names tell what the thing talks to. Repository = persistence only. A port or adapter that calls an external service is a Gateway or Client, never a Repository. `fetch*` = external call; `find*` and `get*` = local or database lookup, never an external call
 
 ## Comments
 
@@ -65,9 +66,10 @@ Generated code, type barrels, pure data tables, migrations, large fixtures. No m
 
 ## Enforcement
 
-- Write to this floor while editing. `code-quality-check.sh` (shipped by `setup-repo`) checks self-check items 1-10 and 14 on changed lines: after every edit (agent hook; Claude `PostToolUse`), when the agent stops (Claude `Stop`), at git pre-commit (`--staged`). Errors fail that step; warnings advise
-- Item 6 is `function-order` (warn): a caller below its callee, or a private helper above a public function in the same block. Cycles are skipped. Single-caller placement across files is review judgment
+- Write to this floor while editing. `code-quality-check.sh` (shipped by `setup-repo`) checks self-check items 1-10, 14, and 15 on changed lines: after every edit (agent hook; Claude `PostToolUse`), when the agent stops (Claude `Stop`), at git pre-commit (`--staged`). Errors fail that step; warnings advise
+- Item 6 is `function-order` (warn): a caller below its callee, or a private helper above a public function in the same block. Cycles are skipped. A Kotlin `companion object` above the functions of its class and a private test helper above the tests are the same rule. Constants, single-caller placement across files, and JS test helpers are review judgment
 - Item 14 is `long-chain` (warn) when 4+ calls chain on one line; shorter chains stay review judgment
+- Item 15 is `repository-naming` (warn) for a Kotlin or Java `*Repository` in a file that uses a Feign or HTTP client; the `fetch` / `find` / `get` verbs stay review judgment
 - A body that is one `if` with no `else`, once the function reaches 8 logic lines, is `guard-clause` (warn)
 - Judgment stays with review: item 11 (one definition per rule), 12 (names match docs), 14 below the script threshold. Item 13 is `lint-docs.sh`
 - Function length profiles (`CC_FUNC_SIZE` or repo-root `.func-size` line `size: a|b|c`; default `b`). `CC_FUNC_WARN` / `CC_FUNC_ERROR` override the pair

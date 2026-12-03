@@ -39,7 +39,7 @@ Structure to minimize reading, not only words. Complete result, no restating wha
 | MR/PR description | ≤ 20 lines: what changed · scope/risk · run order · checklist |
 | Commit subject / body | ≤ 72 chars / ≤ 3 lines or none |
 | Plan / design doc | Tables; reasoning only where it changes a decision |
-| Code comments | Zero by default; one line when unavoidable |
+| Code comments | Zero: [ban-comments](ban-comments.md). Rename, or put it in `AGENTS.md` or a doc |
 | Insight · Learn by Doing · post-contribution | `★ Insight` + bullets, no border box · Context/Task/Guidance bullets · pattern name + why |
 
 - Lead each bullet with the conclusion; bold only the load-bearing phrase, never section headers

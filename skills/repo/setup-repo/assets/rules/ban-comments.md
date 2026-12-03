@@ -1,8 +1,8 @@
 # Ban comments
 
-Code ships with no comments. A name, a type, or an extracted function says it instead. Self-documentation is absolute. Err toward another name, constant, function, or test. Code that reads beats a comment and beats a doc.
+Code ships with no comments. A name, a type, or an extracted function says it instead. Self-documentation is absolute; what a comment would have said goes in a name, in `AGENTS.md`, or in a repo doc, never in the code. Err toward another name, constant, function, or test. Code that reads beats a comment and beats a doc.
 
-**Scope:** every language, every line added or touched, tests included. Generated code and untouched lines are out.
+**Scope:** every language, every line added or touched, tests included, in hand-written and AI-written code. Out: untouched lines and files a tool generates (OpenAPI/Orval output, codegen dirs); their comments come from the source, so fix the source. The checker skips generated paths and files whose first lines say `@generated`, `DO NOT EDIT`, `Code generated`, or `auto-generated`.
 
 ## Instead of a comment
 
@@ -18,6 +18,7 @@ Code ships with no comments. A name, a type, or an extracted function says it in
 | `TODO` / `FIXME` | The tracker |
 | What a function returns or accepts | The type and the name |
 | Usage example | A test |
+| Anything a reader or an agent must know that a name cannot say | `AGENTS.md` or a repo doc ([docs-current-or-dated.md](docs-current-or-dated.md)), linked from where it matters. Never a comment |
 
 ## Allowed: machine-read lines, not prose
 
