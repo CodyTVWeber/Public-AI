@@ -41,7 +41,7 @@ Every skill in this pack, one class. Classes come from `skills/repo/setup-repo/a
 | `learn` | other | Turn session issues and learnings into durable artifacts |
 | `monitor` | support | Watch a deployed change for a set window |
 | `monitor-database` | support | Post-deploy database signals as read-only checks, via the shared success predicate |
-| `monitor-ui` | support | Post-deploy UI signals from logs, via the shared success predicate |
+| `monitor-ui` | support | Post-deploy UI signals from logs and a live look at PROD screens, via the shared success predicate |
 | `outline-output` | other | Dense outline form for agent output |
 | `payments` | other | Estimated, agreed, and receipted amounts |
 | `pi` | aliases | Plan, then implement |
@@ -82,7 +82,7 @@ Every skill in this pack, one class. Classes come from `skills/repo/setup-repo/a
 | `verify` | aliases | Prove the change on the pull request |
 | `verify-change` | support | Proof in the PR body |
 | `verify-database` | support | PR proof for a database change, via the shared success predicate |
-| `verify-ui` | support | PR proof for a UI change, via the shared success predicate |
+| `verify-ui` | support | PR proof for a UI change plus a UI issue pass on rendered screens, via the shared success predicate |
 | `watch` | core | Watch a PR before merge until the pipeline is green |
 | `watch-mr-pipeline` | other | Watch a PR pipeline on a schedule |
 | `weekend-list` | other | A printable weekend checklist |

@@ -19,6 +19,7 @@ assert_eq "cross_layer status" flagged "$(jq -r .cross_layer.status <<<"$out")"
 run --type ui --where deployed
 assert_rc "ui deployed" 0 "$rc"
 assert_eq "ui deployed route" logging "$(jq -r .route <<<"$out")"
+assert_eq "ui deployed evidence" "log image" "$(jq -r '.evidence | join(" ")' <<<"$out")"
 ui_local="$("$tool" --type ui --where local)"
 assert_eq "ui success matches local" "$(jq -c .success <<<"$ui_local")" "$(jq -c .success <<<"$out")"
 

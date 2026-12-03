@@ -13,7 +13,7 @@
       ],
       "where": {
         "local": { "route": "pr-proof", "evidence": ["image", "video", "log", "diagram"] },
-        "deployed": { "route": "logging", "evidence": ["log"] }
+        "deployed": { "route": "logging", "evidence": ["log", "image"] }
       }
     },
     "database": {
