@@ -10,7 +10,8 @@ Usage: check-evidence-dir.sh DIR [--allow-pending]
 Checks the plan sibling folder: kinds.json, evidence.md, no binaries, each file
 ≤ 32768 bytes. kinds includes script → a .sh; query → a .sql or .sh.
 Empty kinds[] (no product evidence) is valid and needs no script.
-try-it.sh (the Try it script a reviewer runs) must start with #! and handle --help.
+try-it.sh (the Try it script a reviewer runs) must start with #! and have --help, --keep,
+git clone, a trap ... EXIT teardown, and a readiness wait (assets/try-it.sh is the skeleton).
 Stdout: {"ok","missing":[],"kinds":[],"files":[]}. Exit: 0 ok, 1 missing, 2 usage.
 EOF
 }
@@ -76,6 +77,10 @@ check_try_it_script() {
   [ -f "$f" ] || return 0
   head -n1 "$f" | grep -q '^#!' || add "try-it.sh: needs a #! line"
   grep -Eq -- '--help' "$f" || add "try-it.sh: needs --help"
+  grep -Eq -- '--keep' "$f" || add "try-it.sh: needs --keep"
+  grep -Eq 'git clone' "$f" || add "try-it.sh: must git clone the branch into a temp dir"
+  grep -Eq '^[[:space:]]*trap[^#]*EXIT' "$f" || add "try-it.sh: needs a trap ... EXIT teardown"
+  grep -Eqi 'ready' "$f" || add "try-it.sh: needs a readiness wait (wait_ready)"
 }
 
 scan_files() {

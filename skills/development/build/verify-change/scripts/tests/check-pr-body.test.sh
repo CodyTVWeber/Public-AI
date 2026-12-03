@@ -36,12 +36,11 @@ attempt 2 ok
 
 ## Try it
 
-1. Paste into a terminal — expect `PASS retry` and no `FAIL`
+1. Paste into a terminal: it clones the branch, builds, starts the app, checks, and stops it. Expect `PASS retry` and no `FAIL`
 
 ```sh
-BASE=http://localhost:3000
-out=$(curl -s "$BASE/export")
-case "$out" in *"attempt 2 ok"*) echo "PASS retry" ;; *) echo "FAIL retry: $out" ;; esac
+d=$(mktemp -d) && git clone -q --branch feat/retry https://example.test/forge/app.git "$d" \
+  && bash "$d/docs/plans/2026/12/2026-12-03_retry/try-it.sh"
 ```
 
 ## Risk
@@ -201,9 +200,30 @@ try_body() {
 }
 tmiss() { printf '%s' "$1" | jq -r '.missing | join(" | ")'; }
 fence_of() { printf '1. Paste it, expect PASS\n\n```sh\n%s\n```\n' "$1"; }
+boot='d=$(mktemp -d) && git clone -q --branch feat/x https://example.test/forge/app.git "$d" && bash "$d/docs/plans/2026/12/2026-12-03_x/try-it.sh"'
+
+out="$(try_body "$(fence_of "$boot")")"; rc=$?
+assert_rc "B: clone + plan-folder script passes" 0 $rc
+
+out="$(try_body "$(fence_of 'bash docs/plans/2026/12/2026-12-03_x/try-it.sh')")"; rc=$?
+assert_rc "B: script run without clone fails" 1 $rc
+assert_contains "B: names clone" "$(tmiss "$out")" "git clone"
+
+out="$(try_body "$(fence_of 'git clone -q --branch x https://example.test/a.git d && bash d/scripts/try-it.sh')")"; rc=$?
+assert_rc "B: script outside a plan folder fails" 1 $rc
+
+out="$(try_body "$(fence_of 'git clone -q --branch <branch> https://example.test/a.git d && bash d/docs/plans/2026/12/2026-12-03_x/try-it.sh')")"; rc=$?
+assert_rc "B: placeholder in bootstrap fails" 1 $rc
+
+out="$(try_body "$(fence_of 'curl -s https://test.example.test/items/demo-1 | grep -q demo && echo "PASS get" || echo "FAIL get"')")"; rc=$?
+assert_rc "A: deployed URL check passes" 0 $rc
+
+out="$(try_body "$(fence_of 'curl -s http://localhost:3000/items/demo-1 | grep -q demo && echo "PASS get" || echo "FAIL get"')")"; rc=$?
+assert_rc "A: localhost URL assumes a running app" 1 $rc
+assert_contains "A: names running app" "$(tmiss "$out")" "assumes a running app"
 
 out="$(try_body "$(fence_of 'echo "PASS ok" || echo "FAIL ok"')")"; rc=$?
-assert_rc "A: paste-and-run block passes" 0 $rc
+assert_rc "A: pass/fail block passes" 0 $rc
 
 out="$(try_body "$(fence_of 'ID=<id>; echo "PASS $ID" || echo "FAIL $ID"')")"; rc=$?
 assert_rc "A: <id> placeholder fails" 1 $rc
@@ -216,20 +236,21 @@ assert_contains "A: names cap" "$(tmiss "$out")" "cap 15"
 short="$(printf '%s\n' "$long" | head -15)"
 out="$(try_body "$(fence_of "$short")")"; assert_rc "A: 15 lines passes" 0 $?
 
-out="$(try_body "$(fence_of 'curl -s localhost:3000/export')")"; rc=$?
+out="$(try_body "$(fence_of 'curl -s https://test.example.test/export')")"; rc=$?
 assert_rc "A: no pass/fail output fails" 1 $rc
 assert_contains "A: names pass/fail" "$(tmiss "$out")" "pass and fail"
-
-out="$(try_body '1. From the repo root run `bash docs/plans/2026/12/2026-12-03_retry/try-it.sh` — expect every line `PASS`')"; rc=$?
-assert_rc "B: plan-folder script passes" 0 $rc
-
-out="$(try_body '1. Run `bash scripts/try-it.sh` — expect `PASS`')"; rc=$?
-assert_rc "B: script outside a plan folder fails" 1 $rc
 
 out="$(try_body '1. Run `npm run export` — you should see `attempt 2 ok`
 2. Call the endpoint — you get 200')"; rc=$?
 assert_rc "prose steps only fails" 1 $rc
-assert_contains "prose names A or B" "$(tmiss "$out")" "paste-and-run"
+assert_contains "prose names paste block" "$(tmiss "$out")" "paste block"
+
+out="$(try_body '1. Open http://localhost:3000/export — you should see the export page')"; rc=$?
+assert_rc "prose localhost step fails" 1 $rc
+
+out="$(try_body "$(fence_of "$boot")
+2. Re-run with --keep, open http://localhost:3000/export — you see the export page")"; rc=$?
+assert_rc "B plus manual localhost step passes" 0 $rc
 
 sed 's/| log |/| image |/' "$TMPROOT/try.md" > "$TMPROOT/screen.md"
 out="$("$tool" "$TMPROOT/screen.md")"; assert_rc "screen-only proof with prose steps passes" 0 $?

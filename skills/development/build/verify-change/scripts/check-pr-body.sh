@@ -14,9 +14,10 @@ Validates a pull request body against assets/pr-body.md:
   - Build labels: Command, CI, Result
   - Proof table: Claim, Kind, Checked, Result
   - Try it: numbered step 1, at most 8 numbered steps; a change with script, curl, query, log, or build
-    proof also needs A (a sh|bash|zsh fence, at most 15 non-blank lines, no <id>-style placeholder,
-    prints pass and fail) or B (a command running a .sh in a dated plan folder). No-behavior and
-    screen-only bodies are exempt
+    proof also needs one sh|bash|zsh paste block of at most 15 non-blank lines, no <id>-style
+    placeholder: B (git clone, then bash a .sh in a dated plan folder) or A (inline checks that
+    print pass and fail; no localhost URL, so only for a deployed URL). A localhost URL with no B
+    bootstrap fails. No-behavior and screen-only bodies are exempt
   - What changed: at most 8 non-blank lines
   - no leftover `<placeholder>` text or template sample text
 Prints JSON: {"ok","tier","missing":[...],"warnings":[...]}
@@ -111,7 +112,7 @@ proof_has_stdout() {
 }
 
 TRY_A_CAP=15
-PLAN_SH='[^[:space:]`()"'"'"']*[0-9]{4}-[0-9]{2}-[0-9]{2}[_-][^[:space:]`()"'"'"'/]*/[^[:space:]`()"'"'"'/]+\.sh'
+RUNNING_APP='localhost|127\.0\.0\.1|0\.0\.0\.0'
 
 try_needs_script() {
   section Proof | awk -F'|' 'NF>=4 && /^\|/ && !/---/ && !/claim.*kind/ {
@@ -120,34 +121,42 @@ try_needs_script() {
 
 try_blocks() {
   awk '
-    function flush() { printf "%d %d %d\n", n, ph, (tolower(txt) ~ /pass/ && tolower(txt) ~ /fail/) }
+    function flush() { printf "%d %d %d %d %d\n", n, ph, (tolower(txt) ~ /pass/ && tolower(txt) ~ /fail/), clone, run }
     /^```/ {
       if (open) { if (sh) flush(); open = 0; sh = 0; next }
-      open = 1; sh = ($0 ~ /^```(sh|bash|zsh|shell)[[:space:]]*$/); n = 0; ph = 0; txt = ""; next
+      open = 1; sh = ($0 ~ /^```(sh|bash|zsh|shell)[[:space:]]*$/); n = 0; ph = 0; txt = ""; clone = 0; run = 0; next
     }
     open && sh && /[^[:space:]]/ {
       n++; txt = txt "\n" $0
       if ($0 ~ /<[A-Za-z_][A-Za-z0-9_.-]*>|TODO|CHANGEME|REPLACE_ME|YOUR_[A-Z_]+|\{\{/) ph = 1
+      if ($0 ~ /git clone/) clone = 1
+      if ($0 ~ /(bash|sh|zsh)[ \t]+.*[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9][_-][^ \t\/]*\/[^ \t\/]+\.sh/) run = 1
     }
   '
 }
 
 check_try_script() {
-  local blocks n ph pf good=0 bad=() line
-  printf '%s\n' "$try" | grep -Eq "((bash|sh|zsh)[[:space:]]+(-[A-Za-z]+[[:space:]]+)*|\./)$PLAN_SH" && return 0
+  local blocks n ph pf clone run good=0 boot=0 bad=() line
   blocks="$(printf '%s\n' "$try" | try_blocks)"
   if [ -z "$blocks" ]; then
-    missing+=("Try it: API/CLI proof needs A paste-and-run (one sh/bash/zsh block, at most $TRY_A_CAP lines, prints pass/fail) or B (a command running a .sh in the dated plan folder); prose steps alone are not runnable")
+    missing+=("Try it: API/CLI proof needs one paste block: B (git clone the branch to a temp dir, then bash the plan-folder try-it.sh) or A (inline checks of a deployed URL, at most $TRY_A_CAP lines, prints pass/fail); prose steps alone are not runnable")
     return 0
   fi
-  while read -r n ph pf; do
+  while read -r n ph pf clone run; do
     line=()
-    [ "$n" -le "$TRY_A_CAP" ] || line+=("Try it: shell block has $n lines (cap $TRY_A_CAP); move it to a plan-folder .sh (B)")
-    [ "$ph" -eq 0 ] || line+=("Try it: shell block has a placeholder or TODO; use real local values at the top")
-    [ "$pf" -eq 1 ] || line+=("Try it: shell block must print pass and fail per check")
-    if [ "${#line[@]}" -eq 0 ]; then good=1; else bad+=("${line[@]}"); fi
+    [ "$n" -le "$TRY_A_CAP" ] || line+=("Try it: shell block has $n lines (cap $TRY_A_CAP); move the checks into the plan-folder try-it.sh (B)")
+    [ "$ph" -eq 0 ] || line+=("Try it: shell block has a placeholder or TODO; use real values")
+    if [ "$run" -eq 1 ]; then
+      [ "$clone" -eq 1 ] || line+=("Try it: block runs a plan-folder .sh but does not git clone the branch first; bootstrap from nothing")
+    else
+      [ "$pf" -eq 1 ] || line+=("Try it: shell block must print pass and fail per check")
+    fi
+    if [ "${#line[@]}" -eq 0 ]; then good=1; boot=$((boot || run)); else bad+=("${line[@]}"); fi
   done <<<"$blocks"
   [ "$good" -eq 1 ] || missing+=("${bad[@]}")
+  if [ "$boot" -eq 0 ] && printf '%s\n' "$try" | grep -Eq "$RUNNING_APP"; then
+    missing+=("Try it: assumes a running app (localhost URL) with no clone-and-run try-it.sh; bootstrap block must clone, build, run, check, and tear down")
+  fi
 }
 
 check_try_it() {

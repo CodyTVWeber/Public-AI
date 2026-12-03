@@ -29,23 +29,16 @@ Docs-only: one row, **no behavior change**, no media.
 
 ## Try it
 
-Pick one for any API or CLI check; keep numbered steps only for what a script cannot do (looking at a screen).
+One paste block bootstraps the committed script (`assets/try-it.sh`): clone, build, run, check, tear down. Inline checks only for a deployed URL. Numbered steps only for what a script cannot do.
 
-**A. Paste and run** (small checks, at most 15 lines; local values, no secrets, no placeholders):
-
-1. Paste into a terminal — each line prints `PASS` or `FAIL`; expect all `PASS`
+1. Paste into a terminal: expect every line `PASS` and exit 0 (`--keep` leaves the app up and prints the URL)
 
 ```sh
-BASE=http://localhost:3000
-ID=demo-1
-code=$(curl -s -o /dev/null -w '%{http_code}' "$BASE/items/$ID")
-[ "$code" = 200 ] && echo "PASS get item" || echo "FAIL get item ($code)"
+d=$(mktemp -d) && git clone -q --branch feat/slug https://forge.example/org/repo.git "$d" \
+  && bash "$d/docs/plans/2026/12/2026-12-03_slug/try-it.sh"
 ```
 
-**B. Committed script** (larger checks; throwaway, local data only, `--help`, exits non-zero on failure):
-
-1. From the repo root run `bash docs/plans/2026/12/2026-12-01_slug/try-it.sh` — expect every line `PASS`
-2. Open `<screen URL>` — `<what the reviewer should see>`
+2. Open `<screen URL>` (from `--keep`): `<what the reviewer should see>`
 
 ## Risk
 

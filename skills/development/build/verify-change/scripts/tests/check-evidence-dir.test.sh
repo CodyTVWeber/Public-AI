@@ -78,9 +78,15 @@ assert_contains "oversize" "$(jq -r '.missing | join("|")' <<<"$out")" "over 327
 ti="$TMPROOT/ti"
 mkdir -p "$ti"
 cp "$good/kinds.json" "$good/evidence.md" "$ti/"
+cp "$here/../../assets/try-it.sh" "$ti/try-it.sh"
+out="$("$tool" "$ti" 2>/dev/null)"; rc=$?
+assert_rc "skeleton try-it.sh passes" 0 $rc
 printf '#!/usr/bin/env bash\n[ "${1:-}" = --help ] && echo usage\necho PASS\n' > "$ti/try-it.sh"
 out="$("$tool" "$ti" 2>/dev/null)"; rc=$?
-assert_rc "try-it.sh with shebang and --help passes" 0 $rc
+assert_rc "try-it.sh without lifecycle fails" 1 $rc
+for m in "needs --keep" "must git clone" "trap ... EXIT" "readiness wait"; do
+  assert_contains "try-it lifecycle: $m" "$(jq -r '.missing | join("|")' <<<"$out")" "$m"
+done
 printf 'echo PASS\n' > "$ti/try-it.sh"
 out="$("$tool" "$ti" 2>/dev/null)"; rc=$?
 assert_rc "bare try-it.sh fails" 1 $rc
