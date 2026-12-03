@@ -10,6 +10,8 @@ repo="$TMPROOT/repo"
 new_repo "$repo"
 mkdir -p "$repo/scripts"
 cp "$script" "$repo/scripts/check-privacy.sh"
+mkdir -p "$repo/skills/repo/setup-repo/assets/scripts"
+cp "$here/../../skills/repo/setup-repo/assets/scripts/default-branch.sh" "$repo/skills/repo/setup-repo/assets/scripts/"
 : > "$repo/.privacyallow"
 git -C "$repo" add -- .
 git -C "$repo" commit -q -m init
@@ -212,6 +214,31 @@ out="$(run --content)"; assert_contains "model token label" "$out" "model versio
 reset
 stage a.txt "see zeta-7 and SHA-256 and PDF-1.4 and ab-cd"
 out="$(run --content)"; assert_rc "model token ignores non-versions and standards" 0 $?
+reset
+
+stage a.txt ".a{font-size:1.6rem;margin:0.5em;line-height:1.25;opacity:.5;flex:1.5;width:calc(100% - 2px)}"
+out="$(run --content)"; assert_rc "css values are not version pins" 0 $?
+reset
+stage a.txt "react 18"".2.0"
+out="$(run --content)"; assert_contains "real semver pin still blocked" "$out" "semver pin"
+reset
+stage a.txt "<ver""sion>9"".9.9</ver""sion> and image ""somedb:42"".0 and opacity ""somedb:42"".0"
+out="$(run --content)"; assert_contains "maven and image-tag pins still blocked" "$out" "image-tag style pin"
+assert_contains "version element still blocked" "$out" "version element"
+reset
+stage a.txt "tool:1"".2"
+out="$(run --content)"; assert_contains "unitless tool:x.y still blocked" "$out" "image-tag style pin"
+reset
+
+grep 'bump public-ai-sync' "$here/../../.privacyallow" > "$repo/.privacyallow"
+printf '%s\n' "chore: bump public-ai-sync 0.0"".35" > "$msg"
+out="$(run --message "$msg")"; assert_rc "own-package bump message passes" 0 $?
+printf '%s\n' "chore(deps): bump public-ai-sync 0.0"".35" > "$msg"
+out="$(run --message "$msg")"; assert_rc "scoped own-package bump passes" 0 $?
+printf '%s\n' "chore: bump other-lib 0.0"".35" > "$msg"
+out="$(run --message "$msg")"; assert_rc "other package bump blocked" 1 $?
+printf '%s\n' "chore: bump public-ai-sync 0.0"".35 and react 18"".2.0" > "$msg"
+out="$(run --message "$msg")"; assert_rc "own bump allow is anchored" 1 $?
 reset
 
 finish

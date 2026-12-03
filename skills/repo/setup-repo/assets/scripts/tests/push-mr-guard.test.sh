@@ -16,7 +16,7 @@ seq 1 50 > "$repo/big.txt"
 git -C "$repo" add -- big.txt
 git -C "$repo" commit -q -m big
 mkdir -p "$repo/guard"
-cp "$scripts/push-mr-guard.sh" "$scripts/check-mr-size.sh" "$scripts/omit-generated.sh" "$scripts/git-scan.sh" "$repo/guard/"
+cp "$scripts/push-mr-guard.sh" "$scripts/check-mr-size.sh" "$scripts/omit-generated.sh" "$scripts/default-branch.sh" "$scripts/git-scan.sh" "$repo/guard/"
 cp -R "$scripts/gitscan" "$repo/guard/gitscan"
 cp -R "$scripts/adapters" "$repo/guard/adapters"
 core="$repo/guard/push-mr-guard.sh"
@@ -156,7 +156,7 @@ assert_rc "a branch with no upstream is analysed against the base" 2 $rc
 
 "$scripts/check-mr-size.sh" --help >/dev/null; assert_rc "mr-size help" 0 $?
 
-cp "$scripts/check-mr-size.sh" "$scripts/omit-generated.sh" "$repo/guard/"
+cp "$scripts/check-mr-size.sh" "$scripts/omit-generated.sh" "$scripts/default-branch.sh" "$repo/guard/"
 printf 'risk: high\n' > "$repo/.mr-size"
 blocked 'git push'
 rm -f "$repo/.mr-size"

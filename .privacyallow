@@ -33,3 +33,6 @@ composer-2\.5
 
 # Grok implementer profile name in the plan-implement-review skill.
 grok-4\.5
+
+# Bump commit messages for this repo's own package (not a work-project pin).
+^[a-z]+(\([a-z-]+\))?: bump public-ai-sync [0-9]+\.[0-9]+\.[0-9]+$
