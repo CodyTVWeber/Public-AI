@@ -44,9 +44,9 @@ hooks_dir="$(git rev-parse --git-path hooks)"
 mkdir -p "$hooks_dir"
 hooks_path_cfg="$(git config core.hooksPath || true)"
 [ -z "$hooks_path_cfg" ] || echo "install-hooks: warning: core.hooksPath is set to $hooks_path_cfg; hooks go there, not to .git/hooks, and run for every repo sharing that path" >&2
-user_patterns="${PUBLIC_AI_PRIVACY_PATTERNS:-${XDG_CONFIG_HOME:-${HOME:-}/.config}/public-ai/privacy-patterns}"
+user_patterns="${XDG_CONFIG_HOME:-${HOME:-}/.config}/public-ai/privacy-patterns"
 require=""
-{ [ -f "$(git rev-parse --git-path info/privacy-patterns)" ] || [ -f "$user_patterns" ]; } && require="export PRIVACY_REQUIRE_PATTERNS=1"
+{ [ -f "$(git rev-parse --git-path info/privacy-patterns)" ] || [ -f "$user_patterns" ] || [ -f "${PUBLIC_AI_PRIVACY_PATTERNS:-}" ]; } && require="export PRIVACY_REQUIRE_PATTERNS=1"
 
 MARK='# managed-by: scripts/install-hooks.sh'
 

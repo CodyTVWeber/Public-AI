@@ -65,6 +65,7 @@ function privacySteps(ctx) {
   if (!ctx.publicRoot) return missingClone("privacy");
   const specs = [
     "check-privacy.sh",
+    "lib-privacy.sh",
     "install-hooks.sh",
     "lint/check-languages.sh",
     "lint/check-db-outcome.sh",

@@ -15,8 +15,9 @@ Mechanical privacy gate for this repo (see PRIVACY.md).
                   last commit; used by the pre-push hook
   --strict        no patterns file at all blocks (exit 1)
 Install as git hooks:  scripts/install-hooks.sh
-Local patterns: the user-level file ${PUBLIC_AI_PRIVACY_PATTERNS:-${XDG_CONFIG_HOME:-$HOME/.config}/public-ai/privacy-patterns}
+Local patterns: the user-level file ${XDG_CONFIG_HOME:-$HOME/.config}/public-ai/privacy-patterns
      (shared by every clone; create it once) and the untracked per-clone <git-dir>/info/privacy-patterns.
+     PUBLIC_AI_PRIVACY_PATTERNS names one more file and only adds: it never replaces the others.
      One extended regex per line, blank and # lines ignored; both apply when both exist; matches block like
      the built-in checks. Pattern text is never printed. Neither file warns on stderr on every run, and blocks
      with --strict, PRIVACY_REQUIRE_PATTERNS=1, or a root .mr-size line `risk: none`.
@@ -28,6 +29,10 @@ Exempt: .privacyexempt lines `version <path-regex>` or `ticket <path-regex>` ski
 Env: PRIVACY_EMPLOYER_PATTERN  extended regex for the employer-name check (default: EMPLOYER_PATTERN
      in this file, empty = check off)
 Allow list: .privacyallow, one regex per line; a flagged line matching any entry is dropped.
+     `file <path> # <reason>` entries exempt one existing file under a tests/ or fixtures/ directory from the
+     ticket-id and email checks only (no globs, no directories); local patterns still apply to it. Any added
+     entry prints a NOTICE; under --strict an added regex entry, or a file entry whose file has no ticket-id
+     or email shape, blocks.
 Exit: 0 clean, 1 blocked, 2 usage, 3 not a git repo, message file missing or bad range
 EOF
 }
@@ -60,6 +65,10 @@ BRANCH_LIB="$root/skills/repo/setup-repo/assets/scripts/default-branch.sh"
 [ ! -f "$BRANCH_LIB" ] || . "$BRANCH_LIB"
 
 ALLOW_FILE=".privacyallow"
+ALLOW_FILE_KEY="file"
+TICKET_RE='\b[A-Z]{2,}-[0-9]+\b'
+EMAIL_RE='[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}'
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib-privacy.sh"
 failed=0
 
 EMPLOYER_PATTERN="${PRIVACY_EMPLOYER_PATTERN:-}"
@@ -89,37 +98,11 @@ range=()
 LOCAL_PATTERN=""
 TRAILERS=0
 patterns_file="$(git rev-parse --git-path info/privacy-patterns)"
-user_patterns_file="${PUBLIC_AI_PRIVACY_PATTERNS:-${XDG_CONFIG_HOME:-${HOME:-}/.config}/public-ai/privacy-patterns}"
+user_patterns_file="${XDG_CONFIG_HOME:-${HOME:-}/.config}/public-ai/privacy-patterns"
+extra_patterns_file="${PUBLIC_AI_PRIVACY_PATTERNS:-}"
+[ "$extra_patterns_file" != "$user_patterns_file" ] || extra_patterns_file=""
+patterns_label="$patterns_file or ${extra_patterns_file:+$extra_patterns_file or }$user_patterns_file"
 source_cmd=(git diff --cached)
-
-load_local_patterns() {
-  local f files=()
-  while IFS= read -r f; do files+=("$f"); done < <(existing_pattern_files)
-  if [ "${#files[@]}" -eq 0 ]; then
-    echo "check-privacy: warning: no local patterns file at $patterns_file or $user_patterns_file; employer and hostname checks are generic only" >&2
-    [ "$strict" = 1 ] || return 0
-    echo "check-privacy: BLOCKED: --strict needs $patterns_file or $user_patterns_file" >&2
-    exit 1
-  fi
-  for f in "${files[@]}"; do validate_pattern_file "$f"; done
-  LOCAL_PATTERN="$(grep -hEv '^[[:space:]]*(#|$)' "${files[@]}")"
-}
-
-existing_pattern_files() {
-  local f
-  for f in "$patterns_file" "$user_patterns_file"; do
-    [ ! -f "$f" ] || printf '%s\n' "$f"
-  done
-}
-
-validate_pattern_file() {
-  local f="$1" p
-  while IFS= read -r p; do
-    [ -z "$p" ] && continue
-    printf '' | grep -E -e "$p" > /dev/null 2>&1
-    [ $? -le 1 ] || { echo "check-privacy: BLOCKED: invalid regex in $f" >&2; exit 1; }
-  done < <(grep -Ev '^[[:space:]]*(#|$)' "$f")
-}
 
 resolve_range() {
   local base
@@ -205,7 +188,7 @@ build_binaries() {
 
 mark_allowed() {
   [ -s "$ALLOW_FILE" ] || return 0
-  grep -Ev '^[[:space:]]*(#|$)' "$ALLOW_FILE" > "$tmp/allow.re" || true
+  grep -Ev "^[[:space:]]*(#|\$)|^$ALLOW_FILE_KEY[[:space:]]" "$ALLOW_FILE" > "$tmp/allow.re" || true
   [ -s "$tmp/allow.re" ] || return 0
   grep -nEf "$tmp/allow.re" "$CONTENT" 2>/dev/null | cut -d: -f1 > "$ALLOWNUMS" || true
 }
@@ -241,10 +224,10 @@ identity_checks() {
   check "employer name" "$EMPLOYER_PATTERN" i
   check "local pattern" "$LOCAL_PATTERN" i
   check "generic internal hostname" '[a-z0-9.-]+\.(internal|corp)\b' i
-  CHECK_SKIP="$TICKET_EXEMPT" CHECK_STRIP="$KNOWN_TOKENS" check "ticket id" '\b[A-Z]{2,}-[0-9]+\b' s
+  CHECK_SKIP="$(or_join "$TICKET_EXEMPT" "$ALLOW_FILES_RE")" CHECK_STRIP="$KNOWN_TOKENS" check "ticket id" "$TICKET_RE" s
   check "aws account id" '\b[0-9]{12}\b' i
   check "home directory path" '/(Users|home)/[A-Za-z0-9._-]+/' i
-  check "email address" '[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}' i
+  CHECK_SKIP="$ALLOW_FILES_RE" check "email address" "$EMAIL_RE" i
   check "private ip address" '\b(10\.[0-9]{1,3}|192\.168|172\.(1[6-9]|2[0-9]|3[01]))\.[0-9]{1,3}\.[0-9]{1,3}\b' i
   check "git remote slug" 'git@[a-z0-9.-]+:[A-Za-z0-9._/-]+|https?://[a-z0-9.-]+/[A-Za-z0-9._-]+/[A-Za-z0-9._/-]+\.git\b' i
   check "cloud resource arn" 'arn:aws[a-z-]*:[a-z0-9-]*:' i
@@ -286,7 +269,10 @@ section() {
 }
 
 load_local_patterns
+validate_allow_files
+ALLOW_FILES_RE="$(allow_files_regex)"
 [ "$mode" != range ] || resolve_range
+case "$mode" in all|content|range) allow_change_notice ;; esac
 [ "$mode" = message ] || collect_names
 case "$mode" in
   content) section build_content content ;;

@@ -10,6 +10,7 @@ repo="$TMPROOT/repo"
 new_repo "$repo"
 mkdir -p "$repo/scripts"
 cp "$script" "$repo/scripts/check-privacy.sh"
+cp "$here/../lib-privacy.sh" "$repo/scripts/lib-privacy.sh"
 mkdir -p "$repo/skills/repo/setup-repo/assets/scripts"
 cp "$here/../../skills/repo/setup-repo/assets/scripts/default-branch.sh" "$repo/skills/repo/setup-repo/assets/scripts/"
 : > "$repo/.privacyallow"
@@ -300,6 +301,92 @@ printf '%s\n' "chore: bump other-lib 0.0"".35" > "$msg"
 out="$(run --message "$msg")"; assert_rc "other package bump blocked" 1 $?
 printf '%s\n' "chore: bump public-ai-sync 0.0"".35 and react 18"".2.0" > "$msg"
 out="$(run --message "$msg")"; assert_rc "own bump allow is anchored" 1 $?
+reset
+
+mkdir -p "$repo/tests"
+fixture="tests/fix.txt"
+allow_fix="file $fixture # fake data for the scanner test"
+stage_fixture() { mkdir -p "$repo/tests"; stage "$fixture" "$1"; stage .privacyallow "$2"; }
+stage_other() { mkdir -p "$repo/tests"; stage tests/other.txt "$1"; }
+strict_on() { printf 'risk: none\n' > "$repo/.mr-size"; }
+printf 'xyzzy[a-z]*\n' > "$pfile"
+
+stage_fixture "see $ticket and $mail" "$allow_fix"
+out="$(run)"; rc=$?
+assert_rc "file entry exempts ticket and email shapes" 0 $rc
+assert_contains "added entry prints a notice" "$out" "NOTICE"
+assert_contains "notice lists the entry" "$out" "$fixture"
+reset
+
+stage_fixture "see $ticket" "$allow_fix"
+stage_other "see $ticket"
+out="$(run)"; assert_rc "other files stay blocked" 1 $?
+reset
+
+stage_fixture "call $phone about $ticket" "$allow_fix"
+out="$(run)"; rc=$?
+assert_rc "file entry does not exempt other shapes" 1 $rc
+assert_contains "phone still reported" "$out" "phone number"
+reset
+
+mkdir -p "$XDG_CONFIG_HOME/public-ai"
+printf 'zorb''co[a-z]*\n' > "$ufile"
+stage_fixture "see $ticket and zorb""cocorp" "$allow_fix"
+out="$(run)"; rc=$?
+assert_rc "user-level patterns still apply to an allowed file" 1 $rc
+assert_contains "allowed file local pattern label" "$out" "local pattern"
+reset
+
+alt2="$TMPROOT/alt2-patterns"
+printf 'quxl''abs[a-z]*\n' > "$alt2"
+stage a.txt "joined zorb""cocorp today"
+out="$(cd "$repo" && PUBLIC_AI_PRIVACY_PATTERNS="$alt2" scripts/check-privacy.sh --content 2>&1)"
+assert_rc "env file does not replace the user-level file" 1 $?
+reset
+stage a.txt "joined quxl""absland today"
+out="$(cd "$repo" && PUBLIC_AI_PRIVACY_PATTERNS="$alt2" scripts/check-privacy.sh --content 2>&1)"
+assert_rc "env file adds its own patterns" 1 $?
+reset
+stage a.txt "plain text"
+out="$(cd "$repo" && PUBLIC_AI_PRIVACY_PATTERNS="$TMPROOT/empty-none" scripts/check-privacy.sh --strict --content 2>&1)"
+assert_rc "env pointing nowhere leaves the user-level file in force" 0 $?
+rm -f "$ufile"
+reset
+
+for bad in "file tests/*.txt # glob" "file tests # directory" "file src/fix.txt # not a test path" \
+  "file $fixture" "file /tests/fix.txt # absolute" "file tests/../tests/fix.txt # dotdot" "file tests/missing.txt # absent"; do
+  stage_fixture "see $ticket" "$bad"
+  out="$(run)"; rc=$?
+  assert_rc "invalid entry blocked: $bad" 1 $rc
+  assert_contains "invalid entry named: $bad" "$out" "$bad"
+  reset
+done
+
+stage a.txt "plain text"
+out="$(run)"; assert_not_contains "no notice when the allow list is untouched" "$out" "NOTICE"
+reset
+
+stage_fixture "see $ticket" "$allow_fix"
+strict_on
+out="$(run)"; assert_rc "strict: entry whose file has a shape passes" 0 $?
+reset
+stage_fixture "plain text only" "$allow_fix"
+strict_on
+out="$(run)"; rc=$?
+assert_rc "strict: pointless entry blocks" 1 $rc
+assert_contains "strict: pointless entry explained" "$out" "pointless"
+reset
+stage .privacyallow "some-fixture-regex"
+strict_on
+out="$(run)"; rc=$?
+assert_rc "strict: new regex entry blocks" 1 $rc
+assert_contains "strict: regex entry explained" "$out" "new regex entries"
+reset
+stage .privacyallow "some-fixture-regex"
+out="$(run)"; rc=$?
+assert_rc "non-strict: new regex entry passes with a notice" 0 $rc
+assert_contains "non-strict regex notice" "$out" "NOTICE"
+rm -f "$pfile"
 reset
 
 finish

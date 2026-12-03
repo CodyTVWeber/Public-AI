@@ -16,10 +16,11 @@ No-risk repo (`.mr-size` `risk: none`, this repo): superset of `risk: low`. Comm
 
 - Run once per clone: `scripts/install-hooks.sh`
 - `scripts/check-privacy.sh` fails commit on: internal hostnames/repo slugs, ticket ids, work email, account ids, version pins, secrets, binaries
-- Employer names and hostnames: user-level `${XDG_CONFIG_HOME:-$HOME/.config}/public-ai/privacy-patterns` (override: `PUBLIC_AI_PRIVACY_PATTERNS`), shared by all clones; one extended regex per line
+- Employer names and hostnames: user-level `${XDG_CONFIG_HOME:-$HOME/.config}/public-ai/privacy-patterns` (`PUBLIC_AI_PRIVACY_PATTERNS` adds a file, never replaces), shared by all clones; one extended regex per line
   - Per-clone `<git-dir>/info/privacy-patterns` still works; both apply when both exist
   - Neither file → warns; blocks under `--strict`, `PRIVACY_REQUIRE_PATTERNS=1`, or `.mr-size` `risk: none`
   - Create the user-level file once; never copy patterns files between clones
+- Allow list: agents add `.privacyallow` `file` entries only for fake-data test fixtures, name each in the report, and never bypass the hook; blocked commit = stop and ask ([PRIVACY.md](PRIVACY.md))
 - Catches *named* patterns only. Misses employer-specific behaviour and domain rules paraphrased in prose
 - Lowers odds of a bad commit; review content before shipping
 

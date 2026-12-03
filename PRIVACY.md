@@ -38,7 +38,7 @@ number, PO box, street address, city/state/ZIP, version pins (semver, docker tag
 pin anywhere, build-file version elements, `@vN` action pins, `name-N.N` model-version tokens), secrets, and binaries.
 
 - Local patterns: the user-level file `${XDG_CONFIG_HOME:-$HOME/.config}/public-ai/privacy-patterns`
-  (override: `PUBLIC_AI_PRIVACY_PATTERNS`), shared by every clone, and the optional untracked per-clone
+  (`PUBLIC_AI_PRIVACY_PATTERNS` names one more file and only adds, never replaces), shared by every clone, and the optional untracked per-clone
   `<git-dir>/info/privacy-patterns`; both apply when both exist. Each holds one extended regex per line for
   the employer name, internal hostnames and repo slugs; blank and `#` lines are ignored. Pattern text is
   never printed. Create the user-level file once; do not copy patterns files between clones. With neither
@@ -54,6 +54,8 @@ pin anywhere, build-file version elements, `@vN` action pins, `name-N.N` model-v
 - Existing foreign hooks are saved once as `<name>.bak` and still run after the check; install never
   overwrites a second one.
 - False positive? Add a narrow regex to `.privacyallow` — each entry is a hole in the gate, keep it short.
+- Test fixtures with fake ticket ids or emails: `.privacyallow` line `file <path> # <reason>`. One existing file under a `tests/` or `fixtures/` directory, no globs; exempts that file from the ticket-id and email checks only, never from local patterns. Added entries print a NOTICE; under `--strict` a new regex entry, or a file entry whose file has no such shape, blocks.
+- Agents: add a `file` entry only for a test fixture holding fake data, and name each entry in the report. Never use `--no-verify`, an override, a runtime-built string, or any other obfuscation to pass the hook; a blocked commit is a stop-and-ask.
 - `git commit --no-verify` bypasses the commit hooks; `git push --no-verify` bypasses `pre-push`. Use deliberately, not to get unstuck.
 - Agents are also gated by an agent hook (core `scripts/guard/git-approval-guard.sh`, Claude adapter in `scripts/guard/adapters/claude/`) that asks before
   any commit or push and denies `--no-verify`. It backs up the gate; it does not replace it.

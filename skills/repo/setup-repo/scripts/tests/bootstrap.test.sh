@@ -207,14 +207,14 @@ decision="$(jq -nc --arg c 'git push' '{tool_name:"Bash",tool_input:{command:$c}
 assert_eq "installed approval gate asks on push" "ask" "$decision"
 
 q="$TMPROOT/privacy-chain"; go_bare "$q"
-mkdir -p "$q/scripts"; cp "$SCRIPTS/../../../../scripts/check-privacy.sh" "$q/scripts/"; commit_all "$q" privacy
+mkdir -p "$q/scripts"; cp "$SCRIPTS/../../../../scripts/check-privacy.sh" "$SCRIPTS/../../../../scripts/lib-privacy.sh" "$q/scripts/"; commit_all "$q" privacy
 apply "$q" --without skills >/dev/null
 ticket="AB""C-12"
 printf 'see %s\n' "$ticket" > "$q/net.txt"; git -C "$q" add -- net.txt
 git -C "$q" commit -q -m net >/dev/null 2>&1; assert_rc "existing privacy gate runs first in the git hook" 1 $?
 git -C "$q" reset -q
 qh="$TMPROOT/privacy-husky"; js_husky_gitlab "$qh"
-mkdir -p "$qh/scripts"; cp "$SCRIPTS/../../../../scripts/check-privacy.sh" "$qh/scripts/"; commit_all "$qh" privacy
+mkdir -p "$qh/scripts"; cp "$SCRIPTS/../../../../scripts/check-privacy.sh" "$SCRIPTS/../../../../scripts/lib-privacy.sh" "$qh/scripts/"; commit_all "$qh" privacy
 apply "$qh" --without skills >/dev/null
 assert_contains "husky chains the privacy gate" "$(cat "$qh/.husky/pre-commit")" "scripts/check-privacy.sh"
 assert_contains "husky checks the commit message" "$(cat "$qh/.husky/commit-msg")" "check-privacy.sh --message"
