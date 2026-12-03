@@ -43,7 +43,7 @@ export function probeOverflow() {
   return { scrollWidth: document.documentElement.scrollWidth, viewportWidth: document.documentElement.clientWidth };
 }
 
-export function probeLayoutShift(name, limits) {
+export function probeLayoutShift(_name, limits) {
   if (!PerformanceObserver.supportedEntryTypes.includes("layout-shift")) return null;
   return new Promise((resolve) => {
     let total = 0;
