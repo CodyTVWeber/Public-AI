@@ -1,6 +1,7 @@
 WAIT_MIN=60
 WAIT_MAX_RUNNING=300
 WAIT_MAX_IDLE=1200
+WAIT_STEP=30
 
 wait_file() {
   printf '%s.wait\n' "${1%.json}"
@@ -34,7 +35,7 @@ next_wait_s() {
   fi
   cap=$WAIT_MAX_IDLE
   ! pipeline_active "$2" || cap=$WAIT_MAX_RUNNING
-  prev=$((prev * 2))
+  prev=$((prev + WAIT_STEP))
   [ "$prev" -le "$cap" ] || prev=$cap
   [ "$prev" -ge "$WAIT_MIN" ] || prev=$WAIT_MIN
   printf '%s' "$prev"

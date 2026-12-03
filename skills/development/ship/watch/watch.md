@@ -40,7 +40,7 @@ Self-paced loop on one PR/MR, pre-merge only: the whole PR/MR, not just the pipe
 | Item | Rule |
 |---|---|
 | End time | `max-time=` (default `8h`); no unbounded loop: [loop-limits](../../../../rules/loop-limits.md) |
-| Adaptive wait | Any change (push, note, pipeline, state) → next tick in 1 min. Each quiet tick doubles the wait. Cap: 5 min while a pipeline runs or our push is pending; 20 min when green and waiting on humans. `mr-watch.sh` computes it as `next_wait_s` (flags `--min`, `--max-running`, `--max-idle`); never hand-pick the interval |
+| Adaptive wait | Any change (push, note, pipeline, state) → next tick in 1 min. Each quiet tick adds 30 s (60, 90, 120, ...). Cap: 5 min while a pipeline runs or our push is pending; 20 min when green and waiting on humans. `mr-watch.sh` computes it as `next_wait_s` (flags `--min`, `--max-running`, `--max-idle`, `--step`); never hand-pick the interval |
 | Fix rounds | Max 2, separate from the implement loop's 3. Still red → hand off with failing log |
 | Quiet ticks | Say nothing. Report only state changes, ≤3 lines |
 

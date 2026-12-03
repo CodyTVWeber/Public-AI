@@ -8,15 +8,15 @@ here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 
 usage() {
   cat <<'USAGE'
-usage: mr-watch.sh [number] [--peek] [--reset] [--min S] [--max-running S] [--max-idle S]
+usage: mr-watch.sh [number] [--peek] [--reset] [--min S] [--max-running S] [--max-idle S] [--step S]
        mr-watch.sh resolve <number> <thread-id> <sha>
        mr-watch.sh reopen <number> <thread-id>
 One watch tick: snapshot everything on the PR/MR that can change the code, ticket, or plan, and diff it against
 the previous tick (glab or gh). Read-only on the forge. number defaults to the open PR/MR of the current branch.
 Snapshot store: $PIR_WATCH_DIR, else <git dir>/pir-watch (untracked). --peek leaves it unchanged; --reset drops it.
 stdout: {first, done, actions[], changes[{kind, action, detail}], snapshot{...}, next_wait_s}
-next_wait_s: seconds to sleep before the next tick. First tick or any change: --min (60). Quiet tick: double the
-  previous wait, floor --min, cap --max-running (300) while the pipeline is running or pending, else --max-idle (1200).
+next_wait_s: seconds to sleep before the next tick. First tick or any change: --min (60). Quiet tick: previous
+  wait plus --step (30), floor --min, cap --max-running (300) while the pipeline is running or pending, else --max-idle (1200).
   The previous wait is kept next to the snapshot (--peek leaves it, --reset drops it). Flags are positive seconds.
 actions, ordered, each a reaction class:
   fix_ci           pipeline failed (new, new head, or new failed job); Sonar/quality-gate status turned failed
@@ -47,6 +47,7 @@ main() {
       --min) take_seconds WAIT_MIN "$@"; shift ;;
       --max-running) take_seconds WAIT_MAX_RUNNING "$@"; shift ;;
       --max-idle) take_seconds WAIT_MAX_IDLE "$@"; shift ;;
+      --step) take_seconds WAIT_STEP "$@"; shift ;;
       -*) usage >&2; exit 2 ;;
       *[!0-9]*) usage >&2; exit 2 ;;
       *) n=$1 ;;
