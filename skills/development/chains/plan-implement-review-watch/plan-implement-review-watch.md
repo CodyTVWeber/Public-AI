@@ -137,7 +137,7 @@ Pre-merge only: PR pipeline and review threads. Stops at merged or closed; never
 
 Behind base or conflicts: `skills/development/chains/plan-implement-review/scripts/integrate-plan.sh origin/<base>`; run its `command` only when strategy is merge or the user said so; rebase always asks first. Stacked branch: merge the parent into the child. Stack: `--stack b1,b2,...` plans only the bottom N (default 3); the rest come back as `deferred`, left alone (deep stacks burn tokens; the parent merges up when the lower MRs land).
 
-Interim note first (URL, gate result, evidence summary). Then run `watch <n>` with `fix-comments` (default `simple`: auto-fix simple review comments, report hard ones) and `max-time`. Final report held until last phase run stops or hands off.
+Interim note first (URL, gate result, evidence summary). Then run `watch <n>` with `fix-comments` (default `simple`: auto-fix simple review comments; hard ones are asked on their thread, [Hard flow](../../ship/watch/references/comment-triage.md#hard-flow)) and `max-time`. Final report held until last phase run stops or hands off.
 
 **Overlap with V.** Order stays verify → watch, but watch may start while verify is still running: pre-merge pipeline and threads are independent of proof. Only watch tasks overlap. Marking ready for review or merging still needs V done (`done` from `verdict.sh --phase verify`); `watch` itself never merges or marks ready. Verify pushes during overlap are ordinary pushes the watch tick sees. Run is not complete until both stop.
 

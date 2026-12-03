@@ -13,6 +13,7 @@ Low-risk or no-risk repo: do the work, then ship it. No confirmation round.
 - Ambiguity the code, docs, and history cannot settle
 - A red line in `AGENTS.md` (privacy, force push, hook bypass)
 - Legal, privacy, or licensing doubt
+- A review item (PR/MR thread) needs the user: ask on that thread, one chat line linking it ([external-system-writes](conversation/external-system-writes.md))
 - A failing check: fix it first ([chase-root-cause](chase-root-cause.md)); ask only when this agent cannot
 
 ## Never
