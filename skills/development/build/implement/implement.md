@@ -81,7 +81,7 @@ Not for: investigation with no code change; plan-only docs (`/write-plan`).
 | `role` | Writes | Does not write |
 | --- | --- | --- |
 | `atdd` | Writer=`atdd` ATDD from outside the app (`system` + `api`: UI, API, contracts) | Product code, unit tests, plan-folder scripts |
-| `script` | Plan sibling folder: `kinds.json`, `*.sh`, `evidence.md` | Product code, tests |
+| `script` | Plan sibling folder: `kinds.json`, `*.sh`, `evidence.md`; `try-it.sh` when Verification names a Try it script ([platter](../verify-change/references/platter.md)) | Product code, tests |
 | `feature` | Product code and **unit** tests | Top-of-pyramid tests and plan-folder scripts when those roles exist |
 
 Pyramid rows are observables, not internals ([pyramid](../verify-change/references/pyramid.md)). They should not change when implementation does. ATDD role may leave tests red until feature lands.
@@ -106,7 +106,7 @@ Pyramid rows are observables, not internals ([pyramid](../verify-change/referenc
    - Local commits serve recovery. "Implemented" needs no remote update until push requested.
 6. **Prove it for reviewer.** If this PIR run's phases include `verify`, skip capture and skip writing the plan-folder recipe; atdd/script implementers and the verify phase own that. Otherwise follow [`verify-change`](../verify-change/verify-change.md).
    - No runtime behavior (docs, comments, rename, formatting): **no behavior change** line; no screenshots or scripts.
-   - Screen look → before/after images. Behavior (click, type, motion, sequence) → short video. Backend → curl or http block (+ HTTP file when the call sends a body or headers), response, trace or log. Database → read-only query + result. Edge function → plan-folder script prints HTTP status, body fragment, and `pass` or `fail`. Runtime change → [platter](../verify-change/references/platter.md) (Where, Diagram, Proof, Try it; images and/or video for UI).
+   - Screen look → before/after images. Behavior (click, type, motion, sequence) → short video. Backend → curl or http block (+ HTTP file when the call sends a body or headers), response, trace or log. Database → read-only query + result. Edge function → plan-folder script prints HTTP status, body fragment, and `pass` or `fail`. Runtime change → [platter](../verify-change/references/platter.md) (Where, Diagram, Proof, Try it as a paste-and-run block or `try-it.sh`; images and/or video for UI).
    - Before = base branch built from fresh clone in `/tmp/pir-<topic>/before/` (never feature branch). After = branch tip.
    - Captures → `/tmp/pir-<topic>/evidence/`, never in repo. Open every file: blank, error, or identical before/after frames = failed capture.
    - Attach on PR/MR. GitLab: `skills/development/build/implement/scripts/upload-evidence.mjs`. Comments carry prefix `🤖 _Posted by <AI assistant> (AI) on behalf of @<user>_`. Orchestrator posts unless run pre-authorized the implementer.
