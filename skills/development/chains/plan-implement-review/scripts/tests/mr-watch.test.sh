@@ -169,6 +169,46 @@ jcheck "closed is done" .done true
 
 no_mutations "gitlab read-only"
 
+disc_state() {
+  jq -n --argjson resolved "$1" --arg last "$2" '[{id: "d1", notes: ([
+    {id: 1, system: false, resolvable: true, resolved: $resolved, author: {username: "alice"},
+     position: {new_path: "src/a.kt", new_line: 12}, body: "please rename this"}]
+    + (if $last == "me" then [{id: 2, system: false, resolvable: true, resolved: $resolved, author: {username: "me"}, body: "fixed"}] else [] end))}]' >"$stubs/discussions.json"
+}
+calls() { grep -c -e "$1" "$stubs/calls.log" || true; }
+
+base_mr
+: >"$stubs/calls.log"
+disc_state false alice
+tick --reset
+jcheck "resolve flow starts with the open thread" .actions '["triage_comments"]'
+run "$mw" resolve 7 d1 aaa111
+check "resolve exit" 0 "$rc"
+check "resolve sends PUT resolved=true" 1 "$(calls 'api --method PUT projects/:id/merge_requests/7/discussions/d1 -f resolved=true')"
+check "resolve records the sha" '{"d1":"aaa111"}' "$(cat "$PIR_WATCH_DIR"/*-7.resolved.json)"
+disc_state true me
+tick
+jcheck "resolved thread is reported" '[.actions, [.changes[].kind]]' '[["report_only"],["thread_resolved"]]'
+disc_state false me
+tick
+jcheck "reopened thread triages even when ours is last" '[.actions, [.changes[].kind], .changes[0].detail[0].id]' '[["triage_comments"],["thread_reopened"],"d1"]'
+tick
+jcheck "reopened thread is not re-reported" .actions '[]'
+disc_state true me
+tick
+tweak '.head_pipeline.status = "failed"'
+echo '[{"id": 101, "name": "lint", "status": "failed", "allow_failure": false}]' >"$stubs/jobs.json"
+tick
+jcheck "failed pipeline on the resolved sha asks for a reopen" '[.changes[] | select(.kind == "resolved_fix_failed") | .detail]' '[[{"id":"d1","sha":"aaa111"}]]'
+run "$mw" reopen 7 d1
+check "reopen exit" 0 "$rc"
+check "reopen sends resolved=false" 1 "$(calls 'discussions/d1 -f resolved=false')"
+check "reopen clears the record" '{}' "$(cat "$PIR_WATCH_DIR"/*-7.resolved.json)"
+run "$mw" resolve 7 d1
+check "resolve needs a sha" 2 "$rc"
+run "$mw" reopen abc d1
+check "reopen needs a number" 2 "$rc"
+
 touch "$stubs/cli.fail"
 run "$mw"
 check "cli failure exit" 3 "$rc"
@@ -232,5 +272,21 @@ gtweak '.state = "MERGED"'
 tick
 jcheck "github merged is done" .done true
 no_mutations "github read-only"
+
+: >"$stubs/calls.log"
+run "$mw" resolve 12 t1 g2
+check "github resolve exit" 0 "$rc"
+check "github resolve mutation" 1 "$(calls 'resolveReviewThread')"
+run "$mw" reopen 12 t1
+check "github reopen mutation" 1 "$(calls 'unresolveReviewThread')"
+gtweak '.state = "OPEN"'
+tick
+set_resolved() { jq --argjson r "$1" '.data.repository.pullRequest.reviewThreads.nodes[0] += {isResolved: $r, firstc: {nodes: [{author: {login: "dana"}}]}}' "$stubs/gh_graphql.json" >"$stubs/t.tmp" && mv "$stubs/t.tmp" "$stubs/gh_graphql.json"; }
+set_resolved true
+tick
+jcheck "github resolved thread reported" '[.actions, [.changes[].kind]]' '[["report_only"],["thread_resolved"]]'
+set_resolved false
+tick
+jcheck "github reopened thread triages" '[.actions, [.changes[].kind]]' '[["triage_comments"],["thread_reopened"]]'
 
 finish

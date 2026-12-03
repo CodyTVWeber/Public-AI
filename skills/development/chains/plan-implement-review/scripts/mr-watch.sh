@@ -8,6 +8,8 @@ here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 usage() {
   cat <<'USAGE'
 usage: mr-watch.sh [number] [--peek] [--reset]
+       mr-watch.sh resolve <number> <thread-id> <sha>
+       mr-watch.sh reopen <number> <thread-id>
 One watch tick: snapshot everything on the PR/MR that can change the code, ticket, or plan, and diff it against
 the previous tick (glab or gh). Read-only on the forge. number defaults to the open PR/MR of the current branch.
 Snapshot store: $PIR_WATCH_DIR, else <git dir>/pir-watch (untracked). --peek leaves it unchanged; --reset drops it.
@@ -21,12 +23,18 @@ actions, ordered, each a reaction class:
 Threads whose last note is ours are waiting on a human: kept in snapshot.threads (waiting: true), never an action.
 Metadata (title, labels, ...) is baseline on the first tick. Empty actions: sleep. done: merged or closed.
 Commits are foreign when the author email differs from git user.email. General notes are always hard: report them.
+  thread_reopened  (triage_comments) a thread we or anyone resolved is unresolved again; never re-resolve without a new fix
+  thread_resolved  (report_only) a thread left the unresolved list
+  resolved_fix_failed (triage_comments) the pipeline of the sha we resolved a thread on failed: reopen and reply
+resolve / reopen: the only writes. resolve marks the thread resolved and records {thread-id: sha} next to the
+snapshot; reopen undoes it. Call resolve only after the push and the attributed reply (docs: comment-triage).
 exit: 0 ok, 2 usage, 3 precondition (no CLI, not authenticated, no PR/MR found)
 USAGE
 }
 
 main() {
   local n="" peek=0 reset=0 arg
+  case "${1:-}" in resolve | reopen) thread_cmd "$@"; return ;; esac
   for arg in "$@"; do
     case "$arg" in
       -h | --help) usage; exit 0 ;;
@@ -46,15 +54,46 @@ tick() {
   local n=$1 peek=$2 reset=$3 core extra snap file prev result
   core=$("$here/mr-state.sh" ${n:+"$n"}) || exit $?
   n=$(jq -r .number <<<"$core")
-  extra=$(extra_json "$n")
+  extra=$(extra_json "$n" | jq -c --argjson ours "$(ours_json "$(snapshot_file "$n")")" '. + {resolved_by_us: $ours}')
   snap=$(snapshot_json "$core" "$extra")
   file=$(snapshot_file "$n")
-  [ "$reset" -eq 0 ] || rm -f "$file"
+  [ "$reset" -eq 0 ] || rm -f "$file" "$(ours_file "$file")"
   prev=null
   [ ! -f "$file" ] || prev=$(cat "$file")
   result=$(diff_json "$prev" "$snap" "$(git config user.email || true)")
   [ "$peek" -eq 1 ] || save_snapshot "$file" "$snap"
   printf '%s\n' "$result"
+}
+
+thread_cmd() {
+  local verb=$1 n id sha file
+  shift
+  n=${1:-} id=${2:-} sha=${3:-}
+  case "$n" in "" | *[!0-9]*) usage >&2; exit 2 ;; esac
+  [ -n "$id" ] || { usage >&2; exit 2; }
+  [ "$verb" = reopen ] || [ -n "$sha" ] || { usage >&2; exit 2; }
+  forge_init
+  forge_need_cli
+  file=$(ours_file "$(snapshot_file "$n")")
+  if [ "$verb" = resolve ]; then
+    forge_resolve_thread "$n" "$id" || die 3 "could not resolve thread $id"
+    jq -c --arg id "$id" --arg sha "$sha" '. + {($id): $sha}' <<<"$(ours_json "$(snapshot_file "$n")")" >"$file.tmp"
+  else
+    forge_reopen_thread "$n" "$id" || die 3 "could not reopen thread $id"
+    jq -c --arg id "$id" 'del(.[$id])' <<<"$(ours_json "$(snapshot_file "$n")")" >"$file.tmp"
+  fi
+  mv "$file.tmp" "$file"
+  jq -nc --arg v "$verb" --arg id "$id" --arg sha "$sha" '{($v): $id, sha: $sha}'
+}
+
+ours_file() {
+  printf '%s.resolved.json\n' "${1%.json}"
+}
+
+ours_json() {
+  local file
+  file=$(ours_file "$1")
+  if [ -f "$file" ]; then cat "$file"; else echo '{}'; fi
 }
 
 snapshot_file() {

@@ -95,3 +95,21 @@ forge_list_open() {
 forge_number_for_branch() {
   forge_list_open | jq -r --arg b "$1" 'map(select(.branch == $b)) | .[0].number // empty'
 }
+
+forge_resolve_thread() {
+  forge_set_thread "$1" "$2" true
+}
+
+forge_reopen_thread() {
+  forge_set_thread "$1" "$2" false
+}
+
+forge_set_thread() {
+  local n=$1 id=$2 on=$3 mutation=unresolveReviewThread
+  if [ "$FORGE" = gitlab ]; then
+    glab api --method PUT "projects/:id/merge_requests/$n/discussions/$id" -f resolved="$on" >/dev/null
+  else
+    [ "$on" != true ] || mutation=resolveReviewThread
+    gh api graphql -f query="mutation(\$id:ID!){$mutation(input:{threadId:\$id}){thread{isResolved}}}" -F id="$id" >/dev/null
+  fi
+}

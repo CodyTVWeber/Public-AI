@@ -7,7 +7,7 @@ SNAPSHOT_JQ='
      ticket_keys: ([($x.title // "") + " " + ($x.description // "") | scan("[A-Z][A-Z0-9]+-[0-9]+")] | unique),
      labels: ($x.labels | sort), draft: $x.draft, target: $x.target, me: $x.me,
      reviewers: ($x.reviewers | sort), approvals: ($x.approvals | sort), checks: $x.checks,
-     commits: $x.commits}'
+     commits: $x.commits, resolved_threads: ($x.resolved_threads // []), resolved_by_us: ($x.resolved_by_us // {})}'
 
 DIFF_JQ='
   def chg($kind; $action; $detail): {kind: $kind, action: $action, detail: $detail};
@@ -21,10 +21,14 @@ DIFF_JQ='
                pipeline: {status: null, failed_jobs: []}, threads: [], notes: [], checks: [], commits: [],
                labels: [], reviewers: [], approvals: [], ticket_keys: []}) as $p
   | $cur as $c
+  | ($p.resolved_threads // []) as $pres
+  | ($c.resolved_threads // []) as $cres
+  | ($c.pipeline.status == "failed" and ($p.pipeline.status != "failed" or $p.head_sha != $c.head_sha
+      or (gained($c.pipeline.failed_jobs; $p.pipeline.failed_jobs) | length) > 0)) as $newfail
+  | [$c.threads[] | select(.id as $i | $pres | index($i))] as $reopened
   | ([$p.threads[] | {key: .id, value: .last_author}] | from_entries) as $seen
   | [ (if $c.state != "open" and $p.state != $c.state then chg("state"; "report_only"; $c.state) else empty end),
-      (if $c.pipeline.status == "failed" and ($p.pipeline.status != "failed" or $p.head_sha != $c.head_sha
-          or (gained($c.pipeline.failed_jobs; $p.pipeline.failed_jobs) | length) > 0)
+      (if $newfail
        then chg("pipeline_failed"; "fix_ci"; $c.pipeline.failed_jobs)
        elif ($first | not) and $c.pipeline.status != $p.pipeline.status and ($c.pipeline.status | IN("success", "canceled"))
        then chg("pipeline"; "report_only"; $c.pipeline.status) else empty end),
@@ -34,8 +38,16 @@ DIFF_JQ='
          | select((.email // "" | ascii_downcase) != $me_email) | .sha[0:8]]) as $other
        | if ($first | not) and ($other | length) > 0 then chg("head_moved_by_other"; "integrate"; $other) else empty end),
       (([$c.threads[] | select(.waiting | not) | select($seen[.id] != .last_author)
+         | select(.id as $i | $pres | index($i) | not)
          | {id, author, file, line, last_author, new: (.id as $i | $seen | has($i) | not)}]) as $act
        | if ($act | length) > 0 then chg("threads"; "triage_comments"; $act) else empty end),
+      (if ($reopened | length) > 0
+       then chg("thread_reopened"; "triage_comments"; [$reopened[] | {id, author, file, line}]) else empty end),
+      (([$p.threads[] | select(.id as $i | $cres | index($i)) | .id]) as $done
+       | if ($done | length) > 0 then chg("thread_resolved"; "report_only"; $done) else empty end),
+      (([($c.resolved_by_us // {}) | to_entries[] | select(.value[0:8] == ($c.head_sha // "")[0:8])
+         | select(.key as $k | $cres | index($k)) | {id: .key, sha: .value}]) as $bad
+       | if $newfail and ($bad | length) > 0 then chg("resolved_fix_failed"; "triage_comments"; $bad) else empty end),
       (([$c.notes[] | select(.id as $i | ($p.notes | map(.id) | index($i)) | not) | {id, author, body}]) as $new
        | if ($new | length) > 0 then chg("general_notes"; "triage_comments"; $new) else empty end),
       (if needs($c) and ((needs($p) | not) or $c.behind_target > $p.behind_target or ($c.conflicts and ($p.conflicts | not)))

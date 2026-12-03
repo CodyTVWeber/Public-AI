@@ -11,6 +11,8 @@
 | `needs_integrate` | `integrate` | conflicts, behind target, or `need_rebase` appeared or got worse |
 | `head_moved_by_other` | `integrate` | new commits whose author email is not `git user.email` |
 | `title`, `description`, `ticket_keys`, `target` | `replan` | edited, a ticket key in title or description added or dropped, base branch changed |
+| `thread_reopened`, `resolved_fix_failed` | `triage_comments` | a resolved thread is unresolved again (even when our note is last); the pipeline of the sha we resolved a thread on failed |
+| `thread_resolved` | `report_only` | a thread left the unresolved list |
 | `labels`, `draft`, `reviewers`, `approvals` | `report_only` | changed; approvals show added and revoked |
 | `pipeline`, `state` | `report_only` | pipeline went green or canceled; merged or closed (`done: true`) |
 

@@ -21,7 +21,7 @@ Self-paced loop on one PR/MR, pre-merge only: the whole PR/MR, not just the pipe
 |---|---|
 | `fix_ci`, looks like a flake | Read `ci-failure-tail.sh`, retry once |
 | `fix_ci`, real (also a failed quality gate) | Hand log to the implementer (same agent), re-run review regression gate, push. Counts as a fix round |
-| `triage_comments` | Triage (below). A thread whose last note is ours waits on a human: no action. General notes are hard: ask in a new note ([Hard flow](references/comment-triage.md#hard-flow)) |
+| `triage_comments` | Triage (below). A thread whose last note is ours waits on a human: no action. A reopened thread (`thread_reopened`) is open work; `resolved_fix_failed` → reopen, reply, fix. General notes are hard: ask in a new note ([Hard flow](references/comment-triage.md#hard-flow)) |
 | `integrate` | Someone else pushed: `git fetch`, merge the remote branch into the clone, re-run the regression gate. Behind or conflicts: `skills/development/chains/plan-implement-review/scripts/integrate-plan.sh origin/<base>` (order: `--strategy`, `PIR_INTEGRATE`, `.ai/integrate`, user `public-ai/integrate`, default merge). Run its `command` only when strategy is merge or the user said so; rebase always asks first. Stacked branch: merge the parent into the child. `--stack b1,b2,...` plans only the bottom N (default 3), the rest come back `deferred`. Never force-push |
 | `replan` | Title, description, ticket key, or target changed: re-read the plan against the new ask, tell the user what moved, ask before changing scope |
 | `report_only` | Report in ≤3 lines (labels, draft, reviewers, approvals, green pipeline) |
@@ -31,7 +31,7 @@ Self-paced loop on one PR/MR, pre-merge only: the whole PR/MR, not just the pipe
 
 ## Comment triage
 
-`fix-comments=simple` (default) | `yes` | `no`. On `triage_comments` run `triage-comments.sh <n>`, then follow [comment-triage](references/comment-triage.md): simple → fix and reply, hard → ask the user on the thread ([Hard flow](references/comment-triage.md#hard-flow)), then keep watching for the reply; unsure → hard. Counts toward the 2 fix rounds.
+`fix-comments=simple` (default) | `yes` | `no`. On `triage_comments` run `triage-comments.sh <n>`, then follow [comment-triage](references/comment-triage.md): simple → fix, reply, resolve the thread, hard → ask the user on the thread ([Hard flow](references/comment-triage.md#hard-flow)), then keep watching for the reply; unsure → hard. Counts toward the 2 fix rounds.
 
 ## Cadence and budget
 
@@ -50,10 +50,10 @@ Self-paced loop on one PR/MR, pre-merge only: the whole PR/MR, not just the pipe
 ## Never
 
 - Merge, approve, mark ready, force-push, or push a target merge-in without being asked
-- Resolve a thread a person opened, unless asked
+- Resolve a hard or decision thread, a thread with a question awaiting the human, or any thread without a pushed fix and reply (simple-fixed threads: [comment-triage](references/comment-triage.md)); never re-resolve a thread a human reopened without a new fix
 - Post externally without an attribution prefix (e.g. `🤖 _Posted by <AI assistant> (AI) on behalf of @<user>_`)
 - Re-title with a second `Draft:` prefix (`--draft` already adds it)
 
 ## Report
 
-PR/MR URL · last pipeline state · comments auto-fixed (n) · awaiting human (n, who) · fix rounds used.
+PR/MR URL · last pipeline state · comments auto-fixed (n) · resolved (n) · awaiting human (n, who) · fix rounds used.

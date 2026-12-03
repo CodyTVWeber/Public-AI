@@ -68,7 +68,7 @@ Optional args:
 | `scripts/pr-find.sh` | Open PR/MR for a head or topic: `reuse` / `conflict` / `create` (never creates) |
 | `scripts/diff-scope.sh` | Docs/UI/backend/DB/test-only flags from changed paths |
 | `scripts/mr-state.sh` | PR/MR state, pipeline, human threads, behind count, `next` action |
-| `scripts/mr-watch.sh` | One watch tick: snapshot of everything on the PR/MR, diff vs the last tick, `actions` (`fix_ci`, `triage_comments`, `integrate`, `replan`, `report_only`) |
+| `scripts/mr-watch.sh` | One watch tick: snapshot of everything on the PR/MR, diff vs the last tick, `actions` (`fix_ci`, `triage_comments`, `integrate`, `replan`, `report_only`); `resolve`/`reopen <n> <thread-id> [sha]` set a thread state |
 | `scripts/triage-comments.sh` | Tags unresolved human threads `simple` (auto-fix) or `hard` (report); unsure is hard; a `?` with a stated fix is simple; `followup` flags Public AI asks |
 | `scripts/ci-failure-tail.sh` | Trimmed log tail of a failed CI job |
 | `scripts/branch-behind.sh` | Behind/ahead and merge-conflict probe without touching the working tree |

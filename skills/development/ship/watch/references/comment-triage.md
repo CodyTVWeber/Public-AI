@@ -11,7 +11,9 @@ Generated file (OpenAPI/Orval output, codegen dir): its comments come from the s
 
 Thread `followup: true` means the ask also names Public AI or a skill/rule change: fix the code now, then report the follow-up to the user; it never makes a thread hard.
 
-Fix flow: same implementer (orchestrator for one-liners; batch simple comments into one round) → `regression-gate.sh` failed-first or narrowed tests for touched files → commit `fix: <ask> (review)` → push feature branch, never force → reply on the thread: attribution prefix, commit sha, one line. Counts toward the 2 fix rounds.
+Fix flow: same implementer (orchestrator for one-liners; batch simple comments into one round) → `regression-gate.sh` failed-first or narrowed tests for touched files → commit `fix: <ask> (review)` → push feature branch, never force → reply on the thread: attribution prefix, commit sha, one line → resolve it (`mr-watch.sh resolve <n> <thread-id> <sha>`; allowed by the standing exception in [external-system-writes](../../../../../rules/conversation/external-system-writes.md)). Order: push → reply → resolve. Counts toward the 2 fix rounds.
+
+Resolve only simple-fixed threads, only after the push and the reply landed. Never resolve: hard threads, "no change" or decision replies, questions awaiting the human, a thread whose push failed. The pipeline of the fix sha fails (`resolved_fix_failed`) → `mr-watch.sh reopen <n> <thread-id>`, reply with the failure, fix. A human reopens a thread (`thread_reopened`) → it is `triage_comments` again; never re-resolve without a new fix.
 
 ## Hard flow
 
