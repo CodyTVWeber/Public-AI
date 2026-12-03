@@ -46,7 +46,7 @@ Write inside these budgets while editing. pre-push and MR creation fail when any
 
 ## Stacks: one ticket, safest first
 
-A stack merges bottom to top. Integrate (merge the parent into the child) only the bottom 3 per pass, configurable; defer the rest: deep stacks burn tokens, and the parent merges up when the lower MRs land. `integrate-plan.sh --stack` plans it.
+A stack merges bottom to top. Integrate (merge the parent into the child) only the bottom 3 per pass, configurable; defer the rest: deep stacks burn tokens, and the parent merges up when the lower MRs land. `integrate-plan.sh` plans it; the stack comes from the forge (`stack-discover.sh`), never a list in the MR.
 
 **Scope: one ticket, never across**
 

@@ -11,6 +11,13 @@ add_stack() {
   done
 }
 
+discover_stack() {
+  local found
+  found=$("$here/stack-discover.sh" 2>/dev/null) || return 0
+  jq -e '(.stack | length) > 1 and (.forks | length) == 0' <<<"$found" >/dev/null || return 0
+  add_stack "$(jq -r '.stack | map(.branch) | join(",")' <<<"$found")"
+}
+
 check_depth() {
   case "$1" in
     "" | *[!0-9]* | 0*) die 2 "integrate depth must be a positive integer (got '$1' from $2)" ;;

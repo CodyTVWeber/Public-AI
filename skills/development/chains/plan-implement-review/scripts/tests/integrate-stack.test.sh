@@ -15,6 +15,8 @@ commit_on() {
   git commit -q -m "$1"
 }
 
+make_stub_clis
+touch "$stubs/cli.fail"
 mk_repo "$tmp" "https://gitlab.example.test/grp/proj"
 cd "$tmp/work"
 git checkout -q -b s1 origin/main
@@ -126,5 +128,31 @@ check "depth flag without value exit" 2 "$rc"
 run "$ip" --stack , origin/main
 check "empty stack exit" 0 "$rc"
 jcheck "empty stack list is the single-branch plan" 'has("stack")' false
+
+git checkout -q s2
+cat >"$stubs/mr_list.json" <<'JSON'
+[{"iid": 1, "web_url": "u1", "source_branch": "s1", "title": "One", "target_branch": "main"},
+ {"iid": 2, "web_url": "u2", "source_branch": "s2", "title": "Two", "target_branch": "s1"},
+ {"iid": 3, "web_url": "u3", "source_branch": "s3", "title": "Three", "target_branch": "s2"}]
+JSON
+rm "$stubs/cli.fail"
+run "$ip" origin/main
+check "discovered stack exit" 0 "$rc"
+jcheck "stack omitted: forge supplies it" '[.stack[].branch]' '["s1","s2","s3"]'
+run "$ip" --stack s1 origin/main
+jcheck "explicit stack wins over discovery" '[.stack[].branch]' '["s1"]'
+
+cat >"$stubs/mr_list.json" <<'JSON'
+[{"iid": 1, "web_url": "u1", "source_branch": "s1", "title": "One", "target_branch": "main"},
+ {"iid": 2, "web_url": "u2", "source_branch": "s2", "title": "Two", "target_branch": "s1"},
+ {"iid": 4, "web_url": "u4", "source_branch": "s4", "title": "Four", "target_branch": "s1"}]
+JSON
+git checkout -q s1
+run "$ip" origin/main
+jcheck "forked stack falls back to the plain plan" 'has("stack")' false
+
+touch "$stubs/cli.fail"
+run "$ip" origin/main
+jcheck "no forge falls back to the plain plan" 'has("stack")' false
 
 finish

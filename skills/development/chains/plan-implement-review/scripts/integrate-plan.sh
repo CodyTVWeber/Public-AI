@@ -16,6 +16,8 @@ warning "rewrites pushed history": strategy rebase and the upstream branch has c
 strategy, first hit wins: --strategy flag | env PIR_INTEGRATE | repo file .ai/integrate (one word) |
   ${XDG_CONFIG_HOME:-$HOME/.config}/public-ai/integrate | merge
 Stacked branches: merge the parent into the child.
+--stack omitted: the open stack of the current branch comes from stack-discover.sh (forge, never a copy); used when it
+  has 2+ branches and no fork. No CLI, no PR/MR, or a fork: the plain single-branch plan.
 --stack b1,b2,...  (or repeated --branch) bottom-up: b1 targets <target>, each next targets the one below.
   Adds depth, stack [{branch, target, behind, ahead, conflicts, needed, command[, warning]}] for the first N
   branches, and deferred [branches beyond N], left alone this pass. needed above the bottom is true when
@@ -43,6 +45,7 @@ main() {
   git_init
   [ -n "$strategy" ] || strategy=$(configured_strategy)
   bb=$("$here/branch-behind.sh" "$target") || exit $?
+  [ "${#STACK[@]}" -gt 0 ] || discover_stack
   [ "${#STACK[@]}" -gt 0 ] || { plan_json "$strategy" "$bb"; return 0; }
   [ -n "$depth" ] || depth=$(configured_depth)
   stack_plan "$strategy" "$bb" "$depth"

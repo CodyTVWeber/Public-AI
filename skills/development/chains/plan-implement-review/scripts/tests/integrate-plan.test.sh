@@ -9,6 +9,8 @@ unset PIR_INTEGRATE
 mkdir -p "$HOME" "$XDG_CONFIG_HOME/public-ai"
 user_file="$XDG_CONFIG_HOME/public-ai/integrate"
 
+make_stub_clis
+touch "$stubs/cli.fail"
 mk_repo "$tmp" "https://gitlab.example.test/grp/proj"
 cd "$tmp/work"
 git checkout -q -b feat/one
