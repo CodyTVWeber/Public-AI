@@ -46,6 +46,24 @@ eq "question with a fix but no line is hard" "$(one 'Why? Clean code says helper
 eq "fix word does not beat a hard signal" "$(one 'Extract a helper? This changes behavior for old clients')" '["hard"]'
 eq "long ask without a fix is hard" "$(one "Please look: $(printf 'x%.0s' $(seq 1 200))")" '["hard"]'
 
+c4='Definitions should be below usages. Clean code says constants and companion objects go at the bottom.'
+c5='Helper functions down to bottom. Clean code.'
+c6='Repository implies DB. This calls an external service, rename it to Gateway everywhere it is used. Add this to the rules.'
+c7='Keywords like "fetch" mean an external call; "find" and "get" mean a local lookup.'
+c8='Ban comments. If something needs communicating, put it in AGENTS.md or make it self-documenting.'
+fup() { thread t "${2:-src/a.kt}" "${3:-4}" "$1" | triage | jq -c '.threads[0].followup'; }
+eq "definitions below usages is simple" "$(one "$c4" src/a.kt 9)" '["simple"]'
+eq "definitions below usages asks a rule" "$(fup "$c4")" 'true'
+eq "helpers to the bottom is simple" "$(one "$c5" src/a.kt 9)" '["simple"]'
+eq "repository implies db is hard" "$(one "$c6" src/a.kt 9)" '["hard"]'
+eq "repository implies db asks a rule" "$(fup "$c6")" 'true'
+eq "keywords naming is hard" "$(one "$c7" src/a.kt 9)" '["hard"]'
+eq "keywords naming asks a rule" "$(fup "$c7")" 'true'
+eq "comment ask on a generated model is hard" "$(one "$c8" src/api/model/rate.ts 3)" '["hard"]'
+eq "generated reason" "$(thread t src/api/model/rate.ts 3 "$c8" | triage | jq -r '.threads[0].why')" 'generated file: fix at the source or no change'
+eq "same ask on a hand-written file is not generated" "$(thread t src/rate.ts 3 "$c8" | triage | jq -r '.threads[0].why | startswith("generated")')" 'false'
+eq "generated dir is hard" "$(one 'typo here' src/generated/api.ts 3)" '["hard"]'
+
 two="$( { thread a src/a.txt 4 'nit: rename this'; thread b src/a.txt 4 'typo here'; } | triage | classes)"
 eq "competing asks on one line are hard" "$two" '["hard","hard"]'
 mixed="$( { thread a src/a.txt 4 'nit: rename this'; thread b src/b.txt 4 'typo here'; thread c src/b.txt 9 'why this?'; } | triage)"
