@@ -37,3 +37,5 @@ ln -sfn <path-to-this-repo>/skills/development/shared/ui-craft ~/.agents/skills/
 | `references/figma-fidelity.md` | Design frame check and authority levels |
 | `references/interface-cheatsheet.md` | Surface, motion, type, color, access, copy details |
 | `scripts/check-ui-lists.mjs` | Validates `.ai/ui/` lists |
+| `scripts/ui-capture.mjs` | Renders URLs per viewport and scheme: PNGs plus findings JSON ([verify-ui](../../build/verify-ui/verify-ui.md), [monitor-ui](../../ship/monitor-ui/monitor-ui.md)) |
+| `scripts/ui-diff.mjs` | Two PNGs → changed ratio, verdict, diff PNG |

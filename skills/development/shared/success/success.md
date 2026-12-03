@@ -17,7 +17,7 @@ description: Whether a UI or database change succeeded, as one predicate both ve
 | client | noted |
 | edge | noted |
 
-Defined types get a sub-skill under `build/` or `ship/`. Noted types stay in the parent playbook with the route and evidence from `define.sh`.
+Defined types get a sub-skill under `build/` or `ship/`. UI screens render through `../ui/scripts/ui-capture.mjs` and `ui-diff.mjs` in both. Noted types stay in the parent playbook with the route and evidence from `define.sh`.
 
 ## Script
 
