@@ -13,11 +13,13 @@ Mechanical privacy gate for this repo (see PRIVACY.md).
   --range REV     added lines, file names, commit messages and binaries of REV, for example
                   @{u}..HEAD; "auto" picks @{u}..HEAD, else origin/<default>..HEAD, else HEAD's
                   last commit; used by the pre-push hook
-  --strict        a missing local patterns file blocks (exit 1)
+  --strict        no patterns file at all blocks (exit 1)
 Install as git hooks:  scripts/install-hooks.sh
-Local patterns: the untracked file <git-dir>/info/privacy-patterns, one extended regex per line, blank
-     and # lines ignored; matches block like the built-in checks. A missing file warns on stderr on
-     every run, and blocks with --strict, PRIVACY_REQUIRE_PATTERNS=1, or a root .mr-size line `risk: none`.
+Local patterns: the user-level file ${PUBLIC_AI_PRIVACY_PATTERNS:-${XDG_CONFIG_HOME:-$HOME/.config}/public-ai/privacy-patterns}
+     (shared by every clone; create it once) and the untracked per-clone <git-dir>/info/privacy-patterns.
+     One extended regex per line, blank and # lines ignored; both apply when both exist; matches block like
+     the built-in checks. Pattern text is never printed. Neither file warns on stderr on every run, and blocks
+     with --strict, PRIVACY_REQUIRE_PATTERNS=1, or a root .mr-size line `risk: none`.
 Binaries: files git reports as binary, and png jpg jpeg gif webp pdf zip gz ico mov mp4 docx xlsx,
      block unless the path is a line of .privacyallow-binaries. Review them by hand first.
 CSS values (font-size:1.6rem, line-height:1.25) are not image-tag pins.
@@ -87,22 +89,36 @@ range=()
 LOCAL_PATTERN=""
 TRAILERS=0
 patterns_file="$(git rev-parse --git-path info/privacy-patterns)"
+user_patterns_file="${PUBLIC_AI_PRIVACY_PATTERNS:-${XDG_CONFIG_HOME:-${HOME:-}/.config}/public-ai/privacy-patterns}"
 source_cmd=(git diff --cached)
 
-load_local_patterns() {
-  local p
-  if [ ! -f "$patterns_file" ]; then
-    echo "check-privacy: warning: no local patterns file at $patterns_file; employer and hostname checks are generic only" >&2
-    [ "$strict" = 1 ] || return 0
-    echo "check-privacy: BLOCKED: --strict needs $patterns_file" >&2
-    exit 1
-  fi
-  LOCAL_PATTERN="$(grep -Ev '^[[:space:]]*(#|$)' "$patterns_file")"
+existing_pattern_files() {
+  local f
+  for f in "$patterns_file" "$user_patterns_file"; do
+    [ ! -f "$f" ] || printf '%s\n' "$f"
+  done
+}
+
+validate_pattern_file() {
+  local f="$1" p
   while IFS= read -r p; do
     [ -z "$p" ] && continue
     printf '' | grep -E -e "$p" > /dev/null 2>&1
-    [ $? -le 1 ] || { echo "check-privacy: BLOCKED: invalid regex in $patterns_file" >&2; exit 1; }
-  done <<< "$LOCAL_PATTERN"
+    [ $? -le 1 ] || { echo "check-privacy: BLOCKED: invalid regex in $f" >&2; exit 1; }
+  done < <(grep -Ev '^[[:space:]]*(#|$)' "$f")
+}
+
+load_local_patterns() {
+  local f files=()
+  while IFS= read -r f; do files+=("$f"); done < <(existing_pattern_files)
+  if [ "${#files[@]}" -eq 0 ]; then
+    echo "check-privacy: warning: no local patterns file at $patterns_file or $user_patterns_file; employer and hostname checks are generic only" >&2
+    [ "$strict" = 1 ] || return 0
+    echo "check-privacy: BLOCKED: --strict needs $patterns_file or $user_patterns_file" >&2
+    exit 1
+  fi
+  for f in "${files[@]}"; do validate_pattern_file "$f"; done
+  LOCAL_PATTERN="$(grep -hEv '^[[:space:]]*(#|$)' "${files[@]}")"
 }
 
 resolve_range() {

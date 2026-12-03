@@ -37,11 +37,14 @@ standards tokens pass), account id, home path, email, private IP, git remote, cl
 number, PO box, street address, city/state/ZIP, version pins (semver, docker tag, `name:N.N` tag-style
 pin anywhere, build-file version elements, `@vN` action pins, `name-N.N` model-version tokens), secrets, and binaries.
 
-- Local patterns: the untracked file `<git-dir>/info/privacy-patterns` (`git rev-parse --git-path info/privacy-patterns`)
-  holds one extended regex per line for the employer name, internal hostnames and repo slugs; blank and
-  `#` lines are ignored. The file stays out of every commit. Without it the script warns on stderr every
-  run and only the generic checks apply. `--strict` or `PRIVACY_REQUIRE_PATTERNS=1` turns a missing file
-  into a block; `scripts/install-hooks.sh` writes that env into the hooks of a clone whose file exists.
+- Local patterns: the user-level file `${XDG_CONFIG_HOME:-$HOME/.config}/public-ai/privacy-patterns`
+  (override: `PUBLIC_AI_PRIVACY_PATTERNS`), shared by every clone, and the optional untracked per-clone
+  `<git-dir>/info/privacy-patterns`; both apply when both exist. Each holds one extended regex per line for
+  the employer name, internal hostnames and repo slugs; blank and `#` lines are ignored. Pattern text is
+  never printed. Create the user-level file once; do not copy patterns files between clones. With neither
+  file the script warns on stderr every run and only the generic checks apply. `--strict` or
+  `PRIVACY_REQUIRE_PATTERNS=1` turns that into a block; `scripts/install-hooks.sh` writes that env into the
+  hooks when either file exists at install time.
   `PRIVACY_EMPLOYER_PATTERN` (or `EMPLOYER_PATTERN` in the script) adds one more employer regex.
 - Binaries (`git diff --numstat` reports `-`, or extension png jpg jpeg gif webp pdf zip gz ico mov mp4
   docx xlsx) block until a human reviews them and lists the path in `.privacyallow-binaries`, one path per line.

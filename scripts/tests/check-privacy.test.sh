@@ -206,6 +206,67 @@ out="$(run --content)"; assert_rc "risk none: file present passes" 0 $?
 rm -f "$pfile" "$repo/.mr-size"
 reset
 
+ufile="$XDG_CONFIG_HOME/public-ai/privacy-patterns"
+mkdir -p "$XDG_CONFIG_HOME/public-ai"
+rm -f "$pfile" "$ufile"
+stage a.txt "joined zorb""cocorp and quxl""abs today"
+out="$(run --content)"; assert_contains "neither file: warning names both" "$out" "info/privacy-patterns or $ufile"
+assert_rc "neither file, non-strict: warns only" 0 $?
+out="$(run --strict --content)"; rc=$?
+assert_rc "neither file, strict: blocks" 1 $rc
+assert_contains "strict block names the user-level file" "$out" "$ufile"
+reset
+
+printf '# quxl''abs\n\n  \nzorb''co[a-z]*\n' > "$ufile"
+stage a.txt "joined zorb""cocorp today"
+out="$(run --strict --content)"; rc=$?
+assert_rc "user-level file alone blocks a match" 1 $rc
+assert_contains "user-level match has the local pattern label" "$out" "local pattern"
+assert_not_contains "user-level file present: no warning" "$out" "no local patterns file"
+assert_not_contains "match output never prints the pattern text" "$out" 'co[a-z]*'
+reset
+stage a.txt "plain text and quxl""abs here"
+out="$(run --strict --content)"; assert_rc "user-level file: comments and blanks are not patterns" 0 $?
+reset
+
+rm -f "$ufile"
+printf 'quxl''abs[a-z]*\n' > "$pfile"
+stage a.txt "joined quxl""absland today"
+out="$(run --strict --content)"; assert_rc "per-clone file alone still blocks a match" 1 $?
+reset
+
+printf 'zorb''co[a-z]*\n' > "$ufile"
+stage a.txt "joined zorb""cocorp today"
+out="$(run --content)"; assert_rc "both files: user-level pattern applies" 1 $?
+reset
+stage a.txt "joined quxl""absland today"
+out="$(run --content)"; assert_rc "both files: per-clone pattern applies" 1 $?
+reset
+
+printf '(\n' > "$ufile"
+stage a.txt "plain text"
+out="$(run --content)"; rc=$?
+assert_rc "invalid user-level pattern blocks" 1 $rc
+assert_contains "invalid user-level pattern names its file" "$out" "invalid regex in $ufile"
+rm -f "$ufile" "$pfile"
+reset
+
+alt="$TMPROOT/alt-patterns"
+printf 'zorb''co[a-z]*\n' > "$alt"
+stage a.txt "joined zorb""cocorp today"
+out="$(cd "$repo" && PUBLIC_AI_PRIVACY_PATTERNS="$alt" scripts/check-privacy.sh --strict --content 2>&1)"; assert_rc "env override path blocks a match" 1 $?
+out="$(cd "$repo" && PUBLIC_AI_PRIVACY_PATTERNS="$TMPROOT/absent" scripts/check-privacy.sh --strict --content 2>&1)"; rc=$?
+assert_rc "env override to a missing file, strict: blocks" 1 $rc
+assert_contains "env override path is named" "$out" "$TMPROOT/absent"
+reset
+
+home2="$TMPROOT/home2"
+mkdir -p "$home2/.config/public-ai"
+printf 'zorb''co[a-z]*\n' > "$home2/.config/public-ai/privacy-patterns"
+stage a.txt "joined zorb""cocorp today"
+out="$(cd "$repo" && unset XDG_CONFIG_HOME && HOME="$home2" scripts/check-privacy.sh --strict --content 2>&1)"; assert_rc "HOME fallback path blocks a match" 1 $?
+reset
+
 stage a.txt "uses actions/checkout@v""9 here"
 out="$(run --content)"; assert_contains "action pin label" "$out" "action version pin"
 reset

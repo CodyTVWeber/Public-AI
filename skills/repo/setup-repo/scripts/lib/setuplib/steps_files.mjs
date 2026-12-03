@@ -6,9 +6,9 @@ import { copySteps } from "./steps_copy.mjs";
 import { isDir } from "./util.mjs";
 
 const CLONE_HINT = "no Public-AI clone beside this skill: copy the files by hand or run bootstrap from a clone";
-const PATTERNS_HINT = "create <git-dir>/info/privacy-patterns (untracked, one extended regex per line: employer names, internal "
-  + "hostnames); a missing file warns, and blocks with scripts/check-privacy.sh --strict or PRIVACY_REQUIRE_PATTERNS=1";
-const PRIVACY_REASON = "generic privacy gate; local patterns come from <git-dir>/info/privacy-patterns";
+const PATTERNS_HINT = "create ${XDG_CONFIG_HOME:-$HOME/.config}/public-ai/privacy-patterns once (one extended regex per line: employer names, internal "
+  + "hostnames; shared by all clones, never copy it between clones); no file warns, and blocks with scripts/check-privacy.sh --strict or PRIVACY_REQUIRE_PATTERNS=1";
+const PRIVACY_REASON = "generic privacy gate; local patterns come from the user-level public-ai/privacy-patterns file and <git-dir>/info/privacy-patterns";
 const GUARD_REASONS = {
   "approval-gate": "asks before every git commit and push, denies hook bypasses (for human-gated repos)",
   "research-ref": "reports how far the checkout is behind the default branch",

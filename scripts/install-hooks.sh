@@ -20,7 +20,8 @@ Installs git hooks (once per clone):
                (check-mr-size-app.sh, check-mr-size-support.sh, check-mr-size-docs.sh beside
                scripts/clean-code/check-mr-size.sh when that tree exists, else under
                skills/repo/setup-repo/assets/scripts/; each blocks on exit 1)
-When <git-dir>/info/privacy-patterns exists, each hook sets PRIVACY_REQUIRE_PATTERNS=1 so deleting it blocks.
+When <git-dir>/info/privacy-patterns or the user-level patterns file (see check-privacy.sh --help) exists at install time,
+each hook sets PRIVACY_REQUIRE_PATTERNS=1 so deleting every patterns file blocks.
 Warns when core.hooksPath is set: hooks install into that directory instead of .git/hooks, and every
 repo sharing the path runs them.
 A pre-existing hook that this script did not write (and that is not the legacy one-line privacy hook) is saved once as <name>.bak and still runs
@@ -43,8 +44,9 @@ hooks_dir="$(git rev-parse --git-path hooks)"
 mkdir -p "$hooks_dir"
 hooks_path_cfg="$(git config core.hooksPath || true)"
 [ -z "$hooks_path_cfg" ] || echo "install-hooks: warning: core.hooksPath is set to $hooks_path_cfg; hooks go there, not to .git/hooks, and run for every repo sharing that path" >&2
+user_patterns="${PUBLIC_AI_PRIVACY_PATTERNS:-${XDG_CONFIG_HOME:-${HOME:-}/.config}/public-ai/privacy-patterns}"
 require=""
-[ ! -f "$(git rev-parse --git-path info/privacy-patterns)" ] || require="export PRIVACY_REQUIRE_PATTERNS=1"
+{ [ -f "$(git rev-parse --git-path info/privacy-patterns)" ] || [ -f "$user_patterns" ]; } && require="export PRIVACY_REQUIRE_PATTERNS=1"
 
 MARK='# managed-by: scripts/install-hooks.sh'
 

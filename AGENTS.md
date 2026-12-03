@@ -8,7 +8,7 @@
 
 ## Personal public repo, external to any employer
 
-No-risk repo (`.mr-size` `risk: none`, this repo): superset of `risk: low`. Commit, push, and merge finished work without asking, per [commit-and-ship](rules/commit-and-ship.md); push after every green commit, no batching. The privacy check is the gate and runs strict (missing patterns file blocks). Never bypass hooks or force-push.
+No-risk repo (`.mr-size` `risk: none`, this repo): superset of `risk: low`. Commit, push, and merge finished work without asking, per [commit-and-ship](rules/commit-and-ship.md); push after every green commit, no batching. The privacy check is the gate and runs strict (no patterns file blocks). Never bypass hooks or force-push.
 
 - Public repo: git history is permanent; deleted files stay recoverable; pushed commits may stay cached or indexed after removal. Privacy checks below run on every commit and push
 
@@ -16,8 +16,10 @@ No-risk repo (`.mr-size` `risk: none`, this repo): superset of `risk: low`. Comm
 
 - Run once per clone: `scripts/install-hooks.sh`
 - `scripts/check-privacy.sh` fails commit on: internal hostnames/repo slugs, ticket ids, work email, account ids, version pins, secrets, binaries
-- Employer names and hostnames: untracked `<git-dir>/info/privacy-patterns` (one extended regex per line)
-  - Missing file → warns; blocks under `--strict`, `PRIVACY_REQUIRE_PATTERNS=1`, or `.mr-size` `risk: none`
+- Employer names and hostnames: user-level `${XDG_CONFIG_HOME:-$HOME/.config}/public-ai/privacy-patterns` (override: `PUBLIC_AI_PRIVACY_PATTERNS`), shared by all clones; one extended regex per line
+  - Per-clone `<git-dir>/info/privacy-patterns` still works; both apply when both exist
+  - Neither file → warns; blocks under `--strict`, `PRIVACY_REQUIRE_PATTERNS=1`, or `.mr-size` `risk: none`
+  - Create the user-level file once; never copy patterns files between clones
 - Catches *named* patterns only. Misses employer-specific behaviour and domain rules paraphrased in prose
 - Lowers odds of a bad commit; review content before shipping
 
@@ -37,7 +39,7 @@ No-risk repo (`.mr-size` `risk: none`, this repo): superset of `risk: low`. Comm
 | `scripts/lint/check-languages.sh [--staged \| --range REV]` | Added files in a language other than Bash or JavaScript ([rules/scripting-languages.md](rules/scripting-languages.md)); skips regexes in `.languageexempt` | git `pre-commit` (`scripts/install-hooks.sh`) |
 | `scripts/lint/check-db-outcome.sh [BASE\|--staged\|--all]` | Test files that quote one migration file ([rules/db-outcome-tests.md](rules/db-outcome-tests.md)); skips regexes in `.dboutcomeexempt` | git `pre-commit`, npm CI guardrails |
 | `scripts/lint/check-skill-catalog.sh` | Every `SKILL.md` name sits in one manifest class and one `skills/CATALOG.md` row; manifest bundles name real skills and `rules/` files | git `pre-commit` when the script is executable (`scripts/install-hooks.sh`) |
-| `scripts/check-privacy.sh` | Privacy patterns in staged content, staged file names, binaries (blocked unless in `.privacyallow-binaries`), commit message; local patterns from `<git-dir>/info/privacy-patterns` (`--strict` or `PRIVACY_REQUIRE_PATTERNS=1` blocks when missing). `--range REV` scans commit range (added lines, names, messages, binaries). Version pins | git `pre-commit`, `commit-msg`, `pre-push` (`scripts/install-hooks.sh`; pre-push scans `@{u}..HEAD`, then the app, support, and docs size checks) |
+| `scripts/check-privacy.sh` | Privacy patterns in staged content, staged file names, binaries (blocked unless in `.privacyallow-binaries`), commit message; local patterns from the user-level file and `<git-dir>/info/privacy-patterns` (`--strict` or `PRIVACY_REQUIRE_PATTERNS=1` blocks when neither exists). `--range REV` scans commit range (added lines, names, messages, binaries). Version pins | git `pre-commit`, `commit-msg`, `pre-push` (`scripts/install-hooks.sh`; pre-push scans `@{u}..HEAD`, then the app, support, and docs size checks) |
 | `scripts/lint/check-duplicates.sh <repo>` | Files in `<repo>` byte-identical to a tracked file here and absent from its install record (LICENSE allowed); JSON `{duplicates}` | Run on downstream repos |
 | `scripts/lint/check-1k-cross.sh <base>` | Files growing from ≤1000 lines to over 1000 | `code-review` skill step |
 | `scripts/lint/verdict-parse.sh <file>` | Last `VERDICT: PASS` or `FAIL` in `check-work` output | `check-work` skill step |

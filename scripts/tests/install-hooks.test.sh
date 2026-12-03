@@ -169,6 +169,27 @@ out="$(git -C "$repo8" commit -m 'docs: more' 2>&1)"; rc=$?
 assert_rc "commit blocks once the patterns file is gone" 1 $rc
 assert_contains "block names the file" "$out" "privacy-patterns"
 
+repo8u="$TMPROOT/repo8u"
+new_repo "$repo8u"
+mkdir -p "$repo8u/scripts" "$XDG_CONFIG_HOME/public-ai"
+cp "$here/../check-privacy.sh" "$here/../install-hooks.sh" "$repo8u/scripts/"
+: > "$repo8u/.privacyallow"
+user_file="$XDG_CONFIG_HOME/public-ai/privacy-patterns"
+printf 'zorb''co[a-z]*\n' > "$user_file"
+(cd "$repo8u" && scripts/install-hooks.sh >/dev/null 2>&1)
+for h in pre-commit commit-msg pre-push; do
+  assert_contains "$h requires patterns when the user-level file exists" "$(cat "$repo8u/.git/hooks/$h")" "export PRIVACY_REQUIRE_PATTERNS=1"
+done
+printf 'fine\n' > "$repo8u/ok.txt"
+git -C "$repo8u" add -- ok.txt
+out="$(git -C "$repo8u" commit -m 'docs: ok' 2>&1)"; assert_rc "commit passes with the user-level file" 0 $?
+rm -f "$user_file"
+printf 'more\n' >> "$repo8u/ok.txt"
+git -C "$repo8u" add -- ok.txt
+out="$(git -C "$repo8u" commit -m 'docs: more' 2>&1)"; rc=$?
+assert_rc "commit blocks once the user-level file is gone" 1 $rc
+assert_contains "block names the user-level file" "$out" "$user_file"
+
 repo9="$TMPROOT/repo9"
 new_repo "$repo9"
 mkdir -p "$repo9/scripts"

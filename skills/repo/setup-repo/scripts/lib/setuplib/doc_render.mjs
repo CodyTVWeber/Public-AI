@@ -17,7 +17,7 @@ const INSTALLED_LINES = {
   "ai-risk": "AI risk: `docs/rules/` holds risk tiers, merge policy (`conservative`, auto-merge off) and agent-stop rules; `scripts/ai-risk/` classifies a change.",
   "pr-template": "PR template: `{template}`; `scripts/clean-code/check-pr-body.sh` validates a body against it.",
   "approval-gate": "Approval gate: `scripts/guard/git-approval-guard.sh` (PreToolUse on Bash).",
-  privacy: "Privacy gate: `scripts/check-privacy.sh`; local patterns live in `<git-dir>/info/privacy-patterns` (`--strict` or `PRIVACY_REQUIRE_PATTERNS=1` blocks when missing).",
+  privacy: "Privacy gate: `scripts/check-privacy.sh`; local patterns live in `${XDG_CONFIG_HOME:-$HOME/.config}/public-ai/privacy-patterns` and `<git-dir>/info/privacy-patterns` (`--strict` or `PRIVACY_REQUIRE_PATTERNS=1` blocks when neither exists).",
   "research-ref": "Research ref: `scripts/guard/research-ref.sh` (SessionStart) reports when the checkout is behind the default branch.",
   ci: "CI: `{ci}` runs the same `scripts/clean-code/*` checks on every merge request.",
 };

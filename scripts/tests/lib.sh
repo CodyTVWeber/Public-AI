@@ -12,6 +12,8 @@ assert_not_contains() { case "$2" in *"$3"*) bad "$1" "unexpected '$3' in: ${2:0
 new_tmp() {
   TMPROOT="$(mktemp -d)"
   trap 'rm -rf "$TMPROOT"' EXIT
+  unset PUBLIC_AI_PRIVACY_PATTERNS
+  export XDG_CONFIG_HOME="$TMPROOT/xdg-config"
 }
 
 new_repo() {
