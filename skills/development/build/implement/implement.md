@@ -34,7 +34,7 @@ Default: one worker per role the plan names (`feature`; plus `atdd` / `script` w
 1. Resolve inputs (§0) enough to brief: plan path, branch, roles
 2. Spawn a background agent per role. Prompt: this file, `role=…`, plan path, branch, owned paths. Pre-authorize feature-branch git when the parent run allows. Model from the tier table (`strong` only when the task is hard)
 3. Wait. Resume the same worker for fix rounds, same model as launch. Never fill the gap yourself
-4. Slices: §Parallel slices. You merge; workers do not
+4. Slices come from the plan's **Slices** ([write-plan §1c](../../plan/write-plan/write-plan.md#1c-slices)). Run them in `Depends on` order, one commit- or MR-sized unit each; disjoint independent ones may run parallel (§Parallel slices). You merge; workers do not
 
 Host cannot spawn → `skills/development/chains/plan-implement-review/scripts/run-implementer.sh`. Still not inline.
 
@@ -86,7 +86,7 @@ Not for: investigation with no code change; plan-only docs (`/write-plan`).
 
 Pyramid rows are observables, not internals ([pyramid](../verify-change/references/pyramid.md)). They should not change when implementation does. ATDD role may leave tests red until feature lands.
 
-1. Follow plan **Concrete steps** in order. Stay inside **Out of scope**.
+1. Follow plan **Slices** in order, each slice's **Concrete steps** in order. Stay inside **Out of scope**.
    - UI work and the plan has no **Design** section → run [ui-design](../../plan/ui-design/ui-design.md) `quick` first; write its output into the plan and commit it before code.
    - UI frame = pixel authority only if plan's Design source of truth marks it `exact`.
    - `partial` → follow agreed parts, ask on rest. `reference` → inspiration only ([figma-fidelity](../../shared/ui/references/figma-fidelity.md)).
@@ -126,7 +126,7 @@ Pyramid rows are observables, not internals ([pyramid](../verify-change/referenc
 | Context | 200k tokens per agent. Read only plan, files its steps name, test output tails. No whole-repo reads or full logs |
 | Checkpoint | ~150k used, or rest of plan won't fit in 50k: commit green work, write `handoff.md` beside plan (done steps, next step, files touched, open problems), end turn |
 | Next agent | Orchestrator starts fresh agent with plan + `handoff.md`. Never resume this one |
-| Slices | Plan too large for one agent → parallel slices below. Each slice has own budget |
+| Slices | Units come from the plan's Slices; each has own budget. Over one agent's budget and plan has no Slices → back to `write-plan`; never cut them here |
 
 ## Project AI (lead agent)
 
@@ -138,7 +138,7 @@ One background agent per repo: plans its slice, loads this skill to spawn. Orche
 | ≥ 3 parallel slices | Mechanical plan (low effort) |
 | Plan + code won't fit one 200k budget | Orchestrator context has room |
 
-- Project AI: `medium` effort. Runs `write-plan` for its repo, cuts slices, spawns implementers, merges, reports `{repo, branch, slices, status}`.
+- Project AI: `medium` effort. Runs `write-plan` for its repo (slices cut there), spawns implementers, merges, reports `{repo, branch, slices, status}`.
 - Implementers report to their project AI, never orchestrator.
 - Cross-repo contract (API, schema, event): orchestrator decides first. Project AIs never change it.
 
@@ -158,7 +158,7 @@ One background agent per repo: plans its slice, loads this skill to spawn. Orche
 | Paths overlap or slice B needs A's output | One worker, or sequence A → B |
 | Shared tree without worktrees (emergency) | Only one worker stages/commits; others edit owned paths only |
 
-- Judgment: planner/orchestrator names slices + owned paths in plan (`slices=` list; one `{name, paths[]}` each).
+- Judgment: plan's Slices table names slices + owned paths. Orchestrator only maps rows to `SLICES.json` (`{name, paths[]}` each); `TBD` paths → grep the concept. Can't map disjointly → sequence.
 - Mechanical: `skills/development/build/implement/scripts/slices-check.sh SLICES.json` fails on bad names, count over cap, or overlapping path globs. Fix split, then continue.
 
 **How.** Root = `${TMPDIR:-/tmp}/pir-<topic>/wt`, outside repo.
