@@ -35,3 +35,5 @@ ln -sfn <path-to-this-repo>/skills/experimental/ui-craft ~/.agents/skills/ui-cra
 | `../ui-craft/ui-craft.md` | Craft and motion bar |
 | `references/ui-lists.md` | Branding and design-system lists: schema, resolution |
 | `scripts/check-ui-lists.mjs` | Validates `.ai/ui/` lists |
+| `references/design-system-rule.md` | Template: path-scoped rule routing agents to a repo's design-system docs and components |
+| `references/interface-cheatsheet.md` | Surface, motion, type, color, access, copy details |
