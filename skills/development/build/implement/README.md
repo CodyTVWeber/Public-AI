@@ -41,7 +41,7 @@ When the work came from a tracker task, post one short **Implement rN** progress
 
 Default is one implementer; worktrees only for parallel slices ([implement.md](implement.md) section "Parallel slices"). Tests: `scripts/tests/*.test.sh`.
 
-1. List slices with disjoint paths in `SLICES.json`; run `scripts/slices-check.sh SLICES.json`.
+1. Copy the plan's Slices (name, owned paths; [write-plan §1c](../../plan/write-plan/write-plan.md#1c-slices)) into `SLICES.json`; run `scripts/slices-check.sh SLICES.json`.
 2. `scripts/worktree-split.sh --base <feat> --topic <t> --slices a,b`; one subagent per printed `path`.
 3. After they report: `scripts/worktree-merge.sh --into <feat> --topic <t> --slices a,b`; resolve a conflict, then merge `pending`.
 4. Run the full gate once on `<feat>`.
