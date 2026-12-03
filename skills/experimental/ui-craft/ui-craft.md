@@ -64,6 +64,8 @@ The resolved branding entry, then project tokens, win. With none, use this budge
 
 Meaning stays clear with motion off.
 
+Surface, motion, type, and color details (concentric radii, `transition` properties, `tabular-nums`, dark palette): [interface-cheatsheet](../ui/references/interface-cheatsheet.md).
+
 ## When the look is a guess
 
 Put two or three options in front of a person. Keep the pick. Write down the refusals so the next pass does not rebuild them.
