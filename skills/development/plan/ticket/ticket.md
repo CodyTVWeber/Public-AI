@@ -34,6 +34,7 @@ Turn agreed align docs into one tracker ticket, once. Runs after [`align`](../al
 
 - Creating is an outward-facing write: draft shown, human yes first, every time
 - Posted text starts with the attribution line (`--attribution`, env `TICKET_ATTRIBUTION`; default `🤖 _Posted by <agent> (AI) on behalf of @<user>_`)
+- Link PRs/MRs; never restate their status or ids in the ticket ([source-of-truth](../../../../rules/source-of-truth.md))
 - One ticket per topic. `Ticket:` already filled → never create a second
 - Docs stay uncommitted ([align](../align/align.md)); the ticket body is a copy for the tracker only
 

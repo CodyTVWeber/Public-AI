@@ -86,6 +86,7 @@ Before writing any plan file, leave the current feature branch and start clean. 
   - Out of scope
 - Grep or confirm every file, symbol, table, or route named. Unsure → say so in the plan. Never invent paths
 - Dense: tables over prose; no filler
+- Slice tables hold scope and intent only: no PR/MR ids, counts, or status; link, never copy ([source-of-truth](../../../../rules/source-of-truth.md))
 
 ## 1a. Monitoring plan (changes that deploy)
 

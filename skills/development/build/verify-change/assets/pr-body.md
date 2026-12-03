@@ -43,7 +43,7 @@ Docs-only: one row, **no behavior change**, no media.
 - **Look hard:** `<file:line>` `<why it is tricky or risky>` (list every hunk that deserves care)
 - **Skim:** `<mechanical, generated, renamed or moved files>`
 - **Not in this change:** `<what a reviewer might expect but is deliberately left out, and where it goes>`
-- **Stack:** `<stands alone | depends on !nn | followed by !nn (the riskier one)>`
+- **Stack:** `<stands alone | link the parent and child PR/MR; never list the stack>` ([source-of-truth](../../../../../rules/source-of-truth.md))
 - **Decisions to check:** `<the judgment calls where you want a second opinion>`
 
 ## Build
