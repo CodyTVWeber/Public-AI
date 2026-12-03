@@ -13,10 +13,15 @@ import {
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { DEFAULT_PATHS, loadConfig } from "../../packages/public-ai-sync/lib/config.mjs";
-import { DEFAULT_NEUTRAL_DIR, DEFAULT_VENDORS } from "../../packages/public-ai-sync/lib/vendors.mjs";
+import { loadConfig } from "../../packages/public-ai-sync/lib/config.mjs";
+import {
+  DEFAULT_NEUTRAL_DIR,
+  DEFAULT_VENDORS,
+  defaultPathsFor,
+} from "../../packages/public-ai-sync/lib/vendors.mjs";
 import { sync } from "../../packages/public-ai-sync/lib/run.mjs";
 
+const DEFAULT_PATHS = defaultPathsFor(DEFAULT_VENDORS, DEFAULT_NEUTRAL_DIR);
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const ACME = { name: "acme", entry: "ACME.md", dir: ".acme", what: "Acme redirect" };
 
