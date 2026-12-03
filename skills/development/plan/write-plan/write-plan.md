@@ -78,7 +78,8 @@ Before writing any plan file, leave the current feature branch and start clean. 
   - Header: title, **Date**, **Branch**, **Status**
   - Context
   - Why this approach
-  - Concrete steps
+  - Slices (§1c)
+  - Concrete steps, grouped by slice
   - Risks (open non-blocking align questions)
   - Design (UI work): design system, Design source of truth, prototypes
   - Monitoring plan (monitored runs; §1a)
@@ -112,6 +113,22 @@ Each row: Layer, Cases, AC, Observable, Writer. Observable is what a person or A
 
 No runtime: `No runtime change: pyramid skipped.` under **Verification**.
 
+## 1c. Slices
+
+Cut the work into conceptual slices here, before code. [`implement`](../../build/implement/implement.md) runs them in order; it never invents them.
+
+| Column | Content |
+| --- | --- |
+| Name | kebab-case, unique |
+| Concept | The one behavior or seam it lands: thin vertical path or natural seam ([small-mrs](../../../../rules/small-mrs.md#how-to-keep-it-small)) |
+| Est. size | Rough changed lines and files per budget check (app, support, docs) |
+| Depends on | Slice names, or `none` |
+| Owned paths | Globs when known, else `TBD` |
+
+- Concept picks the cut; the estimate only checks it. Estimate over a warn budget → cut again
+- Each slice = one commit- or MR-sized unit. Order safest first ([Stacks](../../../../rules/small-mrs.md#stacks-one-ticket-safest-first)); `Depends on` fixes the order
+- Small work: one row
+
 ## 2. Commit, push, PR
 
 1. Confirm still on the plan branch from §0 (base = `origin/main`, only plan commits). If an **open PR already exists for this topic/plan**, prefer that PR's **head branch** (checkout + push there) over a brand-new branch
@@ -143,6 +160,7 @@ Plan builder inside `/plan-implement-review`:
 - Plan-only PR **and** separate implementation PR when one PR can hold both
 - Plan file with no PR when a durable plan was asked for (and none exists yet)
 - Asserting code locations without verification
+- No Slices section, or slices cut by file path instead of concept
 - Implementing the plan in the same turn unless the user asked for the full loop
 - Planning while `suggest_align` is true unless the user declined align
 - Planning a discovery or technical-planning ticket from memory or a stale checkout when `scout` could gather context first
