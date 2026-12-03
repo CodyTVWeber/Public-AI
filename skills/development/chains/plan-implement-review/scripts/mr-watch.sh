@@ -66,19 +66,19 @@ take_seconds() {
 }
 
 tick() {
-  local n=$1 peek=$2 reset=$3 core extra snap file prev result wait
+  local n=$1 peek=$2 reset=$3 core extra snapshot file prev result wait
   core=$("$here/mr-state.sh" ${n:+"$n"}) || exit $?
   n=$(jq -r .number <<<"$core")
   extra=$(extra_json "$n" | jq -c --argjson ours "$(ours_json "$(snapshot_file "$n")")" '. + {resolved_by_us: $ours}')
-  snap=$(snapshot_json "$core" "$extra")
+  snapshot=$(snapshot_json "$core" "$extra")
   file=$(snapshot_file "$n")
   [ "$reset" -eq 0 ] || rm -f "$file" "$(ours_file "$file")" "$(wait_file "$file")"
   prev=null
   [ ! -f "$file" ] || prev=$(cat "$file")
-  result=$(diff_json "$prev" "$snap" "$(git config user.email || true)")
+  result=$(diff_json "$prev" "$snapshot" "$(git config user.email || true)")
   wait=$(next_wait_s "$(previous_wait "$file")" "$result")
   result=$(jq -c --argjson w "$wait" '. + {next_wait_s: $w}' <<<"$result")
-  [ "$peek" -eq 1 ] || { save_snapshot "$file" "$snap"; save_wait "$file" "$wait"; }
+  [ "$peek" -eq 1 ] || { save_snapshot "$file" "$snapshot"; save_wait "$file" "$wait"; }
   printf '%s\n' "$result"
 }
 
