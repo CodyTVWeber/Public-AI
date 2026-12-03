@@ -8,20 +8,6 @@ const LINK = /[)\]}]\s*\??\.\s*[A-Za-z_]\w*\s*(?:<[^<>()]*>)?\s*[({]/g;
 const CONTINUATION = /^\s*\??\.\s*[A-Za-z_]\w*\s*(?:<[^<>()]*>)?\s*[({]/;
 const NON_CODE = /^\s*(?:import|package|using|from|#)\b/;
 
-function linksIn(text) {
-  return (text.match(LINK) || []).length;
-}
-
-function runLinks(masked, head) {
-  let links = linksIn(masked[head]);
-  let end = head;
-  while (end + 1 < masked.length && CONTINUATION.test(masked[end + 1])) {
-    end += 1;
-    links += 1 + linksIn(masked[end]);
-  }
-  return { links, end };
-}
-
 export function chainFindings(ctx) {
   const { src } = ctx;
   if (src.isTest || SKIPPED_LANGUAGES.has(src.lang)) return [];
@@ -36,4 +22,18 @@ export function chainFindings(ctx) {
     number = end + 1;
   }
   return findings;
+}
+
+function runLinks(masked, head) {
+  let links = linksIn(masked[head]);
+  let end = head;
+  while (end + 1 < masked.length && CONTINUATION.test(masked[end + 1])) {
+    end += 1;
+    links += 1 + linksIn(masked[end]);
+  }
+  return { links, end };
+}
+
+function linksIn(text) {
+  return (text.match(LINK) || []).length;
 }
