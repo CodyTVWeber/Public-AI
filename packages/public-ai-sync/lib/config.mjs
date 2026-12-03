@@ -2,7 +2,6 @@ import { existsSync, readFileSync } from "node:fs";
 import { isAbsolute, join, posix } from "node:path";
 import {
   DEFAULT_NEUTRAL_DIR,
-  DEFAULT_VENDORS,
   defaultPathsFor,
   mergeTopsFor,
   neutralLinkDirs,
@@ -13,7 +12,6 @@ import {
 export const DEFAULT_SOURCE = "https://github.com/CodyTVWeber/Public-AI";
 export const DEFAULT_TARGET = ".public-ai";
 export const DEFAULT_REF = "main";
-export const DEFAULT_PATHS = defaultPathsFor(DEFAULT_VENDORS, DEFAULT_NEUTRAL_DIR);
 export const FIELD = "publicAiSync";
 export const PKG_NAME = "public-ai-sync";
 

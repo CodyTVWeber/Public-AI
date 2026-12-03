@@ -16,12 +16,12 @@ const NEST_ERROR = 4;
 const FILE_WARN = 200;
 const FILE_ERROR = 400;
 
-export const FUNC_SIZE_PROFILES = {
+const FUNC_SIZE_PROFILES = {
   a: { funcWarn: WARN_A, funcError: ERROR_A },
   b: { funcWarn: WARN_B, funcError: ERROR_B },
   c: { funcWarn: WARN_C, funcError: ERROR_C },
 };
-export const DEFAULT_FUNC_SIZE = "b";
+const DEFAULT_FUNC_SIZE = "b";
 
 const SKIP_VARIABLES = ["CC_SKIP", "CLEAN_CODE_SKIP"];
 const SKIP_VALUE = "1";
