@@ -204,4 +204,52 @@ case " $debt " in
   *) bad "editing the caller reports order" "$debt" ;;
 esac
 
+fx Order.kt <<'FIX'
+class Mapper {
+    private fun trimmed(value: String): String {
+        return value.trim()
+    }
+
+    fun map(value: String): String {
+        return trimmed(value)
+    }
+}
+FIX
+expect_rule "kotlin private helper above public fun" Order.kt function-order
+
+fx OrderTop.kt <<'FIX'
+private fun trimmed(value: String): String {
+    return value.trim()
+}
+
+fun map(value: String): String {
+    return trimmed(value)
+}
+FIX
+expect_rule "kotlin top-level private above public" OrderTop.kt function-order
+
+fx OrderOk.kt <<'FIX'
+fun map(value: String): String {
+    return trimmed(value)
+}
+
+private fun trimmed(value: String): String {
+    return value.trim()
+}
+FIX
+expect_no_rule "kotlin public above private" OrderOk.kt function-order
+
+fx Order.java <<'FIX'
+class Mapper {
+    private String trimmed(String value) {
+        return value.trim();
+    }
+
+    public String map(String value) {
+        return trimmed(value);
+    }
+}
+FIX
+expect_rule "java private helper above public method" Order.java function-order
+
 finish

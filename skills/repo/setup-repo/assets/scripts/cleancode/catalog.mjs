@@ -37,6 +37,8 @@ const RULES = [
     "Put the caller above the callee, and the public API above helpers."],
   ["guard-clause", WARN, "One if, with no else, holds the whole body of a function of 8 or more logic lines",
     "Return early on the failing condition instead of wrapping the body in if."],
+  ["long-chain", WARN, "Four or more calls chained in one expression (one line or a continued chain) in non-test code",
+    "Extract the chain into a named private helper that says what it does, placed below its caller."],
 ];
 const HINTS = new Map(RULES.map(([rule, , , hint]) => [rule, hint]));
 

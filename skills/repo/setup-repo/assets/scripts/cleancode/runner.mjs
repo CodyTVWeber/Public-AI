@@ -1,6 +1,7 @@
 import path from "node:path";
 import { buildSource } from "./analysis.mjs";
 import { isGeneratedPath } from "./languages.mjs";
+import { chainFindings } from "./rules_chain.mjs";
 import { checkComments } from "./rules_comments.mjs";
 import { duplicateFindings, layerFindings, sizeFindings } from "./rules_file.mjs";
 import { checkFunctions } from "./rules_functions.mjs";
@@ -9,7 +10,7 @@ import { orderFindings } from "./rules_order.mjs";
 
 const CHECKS = [
   checkComments, emptyCatchFindings, checkFunctions, magicFindings, sizeFindings,
-  layerFindings, duplicateFindings, orderFindings,
+  layerFindings, duplicateFindings, orderFindings, chainFindings,
 ];
 
 function analyzeTarget(target, config) {
