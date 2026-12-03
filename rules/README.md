@@ -10,6 +10,7 @@ Canonical, repo-independent rules. Copy into any project's `.ai/rules/`, or boot
 | [clean-code.md](clean-code.md) | Portable floor: size, order, nesting, params, naming. | `code-quality-check.sh` (agent hooks, pre-commit), linters in `skills/repo/setup-repo/assets/lint/` |
 | [muscles-and-skeleton.md](muscles-and-skeleton.md) | Scripts, CI, hooks take compute; AI is glue and judgment. | review, when writing skills / rules / hooks |
 | [deterministic-checks.md](deterministic-checks.md) | Scripts decide mechanical checks. AI judges only the gaps. | the scripts that file names |
+| [avoid-approval-commands.md](avoid-approval-commands.md) | Commands (and names shadowing them, e.g. `snap`) that prompt for approval; alternatives. | always |
 | [density.md](density.md) | Thinking, AI files, replies: fewest tokens that still pick the action; reply caps. | review |
 | [source-of-truth.md](source-of-truth.md) | Link or query facts with a cheap source; never copy ids, counts, status, or versions into docs. | `scripts/lint/lint-docs.sh`, review |
 | [outline-hierarchy.md](outline-hierarchy.md) | Outlines: fewest words up top, specifics in subpoints; a parent is shorter than its children. | review |
@@ -35,5 +36,6 @@ Canonical, repo-independent rules. Copy into any project's `.ai/rules/`, or boot
 `conversation/` holds [examples.md](conversation/examples.md), [teaching-mode.md](conversation/teaching-mode.md), [external-system-writes.md](conversation/external-system-writes.md) — same enforcement: agent judgment.
 
 `skills/repo/setup-repo/assets/rules/` mirrors top-level rules and `rules/conversation/` for installation. `scripts/lint/check-copies.sh` fails on drift (pairs listed in `scripts/lint/copies.list`); `--fix` copies here → there.
+- [avoid-approval-commands](avoid-approval-commands.md) — commands and names that prompt; use the alternative
 - [density](density.md) — thinking, AI files, replies: fewest tokens that still pick the action
 - [commit-and-ship](commit-and-ship.md) — commit, push, MR by default; merge in low-risk repos
