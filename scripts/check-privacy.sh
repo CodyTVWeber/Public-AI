@@ -52,6 +52,8 @@ cd "$root"
 grep -Eqx 'risk:[[:space:]]*none[[:space:]]*' .mr-size 2>/dev/null && strict=1
 [ "$mode" != message ] || [ -f "$msgfile" ] || { echo "check-privacy: no such file: $msgfile" >&2; exit 3; }
 
+. "$root/skills/repo/setup-repo/assets/scripts/default-branch.sh"
+
 ALLOW_FILE=".privacyallow"
 failed=0
 
@@ -103,7 +105,7 @@ resolve_range() {
   if [ "$range_arg" = auto ]; then
     git rev-parse -q --verify HEAD > /dev/null 2>&1 || exit 0
     range=(-n1 HEAD)
-    for base in '@{u}' "$(git symbolic-ref -q --short refs/remotes/origin/HEAD 2>/dev/null)" origin/main origin/master; do
+    for base in '@{u}' "$(default_base_ref)" origin/main origin/master; do
       [ -n "$base" ] && git rev-parse -q --verify "$base" > /dev/null 2>&1 || continue
       range=("$base..HEAD")
       break
