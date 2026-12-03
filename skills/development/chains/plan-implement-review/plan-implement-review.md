@@ -103,6 +103,8 @@ State: `skills/development/chains/plan-implement-review/scripts/pir-state.sh ini
   "max_verify_rounds": 3,
   "regression_command": "make regression",
   "regression_status": "pending",
+  "phases": "implement,review,verify,watch",
+  "started_phases": "implement",
   "forever_original": "no",
   "forever_confirmed": "no"
 }
@@ -110,6 +112,7 @@ State: `skills/development/chains/plan-implement-review/scripts/pir-state.sh ini
 
 - `forever_original` / `forever_confirmed`: the two `forever` statements ([loop-limits](../../../../rules/loop-limits.md)); `status` → `forever_ok`.
 
+- `phases`: parsed run phases, set after init. `started_phases`: grown by `pir-state.sh start <phase>` on phase entry. `pir-state.sh pending` → JSON array of `phases` not yet started; non-empty means the run is unfinished.
 - `subagent_id`: host background-agent id (resume with it). `session_id`: CLI/host session id.
 - Write id right after launch (`pir-state.sh set subagent_id=<id>`). Prefer one durable id.
 

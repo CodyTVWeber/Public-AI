@@ -69,7 +69,7 @@ Starting mid-chain needs that phase's input. Missing → ask once.
 3. Repo location unknown → search by distinctive text. Several clones → ask.
    - Isolated work = fresh clone under scratch workspace (`<workspace>/<topic>/<repo>`).
    - Worktrees only for parallel implement slices (implement §Parallel slices). Merged and removed before phase ends.
-4. State: `skills/development/chains/plan-implement-review/scripts/pir-state.sh init --topic <topic> --max-rounds <n>` (exit 3 = exists → `get`). Keys: [plan-implement-review](../plan-implement-review/) Configuration. Touch only via `get` / `set KEY=VALUE`.
+4. State: `skills/development/chains/plan-implement-review/scripts/pir-state.sh init --topic <topic> --max-rounds <n>` (exit 3 = exists → `get`). Keys: [plan-implement-review](../plan-implement-review/) Configuration. Touch only via `get` / `set KEY=VALUE`. Then `set phases=<parsed phases, comma list>`; on entering any phase run `pir-state.sh start <phase>`.
 5. Mark proof early: any behavior, screen, backend, or database change → `verify` phase when parsed phases include it. A range that ends at review does not add verify.
 
 ## A0. Align
@@ -106,7 +106,7 @@ Parallel slices follow implement §Parallel slices. Orchestrator owns merging an
 1. Run `review` on branch. Count blocking findings `k`. Review does not own proof.
 2. `skills/development/chains/plan-implement-review/scripts/verdict.sh --round <r> --max <m> --blocking <k>` → `next`:
    - `gate` → `regression-gate.sh <repo> --base origin/<base>` (exit 3 = dirty tree; iterate with `--only-failed`, full gate still required before merge-ready). `pir-state.sh set regression_status=<status>`. Then `verdict.sh --phase gate --regression <status> …` and follow its `next`.
-   - `done` → V when verify is in the run, else F when watch is in the run.
+   - `done` → watch in `phases`: start it in the background first (`pir-state.sh start watch`, §F overlap). Then V when verify is in the run, else F. `phases=` is the authorization: never wait for a "go" on a phase already in the run.
    - `fix` → write `review-roundN.md`, `inc-round`, resume same implementer, back to 1.
    - `hand_off` → stop. Hand findings + `implementer_id` to user.
    - `wait` → implementer or gate not finished.
@@ -165,6 +165,7 @@ Run `monitor` with `window=` (default `1h`, always ends) and `cadence=` (default
 - Never force-push, merge, approve, or mark ready without being asked.
 - Remote branch rewritten under you → never overwrite (see `implement` §1).
 - External posts carry attribution prefix.
+- Side request mid-run → answer it, then `pir-state.sh pending`; non-empty → resume the next phase that turn. Never send the final report or end on an offer while `pending` is non-empty.
 - Report ≤ 8 lines per tick. Details live in PR/MR description.
 
 ## Final report
