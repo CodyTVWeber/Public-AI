@@ -105,7 +105,7 @@ Parallel slices follow implement §Parallel slices. Orchestrator owns merging an
 
 1. Run `review` on branch. Count blocking findings `k`. Review does not own proof.
 2. `skills/development/chains/plan-implement-review/scripts/verdict.sh --round <r> --max <m> --blocking <k>` → `next`:
-   - `gate` → `regression-gate.sh <repo> --base origin/<base>` (exit 3 = dirty tree). `pir-state.sh set regression_status=<status>`. Then `verdict.sh --phase gate --regression <status> …` and follow its `next`.
+   - `gate` → `regression-gate.sh <repo> --base origin/<base>` (exit 3 = dirty tree; iterate with `--only-failed`, full gate still required before merge-ready). `pir-state.sh set regression_status=<status>`. Then `verdict.sh --phase gate --regression <status> …` and follow its `next`.
    - `done` → V when verify is in the run, else F when watch is in the run.
    - `fix` → write `review-roundN.md`, `inc-round`, resume same implementer, back to 1.
    - `hand_off` → stop. Hand findings + `implementer_id` to user.

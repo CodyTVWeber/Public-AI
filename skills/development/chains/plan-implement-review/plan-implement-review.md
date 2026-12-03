@@ -248,9 +248,10 @@ If review finds product/plan gap:
 
 ### Command
 
-`skills/development/chains/plan-implement-review/scripts/regression-gate.sh <repo-dir> --base origin/<base>` → `{status, command, source, log_tail}`. Exit 3 = dirty tree → commit or stash first.
+`skills/development/chains/plan-implement-review/scripts/regression-gate.sh <repo-dir> --base origin/<base>` → `{status, command, source, scope, log_tail}`. Exit 3 = dirty tree → commit or stash first.
 
 - Discovery order (also in `--help`): documented gate → explicit regression script/target → lint → typecheck → unit-test chain. Nothing found → `skipped`. Give reason in final report.
+- Iterating on a failure: `regression-gate.sh <repo-dir> --only-failed` reruns only the failed groups saved by the last run (`scope: failed-groups`, `full_run_required: true`); the full gate is still required before merge-ready (`review` §4). `env_hints` on a failure means likely environmental, not code
 - `pir-state.sh set regression_status=<status> regression_command=<command>`
 - `failed` + `pre_existing: true` (same failures on base) → report, don't block.
 - Then `verdict.sh --phase gate --regression <status> --round <r> --max <m> --blocking 0`
