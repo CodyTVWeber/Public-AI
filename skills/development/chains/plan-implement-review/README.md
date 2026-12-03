@@ -68,7 +68,7 @@ Optional args:
 | `scripts/pr-find.sh` | Open PR/MR for a head or topic: `reuse` / `conflict` / `create` (never creates) |
 | `scripts/diff-scope.sh` | Docs/UI/backend/DB/test-only flags from changed paths |
 | `scripts/mr-state.sh` | PR/MR state, pipeline, human threads, behind count, `next` action |
-| `scripts/triage-comments.sh` | Tags unresolved human threads `simple` (auto-fix) or `hard` (report); unsure is hard |
+| `scripts/triage-comments.sh` | Tags unresolved human threads `simple` (auto-fix) or `hard` (report); unsure is hard; a `?` with a stated fix is simple; `followup` flags Public AI asks |
 | `scripts/ci-failure-tail.sh` | Trimmed log tail of a failed CI job |
 | `scripts/branch-behind.sh` | Behind/ahead and merge-conflict probe without touching the working tree |
 | `scripts/integrate-plan.sh` | Plans merge or rebase of the base into the branch (flag, env, repo file, user file, default merge); `--stack` plans only the bottom N (default 3) and lists the rest as `deferred`; never runs it |

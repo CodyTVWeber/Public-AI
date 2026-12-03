@@ -33,6 +33,19 @@ eq "no line is hard" "$(one 'typo in the title' src/a.txt null)" '["hard"]'
 eq "long ask is hard" "$(one "nit: $(printf 'x%.0s' $(seq 1 200))")" '["hard"]'
 eq "case is ignored" "$(one 'TYPO here')" '["simple"]'
 
+c1='Should move this extension to be close to its usage. This should be a general clean code rule because it pretty much is like a private helper function.'
+c2='Why is this below a private function? Clean code says helper functions below public/external functions.'
+c3='These are great candidates for a private helper method, because these are just hard to follow and a function name can say what this is doing. Please improve the skills/rules/hooks/etc in Public AI for this.'
+eq "placement comment is simple" "$(one "$c1" src/Mapper.kt 12)" '["simple"]'
+eq "question with a stated rule is simple" "$(one "$c2" src/Mapper.kt 30)" '["simple"]'
+eq "long helper ask is simple" "$(one "$c3" src/Service.kt 44)" '["simple"]'
+eq "public ai ask sets followup" "$(thread t src/Service.kt 44 "$c3" | triage | jq -c '.threads[0].followup')" 'true'
+eq "plain nit has no followup" "$(thread t src/a.txt 4 'typo here' | triage | jq -c '.threads[0].followup')" 'false'
+eq "question without a fix stays hard" "$(one 'Why is this below the other one?')" '["hard"]'
+eq "question with a fix but no line is hard" "$(one 'Why? Clean code says helpers go below' '' null)" '["hard"]'
+eq "fix word does not beat a hard signal" "$(one 'Extract a helper? This changes behavior for old clients')" '["hard"]'
+eq "long ask without a fix is hard" "$(one "Please look: $(printf 'x%.0s' $(seq 1 200))")" '["hard"]'
+
 two="$( { thread a src/a.txt 4 'nit: rename this'; thread b src/a.txt 4 'typo here'; } | triage | classes)"
 eq "competing asks on one line are hard" "$two" '["hard","hard"]'
 mixed="$( { thread a src/a.txt 4 'nit: rename this'; thread b src/b.txt 4 'typo here'; thread c src/b.txt 9 'why this?'; } | triage)"
