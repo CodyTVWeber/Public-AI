@@ -113,6 +113,7 @@
         "conversation/teaching-mode.md",
         "conversation/external-system-writes.md",
         "density.md",
+        "outline-hierarchy.md",
         "frustration-fix-agent.md"
       ],
       "hooks": []
