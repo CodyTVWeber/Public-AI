@@ -89,6 +89,28 @@ st set forever_confirmed=yes >/dev/null
 eq "both forever is ok" "$(st status | jq -c .forever_ok)" true
 st set forever_confirmed=maybe >/dev/null 2>&1
 eq "bad forever value rc" "$?" 2
+eq "pending without phases" "$(st pending)" "[]"
+st set phases=implement,review,verify,watch >/dev/null
+eq "phases stored" "$(st get phases)" "implement,review,verify,watch"
+eq "pending lists all" "$(st pending)" '["implement","review","verify","watch"]'
+eq "start prints started" "$(st start watch)" '["watch"]'
+eq "start watch removes it" "$(st pending)" '["implement","review","verify"]'
+eq "started_phases stored" "$(st get started_phases)" "watch"
+st start watch >/dev/null
+eq "start is idempotent" "$(st get started_phases)" "watch"
+st start implement >/dev/null
+eq "started order kept" "$(st get started_phases)" "watch,implement"
+eq "pending keeps run order" "$(st pending)" '["review","verify"]'
+st start bogus >/dev/null 2>&1
+eq "unknown phase rc" "$?" 2
+st start >/dev/null 2>&1
+eq "start without phase rc" "$?" 2
+st set phases=plan,nope >/dev/null 2>&1
+eq "bad phases list rc" "$?" 2
+st start review >/dev/null; st start verify >/dev/null
+eq "pending empty when all started" "$(st pending)" "[]"
+"$S" start plan --state-root "$root/none" >/dev/null 2>&1
+eq "start before init rc" "$?" 3
 eq "no temp or lock left" "$(ls -A "$root/a")" "state.json"
 eq "valid json" "$(jq -e . "$root/a/state.json" >/dev/null && echo yes)" yes
 

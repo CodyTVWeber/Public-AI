@@ -10,12 +10,16 @@ Usage: pir-state.sh <cmd> [--topic T] [--state-root DIR] [args]
   inc-round                         round += 1; exit 3 when round == max_rounds (no extra round)
   inc-verify-round                  verify_round += 1; exit 3 when verify_round == max_verify_rounds
   status                            compact JSON summary with rounds_left
+  start PHASE                       append PHASE to started_phases (idempotent); exit 2 on an unknown phase
+  pending                           JSON array of phases in `phases` not in started_phases ([] when none)
 Keys: topic plan_path plan_branch plan_pr feat_branch implement_pr implementer_id session_id
       subagent_id reasoning_effort atdd_implementer_id atdd_session_id
       atdd_subagent_id
       script_implementer_id script_session_id script_subagent_id
       round max_rounds verify_round max_verify_rounds regression_command regression_status
       regression_status: pending|passed|failed|skipped; round keys: integers
+      phases started_phases: comma lists of align|ticket|plan|implement|review|verify|watch|deploy|monitor
+      (phases = the run's phases from pir-args; started_phases grows via start)
       forever_original forever_confirmed: yes|no, default no; both yes = unbounded loops allowed (status forever_ok)
       max_verify_rounds defaults to 3 (extra implement/review cycles after verify fails)
 State root defaults to /tmp/pir-<topic>; state file is <root>/state.json.
@@ -26,7 +30,8 @@ USAGE
 
 die() { echo "pir-state: $1" >&2; exit "${2:-2}"; }
 
-STRING_KEYS="forever_original forever_confirmed topic plan_path plan_branch plan_pr feat_branch implement_pr implementer_id session_id subagent_id reasoning_effort atdd_implementer_id atdd_session_id atdd_subagent_id script_implementer_id script_session_id script_subagent_id regression_command regression_status"
+STRING_KEYS="forever_original forever_confirmed topic plan_path plan_branch plan_pr feat_branch implement_pr implementer_id session_id subagent_id reasoning_effort atdd_implementer_id atdd_session_id atdd_subagent_id script_implementer_id script_session_id script_subagent_id regression_command regression_status phases started_phases"
+PHASE_NAMES="align ticket plan implement review verify watch deploy monitor"
 INT_KEYS="round max_rounds verify_round max_verify_rounds"
 
 is_key() {
@@ -41,10 +46,25 @@ is_int_key() {
   return 1
 }
 
+is_phase() {
+  local p
+  for p in $PHASE_NAMES; do [[ "$p" == "$1" ]] && return 0; done
+  return 1
+}
+
+check_phase_list() {
+  local p
+  local -a list
+  IFS=, read -ra list <<<"$1"
+  for p in ${list[@]+"${list[@]}"}; do
+    is_phase "$p" || die "unknown phase: $p"
+  done
+}
+
 cmd="${1:-}"
 case "$cmd" in
   -h|--help|"") usage; [[ -n "$cmd" ]] && exit 0 || exit 2 ;;
-  init|get|set|inc-round|inc-verify-round|status) shift ;;
+  init|get|set|inc-round|inc-verify-round|status|start|pending) shift ;;
   *) usage; exit 2 ;;
 esac
 
@@ -127,6 +147,7 @@ case "$cmd" in
       script_implementer_id: null, script_session_id: null, script_subagent_id: null,
       round: 0, max_rounds: $max, verify_round: 0, max_verify_rounds: 3,
       regression_command: null, regression_status: "pending",
+      phases: null, started_phases: null,
       forever_original: "no", forever_confirmed: "no"
     }')"
     jq . "$file"
@@ -157,6 +178,9 @@ case "$cmd" in
         if [[ "$k" == "regression_status" ]]; then
           case "$v" in pending|passed|failed|skipped) ;; *) die "bad regression_status: $v" ;; esac
         fi
+        if [[ "$k" == phases || "$k" == started_phases ]]; then
+          check_phase_list "$v"
+        fi
         if [[ "$k" == forever_* ]]; then
           case "$v" in yes|no) ;; *) die "bad $k (yes|no): $v" ;; esac
         fi
@@ -165,6 +189,21 @@ case "$cmd" in
     done
     write_state "$state"
     jq . "$file"
+    ;;
+  start)
+    [[ ${#rest[@]} -eq 1 ]] || die "start needs one PHASE"
+    is_phase "${rest[0]}" || die "unknown phase: ${rest[0]}"
+    require_state
+    acquire_lock
+    write_state "$(jq --arg p "${rest[0]}" '
+      (.started_phases // "" | split(",") | map(select(. != ""))) as $s
+      | .started_phases = (if ($s | index($p)) then $s else $s + [$p] end | join(","))' "$file")"
+    jq -c '.started_phases | split(",")' "$file"
+    ;;
+  pending)
+    require_state
+    jq -c '(.started_phases // "" | split(",")) as $s
+      | (.phases // "" | split(",") | map(select(. != "" and (. as $x | $s | index($x) == null))))' "$file"
     ;;
   inc-round)
     bump_round round max_rounds round
