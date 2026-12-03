@@ -59,6 +59,7 @@ Non-trivial `try`/`catch`, or log-then-throw / log-then-fall-back, lives in a na
 - Short names that state the scenario; group by behavior
 - Whole-object assertions over field-by-field
 - Small factories with defaulted params next to usage; no shared god setup
+- Production code only tests call (function, export, flag, param, branch) is dead: delete it and the tests that only pin it, or move it into the test tree as a helper. Never add a production hook only a test uses; test through an existing seam
 
 ## Size exceptions
 
