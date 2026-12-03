@@ -80,6 +80,7 @@ The gate covers commit-like and push-like commands per the guard row. Not caught
 - Floors: [clean-code](rules/clean-code.md), [small-mrs](rules/small-mrs.md), [research-latest-main](rules/research-latest-main.md), [glossary-overloaded-terms](rules/glossary-overloaded-terms.md), [delegate-work](rules/delegate-work.md)
 - Default: do not implement. Plan (`write-plan` / `plan`), then load `implement` (spawns workers): [delegate-work](rules/delegate-work.md)
 - Thinking, AI files, replies: fewest tokens that pick the action: [density](rules/density.md); outlines: words grow with depth ([outline-hierarchy](rules/outline-hierarchy.md))
+- Queryable facts (PR/MR ids, counts, status, versions) stay at their source; link or query, never copy: [source-of-truth](rules/source-of-truth.md)
 - Scripts, CI, hooks = skeleton; AI = muscles (glue and judgment): [muscles-and-skeleton](rules/muscles-and-skeleton.md)
 - Context cap 200000 tokens (200k), checkpoint at ~150k; autocompact at the cap unless a user message, skill, or repo rule names another: [context-window](rules/context-window.md)
 - Conversation with humans (chat, voice, email, tickets, comments; not PR-only): [conversation](rules/conversation.md)
