@@ -177,13 +177,14 @@ only hook protocol output: exit 2 plus stderr feeds errors back to the agent; wa
 | `duplicate-string` | warn | same string of 6+ characters three or more times in a file |
 | `inline-try-catch` | warn | try/catch of 5+ lines inside a function longer than 10 lines |
 | `layer-folder` | warn | added file under a `controller`, `service` or `model` folder |
-| `function-order` | warn | caller below its callee, or a private helper above a public function in the same block. Cycles skipped. JS public means `export` on the header; Go an initial capital; Rust `pub`; Python and Ruby a leading `_` that is not a dunder; other brace languages `private` or `protected`. Shell has no public marker |
+| `function-order` | warn | caller below its callee, a private helper above a public function in the same block (test files included), or a Kotlin `companion object` above the functions of its class. Cycles skipped. JS public means `export` on the header; Go an initial capital; Rust `pub`; Python and Ruby a leading `_` that is not a dunder; other brace languages `private` or `protected`. Shell has no public marker |
 | `guard-clause` | warn | one `if` with no `else` holds the whole body of a function of 8 or more logic lines (Python and brace languages) |
+| `repository-naming` | warn | Kotlin or Java `*Repository` class, interface, or object in a file that uses an HTTP or Feign client (`@FeignClient`, `RestTemplate`, `WebClient`, `HttpClient`, `OkHttpClient`, `RestClient`, `feign`/`okhttp3`/`retrofit2` imports); tests skipped |
 | `long-chain` | warn | 4+ calls chained in one expression, on one line or continued on lines that start with `.`; tests and shell are skipped |
 
 Test paths (`test/`, `tests/`, `spec/`, `fixtures/`, `*.test.*`, `*_test.*`, `test_*`, `*Test.*`) skip
 `file-size`, `function-length`, `magic-number` and `duplicate-string`. Generated paths (`generated/`, `vendor/`,
-`node_modules/`, `*.d.ts`, `*.min.js`, `*.pb.go`) skip everything. Other files are ignored.
+`node_modules/`, `*.d.ts`, `*.min.js`, `*.pb.go`) and files whose first 5 lines say `@generated`, `DO NOT EDIT`, `Code generated`, or `auto-generated` skip everything. Other files are ignored.
 
 Env: `CC_FUNC_SIZE=a|b|c` (default `b`: warn 20 / error 40; `a` 40/80; `c` 50/100) or repo-root `.func-size` line `size: b`. `CC_FUNC_WARN` / `CC_FUNC_ERROR` override. `CC_PARAMS_ERROR` (4), `CC_NEST_WARN` (3), `CC_NEST_ERROR` (4),
 `CC_FILE_WARN` (200), `CC_FILE_ERROR` (400), `CC_DISABLE=rule,rule@ext+ext`, `CC_SKIP=1` / `CLEAN_CODE_SKIP=1`

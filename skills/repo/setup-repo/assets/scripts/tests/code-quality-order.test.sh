@@ -252,4 +252,54 @@ class Mapper {
 FIX
 expect_rule "java private helper above public method" Order.java function-order
 
+fx Comp.kt <<'FIX'
+class Mapper {
+    companion object {
+        private const val LIMIT = 3
+    }
+
+    fun map(value: String): String {
+        return value.take(LIMIT)
+    }
+}
+FIX
+expect_rule "kotlin companion above functions" Comp.kt function-order
+
+fx CompOk.kt <<'FIX'
+class Mapper {
+    fun map(value: String): String {
+        return value.take(LIMIT)
+    }
+
+    companion object {
+        private const val LIMIT = 3
+    }
+}
+FIX
+expect_no_rule "kotlin companion at the bottom" CompOk.kt function-order
+
+fx CompOnly.kt <<'FIX'
+class Mapper {
+    companion object {
+        fun create(): Mapper = Mapper()
+        fun other(): Mapper = Mapper()
+    }
+}
+FIX
+expect_no_rule "kotlin companion with only members of its own" CompOnly.kt function-order
+
+fx MapperTest.kt <<'FIX'
+class MapperTest {
+    private fun sample(): String {
+        return "a"
+    }
+
+    @Test
+    fun maps() {
+        check(sample())
+    }
+}
+FIX
+expect_rule "test helper above test function" MapperTest.kt function-order
+
 finish
