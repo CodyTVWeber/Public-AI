@@ -25,6 +25,8 @@ One slice: one failing test, the least code that passes, repeat.
 | Independent expected value | A literal, a worked example, or the spec. Not a copy of the implementation |
 | Public only | Call the seam. Do not assert a private function |
 
+Name the test per [test-names](../../../rules/test-names.md): group = the seam, case = the slice.
+
 A rename that breaks a seam test means the test was on the wrong boundary.
 
 ## Where tests go

@@ -10,7 +10,7 @@ Default: do not implement. Plan, then hand off.
 | Plan (more than a tiny note) | Lead or plan-builder | `write-plan` / `plan` |
 | Implement | Worker | `implement` (that skill spawns; it does not write) |
 | Widespread read, test, lint, git volume | Worker | via `implement` |
-| Independent disjoint slices | Parallel workers | `implement` names slices |
+| Independent disjoint slices | Parallel workers | plan's Slices; `implement` runs them |
 
 - Lead loads `implement` to hand off. Never implement inline when a worker can run
 - Lead may load `write-plan` / `plan`, or spawn a plan-builder. Then `implement`

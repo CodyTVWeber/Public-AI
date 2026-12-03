@@ -88,6 +88,7 @@ The gate covers commit-like and push-like commands per the guard row. Not caught
 - Chase an issue to the root cause. Fix what this agent can. Exact human steps for the rest: [chase-root-cause](rules/chase-root-cause.md)
 - Every loop has an end time; unbounded only after `forever` twice: [loop-limits](rules/loop-limits.md)
 - Business-capability tree: top folders are spoken domains; nested folders inherit that context. Same part, 2 consumers → lift guideline into `shared/`; 3 → near-hard. No depth cap; a crowded folder → group deeper. Growing `shared/` is a smell; extract a generic kit (design system or other) once it has a shape. Agents lift, never sink: [business-capability-structure](rules/business-capability-structure.md)
+- Tests: group by the thing under test, short case names that never repeat the group: [test-names](rules/test-names.md)
 - Scripts are Bash or JavaScript: [scripting-languages](rules/scripting-languages.md)
 - Commit, push, open MR by default; merge in low-risk repos: [commit-and-ship](rules/commit-and-ship.md)
 - Work is worship: excellent, honest, serving, humble, diligent, kind: [work-as-unto-the-lord](rules/work-as-unto-the-lord.md)

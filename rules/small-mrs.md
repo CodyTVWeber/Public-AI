@@ -37,6 +37,7 @@ Write inside these budgets while editing. pre-push and MR creation fail when any
 - Mechanical changes (renames, formatting, moves, regenerated clients) go alone so reviewers can skim
 - Ship preparatory refactor first, then the feature that gets small because of it
 - Slice vertically (thin end-to-end path) or along natural seams: schema vs code using it, backend vs frontend, library vs call sites
+- Cut slices in the plan first, by concept, with rough sizes ([write-plan §1c](../skills/development/plan/write-plan/write-plan.md#1c-slices)); implement runs them in order
 - Stack dependent MRs; each targets the one below; merges flow upward (merge, don't rebase shared branches). Scope and order: [Stacks](#stacks-one-ticket-safest-first)
 - Hide unfinished work behind a flag instead of a long-lived branch
 - Open a draft early. Large unfinished branch = signal to cut the next slice now
