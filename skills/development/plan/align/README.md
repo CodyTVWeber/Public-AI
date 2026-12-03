@@ -24,7 +24,6 @@ Symlink or copy this directory into the agent's skills folder. `SKILL.md` points
 |---|---|
 | `align.md` | playbook |
 | `assets/templates/` | `spec.md`, `adr.md`, `glossary.md`, `alignment.md` with `{{fill-ins}}` |
-| `references/figma-fidelity.md` | design frame check and authority levels |
 | `scripts/` | `assess.sh`, `find-related-docs.sh`, `new-doc.sh`, `check-align.sh`, `tests/` |
 
 Run all tests: `scripts/tests/run-all.sh` in the repo root.

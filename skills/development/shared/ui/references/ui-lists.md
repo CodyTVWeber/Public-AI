@@ -15,7 +15,7 @@ Each file is a non-empty JSON array of entries.
 |---|---|---|
 | `name` | both | Unique within its file |
 | `source` | both | Figma URL, brand guide, tokens file path, or package name |
-| `fidelity` | both | `exact`, `partial`, or `reference`, per [figma-fidelity](../../../development/plan/align/references/figma-fidelity.md) |
+| `fidelity` | both | `exact`, `partial`, or `reference`, per [figma-fidelity](figma-fidelity.md) |
 | `notes` | both | String; may be empty |
 | `tokens` | branding | Repo-relative path that exists, or an object with any of `color`, `type`, `spacing`, `radius`, `motion`, `imagery`, `voice`. `{}` defers to the skill's own defaults |
 | `package` | design-systems | Package name; `""` for none |
@@ -32,7 +32,7 @@ Each file is a non-empty JSON array of entries.
 
 ## Check
 
-`node skills/experimental/ui/scripts/check-ui-lists.mjs [--root DIR]`: prints JSON; exit 0 valid or absent, 1 invalid, 2 usage, 3 root missing. `--help` lists every check.
+`node skills/development/shared/ui/scripts/check-ui-lists.mjs [--root DIR]`: prints JSON; exit 0 valid or absent, 1 invalid, 2 usage, 3 root missing. `--help` lists every check.
 
 ## Example
 
