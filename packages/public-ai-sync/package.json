@@ -1,6 +1,6 @@
 {
   "name": "public-ai-sync",
-  "version": "0.0.42",
+  "version": "0.0.43",
   "description": "Dev dependency that installs the public AI environment into a consuming repo on install",
   "type": "module",
   "license": "MIT",
