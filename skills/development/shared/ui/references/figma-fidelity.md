@@ -1,12 +1,12 @@
 # Figma fidelity
 
-Frame = evidence, not contract. Check fit before coding against it. Used by [`align`](../align.md) and [`write-plan`](../../write-plan/write-plan.md).
+Frame = evidence, not contract. Check fit before coding against it. Used by [`align`](../../../plan/align/align.md) and [`write-plan`](../../../plan/write-plan/write-plan.md).
 
 ## Ask
 
 - UI task (`assess.sh` says `ui: true`, or ticket is UI work): ask one question: "Which Figma link(s) or frame(s) should this be coded against? `none` is fine."
 - Spec Design sources already lists frames: reuse, don't re-ask.
-- `.ai/ui/branding.json` or `design-systems.json` present ([ui-lists](../../../../experimental/ui/references/ui-lists.md)): prefill one row per entry, list order kept. Source `<name>: <source>`, Authority its `fidelity`, deviations its `notes` or none. Ask only about frames they leave out.
+- `.ai/ui/branding.json` or `design-systems.json` present ([ui-lists](ui-lists.md)): prefill one row per entry, list order kept. Source `<name>: <source>`, Authority its `fidelity`, deviations its `notes` or none. Ask only about frames they leave out.
 
 ## Read each frame
 

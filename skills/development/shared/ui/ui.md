@@ -1,6 +1,6 @@
 ---
 name: ui
-description: Experimental. Build or change a screen so a person can finish one job and the screen looks considered. Use when adding or changing UI, polishing a page, or when the user says /ui, beautiful, lovable, or design this screen. Hands the path to ui-interaction and ui-craft. Lives in skills/experimental.
+description: Build or change a screen so a person can finish one job and the screen looks considered. Use when adding or changing UI, polishing a page, or when the user says /ui, beautiful, lovable, or build this screen. Hands the path to ui-interaction and ui-craft.
 argument-hint: "[screen or component]"
 ---
 
@@ -12,16 +12,16 @@ A person can finish one job. The screen looks considered.
 
 - A screen, component, or flow is added or changed
 - Polish, "beautiful", "lovable", `/ui`
-- A read-only pass is [review-ui](../../development/review/review-ui/review-ui.md)
+- A read-only pass is [review-ui](../../review/review-ui/review-ui.md)
 
 ## Order
 
 1. **Resolve brand and design system.** Per [ui-lists](references/ui-lists.md): look from `.ai/ui/branding.json`, build from `.ai/ui/design-systems.json`. First entry that answers wins; note `source: <name>`. Lists present: run `scripts/check-ui-lists.mjs`; exit 1 → fix the list first
-2. **Read the project.** Primitives, tokens, theme. A path-scoped design-system rule present: follow it; existing components before new ones. Repo has a design system and no rule: offer [the template](references/design-system-rule.md). Name two or three similar pieces and compose from them. The second copy of a block becomes a shared primitive
+2. **Read the project.** Primitives, tokens, theme. A path-scoped design-system rule present: follow it; existing components before new ones. Repo has a design system and no rule: offer [the template](../../plan/ui-design/references/design-system-rule.md). Name two or three similar pieces and compose from them. The second copy of a block becomes a shared primitive
 3. **[Interaction](../ui-interaction/ui-interaction.md).** Job, primary action, feedback, errors, states, access
 4. **[Craft](../ui-craft/ui-craft.md).** Hierarchy, space, color, motion
-5. **Fidelity.** A frame is pixel authority only when the plan marks it `exact` ([figma-fidelity](../../development/plan/align/references/figma-fidelity.md)). `partial` and `reference` do not override the project system
-6. **Proof.** Motion that travels gets a short recording ([verify-change](../../development/build/verify-change/verify-change.md))
+5. **Fidelity.** A frame is pixel authority only when the plan marks it `exact` ([figma-fidelity](references/figma-fidelity.md)). `partial` and `reference` do not override the project system
+6. **Proof.** Motion that travels gets a short recording ([verify-change](../../build/verify-change/verify-change.md))
 
 ## Screen note
 

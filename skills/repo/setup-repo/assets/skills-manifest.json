@@ -18,6 +18,9 @@
     "monitor-database",
     "monitor-ui",
     "success",
+    "ui",
+    "ui-craft",
+    "ui-interaction",
     "review-plan",
     "review-logic",
     "review-non-happy-logic",
@@ -67,10 +70,7 @@
     "intake",
     "intake-bugs",
     "intake-ci",
-    "intake-logs",
-    "ui",
-    "ui-craft",
-    "ui-interaction"
+    "intake-logs"
   ],
   "other": [
     "ai-risk",

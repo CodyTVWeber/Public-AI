@@ -1,6 +1,6 @@
 # Design-system rule (template)
 
-A repo with a design system gets one path-scoped agent rule that routes UI work to the system's docs and components. Copy to `.ai/rules/design-system.md` (or the agent's rules dir), fill `<placeholders>`. Source list: [ui-lists](ui-lists.md) `design-systems.json`.
+A repo with a design system gets one path-scoped agent rule that routes UI work to the system's docs and components. Copy to `.ai/rules/design-system.md` (or the agent's rules dir), fill `<placeholders>`. Source list: [ui-lists](../../../shared/ui/references/ui-lists.md) `design-systems.json`.
 
 ## Shape
 

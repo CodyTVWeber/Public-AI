@@ -37,7 +37,7 @@ Work from a **tracker task** (e.g. Asana): follow [`../plan-implement-review/ref
 1. `skills/development/plan/align/scripts/assess.sh "<task>"` (absent → skip). `suggest_align` true → say why in one line (`reasons`), run [`align`](../align/align.md). Do not plan until `Aligned: yes`. Declined → write "align skipped by user" in Context
    - Plan spans repos or ≥3 slices → Context: `Lead: project AI per repo` ([implement §Project AI](../../build/implement/implement.md))
 2. Align dir exists (`docs/align/<topic>/`, or `align=<path>`): `spec.md` is the scope source. Read `Ticket:` from `alignment.md` (filled, not `none`) → use it for the branch name and commit subjects; none and the work has no ticket → offer [`ticket`](../ticket/ticket.md) first. Fold spec, ADRs, glossary into the plan once (Terms, Decisions, Acceptance criteria sections). An `architecture.md` in the align dir lists agreed facts the code cannot hold. Merge those facts into the repo's current architecture doc (the stable file already in the repo, else `docs/architecture.md` or `doc/architecture.md` per the align convention). Commit that file with the plan. Skip the merge when the file is absent or still a fill-in. The align dir stays uncommitted. `(non-blocking)` open questions → Risks. `Aligned: no` or a `(blocking)` question → stop and ask
-3. `ui` true: before planning, ask once for Figma link(s) (none → plan from the repo's design system, say so) and run [figma-fidelity](../align/references/figma-fidelity.md). Plan carries its **Design source of truth** table; implementer and reviewer treat only `exact` frames as pixel-authority. Also name the job, the primary action, and empty, loading, error, and success ([ui](../../../experimental/ui/ui.md))
+3. `ui` true: before planning, ask once for Figma link(s) (none → plan from the repo's design system, say so) and run [figma-fidelity](../../shared/ui/references/figma-fidelity.md). Plan carries its **Design source of truth** table; implementer and reviewer treat only `exact` frames as pixel-authority. Also name the job, the primary action, and empty, loading, error, and success ([ui](../../shared/ui/ui.md))
 
 ## Scout first (Discovery and Technical Planning tasks)
 
@@ -155,5 +155,5 @@ Plan builder inside `/plan-implement-review`:
 - Sibling skill [`implement`](../../build/implement/implement.md) (`/implement`): codes the plan; same one-PR rules
 - [`plan-implement-review`](../../chains/plan-implement-review/plan-implement-review.md): full loop
 - [`scout`](../../../understand/scout/SKILL.md): parallel scouts for the context a discovery or technical-planning plan starts from
-- [`align`](../align/align.md): spec, ADRs, glossary this plan folds in; [figma-fidelity](../align/references/figma-fidelity.md): design frame check
+- [`align`](../align/align.md): spec, ADRs, glossary this plan folds in; [figma-fidelity](../../shared/ui/references/figma-fidelity.md): design frame check
 - [`monitor`](../../ship/monitor/monitor.md): runs the Monitoring plan after the PROD deploy
