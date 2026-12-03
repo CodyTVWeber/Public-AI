@@ -75,6 +75,7 @@ Every skill in this pack, one class. Classes come from `skills/repo/setup-repo/a
 | `tdd` | design | Failing test first, at a named seam |
 | `ticket` | support | Create a tracker ticket from the align docs |
 | `ui` | support | A screen with one job |
+| `ui-design` | support | Design system, prototypes, and fidelity before a build |
 | `ui-craft` | support | How a screen looks and moves |
 | `ui-interaction` | support | How a person moves through a screen |
 | `verify` | aliases | Prove the change on the pull request |

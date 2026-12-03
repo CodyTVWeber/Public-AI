@@ -42,7 +42,7 @@ exit 0 ok, 1 check failed, 2 usage, 3 precondition.
 | `--force` | overwrite differing files (default: keep and report a `manual` step) |
 | `--yes` | apply on a working tree with uncommitted changes |
 
-Skill sets: `core` (default: `write-plan`, `align`, `implement`, `review`, `watch`, `plan-implement-review-watch`, plus the support skills they call: `plan-implement-review`, `verify-change`, `verify-database`, `verify-ui`, `success`, `ticket`, `deploy`, `monitor`, `monitor-database`, `monitor-ui`, the UI skills `ui`, `ui-craft`, and `ui-interaction`, eleven `review-*` stage skills, and `review-proof` as the verify check),
+Skill sets: `core` (default: `write-plan`, `align`, `implement`, `review`, `watch`, `plan-implement-review-watch`, plus the support skills they call: `plan-implement-review`, `verify-change`, `verify-database`, `verify-ui`, `success`, `ticket`, `deploy`, `monitor`, `monitor-database`, `monitor-ui`, the UI skills `ui-design`, `ui`, `ui-craft`, and `ui-interaction`, eleven `review-*` stage skills, and `review-proof` as the verify check),
 `core+aliases` (core plus the one-line aliases `pirw`, `pirvw`, `ir`, `irw`, `rw`, `pi`, `pir`, `review-watch`, `implement-review`,
 `implement-review-watch`, `plan-implement`, `plan`, `verify`, `apir`, `apirw`, `apirvw`, `apirvwdm`, `atpir`, `atpirw`, `atpirvw`, `atpirwdm`, `atpirvwdm`, `code-review`), `assistant` (the [Personal assistant bundle](../../CATALOG.md#personal-assistant-assistant): writing and life skills; its rules ride on the `rules` feature, and `--without rules` turns them into a `manual` step), `all` (every skill with a `SKILL.md`), `none`, or a comma list of names.
 Aliases overlap plugin skills of the same name, so they stay opt-in. One `.git/info/exclude` entry per link

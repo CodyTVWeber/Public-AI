@@ -8,7 +8,7 @@ Screens a person can finish, that look considered. Shared: plan, build, and revi
 | [ui-interaction](../ui-interaction/ui-interaction.md) | Job, action, feedback, errors, states, access |
 | [ui-craft](../ui-craft/ui-craft.md) | Hierarchy, space, color, motion |
 
-[write-plan](../../plan/write-plan/write-plan.md) names the job and the states. [implement](../../build/implement/implement.md) builds to this bar. [review-ui](../../review/review-ui/review-ui.md) checks the diff.
+[ui-design](../../plan/ui-design/ui-design.md) picks the design system and fidelity upstream. [write-plan](../../plan/write-plan/write-plan.md) names the job and the states. [implement](../../build/implement/implement.md) builds to this bar. [review-ui](../../review/review-ui/review-ui.md) checks the diff.
 
 ## Install
 
