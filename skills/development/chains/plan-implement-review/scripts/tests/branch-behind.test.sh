@@ -54,6 +54,16 @@ jcheck "old git conflicts null" .conflicts null
 jcheck "old git behind still counted" .behind 1
 rm "$tmp/bin/git"
 
+git checkout -q feat/clean
+run "$bb" --head feat/conflict origin/main
+jcheck "head option compares that branch" '[.head, .behind, .ahead, .conflicts]' '["feat/conflict",1,1,true]'
+run "$bb" origin/main
+jcheck "no head key without --head" 'has("head")' false
+run "$bb" --head nope origin/main
+check "unknown head exit" 3 "$rc"
+run "$bb" --head feat/conflict
+check "head without target exit" 2 "$rc"
+
 run "$bb" nope
 check "missing target exit" 3 "$rc"
 run "$bb"
