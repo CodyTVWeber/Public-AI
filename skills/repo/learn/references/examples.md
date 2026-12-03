@@ -10,5 +10,6 @@ Fictional, generic. Each row is one learning, chased to its root cause, with the
 | Privacy check blocks a CSS hex color as a secret | Secret regex too broad for hex-like tokens | Narrow allowlist regex, plus a test that the CSS passes and a real secret still blocks | `.privacyallow` + privacy test | Edit |
 | Pre-push hook flags every file as changed | Hook diffs against a hardcoded branch name, not the default branch | Fix default-branch detection in the script, plus a test on a repo whose default is not `main` | The hook's core script + its test | Edit |
 | User: "always fetch before you research" | Stale local checkout misled a conclusion | Rule (exists) → link it from the research skill step | Existing rule; skill edit | Edit |
-| User prefers merge over rebase | Personal preference | Memory note | Host memory | New |
+| User prefers merge over rebase | Personal preference | Rule (generic) | `rules/` or the owning skill | Edit |
+| User's private account detail, no repo owns it | Cannot be public | Host memory note, after asking | Host memory | New |
 | One flaky network timeout, no repeat | One-off | Nothing | — | Skipped |
