@@ -92,6 +92,19 @@ patterns_file="$(git rev-parse --git-path info/privacy-patterns)"
 user_patterns_file="${PUBLIC_AI_PRIVACY_PATTERNS:-${XDG_CONFIG_HOME:-${HOME:-}/.config}/public-ai/privacy-patterns}"
 source_cmd=(git diff --cached)
 
+load_local_patterns() {
+  local f files=()
+  while IFS= read -r f; do files+=("$f"); done < <(existing_pattern_files)
+  if [ "${#files[@]}" -eq 0 ]; then
+    echo "check-privacy: warning: no local patterns file at $patterns_file or $user_patterns_file; employer and hostname checks are generic only" >&2
+    [ "$strict" = 1 ] || return 0
+    echo "check-privacy: BLOCKED: --strict needs $patterns_file or $user_patterns_file" >&2
+    exit 1
+  fi
+  for f in "${files[@]}"; do validate_pattern_file "$f"; done
+  LOCAL_PATTERN="$(grep -hEv '^[[:space:]]*(#|$)' "${files[@]}")"
+}
+
 existing_pattern_files() {
   local f
   for f in "$patterns_file" "$user_patterns_file"; do
@@ -106,19 +119,6 @@ validate_pattern_file() {
     printf '' | grep -E -e "$p" > /dev/null 2>&1
     [ $? -le 1 ] || { echo "check-privacy: BLOCKED: invalid regex in $f" >&2; exit 1; }
   done < <(grep -Ev '^[[:space:]]*(#|$)' "$f")
-}
-
-load_local_patterns() {
-  local f files=()
-  while IFS= read -r f; do files+=("$f"); done < <(existing_pattern_files)
-  if [ "${#files[@]}" -eq 0 ]; then
-    echo "check-privacy: warning: no local patterns file at $patterns_file or $user_patterns_file; employer and hostname checks are generic only" >&2
-    [ "$strict" = 1 ] || return 0
-    echo "check-privacy: BLOCKED: --strict needs $patterns_file or $user_patterns_file" >&2
-    exit 1
-  fi
-  for f in "${files[@]}"; do validate_pattern_file "$f"; done
-  LOCAL_PATTERN="$(grep -hEv '^[[:space:]]*(#|$)' "${files[@]}")"
 }
 
 resolve_range() {
