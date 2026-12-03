@@ -8,7 +8,7 @@ Checks the deterministic rows of the proof check against a PR/MR description.
 Scope JSON (diff-scope.sh output; extra keys ignored), booleans, absent = false: docs_only, ui_changed, backend_changed, db_changed,
 test_only. Optional: behavior_changed (needs a video), deep_change (needs a mermaid diagram).
 Optional kinds[] (from plan-folder kinds.json) replaces those flags: image, video, curl, query,
-diagram, script, log, build. Checks: headings Build, Proof, Try it, Review guide; Build command
+diagram, script, log, build (curl: a curl or http fenced block). Checks: headings Build, Proof, Try it, Review guide; Build command
 and CI link; Proof rows; numbered Try it steps; Review guide labels; tier, merge policy, rollback
 for high tier; counts vs flags or vs kinds[]; leftover template text.
 docs_only or test_only alone needs only Build, Review guide and a "no behavior change" line.

@@ -76,7 +76,7 @@ function checkTryIt(sections, add) {
 }
 
 function checkBackend(c, add) {
-  if (c.curls < 1) add("proof:curl");
+  if (c.curls < 1 && c.https < 1) add("proof:curl");
   else if (c.curlNeedsFile && c.https < 1) add("proof:http_file");
 }
 

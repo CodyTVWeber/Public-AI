@@ -148,10 +148,19 @@ check pc-noproof-heading "true" "$(jq '.missing | index("heading:Proof") != null
 check pc-noproof-images "true" "$(jq '.missing | index("proof:before_after_images") != null' "$tmp/out")"
 
 echo '{"backend_changed":true}' >"$tmp/backend.json"
-grep -v '^curl' "$tmp/good.md" >"$tmp/nocurl.md"
+awk '/^```/{f=!f; next} !f' "$tmp/good.md" >"$tmp/nocurl.md"
 run "$here/proof-check.sh" "$tmp/nocurl.md" "$tmp/backend.json"
 check pc-nocurl "1" "$code"
 check pc-nocurl-item "true" "$(jq '.missing | index("proof:curl") != null' "$tmp/out")"
+
+awk '/^```bash/{f=1} f&&/^```$/{f=0; next} !f' "$tmp/good.md" >"$tmp/httponly.md"
+run "$here/proof-check.sh" "$tmp/httponly.md" "$tmp/backend.json"
+check pc-httponly "0" "$code"
+echo '{"kinds":["curl"]}' >"$tmp/kcurl.json"
+run "$here/proof-check.sh" "$tmp/httponly.md" "$tmp/kcurl.json"
+check pc-kind-curl-http "0" "$code"
+run "$here/proof-check.sh" "$tmp/nocurl.md" "$tmp/kcurl.json"
+check pc-kind-curl-none "true" "$(jq '.missing | index("proof:curl") != null' "$tmp/out")"
 
 sed 's/^select id.*/delete from example;/' "$tmp/good.md" >"$tmp/writesql.md"
 echo '{"db_changed":true}' >"$tmp/db.json"
