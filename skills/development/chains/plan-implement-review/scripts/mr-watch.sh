@@ -4,16 +4,20 @@ here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 . "$here/lib-forge.sh"
 . "$here/lib-mr-extra.sh"
 . "$here/lib-mr-diff.sh"
+. "$here/lib-mr-wait.sh"
 
 usage() {
   cat <<'USAGE'
-usage: mr-watch.sh [number] [--peek] [--reset]
+usage: mr-watch.sh [number] [--peek] [--reset] [--min S] [--max-running S] [--max-idle S]
        mr-watch.sh resolve <number> <thread-id> <sha>
        mr-watch.sh reopen <number> <thread-id>
 One watch tick: snapshot everything on the PR/MR that can change the code, ticket, or plan, and diff it against
 the previous tick (glab or gh). Read-only on the forge. number defaults to the open PR/MR of the current branch.
 Snapshot store: $PIR_WATCH_DIR, else <git dir>/pir-watch (untracked). --peek leaves it unchanged; --reset drops it.
-stdout: {first, done, actions[], changes[{kind, action, detail}], snapshot{...}}
+stdout: {first, done, actions[], changes[{kind, action, detail}], snapshot{...}, next_wait_s}
+next_wait_s: seconds to sleep before the next tick. First tick or any change: --min (60). Quiet tick: double the
+  previous wait, floor --min, cap --max-running (300) while the pipeline is running or pending, else --max-idle (1200).
+  The previous wait is kept next to the snapshot (--peek leaves it, --reset drops it). Flags are positive seconds.
 actions, ordered, each a reaction class:
   fix_ci           pipeline failed (new, new head, or new failed job); Sonar/quality-gate status turned failed
   triage_comments  new or re-answered unresolved human thread (last note not ours); new general note
@@ -33,35 +37,48 @@ USAGE
 }
 
 main() {
-  local n="" peek=0 reset=0 arg
+  local n="" peek=0 reset=0
   case "${1:-}" in resolve | reopen) thread_cmd "$@"; return ;; esac
-  for arg in "$@"; do
-    case "$arg" in
+  while [ "$#" -gt 0 ]; do
+    case "$1" in
       -h | --help) usage; exit 0 ;;
       --peek) peek=1 ;;
       --reset) reset=1 ;;
+      --min) take_seconds WAIT_MIN "$@"; shift ;;
+      --max-running) take_seconds WAIT_MAX_RUNNING "$@"; shift ;;
+      --max-idle) take_seconds WAIT_MAX_IDLE "$@"; shift ;;
       -*) usage >&2; exit 2 ;;
       *[!0-9]*) usage >&2; exit 2 ;;
-      *) n=$arg ;;
+      *) n=$1 ;;
     esac
+    shift
   done
   forge_init
   forge_need_cli
   tick "$n" "$peek" "$reset"
 }
 
+take_seconds() {
+  local var=$1
+  [ "$#" -ge 3 ] || { usage >&2; exit 2; }
+  check_seconds "$2" "$3"
+  printf -v "$var" '%s' "$3"
+}
+
 tick() {
-  local n=$1 peek=$2 reset=$3 core extra snap file prev result
+  local n=$1 peek=$2 reset=$3 core extra snap file prev result wait
   core=$("$here/mr-state.sh" ${n:+"$n"}) || exit $?
   n=$(jq -r .number <<<"$core")
   extra=$(extra_json "$n" | jq -c --argjson ours "$(ours_json "$(snapshot_file "$n")")" '. + {resolved_by_us: $ours}')
   snap=$(snapshot_json "$core" "$extra")
   file=$(snapshot_file "$n")
-  [ "$reset" -eq 0 ] || rm -f "$file" "$(ours_file "$file")"
+  [ "$reset" -eq 0 ] || rm -f "$file" "$(ours_file "$file")" "$(wait_file "$file")"
   prev=null
   [ ! -f "$file" ] || prev=$(cat "$file")
   result=$(diff_json "$prev" "$snap" "$(git config user.email || true)")
-  [ "$peek" -eq 1 ] || save_snapshot "$file" "$snap"
+  wait=$(next_wait_s "$(previous_wait "$file")" "$result")
+  result=$(jq -c --argjson w "$wait" '. + {next_wait_s: $w}' <<<"$result")
+  [ "$peek" -eq 1 ] || { save_snapshot "$file" "$snap"; save_wait "$file" "$wait"; }
   printf '%s\n' "$result"
 }
 

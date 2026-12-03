@@ -1,6 +1,6 @@
 # Watch changes
 
-`mr-watch.sh` output: `{first, done, actions[], changes[{kind, action, detail}], snapshot}`. State lives under `$PIR_WATCH_DIR` or `<git dir>/pir-watch` (untracked); `--peek` reads without saving, `--reset` starts over. First tick: threads, notes, pipeline, and merge state count in full; metadata (title, labels, ...) is the baseline.
+`mr-watch.sh` output: `{first, done, actions[], changes[{kind, action, detail}], snapshot, next_wait_s}`. `next_wait_s` is the sleep before the next tick: first tick or any change 60; quiet doubles the stored previous wait (kept next to the snapshot), capped 300 while a pipeline runs or is pending, else 1200; override with `--min`, `--max-running`, `--max-idle` (seconds). State lives under `$PIR_WATCH_DIR` or `<git dir>/pir-watch` (untracked); `--peek` reads without saving, `--reset` starts over. First tick: threads, notes, pipeline, and merge state count in full; metadata (title, labels, ...) is the baseline.
 
 | Kind | Action | Fires when |
 |---|---|---|
