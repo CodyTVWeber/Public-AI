@@ -32,8 +32,8 @@ The [platter](references/platter.md): Where, Diagram, Proof (Claim, Kind, Checke
 
 Pick the rows that prove this solution. Empty kinds is a pick, not a miss.
 
-**Try it** is literally runnable: a paste-and-run shell block (at most 15 lines) or the plan-folder
-`try-it.sh` with its one run command. Numbered steps stay only for what a script cannot do.
+**Try it** is one paste block (at most 15 lines) that clones the branch and runs the plan-folder
+`try-it.sh`: build, run, check, tear down. Numbered steps stay only for what a script cannot do.
 
 The **Review guide** tells the reviewer where to start, where to look hard, what to skim and what
 is deliberately missing. Who may merge is the repo's merge policy (`ai-risk`); proof in the

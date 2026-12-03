@@ -20,7 +20,7 @@ Done when all of these hold:
 - Writer=`atdd` rows pass (the commands or files the plan names)
 - Plan-folder `*.sh` ran; stdout on the PR (omit the folder when kinds is empty)
 - Extra manual checks only for gaps those rows do not cover
-- The PR body is the [platter](references/platter.md): **Where**, **Diagram** (runtime only), **Proof** with Claim, Kind, Checked, Result, and **Try it** (A paste-and-run block or B plan-folder `try-it.sh`; see platter)
+- The PR body is the [platter](references/platter.md): **Where**, **Diagram** (runtime only), **Proof** with Claim, Kind, Checked, Result, and **Try it** (one paste block bootstrapping the plan-folder `try-it.sh`; see platter)
 - `check-pr-body.sh`, `proof-check.sh` (with `kinds.json` when present), `check-evidence-dir.sh` when the folder exists, `evidence-check.sh` for media all pass
 - Docs-only: **no behavior change** line, no invented screenshots or scripts
 
@@ -73,7 +73,7 @@ Skip plan-folder scripts. `kinds.json` plus `evidence.md` (index only) are enoug
 | File | Holds |
 | --- | --- |
 | `kinds.json` | `{kinds, reason}` |
-| `*.sh` | The recipe a reviewer re-runs; `try-it.sh` is the Try it B script (`--help`, exits non-zero on fail) |
+| `*.sh` | The recipe a reviewer re-runs; `try-it.sh` is the Try it script, from `assets/try-it.sh` |
 | `*.sql` | Read-only queries when kind `query` is picked and no script already runs them |
 | `evidence.md` | Claims, commands, PR URL, links into the description. Tiny text snippets only |
 | `out/*` | Script and pyramid-test stdout when it fits the size cap |
@@ -88,7 +88,7 @@ Fill `assets/pr-body.md` and [platter](references/platter.md). The body makes sa
 2. **Where.** Link each changed place and the screen URL or endpoint
 3. **Diagram.** One mermaid of the changed hop (omit when the diff has no runtime behavior)
 4. **Proof.** Columns Claim, Kind, Checked, Result. UI: images and/or video. Edge: script path and stdout
-5. **Try it.** Literally runnable by the reviewer: A one `sh` block (at most 15 lines) or B `<plan-dir>/try-it.sh` with its one run command ([platter](references/platter.md)). Numbered steps only for what a script cannot do, each with what to see. Then Risk, Review guide, Build
+5. **Try it.** Runnable from nothing: one `sh` block (at most 15 lines) that clones the branch to a temp dir and runs `<plan-dir>/try-it.sh` (clone, build, run, check, tear down). Inline A only for a deployed URL ([platter](references/platter.md)). Numbered steps only for what a script cannot do, each with what to see. Then Risk, Review guide, Build
 
 Before opening or updating the PR: `scripts/check-pr-body.sh <body-file>`
 
@@ -113,7 +113,7 @@ Match proof to the solution. Use the kinds already picked. A still image does no
 - Runtime change with no Diagram section
 - Where with no markdown link or path
 - Edge function with no script stdout in Proof
-- Try it over 8 steps, a step with no expected sight, or an API/CLI check that is neither A nor B
+- Try it over 8 steps, a step with no expected sight, an API/CLI check that is not a clone-and-run bootstrap (or inline A on a deployed URL), or a Try it that assumes a running app
 - Proof showing a failure: fix the product, capture again
 - Top-of-pyramid tests or scripts missing: resume the atdd or script implementer, not this stage
 

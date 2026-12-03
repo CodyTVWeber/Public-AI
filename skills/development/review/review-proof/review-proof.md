@@ -31,7 +31,7 @@ Judge by eye what scripts can't:
 | Where | No markdown link or path |
 | Proof | Result or stdout missing |
 | Edge | Edge function has no re-runnable script in Proof |
-| Try it | Not A or B for an API/CLI check, a block over 15 lines or with `<id>`, or a step that omits the action or the expected sight |
+| Try it | No clone-and-run block for `try-it.sh`, a block over 15 lines or with a placeholder, a localhost URL assuming a running app, or a step that omits the action or the expected sight |
 
 - Open every image. Play every video. Judge by eye, not filenames
 - Any fail → `fix required`. Missing proof for a runtime change = bug-severity finding
