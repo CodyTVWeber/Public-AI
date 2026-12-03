@@ -6,7 +6,7 @@ argument-hint: "[transcript path]"
 
 # Learn
 
-Turn what went wrong or right this session into something that stops the next miss. One learning, one artifact, one commit.
+Turn what went wrong or right this session into something that stops the next miss. One learning, one artifact, one commit. Tweak what exists before adding anything new.
 
 ## 1. Harvest
 
@@ -21,9 +21,12 @@ Turn what went wrong or right this session into something that stops the next mi
 | Evidence | Quote or turn number |
 | Scope | This repo · all repos · this user · this org |
 
-## 3. Pick the artifact
+## 3. Find the owner, then pick the artifact
 
-Most deterministic first ([muscles-and-skeleton](../setup-repo/assets/rules/muscles-and-skeleton.md)); take the first that catches it.
+- First search rules, skills, hooks, scripts, `AGENTS.md`, and memory for what already owns the topic (`git grep`, memory index)
+- Owner found → edit it: widen a regex, add a test case, add a row or line, sharpen a trigger. Link instead of repeat
+- New file only when nothing owns the topic, or the owner would break its budget or scope; say why in the read-back
+- Pick by most deterministic first ([muscles-and-skeleton](../setup-repo/assets/rules/muscles-and-skeleton.md)), preferring an edit at each level over a new file one level up
 
 | Learning type | Artifact | Where |
 |---|---|---|
@@ -36,22 +39,17 @@ Most deterministic first ([muscles-and-skeleton](../setup-repo/assets/rules/musc
 
 Examples: [references/examples.md](references/examples.md).
 
-## 4. Dedupe
-
-- Search rules, skills, hooks, scripts, and memory for the learning first (`git grep`, memory index)
-- Hit → edit that file; link instead of repeat. New file only when nothing owns it
-
-## 5. Route for privacy
+## 4. Route for privacy
 
 - Generic → public repo. Employer, person, or system-specific → private location (user memory, private rules, the work repo's own `AGENTS.md`)
 - Never split one learning across both; strip the specifics or keep it private ([PRIVACY](../../../PRIVACY.md) when shipping here)
 
-## 6. Read back, then apply
+## 5. Read back, then apply
 
-- One table: learning · artifact · path · new/edit · scope. Wait for approval per row (`yolo` or low-risk repo: act, then report)
+- One table: learning · artifact · path · edit/new (new → why no owner fits) · scope. Wait for approval per row (`yolo` or low-risk repo: act, then report)
 - Apply approved rows via workers ([delegate-work](../setup-repo/assets/rules/delegate-work.md)); memory notes are tiny writes, do inline
 - Commit per change; run the repo's checks; fix the code, never skip a check
 
-## 7. Report
+## 6. Report
 
 ≤ 8 lines: what changed (path, commit), what was skipped and why, any human step left.
