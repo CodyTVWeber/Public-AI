@@ -25,6 +25,7 @@ for arg in "$@"; do
 done
 
 repo="${repo:-.}"
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../../skills/repo/setup-repo/assets/scripts/default-branch.sh"
 
 fail() {
   echo "research-ref: $1" >&2
@@ -34,8 +35,7 @@ fail() {
 git -C "$repo" rev-parse --is-inside-work-tree >/dev/null 2>&1 || fail "not a git repo: $repo"
 git -C "$repo" remote get-url origin >/dev/null 2>&1 || fail "no origin remote"
 
-default="$(git -C "$repo" symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>/dev/null || true)"
-default="${default#origin/}"
+default="$(cd "$repo" && default_branch)"
 if [ -z "$default" ]; then
   for cand in main master; do
     if git -C "$repo" rev-parse --verify --quiet "refs/remotes/origin/$cand" >/dev/null; then

@@ -20,6 +20,7 @@ Local patterns: the untracked file <git-dir>/info/privacy-patterns, one extended
      every run, and blocks with --strict, PRIVACY_REQUIRE_PATTERNS=1, or a root .mr-size line `risk: none`.
 Binaries: files git reports as binary, and png jpg jpeg gif webp pdf zip gz ico mov mp4 docx xlsx,
      block unless the path is a line of .privacyallow-binaries. Review them by hand first.
+CSS values (font-size:1.6rem, line-height:1.25) are not image-tag pins.
 Exempt: .privacyexempt lines `version <path-regex>` or `ticket <path-regex>` skip only the version-pin or
      ticket-id checks for matching paths (vendored tools that pin their own public deps)
 Env: PRIVACY_EMPLOYER_PATTERN  extended regex for the employer-name check (default: EMPLOYER_PATTERN
@@ -52,6 +53,10 @@ cd "$root"
 grep -Eqx 'risk:[[:space:]]*none[[:space:]]*' .mr-size 2>/dev/null && strict=1
 [ "$mode" != message ] || [ -f "$msgfile" ] || { echo "check-privacy: no such file: $msgfile" >&2; exit 3; }
 
+default_base_ref() { :; }
+BRANCH_LIB="$root/skills/repo/setup-repo/assets/scripts/default-branch.sh"
+[ ! -f "$BRANCH_LIB" ] || . "$BRANCH_LIB"
+
 ALLOW_FILE=".privacyallow"
 failed=0
 
@@ -66,6 +71,9 @@ BINARY_EXT='png|jpg|jpeg|gif|webp|pdf|zip|gz|ico|mov|mp4|docx|xlsx'
 SELF_EXCLUDE='^(scripts/check-privacy\.sh|\.privacyallow)$'
 KNOWN_TOKENS='(SHA|UTF|ISO|AES|RSA|HMAC|ECDSA|PBKDF|CRC|HTTP|TLS|SSL|IPV|IEEE|RFC|BCP|CVE|CWE|GPT|COVID|WCAG|UTC|GMT|PEP|JEP|ASCII|ISBN|ISSN|PDF|AC)-[0-9]+'
 STD_TOKENS="${KNOWN_TOKENS/GPT|/}"
+CSS_UNITS='(rem|em|px|vh|vw|vmin|vmax|ch|ex|pt|pc|cm|mm|in|fr|deg|ms|s|%)'
+CSS_UNITLESS='(line-height|opacity|flex|flex-grow|flex-shrink|z-index|font-weight|order|zoom|scale|aspect-ratio|tab-size|orphans|widows)'
+CSS_VALUE="([a-z-]+:[[:space:]]*-?[0-9]*\\.?[0-9]+${CSS_UNITS}|${CSS_UNITLESS}:[[:space:]]*-?[0-9]*\\.?[0-9]+)([^A-Za-z0-9]|\$)"
 
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
@@ -103,7 +111,7 @@ resolve_range() {
   if [ "$range_arg" = auto ]; then
     git rev-parse -q --verify HEAD > /dev/null 2>&1 || exit 0
     range=(-n1 HEAD)
-    for base in '@{u}' "$(git symbolic-ref -q --short refs/remotes/origin/HEAD 2>/dev/null)" origin/main origin/master; do
+    for base in '@{u}' "$(default_base_ref)" origin/main origin/master; do
       [ -n "$base" ] && git rev-parse -q --verify "$base" > /dev/null 2>&1 || continue
       range=("$base..HEAD")
       break
@@ -233,7 +241,7 @@ identity_checks() {
 version_checks() {
   CHECK_SKIP="$VERSION_EXEMPT" check "semver pin" '\b[0-9]+\.[0-9]+\.[0-9]+\b' i
   CHECK_SKIP="$VERSION_EXEMPT" check "docker image tag" '^[[:space:]]*(image|FROM)[[:space:]]*:?[[:space:]]*[a-z0-9./_-]+:[0-9]' i
-  CHECK_SKIP="$VERSION_EXEMPT" check "image-tag style pin" '[A-Za-z][A-Za-z0-9_./-]*:[0-9]+\.[0-9]+' i
+  CHECK_SKIP="$VERSION_EXEMPT" CHECK_STRIP="$CSS_VALUE" check "image-tag style pin" '[A-Za-z][A-Za-z0-9_./-]*:[0-9]+\.[0-9]+' i
   CHECK_SKIP="$VERSION_EXEMPT" check "version element" '<version>|"version"[[:space:]]*:' i
   CHECK_SKIP="$VERSION_EXEMPT" check "action version pin" '@v[0-9]+' i
   CHECK_SKIP="$VERSION_EXEMPT" CHECK_STRIP="$STD_TOKENS" check "model version token" '\b[a-z]+-[0-9]+\.[0-9]+\b' i

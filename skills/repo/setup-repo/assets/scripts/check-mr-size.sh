@@ -3,6 +3,7 @@
 set -uo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$here/omit-generated.sh"
+. "$here/default-branch.sh"
 
 APP_SOFT_DEFAULT=400
 APP_HARD_DEFAULT=800
@@ -60,8 +61,7 @@ git rev-parse --is-inside-work-tree >/dev/null 2>&1 || { echo "mr-size: not a gi
 detect_base() {
   local ref
   for ref in "${1:-}" "${MR_BASE:-}" \
-    "$(git symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>/dev/null)" \
-    origin/main origin/master main master; do
+    "$(default_base_ref)" origin/main origin/master main master; do
     [ -n "$ref" ] && git rev-parse --verify --quiet "$ref" >/dev/null && { echo "$ref"; return; }
   done
 }

@@ -121,4 +121,36 @@ assert_contains "support total ignores lockfiles" "$out" "mr-size support: 118 c
 assert_not_contains "directory table omits package-lock" "$out" "package-lock"
 assert_not_contains "directory table omits generated dir" "$out" "generated/"
 
+make_stale_clone() {
+  local name="$1" default="$2" source="$TMPROOT/$1-src" remote="$TMPROOT/$1-remote.git"
+  git init -q --bare -b "$default" "$remote"
+  new_repo "$source"
+  git -C "$source" checkout -q -b "$default"
+  printf 'base\n' > "$source/base.txt"
+  git -C "$source" add -- base.txt
+  git -C "$source" commit -q -m base
+  git -C "$source" push -q "$remote" "$default"
+  git -C "$source" checkout -q -b feat/presentation
+  seq 1 30 > "$source/feature.txt"
+  git -C "$source" add -- feature.txt
+  git -C "$source" commit -q -m feature
+  git clone -q "$source" "$TMPROOT/$name"
+  git -C "$TMPROOT/$name" remote set-url origin "$remote"
+  git -C "$TMPROOT/$name" fetch -q origin
+  git -C "$TMPROOT/$name" checkout -q -b work "origin/$default"
+}
+
+make_stale_clone stale main
+stale="$TMPROOT/stale"
+assert_eq "fixture origin/HEAD is stale" "origin/feat/presentation" "$(git -C "$stale" symbolic-ref --short refs/remotes/origin/HEAD)"
+assert_eq "stale origin/HEAD loses to origin/main" "origin/main" "$(cd "$stale" && "$check" --print-base)"
+
+git -C "$stale" remote set-url origin "$TMPROOT/does-not-exist.git"
+assert_eq "unreachable origin falls back offline" "origin/main" "$(cd "$stale" && "$check" --print-base)"
+
+make_stale_clone custom develop
+custom="$TMPROOT/custom"
+git -C "$custom" update-ref refs/remotes/origin/main "$(git -C "$custom" rev-parse origin/develop)"
+assert_eq "remote default beats a legacy origin/main" "origin/develop" "$(cd "$custom" && "$check" --print-base)"
+
 finish
