@@ -26,7 +26,7 @@ Installed by npm devDependency `public-ai-sync`. Source lands in gitignored `.pu
 
 - Findings count only on lines the change touches
 - Hard branch size omits documentation and repo-support files (AI setup, lint and guard scripts). The warning still counts them
-- Linked `.func-size` `size: b` is warn 20 / error 40. Linked `.mr-size` `risk: low` turns size hard caps advisory. Omit both from `publicAiSync.paths` to keep product floors (hard size; profile `a` = 40/80)
+- Linked `.func-size` `size: b` is warn 20 / error 40. Linked `.mr-size` `risk: low` or `none` turns size hard caps advisory. Omit both from `publicAiSync.paths` to keep product floors (hard size; profile `a` = 40/80)
 - Tune: `CC_*`, `MR_SIZE_*`, `FILE_*` env vars. `skills/repo/setup-repo/assets/scripts/code-quality-check.sh -h` lists them
 - Blocked commit or push → fix or split. Never bypass
 

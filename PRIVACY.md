@@ -9,7 +9,7 @@ else personally — is not.
 
 ## Agent rules — ship clean content
 
-Agents commit, push, and merge per commit-and-ship (low-risk repo). Every commit and push is an exposure point, so the privacy checks below run on both; review staged content for anything they can't catch before shipping.
+Agents commit, push, and merge per commit-and-ship (low-risk or no-risk repo). Every commit and push is an exposure point, so the privacy checks below run on both; review staged content for anything they can't catch before shipping.
 
 Git history is permanent: deleted files stay recoverable, and pushed commits may be cached or
 indexed even if force-removed later. This overrides any global "commit frequently" or

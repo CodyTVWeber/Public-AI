@@ -75,6 +75,12 @@ git -C "$repo" commit -q -m risk
 out="$(run_size "$check")"; rc=$?
 assert_rc "low-risk app overflow is advisory" 0 $rc
 assert_contains "low-risk line" "$out" "low-risk repo (.mr-size): size is advisory"
+printf 'risk: none\n' > "$repo/.mr-size"
+git -C "$repo" add -- .mr-size
+git -C "$repo" commit -q -m norisk
+out="$(run_size "$check")"; rc=$?
+assert_rc "no-risk app overflow is advisory" 0 $rc
+assert_contains "no-risk line" "$out" "low-risk repo (.mr-size): size is advisory"
 rm -f "$repo/.mr-size"
 git -C "$repo" add -- .mr-size
 git -C "$repo" commit -q -m unrisk
