@@ -51,10 +51,23 @@ jcheck "quiet tick has no actions" .actions '[]'
 jcheck "quiet tick has no changes" .changes '[]'
 jcheck "second tick not first" .first false
 
-tweakf discussions.json '.[0].notes += [{"id": 8, "system": false, "resolvable": true, "resolved": false, "author": {"username": "me"}, "body": "fixed"}]'
+tweakf discussions.json '.[0].notes += [{"id": 8, "system": false, "resolvable": true, "resolved": false, "author": {"username": "me"}, "body": "🤖 _Posted by Claude (AI) on behalf of @me_\n\nfixed"}]'
 tick
-jcheck "last note ours is waiting, not actionable" .actions '[]'
+jcheck "last note with our prefix is waiting, not actionable" .actions '[]'
 jcheck "waiting thread kept in snapshot" '.snapshot.threads[0].waiting' true
+
+tweakf discussions.json '.[0].notes += [{"id": 10, "system": false, "resolvable": true, "resolved": false, "author": {"username": "me"}, "body": "human here, same username: please also add a test"}]'
+tick
+jcheck "same-username note without prefix is a human action" '[.actions, .snapshot.threads[0].waiting]' '[["triage_comments"],false]'
+jcheck "same-username reply is not a new thread" '.changes[0].detail[0].new' false
+tweakf discussions.json '.[0].notes += [{"id": 11, "system": false, "resolvable": true, "resolved": false, "author": {"username": "me"}, "body": "🤖 _Posted by Claude (AI) on behalf of @me_\n\nfixed"}]'
+tick
+jcheck "prefixed reply after the human note waits again" '[.actions, .snapshot.threads[0].waiting]' '[[],true]'
+tweakf discussions.json '. + [{"id": "dh", "notes": [{"id": 12, "system": false, "resolvable": true, "resolved": false, "author": {"username": "me"}, "position": {"new_path": "h.kt", "new_line": 1}, "body": "new thread by the MR author, no prefix"}]}]'
+tick
+jcheck "new thread by the MR author triages without reset" '[.actions, (.changes[0].detail | map(.id))]' '[["triage_comments"],["dh"]]'
+tweakf discussions.json 'map(select(.id != "dh"))'
+tick
 
 tweakf discussions.json '.[0].notes += [{"id": 9, "system": false, "resolvable": true, "resolved": false, "author": {"username": "alice"}, "body": "still wrong"}]'
 tick
@@ -70,9 +83,12 @@ tick
 jcheck "new general note" '[.changes[] | select(.kind == "general_notes") | .detail[0].author]' '["carol"]'
 jcheck "general note triages" .actions '["triage_comments"]'
 tweakf discussions.json '. + [{"id": "d4", "individual_note": true, "notes": [{"id": 40, "system": true, "resolvable": false, "author": {"username": "carol"}, "body": "added 1 commit"}, {"id": 41}]}]'
-tweakf discussions.json '. + [{"id": "d5", "individual_note": true, "notes": [{"id": 50, "system": false, "resolvable": false, "author": {"username": "me"}, "body": "my note"}]}]'
+tweakf discussions.json '. + [{"id": "d5", "individual_note": true, "notes": [{"id": 50, "system": false, "resolvable": false, "author": {"username": "me"}, "body": "🤖 _Posted by Claude (AI) on behalf of @me_\n\nmy note"}]}]'
 tick
-jcheck "system, own notes ignored" .actions '[]'
+jcheck "system and prefixed notes ignored" .actions '[]'
+tweakf discussions.json '. + [{"id": "d6", "individual_note": true, "notes": [{"id": 60, "system": false, "resolvable": false, "author": {"username": "me"}, "body": "human note, same username, no prefix"}]}]'
+tick
+jcheck "same-username general note without prefix triages" '[.actions, (.changes[] | select(.kind == "general_notes") | .detail[0].author)]' '[["triage_comments"],"me"]'
 
 tweak '.description = "Adds the widget, now with gadgets"'
 tick
@@ -173,7 +189,7 @@ disc_state() {
   jq -n --argjson resolved "$1" --arg last "$2" '[{id: "d1", notes: ([
     {id: 1, system: false, resolvable: true, resolved: $resolved, author: {username: "alice"},
      position: {new_path: "src/a.kt", new_line: 12}, body: "please rename this"}]
-    + (if $last == "me" then [{id: 2, system: false, resolvable: true, resolved: $resolved, author: {username: "me"}, body: "fixed"}] else [] end))}]' >"$stubs/discussions.json"
+    + (if $last == "me" then [{id: 2, system: false, resolvable: true, resolved: $resolved, author: {username: "me"}, body: "🤖 _Posted by Claude (AI) on behalf of @me_\n\nfixed"}] else [] end))}]' >"$stubs/discussions.json"
 }
 calls() { grep -c -e "$1" "$stubs/calls.log" || true; }
 
@@ -238,7 +254,7 @@ cat >"$stubs/gh_graphql.json" <<'JSON'
 {"data": {"repository": {"pullRequest": {"reviewThreads": {"nodes": [
   {"id": "t1", "isResolved": false, "path": "web/app.ts", "line": 8,
    "comments": {"nodes": [{"body": "why?", "author": {"login": "dana", "__typename": "User"}}]},
-   "lastc": {"nodes": [{"author": {"login": "dana"}}]}}
+   "lastc": {"nodes": [{"id": "n1", "body": "why?", "author": {"login": "dana"}}]}}
 ]}}}}}
 JSON
 gtweak() { jq "$1" "$stubs/gh_view.json" >"$stubs/t.tmp" && mv "$stubs/t.tmp" "$stubs/gh_view.json"; }
@@ -247,9 +263,13 @@ tick
 jcheck "github first tick" '[.first, .actions]' '[true,["triage_comments"]]'
 tick
 jcheck "github quiet tick" .actions '[]'
-jq '.data.repository.pullRequest.reviewThreads.nodes[0].lastc.nodes[0].author.login = "me"' "$stubs/gh_graphql.json" >"$stubs/t.tmp" && mv "$stubs/t.tmp" "$stubs/gh_graphql.json"
+gthread() { jq "$1" "$stubs/gh_graphql.json" >"$stubs/t.tmp" && mv "$stubs/t.tmp" "$stubs/gh_graphql.json"; }
+gthread '.data.repository.pullRequest.reviewThreads.nodes[0].lastc.nodes[0] = {"id": "n2", "body": "human, same username", "author": {"login": "me"}}'
 tick
-jcheck "github last note ours waits" '[.actions, .snapshot.threads[0].waiting]' '[[],true]'
+jcheck "github same-username note without prefix is an action" '[.actions, .snapshot.threads[0].waiting]' '[["triage_comments"],false]'
+gthread '.data.repository.pullRequest.reviewThreads.nodes[0].lastc.nodes[0] = {"id": "n3", "body": "🤖 _Posted by Claude (AI) on behalf of @me_\n\ndone", "author": {"login": "me"}}'
+tick
+jcheck "github prefixed note waits" '[.actions, .snapshot.threads[0].waiting]' '[[],true]'
 gtweak '.comments = [{"id": "c1", "author": {"login": "erin"}, "body": "heads up"}, {"id": "c2", "author": {"login": "app[bot]"}, "body": "report"}]'
 tick
 jcheck "github general note, bot skipped" '[.changes[] | select(.kind == "general_notes") | .detail | map(.author)]' '[["erin"]]'

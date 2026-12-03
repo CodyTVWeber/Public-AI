@@ -2,7 +2,7 @@ SNAPSHOT_JQ='
   {state, head_sha, conflicts, behind_target: (.behind_target // 0), merge_status: $x.merge_status,
      pipeline: {status: .pipeline.status, failed_jobs: [.pipeline.failed_jobs[].name]},
      threads: [.threads.human_unresolved[] | . as $t | ($x.last_authors[$t.id] // $t.author) as $last
-               | {id, author, file, line, last_author: $last, last_note: (($x.last_notes[$t.id] // $last) | tostring), waiting: ($last == $x.me)}],
+               | {id, author, file, line, last_author: $last, last_note: (($x.last_notes[$t.id] // $last) | tostring), waiting: ($x.last_ours[$t.id] // false)}],
      bot_count: .threads.bot_count, notes: $x.notes, title: $x.title, desc_hash: $x.desc_hash,
      ticket_keys: ([($x.title // "") + " " + ($x.description // "") | scan("[A-Z][A-Z0-9]+-[0-9]+")] | unique),
      labels: ($x.labels | sort), draft: $x.draft, target: $x.target, me: $x.me,

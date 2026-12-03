@@ -30,6 +30,10 @@ note() {
   jq -nc --argjson id "$1" --arg who "$2" '{id: $id, system: false, resolvable: true, resolved: false,
     author: {username: $who}, position: {new_path: "src/a.kt", new_line: 3}, body: "text"}'
 }
+ournote() {
+  jq -nc --argjson id "$1" '{id: $id, system: false, resolvable: true, resolved: false,
+    author: {username: "me"}, position: {new_path: "src/a.kt", new_line: 3}, body: "🤖 _Posted by Claude (AI) on behalf of @me_\n\nfixed"}'
+}
 write_threads() { printf '%s\n' "$@" | jq -sc . >"$stubs/discussions.json"; }
 tick() { run "$mw" "$@"; check "tick exit" 0 "$rc"; }
 
@@ -44,15 +48,15 @@ write_threads "$(thread d1 "[$(note 1 alice), $(note 2 alice)]")"
 tick
 jcheck "a newer note by the same author is reported" '[.actions, .changes[0].detail[0].id]' '[["triage_comments"],"d1"]'
 
-write_threads "$(thread d1 "[$(note 1 alice), $(note 2 alice), $(note 3 me)]")"
+write_threads "$(thread d1 "[$(note 1 alice), $(note 2 alice), $(ournote 3)]")"
 tick
 jcheck "our last note waits, no action" '[.actions, .snapshot.threads[0].waiting]' '[[],true]'
 
-write_threads "$(thread d1 "[$(note 1 alice), $(note 2 alice), $(note 3 me), $(note 4 alice)]")"
+write_threads "$(thread d1 "[$(note 1 alice), $(note 2 alice), $(ournote 3), $(note 4 alice)]")"
 tick
 jcheck "human reply after ours is reported" '.actions' '["triage_comments"]'
 
-write_threads "$(thread d1 "[$(note 1 alice), $(note 2 alice), $(note 3 me), $(note 4 alice)]")" \
+write_threads "$(thread d1 "[$(note 1 alice), $(note 2 alice), $(ournote 3), $(note 4 alice)]")" \
   "$(thread d2 "[$(note 5 bob)]")"
 tick
 jcheck "thread posted between runs is reported" '[.actions, [.changes[0].detail[] | select(.new) | .id]]' '[["triage_comments"],["d2"]]'
@@ -60,7 +64,7 @@ jcheck "thread posted between runs is reported" '[.actions, [.changes[0].detail[
 tick --reset
 jcheck "reset reports every open thread again" '[.first, .actions, [.changes[0].detail[].id]]' '[true,["triage_comments"],["d1","d2"]]'
 
-write_threads "$(thread d3 "[$(note 6 me)]")"
+write_threads "$(thread d3 "[$(ournote 6)]")"
 tick --reset
 jcheck "first tick with only our last note has no action" '[.first, .actions]' '[true,[]]'
 
@@ -77,11 +81,11 @@ write_threads "$(thread d6 "[$(note 10 alice), $(sysnote 11 me), $(sysnote 12 al
 tick
 jcheck "later system notes are not new" '.actions' '[]'
 
-write_threads "$(thread d7 "[$(note 13 me), $(sysnote 14 alice)]")"
+write_threads "$(thread d7 "[$(ournote 13), $(sysnote 14 alice)]")"
 tick --reset
 jcheck "system note by a human after our reply is not a human note" '[.actions, .snapshot.threads[0].waiting]' '[[],true]'
 
-write_threads "$(thread d7 "[$(note 13 me), $(sysnote 14 alice), $(sysnote 15 alice)]")"
+write_threads "$(thread d7 "[$(ournote 13), $(sysnote 14 alice), $(sysnote 15 alice)]")"
 tick
 jcheck "system notes after our reply stay quiet" '.actions' '[]'
 
@@ -92,5 +96,20 @@ jcheck "first tick skips a bot thread" '[.first, .actions]' '[true,[]]'
 write_threads "$(thread d4 "[$(note 7 scanner-bot)]")" "$(thread d5 "[$(note 8 carol)]")"
 tick --reset
 jcheck "bot ignored, human reported" '[.actions, [.changes[0].detail[].id]]' '[["triage_comments"],["d5"]]'
+
+write_threads "$(thread m1 "[$(note 20 me)]")" "$(thread m2 "[$(note 21 me)]")" "$(thread m3 "[$(note 22 me)]")"
+rm -rf "$PIR_WATCH_DIR"
+tick
+jcheck "first tick reports every open thread by the MR author, same username, no prefix" '[.first, .actions, [.changes[0].detail[].id]]' '[true,["triage_comments"],["m1","m2","m3"]]'
+tick
+jcheck "unchanged threads are quiet on the next tick" .actions '[]'
+tick --reset
+jcheck "restart with reset reports all three again" '[.actions, [.changes[0].detail[].id]]' '[["triage_comments"],["m1","m2","m3"]]'
+write_threads "$(thread m1 "[$(note 20 me), $(ournote 23)]")" "$(thread m2 "[$(note 21 me)]")" "$(thread m3 "[$(note 22 me)]")"
+tick --reset
+jcheck "a prefixed reply clears only its own thread" '[.actions, [.changes[0].detail[].id]]' '[["triage_comments"],["m2","m3"]]'
+write_threads "$(thread m1 "[$(note 20 me), $(ournote 23), $(note 24 me)]")" "$(thread m2 "[$(note 21 me)]")" "$(thread m3 "[$(note 22 me)]")"
+tick
+jcheck "a new human note on an answered thread is reported without reset" '[.actions, [.changes[0].detail[].id]]' '[["triage_comments"],["m1"]]'
 
 finish
