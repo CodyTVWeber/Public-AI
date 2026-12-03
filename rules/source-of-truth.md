@@ -32,5 +32,5 @@ A copy goes stale; the source does not. Agents read the source before acting, ne
 
 ## Checks
 
-- `scripts/lint/lint-docs.sh` warns on PR/MR ids beside status words in a plan table
+- `scripts/lint/lint-docs.sh` flags PR/MR ids beside status words in a plan-doc table row
 - Review: any copied status, id, or count → replace with a link

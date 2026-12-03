@@ -152,4 +152,29 @@ git -C "$repo" commit -qm live-plan
 printf '# Plan\n\nLive step two.\n' > "$repo/docs/plans/2026/12/2026-12-01_topic.md"
 out="$(run)"; assert_rc "plans path edit passes" 0 $?
 
+printf '# Plan\n\n| Slice | Scope |\n| --- | --- |\n| one | rename helpers, see !42 |\n' > "$repo/docs/plans/2026/12/2026-12-01_topic.md"
+out="$(run)"; rc=$?
+assert_rc "id without status passes" 0 $rc
+
+printf '# Plan\n\n| Slice | Status |\n| --- | --- |\n| one | !42 merged |\n| two | PR 7 is blocked |\n| three | #9 open |\n' > "$repo/docs/plans/2026/12/2026-12-01_topic.md"
+out="$(run)"; rc=$?
+assert_rc "table id with status fails" 1 $rc
+assert_contains "copied status rule" "$out" "plan-table-copied-status"
+assert_contains "first row line" "$out" '"line":5'
+assert_contains "third row line" "$out" '"line":7'
+assert_contains "source of truth hint" "$out" "!42 merged"
+
+printf '# Plan\n\n| Slice | Status |\n| --- | --- |\n| one | ready to start |\n| two | see the [notes](#2-design) |\n' > "$repo/docs/plans/2026/12/2026-12-01_topic.md"
+out="$(run)"; rc=$?
+assert_rc "status without id and anchors pass" 0 $rc
+
+printf '# Plan\n\nOpen question: is !42 merged yet?\n' > "$repo/docs/plans/2026/12/2026-12-01_topic.md"
+out="$(run)"; assert_rc "prose outside a table passes" 0 $?
+
+printf '# Notes\n\n| Slice | Status |\n| --- | --- |\n| one | !42 merged |\n' > "$repo/docs/notes.md"
+out="$(run)"; assert_rc "non-plan doc table passes" 0 $?
+rm -f "$repo/docs/notes.md"
+
+git -C "$repo" checkout -q -- docs/plans/2026/12/2026-12-01_topic.md
+
 finish

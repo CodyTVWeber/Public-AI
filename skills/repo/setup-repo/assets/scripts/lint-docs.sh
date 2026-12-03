@@ -11,6 +11,8 @@ Enforces rules/docs-current-or-dated.md on changed Markdown:
   - edited beyond whitespace, deleted, or bad Date:/Id: header
   current = all other .md, including docs/plans/**
   - time-relative wording in added lines
+  - plan docs (docs/plans/** or a name with plan): table rows in added lines naming a PR/MR id beside a status
+    word (rules/source-of-truth.md); link the PR/MR, never copy its id and state
 
 Env:  DOCS_LINT_SKIP_PATHS  extra ERE of paths to skip (default skips CHANGELOG*, node_modules, docs-current-or-dated.md)
       DOCS_LINT_SKIP=1      skip all checks
@@ -43,6 +45,9 @@ DOC_ID_BASENAME_RE='^doc-[1-9][0-9]*\.md$'
 FOLDER_DATE_RE='/[0-9]{4}-[0-9]{2}-[0-9]{2}(/|$)'
 TERMS='previously|no longer|used to|recently|currently|formerly|newly|soon|as of v[0-9a-z.]+|as of version|was changed|we switched|has been (renamed|replaced|changed|removed|deprecated)|now (supports|uses|requires|returns)|update:'
 TERM_AWK_RE="(^|[^a-z0-9])($TERMS)([^a-z0-9]|$)"
+PLAN_DOC_RE='(^|/)docs/plans/|(^|/)[^/]*plan[^/]*\.md$'
+REF_AWK_RE='(^|[^a-z0-9])(pr|mr|pull request|merge request) ?#?[0-9]+|(^|[^a-z0-9&])[!#][0-9]+([^a-z0-9-]|$)|/(pull|merge_requests)/[0-9]+'
+STATUS_AWK_RE='(^|[^a-z0-9])(open|opened|merged|closed|blocked|draft|approved|green|red|passing|failing|in review|in progress|done|ready)([^a-z0-9]|$)'
 
 violations=()
 
@@ -127,11 +132,21 @@ check_historical_status() {
 }
 
 scan_current_lines() {
-  local file="$1" line text
+  local file="$1" lines
+  lines="$(cat)"
+  report_matches "$file" current-doc-time-relative < <(awk -F'\t' -v re="$TERM_AWK_RE" '{ if (match(tolower($2), re)) print $1 "\t" $2 }' <<<"$lines")
+  [[ "$file" =~ $PLAN_DOC_RE ]] || return 0
+  report_matches "$file" plan-table-copied-status < <(awk -F'\t' -v ref="$REF_AWK_RE" -v st="$STATUS_AWK_RE" '
+    { t = tolower($2) }
+    t ~ /^[ \t]*\|/ && match(t, ref) && match(t, st) { print $1 "\t" $2 }' <<<"$lines")
+}
+
+report_matches() {
+  local file="$1" rule="$2" line text
   while IFS=$'\t' read -r line text; do
     [[ -z "$line" ]] && continue
-    add_violation "$file:$line" "current-doc-time-relative" "$(printf '%s' "$text" | cut -c1-120)"
-  done < <(awk -F'\t' -v re="$TERM_AWK_RE" '{ if (match(tolower($2), re)) print $1 "\t" $2 }')
+    add_violation "$file:$line" "$rule" "$(printf '%s' "$text" | cut -c1-120)"
+  done
 }
 
 added_lines_of() {
