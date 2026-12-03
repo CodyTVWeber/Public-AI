@@ -34,6 +34,9 @@ No runtime behavior: replace the table with `No runtime change: pyramid skipped.
 
 ## Design sources
 
+Design system: {{name}} ({{reuse, adopt, or build}}): {{reason}}
+Prototypes: {{link and the question it answers, or None.}}
+
 | Source | Authority | Agreed deviations | Open questions |
 | --- | --- | --- | --- |
 | {{frame link or document}} | {{exact, partial, or reference}} | {{none or list}} | {{none or list}} |

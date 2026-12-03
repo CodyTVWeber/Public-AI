@@ -75,9 +75,10 @@ Every skill in this pack, one class. Classes come from `skills/repo/setup-repo/a
 | `start-here` | design | Route a task to one skill |
 | `tdd` | design | Failing test first, at a named seam |
 | `ticket` | support | Create a tracker ticket from the align docs |
-| `ui` | experimental | A screen with one job |
-| `ui-craft` | experimental | How a screen looks and moves |
-| `ui-interaction` | experimental | How a person moves through a screen |
+| `ui` | support | A screen with one job |
+| `ui-design` | support | Design system, prototypes, and fidelity before a build |
+| `ui-craft` | support | How a screen looks and moves |
+| `ui-interaction` | support | How a person moves through a screen |
 | `verify` | aliases | Prove the change on the pull request |
 | `verify-change` | support | Proof in the PR body |
 | `verify-database` | support | PR proof for a database change, via the shared success predicate |
@@ -107,5 +108,5 @@ A bundle cuts across domains and classes; its members keep their own class. Memb
 | --- | --- |
 | Skills, writing | [email-style](writing/email-style/SKILL.md) · [feedback](writing/feedback/SKILL.md) · [outline-output](writing/outline-output/SKILL.md) · [presentation](writing/presentation/SKILL.md) · [process-recording](writing/process-recording/SKILL.md) |
 | Skills, life | [calendar-facts](life/calendar-facts/SKILL.md) · [event-prep](life/event-prep/SKILL.md) · [payments](life/payments/SKILL.md) · [weekend-list](life/weekend-list/SKILL.md) · [inbox-triage](life/inbox-triage/SKILL.md) |
-| Rules (installed by the `rules` feature) | [teaching-mode](../rules/conversation/teaching-mode.md) · [external-system-writes](../rules/conversation/external-system-writes.md) · [density](../rules/density.md) · [frustration-fix-agent](../rules/frustration-fix-agent.md) |
+| Rules (installed by the `rules` feature) | [teaching-mode](../rules/conversation/teaching-mode.md) · [external-system-writes](../rules/conversation/external-system-writes.md) · [density](../rules/density.md) · [outline-hierarchy](../rules/outline-hierarchy.md) · [frustration-fix-agent](../rules/frustration-fix-agent.md) |
 | Hooks | None |

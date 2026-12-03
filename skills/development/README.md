@@ -8,6 +8,6 @@ One turn of the flywheel: agree the work, make the change, and feed the result f
 | [build](build/README.md) | The change is made here, and the proof is what a person can check. |
 | [review](review/README.md) | Read-only check of the change. A miss returns to Implement. |
 | [ship](ship/README.md) | Watch the pull request, then the deployed result. That result is the next input. |
-| [shared](shared/README.md) | Predicates and modules build and ship both use. |
+| [shared](shared/README.md) | Predicates and UI bars more than one phase uses. |
 | [chains](chains/README.md) | One turn, and shorter ranges, over align, plan, implement, review, verify, watch, deploy, monitor. |
 | [intake](intake/README.md) | Normalize a signal and route it to plan or align. |

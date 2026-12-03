@@ -87,9 +87,10 @@ Not for: investigation with no code change; plan-only docs (`/write-plan`).
 Pyramid rows are observables, not internals ([pyramid](../verify-change/references/pyramid.md)). They should not change when implementation does. ATDD role may leave tests red until feature lands.
 
 1. Follow plan **Concrete steps** in order. Stay inside **Out of scope**.
+   - UI work and the plan has no **Design** section → run [ui-design](../../plan/ui-design/ui-design.md) `quick` first; write its output into the plan and commit it before code.
    - UI frame = pixel authority only if plan's Design source of truth marks it `exact`.
-   - `partial` → follow agreed parts, ask on rest. `reference` → inspiration only ([figma-fidelity](../../plan/align/references/figma-fidelity.md)).
-   - A screen follows [ui](../../../experimental/ui/ui.md): interaction, then craft, on top of that fidelity.
+   - `partial` → follow agreed parts, ask on rest. `reference` → inspiration only ([figma-fidelity](../../shared/ui/references/figma-fidelity.md)).
+   - A screen loads [ui](../../shared/ui/ui.md): [ui-interaction](../../shared/ui-interaction/ui-interaction.md), then [ui-craft](../../shared/ui-craft/ui-craft.md) and the [cheat sheet](../../shared/ui/references/interface-cheatsheet.md), on top of that fidelity.
 2. Grep/read before editing. Match project `AGENTS.md` / red lines (migrations immutable, no remote DB without approval, etc.).
    - Write to the repo's clean-code and other floors while editing (AGENTS.md guardrails, the repo rules dir). Analyzer, lint, docs lint, and git hooks fail the change on a miss. Fix the code; never disable the check.
    - Behavior change: load `tdd` when that skill is installed. Seams come from the plan. Skill absent → tests cover the public boundary the plan names, failing test first.

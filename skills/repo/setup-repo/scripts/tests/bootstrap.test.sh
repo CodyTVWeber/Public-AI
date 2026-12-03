@@ -57,7 +57,7 @@ assert_eq "hooksPath set" ".githooks" "$(git -C "$a" config --local core.hooksPa
 for f in .ai/rules/clean-code.md .ai/rules/ban-worktrees.md scripts/clean-code/post-git-check.sh scripts/clean-code/gitscan/cli.mjs .githooks/pre-push .claude/settings.json .ai/guardrails.json AGENTS.md CLAUDE.md GEMINI.md; do
   [ -e "$a/$f" ] && ok || bad "applied $f"
 done
-assert_rc "scaffolded ui lists are valid" 0 "$(node "$here/../../../../experimental/ui/scripts/check-ui-lists.mjs" --root "$a" >/dev/null; echo $?)"
+assert_rc "scaffolded ui lists are valid" 0 "$(node "$here/../../../../development/shared/ui/scripts/check-ui-lists.mjs" --root "$a" >/dev/null; echo $?)"
 assert_eq "pointer CLAUDE.md" "@AGENTS.md" "$(cat "$a/CLAUDE.md")"
 assert_eq "pointer GEMINI.md" "@AGENTS.md" "$(cat "$a/GEMINI.md")"
 assert_eq "skills linked with absolute paths" "$clone/skills/review" "$(readlink "$a/.ai/skills/review")"

@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 
 const USAGE = `Usage: check-ui-lists.mjs [--root DIR] [-h|--help]
 Validates DIR/.ai/ui/branding.json and DIR/.ai/ui/design-systems.json (DIR defaults to the cwd).
-Schema: skills/experimental/ui/references/ui-lists.md
+Schema: skills/development/shared/ui/references/ui-lists.md
 Checks per present file: valid JSON, non-empty array, entries are objects, required string fields
   (name, source, fidelity, notes; branding adds tokens; design-systems adds package, docs),
   non-empty name and source, unique names, fidelity in exact|partial|reference,
