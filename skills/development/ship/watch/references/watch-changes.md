@@ -1,0 +1,17 @@
+# Watch changes
+
+`mr-watch.sh` output: `{first, done, actions[], changes[{kind, action, detail}], snapshot}`. State lives under `$PIR_WATCH_DIR` or `<git dir>/pir-watch` (untracked); `--peek` reads without saving, `--reset` starts over. First tick: threads, notes, pipeline, and merge state count in full; metadata (title, labels, ...) is the baseline.
+
+| Kind | Action | Fires when |
+|---|---|---|
+| `pipeline_failed` | `fix_ci` | pipeline turned failed, new head sha while failed, or a new failed job |
+| `quality_gate_failed` | `fix_ci` | a Sonar or quality-gate status check turned failed |
+| `threads` | `triage_comments` | unresolved human thread is new, or its last note changed to someone other than us |
+| `general_notes` | `triage_comments` | new non-resolvable human note (always hard: report) |
+| `needs_integrate` | `integrate` | conflicts, behind target, or `need_rebase` appeared or got worse |
+| `head_moved_by_other` | `integrate` | new commits whose author email is not `git user.email` |
+| `title`, `description`, `ticket_keys`, `target` | `replan` | edited, a ticket key in title or description added or dropped, base branch changed |
+| `labels`, `draft`, `reviewers`, `approvals` | `report_only` | changed; approvals show added and revoked |
+| `pipeline`, `state` | `report_only` | pipeline went green or canceled; merged or closed (`done: true`) |
+
+Own pushes stay silent (the new pipeline surfaces on its own). Bots and system notes never raise `threads` or `general_notes`.

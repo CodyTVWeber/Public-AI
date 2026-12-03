@@ -6,46 +6,46 @@ argument-hint: "<number> [fix-comments=simple|yes|no] [max-time=8h]"
 
 # Watch
 
-Self-paced loop on one PR/MR, pre-merge only: PR pipeline and review threads. Never tracks the target-branch pipeline or a deploy ([`deploy`](../deploy/deploy.md) does). Host CLI: `gh` or `glab`. Orchestrator supplies branch and clone path; verify `git branch --show-current` before any git write.
+Self-paced loop on one PR/MR, pre-merge only: the whole PR/MR, not just the pipeline. Never tracks the target-branch pipeline or a deploy ([`deploy`](../deploy/deploy.md) does). Host CLI: `gh` or `glab`. Orchestrator supplies branch and clone path; verify `git branch --show-current` before any git write.
 
 ## Each tick (read-only)
 
-- `skills/development/chains/plan-implement-review/scripts/mr-state.sh <n>` → JSON; act on `next`
-- `threads.human_unresolved` already drops system notes and bot summaries; `triage-comments.sh <n>` (beside `mr-state.sh`) tags each thread `simple` or `hard`
-- Helpers: `ci-failure-tail.sh <n> [job]` (failed job log tail), `branch-behind.sh origin/<target>` (after `git fetch origin <target>`)
+- Run `skills/development/chains/plan-implement-review/scripts/mr-watch.sh <n>`: it snapshots everything on the PR/MR (pipeline, head sha and who pushed, threads and who spoke last, general notes, title, description, ticket keys, target, labels, draft, reviewers, approvals, conflicts, behind target, Sonar gate) and diffs against the last tick. Never poll the pipeline alone
+- `actions` empty → sleep. Otherwise act per class below; kinds and details: [watch-changes](references/watch-changes.md)
+- `done: true` → stop (below). Helpers: `ci-failure-tail.sh <n> [job]`, `triage-comments.sh <n>`, `mr-state.sh <n>` (core state, `next`)
 - Exit 3 = CLI missing or unauthenticated: stop, tell user
 
 ## React
 
-| `next` / seen | Do |
+| `actions` has | Do |
 |---|---|
-| `wait` | Wait |
 | `fix_ci`, looks like a flake | Read `ci-failure-tail.sh`, retry once |
-| `fix_ci`, real | Hand log to the implementer (same agent), re-run review regression gate, push. Counts as a fix round |
-| `reply_threads` | Triage (below) |
-| `threads.bot_count` > 0 | Report counts; fix only findings inside this diff |
-| `rebase_needed` | `skills/development/chains/plan-implement-review/scripts/integrate-plan.sh origin/<base>` (order: `--strategy`, `PIR_INTEGRATE`, `.ai/integrate`, user `public-ai/integrate`, default merge). Run its `command` only when strategy is merge or the user said so; rebase always asks first. Stacked branch: merge the parent into the child. Stack: `--stack b1,b2,...` plans only the bottom N (default 3); the rest come back as `deferred`, left alone (deep stacks burn tokens; the parent merges up when the lower MRs land). Never force-push |
+| `fix_ci`, real (also a failed quality gate) | Hand log to the implementer (same agent), re-run review regression gate, push. Counts as a fix round |
+| `triage_comments` | Triage (below). A thread whose last note is ours waits on a human: no action. General notes are always hard: report |
+| `integrate` | Someone else pushed: `git fetch`, merge the remote branch into the clone, re-run the regression gate. Behind or conflicts: `skills/development/chains/plan-implement-review/scripts/integrate-plan.sh origin/<base>` (order: `--strategy`, `PIR_INTEGRATE`, `.ai/integrate`, user `public-ai/integrate`, default merge). Run its `command` only when strategy is merge or the user said so; rebase always asks first. Stacked branch: merge the parent into the child. `--stack b1,b2,...` plans only the bottom N (default 3), the rest come back `deferred`. Never force-push |
+| `replan` | Title, description, ticket key, or target changed: re-read the plan against the new ask, tell the user what moved, ask before changing scope |
+| `report_only` | Report in ≤3 lines (labels, draft, reviewers, approvals, green pipeline) |
 | Push rejected / remote force-updated | Never force-push. Backup branch, reset to remote, cherry-pick new commits, recheck, push fast-forward |
 | Evidence changed | Re-upload; refresh Where, Diagram, Proof, and Try it in the description |
-| `done` | Stop (below) |
+| `snapshot.bot_count` > 0 | Report counts; fix only findings inside this diff |
 
 ## Comment triage
 
-`fix-comments=simple` (default) | `yes` | `no`. On `reply_threads` run `triage-comments.sh <n>`, then follow [comment-triage](references/comment-triage.md): simple → fix and reply, hard → report to the user; unsure → hard. Counts toward the 2 fix rounds.
+`fix-comments=simple` (default) | `yes` | `no`. On `triage_comments` run `triage-comments.sh <n>`, then follow [comment-triage](references/comment-triage.md): simple → fix and reply, hard → report to the user; unsure → hard. Counts toward the 2 fix rounds.
 
 ## Cadence and budget
 
 | Item | Rule |
 |---|---|
 | End time | `max-time=` (default `8h`); no unbounded loop: [loop-limits](../../../../rules/loop-limits.md) |
-| Running pipeline | Wake ~5 min later |
+| Running pipeline | Wake ~5 min later; each wake runs `mr-watch.sh` |
 | Green, waiting on humans | ≥20 min |
 | Fix rounds | Max 2, separate from the implement loop's 3. Still red → hand off with failing log |
 | Quiet ticks | Say nothing. Report only state changes, ≤3 lines |
 
 ## Stop when
 
-`next` is `done` (merged or closed: hand a merged PR to `deploy`, claim nothing about deploy; or pipeline green with zero unresolved human threads → report "ready for review"), user says stop, `max-time` reached (report state and what is pending, never reschedule), or budget spent. A wakeup that fires after stop: one read-only check, end, do not reschedule.
+`done: true` (merged or closed: hand a merged PR to `deploy`, claim nothing about deploy; or pipeline green with zero unresolved human threads → report "ready for review"), user says stop, `max-time` reached (report state and what is pending, never reschedule), or budget spent. A wakeup that fires after stop: one read-only check, end, do not reschedule.
 
 ## Never
 

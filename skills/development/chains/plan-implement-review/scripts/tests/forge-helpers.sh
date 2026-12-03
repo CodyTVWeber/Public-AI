@@ -87,6 +87,10 @@ if [ -f "$STUBS/cli.fail" ]; then
 fi
 case "$*" in
   *merge_requests/*/discussions*) cat "$STUBS/discussions.json" ;;
+  *merge_requests/*/approvals*) cat "$STUBS/approvals.json" ;;
+  *merge_requests/*/commits*) cat "$STUBS/commits.json" ;;
+  *commits/*/statuses*) cat "$STUBS/statuses.json" ;;
+  "api user") cat "$STUBS/user.json" ;;
   *pipelines/*/jobs*) cat "$STUBS/jobs.json" ;;
   *jobs/*/trace*) cat "$STUBS/trace.txt" ;;
   *merge_requests/[0-9]*) cat "$STUBS/mr.json" ;;
@@ -108,6 +112,7 @@ case "$*" in
   "pr list"*) cat "$STUBS/gh_list.json" ;;
   "pr view"*) cat "$STUBS/gh_view.json" ;;
   "api graphql"*) cat "$STUBS/gh_graphql.json" ;;
+  "api user") cat "$STUBS/user.json" ;;
   "api repos/"*compare*) cat "$STUBS/compare.txt" ;;
   "run view"*) cat "$STUBS/trace.txt" ;;
   *)

@@ -1,0 +1,236 @@
+#!/usr/bin/env bash
+set -euo pipefail
+. "$(dirname "$0")/forge-helpers.sh"
+mw="$scripts/mr-watch.sh"
+
+make_stub_clis
+mk_repo "$tmp" "https://gitlab.example.test/grp/proj"
+cd "$tmp/work"
+git checkout -q -b feat/widget
+git config user.email me-example
+export PIR_WATCH_DIR="$tmp/watch"
+
+base_mr() {
+  jq -n '{iid: 7, state: "opened", sha: "aaa111", has_conflicts: false, diverged_commits_count: 0,
+    title: "WID-1 Widget", description: "Adds the widget", target_branch: "main", labels: ["feature"],
+    draft: false, detailed_merge_status: "mergeable", reviewers: [{username: "rita"}],
+    head_pipeline: {id: 55, status: "success"}}' >"$stubs/mr.json"
+}
+tweak() { jq "$1" "$stubs/mr.json" >"$stubs/t.tmp" && mv "$stubs/t.tmp" "$stubs/mr.json"; }
+tweakf() { jq "$2" "$stubs/$1" >"$stubs/t.tmp" && mv "$stubs/t.tmp" "$stubs/$1"; }
+
+cat >"$stubs/mr_list.json" <<'JSON'
+[{"iid": 7, "web_url": "u", "source_branch": "feat/widget", "title": "Widget", "target_branch": "main"}]
+JSON
+echo '{"username": "me"}' >"$stubs/user.json"
+echo '{"approved_by": []}' >"$stubs/approvals.json"
+echo '[{"id": "aaa111", "author_email": "me-example"}]' >"$stubs/commits.json"
+echo '[{"name": "build", "status": "success"}]' >"$stubs/statuses.json"
+echo '[]' >"$stubs/jobs.json"
+cat >"$stubs/discussions.json" <<'JSON'
+[
+  {"id": "d1", "notes": [
+    {"id": 1, "system": false, "resolvable": true, "resolved": false, "author": {"username": "alice"},
+     "position": {"new_path": "src/a.kt", "new_line": 12}, "body": "please rename this"}]}
+]
+JSON
+base_mr
+
+kinds() { printf '%s' "$out" | jq -c '[.changes[].kind]'; }
+tick() { run "$mw" "$@"; check "tick exit" 0 "$rc"; }
+
+tick
+jcheck "first tick flagged" .first true
+jcheck "first tick sees the unseen thread" .actions '["triage_comments"]'
+jcheck "first tick thread detail" '.changes[0].detail[0] | [.id, .author, .new]' '["d1","alice",true]'
+jcheck "snapshot has ticket key" .snapshot.ticket_keys '["WID-1"]'
+jcheck "snapshot head sha" .snapshot.head_sha '"aaa111"'
+
+tick
+jcheck "quiet tick has no actions" .actions '[]'
+jcheck "quiet tick has no changes" .changes '[]'
+jcheck "second tick not first" .first false
+
+tweakf discussions.json '.[0].notes += [{"id": 8, "system": false, "resolvable": true, "resolved": false, "author": {"username": "me"}, "body": "fixed"}]'
+tick
+jcheck "last note ours is waiting, not actionable" .actions '[]'
+jcheck "waiting thread kept in snapshot" '.snapshot.threads[0].waiting' true
+
+tweakf discussions.json '.[0].notes += [{"id": 9, "system": false, "resolvable": true, "resolved": false, "author": {"username": "alice"}, "body": "still wrong"}]'
+tick
+jcheck "reply after ours is actionable" .actions '["triage_comments"]'
+jcheck "reply is not new thread" '.changes[0].detail[0].new' false
+
+tweakf discussions.json '. + [{"id": "d2", "notes": [{"id": 20, "system": false, "resolvable": true, "resolved": false, "author": {"username": "bob"}, "position": {"new_path": "b.kt", "new_line": 2}, "body": "extract this"}]}]'
+tick
+jcheck "new thread actionable" '.changes[0].detail | map(.id)' '["d2"]'
+
+tweakf discussions.json '. + [{"id": "d3", "individual_note": true, "notes": [{"id": 30, "system": false, "resolvable": false, "author": {"username": "carol"}, "body": "also update the docs"}]}]'
+tick
+jcheck "new general note" '[.changes[] | select(.kind == "general_notes") | .detail[0].author]' '["carol"]'
+jcheck "general note triages" .actions '["triage_comments"]'
+tweakf discussions.json '. + [{"id": "d4", "individual_note": true, "notes": [{"id": 40, "system": true, "resolvable": false, "author": {"username": "carol"}, "body": "added 1 commit"}, {"id": 41}]}]'
+tweakf discussions.json '. + [{"id": "d5", "individual_note": true, "notes": [{"id": 50, "system": false, "resolvable": false, "author": {"username": "me"}, "body": "my note"}]}]'
+tick
+jcheck "system, own notes ignored" .actions '[]'
+
+tweak '.description = "Adds the widget, now with gadgets"'
+tick
+jcheck "description edit replans" .actions '["replan"]'
+jcheck "description kind" "$(printf '[.changes[].kind]')" '["description"]'
+
+tweak '.title = "WID-2 Widget"'
+tick
+jcheck "title and ticket change replan" '[.changes[].kind]' '["title","ticket_keys"]'
+jcheck "replan action" .actions '["replan"]'
+
+tweak '.target_branch = "release"'
+tick
+jcheck "target change replans" '[.changes[].kind]' '["target"]'
+jcheck "target action" .actions '["replan"]'
+
+tweak '.labels = ["feature","blocked"]'
+tick
+jcheck "labels report only" '[.actions, [.changes[].kind]]' '[["report_only"],["labels"]]'
+tweak '.draft = true'
+tick
+jcheck "draft report only" '[.actions, [.changes[].kind]]' '[["report_only"],["draft"]]'
+tweak '.reviewers = [{"username":"rita"},{"username":"sam"}]'
+tick
+jcheck "reviewer added" '[.actions, [.changes[].kind]]' '[["report_only"],["reviewers"]]'
+echo '{"approved_by": [{"user": {"username": "rita"}}]}' >"$stubs/approvals.json"
+tick
+jcheck "approval added" '.changes[0].detail' '{"added":["rita"],"revoked":[]}'
+echo '{"approved_by": []}' >"$stubs/approvals.json"
+tick
+jcheck "approval revoked" '.changes[0].detail' '{"added":[],"revoked":["rita"]}'
+
+tweak '.sha = "bbb222"'
+tweakf commits.json '. + [{"id": "bbb222", "author_email": "me-example"}]'
+tick
+jcheck "own push is silent" '[.actions, [.changes[].kind]]' '[[],[]]'
+tweak '.sha = "ccc333"'
+tweakf commits.json '. + [{"id": "ccc333", "author_email": "teammate-example"}]'
+tick
+jcheck "foreign push integrates" '[.actions, .changes[0].kind, .changes[0].detail]' '[["integrate"],"head_moved_by_other",["ccc333"]]'
+
+tweak '.diverged_commits_count = 2'
+tick
+jcheck "behind target integrates" '[.actions, .changes[0].kind]' '[["integrate"],"needs_integrate"]'
+tick
+jcheck "same lag is not new" .actions '[]'
+tweak '.diverged_commits_count = 0 | .has_conflicts = true'
+tick
+jcheck "conflicts integrate" .actions '["integrate"]'
+tweak '.has_conflicts = false | .detailed_merge_status = "need_rebase"'
+tick
+jcheck "need_rebase status quiet when conflicts only cleared" .actions '[]'
+tweak '.detailed_merge_status = "mergeable"'
+tick
+
+tweak '.head_pipeline.status = "failed"'
+echo '[{"id": 101, "name": "lint", "status": "failed", "allow_failure": false}]' >"$stubs/jobs.json"
+tick
+jcheck "failed pipeline fixes ci" '[.actions, .changes[0].detail]' '[["fix_ci"],["lint"]]'
+tick
+jcheck "same failure is not new" .actions '[]'
+echo '[{"id": 101, "name": "lint", "status": "failed", "allow_failure": false}, {"id": 102, "name": "unit", "status": "failed", "allow_failure": false}]' >"$stubs/jobs.json"
+tick
+jcheck "another failed job fixes ci" '.changes[0].detail' '["lint","unit"]'
+tweak '.head_pipeline.status = "success"'
+echo '[]' >"$stubs/jobs.json"
+tick
+jcheck "green is reported" '[.actions, .changes[0].kind]' '[["report_only"],"pipeline"]'
+
+echo '[{"name": "SonarQube Quality Gate", "status": "failed"}]' >"$stubs/statuses.json"
+tick
+jcheck "failed quality gate fixes ci" '[.actions, .changes[0].kind, .changes[0].detail]' '[["fix_ci"],"quality_gate_failed",["SonarQube Quality Gate"]]'
+echo '[{"name": "SonarQube Quality Gate", "status": "success"}]' >"$stubs/statuses.json"
+tick
+jcheck "gate back to green is silent" .actions '[]'
+
+before=$(cat "$PIR_WATCH_DIR"/*-7.json)
+tweak '.title = "WID-2 Peeked"'
+tick --peek
+jcheck "peek reports the change" '[.changes[].kind]' '["title"]'
+check "peek leaves the store" "$before" "$(cat "$PIR_WATCH_DIR"/*-7.json)"
+tick --peek
+jcheck "peek again sees it again" '[.changes[].kind]' '["title"]'
+tick --reset
+jcheck "reset starts over" .first true
+jcheck "reset baselines metadata, resurfaces threads" '[.changes[].kind]' '["threads","general_notes"]'
+
+tweak '.state = "merged"'
+tick
+jcheck "merged is done" '[.done, .actions]' '[true,["report_only"]]'
+tweak '.state = "closed"'
+tick
+jcheck "closed is done" .done true
+
+no_mutations "gitlab read-only"
+
+touch "$stubs/cli.fail"
+run "$mw"
+check "cli failure exit" 3 "$rc"
+rm "$stubs/cli.fail"
+run "$mw" --nope
+check "bad flag exit" 2 "$rc"
+run "$mw" abc
+check "bad number exit" 2 "$rc"
+run "$mw" --help
+check "help exit" 0 "$rc"
+
+: >"$stubs/calls.log"
+rm -rf "$PIR_WATCH_DIR"
+git remote set-url origin "ssh://github.example.test/grp/proj"
+echo '[{"number": 12, "url": "u", "headRefName": "feat/widget", "title": "Widget", "baseRefName": "main"}]' >"$stubs/gh_list.json"
+echo '{"login": "me"}' >"$stubs/user.json"
+echo 0 >"$stubs/compare.txt"
+cat >"$stubs/gh_view.json" <<'JSON'
+{"number": 12, "state": "OPEN", "headRefOid": "g1", "baseRefName": "main", "mergeable": "MERGEABLE",
+ "mergeStateStatus": "CLEAN", "title": "WID-5 Gadget", "body": "Adds the gadget", "isDraft": false,
+ "labels": [{"name": "feature"}], "reviewRequests": [{"login": "rita"}], "latestReviews": [],
+ "commits": [{"oid": "g1", "authors": [{"email": "me-example", "login": "me"}]}],
+ "comments": [],
+ "statusCheckRollup": [{"__typename": "CheckRun", "name": "unit", "status": "COMPLETED", "conclusion": "SUCCESS", "detailsUrl": ""}]}
+JSON
+cat >"$stubs/gh_graphql.json" <<'JSON'
+{"data": {"repository": {"pullRequest": {"reviewThreads": {"nodes": [
+  {"id": "t1", "isResolved": false, "path": "web/app.ts", "line": 8,
+   "comments": {"nodes": [{"body": "why?", "author": {"login": "dana", "__typename": "User"}}]},
+   "lastc": {"nodes": [{"author": {"login": "dana"}}]}}
+]}}}}}
+JSON
+gtweak() { jq "$1" "$stubs/gh_view.json" >"$stubs/t.tmp" && mv "$stubs/t.tmp" "$stubs/gh_view.json"; }
+
+tick
+jcheck "github first tick" '[.first, .actions]' '[true,["triage_comments"]]'
+tick
+jcheck "github quiet tick" .actions '[]'
+jq '.data.repository.pullRequest.reviewThreads.nodes[0].lastc.nodes[0].author.login = "me"' "$stubs/gh_graphql.json" >"$stubs/t.tmp" && mv "$stubs/t.tmp" "$stubs/gh_graphql.json"
+tick
+jcheck "github last note ours waits" '[.actions, .snapshot.threads[0].waiting]' '[[],true]'
+gtweak '.comments = [{"id": "c1", "author": {"login": "erin"}, "body": "heads up"}, {"id": "c2", "author": {"login": "app[bot]"}, "body": "report"}]'
+tick
+jcheck "github general note, bot skipped" '[.changes[] | select(.kind == "general_notes") | .detail | map(.author)]' '[["erin"]]'
+gtweak '.body = "Adds the gadget and more"'
+tick
+jcheck "github description replans" .actions '["replan"]'
+gtweak '.latestReviews = [{"author": {"login": "rita"}, "state": "APPROVED"}]'
+tick
+jcheck "github approval" '.changes[0].detail' '{"added":["rita"],"revoked":[]}'
+gtweak '.headRefOid = "g2" | .commits += [{"oid": "g2", "authors": [{"email": "other-example", "login": "x"}]}]'
+tick
+jcheck "github foreign push" '[.actions, .changes[0].detail]' '[["integrate"],["g2"]]'
+gtweak '.mergeStateStatus = "BEHIND"'
+tick
+jcheck "github behind integrates" '.actions' '["integrate"]'
+gtweak '.mergeStateStatus = "CLEAN" | .statusCheckRollup += [{"__typename": "StatusContext", "context": "SonarQube Code Analysis", "state": "FAILURE"}]'
+tick
+jcheck "github failing status check" '[.actions[0], (.changes | map(.kind) | index("quality_gate_failed") != null)]' '["fix_ci",true]'
+gtweak '.state = "MERGED"'
+tick
+jcheck "github merged is done" .done true
+no_mutations "github read-only"
+
+finish
