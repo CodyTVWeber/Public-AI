@@ -1,7 +1,11 @@
-WAIT_MIN=60
-WAIT_MAX_RUNNING=300
-WAIT_MAX_IDLE=1200
+WAIT_MIN=30
+WAIT_MAX_RUNNING=120
+WAIT_MAX_IDLE=300
 WAIT_STEP=30
+DRAFT_MIN=300
+DRAFT_MAX_RUNNING=900
+DRAFT_MAX_IDLE=3600
+DRAFT_STEP=300
 
 wait_file() {
   printf '%s.wait\n' "${1%.json}"
@@ -17,6 +21,10 @@ pipeline_active() {
   jq -e '.snapshot.pipeline.status | IN("running", "pending")' <<<"$1" >/dev/null
 }
 
+is_draft() {
+  jq -e '.snapshot.draft == true' <<<"$1" >/dev/null
+}
+
 changed_since_last() {
   jq -e '.first or (.changes | length) > 0' <<<"$1" >/dev/null
 }
@@ -28,16 +36,18 @@ previous_wait() {
 }
 
 next_wait_s() {
-  local prev=$1 cap
+  local prev=$1 min=$WAIT_MIN step=$WAIT_STEP running=$WAIT_MAX_RUNNING cap=$WAIT_MAX_IDLE
+  if is_draft "$2"; then
+    min=$DRAFT_MIN step=$DRAFT_STEP running=$DRAFT_MAX_RUNNING cap=$DRAFT_MAX_IDLE
+  fi
   if changed_since_last "$2" || [ "$prev" -le 0 ]; then
-    printf '%s' "$WAIT_MIN"
+    printf '%s' "$min"
     return 0
   fi
-  cap=$WAIT_MAX_IDLE
-  ! pipeline_active "$2" || cap=$WAIT_MAX_RUNNING
-  prev=$((prev + WAIT_STEP))
+  ! pipeline_active "$2" || cap=$running
+  prev=$((prev + step))
   [ "$prev" -le "$cap" ] || prev=$cap
-  [ "$prev" -ge "$WAIT_MIN" ] || prev=$WAIT_MIN
+  [ "$prev" -ge "$min" ] || prev=$min
   printf '%s' "$prev"
 }
 

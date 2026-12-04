@@ -7,6 +7,7 @@ here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 usage() {
   cat <<'USAGE'
 usage: watch-loop.sh <number | --stack-from <branch>> [--max-time T] [--once] [--reset] [--min S] [--max-running S] [--max-idle S] [--step S]
+       [--draft-min S] [--draft-max-running S] [--draft-max-idle S] [--draft-step S]
 The whole watch loop in one process; agents never write one. Run it from the repo clone, in the background.
 Each pass runs mr-watch.sh per PR/MR (first pass per PR/MR with --reset, so open threads and notes are reported),
 then sleeps the smallest next_wait_s. --stack-from re-discovers the open stack each pass (stack-discover.sh), so
@@ -18,7 +19,7 @@ stdout, one JSON line per event:
   {event: "error", message}                                                  then exit non-zero
 --max-time: <n>[s|m|h|d] or seconds (default 8h); the loop always ends. --once: one pass, no sleeping, for hosts that
 can only wake on process exit; it keeps the snapshot between calls, so pass --reset on the first call of a (re)start.
---reset: first pass per PR/MR starts over (default in loop mode, off with --once). --min, --max-running, --max-idle, --step: passed to mr-watch.sh.
+--reset: first pass per PR/MR starts over (default in loop mode, off with --once). --min, --max-running, --max-idle, --step, and --draft-*: passed to mr-watch.sh.
 Transient forge errors (connection reset or refused, timeout, TLS, 5xx, 429) are retried 3 times inside each forge call
 (5, 15, 45 s; PIR_RETRY_SLEEPS overrides). A call still failing skips that tick: a wait event with a warning, and the loop
 goes on. After PIR_WATCH_MAX_FAILS (default 3) consecutive skipped passes it ends with an error and exit 1.
@@ -60,6 +61,10 @@ parse_args() {
       --max-running) need_value "$@"; check_seconds --max-running "$2"; WAIT_MAX_RUNNING=$2; shift ;;
       --max-idle) need_value "$@"; check_seconds --max-idle "$2"; WAIT_MAX_IDLE=$2; shift ;;
       --step) need_value "$@"; check_seconds --step "$2"; WAIT_STEP=$2; shift ;;
+      --draft-min) need_value "$@"; check_seconds --draft-min "$2"; DRAFT_MIN=$2; shift ;;
+      --draft-max-running) need_value "$@"; check_seconds --draft-max-running "$2"; DRAFT_MAX_RUNNING=$2; shift ;;
+      --draft-max-idle) need_value "$@"; check_seconds --draft-max-idle "$2"; DRAFT_MAX_IDLE=$2; shift ;;
+      --draft-step) need_value "$@"; check_seconds --draft-step "$2"; DRAFT_STEP=$2; shift ;;
       -*) usage >&2; exit 2 ;;
       *[!0-9]*) usage >&2; exit 2 ;;
       *) NUMBER=$1 ;;
@@ -162,7 +167,8 @@ $1
 tick_one() {
   local n=$1 out rc=0 reset=""
   case "$STARTED" in *" $n "*) ;; *) [ -z "$RESET_FIRST" ] || reset=--reset ;; esac
-  out=$("$here/mr-watch.sh" "$n" ${reset:+"$reset"} --min "$WAIT_MIN" --max-running "$WAIT_MAX_RUNNING" --max-idle "$WAIT_MAX_IDLE" --step "$WAIT_STEP" 2>&1 </dev/null) || rc=$?
+  out=$("$here/mr-watch.sh" "$n" ${reset:+"$reset"} --min "$WAIT_MIN" --max-running "$WAIT_MAX_RUNNING" --max-idle "$WAIT_MAX_IDLE" --step "$WAIT_STEP" \
+    --draft-min "$DRAFT_MIN" --draft-max-running "$DRAFT_MAX_RUNNING" --draft-max-idle "$DRAFT_MAX_IDLE" --draft-step "$DRAFT_STEP" 2>&1 </dev/null) || rc=$?
   if [ "$rc" -ne 0 ]; then
     forge_transient "$out" || fail "$rc" "mr-watch.sh $n failed: $out"
     skip_tick "mr-watch.sh $n skipped" "$out"
