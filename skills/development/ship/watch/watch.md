@@ -39,7 +39,7 @@ Scripted loop (`watch-loop.sh`) over one PR/MR or a stack, pre-merge only: the w
 | Item | Rule |
 |---|---|
 | End time | `max-time=` (default `8h`); no unbounded loop: [loop-limits](../../../../rules/loop-limits.md) |
-| Adaptive wait | Any change (push, note, pipeline, state) → next tick in 1 min. Each quiet tick adds 30 s (60, 90, 120, ...). Cap: 5 min while a pipeline runs or our push is pending; 20 min when green and waiting on humans. `mr-watch.sh` computes it as `next_wait_s`; `watch-loop.sh` sleeps the smallest (flags `--min`, `--max-running`, `--max-idle`, `--step`, accepted by both); never hand-pick the interval |
+| Adaptive wait | Any change (push, note, pipeline, state, draft → ready) resets; each quiet tick adds the step. Ready: 30 s, +30 s, cap 2 min while a pipeline runs or our push is pending, 5 min when green and waiting on humans. Draft: 5 min, +5 min, cap 15 min / 60 min. `mr-watch.sh` computes it as `next_wait_s`; `watch-loop.sh` sleeps the smallest (flags `--min`, `--max-running`, `--max-idle`, `--step`, and `--draft-*` counterparts, accepted by both); never hand-pick the interval |
 | Fix rounds | Max 2, separate from the implement loop's 3. Still red → hand off with failing log |
 | Quiet ticks | Say nothing. Report only state changes, ≤3 lines |
 
