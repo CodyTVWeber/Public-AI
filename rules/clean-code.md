@@ -12,7 +12,7 @@ Project rules may extend this; this is the floor.
 5. Nesting ≤ 2-3; early return / guard clause over pyramids
 6. Public/entry points on top, private helpers below; callers above callees. Definitions sit below their usages: a companion object, constants, and test helper functions go at the bottom of the class or file. A helper or extension with one caller is private and sits beside that caller, never in a separate public file
 7. Non-trivial try/catch and log-and-throw branches live in named functions
-8. Magic numbers → named constants
+8. Magic numbers → named constants (numbers, not UI copy: item 16)
 9. No parameter mutation: compute and return; caller assigns. If mutation is the point, name says so
 10. Enum over boolean when outcome has a name
 11. One definition per business rule; never duplicate a predicate or allow-list
@@ -20,6 +20,7 @@ Project rules may extend this; this is the floor.
 13. Docs are current or historical, never a diff narrative ([docs-current-or-dated.md](docs-current-or-dated.md)). Code states what it can; a doc is for the rest
 14. Functional chain of 2+ transforming calls (`map`, `filter`, `flatMap`, `associate`, `distinct`, `sorted`, `groupBy`, `any`, ...) inside a larger function, or any chain that needs a comment to read → private function named for what it computes (`unionOfPostalCodes(ids)`, `parseCsvList(raw)`). A name replaces the comment ([ban-comments.md](ban-comments.md))
 15. Names tell what the thing talks to. Repository = persistence only. A port or adapter that calls an external service is a Gateway or Client, never a Repository. `fetch*` = external call; `find*` and `get*` = local or database lookup, never an external call
+16. UI copy (labels, headings, messages) is not a constant: write it inline in the component that renders it. No `copy`, `strings`, or `constants` file gathering text. Shared only when 3+ components use the same string, lifted per [business-capability-structure](business-capability-structure.md) DRY
 
 ## Comments
 
