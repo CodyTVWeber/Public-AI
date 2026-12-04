@@ -12,6 +12,8 @@ Checks the plan sibling folder: kinds.json, evidence.md, no binaries, each file
 Empty kinds[] (no product evidence) is valid and needs no script.
 try-it.sh (the Try it script a reviewer runs) must start with #! and have --help, --keep,
 git clone, a trap ... EXIT teardown, and a readiness wait (assets/try-it.sh is the skeleton).
+It must test the change, not re-run suites: any test-runner call fails (vitest, jest, pytest,
+pnpm/npm/yarn test, mvn test|verify, -Dtest=, go test, gradle test).
 Stdout: {"ok","missing":[],"kinds":[],"files":[]}. Exit: 0 ok, 1 missing, 2 usage.
 EOF
 }
@@ -72,6 +74,8 @@ check_kind_files() {
   esac
 }
 
+RUNNER_RE='(^|[^[:alnum:]_-])(vitest|jest|pytest)([^[:alnum:]_-]|$)|(pnpm|npm|yarn)[[:space:]]+(run[[:space:]]+)?test|mvn[^|;&]*[[:space:]](test|verify)([^[:alnum:]_-]|$)|-Dtest=|go[[:space:]]+test|gradle(w)?[^|;&]*[[:space:]]test([^[:alnum:]_-]|$)'
+
 check_try_it_script() {
   local f="$dir/try-it.sh"
   [ -f "$f" ] || return 0
@@ -80,6 +84,7 @@ check_try_it_script() {
   grep -Eq -- '--keep' "$f" || add "try-it.sh: needs --keep"
   grep -Eq 'git clone' "$f" || add "try-it.sh: must git clone the branch into a temp dir"
   grep -Eq '^[[:space:]]*trap[^#]*EXIT' "$f" || add "try-it.sh: needs a trap ... EXIT teardown"
+  grep -Eq "$RUNNER_RE" "$f" && add "try-it.sh: invokes a test runner; test this change, leave existing suites to CI"
   grep -Eqi 'ready' "$f" || add "try-it.sh: needs a readiness wait (wait_ready)"
 }
 

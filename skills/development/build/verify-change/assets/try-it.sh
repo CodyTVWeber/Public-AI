@@ -43,9 +43,18 @@ wait_ready() {
   done
 }
 check() {
-  local name="$1" want="$2" url="$3" got
-  got="$(curl -s -o /dev/null -w '%{http_code}' "$url")"
-  if [ "$got" = "$want" ]; then echo "PASS $name"; else echo "FAIL $name (status $got, want $want)"; fails=$((fails + 1)); fi
+  local name="$1" req="$2" expect="$3" body="${BODY:-}" method url want frag out code resp
+  method="${req%% *}"; url="${req#* }"; want="${expect%% *}"; frag="${expect#* }"
+  echo "--- $name"
+  echo "> $method $url${body:+ $body}"
+  if [ -n "$body" ]; then
+    out="$(curl -s -X "$method" -H 'Content-Type: application/json' -d "$body" -w '\n%{http_code}' "$url")"
+  else
+    out="$(curl -s -X "$method" -w '\n%{http_code}' "$url")"
+  fi
+  code="${out##*$'\n'}"; resp="${out%$'\n'*}"
+  echo "< $code"; echo "$resp"
+  if [ "$code" = "$want" ] && [[ "$resp" == *"$frag"* ]]; then echo "PASS $name"; else echo "FAIL $name (status $code, want $want; body must contain $frag)"; fails=$((fails + 1)); fi
 }
 
 git clone -q "$REPO_URL" "$dir" && git -C "$dir" checkout -q "$REF" || { echo "FAIL clone/checkout $REF"; exit 1; }
@@ -55,8 +64,8 @@ echo "at $(git -C "$dir" rev-parse --short HEAD)"
 pid=$!
 wait_ready
 
-check "health" 200 "$HEALTH"
-check "the changed endpoint" 200 "$BASE/items/demo-1"
+BODY='{"id":"demo-1","name":"demo"}' check "new endpoint creates an item" "POST $BASE/items" '201 "id":"demo-1"'
+check "new item reads back" "GET $BASE/items/demo-1" '200 "name":"demo"'
 
 [ "$fails" -eq 0 ] && echo "ALL PASS" || echo "$fails FAIL"
 [ "$fails" -eq 0 ]

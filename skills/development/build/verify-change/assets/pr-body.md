@@ -29,9 +29,9 @@ Docs-only: one row, **no behavior change**, no media.
 
 ## Try it
 
-One paste block bootstraps the committed script (`assets/try-it.sh`): clone, build, run, check, tear down. Inline checks only for a deployed URL. Numbered steps only for what a script cannot do.
+One paste block bootstraps the committed script (`assets/try-it.sh`): throwaway system and API tests of this change, run for real, each check printing the full request and response (or observed output). Never a re-run of unit, system-test, or API-test suites. Clones, builds, runs, checks, tears down. Inline checks only for a deployed URL. Numbered steps only for what a script cannot do.
 
-1. Paste into a terminal: expect every line `PASS` and exit 0 (`--keep` leaves the app up and prints the URL)
+1. Paste into a terminal: expect each check's request and response, every check `PASS`, exit 0 (`--keep` leaves the app up and prints the URL)
 
 ```sh
 d=$(mktemp -d) && git clone -q --branch feat/slug https://forge.example/org/repo.git "$d" \

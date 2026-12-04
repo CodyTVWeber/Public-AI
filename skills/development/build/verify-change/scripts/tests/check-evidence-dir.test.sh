@@ -93,6 +93,18 @@ assert_rc "bare try-it.sh fails" 1 $rc
 assert_contains "try-it shebang" "$(jq -r '.missing | join("|")' <<<"$out")" "try-it.sh: needs a #!"
 assert_contains "try-it help" "$(jq -r '.missing | join("|")' <<<"$out")" "try-it.sh: needs --help"
 
+cp "$here/../../assets/try-it.sh" "$ti/try-it.sh"
+printf 'check "unit tests" "$BASE"\n' >> "$ti/try-it.sh"
+out="$("$tool" "$ti" 2>/dev/null)"; rc=$?
+assert_rc "try-it.sh naming a runner word in a string passes" 0 $rc
+for cmd in 'pnpm test' 'npx vitest run' 'mvn -q clean verify' 'mvn test -Dtest=FooTest' 'pytest -q' 'go test ./...' './gradlew test'; do
+  cp "$here/../../assets/try-it.sh" "$ti/try-it.sh"
+  printf '(cd "$dir" && %s)\n' "$cmd" >> "$ti/try-it.sh"
+  out="$("$tool" "$ti" 2>/dev/null)"; rc=$?
+  assert_rc "try-it.sh running $cmd fails" 1 $rc
+  assert_contains "runner message: $cmd" "$(jq -r '.missing | join("|")' <<<"$out")" "invokes a test runner"
+done
+
 "$tool" >/dev/null 2>&1
 assert_rc "no args" 2 $?
 "$tool" "$TMPROOT/missing" >/dev/null 2>&1
