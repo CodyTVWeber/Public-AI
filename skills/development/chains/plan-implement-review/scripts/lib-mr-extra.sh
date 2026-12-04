@@ -12,13 +12,13 @@ hash_text() {
 
 extra_gitlab() {
   local n=$1 mr disc appr commits sha stat me
-  mr=$(glab api "projects/:id/merge_requests/$n") || die 3 "glab failed for MR $n"
+  mr=$(forge_cli glab api "projects/:id/merge_requests/$n") || die 3 "glab failed for MR $n"
   disc=$(forge_api "projects/:id/merge_requests/$n/discussions?per_page=100") || die 3 "glab failed for discussions"
-  appr=$(glab api "projects/:id/merge_requests/$n/approvals") || die 3 "glab failed for approvals"
+  appr=$(forge_cli glab api "projects/:id/merge_requests/$n/approvals") || die 3 "glab failed for approvals"
   commits=$(forge_api "projects/:id/merge_requests/$n/commits?per_page=100") || die 3 "glab failed for commits"
   sha=$(printf '%s' "$mr" | jq -r '.sha // empty')
   stat=$(forge_api "projects/:id/repository/commits/$sha/statuses?per_page=100") || die 3 "glab failed for statuses"
-  me=$(glab api user | jq -r '.username // empty') || die 3 "glab failed for user"
+  me=$(forge_cli glab api user | jq -r '.username // empty') || die 3 "glab failed for user"
   jq -n --argjson mr "$mr" --argjson disc "$disc" --argjson appr "$appr" --argjson commits "$commits" \
     --argjson stat "$stat" --arg me "$me" --arg re "$BOT_RE" --arg ours "$OURS_RE" --arg dh "$(hash_text "$(printf '%s' "$mr" | jq -r '.description // ""')")" '
     '"$OURS_JQ"'
@@ -52,12 +52,12 @@ extra_github() {
   local n=$1 pr gq disc me owner repo
   owner=${PROJECT%%/*}
   repo=${PROJECT#*/}
-  pr=$(gh pr view "$n" --json title,body,labels,isDraft,baseRefName,reviewRequests,latestReviews,commits,comments,mergeStateStatus,statusCheckRollup) ||
+  pr=$(forge_cli gh pr view "$n" --json title,body,labels,isDraft,baseRefName,reviewRequests,latestReviews,commits,comments,mergeStateStatus,statusCheckRollup) ||
     die 3 "gh failed for PR $n"
   gq='query($owner:String!,$name:String!,$number:Int!){repository(owner:$owner,name:$name){pullRequest(number:$number){reviewThreads(first:100){nodes{id isResolved firstc: comments(first:1){nodes{body author{login}}} lastc: comments(last:1){nodes{id body author{login}}}}}}}}'
-  disc=$(gh api graphql -f query="$gq" -F owner="$owner" -F name="$repo" -F number="$n" |
+  disc=$(forge_cli gh api graphql -f query="$gq" -F owner="$owner" -F name="$repo" -F number="$n" |
     jq -c '.data.repository.pullRequest.reviewThreads.nodes // []') || die 3 "gh failed for review threads"
-  me=$(gh api user | jq -r '.login // empty') || die 3 "gh failed for user"
+  me=$(forge_cli gh api user | jq -r '.login // empty') || die 3 "gh failed for user"
   jq -n --argjson pr "$pr" --argjson disc "$disc" --arg me "$me" --arg re "$BOT_RE" --arg ours "$OURS_RE" --arg dh "$(hash_text "$(printf '%s' "$pr" | jq -r '.body // ""')")" '
     '"$OURS_JQ"'
     {me: $me, title: $pr.title, description: ($pr.body // ""), desc_hash: $dh,

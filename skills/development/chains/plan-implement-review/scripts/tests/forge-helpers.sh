@@ -85,6 +85,15 @@ if [ -f "$STUBS/cli.fail" ]; then
   echo "auth error" >&2
   exit 1
 fi
+if [ -f "$STUBS/cli.down" ]; then
+  echo "read: connection reset by peer" >&2
+  exit 1
+fi
+if [ -f "$STUBS/cli.flaky" ] && [ "$(cat "$STUBS/cli.flaky")" -gt 0 ]; then
+  echo $(($(cat "$STUBS/cli.flaky") - 1)) >"$STUBS/cli.flaky"
+  echo "read: connection reset by peer" >&2
+  exit 1
+fi
 mr_file() {
   local n=${1##*merge_requests/}
   n=${n%%[!0-9]*}
@@ -111,6 +120,15 @@ STUB
 printf '%s\n' "$*" >>"$STUBS/calls.log"
 if [ -f "$STUBS/cli.fail" ]; then
   echo "auth error" >&2
+  exit 1
+fi
+if [ -f "$STUBS/cli.down" ]; then
+  echo "read: connection reset by peer" >&2
+  exit 1
+fi
+if [ -f "$STUBS/cli.flaky" ] && [ "$(cat "$STUBS/cli.flaky")" -gt 0 ]; then
+  echo $(($(cat "$STUBS/cli.flaky") - 1)) >"$STUBS/cli.flaky"
+  echo "read: connection reset by peer" >&2
   exit 1
 fi
 case "$*" in

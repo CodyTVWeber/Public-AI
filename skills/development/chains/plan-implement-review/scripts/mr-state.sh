@@ -58,7 +58,7 @@ esac
 bot_re='(^|[-_.\[])bot($|[-_.0-9\]])|^(dependabot|renovate)'
 
 if [ "$FORGE" = gitlab ]; then
-  mr=$(glab api "projects/:id/merge_requests/$n?include_diverged_commits_count=true") || die 3 "glab failed for MR $n"
+  mr=$(forge_cli glab api "projects/:id/merge_requests/$n?include_diverged_commits_count=true") || die 3 "glab failed for MR $n"
   pid=$(printf '%s' "$mr" | jq -r '(.head_pipeline // .pipeline // {}).id // empty')
   jobs='[]'
   if [ -n "$pid" ]; then
@@ -91,13 +91,13 @@ if [ "$FORGE" = gitlab ]; then
 else
   owner=${PROJECT%%/*}
   repo=${PROJECT#*/}
-  pr=$(gh pr view "$n" --json number,state,headRefOid,baseRefName,mergeable,statusCheckRollup) || die 3 "gh failed for PR $n"
+  pr=$(forge_cli gh pr view "$n" --json number,state,headRefOid,baseRefName,mergeable,statusCheckRollup) || die 3 "gh failed for PR $n"
   gq='query($owner:String!,$name:String!,$number:Int!){repository(owner:$owner,name:$name){pullRequest(number:$number){reviewThreads(first:100){nodes{id isResolved path line comments(first:1){nodes{body author{login __typename}}}}}}}}'
-  disc=$(gh api graphql -f query="$gq" -F owner="$owner" -F name="$repo" -F number="$n" |
+  disc=$(forge_cli gh api graphql -f query="$gq" -F owner="$owner" -F name="$repo" -F number="$n" |
     jq -c '.data.repository.pullRequest.reviewThreads.nodes // []') || die 3 "gh failed for review threads"
   sha=$(printf '%s' "$pr" | jq -r .headRefOid)
   tbase=$(printf '%s' "$pr" | jq -r .baseRefName)
-  behind=$(gh api "repos/$PROJECT/compare/$tbase...$sha" --jq .behind_by 2>/dev/null || true)
+  behind=$(forge_cli gh api "repos/$PROJECT/compare/$tbase...$sha" --jq .behind_by 2>/dev/null || true)
   case "$behind" in
     "" | *[!0-9]*) behind=null ;;
   esac

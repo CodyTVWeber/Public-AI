@@ -78,9 +78,9 @@ name=$(printf '%s' "$picked" | jq -r .name)
 printf 'job: %s (%s)\n' "$name" "$id" >&2
 
 if [ "$FORGE" = gitlab ]; then
-  raw=$(glab api "projects/:id/jobs/$id/trace") || die 3 "glab failed fetching job log"
+  raw=$(forge_cli glab api "projects/:id/jobs/$id/trace") || die 3 "glab failed fetching job log"
 else
-  raw=$(gh run view --job "$id" --log-failed) || die 3 "gh failed fetching job log"
+  raw=$(forge_cli gh run view --job "$id" --log-failed) || die 3 "gh failed fetching job log"
 fi
 
 esc=$(printf '\033')

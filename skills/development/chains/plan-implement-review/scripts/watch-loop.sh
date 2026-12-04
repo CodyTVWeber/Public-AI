@@ -13,13 +13,16 @@ then sleeps the smallest next_wait_s. --stack-from re-discovers the open stack e
 new PRs/MRs join; a number watches that one. It never exits on a change.
 stdout, one JSON line per event:
   {event: "change", number, first, done, actions[], changes[], next_wait_s}   actions non-empty, or the PR/MR is done
-  {event: "wait", next_wait_s}                                               --once only: sleep this long, run again
+  {event: "wait", next_wait_s, warning?}                                     --once: sleep this long, run again; warning: a tick was skipped (transient forge error)
   {event: "end", reason: "all_done" | "max_time" | "once"}
   {event: "error", message}                                                  then exit non-zero
 --max-time: <n>[s|m|h|d] or seconds (default 8h); the loop always ends. --once: one pass, no sleeping, for hosts that
 can only wake on process exit; it keeps the snapshot between calls, so pass --reset on the first call of a (re)start.
 --reset: first pass per PR/MR starts over (default in loop mode, off with --once). --min, --max-running, --max-idle, --step: passed to mr-watch.sh.
-exit: 0 ended (all done, max-time, once), 2 usage, 3 precondition (not a repo, no CLI, not authenticated, nothing found)
+Transient forge errors (connection reset or refused, timeout, TLS, 5xx, 429) are retried 3 times inside each forge call
+(5, 15, 45 s; PIR_RETRY_SLEEPS overrides). A call still failing skips that tick: a wait event with a warning, and the loop
+goes on. After PIR_WATCH_MAX_FAILS (default 3) consecutive skipped passes it ends with an error and exit 1.
+exit: 0 ended (all done, max-time, once), 1 forge unreachable for N passes, 2 usage, 3 precondition (not a repo, no CLI, not authenticated, nothing found)
 USAGE
 }
 
@@ -31,7 +34,17 @@ main() {
   KNOWN=""
   STARTED=" "
   FINISHED=" "
+  [ -z "$RESET_FIRST" ] || streak_set 0
   loop
+}
+
+streak_file() {
+  printf '%s/loop-fails' "${PIR_WATCH_DIR:-$(git rev-parse --git-dir)/pir-watch}"
+}
+
+streak_set() {
+  mkdir -p "$(dirname "$(streak_file)")"
+  printf '%s' "$1" >"$(streak_file)"
 }
 
 parse_args() {
@@ -78,6 +91,7 @@ loop() {
   while true; do
     pass
     [ "$ONCE" -eq 0 ] || { emit_wait; end_loop once; return 0; }
+    [ -z "$WARNING" ] || emit_wait
     [ "$ACTIVE" -gt 0 ] || { end_loop all_done; return 0; }
     remaining=$((START + MAX_TIME - $(date +%s)))
     [ "$remaining" -gt 0 ] || { end_loop max_time; return 0; }
@@ -89,7 +103,7 @@ loop() {
 
 pass() {
   local n
-  WAIT="" ACTIVE=0
+  WAIT="" ACTIVE=0 SKIPPED=0 WARNING=""
   resolve_numbers
   while IFS= read -r n; do
     [ -n "$n" ] || continue
@@ -97,6 +111,25 @@ pass() {
     tick_one "$n"
   done <<<"$KNOWN"
   [ -n "$WAIT" ] || WAIT=$WAIT_MIN
+  settle_streak
+}
+
+settle_streak() {
+  local streak=0
+  if [ "$SKIPPED" -eq 0 ]; then
+    [ ! -f "$(streak_file)" ] || streak_set 0
+    return 0
+  fi
+  [ ! -f "$(streak_file)" ] || streak=$(cat "$(streak_file)")
+  streak=$((streak + 1))
+  streak_set "$streak"
+  [ "$streak" -lt "${PIR_WATCH_MAX_FAILS:-3}" ] || fail 1 "forge unreachable for $streak consecutive passes: $WARNING"
+  ACTIVE=$((ACTIVE + 1))
+}
+
+skip_tick() {
+  SKIPPED=$((SKIPPED + 1))
+  WARNING="$1: $(tr '\n' ' ' <<<"$2" | cut -c1-300)"
 }
 
 resolve_numbers() {
@@ -108,7 +141,10 @@ resolve_numbers() {
   if found=$("$here/stack-discover.sh" "$STACK_FROM" 2>&1); then
     while IFS= read -r n; do remember "$n"; done < <(jq -r '.stack[].number' <<<"$found")
   else
-    [ -n "$KNOWN" ] || fail 3 "$found"
+    if [ -z "$KNOWN" ]; then
+      forge_transient "$found" || fail 3 "$found"
+      skip_tick "stack-discover.sh skipped" "$found"
+    fi
   fi
 }
 
@@ -127,7 +163,11 @@ tick_one() {
   local n=$1 out rc=0 reset=""
   case "$STARTED" in *" $n "*) ;; *) [ -z "$RESET_FIRST" ] || reset=--reset ;; esac
   out=$("$here/mr-watch.sh" "$n" ${reset:+"$reset"} --min "$WAIT_MIN" --max-running "$WAIT_MAX_RUNNING" --max-idle "$WAIT_MAX_IDLE" --step "$WAIT_STEP" 2>&1 </dev/null) || rc=$?
-  [ "$rc" -eq 0 ] || fail "$rc" "mr-watch.sh $n failed: $out"
+  if [ "$rc" -ne 0 ]; then
+    forge_transient "$out" || fail "$rc" "mr-watch.sh $n failed: $out"
+    skip_tick "mr-watch.sh $n skipped" "$out"
+    return 0
+  fi
   jq -e . >/dev/null 2>&1 <<<"$out" || fail 3 "mr-watch.sh $n returned non-JSON: $out"
   STARTED="$STARTED$n "
   emit_change "$n" "$out"
@@ -151,7 +191,7 @@ emit_change() {
 }
 
 emit_wait() {
-  jq -nc --argjson w "$WAIT" '{event: "wait", next_wait_s: $w}'
+  jq -nc --argjson w "$WAIT" --arg warn "$WARNING" '{event: "wait", next_wait_s: $w} + (if $warn == "" then {} else {warning: $warn} end)'
 }
 
 end_loop() {

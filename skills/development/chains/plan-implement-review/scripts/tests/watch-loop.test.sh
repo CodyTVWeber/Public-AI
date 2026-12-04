@@ -99,6 +99,78 @@ check "forge error exits non-zero" 3 "$rc"
 check "forge error event" '["error"]' "$(events '[.[].event]')"
 rm "$stubs/cli.fail"
 
+export PIR_RETRY_SLEEPS="0 0 0"
+write_mr opened
+write_threads "$(thread d1 "$(note 1)")"
+rm -rf "$PIR_WATCH_DIR"
+
+echo 2 >"$stubs/cli.flaky"
+run "$wl" --stack-from s2 --once --reset
+check "two transient failures are retried away" 0 "$rc"
+check "retried call yields the normal events" '["change","change","wait","end"]' "$(events '[.[].event]')"
+check "no warning when retries succeed" 'false' "$(events '.[2] | has("warning")')"
+rm -f "$stubs/cli.flaky"
+
+touch "$stubs/cli.down"
+run "$wl" 7 --once --reset
+check "persistent transient error skips the tick" 0 "$rc"
+check "skipped tick is a wait with a warning" '["wait","end"]' "$(events '[.[].event]')"
+check "warning names the cause" 'true' "$(events '.[0].warning | test("connection reset by peer")')"
+check "streak counted" "1" "$(cat "$PIR_WATCH_DIR/loop-fails")"
+run "$wl" 7 --once
+check "second consecutive skip still waits" '["wait","end"]' "$(events '[.[].event]')"
+run "$wl" 7 --once
+check "third consecutive skip ends the loop" 1 "$rc"
+check "third skip emits an error event" '["error"]' "$(events '[.[].event]')"
+check "error names the streak" 'true' "$(events '.[0].message | test("3 consecutive")')"
+rm -f "$stubs/cli.down"
+
+run "$wl" 7 --once
+check "a good pass after a failure succeeds" '["change","wait","end"]' "$(events '[.[].event]')"
+check "good pass clears the streak" "0" "$(cat "$PIR_WATCH_DIR/loop-fails")"
+
+touch "$stubs/cli.down"
+run "$wl" 7 --once --reset
+rm -f "$stubs/cli.down"
+run "$wl" 7 --once
+run "$wl" 7 --once
+check "non-consecutive failures do not end the loop" 0 "$rc"
+check "clean pass resets after skips" "0" "$(cat "$PIR_WATCH_DIR/loop-fails")"
+
+touch "$stubs/cli.down"
+PIR_WATCH_MAX_FAILS=2 run "$wl" 7 --once --reset
+check "first skip under a limit of 2 waits" 0 "$rc"
+PIR_WATCH_MAX_FAILS=2 run "$wl" 7 --once
+check "second skip under a limit of 2 ends" 1 "$rc"
+rm -f "$stubs/cli.down"
+
+cat >"$tmp/forge-cli.sh" <<SCRIPT
+. "$scripts/lib-forge.sh"
+forge_cli glab api merge_requests/7/approvals
+SCRIPT
+echo 1 >"$stubs/cli.flaky"
+: >"$stubs/calls.log"
+run bash "$tmp/forge-cli.sh"
+check "forge_cli retries once then succeeds" 0 "$rc"
+check "forge_cli returns the stdout of the good try" '{"approved_by": []}' "$out"
+check "forge_cli made two attempts" 2 "$(grep -c approvals "$stubs/calls.log")"
+rm -f "$stubs/cli.flaky"
+
+: >"$stubs/calls.log"
+touch "$stubs/cli.fail"
+run bash "$tmp/forge-cli.sh"
+check "precondition error is not retried" 1 "$rc"
+check "precondition error made one attempt" 1 "$(grep -c approvals "$stubs/calls.log")"
+rm -f "$stubs/cli.fail"
+
+: >"$stubs/calls.log"
+touch "$stubs/cli.down"
+run bash "$tmp/forge-cli.sh"
+check "forge_cli gives up after 4 attempts" 4 "$(grep -c approvals "$stubs/calls.log")"
+check "forge_cli keeps the failing exit code" 1 "$rc"
+check "forge_cli passes stderr through" "read: connection reset by peer" "$err"
+rm -f "$stubs/cli.down"
+
 cd "$tmp"
 run "$wl" 7 --once
 check "outside a repo exits 3" 3 "$rc"

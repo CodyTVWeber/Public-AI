@@ -70,24 +70,50 @@ forge_default_branch() {
   return 1
 }
 
+FORGE_TRANSIENT_RE='connection (reset|refused|timed out)|i/o timeout|timeout|timed out|tls handshake|x509|unexpected EOF|no such host|temporary failure|network is unreachable|broken pipe|HTTP (5[0-9]{2}|429)|Bad Gateway|Service Unavailable|Gateway Time-?out|Too Many Requests|rate limit'
+
+forge_transient() {
+  printf '%s' "$1" | grep -Eqi "$FORGE_TRANSIENT_RE"
+}
+
+forge_cli() {
+  local tool=$1 out err rc delay tries=0
+  local delays=(${PIR_RETRY_SLEEPS:-5 15 45})
+  shift
+  out=$(mktemp) err=$(mktemp)
+  while true; do
+    rc=0
+    "$tool" "$@" >"$out" 2>"$err" || rc=$?
+    if [ "$rc" -eq 0 ] || ! forge_transient "$(cat "$err")" || [ "$tries" -ge "${#delays[@]}" ]; then
+      cat "$out"
+      cat "$err" >&2
+      rm -f "$out" "$err"
+      return "$rc"
+    fi
+    delay=${delays[$tries]}
+    tries=$((tries + 1))
+    sleep "$delay"
+  done
+}
+
 slurp_arrays() {
   jq -s 'map(if type == "array" then . else [.] end) | add // []'
 }
 
 forge_api() {
   if [ "$FORGE" = gitlab ]; then
-    glab api --paginate "$1" | slurp_arrays
+    forge_cli glab api --paginate "$1" | slurp_arrays
   else
-    gh api --paginate "$1" | slurp_arrays
+    forge_cli gh api --paginate "$1" | slurp_arrays
   fi
 }
 
 forge_list_open() {
   if [ "$FORGE" = gitlab ]; then
-    glab api --paginate "projects/:id/merge_requests?state=opened&per_page=100" | slurp_arrays |
+    forge_cli glab api --paginate "projects/:id/merge_requests?state=opened&per_page=100" | slurp_arrays |
       jq -c 'map({number: .iid, url: .web_url, branch: .source_branch, title: .title, base: .target_branch})'
   else
-    gh pr list --state open --limit 1000 --json number,url,headRefName,title,baseRefName |
+    forge_cli gh pr list --state open --limit 1000 --json number,url,headRefName,title,baseRefName |
       jq -c 'map({number: .number, url: .url, branch: .headRefName, title: .title, base: .baseRefName})'
   fi
 }
@@ -107,9 +133,9 @@ forge_reopen_thread() {
 forge_set_thread() {
   local n=$1 id=$2 on=$3 mutation=unresolveReviewThread
   if [ "$FORGE" = gitlab ]; then
-    glab api --method PUT "projects/:id/merge_requests/$n/discussions/$id" -f resolved="$on" >/dev/null
+    forge_cli glab api --method PUT "projects/:id/merge_requests/$n/discussions/$id" -f resolved="$on" >/dev/null
   else
     [ "$on" != true ] || mutation=resolveReviewThread
-    gh api graphql -f query="mutation(\$id:ID!){$mutation(input:{threadId:\$id}){thread{isResolved}}}" -F id="$id" >/dev/null
+    forge_cli gh api graphql -f query="mutation(\$id:ID!){$mutation(input:{threadId:\$id}){thread{isResolved}}}" -F id="$id" >/dev/null
   fi
 }
