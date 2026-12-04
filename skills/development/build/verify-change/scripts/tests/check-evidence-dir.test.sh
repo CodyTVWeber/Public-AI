@@ -94,15 +94,28 @@ assert_contains "try-it shebang" "$(jq -r '.missing | join("|")' <<<"$out")" "tr
 assert_contains "try-it help" "$(jq -r '.missing | join("|")' <<<"$out")" "try-it.sh: needs --help"
 
 cp "$here/../../assets/try-it.sh" "$ti/try-it.sh"
-printf 'check "unit tests" "$BASE"\n' >> "$ti/try-it.sh"
+printf '(cd "$dir" && mvn -q -pl system-tests verify -Dit.test=ItemsIT)\n' >> "$ti/try-it.sh"
 out="$("$tool" "$ti" 2>/dev/null)"; rc=$?
-assert_rc "try-it.sh naming a runner word in a string passes" 0 $rc
-for cmd in 'pnpm test' 'npx vitest run' 'mvn -q clean verify' 'mvn test -Dtest=FooTest' 'pytest -q' 'go test ./...' './gradlew test'; do
+assert_rc "try-it.sh with scoped system tests passes" 0 $rc
+for cmd in 'mvn test -Dtest=FooTest' 'pytest tests/system/test_items.py' 'go test -run TestItems ./...' './gradlew test --tests ItemsSystemTest'; do
   cp "$here/../../assets/try-it.sh" "$ti/try-it.sh"
   printf '(cd "$dir" && %s)\n' "$cmd" >> "$ti/try-it.sh"
   out="$("$tool" "$ti" 2>/dev/null)"; rc=$?
-  assert_rc "try-it.sh running $cmd fails" 1 $rc
-  assert_contains "runner message: $cmd" "$(jq -r '.missing | join("|")' <<<"$out")" "invokes a test runner"
+  assert_rc "try-it.sh scoped $cmd passes" 0 $rc
+done
+for cmd in 'mvn -q clean verify' 'pytest -q' 'go test ./...' './gradlew test'; do
+  cp "$here/../../assets/try-it.sh" "$ti/try-it.sh"
+  printf '(cd "$dir" && %s)\n' "$cmd" >> "$ti/try-it.sh"
+  out="$("$tool" "$ti" 2>/dev/null)"; rc=$?
+  assert_rc "try-it.sh unscoped $cmd fails" 1 $rc
+  assert_contains "unscoped message: $cmd" "$(jq -r '.missing | join("|")' <<<"$out")" "unscoped test suite"
+done
+for cmd in 'pnpm test' 'npx vitest run' 'npm run test' 'npx jest'; do
+  cp "$here/../../assets/try-it.sh" "$ti/try-it.sh"
+  printf '(cd "$dir" && %s)\n' "$cmd" >> "$ti/try-it.sh"
+  out="$("$tool" "$ti" 2>/dev/null)"; rc=$?
+  assert_rc "try-it.sh unit runner $cmd fails" 1 $rc
+  assert_contains "unit message: $cmd" "$(jq -r '.missing | join("|")' <<<"$out")" "unit test runner"
 done
 
 "$tool" >/dev/null 2>&1

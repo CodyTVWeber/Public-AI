@@ -33,11 +33,11 @@ The [platter](references/platter.md): Where, Diagram, Proof (Claim, Kind, Checke
 Pick the rows that prove this solution. Empty kinds is a pick, not a miss.
 
 **Try it** is one paste block (at most 15 lines) that clones the branch and runs the plan-folder
-`try-it.sh`: throwaway, one-off system and API tests of this change, run for real (deployed, or local
-with real services). Each check exercises behavior the diff adds or changes and prints the full request
-and response, or the observed output. It never re-runs suites CI already runs (unit, vitest/jest,
-`mvn test`, the repo's system-test or API-test suites); `check-evidence-dir.sh` fails a test-runner call.
-Lasting regression checks belong in those suites. It still clones, builds, runs, checks, and tears down.
+`try-it.sh`: throwaway, one-off system and API checks of this change, run for real (deployed, or local
+with real services), each printing the full request and response or observed output; then the repo's
+system and API tests that cover the change (the ones the diff adds or touches), scoped to them and run
+against that instance with full output. Never unit or component runners or an unscoped whole suite;
+`check-evidence-dir.sh` fails those. It still clones, builds, runs, checks, and tears down.
 Numbered steps stay only for what a script cannot do.
 
 The **Review guide** tells the reviewer where to start, where to look hard, what to skim and what

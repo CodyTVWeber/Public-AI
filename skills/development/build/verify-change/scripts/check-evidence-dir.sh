@@ -12,8 +12,9 @@ Checks the plan sibling folder: kinds.json, evidence.md, no binaries, each file
 Empty kinds[] (no product evidence) is valid and needs no script.
 try-it.sh (the Try it script a reviewer runs) must start with #! and have --help, --keep,
 git clone, a trap ... EXIT teardown, and a readiness wait (assets/try-it.sh is the skeleton).
-It must test the change, not re-run suites: any test-runner call fails (vitest, jest, pytest,
-pnpm/npm/yarn test, mvn test|verify, -Dtest=, go test, gradle test).
+It tests the change: its own checks, plus the system and API tests that cover the diff. Fails on a
+unit runner (vitest, jest, pnpm/npm/yarn [run] test) and on an unscoped mvn test|verify, gradle test,
+go test, or pytest. Scoped = -Dtest=, -Dit.test=, --tests, -run, -k, or a test path.
 Stdout: {"ok","missing":[],"kinds":[],"files":[]}. Exit: 0 ok, 1 missing, 2 usage.
 EOF
 }
@@ -74,7 +75,9 @@ check_kind_files() {
   esac
 }
 
-RUNNER_RE='(^|[^[:alnum:]_-])(vitest|jest|pytest)([^[:alnum:]_-]|$)|(pnpm|npm|yarn)[[:space:]]+(run[[:space:]]+)?test|mvn[^|;&]*[[:space:]](test|verify)([^[:alnum:]_-]|$)|-Dtest=|go[[:space:]]+test|gradle(w)?[^|;&]*[[:space:]]test([^[:alnum:]_-]|$)'
+UNIT_RUNNER_RE='(^|[^[:alnum:]_-])(vitest|jest)([^[:alnum:]_-]|$)|(pnpm|npm|yarn)[[:space:]]+(run[[:space:]]+)?test'
+SUITE_RUNNER_RE='(^|[^[:alnum:]_-])pytest([^[:alnum:]_-]|$)|mvn[^|;&]*[[:space:]](test|verify)([^[:alnum:]_-]|$)|go[[:space:]]+test|gradle(w)?[^|;&]*[[:space:]]test([^[:alnum:]_-]|$)'
+SCOPE_RE='-Dtest=|-Dit\.test=|--tests|[[:space:]]-run[[:space:]=]|[[:space:]]-k[[:space:]]|[[:alnum:]_/.-]+\.py|::|_test\.go'
 
 check_try_it_script() {
   local f="$dir/try-it.sh"
@@ -84,7 +87,8 @@ check_try_it_script() {
   grep -Eq -- '--keep' "$f" || add "try-it.sh: needs --keep"
   grep -Eq 'git clone' "$f" || add "try-it.sh: must git clone the branch into a temp dir"
   grep -Eq '^[[:space:]]*trap[^#]*EXIT' "$f" || add "try-it.sh: needs a trap ... EXIT teardown"
-  grep -Eq "$RUNNER_RE" "$f" && add "try-it.sh: invokes a test runner; test this change, leave existing suites to CI"
+  grep -Eq "$UNIT_RUNNER_RE" "$f" && add "try-it.sh: invokes a unit test runner; unit tests belong to CI"
+  grep -E "$SUITE_RUNNER_RE" "$f" | grep -Ev -e "$SCOPE_RE" >/dev/null && add "try-it.sh: invokes an unscoped test suite; scope to the change's system or API tests (-Dtest=, -Dit.test=, --tests, -run, -k, or a test path)"
   grep -Eqi 'ready' "$f" || add "try-it.sh: needs a readiness wait (wait_ready)"
 }
 

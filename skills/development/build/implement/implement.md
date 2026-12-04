@@ -81,7 +81,7 @@ Not for: investigation with no code change; plan-only docs (`/write-plan`).
 | `role` | Writes | Does not write |
 | --- | --- | --- |
 | `atdd` | Writer=`atdd` ATDD from outside the app (`system` + `api`: UI, API, contracts) | Product code, unit tests, plan-folder scripts |
-| `script` | Plan sibling folder: `kinds.json`, `*.sh`, `evidence.md`; `try-it.sh` when Verification names a Try it script: copy [`assets/try-it.sh`](../verify-change/assets/try-it.sh), write throwaway system and API tests of this change (each check hits what the diff adds or changes and prints the full request and response; never a test runner or an existing suite) inside the full lifecycle (clone, build, run, readiness wait, teardown trap), see [platter](../verify-change/references/platter.md) | Product code, tests |
+| `script` | Plan sibling folder: `kinds.json`, `*.sh`, `evidence.md`; `try-it.sh` when Verification names a Try it script: copy [`assets/try-it.sh`](../verify-change/assets/try-it.sh), write throwaway system and API tests of this change (each check hits what the diff adds or changes and prints the full request and response; then run only the repo's system and API tests that the diff adds or touches, scoped, with full output; never unit runners or an unscoped suite) inside the full lifecycle (clone, build, run, readiness wait, teardown trap), see [platter](../verify-change/references/platter.md) | Product code, tests |
 | `feature` | Product code and **unit** tests | Top-of-pyramid tests and plan-folder scripts when those roles exist |
 
 Pyramid rows are observables, not internals ([pyramid](../verify-change/references/pyramid.md)). They should not change when implementation does. ATDD role may leave tests red until feature lands.
