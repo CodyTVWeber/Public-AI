@@ -41,54 +41,93 @@ waits() {
 }
 
 base_mr
-check "first tick then linear steps" "60,90,120,150,180,210,240" "$(waits 7)"
+check "ready: first tick then linear steps" "30,60,90,120,150,180,210" "$(waits 7)"
 
 tweak '.labels = ["feature", "urgent"]'
 run "$mw"
-jcheck "change resets to the minimum" .next_wait_s 60
+jcheck "change resets to the minimum" .next_wait_s 30
 run "$mw"
-jcheck "quiet after a change steps again" .next_wait_s 90
+jcheck "quiet after a change steps again" .next_wait_s 60
 
 run "$mw" --peek
-jcheck "peek reports the next wait" .next_wait_s 120
+jcheck "peek reports the next wait" .next_wait_s 90
 run "$mw" --peek
-jcheck "peek leaves the stored wait alone" .next_wait_s 120
+jcheck "peek leaves the stored wait alone" .next_wait_s 90
 run "$mw"
-jcheck "tick after peek continues" .next_wait_s 120
+jcheck "tick after peek continues" .next_wait_s 90
 
 run "$mw" --reset
-jcheck "reset starts over" .next_wait_s 60
+jcheck "reset starts over" .next_wait_s 30
 
 base_mr running
 fresh
-check "running pipeline caps at 300" "60,90,120,150,180,210,240,270,300,300" "$(waits 10)"
+check "ready: running pipeline caps at 120" "30,60,90,120,120,120" "$(waits 6)"
 tweak '.head_pipeline.status = "pending"'
 run "$mw"
-jcheck "pending pipeline caps at 300" .next_wait_s 300
+jcheck "ready: pending pipeline caps at 120" .next_wait_s 120
 base_mr success
 run "$mw"
-jcheck "pipeline finishing is a change" .next_wait_s 60
-check "steps continue once the pipeline is done" "90,120,150,180,210,240" "$(waits 6)"
+jcheck "pipeline finishing is a change" .next_wait_s 30
+check "steps continue once the pipeline is done" "60,90,120,150,180,210" "$(waits 6)"
 
 base_mr
 fresh
 check "min flag sets the floor and the start" "10,40,70,100" "$(waits 4 --min 10)"
 fresh
-check "max-idle flag caps the wait" "60,90,120,150,150" "$(waits 5 --max-idle 150)"
+check "max-idle flag caps the wait" "30,60,90,100,100" "$(waits 5 --max-idle 100)"
 base_mr running
 fresh
-check "max-running flag caps the wait" "60,90,90" "$(waits 3 --max-running 90)"
+check "max-running flag caps the wait" "30,60,90,90" "$(waits 4 --max-running 90)"
 base_mr
 fresh
 check "flags after the number" "60,90" "$(waits 2 7 --min 60)"
 
 fresh
-check "step flag sets the increment" "60,70,80,90" "$(waits 4 --step 10)"
+check "step flag sets the increment" "30,40,50,60" "$(waits 4 --step 10)"
 fresh
-check "default idle cap is 1200" "60,660,1200,1200" "$(waits 4 --step 600)"
+check "ready: default idle cap is 300" "30,230,300,300" "$(waits 4 --step 200)"
 base_mr running
 fresh
-check "default running cap is 300" "60,180,300,300" "$(waits 4 --step 120)"
+check "ready: default running cap is 120" "30,90,120,120" "$(waits 4 --step 60)"
+
+base_mr
+tweak '.draft = true'
+fresh
+check "draft: first tick then 5 min steps" "300,600,900,1200,1500" "$(waits 5)"
+fresh
+check "draft: default idle cap is 3600" "300,2300,3600,3600" "$(waits 4 --draft-step 2000)"
+tweak '.head_pipeline.status = "running"'
+fresh
+check "draft: running pipeline caps at 900" "300,600,900,900" "$(waits 4)"
+fresh
+check "draft: ready flags leave the draft cadence alone" "300,600" "$(waits 2 --min 10 --step 10 --max-running 20)"
+fresh
+check "draft-max-running flag caps a running draft" "300,400,400" "$(waits 3 --draft-max-running 400)"
+base_mr
+tweak '.draft = true'
+fresh
+check "draft-min flag sets the draft floor and start" "100,400,700" "$(waits 3 --draft-min 100)"
+fresh
+check "draft-max-idle flag caps an idle draft" "300,500,500" "$(waits 3 --draft-max-idle 500)"
+fresh
+check "draft-step flag sets the draft increment" "300,360,420" "$(waits 3 --draft-step 60)"
+
+fresh
+waits 2 >/dev/null
+tweak '.draft = false'
+run "$mw"
+jcheck "draft marked ready is a change: tight at once" .next_wait_s 30
+run "$mw"
+jcheck "ready after draft steps by 30" .next_wait_s 60
+tweak '.draft = true'
+run "$mw"
+jcheck "ready turned draft starts at the draft minimum" .next_wait_s 300
+
+run "$mw" --draft-min 0
+check "zero draft seconds rejected" 2 "$rc"
+run "$mw" --draft-step
+check "draft flag without value rejected" 2 "$rc"
+base_mr
 
 run "$mw" --step 0
 check "zero step rejected" 2 "$rc"

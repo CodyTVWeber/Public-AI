@@ -44,19 +44,29 @@ check "once exit" 0 "$rc"
 check "once events" '["change","change","wait","end"]' "$(events '[.[].event]')"
 check "once stack numbers" '[10,20]' "$(events '[.[] | select(.event == "change") | .number]')"
 check "once change carries the actions" '["triage_comments"]' "$(events '.[0].actions')"
-check "once wait is the minimum" '60' "$(events '.[2].next_wait_s')"
+check "once wait is the minimum" '30' "$(events '.[2].next_wait_s')"
 check "once end reason" '"once"' "$(events '.[3].reason')"
 
 run "$wl" --stack-from s2 --once
 check "second once: no change events" '["wait","end"]' "$(events '[.[].event]')"
-check "second once: wait stepped" '90' "$(events '.[0].next_wait_s')"
+check "second once: wait stepped" '60' "$(events '.[0].next_wait_s')"
 
 run "$wl" --stack-from s2 --once --step 10
 check "step flag reaches mr-watch" '["wait","end"]' "$(events '[.[].event]')"
-check "step flag sets the increment" '100' "$(events '.[0].next_wait_s')"
+check "step flag sets the increment" '70' "$(events '.[0].next_wait_s')"
 
 run "$wl" --stack-from s2 --once --reset
 check "once with reset reports open threads again" '["change","change","wait","end"]' "$(events '[.[].event]')"
+
+jq '.draft = true' "$stubs/mr-10.json" >"$stubs/t.tmp" && mv "$stubs/t.tmp" "$stubs/mr-10.json"
+run "$wl" --stack-from s2 --once --reset
+check "stack: one ready PR keeps the loop tight" '30' "$(events '[.[] | select(.event == "wait")][0].next_wait_s')"
+jq '.draft = true' "$stubs/mr-20.json" >"$stubs/t.tmp" && mv "$stubs/t.tmp" "$stubs/mr-20.json"
+run "$wl" --stack-from s2 --once --reset --draft-min 120
+check "stack: all drafts relax to the draft minimum" '120' "$(events '[.[] | select(.event == "wait")][0].next_wait_s')"
+run "$wl" --stack-from s2 --once --draft-step 0
+check "zero draft step exit" 2 "$rc"
+write_mr opened
 
 run "$wl" 7 --once --max-time 1h
 check "single number" '[7]' "$(events '[.[] | select(.event == "change") | .number]')"
