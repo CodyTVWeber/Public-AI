@@ -87,7 +87,7 @@ Fill `assets/pr-body.md` and [platter](references/platter.md). The body makes sa
 1. **What changed.** Link the task; do not retell it
 2. **Where.** Link each changed place and the screen URL or endpoint
 3. **Diagram.** One mermaid of the changed hop (omit when the diff has no runtime behavior)
-4. **Proof.** Columns Claim, Kind, Checked, Result. UI: images and/or video. Edge: script path and stdout
+4. **Proof.** Columns Claim, Kind, Checked, Result. UI: images and/or video of the rendered screen, embedded in the body (test-output screenshots don't count; behavior → video). Edge: script path and stdout
 5. **Try it.** Runnable from nothing: one `sh` block (at most 15 lines) that clones the branch to a temp dir and runs `<plan-dir>/try-it.sh` (clone, build, run, check, tear down). Inline A only for a deployed URL ([platter](references/platter.md)). Numbered steps only for what a script cannot do, each with what to see. Then Risk, Review guide, Build
 
 Before opening or updating the PR: `scripts/check-pr-body.sh <body-file>`
