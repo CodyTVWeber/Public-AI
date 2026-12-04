@@ -92,6 +92,8 @@ Fill `assets/pr-body.md` and [platter](references/platter.md). The body makes sa
 
 Before opening or updating the PR: `scripts/check-pr-body.sh <body-file>`
 
+Title edits keep the draft marker (GitLab `Draft: ` prefix): dropping it marks the MR ready. Never change draft state
+
 Match proof to the solution. Use the kinds already picked. A still image does not cover a click, type, motion, or sequence. A backend or database change a person reaches through the product also uses that screen's video.
 
 ## Capture
