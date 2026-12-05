@@ -35,7 +35,7 @@ exit 0 ok, 1 check failed, 2 usage, 3 precondition.
 |---|---|
 | `--plan` / `--apply` | print the JSON plan (default) / execute it |
 | `--profile minimal\|standard\|factory\|local`, `--local` | starting feature set; `--local` is `--profile local` |
-| `--with a,b` / `--without a,b` | add or drop features: `rules`, `git-hooks`, `agent-hooks`, `post-git-hook`, `agents-doc`, `skills`, `ci`, `ai-risk`, `pr-template`, `approval-gate`, `privacy`, `research-ref`, `claude-link`, `ui-lists` (`.ai/ui/branding.json` and `design-systems.json`, one generic default entry each; [schema](../../development/shared/ui/references/ui-lists.md)) |
+| `--with a,b` / `--without a,b` | add or drop features: `rules`, `git-hooks`, `agent-hooks`, `post-git-hook`, `agents-doc`, `skills`, `ci`, `ai-risk`, `pr-template`, `approval-gate`, `privacy`, `research-ref`, `claude-link`, `ui-lists` (`.ai/ui/branding.json` and `design-systems.json`, one generic default entry each; [schema](../../../development/shared/ui/references/ui-lists.md)) |
 | `--hooks-via auto\|githooks\|husky\|lefthook\|precommit\|none` | git hook adapter; `auto` follows `detect-repo.sh` |
 | `--skills SET`, `--skills-from PATH` | skill set and the Public-AI clone to link from (`PATH`, else `$PUBLIC_AI_DIR`; with neither, the skills step is a `manual` step) |
 | `--upgrade` | re-apply only files whose source changed since install; locally modified files are kept and reported |

@@ -45,7 +45,7 @@ Grouped by domain ([skills-tree](rules/skills-tree.md), parent [business-capabil
 
 | Group | Does |
 |---|---|
-| [development](skills/development/README.md) | One turn of the flywheel: plan, build, review, ship, shared, chains |
+| [development](development/README.md) | One turn of the flywheel: plan, build, review, ship, shared, chains |
 | [engineering](engineering/README.md) | Design and debugging method |
 | [experimental](experimental/README.md) | In development; install by hand |
 | [life](life/README.md) | Personal planning and household tasks |
@@ -75,27 +75,27 @@ Three zones. Upstream ends at `ticket`, the commitment point. Kanban pulls the t
 
 | Skill and when | Example | How it runs | You end with |
 | --- | --- | --- | --- |
-| [`discover`](skills/development/plan/discover/SKILL.md): the outcome is fuzzy, or what to build is open | `/discover quick more people finish checkout` | Full: outcome, opportunity tree, at least 3 solutions, assumption tests. Quick: a recording, two-way voice, or typed; one question at a time. Ends at a read-back and your yes | `docs/align/<topic>/bet.md` with one bet and draft cards; never committed |
-| [`intake`](skills/development/intake/SKILL.md): notes, complaints, a bug, or a `monitor` report should become cards | `/intake triage docs/monitor/2026-12-01-checkout.md` | The AI drafts cards, dedupes them against the board, classifies, ranks, and reads them back; you say yes | `triage.md` with ranked cards, then one ticket per yes card |
-| [`align`](skills/development/plan/align/SKILL.md): work is vague or large | `/align add CSV export to the reports page` | The AI restates the work and asks up to 4 questions, then stops. You answer and confirm; it writes the docs and reads them back; you say yes | `docs/align/<topic>/` with `alignment.md` (`Aligned: yes`), `spec.md`, `adr/`, `glossary.md`; never committed |
-| [`ticket`](skills/development/plan/ticket/SKILL.md): work is agreed, no ticket yet | `/ticket docs/align/csv-export` | The AI drafts the ticket from the align docs, shows it, and creates it on your yes | One tracker ticket in Ready; `Ticket:` filled in `alignment.md` |
+| [`discover`](development/plan/discover/SKILL.md): the outcome is fuzzy, or what to build is open | `/discover quick more people finish checkout` | Full: outcome, opportunity tree, at least 3 solutions, assumption tests. Quick: a recording, two-way voice, or typed; one question at a time. Ends at a read-back and your yes | `docs/align/<topic>/bet.md` with one bet and draft cards; never committed |
+| [`intake`](development/intake/SKILL.md): notes, complaints, a bug, or a `monitor` report should become cards | `/intake triage docs/monitor/2026-12-01-checkout.md` | The AI drafts cards, dedupes them against the board, classifies, ranks, and reads them back; you say yes | `triage.md` with ranked cards, then one ticket per yes card |
+| [`align`](development/plan/align/SKILL.md): work is vague or large | `/align add CSV export to the reports page` | The AI restates the work and asks up to 4 questions, then stops. You answer and confirm; it writes the docs and reads them back; you say yes | `docs/align/<topic>/` with `alignment.md` (`Aligned: yes`), `spec.md`, `adr/`, `glossary.md`; never committed |
+| [`ticket`](development/plan/ticket/SKILL.md): work is agreed, no ticket yet | `/ticket docs/align/csv-export` | The AI drafts the ticket from the align docs, shows it, and creates it on your yes | One tracker ticket in Ready; `Ticket:` filled in `alignment.md` |
 
 #### Kanban
 
 | Skill and when | Example | How it runs | You end with |
 | --- | --- | --- | --- |
-| [`write-plan`](skills/development/plan/write-plan/SKILL.md) (`/plan`): work is agreed, record it | `/write-plan CSV export for reports` | The AI branches from fresh `origin/main`, writes the plan, commits, pushes | `docs/plans/YYYY/MM/YYYY-MM-DD_<topic>.md` and one draft PR |
-| [`implement`](skills/development/build/implement/SKILL.md): a plan exists, code is next | `/implement docs/plans/2026/12/2026-12-01_csv-export.md` | The AI spawns workers; they edit, test, commit, push | Code and tests on the plan's branch, one PR |
-| [`review`](skills/development/review/review/SKILL.md): the diff needs a verdict | `/review 42 docs/plans/2026/12/2026-12-01_csv-export.md` | The AI picks the review stages the diff needs, runs them read-only, then the regression gate | Verdict (approve or fix required), stages run, findings table, regression status |
-| [`verify`](skills/development/build/verify-change/SKILL.md): put proof on the PR | `/verify 42` | The AI runs the plan's system and api checks and scripts, then fills the PR description | PR description led by Proof, with Try it and a Review guide |
-| [`watch`](skills/development/ship/watch/SKILL.md): PR is open, wait for green | `/watch 42` | The AI polls the PR until merged, closed, or its [end time](rules/loop-limits.md), retries flakes, fixes real CI failures, reports review threads | Report: PR URL, pipeline state, unresolved threads, fix rounds. Never merges |
-| [`deploy`](skills/development/ship/deploy/SKILL.md): PR is merged, wait for PROD | `/deploy 42` | The AI follows merge, main pipeline, and release read-only, up to its [end time](rules/loop-limits.md); on failure it reports the log tail and asks | Deployed-to-PROD proof (deploy link or served version) handed to Monitor. Never acts |
+| [`write-plan`](development/plan/write-plan/SKILL.md) (`/plan`): work is agreed, record it | `/write-plan CSV export for reports` | The AI branches from fresh `origin/main`, writes the plan, commits, pushes | `docs/plans/YYYY/MM/YYYY-MM-DD_<topic>.md` and one draft PR |
+| [`implement`](development/build/implement/SKILL.md): a plan exists, code is next | `/implement docs/plans/2026/12/2026-12-01_csv-export.md` | The AI spawns workers; they edit, test, commit, push | Code and tests on the plan's branch, one PR |
+| [`review`](development/review/review/SKILL.md): the diff needs a verdict | `/review 42 docs/plans/2026/12/2026-12-01_csv-export.md` | The AI picks the review stages the diff needs, runs them read-only, then the regression gate | Verdict (approve or fix required), stages run, findings table, regression status |
+| [`verify`](development/build/verify-change/SKILL.md): put proof on the PR | `/verify 42` | The AI runs the plan's system and api checks and scripts, then fills the PR description | PR description led by Proof, with Try it and a Review guide |
+| [`watch`](development/ship/watch/SKILL.md): PR is open, wait for green | `/watch 42` | The AI polls the PR until merged, closed, or its [end time](rules/loop-limits.md), retries flakes, fixes real CI failures, reports review threads | Report: PR URL, pipeline state, unresolved threads, fix rounds. Never merges |
+| [`deploy`](development/ship/deploy/SKILL.md): PR is merged, wait for PROD | `/deploy 42` | The AI follows merge, main pipeline, and release read-only, up to its [end time](rules/loop-limits.md); on failure it reports the log tail and asks | Deployed-to-PROD proof (deploy link or served version) handed to Monitor. Never acts |
 
 #### Bridge
 
 | Skill and when | Example | How it runs | You end with |
 | --- | --- | --- | --- |
-| [`monitor`](skills/development/ship/monitor/SKILL.md): change is deployed to PROD | `/monitor window=2h cadence=10m plan=docs/plans/2026/12/2026-12-01_csv-export.md` | The AI checks the plan's signals each tick until the window [ends](rules/loop-limits.md), read-only, and asks before any action | Dated log under `docs/monitor/` and a verdict: healthy, degraded, or unknown |
+| [`monitor`](development/ship/monitor/SKILL.md): change is deployed to PROD | `/monitor window=2h cadence=10m plan=docs/plans/2026/12/2026-12-01_csv-export.md` | The AI checks the plan's signals each tick until the window [ends](rules/loop-limits.md), read-only, and asks before any action | Dated log under `docs/monitor/` and a verdict: healthy, degraded, or unknown |
 
 ### Other groups
 

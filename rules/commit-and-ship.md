@@ -18,7 +18,7 @@ Default unless the user says otherwise: finished work is committed, pushed, and 
 
 ## Parallel workers
 
-- Each worker commits on its own branch or worktree ([implement §Parallel slices](../skills/development/build/implement/implement.md))
+- Each worker commits on its own branch or worktree ([implement §Parallel slices](../development/build/implement/implement.md))
 - Lead merges slices, then pushes and ships per the table
 
 ## Enforcement

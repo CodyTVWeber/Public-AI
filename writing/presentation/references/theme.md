@@ -23,7 +23,7 @@ One `:root` block at the top of the deck's `<style>` holds the whole look. Rebra
 
 ## Rebrand
 
-1. **Resolve tokens** per [ui-lists](../../../skills/development/shared/ui/references/ui-lists.md): the first `.ai/ui/branding.json` entry with non-empty `tokens` sets what it answers (color → the color tokens, type → `--font`, spacing → `--s1`..`--s5`, radius → `--radius`). The rest keep the defaults above. Reply notes `source: <name>`; no such entry → `source: generic default (no .ai/ui lists)`
+1. **Resolve tokens** per [ui-lists](../../../development/shared/ui/references/ui-lists.md): the first `.ai/ui/branding.json` entry with non-empty `tokens` sets what it answers (color → the color tokens, type → `--font`, spacing → `--s1`..`--s5`, radius → `--radius`). The rest keep the defaults above. Reply notes `source: <name>`; no such entry → `source: generic default (no .ai/ui lists)`
 2. Otherwise set `--accent`, `--accent-hi`, `--warm`, `--warm-ink`, `--deep`, `--deep-2`
 3. Set `--font` to a brand font first in the stack, system fonts after. Never link a font file; the deck stays one file
 4. Run `shot.sh`; check contrast on light, dark, and hero slides

@@ -1,0 +1,37 @@
+---
+name: verify-ui
+description: PR proof for a UI change plus a UI issue pass on the rendered screens, via the shared success predicate. Use when verify-change dispatches a UI diff before merge.
+---
+
+# Verify UI
+
+Timing: pull request, before merge.
+
+## Command
+
+```bash
+development/shared/success/scripts/define.sh --type ui --where local
+```
+
+## Route and evidence
+
+Route is PR Proof. Evidence kinds come from stdout `evidence` (for example `image`, `video`, `log`, `diagram`). Put captures in the PR Proof table. A runtime change also has a **Diagram** section.
+
+## UI issue pass
+
+Render the changed screens, run the scripts, then judge what they cannot see. Procedure: [ui-issues](references/ui-issues.md).
+
+1. `development/shared/ui/scripts/ui-capture.mjs <url>... --out <dir> --viewport <each plan viewport> --scheme both` from the project under test. Exit 4 → print its install hint on the PR; skip the pass, never vendor Playwright
+2. Script findings stand as emitted ([deterministic-checks](../../../rules/deterministic-checks.md))
+3. AI judgment on the PNGs against the plan's **Design** section at its fidelity, [ui-interaction](../../shared/ui-interaction/ui-interaction.md), [ui-craft](../../shared/ui-craft/ui-craft.md), the [cheat sheet](../../shared/ui/references/interface-cheatsheet.md), and the design-system rule
+4. PR gets a **UI issues** list (severity `bug` or `suggestion`). Never fix here. A `bug` → verify-round back to Implement ([verify-change](../verify-change/verify-change.md) Chain)
+
+Keep the PNGs: monitor-ui diffs PROD against them.
+
+## Cross-layer
+
+Record `cross_layer` from stdout. Do not reconcile layers here.
+
+## Not here
+
+Database, backend, and client changes use other skills or the parent playbook. See [`verify-change`](../verify-change/verify-change.md) Change types.

@@ -39,7 +39,7 @@ function skillFacts(root) {
     manifestClassSizes: Object.fromEntries(CLASSES.map(name => [name, manifest[name].length])),
     byDomain: sortKeys(tally(files.map(file => file.split("/")[1]))),
     reviewStages: files.filter(file => /^skills\/development\/review\/review-[^/]+\/SKILL\.md$/.test(file)).length,
-    chainSkillDirs: files.filter(file => file.startsWith("skills/development/chains/")).length,
+    chainSkillDirs: files.filter(file => file.startsWith("development/chains/")).length,
     stationSkillsPresent: STATIONS.filter(name => files.some(file => file.endsWith(`/${name}/SKILL.md`))),
     ticketOptional: files.some(file => file.endsWith("/ticket/SKILL.md")),
   };

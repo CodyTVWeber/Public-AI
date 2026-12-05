@@ -1,0 +1,30 @@
+# Chains
+
+One turn of the flywheel, and shorter ranges over the same stages: align, plan, implement, review, verify, watch, deploy, monitor.
+
+Every watch, deploy, and monitor loop has an end time: [loop-limits](../../rules/loop-limits.md).
+
+| Skill | Does |
+|---|---|
+| [apir](apir/SKILL.md) | Align through review |
+| [apirvw](apirvw/SKILL.md) | Align through watch |
+| [apirvwdm](apirvwdm/SKILL.md) | Align through monitor |
+| [apirw](apirw/SKILL.md) | Align through watch |
+| [atpir](atpir/SKILL.md) | Align, ticket, plan, implement, review |
+| [atpirvw](atpirvw/SKILL.md) | Align, ticket, through watch |
+| [atpirvwdm](atpirvwdm/SKILL.md) | Align, ticket, through monitor |
+| [atpirw](atpirw/SKILL.md) | Align, ticket, through watch |
+| [atpirwdm](atpirwdm/SKILL.md) | Align, ticket, through monitor |
+| [implement-review](implement-review/SKILL.md) | Implement, then review |
+| [implement-review-watch](implement-review-watch/SKILL.md) | Implement, review, then watch the PR |
+| [ir](ir/SKILL.md) | Implement, then review |
+| [irw](irw/SKILL.md) | Implement, review, then watch the PR |
+| [pi](pi/SKILL.md) | Plan, then implement |
+| [pir](pir/SKILL.md) | Plan, implement, review |
+| [pirvw](pirvw/SKILL.md) | Plan through watch |
+| [pirw](pirw/SKILL.md) | Plan through watch |
+| [plan-implement](plan-implement/SKILL.md) | Plan, then implement |
+| [plan-implement-review](plan-implement-review/SKILL.md) | Capped plan, implement, review loop |
+| [plan-implement-review-watch](plan-implement-review-watch/SKILL.md) | Run the chain as separate skills |
+| [review-watch](review-watch/SKILL.md) | Review, then watch the PR |
+| [rw](rw/SKILL.md) | Review, then watch the PR |

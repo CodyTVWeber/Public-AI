@@ -26,7 +26,7 @@ Targets: repos, directories, named roots on the computer, URLs, a git forge's re
 | Role | Model | Does |
 |---|---|---|
 | Leader | the session's model | Frame, slice, spawn, dedupe, verify the claims that matter, synthesize |
-| Scout | `cheap` tier ([adapters](../../skills/development/chains/plan-implement-review/references/implementers.md#host-adapters)) | Search one slice, return findings in the fixed format |
+| Scout | `cheap` tier ([adapters](../../development/chains/plan-implement-review/references/implementers.md#host-adapters)) | Search one slice, return findings in the fixed format |
 
 ## Steps
 
