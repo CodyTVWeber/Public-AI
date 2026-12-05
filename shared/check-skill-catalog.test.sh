@@ -8,9 +8,9 @@ tool="$here/check-skill-catalog.sh"
 root="$TMPROOT/repo"
 
 write_pack() {
-  mkdir -p "$root/repo/setup-repo/assets" "$root/skills/alpha" "$root/skills/beta"
-  printf '%s\n' '---' 'name: alpha' '---' '# Alpha' > "$root/skills/alpha/SKILL.md"
-  printf '%s\n' '# Beta' > "$root/skills/beta/SKILL.md"
+  mkdir -p "$root/repo/setup-repo/assets" "$root/development/alpha" "$root/development/beta"
+  printf '%s\n' '---' 'name: alpha' '---' '# Alpha' > "$root/development/alpha/SKILL.md"
+  printf '%s\n' '# Beta' > "$root/development/beta/SKILL.md"
   cat > "$root/repo/setup-repo/assets/skills-manifest.json" <<'EOF'
 {
   "core": ["alpha"],
@@ -21,7 +21,7 @@ write_pack() {
   "other": []
 }
 EOF
-  cat > "$root/skills/CATALOG.md" <<'EOF'
+  cat > "$root/CATALOG.md" <<'EOF'
 # Catalog
 
 | Skill | Class | Does |
@@ -35,7 +35,7 @@ write_pack
 out="$("$tool" --root "$root" 2>&1)"; assert_rc "matching pack passes" 0 $?
 assert_eq "matching pack is quiet" "" "$out"
 
-printf '%s\n' '| `alpha` | core | One job |' > "$root/skills/CATALOG.md"
+printf '%s\n' '| `alpha` | core | One job |' > "$root/CATALOG.md"
 out="$("$tool" --root "$root" 2>&1)"; assert_rc "dropped name fails" 1 $?
 assert_contains "names the dropped skill" "$out" "beta"
 
@@ -46,14 +46,14 @@ out="$("$tool" --root "$root" 2>&1)"; assert_rc "duplicate manifest name fails" 
 assert_contains "names the duplicate" "$out" "duplicate manifest: beta"
 
 write_pack
-mkdir -p "$root/skills/gamma"
-printf '%s\n' '# Gamma' > "$root/skills/gamma/gamma.md"
-ln -s gamma.md "$root/skills/gamma/SKILL.md"
+mkdir -p "$root/development/gamma"
+printf '%s\n' '# Gamma' > "$root/development/gamma/gamma.md"
+ln -s gamma.md "$root/development/gamma/SKILL.md"
 out="$("$tool" --root "$root" 2>&1)"; assert_rc "unlisted symlink skill fails" 1 $?
 assert_contains "names the symlink skill" "$out" "gamma"
 jq '.other = ["gamma"]' "$root/repo/setup-repo/assets/skills-manifest.json" > "$TMPROOT/manifest.json"
 mv "$TMPROOT/manifest.json" "$root/repo/setup-repo/assets/skills-manifest.json"
-printf '\n| `gamma` | other | Linked |\n' >> "$root/skills/CATALOG.md"
+printf '\n| `gamma` | other | Linked |\n' >> "$root/CATALOG.md"
 out="$("$tool" --root "$root" 2>&1)"; assert_rc "listed symlink skill passes" 0 $?
 
 with_bundle() {
@@ -61,7 +61,7 @@ with_bundle() {
   mv "$TMPROOT/manifest.json" "$root/repo/setup-repo/assets/skills-manifest.json"
 }
 rm -rf "$root"; write_pack
-mkdir -p "$root/rules/talk"; printf '# r\n' > "$root/rules/talk/one.md"
+mkdir -p "$root/shared/talk"; printf '# r\n' > "$root/shared/talk/one.md"
 with_bundle '{"skills": ["alpha"], "rules": ["talk/one.md"], "hooks": []}'
 out="$("$tool" --root "$root" 2>&1)"; assert_rc "valid bundle passes" 0 $?
 with_bundle '{"skills": ["alpha", "nope"], "rules": ["talk/gone.md"]}'

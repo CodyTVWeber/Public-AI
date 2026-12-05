@@ -5,9 +5,9 @@ usage() {
   cat <<'EOF'
 Usage: check-skill-catalog.sh [--root DIR]
 Fails unless the manifest classes core, support, aliases, design, experimental,
-and other partition every SKILL.md name, and skills/CATALOG.md has one row
+and other partition every SKILL.md name, and CATALOG.md has one row
 "| name | class |" for that name. Each manifest bundle must name existing skills
-and rules/ files, and no bundle may share a skill's name.
+and shared/ rule files, and no bundle may share a skill's name.
 Name: frontmatter name, else the skill directory basename.
 Exit: 0 ok, 1 mismatch, 2 usage
 EOF
@@ -30,19 +30,13 @@ CLASSES="core support aliases design experimental other"
 bad=0
 
 resolve_manifest() {
-  if [ -f "$root/repo/setup-repo/assets/skills-manifest.json" ]; then
-    printf '%s\n' "$root/repo/setup-repo/assets/skills-manifest.json"
-  elif [ -f "$root/repo/setup-repo/assets/skills-manifest.json" ]; then
-    printf '%s\n' "$root/repo/setup-repo/assets/skills-manifest.json"
-  fi
+  [ -f "$root/repo/setup-repo/assets/skills-manifest.json" ] && printf '%s\n' "$root/repo/setup-repo/assets/skills-manifest.json"
+  return 0
 }
 
 resolve_catalog() {
-  if [ -f "$root/skills/CATALOG.md" ]; then
-    printf '%s\n' "$root/skills/CATALOG.md"
-  elif [ -f "$root/CATALOG.md" ]; then
-    printf '%s\n' "$root/CATALOG.md"
-  fi
+  [ -f "$root/CATALOG.md" ] && printf '%s\n' "$root/CATALOG.md"
+  return 0
 }
 
 require_files() {
@@ -60,10 +54,11 @@ skill_name() {
 }
 
 skill_roots() {
-  [ -d "$root/skills" ] && printf '%s\n' "$root/skills"
+  local domain
   for domain in development repo understand writing life engineering experimental start-here; do
     [ -d "$root/$domain" ] && printf '%s\n' "$root/$domain"
   done
+  return 0
 }
 
 list_skills() {
