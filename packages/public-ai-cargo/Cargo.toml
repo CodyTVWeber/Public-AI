@@ -2,6 +2,11 @@
 name = "public-ai-install"
 version = "0.0.0"
 edition = "2021"
+license = "MIT"
+description = "Download the public AI pack"
+repository = "https://github.com/CodyTVWeber/Public-AI"
+homepage = "https://github.com/CodyTVWeber/Public-AI"
+authors = ["CodyTVWeber"]
 
 [[bin]]
 name = "public-ai-install"

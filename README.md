@@ -46,7 +46,7 @@ Stage manuals and every other name: [CATALOG.md](CATALOG.md).
 | Download with .NET | `PUBLIC_AI_DIR=<this checkout> dotnet msbuild packages/public-ai-dotnet/PublicAiInstall.csproj -t:InstallPublicAi -p:PublicAiConsumerDir=<consumer>` |
 | Tracked copies / local profile / no npm | `repo/setup-repo/scripts/detect-repo.sh <repo>`, then `bootstrap.sh <repo>` |
 
-Operator manual: [AGENTS.md](AGENTS.md). Rules: [rules/](shared/README.md). Glossary: [docs/glossary.md](docs/glossary.md).
+Operator manual: [AGENTS.md](AGENTS.md). Rules: [rules/](shared/README.md). Glossary: [docs/glossary.md](docs/glossary.md). Registry publish: [docs/registry-publish.md](docs/registry-publish.md).
 
 ## Skills
 

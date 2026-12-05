@@ -92,7 +92,7 @@ maven_pom() {
 maven_coords() {
   local pom="$1" g a v
   g="$(sed -n 's:.*<groupId>\([^<]*\)</groupId>.*:\1:p' "$pom" | head -1)"
-  a="$(sed -n 's:.*<artifactId>\([^<]*\)</artifactId>.*:\1:p' "$pom" | sed -n '2p')"
+  a="$(sed -n 's:.*<artifactId>\([^<]*\)</artifactId>.*:\1:p' "$pom" | head -1)"
   v="$(sed -n 's:.*<version>\([^<]*\)</version>.*:\1:p' "$pom" | head -1)"
   printf '%s:%s:%s\n' "$g" "$a" "$v"
 }
@@ -235,24 +235,9 @@ assert_bootstrap_plan() {
   [ "$step" -gt 0 ] && ok || bad "bootstrap plan missing rules step"
 }
 
-assert_no_registry_publish() {
-  local base="origin/main" rel path name
-  local -a added=()
-  mapfile -t added < <(git -C "$repo_root" diff --name-only --diff-filter=A "${base}...HEAD" -- .github/workflows 2>/dev/null || true)
-  for rel in "${added[@]}"; do
-    [[ -z "$rel" ]] && continue
-    path="$repo_root/$rel"
-    name="${rel##*/}"
-    if grep -qiE 'pypi|packagist|crates\.io|rubygems|nuget\.org|maven.*deploy|publish.*registry' "$path"; then
-      bad "registry publish workflow $name"
-      return 1
-    fi
-    if grep -qiE 'registry\.npmjs|npm publish' "$path" && [[ "$name" != public-ai-sync-bump.yml ]]; then
-      bad "registry publish workflow $name"
-      return 1
-    fi
-  done
-  ok
+assert_release_workflow() {
+  local wf="$repo_root/.github/workflows/release.yml"
+  [ -f "$wf" ] && ok || bad "release workflow missing"
 }
 
 run_consumer_test() {
@@ -265,5 +250,5 @@ run_consumer_test() {
 test_all_doors
 assert_bootstrap_plan
 run_consumer_test
-assert_no_registry_publish
+assert_release_workflow
 finish

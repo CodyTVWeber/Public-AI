@@ -2,4 +2,15 @@ __pycache__/
 *.pyc
 node_modules/
 .public-ai/
+/packages/public-ai-python/dist/
+/packages/public-ai-python/build/
+/packages/public-ai-python/*.egg-info/
+/packages/public-ai-maven/target/
+/packages/public-ai-cargo/target/
+/packages/public-ai-cargo/Cargo.lock
+/packages/public-ai-dotnet/obj/
+/packages/public-ai-dotnet/nupkgs/
+/packages/public-ai-dotnet/*.nupkg
+/packages/public-ai-gem/*.gem
+/packages/public-ai-sync/*.tgz
 

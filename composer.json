@@ -1,0 +1,16 @@
+{
+  "name": "public-ai/installer",
+  "description": "Download the public AI pack",
+  "license": "MIT",
+  "authors": [{ "name": "CodyTVWeber" }],
+  "homepage": "https://github.com/CodyTVWeber/Public-AI",
+  "support": {
+    "issues": "https://github.com/CodyTVWeber/Public-AI/issues",
+    "source": "https://github.com/CodyTVWeber/Public-AI"
+  },
+  "bin": ["packages/public-ai-composer/bin/public-ai-install"],
+  "scripts": {
+    "post-install-cmd": ["bash packages/public-ai-composer/bin/public-ai-install"],
+    "post-update-cmd": ["bash packages/public-ai-composer/bin/public-ai-install"]
+  }
+}
