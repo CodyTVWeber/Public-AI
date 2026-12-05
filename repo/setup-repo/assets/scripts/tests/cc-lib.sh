@@ -22,8 +22,6 @@ expect_clean() {
   [ -z "$found" ] && ok || bad "$1" "findings: $found"
 }
 
-with_env() { env "$@"; }
-
 make_repo() {
   new_repo "$1"
   printf 'export const base = 1;\n' > "$1/base.ts"
