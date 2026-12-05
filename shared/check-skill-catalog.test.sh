@@ -4,7 +4,7 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$here/../repo/test-lib.sh"
 new_tmp
 
-tool="$here/../lint/check-skill-catalog.sh"
+tool="$here/check-skill-catalog.sh"
 root="$TMPROOT/repo"
 
 write_pack() {
@@ -61,7 +61,7 @@ with_bundle() {
   mv "$TMPROOT/manifest.json" "$root/repo/setup-repo/assets/skills-manifest.json"
 }
 rm -rf "$root"; write_pack
-mkdir -p "$root/rules/talk"; printf '# r\n' > "$root/rules/talk/one.md"
+mkdir -p "$root/shared/talk"; printf '# r\n' > "$root/shared/talk/one.md"
 with_bundle '{"skills": ["alpha"], "rules": ["talk/one.md"], "hooks": []}'
 out="$("$tool" --root "$root" 2>&1)"; assert_rc "valid bundle passes" 0 $?
 with_bundle '{"skills": ["alpha", "nope"], "rules": ["talk/gone.md"]}'
