@@ -23,8 +23,8 @@ jcheck() {
 
 run() {
   rc=0
-  out=$("$@" 2>"$tmp/stderr") || rc=$?
-  err=$(cat "$tmp/stderr")
+  out=$("$@" 2>"${errf:-$tmp/stderr}") || rc=$?
+  err=$(<"${errf:-$tmp/stderr}")
 }
 
 finish() {
