@@ -17,13 +17,13 @@ Every agent or subagent spawn, background or foreground, and every resume that s
 | `standard` | Sound code and judgment on a bounded task | mid |
 | `fast` | Follows clear steps; quick tool use; weak on open judgment | lowest |
 
-Effort: `low` · `medium` · `high`. Host with no effort control → `reasoning_effort: <level>` in the prompt.
+Effort: `low` · `medium` · `high` · `xhigh` · `max`. Always set it: Claude Code defaults to `medium`. Model without the level → its highest level below it. Host with no effort control → `reasoning_effort: <level>` in the prompt.
 
 ## Tree
 
 1. User named a model → use it
 2. Fix round → same agent, model, and effort as launch
-3. 2 failed rounds on one task → fresh agent one tier up, with a handoff; `smart` failed → hand back to the user
+3. 2 failed rounds on one task → fresh agent one tier up, with a handoff. `smart` failed → same model at `xhigh` → frontier model ([model-ids](model-ids.md): Anthropic `fable`, OpenAI Astra) → hand back to the user
 4. Else by job:
 
 | Job | Tier | Effort |
