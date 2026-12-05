@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+rel="packages/public-ai-sync/bin/install-public-ai.sh"
+
+from_env() {
+  [ -n "${PUBLIC_AI_DIR:-}" ] || return 1
+  [ -f "$PUBLIC_AI_DIR/$rel" ] || return 1
+  printf '%s\n' "$PUBLIC_AI_DIR/$rel"
+}
+
+from_parents() {
+  local dir parent hit
+  dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+  while true; do
+    hit="$dir/$rel"
+    [ -f "$hit" ] && { printf '%s\n' "$hit"; return 0; }
+    parent="$(dirname "$dir")"
+    [ "$parent" = "$dir" ] && return 1
+    dir="$parent"
+  done
+}
+
+launcher="$(from_env || from_parents)" || {
+  printf 'public-ai-install: set PUBLIC_AI_DIR to a checkout of this pack\n' >&2
+  exit 1
+}
+exec bash "$launcher" "${1:-$(pwd)}"
