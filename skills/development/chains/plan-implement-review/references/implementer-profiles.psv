@@ -1,8 +1,9 @@
 cli|grok|grok --model {model} --always-approve --max-turns {turns} {effort_args} --output-format json|--session-id {sid} --prompt-file {file} --worktree={worktree} --worktree-ref={worktree_ref}|--resume {sid} --cwd {cwd} --prompt-file {file}
 cli|claude|claude -p --model {model} --dangerously-skip-permissions --output-format json|--session-id {sid} {prompt}|--resume {sid} {prompt}
-profile|composer-2.5|cheap|grok|grok-composer-2.5-fast||
-profile|grok-medium|cheap|grok|grok-4.5|medium|--reasoning-effort medium
-profile|grok-low,grok-4.5-low,grok-4.5-low-effort,grok45-low|cheap-low|grok|grok-4.5|low|--reasoning-effort low
-profile|claude-haiku|cheap,cheap-low|claude|haiku||
-profile|grok-4.5|strong|grok|grok-4.5||
-profile|claude-sonnet|strong|claude|sonnet||
+profile|composer-2.5|fast,cheap|grok|grok-composer-2.5-fast||
+profile|grok-medium|fast,cheap|grok|grok-4.5|medium|--reasoning-effort medium
+profile|grok-low,grok-4.5-low,grok-4.5-low-effort,grok45-low|fast-low,cheap-low|grok|grok-4.5|low|--reasoning-effort low
+profile|claude-haiku|fast,fast-low,cheap,cheap-low|claude|haiku||
+profile|claude-sonnet|standard|claude|sonnet||
+profile|grok-4.5|smart,strong|grok|grok-4.5||
+profile|claude-opus|smart,strong|claude|opus||

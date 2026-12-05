@@ -124,7 +124,7 @@ Usage:
   run-implementer.sh launch <state-dir> <prompt-file> <profile> [worktree-name] [worktree-ref]
   run-implementer.sh resume <state-dir> <prompt-file> <profile> <session-id> [cwd]
 Fallback for hosts without subagents; prefer a connected background agent (see plan-implement-review.md).
-Profile: a tier (cheap, cheap-low, strong) or a profile id/alias. Table: references/implementer-profiles.psv.
+Profile: a tier (smart, standard, fast, fast-low; legacy strong, cheap, cheap-low) or a profile id/alias. Table: references/implementer-profiles.psv.
 A tier picks the first row whose CLI exists. Columns and tiers: references/implementers.md.
 Order: validate args and profile, check the CLI exists, then count the round via pir-state.sh.
 A bad profile or a missing CLI never burns a round. Each launch/resume is one implement attempt;
