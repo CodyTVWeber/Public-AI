@@ -1,28 +1,28 @@
-#!/usr/bin/env ruby
-rel = File.join("packages", "public-ai-sync", "bin", "install-public-ai.sh")
+#!/usr/bin/env bash
+set -euo pipefail
 
-def from_env(rel)
-  dir = ENV["PUBLIC_AI_DIR"]
-  return nil if dir.nil? || dir.empty?
-  hit = File.join(dir, rel)
-  File.file?(hit) ? hit : nil
-end
+rel="packages/public-ai-sync/bin/install-public-ai.sh"
 
-def from_parents(rel, start)
-  dir = start
-  loop do
-    hit = File.join(dir, rel)
-    return hit if File.file?(hit)
-    parent = File.dirname(dir)
-    return nil if parent == dir
-    dir = parent
-  end
-end
+from_env() {
+  [ -n "${PUBLIC_AI_DIR:-}" ] || return 1
+  [ -f "$PUBLIC_AI_DIR/$rel" ] || return 1
+  printf '%s\n' "$PUBLIC_AI_DIR/$rel"
+}
 
-launcher = from_env(rel) || from_parents(rel, File.expand_path(__dir__))
-if launcher.nil?
-  warn "public-ai-install: set PUBLIC_AI_DIR to a checkout of this pack"
+from_parents() {
+  local dir parent hit
+  dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+  while true; do
+    hit="$dir/$rel"
+    [ -f "$hit" ] && { printf '%s\n' "$hit"; return 0; }
+    parent="$(dirname "$dir")"
+    [ "$parent" = "$dir" ] && return 1
+    dir="$parent"
+  done
+}
+
+launcher="$(from_env || from_parents)" || {
+  printf 'public-ai-install: set PUBLIC_AI_DIR to a checkout of this pack\n' >&2
   exit 1
-end
-consumer = ARGV[0] || Dir.pwd
-exec("bash", launcher, consumer)
+}
+exec bash "$launcher" "${1:-$(pwd)}"
