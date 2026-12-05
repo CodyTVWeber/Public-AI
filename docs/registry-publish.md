@@ -70,7 +70,7 @@ Crate creation (API token, then delete the secret after the crate exists):
 gh secret set CARGO_REGISTRY_TOKEN --env crates-io
 ```
 
-The job uses `CARGO_REGISTRY_TOKEN` when that secret is set, and OIDC when it is empty.
+Upload uses `CARGO_REGISTRY_TOKEN` when that secret is set. When the token is empty, upload uses OIDC if `PUBLISH_CRATES_IO` is `true`. Otherwise the job skips upload.
 
 ### RubyGems (`public-ai-install`)
 
@@ -109,6 +109,38 @@ gh secret set MAVEN_GPG_PASSPHRASE --env maven-central
 ```
 
 Each command reads the value from stdin. `MAVEN_CENTRAL_USERNAME` and `MAVEN_CENTRAL_PASSWORD` are the Central Portal user token pair. `MAVEN_GPG_PRIVATE_KEY` is the armored private key. `MAVEN_GPG_PASSPHRASE` is that key's passphrase.
+
+The job skips upload when any of those four secrets is empty. A notice lists the empty names.
+
+## Skip when a credential is missing
+
+Each registry job packs. Upload runs only when that registry is enabled. A skip writes `::notice` and job output `result=skipped`. The job succeeds, so a missing credential does not fail the run. A failed upload still fails that job.
+
+GitHub does not report whether a trusted publisher exists. Catching an OIDC token-exchange error would also hide a mistyped publisher. OIDC jobs therefore use a repository or environment variable set to the string `true`. Any other value, including empty, skips upload.
+
+| Variable | Job |
+| --- | --- |
+| `PUBLISH_PYPI` | pypi |
+| `PUBLISH_NPM` | npm |
+| `PUBLISH_CRATES_IO` | crates-io (OIDC path) |
+| `PUBLISH_RUBYGEMS` | rubygems |
+| `PUBLISH_NUGET` | nuget |
+
+```sh
+gh variable set PUBLISH_PYPI --env pypi --body true
+gh variable set PUBLISH_NPM --env npm --body true
+gh variable set PUBLISH_CRATES_IO --env crates-io --body true
+gh variable set PUBLISH_RUBYGEMS --env rubygems --body true
+gh variable set PUBLISH_NUGET --env nuget --body true
+```
+
+`vars.NAME` reads the environment variable when the job has that environment, then the repository variable.
+
+crates.io: token secret, else `PUBLISH_CRATES_IO=true` for OIDC, else skip.
+
+Maven Central: skip when any of `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`, `MAVEN_GPG_PRIVATE_KEY`, or `MAVEN_GPG_PASSPHRASE` is empty.
+
+The `summary` job always runs and writes a table of `publish`, `skipped`, `dry-run`, or `failed` per registry.
 
 ## Packagist (`public-ai/installer`)
 

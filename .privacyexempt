@@ -12,6 +12,9 @@ version ^\.github/workflows/release
 version ^packages/set-release-version
 version ^packages/public-ai-sync/test/set-release-version
 version ^packages/public-ai-sync/test/release-workflow
+version ^packages/public-ai-sync/test/release-gate
+version ^packages/release-gate
+version ^packages/release-summary
 version ^docs/registry-publish
 version ^composer.json
 ticket ^skills/development/plan/ticket/scripts/tests/
