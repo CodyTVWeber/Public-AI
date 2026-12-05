@@ -41,6 +41,10 @@ const RULES = [
     "Name a port that calls an external service Client or Gateway; Repository implies a database."],
   ["long-chain", WARN, "Four or more calls, or three or more map/filter/flatMap-style transforms, chained in one expression (one line or a continued chain) in non-test code; a transform chain that is a function's whole body is skipped",
     "Extract the chain into a named private helper that says what it does, placed below its caller."],
+  ["train-wreck", WARN, "Three or more member hops in one expression (a.b.c.d or a.getB().getC().getD())",
+    "Ask the nearest object for what you need (order.shipCity()) instead of walking through its neighbors."],
+  ["mutable-global", WARN, "Shared writable cell: a Python global or nonlocal, a reassigned module let or var, a file-level var, or a Java static field",
+    "Pass the value in, or keep the writable cell inside the one module that owns it."],
 ];
 const HINTS = new Map(RULES.map(([rule, , , hint]) => [rule, hint]));
 
