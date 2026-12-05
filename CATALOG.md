@@ -72,6 +72,7 @@ Every skill in this pack, one class. Classes come from `repo/setup-repo/assets/s
 | `rw` | aliases | Review, then watch the PR |
 | `scout` | other | Parallel search, then one answer |
 | `setup-repo` | other | Bootstrap guardrails shaped to the repo |
+| `speed-up` | support | Measure, classify, fix the long pole, lock the gain |
 | `success` | support | Whether a UI or database change succeeded |
 | `start-here` | design | Route a task to one skill |
 | `tdd` | design | Failing test first, at a named seam |

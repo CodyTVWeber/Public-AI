@@ -28,6 +28,7 @@
     "review-tests",
     "review-security",
     "review-data",
+    "speed-up",
     "review-ui",
     "review-dependencies",
     "review-infra",
