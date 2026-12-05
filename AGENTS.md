@@ -4,7 +4,7 @@
 
 - Agent files (`CLAUDE.md`, `GEMINI.md`, ...) only point here. Never edit them ([agent-source](rules/agent-source.md))
 - Add or change rules here only
-- Terms: [docs/glossary.md](docs/glossary.md) (**AI files** = files that shape AI behavior)
+- Terms: [docs/glossary.md](docs/glossary.md) (**AI files** = files that shape and enforce AI behavior)
 - Experimental, opt-in, not a floor: [context-reuse](skills/experimental/context-reuse/)
 
 ## Personal public repo, external to any employer
