@@ -25,6 +25,8 @@ Canonical, repo-independent rules. Copy into any project's `.ai/rules/`, or boot
 | [db-outcome-tests.md](db-outcome-tests.md) | Database tests query after every migration; not one migration file quote. | `scripts/lint/check-db-outcome.sh` (git `pre-commit`, CI) |
 | [test-names.md](test-names.md) | Group tests by the thing under test; short case names that never repeat the group. | review (`review-tests`) |
 | [delegate-work.md](delegate-work.md) | Plan, then hand off via `implement` (spawns) or `write-plan` / `plan`. Lead does not implement inline. | review |
+| [pick-model.md](pick-model.md) | Before every spawn, pick a generic tier (`smart`, `standard`, `fast`) and effort by job; never inherit the parent's model. | agent judgment |
+| [model-ids.md](model-ids.md) | Tier → model id per provider and host, each row dated or `Not verified:`. | `scripts/lint/check-model-tiers.sh` |
 | [frustration-fix-agent.md](frustration-fix-agent.md) | Frustration or vague "work harder" → setup tweak, then cleanup rounds (extract copies, domain grouping). | agent judgment |
 | [business-capability-structure.md](business-capability-structure.md) | Business-capability tree; 2/3 DRY; nest when a folder is crowded (no depth cap); extract generic kits from `shared/`; agents lift, never sink. | review |
 | [skills-tree.md](skills-tree.md) | Skill domains, nodes, edges under `skills/`; inherits the parent rule. | review, `scripts/lint/check-links.sh` |

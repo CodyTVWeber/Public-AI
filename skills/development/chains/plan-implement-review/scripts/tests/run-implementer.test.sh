@@ -120,6 +120,14 @@ out="$(withcli launch "$tmp/pir-tier-low" "$tmp/prompt.md" cheap-low 2>/dev/null
 eq "tier cheap-low profile" "$(jq -r .profile <<<"$out")" grok-low
 out="$(withcli launch "$tmp/pir-tier-strong" "$tmp/prompt.md" strong 2>/dev/null)"
 eq "tier strong profile" "$(jq -r .profile <<<"$out")" grok-4.5
+out="$(withcli launch "$tmp/pir-tier-fast" "$tmp/prompt.md" fast 2>/dev/null)"
+eq "tier fast picks first table row" "$(jq -r .profile <<<"$out")" composer-2.5
+out="$(withcli launch "$tmp/pir-tier-fast-low" "$tmp/prompt.md" fast-low 2>/dev/null)"
+eq "tier fast-low profile" "$(jq -r .profile <<<"$out")" grok-low
+out="$(withcli launch "$tmp/pir-tier-standard" "$tmp/prompt.md" standard 2>/dev/null)"
+eq "tier standard profile" "$(jq -r .profile <<<"$out")" claude-sonnet
+out="$(onecli launch "$tmp/pir-tier-smart" "$tmp/prompt.md" smart 2>/dev/null)"
+eq "tier smart falls to installed CLI" "$(jq -r .profile <<<"$out")" claude-opus
 nocli launch "$tmp/pir-tier-none" "$tmp/prompt.md" cheap >/dev/null 2>&1
 eq "tier without any CLI rc" "$?" 127
 eq "tier without any CLI: no state" "$(ls "$tmp/pir-tier-none" 2>/dev/null | wc -l | tr -d ' ')" 0
