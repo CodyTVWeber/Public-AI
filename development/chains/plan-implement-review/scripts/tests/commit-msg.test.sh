@@ -3,7 +3,7 @@ set -uo pipefail
 S="$(cd "$(dirname "$0")/.." && pwd)/commit-msg.sh"
 pass=0
 fail=0
-eq() { if [[ "$2" == "$3" ]]; then pass=$((pass + 1)); else fail=$((fail + 1)); echo "FAIL: $1: want [$3] got [$2]" >&2; fi; }
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/eq.sh"
 
 eq "two items" "$("$S" feat/demo "add parser" "wire config")" "feat/demo: 1. add parser 2. wire config"
 eq "one item" "$("$S" fix/x "repair the cache")" "fix/x: 1. repair the cache"

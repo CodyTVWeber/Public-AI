@@ -5,7 +5,7 @@ tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 pass=0
 fail=0
-eq() { if [[ "$2" == "$3" ]]; then pass=$((pass + 1)); else fail=$((fail + 1)); echo "FAIL: $1: want [$3] got [$2]" >&2; fi; }
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/eq.sh"
 
 newrepo() {
   local d="$tmp/$1"

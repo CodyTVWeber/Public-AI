@@ -3,7 +3,7 @@ set -uo pipefail
 S="$(cd "$(dirname "$0")/.." && pwd)/verdict.sh"
 pass=0
 fail=0
-eq() { if [[ "$2" == "$3" ]]; then pass=$((pass + 1)); else fail=$((fail + 1)); echo "FAIL: $1: want [$3] got [$2]" >&2; fi; }
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/eq.sh"
 next() { "$S" "$@" 2>/dev/null | jq -r .next; }
 
 eq "round 0 waits" "$(next --round 0 --max 3 --blocking 0)" wait

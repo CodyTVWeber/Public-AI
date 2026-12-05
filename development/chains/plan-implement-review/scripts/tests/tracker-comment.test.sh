@@ -3,7 +3,7 @@ set -uo pipefail
 S="$(cd "$(dirname "$0")/.." && pwd)/tracker-comment.sh"
 pass=0
 fail=0
-eq() { if [[ "$2" == "$3" ]]; then pass=$((pass + 1)); else fail=$((fail + 1)); echo "FAIL: $1: want [$3] got [$2]" >&2; fi; }
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/eq.sh"
 U=https://example.test/pull/1
 
 eq "implement one-arg step" "$("$S" "Implement r1" "done, needs review" $U "confirm the copy")" "Implement r1 — done, needs review

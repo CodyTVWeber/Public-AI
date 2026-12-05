@@ -3,7 +3,7 @@ set -uo pipefail
 S="$(cd "$(dirname "$0")/.." && pwd)/triage-comments.sh"
 pass=0
 fail=0
-eq() { if [[ "$2" == "$3" ]]; then pass=$((pass + 1)); else fail=$((fail + 1)); echo "FAIL: $1: want [$3] got [$2]" >&2; fi; }
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/eq.sh"
 
 thread() { jq -nc --arg id "$1" --arg f "$2" --argjson l "$3" --arg b "$4" '{id: $id, author: "rev", file: (if $f == "" then null else $f end), line: $l, body: $b}'; }
 classes() { jq -c '[.threads[].class]'; }

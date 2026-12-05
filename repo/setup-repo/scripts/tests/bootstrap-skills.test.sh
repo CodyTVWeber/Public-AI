@@ -12,7 +12,7 @@ fake_clone "$clone" $CORE $ALIASES check-work setup-repo
 links_of() { jq -r '[.steps[] | select(.id == "skills") | .reason] | join(" ")' <<<"$1"; }
 linked() { (cd "$1/.ai/skills" 2>/dev/null && ls | tr '\n' ' ' | sed 's/ $//'); }
 sorted() { printf '%s\n' $1 | sort | tr '\n' ' ' | sed 's/ $//'; }
-apply() { local t="$1"; shift; "$BOOTSTRAP" "$t" --apply --yes --skills-from "$clone" "$@" 2>/dev/null; }
+apply() { apply_from_clone "$@"; }
 
 a="$TMPROOT/default"; go_bare "$a"
 apply "$a" >/dev/null

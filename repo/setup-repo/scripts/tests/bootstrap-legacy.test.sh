@@ -11,9 +11,8 @@ rm -rf "$tool/setup-repo/scripts/tests"
 git -C "$tool" init -q; git -C "$tool" config user.name t; git -C "$tool" config user.email t.example
 git -C "$tool" add -- .; git -C "$tool" commit -qm tool
 BS="$tool/setup-repo/scripts/bootstrap.sh"; VR="$tool/setup-repo/scripts/verify-repo.sh"
-status_of() { jq -r --arg id "$2" '.checks[] | select(.id == $id) | .status' <<<"$1"; }
 hash_of() { shasum -a 256 "$1" | cut -d' ' -f1; }
-apply() { local t="$1"; shift; "$BS" "$t" --apply --yes --skills none "$@" 2>/dev/null; }
+apply() { apply_skills_none "$@"; }
 cmds() { jq -c '[.hooks[][].hooks[].command]' "$1/.claude/settings.json"; }
 
 seed_old() {
