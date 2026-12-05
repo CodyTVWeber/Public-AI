@@ -90,7 +90,7 @@ while IFS= read -r -d '' t; do
     flush_done
     sleep 0.1
   done
-  run_one "$t" "$count" &
+  run_one "$t" "$count" </dev/null &
 done < <(sort -z < <(scan_tests))
 wait
 flush_done
