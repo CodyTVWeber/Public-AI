@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
-here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+here=${BASH_SOURCE[0]%/*}
+[ "$here" != "${BASH_SOURCE[0]}" ] || here=.
+here=$(cd "$here" && pwd)
 . "$here/lib-forge.sh"
 
 usage() {

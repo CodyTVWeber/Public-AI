@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
-here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+here=${BASH_SOURCE[0]%/*}
+[ "$here" != "${BASH_SOURCE[0]}" ] || here=.
+here=$(cd "$here" && pwd)
 . "$here/lib-forge.sh"
 . "$here/lib-mr-extra.sh"
 . "$here/lib-mr-diff.sh"
@@ -62,6 +64,7 @@ main() {
   done
   forge_init
   forge_need_cli
+  export PIR_FORGE_READY="$FORGE $CLI" PIR_PROJECT_READY="$PROJECT"
   tick "$n" "$peek" "$reset"
 }
 
@@ -81,10 +84,11 @@ tick() {
   snapshot=$(snapshot_json "$core" "$extra")
   [ "$reset" -eq 0 ] || rm -f "$file" "$(ours_file "$file")" "$(wait_file "$file")"
   prev=null
-  [ ! -f "$file" ] || prev=$(cat "$file")
+  [ ! -f "$file" ] || prev=$(<"$file")
+  PREV_WAIT=$(previous_wait "$file")
   result=$(diff_json "$prev" "$snapshot" "$(git config user.email || true)")
-  wait=$(next_wait_s "$(previous_wait "$file")" "$result")
-  result=$(jq -c --argjson w "$wait" '. + {next_wait_s: $w}' <<<"$result")
+  wait=${result##*\"next_wait_s\":}
+  wait=${wait%\}}
   [ "$peek" -eq 1 ] || { save_snapshot "$file" "$snapshot"; save_wait "$file" "$wait"; }
   printf '%s\n' "$result"
 }
@@ -117,7 +121,7 @@ ours_file() {
 ours_json() {
   local file
   file=$(ours_file "$1")
-  if [ -f "$file" ]; then cat "$file"; else echo '{}'; fi
+  if [ -f "$file" ]; then printf '%s\n' "$(<"$file")"; else echo '{}'; fi
 }
 
 snapshot_file() {

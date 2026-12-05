@@ -14,18 +14,25 @@ git_init() {
 }
 
 forge_init() {
-  git_init
   local url p
+  if [ -n "${PIR_FORGE_READY:-}" ]; then
+    FORGE=${PIR_FORGE_READY%% *} CLI=${PIR_FORGE_READY#* }
+    PROJECT=$PIR_PROJECT_READY
+    return 0
+  fi
+  git_init
   url=$(git config --get remote.origin.url || true)
   [ -n "$url" ] || die 3 "no origin remote"
   case "${PIR_FORGE:-}" in
     gitlab | github) FORGE=$PIR_FORGE ;;
     *)
-      case $(printf '%s' "$url" | tr '[:upper:]' '[:lower:]') in
+      shopt -s nocasematch
+      case $url in
         *github*) FORGE=github ;;
         *gitlab*) FORGE=gitlab ;;
-        *) die 3 "cannot detect forge from origin url; set PIR_FORGE=gitlab|github" ;;
+        *) shopt -u nocasematch; die 3 "cannot detect forge from origin url; set PIR_FORGE=gitlab|github" ;;
       esac
+      shopt -u nocasematch
       ;;
   esac
   if [ "$FORGE" = gitlab ]; then CLI=glab; else CLI=gh; fi

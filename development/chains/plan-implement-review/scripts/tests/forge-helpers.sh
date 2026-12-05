@@ -26,7 +26,7 @@ jcheck() {
 run() {
   rc=0
   out=$("$@" 2>"$tmp/stderr") || rc=$?
-  err=$(cat "$tmp/stderr")
+  err=$(<"$tmp/stderr")
 }
 
 finish() {
