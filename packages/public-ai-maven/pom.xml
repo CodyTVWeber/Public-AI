@@ -1,0 +1,31 @@
+<project>
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>public.ai</groupId>
+  <artifactId>public-ai-maven</artifactId>
+  <version>0-local</version>
+  <packaging>pom</packaging>
+  <properties>
+    <publicAiConsumerDir>${user.dir}</publicAiConsumerDir>
+    <artifactId>public-ai-maven</artifactId>
+  </properties>
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>
+          exec-maven-plugin
+        </artifactId>
+        <version>
+          3.1.0
+        </version>
+        <configuration>
+          <executable>bash</executable>
+          <arguments>
+            <argument>${project.basedir}/bin/public-ai-install</argument>
+            <argument>${publicAiConsumerDir}</argument>
+          </arguments>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>

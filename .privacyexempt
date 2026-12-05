@@ -1,4 +1,9 @@
 version ^packages/public-ai-sync/
+version ^packages/public-ai-maven/
+version ^packages/public-ai-cargo/
+version ^packages/public-ai-gem/
+version ^packages/public-ai-dotnet/
+version ^packages/public-ai-python/
 version ^test-consumer/
 version ^scripts/tests/public-ai-sync
 version ^docs/plans/2026/11/2026-11-28_public-ai-sync

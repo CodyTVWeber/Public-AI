@@ -1,0 +1,28 @@
+#!/usr/bin/env ruby
+rel = File.join("packages", "public-ai-sync", "bin", "install-public-ai.sh")
+
+def from_env(rel)
+  dir = ENV["PUBLIC_AI_DIR"]
+  return nil if dir.nil? || dir.empty?
+  hit = File.join(dir, rel)
+  File.file?(hit) ? hit : nil
+end
+
+def from_parents(rel, start)
+  dir = start
+  loop do
+    hit = File.join(dir, rel)
+    return hit if File.file?(hit)
+    parent = File.dirname(dir)
+    return nil if parent == dir
+    dir = parent
+  end
+end
+
+launcher = from_env(rel) || from_parents(rel, File.expand_path(__dir__))
+if launcher.nil?
+  warn "public-ai-install: set PUBLIC_AI_DIR to a checkout of this pack"
+  exit 1
+end
+consumer = ARGV[0] || Dir.pwd
+exec("bash", launcher, consumer)

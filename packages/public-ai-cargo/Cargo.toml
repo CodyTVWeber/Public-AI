@@ -1,0 +1,8 @@
+[package]
+name = "public-ai-install"
+version = "0.0.0"
+edition = "2021"
+
+[[bin]]
+name = "public-ai-install"
+path = "src/main.rs"
