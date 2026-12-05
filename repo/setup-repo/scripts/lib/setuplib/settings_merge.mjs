@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { LEGACY_COMMANDS, specsFor } from "./hookspec.mjs";
 import { print, runMain } from "./util.mjs";
+const INVALID = "invalid";
 
 const INVALID_EXIT = 3;
 const USAGE = "Usage: settings_merge.mjs [--dry-run] <settings.json> <group,group,...>";
@@ -42,7 +43,7 @@ export function migrateLegacy(file, dryRun = false) {
   try {
     data = load(file);
   } catch {
-    return { status: "invalid", rewritten: [] };
+    return { status: INVALID, rewritten: [] };
   }
   const rewritten = legacyIn(data);
   if (!rewritten.length) return { status: "skip", rewritten };
@@ -79,7 +80,7 @@ export function mergeSettings(file, specs, dryRun = false) {
   try {
     data = load(file);
   } catch {
-    return { status: "invalid", missing: specs.map((spec) => spec.command) };
+    return { status: INVALID, missing: specs.map((spec) => spec.command) };
   }
   const missing = specs.filter((spec) => addSpec(data, spec)).map((spec) => spec.command);
   if (!missing.length) return { status: "skip", missing: [] };
@@ -97,7 +98,7 @@ export function main(argv) {
   const names = (args[1] ?? "").split(",").filter(Boolean);
   const result = mergeSettings(args[0], specsFor(names), dryRun);
   print(JSON.stringify(result));
-  return result.status === "invalid" ? INVALID_EXIT : 0;
+  return result.status === INVALID ? INVALID_EXIT : 0;
 }
 
 runMain(import.meta.url, main);

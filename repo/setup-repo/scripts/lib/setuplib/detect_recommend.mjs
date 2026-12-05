@@ -1,16 +1,20 @@
 import { SOURCE_HINT, sourceDir } from "./skills_sets.mjs";
+const GITHOOKS = "githooks";
+const STANDARD = "standard";
+const WITHOUT_CI = "--without ci";
+const PUBLIC = "public";
 
 const DEBT_HIGH_FILES = 10;
 const APPROVAL_WORDS = ["never auto-commit", "explicit approval", "approval before"];
-const HOOKS_VIA = [["husky", "husky"], ["lefthook", "lefthook"], ["pre-commit", "precommit"], ["githooks", "githooks"]];
-const PROFILES = ["minimal", "standard", "factory"];
+const HOOKS_VIA = [["husky", "husky"], ["lefthook", "lefthook"], ["pre-commit", "precommit"], [GITHOOKS, GITHOOKS]];
+const PROFILES = ["minimal", STANDARD, "factory"];
 
 function hooksVia(parts) {
   const systems = Object.fromEntries(parts.hook_systems.map((item) => [item.name, item.detail]));
   for (const [name, adapter] of HOOKS_VIA) {
     if (name in systems) return [adapter, name + " present: the checks are added to it"];
   }
-  if ("native-own" in systems) return ["githooks", "git hooks from an earlier setup run are chained in .git/hooks: kept current"];
+  if ("native-own" in systems) return [GITHOOKS, "git hooks from an earlier setup run are chained in .git/hooks: kept current"];
   if ("native-wired" in systems && !("native" in systems)) {
     return ["none", "git hooks already call the clean-code scripts (" + systems["native-wired"] + ")"];
   }
@@ -18,7 +22,7 @@ function hooksVia(parts) {
     return ["none", "core.hooksPath is " + systems["core.hooksPath"] + ": never overridden; a manual step lists the calls"];
   }
   if ("simple-git-hooks" in systems) return ["none", "simple-git-hooks present: a manual step lists the calls"];
-  return ["githooks", "no hook system found: .githooks with core.hooksPath"];
+  return [GITHOOKS, "no hook system found: .githooks with core.hooksPath"];
 }
 
 function ciFlag(parts) {
@@ -29,14 +33,14 @@ function ciFlag(parts) {
     return ["--with ci", "existing " + ci.provider + " CI: the adapter adds one separate job file, never edits existing ones"];
   }
   if (["jenkins", "circleci", "azure"].includes(ci.provider)) {
-    return ["--without ci", ci.provider + " has no adapter: the plan lists the commands as a manual step"];
+    return [WITHOUT_CI, ci.provider + " has no adapter: the plan lists the commands as a manual step"];
   }
-  if (!hosted.includes(forge)) return ["--without ci", "no GitLab or GitHub remote: local and Claude hooks are the guardrails"];
-  return ["--without ci", "no pipeline in this repo: local and Claude hooks are the guardrails (opt in with --with ci)"];
+  if (!hosted.includes(forge)) return [WITHOUT_CI, "no GitLab or GitHub remote: local and Claude hooks are the guardrails"];
+  return [WITHOUT_CI, "no pipeline in this repo: local and Claude hooks are the guardrails (opt in with --with ci)"];
 }
 
 function approvalFlag(parts) {
-  if (parts.visibility === "public") {
+  if (parts.visibility === PUBLIC) {
     return ["--with approval-gate,privacy", "public repo: history is permanent, so commit and push need approval and a privacy scan"];
   }
   const docs = Array.isArray(parts.doc_text) ? parts.doc_text.join(" ").toLowerCase() : "";
@@ -64,17 +68,17 @@ function buildQuestions(parts, ciChoice) {
   const questions = [];
   const { ci, visibility } = parts;
   const hosted = ["gitlab", "github"];
-  if (hosted.includes(ci.provider) || visibility === "public") {
-    questions.push({ id: "profile", ask: "Which profile: minimal, standard or factory?", options: PROFILES, default: "standard",
+  if (hosted.includes(ci.provider) || visibility === PUBLIC) {
+    questions.push({ id: "profile", ask: "Which profile: minimal, standard or factory?", options: PROFILES, default: STANDARD,
       why: "factory adds a CI job file, ai-risk and the PR template for unattended pipelines" });
   }
   if (ciChoice[0] === "--with ci" && hosted.includes(ci.provider)) {
     questions.push({ id: "ci", ask: "Add the CI guardrails job file?", options: ["yes", "no"], default: "yes",
       why: "CI is the control a PR cannot silently delete; skip it when the repo stays outside pipelines" });
   }
-  if (["public", "unknown"].includes(visibility) && hosted.includes(parts.git.forge)) {
+  if ([PUBLIC, "unknown"].includes(visibility) && hosted.includes(parts.git.forge)) {
     questions.push({ id: "approval-gate", ask: "Gate every git commit and push on human approval?", options: ["yes", "no"],
-      default: visibility === "public" ? "yes" : "no",
+      default: visibility === PUBLIC ? "yes" : "no",
       why: "right for human-gated repos, wrong for unattended factories; visibility is " + visibility });
   }
   return questions;
@@ -91,6 +95,6 @@ export function recommend(parts) {
   const notes = [debtNote(parts.legacy_debt)].filter(Boolean);
   if (parts.legacy_install.length) notes.push("old-name install (" + parts.legacy_install.join("; ") + "): rerun bootstrap.sh --upgrade");
   if (parts.monorepo.is_monorepo) notes.push("monorepo: install once at the root; wire linter snippets per package dir");
-  return { profile: "standard", profile_reason: "hooks on git commands plus Claude Code hooks, no pipeline changes",
+  return { profile: STANDARD, profile_reason: "hooks on git commands plus Claude Code hooks, no pipeline changes",
     hooks_via: via, flags, questions: buildQuestions(parts, ciChoice), notes };
 }

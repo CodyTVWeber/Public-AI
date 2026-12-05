@@ -6,6 +6,7 @@ import { sourceRoot } from "./sources.mjs";
 import { CLAUDE_RULES, CLAUDE_SKILLS, SKILLS_DIR } from "./layout.mjs";
 import { isDir } from "./util.mjs";
 import { isLocal, result } from "./verify_common.mjs";
+const LOCAL_CLEAN = "local-clean";
 
 const SETTINGS_LOCAL = ".claude/settings.local.json";
 const STATUS_COLUMNS = 3;
@@ -42,9 +43,9 @@ function porcelainPaths(root) {
 }
 
 export function checkLocalClean(root, manifest) {
-  if (!isLocal(manifest)) return result("local-clean", "skip", "not the local profile");
+  if (!isLocal(manifest)) return result(LOCAL_CLEAN, "skip", "not the local profile");
   const wanted = installedPaths(root, manifest);
   const shown = porcelainPaths(root).filter((item) => wanted.has(item));
-  if (shown.length) return result("local-clean", "fail", "installed paths show in git status: " + shown.sort().join(", "));
-  return result("local-clean", "pass", "git status lists no installed path");
+  if (shown.length) return result(LOCAL_CLEAN, "fail", "installed paths show in git status: " + shown.sort().join(", "));
+  return result(LOCAL_CLEAN, "pass", "git status lists no installed path");
 }

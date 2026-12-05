@@ -1,8 +1,11 @@
 import { splitlines } from "./util.mjs";
+const GITLAB_CI_YML = ".gitlab-ci.yml";
+const CLAUDE_SETTINGS_JSON = ".claude/settings.json";
+const CLAUDE_MD = "CLAUDE.md";
 
 const COMMENT_RULE = /\b(always|must|should|every)\b[^.\n]*\b(comments?|javadoc|docstrings?|jsdoc)\b/i;
 const POINTER_LINE = /^\s*@AGENTS\.md\s*$/;
-const CI_FILES = [["gitlab", ".gitlab-ci.yml"], ["jenkins", "Jenkinsfile"], ["azure", "azure-pipelines.yml"],
+const CI_FILES = [["gitlab", GITLAB_CI_YML], ["jenkins", "Jenkinsfile"], ["azure", "azure-pipelines.yml"],
   ["circleci", ".circleci/config.yml"]];
 const INCLUDE_ITEM = /^\s*-\s*(?:local|project|remote|template)\s*:\s*(\S+)/;
 const INCLUDE_BARE = /^\s*-\s+(\S+\.ya?ml)\s*$/;
@@ -24,28 +27,28 @@ function docCommentRules(repo, names) {
 }
 
 function hookEvents(repo) {
-  const settings = repo.has(".claude/settings.json") ? repo.json(".claude/settings.json") : {};
+  const settings = repo.has(CLAUDE_SETTINGS_JSON) ? repo.json(CLAUDE_SETTINGS_JSON) : {};
   const hooks = settings.hooks;
   return hooks && typeof hooks === "object" && !Array.isArray(hooks) ? Object.keys(hooks).sort() : [];
 }
 
 export function detectAgentFiles(repo) {
-  const claudeMd = repo.has("CLAUDE.md") ? repo.read("CLAUDE.md") : "";
+  const claudeMd = repo.has(CLAUDE_MD) ? repo.read(CLAUDE_MD) : "";
   return {
-    settings: { present: repo.has(".claude/settings.json"), hook_events: hookEvents(repo) },
-    claude_md: { present: repo.has("CLAUDE.md"), pointer_to_agents: Boolean(claudeMd) && isPointer(claudeMd) },
+    settings: { present: repo.has(CLAUDE_SETTINGS_JSON), hook_events: hookEvents(repo) },
+    claude_md: { present: repo.has(CLAUDE_MD), pointer_to_agents: Boolean(claudeMd) && isPointer(claudeMd) },
     agents_md: repo.has("AGENTS.md"),
     rules: [...repo.match(".ai/rules/*.md"), ...repo.match(".claude/rules/*.md")].sort(),
     skills_dir: repo.has(".ai/skills") || repo.has(".claude/skills"),
     skills_linked: repo.files.filter((name) => name.startsWith(".ai/skills/") || name.startsWith(".claude/skills/")).sort(),
-    comment_rules: docCommentRules(repo, ["AGENTS.md", "CLAUDE.md"]),
+    comment_rules: docCommentRules(repo, ["AGENTS.md", CLAUDE_MD]),
   };
 }
 
 function gitlabIncludes(repo) {
-  if (!repo.has(".gitlab-ci.yml")) return [];
+  if (!repo.has(GITLAB_CI_YML)) return [];
   const found = [];
-  for (const line of splitlines(repo.read(".gitlab-ci.yml"))) {
+  for (const line of splitlines(repo.read(GITLAB_CI_YML))) {
     const match = INCLUDE_ITEM.exec(line) || INCLUDE_BARE.exec(line);
     if (match) found.push(match[1]);
   }
@@ -56,7 +59,7 @@ export function detectCi(repo) {
   const files = CI_FILES.map(([, file]) => file).filter((file) => repo.has(file));
   files.push(...repo.match(".github/workflows/*.yml"), ...repo.match(".github/workflows/*.yaml"));
   let provider;
-  if (repo.has(".gitlab-ci.yml")) provider = "gitlab";
+  if (repo.has(GITLAB_CI_YML)) provider = "gitlab";
   else if (files.some((name) => name.startsWith(".github/workflows/"))) provider = "github";
   else provider = (CI_FILES.find(([, file]) => repo.has(file)) ?? ["none"])[0];
   return { provider, files, gitlab_includes: gitlabIncludes(repo) };

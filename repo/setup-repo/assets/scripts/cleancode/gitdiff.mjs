@@ -34,15 +34,15 @@ export function everything() {
   return new FileChange(null, { isNew: true });
 }
 
+export function toplevel(cwd) {
+  const [code, out] = git(cwd, ["rev-parse", "--show-toplevel"]);
+  return code === 0 ? out.trim() : null;
+}
+
 export function git(cwd, args, stdin) {
   const env = { ...process.env, GIT_LITERAL_PATHSPECS: "1" };
   const done = spawnSync("git", ["-C", cwd, ...args], { input: stdin, encoding: "utf8", env, maxBuffer: MAX_OUTPUT });
   return [done.status === null ? 1 : done.status, done.stdout || ""];
-}
-
-function toplevel(cwd) {
-  const [code, out] = git(cwd, ["rev-parse", "--show-toplevel"]);
-  return code === 0 ? out.trim() : null;
 }
 
 export function requireRoot(cwd) {

@@ -6,11 +6,9 @@ Date: 2026-12-01
 
 ## Context
 
-Read from: `origin/main` `8896268` (`chore: bump public-ai-sync 0.0.14`).
-
 A test in [bolt-jojos-shaved-ice#420](https://github.com/CodyTVWeber/bolt-jojos-shaved-ice/pull/420) reads `supabase/migrations/20261115120000_fetch_reviews_invoker_timeout.sql` and asserts `timeout_milliseconds => 30000`. A second case reads one older migration and asserts that file lacks the timeout. The pull request body also checked `pg_get_functiondef` on a migrated database. The automated test never does.
 
-Public-AI `rules/` and `skills/development/review/review-tests/review-tests.md` do not say what a database test asserts. `scripts/lint/` has no check for a test that quotes one migration file. Open pull requests on `CodyTVWeber/Public-AI`: none.
+Public-AI `rules/` and `skills/development/review/review-tests/review-tests.md` do not say what a database test asserts. `scripts/lint/` has no check for a test that quotes one migration file.
 
 Align skipped: the user named the repo and the defect.
 

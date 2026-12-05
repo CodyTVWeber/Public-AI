@@ -7,7 +7,6 @@ new_tmp
 mkdir -p "$TMPROOT/clone"
 clone="$(cd "$TMPROOT/clone" && pwd -P)"
 fake_clone "$clone" write-plan review
-status_of() { jq -r --arg id "$2" '.checks[] | select(.id == $id) | .status' <<<"$1"; }
 applied() {
   local dir="$1"
   shift

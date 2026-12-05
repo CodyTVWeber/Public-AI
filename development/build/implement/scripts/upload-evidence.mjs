@@ -4,6 +4,7 @@ import { randomBytes } from "node:crypto";
 import { readFileSync, statSync } from "node:fs";
 import { basename, extname } from "node:path";
 import { parseArgs } from "node:util";
+const MAX_BYTES = "max-bytes";
 
 const MIME = {
   ".png": "image/png",
@@ -93,7 +94,7 @@ function parse() {
   const options = {
     host: { type: "string" },
     "dry-run": { type: "boolean" },
-    "max-bytes": { type: "string", default: String(100 * 1024 * 1024) },
+    [MAX_BYTES]: { type: "string", default: String(100 * 1024 * 1024) },
     help: { type: "boolean", short: "h" },
   };
   let parsed;
@@ -107,14 +108,14 @@ function parse() {
     process.exit(0);
   }
   if (parsed.positionals.length < 2) fail(2, DESCRIPTION);
-  if (!/^\d+$/.test(parsed.values["max-bytes"])) fail(2, "--max-bytes needs an integer");
+  if (!/^\d+$/.test(parsed.values[MAX_BYTES])) fail(2, "--max-bytes needs an integer");
   return parsed;
 }
 
 async function main() {
   const { values, positionals } = parse();
   const [projectId, ...paths] = positionals;
-  const checked = paths.map((p) => checkFile(p, Number(values["max-bytes"])));
+  const checked = paths.map((p) => checkFile(p, Number(values[MAX_BYTES])));
   if (values["dry-run"]) {
     const files = checked.map((f) => ({ file: basename(f.path), mime: f.mime, bytes: f.size }));
     console.log(JSON.stringify({ dry_run: true, files }));

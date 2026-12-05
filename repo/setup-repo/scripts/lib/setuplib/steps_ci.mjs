@@ -2,6 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileStep, Step, writeBytes } from "./plan_model.mjs";
 import { exists } from "./util.mjs";
+const CI_INCLUDE = "ci:include";
+const GITLAB = "gitlab";
 
 const GITLAB_FILE = ".gitlab/ci/ai-guardrails.yml";
 const GITHUB_FILE = ".github/workflows/ai-guardrails.yml";
@@ -61,14 +63,14 @@ function gitlabIncludeStep(ctx) {
   const root = ctx.dest(ROOT_CI);
   const current = exists(root) ? fs.readFileSync(root, "utf8") : null;
   if (current !== null && current.includes(GITLAB_FILE)) {
-    return new Step("ci:include", "skip", ROOT_CI, "already includes the guardrails job file");
+    return new Step(CI_INCLUDE, "skip", ROOT_CI, "already includes the guardrails job file");
   }
   const updated = addInclude(current ?? "");
   if (updated === null) {
-    return new Step("ci:include", "manual", ROOT_CI, "include: is not a simple list: add `- local: " + GITLAB_FILE + "` by hand",
+    return new Step(CI_INCLUDE, "manual", ROOT_CI, "include: is not a simple list: add `- local: " + GITLAB_FILE + "` by hand",
       { extra: { snippet: INCLUDE_LINE + "\n" } });
   }
-  return new Step("ci:include", current !== null ? "merge" : "create", ROOT_CI, "includes the guardrails job file",
+  return new Step(CI_INCLUDE, current !== null ? "merge" : "create", ROOT_CI, "includes the guardrails job file",
     { run: () => writeBytes(root, Buffer.from(updated), false) });
 }
 
@@ -80,9 +82,9 @@ function githubFileText(ctx) {
 
 function ciProvider(ctx) {
   const forge = ctx.detected.git.forge;
-  if (["gitlab", "github"].includes(forge)) return forge;
+  if ([GITLAB, "github"].includes(forge)) return forge;
   const provider = ctx.detected.ci.provider;
-  return ["gitlab", "github"].includes(provider) ? provider : null;
+  return [GITLAB, "github"].includes(provider) ? provider : null;
 }
 
 export function ciFilePath(ctx) {
@@ -96,7 +98,7 @@ export function ciSteps(ctx) {
     return [new Step("ci", "manual", "", "no GitLab or GitHub adapter for this repo: run these in your pipeline. " + CONTROL_NOTE,
       { extra: { snippet: MANUAL_COMMANDS } })];
   }
-  if (provider === "gitlab") {
+  if (provider === GITLAB) {
     const spec = { id: "ci", path: GITLAB_FILE, reason: "GitLab job file: mr-size, clean-code, docs-lint. " + CONTROL_NOTE };
     return [fileStep(ctx, spec, gitlabFileText(ctx)), gitlabIncludeStep(ctx)];
   }

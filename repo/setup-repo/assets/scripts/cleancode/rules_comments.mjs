@@ -11,11 +11,12 @@ const DIRECTIVE = new RegExp(
   "^(?:eslint-disable\\S*|@ts-[\\w-]+|noqa\\b|type:\\s*ignore|pylint:|pragma:|istanbul\\b"
   + "|prettier-ignore|nolint|shellcheck\\s+disable|NOSONAR|detekt:|rubocop:|swiftlint:|fmt:)");
 const REASON = /\s--\s+\S*\w/;
+const ADDED_COMMENT = "added-comment";
 const SHEBANG_LINE = 1;
 const PREVIEW_LENGTH = 60;
 const LABELS = {
   banner: "banner or STATUS line: ", "todo-marker": "TODO marker: ",
-  "added-comment": "added comment: ", docstring: "docstring: ",
+  [ADDED_COMMENT]: "added comment: ", docstring: "docstring: ",
 };
 
 function pythonDocstringBlocks(src) {
@@ -59,7 +60,7 @@ function classify(block) {
   if (block.texts.some((text) => BANNER.test(text))) return "banner";
   if (TODO.test(block.texts.join("\n"))) return "todo-marker";
   const allowed = block.texts.every((text, index) => textAllowed(text, block.lines[index]));
-  return allowed ? null : "added-comment";
+  return allowed ? null : ADDED_COMMENT;
 }
 
 function describe(rule, block) {
@@ -68,7 +69,7 @@ function describe(rule, block) {
 }
 
 function verdictOf(rule, block) {
-  return rule === "added-comment" && block.attached ? ["docstring", WARN] : [rule, ERROR];
+  return rule === ADDED_COMMENT && block.attached ? ["docstring", WARN] : [rule, ERROR];
 }
 
 export function checkComments(ctx) {

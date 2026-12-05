@@ -1,11 +1,9 @@
+import { splitLines } from "../../../../shared/split-lines.mjs";
+
 const FENCE = /^\s*(`{3,}|~{3,})\s*(\S*)/;
 const HEADING = /^#{1,6}\s*(.+?)\s*#*\s*$/;
 
-export function splitLines(text) {
-  const lines = text.split(/\r\n|[\n\r\v\f\x1c-\x1e\x85\u2028\u2029]/);
-  if (lines.at(-1) === "") lines.pop();
-  return lines;
-}
+export { splitLines };
 
 export function parseBody(body) {
   const blocks = [];

@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { BROWSERS, PRESETS, parseCaptureArgs, shotName } from "./lib/capture-args.mjs";
 import { contrastFindings, findingsFrom, tally } from "./lib/findings.mjs";
 import { PLAYWRIGHT_HINT, loadPlaywright, resolveAxe } from "./lib/optional-deps.mjs";
+import { failed, said } from "./lib/console.mjs";
 import { pageScript, probeClipped, probeImages, probeLayoutShift, probeOverflow, probeText } from "./lib/probes.mjs";
 
 const USAGE = `Usage: ui-capture.mjs URL... --out DIR [--viewport WxH|${Object.keys(PRESETS).join("|")}]... [--scheme light|dark|both]
@@ -132,16 +133,6 @@ function makeDir(dir) {
   } catch {
     return false;
   }
-}
-
-function said(text, code) {
-  console.log(text);
-  return code;
-}
-
-function failed(text, code) {
-  console.error(text);
-  return code;
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === realpathSync(process.argv[1])) {

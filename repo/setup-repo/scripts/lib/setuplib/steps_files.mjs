@@ -4,25 +4,29 @@ import { copyTreeFiles, Step } from "./plan_model.mjs";
 import { mergeSettings } from "./settings_merge.mjs";
 import { copySteps } from "./steps_copy.mjs";
 import { isDir } from "./util.mjs";
+const APPROVAL_GATE = "approval-gate";
+const RESEARCH_REF = "research-ref";
+const MANUAL = "manual";
+const PR_TEMPLATE = "pr-template";
 
 const CLONE_HINT = "no Public-AI clone beside this skill: copy the files by hand or run bootstrap from a clone";
 const PATTERNS_HINT = "create ${XDG_CONFIG_HOME:-$HOME/.config}/public-ai/privacy-patterns once (one extended regex per line: employer names, internal "
   + "hostnames; shared by all clones, never copy it between clones); no file warns, and blocks with scripts/check-privacy.sh --strict or PRIVACY_REQUIRE_PATTERNS=1";
 const PRIVACY_REASON = "generic privacy gate; local patterns come from the user-level public-ai/privacy-patterns file and <git-dir>/info/privacy-patterns";
 const GUARD_REASONS = {
-  "approval-gate": "asks before every git commit and push, denies hook bypasses (for human-gated repos)",
-  "research-ref": "reports how far the checkout is behind the default branch",
+  [APPROVAL_GATE]: "asks before every git commit and push, denies hook bypasses (for human-gated repos)",
+  [RESEARCH_REF]: "reports how far the checkout is behind the default branch",
 };
 
 const source = (ctx, rel) => (ctx.publicRoot ? path.join(ctx.publicRoot, rel) : null);
-const missingClone = (id) => [new Step(id, "manual", "", CLONE_HINT)];
+const missingClone = (id) => [new Step(id, MANUAL, "", CLONE_HINT)];
 
 function settingsStep(ctx, spec, groups) {
   const [id, reason] = spec;
   const rel = ctx.settingsRel;
   const file = ctx.dest(rel);
   const outcome = mergeSettings(file, specsFor(groups), true);
-  if (outcome.status === "invalid") return new Step(id, "manual", rel, rel + " is not valid JSON: add the " + groups.join(", ") + " hooks by hand");
+  if (outcome.status === "invalid") return new Step(id, MANUAL, rel, rel + " is not valid JSON: add the " + groups.join(", ") + " hooks by hand");
   if (outcome.status === "skip") return new Step(id, "skip", rel, "hooks already registered");
   return new Step(id, outcome.status, rel, reason, { run: () => mergeSettings(file, specsFor(groups)) });
 }
@@ -46,18 +50,18 @@ const adapterSpec = (ctx, id, name) => {
 };
 
 function approvalGateSteps(ctx) {
-  if (!ctx.on("approval-gate")) return [];
-  if (!ctx.publicRoot) return missingClone("approval-gate");
-  const specs = [guardSpec(ctx, "approval-gate", "git-approval-guard.sh"), adapterSpec(ctx, "approval-gate", "git-approval-guard.sh")];
-  return [...copySteps(ctx, specs), settingsStep(ctx, ["approval-gate-hook", "PreToolUse(Bash) approval gate"], ["approval-gate"])];
+  if (!ctx.on(APPROVAL_GATE)) return [];
+  if (!ctx.publicRoot) return missingClone(APPROVAL_GATE);
+  const specs = [guardSpec(ctx, APPROVAL_GATE, "git-approval-guard.sh"), adapterSpec(ctx, APPROVAL_GATE, "git-approval-guard.sh")];
+  return [...copySteps(ctx, specs), settingsStep(ctx, ["approval-gate-hook", "PreToolUse(Bash) approval gate"], [APPROVAL_GATE])];
 }
 
 function researchRefSteps(ctx) {
-  if (!ctx.on("research-ref")) return [];
-  if (!ctx.publicRoot) return missingClone("research-ref");
-  const specs = [guardSpec(ctx, "research-ref", "research-ref.sh"), adapterSpec(ctx, "research-ref", "research-ref.sh")];
+  if (!ctx.on(RESEARCH_REF)) return [];
+  if (!ctx.publicRoot) return missingClone(RESEARCH_REF);
+  const specs = [guardSpec(ctx, RESEARCH_REF, "research-ref.sh"), adapterSpec(ctx, RESEARCH_REF, "research-ref.sh")];
   return [...copySteps(ctx, specs),
-    settingsStep(ctx, ["research-ref-hook", "SessionStart hook speaks up when the checkout is behind"], ["research-ref"])];
+    settingsStep(ctx, ["research-ref-hook", "SessionStart hook speaks up when the checkout is behind"], [RESEARCH_REF])];
 }
 
 function privacySteps(ctx) {
@@ -72,7 +76,7 @@ function privacySteps(ctx) {
     ["shared/check-db-outcome.mjs", "shared/check-db-outcome.mjs"],
   ].map(([dest, from]) => ({
     id: "privacy:" + path.basename(dest), path: dest, src: source(ctx, from), reason: PRIVACY_REASON }));
-  return [...copySteps(ctx, specs), new Step("privacy:patterns", "manual", "scripts/check-privacy.sh", PATTERNS_HINT)];
+  return [...copySteps(ctx, specs), new Step("privacy:patterns", MANUAL, "scripts/check-privacy.sh", PATTERNS_HINT)];
 }
 
 function aiRiskSteps(ctx) {
@@ -94,17 +98,17 @@ export function templatePath(forge) {
 }
 
 function prTemplateSteps(ctx) {
-  if (!ctx.on("pr-template")) return [];
+  if (!ctx.on(PR_TEMPLATE)) return [];
   const base = source(ctx, "development/build/verify-change");
-  if (!base || !isDir(base)) return missingClone("pr-template");
+  if (!base || !isDir(base)) return missingClone(PR_TEMPLATE);
   const file = templatePath(ctx.detected.git.forge);
   const specs = [{ id: "pr-template:check", path: "scripts/clean-code/check-pr-body.sh",
     src: path.join(base, "scripts", "check-pr-body.sh"), reason: "validates a PR body against the template" }];
   if (!file) {
-    return [new Step("pr-template", "manual", "", "no GitLab or GitHub remote: place assets/pr-body.md as the forge's PR template by hand"),
+    return [new Step(PR_TEMPLATE, MANUAL, "", "no GitLab or GitHub remote: place assets/pr-body.md as the forge's PR template by hand"),
       ...copySteps(ctx, specs)];
   }
-  specs.unshift({ id: "pr-template", path: file, src: path.join(base, "assets", "pr-body.md"),
+  specs.unshift({ id: PR_TEMPLATE, path: file, src: path.join(base, "assets", "pr-body.md"),
     reason: "PR/MR description template with the review guide, risk and proof sections" });
   return copySteps(ctx, specs);
 }

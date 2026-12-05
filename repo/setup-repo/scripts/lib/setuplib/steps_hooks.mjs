@@ -4,6 +4,13 @@ import { callsSnippet, huskyLines, huskyMarker, lefthookSnippet, nativeBody, OWN
 import { makeExecutable, Step, writeBytes } from "./plan_model.mjs";
 import { githooksSteps } from "./steps_core.mjs";
 import { exists, isFile, readText } from "./util.mjs";
+const CORE_HOOKSPATH = "core.hooksPath";
+const NATIVE = "native";
+const GITHOOKS = ".githooks";
+const GITHOOKS_2 = "githooks";
+const GIT_HOOKS = "git-hooks:";
+const MANUAL = "manual";
+const GIT_HOOKS_2 = "git-hooks";
 
 const GIT_HOOK_NAMES = ["pre-commit", "pre-push"];
 const PRIVACY_HOOK = "commit-msg";
@@ -11,27 +18,27 @@ const NO_NOTE = { text: "", manual: false };
 
 function localHooksVia(options, systems) {
   if (options.hooksVia === "none") return ["none", NO_NOTE];
-  const hooksPath = systems.get("core.hooksPath");
+  const hooksPath = systems.get(CORE_HOOKSPATH);
   if (hooksPath) {
     return ["none", { text: "core.hooksPath is " + hooksPath + ": hooks in .git/hooks would not run and the local profile never sets it", manual: true }];
   }
-  return ["native", NO_NOTE];
+  return [NATIVE, NO_NOTE];
 }
 
 function githooksVariant(systems) {
-  const hooksPath = systems.get("core.hooksPath") ?? ".githooks";
-  if (hooksPath !== ".githooks") return ["none", { text: "core.hooksPath is " + hooksPath + ": never overridden", manual: true }];
-  if (systems.has("native") || systems.has("native-own")) {
-    const detail = systems.get("native") ?? systems.get("native-own");
-    return ["native", { text: "git hooks in .git/hooks (" + detail + ") are chained, foreign ones kept as .bak", manual: false }];
+  const hooksPath = systems.get(CORE_HOOKSPATH) ?? GITHOOKS;
+  if (hooksPath !== GITHOOKS) return ["none", { text: "core.hooksPath is " + hooksPath + ": never overridden", manual: true }];
+  if (systems.has(NATIVE) || systems.has("native-own")) {
+    const detail = systems.get(NATIVE) ?? systems.get("native-own");
+    return [NATIVE, { text: "git hooks in .git/hooks (" + detail + ") are chained, foreign ones kept as .bak", manual: false }];
   }
-  return ["githooks", NO_NOTE];
+  return [GITHOOKS_2, NO_NOTE];
 }
 
 function recommendedNote(detected, systems) {
   if (detected.recommend.hooks_via !== "none") return NO_NOTE;
   const found = detected.recommend.flags.find((flag) => flag.flag.startsWith("--hooks-via"));
-  const manual = (systems.get("core.hooksPath") ?? ".githooks") !== ".githooks" || systems.has("simple-git-hooks");
+  const manual = (systems.get(CORE_HOOKSPATH) ?? GITHOOKS) !== GITHOOKS || systems.has("simple-git-hooks");
   return { text: found ? found.reason : "", manual };
 }
 
@@ -44,7 +51,7 @@ export function resolveHooksVia(options, detected) {
     via = detected.recommend.hooks_via;
     note = recommendedNote(detected, systems);
   }
-  return via === "githooks" ? githooksVariant(systems) : [via, note];
+  return via === GITHOOKS_2 ? githooksVariant(systems) : [via, note];
 }
 
 function privacyWanted(ctx) {
@@ -68,9 +75,9 @@ function appendStep(ctx, hook) {
   const dest = ctx.dest(rel);
   const text = exists(dest) ? readText(dest) : null;
   if (text !== null && text.includes(huskyMarker(hook))) {
-    return new Step("git-hooks:" + hook, "skip", rel, "husky hook already calls the clean-code scripts");
+    return new Step(GIT_HOOKS + hook, "skip", rel, "husky hook already calls the clean-code scripts");
   }
-  return new Step("git-hooks:" + hook, text !== null ? "merge" : "create", rel, "husky hook gets the clean-code call lines",
+  return new Step(GIT_HOOKS + hook, text !== null ? "merge" : "create", rel, "husky hook gets the clean-code call lines",
     { run: () => writeHusky(dest, text, lines) });
 }
 
@@ -101,7 +108,7 @@ function nativeForeignStep(id, paths, texts) {
   const [existing, body] = texts;
   if (existing.includes("scripts/clean-code")) return new Step(id, "skip", shown, "existing hook already calls the clean-code scripts");
   if (exists(file + ".bak")) {
-    return new Step(id, "manual", shown, "foreign hook exists and " + path.basename(file) + ".bak is taken: move one aside");
+    return new Step(id, MANUAL, shown, "foreign hook exists and " + path.basename(file) + ".bak is taken: move one aside");
   }
   return new Step(id, "merge", shown, "foreign hook kept as " + path.basename(file) + ".bak, still runs after the checks",
     { run: () => installNative(file, body, true) });
@@ -112,7 +119,7 @@ function nativeStep(ctx, hook) {
   const body = nativeBody(hook, privacyWanted(ctx));
   const shown = displayPath(ctx, file);
   const existing = exists(file) ? readText(file) : null;
-  const id = "git-hooks:" + hook;
+  const id = GIT_HOOKS + hook;
   if (existing === body) return new Step(id, "skip", shown, "hook already chains the clean-code checks");
   if (existing !== null && !existing.includes(OWN_MARKER)) return nativeForeignStep(id, [file, shown], [existing, body]);
   return new Step(id, existing ? "merge" : "create", shown, "git hook runs the clean-code checks", { run: () => installNative(file, body) });
@@ -120,20 +127,20 @@ function nativeStep(ctx, hook) {
 
 function snippetStep(name, file, snippet) {
   const reason = name + " owns the hooks: add this by hand (the plan never rewrites its config)";
-  return [new Step("git-hooks", "manual", file, reason, { extra: { snippet } })];
+  return [new Step(GIT_HOOKS_2, MANUAL, file, reason, { extra: { snippet } })];
 }
 
 export function hookSteps(ctx) {
-  if (!ctx.on("git-hooks")) return [];
+  if (!ctx.on(GIT_HOOKS_2)) return [];
   const privacy = privacyWanted(ctx);
   const via = ctx.hooksVia;
-  if (via === "githooks") return githooksSteps(ctx);
+  if (via === GITHOOKS_2) return githooksSteps(ctx);
   if (via === "husky") return huskySteps(ctx);
-  if (via === "native") return hookNames(ctx).map((hook) => nativeStep(ctx, hook));
+  if (via === NATIVE) return hookNames(ctx).map((hook) => nativeStep(ctx, hook));
   if (via === "lefthook") return snippetStep("lefthook", "lefthook.yml", lefthookSnippet(privacy));
   if (via === "precommit") return snippetStep("pre-commit framework", ".pre-commit-config.yaml", precommitSnippet(privacy));
   const note = ctx.hooksNote;
   const reason = note.text || "hooks-via none: the repo's own hook setup runs the checks";
   const extra = note.manual ? { snippet: callsSnippet(privacy) } : {};
-  return [new Step("git-hooks", note.manual ? "manual" : "skip", "", reason, { extra })];
+  return [new Step(GIT_HOOKS_2, note.manual ? MANUAL : "skip", "", reason, { extra })];
 }

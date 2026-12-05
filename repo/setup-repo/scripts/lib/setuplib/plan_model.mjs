@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+const CREATE = "create";
 
 export class Step {
   constructor(...args) {
@@ -70,7 +71,7 @@ export function writeBytes(file, data, executable) {
 
 function stateOf(dest, data) {
   const current = readBytes(dest);
-  if (current === null) return "create";
+  if (current === null) return CREATE;
   return Buffer.compare(current, Buffer.from(data)) === 0 ? "same" : "differs";
 }
 
@@ -82,8 +83,8 @@ export function fileStep(ctx, spec, data) {
   if (state === "differs" && !ctx.options.force) {
     return new Step(id, "manual", rel, "exists and differs: diff it and keep the stricter value, or rerun with --force");
   }
-  const reason = state === "create" ? (spec.reason ?? "installs the file") : "overwrites the differing file (--force)";
-  return new Step(id, "create", rel, reason, { run: () => writeBytes(dest, data, spec.executable ?? false) });
+  const reason = state === CREATE ? (spec.reason ?? "installs the file") : "overwrites the differing file (--force)";
+  return new Step(id, CREATE, rel, reason, { run: () => writeBytes(dest, data, spec.executable ?? false) });
 }
 
 export function copyTreeFiles(srcDir, ext) {

@@ -18,6 +18,8 @@ import { legacySteps, legacyTailSteps } from "./steps_legacy.mjs";
 import { excludeStep } from "./steps_local.mjs";
 import { skillsSteps } from "./steps_skills.mjs";
 import { print, printErr, runMain } from "./util.mjs";
+const CREATE = "create";
+const MANUAL = "manual";
 
 const PRECONDITION_ERROR = 3;
 const ACTION_COLUMN = 6;
@@ -25,7 +27,7 @@ const LOCAL_NOTE = "local profile: tracked files stay unchanged; installed paths
 const LOCAL_PROMPT_NOTE = "local profile: Claude Code loads .claude/rules (a link to .ai/rules) while editing. Other agents do not load .git/info/local-guardrails.md; put its While editing section in their instructions, or a hook fails the change with no prior warning.";
 const AGENTS_DOC_NOTE = "checks installed without the AGENTS section: agents do not see the floors while editing, and the hooks still fail a miss. Drop --without agents-doc so the section is written.";
 const ENFORCED = ["git-hooks", "agent-hooks", "post-git-hook", "ci"];
-const ACTIONS = ["create", "merge", "skip", "manual"];
+const ACTIONS = [CREATE, "merge", "skip", MANUAL];
 
 function buildContext(options) {
   const repo = new Repo(options.target);
@@ -49,7 +51,7 @@ function buildSteps(ctx) {
 
 function runSteps(steps) {
   for (const step of steps) {
-    if (!["create", "merge"].includes(step.action) || step.run === null) continue;
+    if (![CREATE, "merge"].includes(step.action) || step.run === null) continue;
     try {
       step.run();
       step.result = "done";
@@ -84,10 +86,10 @@ function planNotes(ctx) {
 function printDigest(steps, summary, mode) {
   printErr("bootstrap " + mode + ": " + ACTIONS.map((name) => summary[name] + " " + name).join(", "));
   for (const step of steps) {
-    if (["manual", "create", "merge"].includes(step.action)) {
+    if ([MANUAL, CREATE, "merge"].includes(step.action)) {
       printErr("  " + step.action.padEnd(ACTION_COLUMN) + " " + step.id + " " + step.path);
     }
-    if (step.action === "manual") printErr("         " + step.reason);
+    if (step.action === MANUAL) printErr("         " + step.reason);
   }
 }
 
@@ -124,7 +126,7 @@ export function main(argv) {
   if (failure) return failure;
   const ctx = buildContext(options);
   const steps = buildSteps(ctx);
-  const changes = steps.filter((step) => ["create", "merge"].includes(step.action));
+  const changes = steps.filter((step) => [CREATE, "merge"].includes(step.action));
   if (options.apply && changes.length && ctx.detected.git.dirty && !options.yes) {
     printErr("bootstrap: working tree has uncommitted changes; rerun with --yes to apply anyway");
     return PRECONDITION_ERROR;

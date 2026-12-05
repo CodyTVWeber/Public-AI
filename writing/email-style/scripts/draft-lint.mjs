@@ -2,7 +2,10 @@
 import { readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { parseArgs } from "node:util";
+import { exitUsage as usage } from "../../../shared/exit-usage.mjs";
+import { splitLines } from "../../../shared/split-lines.mjs";
 import { lint } from "./draft-lint-rules.mjs";
+const STRING = "string";
 
 const DESCRIPTION = `Usage: draft-lint.mjs FILE [--profile email|output] [--config PATH] [--skip RULES] [--recipient-elsewhere]
 Lint an email draft or agent output against the email-style rules.
@@ -20,11 +23,6 @@ Without a config the greeting, closing, signature and phone checks are skipped w
 
 const DEFAULT_CONFIG_PATH = `${homedir()}/.config/ai-skills/email-style.json`;
 
-function usage(message) {
-  process.stderr.write(`${message}\n`);
-  process.exit(2);
-}
-
 function loadConfig(path) {
   try {
     const data = JSON.parse(readFileSync(path || process.env.AI_SKILLS_EMAIL_CONFIG || DEFAULT_CONFIG_PATH, "utf8"));
@@ -32,12 +30,6 @@ function loadConfig(path) {
   } catch {
     return null;
   }
-}
-
-function splitLines(text) {
-  const lines = text.split(/\r\n|[\n\r\v\f\x1c-\x1e\x85\u2028\u2029]/);
-  if (lines.at(-1) === "") lines.pop();
-  return lines;
 }
 
 function readLines(path) {
@@ -50,9 +42,9 @@ function readLines(path) {
 
 function parse() {
   const options = {
-    profile: { type: "string", default: "email" },
-    config: { type: "string" },
-    skip: { type: "string", default: "" },
+    profile: { type: STRING, default: "email" },
+    config: { type: STRING },
+    skip: { type: STRING, default: "" },
     "recipient-elsewhere": { type: "boolean" },
     help: { type: "boolean", short: "h" },
   };

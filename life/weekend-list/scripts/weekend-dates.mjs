@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { parseArgs } from "node:util";
+import { exitUsage as usage } from "../../../shared/exit-usage.mjs";
 
 const DESCRIPTION = `Usage: weekend-dates.mjs [--today YYYY-MM-DD]
 Print the dates of the weekend a weekend list covers, as JSON.
@@ -9,11 +10,6 @@ Sunday: yesterday and today. Also friday and next_monday for carryover and weekd
 
 const DAY_MS = 86400000;
 const iso = (ms) => new Date(ms).toISOString().slice(0, 10);
-
-function usage(message) {
-  process.stderr.write(`${message}\n`);
-  process.exit(2);
-}
 
 function parseDate(text) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);

@@ -2,6 +2,7 @@
 import { readFileSync, realpathSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { failed, said } from "./lib/console.mjs";
 import { decodePng, encodePng } from "./lib/png.mjs";
 import { DEFAULTS, diffImages, verdict } from "./lib/diff.mjs";
 
@@ -64,16 +65,6 @@ function readImages(args) {
 function report({ args, result, outcome }) {
   const { image, ...counts } = result;
   return { ...outcome, ...counts, threshold: args.threshold, tolerance: args.tolerance, diff: image && args.out ? args.out : null };
-}
-
-function said(text, code) {
-  console.log(text);
-  return code;
-}
-
-function failed(text, code) {
-  console.error(text);
-  return code;
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === realpathSync(process.argv[1])) {

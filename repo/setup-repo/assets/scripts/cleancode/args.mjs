@@ -1,6 +1,7 @@
+const CHANGED = "changed";
 export class UsageError extends Error {}
 
-const MODES = ["staged", "changed", "range", "list_rules"];
+const MODES = ["staged", CHANGED, "range", "list_rules"];
 const FLAGS = {
   "--staged": "staged", "--list-rules": "list_rules", "--all-lines": "all_lines",
 };
@@ -36,12 +37,12 @@ function applyOption(args, argv, index) {
 
 function applyChanged(args, [argv, index], inline) {
   if (inline !== undefined) {
-    setMode(args, "changed", inline);
+    setMode(args, CHANGED, inline);
     return index + 1;
   }
   const next = argv[index + 1];
   const hasBase = next !== undefined && !next.startsWith("-");
-  setMode(args, "changed", hasBase ? next : "HEAD");
+  setMode(args, CHANGED, hasBase ? next : "HEAD");
   return index + (hasBase ? 2 : 1);
 }
 

@@ -9,7 +9,7 @@ clone="$(cd "$TMPROOT/clone" && pwd -P)"
 fake_clone "$clone" write-plan implement review watch ai-risk setup-repo
 mkdir -p "$clone/development/nameless"
 plan() { local t="$1"; shift; "$BOOTSTRAP" "$t" --plan --skills-from "$clone" "$@" 2>/dev/null; }
-apply() { local t="$1"; shift; "$BOOTSTRAP" "$t" --apply --yes --skills-from "$clone" "$@" 2>/dev/null; }
+apply() { apply_from_clone "$@"; }
 tree_hash() { (cd "$1" && find . -type f -not -path './.git/*' | sort | while IFS= read -r f; do cksum "$f"; done); }
 
 a="$TMPROOT/plain"; go_bare "$a"

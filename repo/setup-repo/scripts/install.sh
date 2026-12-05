@@ -143,7 +143,7 @@ install_githooks() {
   [ "$dry" -eq 1 ] || chmod +x "$target"/.githooks/* 2>/dev/null || true
   current="$(git -C "$target" config --local --get core.hooksPath || true)"
   if [ -n "$current" ] && [ "$current" != ".githooks" ]; then
-    git_hooks="$(jq -nc --arg p "$current" '{status:"foreign",note:("core.hooksPath is already " + $p + ": call .githooks/pre-commit and pre-push from it")}')"
+    git_hooks="$(jq -nc --arg p "$current" --arg s foreign --arg note "core.hooksPath is already $current: call .githooks/pre-commit and pre-push from it" '{status:$s,note:$note}')"
     return 0
   fi
   if [ "$current" = ".githooks" ]; then
@@ -183,13 +183,13 @@ install_doc() {
   fi
   name="$(doc_target)"
   if [ -f "$target/$name" ] && grep -q "## Clean code and small MRs" "$target/$name"; then
-    doc_json="$(jq -nc --arg p "$name" '{status:"same",path:$p}')"
+    doc_json="$(jq -nc --arg p "$name" --arg s same '{status:$s,path:$p}')"
     return 0
   fi
   if [ "$dry" -ne 1 ]; then
     { [ -f "$target/$name" ] && echo; cat "$ASSETS/doc-snippet.md"; } >> "$target/$name"
   fi
-  doc_json="$(jq -nc --arg p "$name" '{status:"create",path:$p}')"
+  doc_json="$(jq -nc --arg p "$name" --arg s create '{status:$s,path:$p}')"
 }
 
 linter_hints() {

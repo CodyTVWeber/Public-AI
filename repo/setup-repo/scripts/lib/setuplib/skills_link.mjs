@@ -5,6 +5,9 @@ import { blockEntries, blockNeeded, writeBlock } from "./exclude.mjs";
 import { SKILL_DIR } from "./sources.mjs";
 import { SKILL_FILE, SOURCE_HINT, findSkills, skillNames, sourceDir, validSet } from "./skills_sets.mjs";
 import { lexists, print, printErr, realpath, runMain } from "./util.mjs";
+const CREATE = "create";
+const CONFLICT = "conflict";
+const REPLACE = "replace";
 
 const EXCLUDE_TAG = "skills";
 const NO_SOURCE_EXIT = 3;
@@ -36,10 +39,10 @@ function isLink(file) {
 }
 
 function linkState(dest, target, force) {
-  if (!lexists(dest)) return "create";
-  if (!isLink(dest)) return "conflict";
+  if (!lexists(dest)) return CREATE;
+  if (!isLink(dest)) return CONFLICT;
   if (fs.readlinkSync(dest) === target) return "same";
-  return force ? "replace" : "conflict";
+  return force ? REPLACE : CONFLICT;
 }
 
 function claudeTarget(name) {
@@ -48,12 +51,12 @@ function claudeTarget(name) {
 
 function claudeState(job, options) {
   const { dest, name, src } = job;
-  if (!lexists(dest)) return "create";
-  if (!isLink(dest)) return "conflict";
+  if (!lexists(dest)) return CREATE;
+  if (!isLink(dest)) return CONFLICT;
   const current = fs.readlinkSync(dest);
   if (current === claudeTarget(name)) return "same";
-  if (current === src) return options.upgrade || options.force ? "replace" : "legacy";
-  return options.force ? "replace" : "conflict";
+  if (current === src) return options.upgrade || options.force ? REPLACE : "legacy";
+  return options.force ? REPLACE : CONFLICT;
 }
 
 export function planLinks(places, names, options) {
@@ -83,8 +86,8 @@ function placeLink(dest, target) {
   fs.symlinkSync(target, dest);
 }
 
-const WRITES = ["create", "replace"];
-const OWNED = ["create", "same", "replace"];
+const WRITES = [CREATE, REPLACE];
+const OWNED = [CREATE, "same", REPLACE];
 
 function excludeEntries(root, links) {
   const wanted = links.flatMap((link) => [

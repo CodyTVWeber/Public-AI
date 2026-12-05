@@ -4,3 +4,13 @@ shared/conversation/*.md	repo/setup-repo/assets/rules/conversation/
 shared/lint-docs.sh	repo/setup-repo/assets/scripts/lint-docs.sh
 shared/lint/adapters/claude/lint-docs.sh	repo/setup-repo/assets/scripts/adapters/claude/lint-docs.sh
 repo/guard/research-latest-main.md	repo/setup-repo/assets/rules/research-latest-main.md
+CLAUDE.md	GEMINI.md
+CLAUDE.md	repo/ai-setup/CLAUDE.md
+CLAUDE.md	repo/ai-setup/GEMINI.md
+test-consumer/ai-source/CLAUDE.md	test-consumer/ai-source/GEMINI.md
+test-consumer/ai-source/CLAUDE.md	test-consumer/ai-source/SAMPLE.md
+.func-size	test-consumer/ai-source/.func-size
+repo/setup-repo/assets/scripts/cleancode/main.mjs	repo/setup-repo/assets/scripts/gitscan/main.mjs
+packages/public-ai-sync/share/public-ai-install	packages/public-ai-composer/bin/public-ai-install
+packages/public-ai-sync/share/public-ai-install	packages/public-ai-dotnet/bin/public-ai-install
+packages/public-ai-sync/share/public-ai-install	packages/public-ai-maven/bin/public-ai-install

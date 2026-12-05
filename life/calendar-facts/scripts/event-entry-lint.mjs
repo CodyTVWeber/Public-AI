@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { readFileSync } from "node:fs";
 import { parseArgs } from "node:util";
+import { exitUsage as usage } from "../../../shared/exit-usage.mjs";
 
 const DESCRIPTION = `Usage: event-entry-lint.mjs FILE
 Check a calendar event entry carries every required label.
@@ -17,11 +18,6 @@ const LABELS = {
   "source-email link": "source[ -]e-?mail[ -]link",
   "searchable subject": "searchable[ -]subject",
 };
-
-function usage(message) {
-  process.stderr.write(`${message}\n`);
-  process.exit(2);
-}
 
 function parse() {
   try {

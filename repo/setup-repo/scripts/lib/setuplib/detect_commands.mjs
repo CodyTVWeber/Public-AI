@@ -1,6 +1,11 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { isExecutable, run } from "./util.mjs";
+const PYTHON = "python";
+const POM_XML = "pom.xml";
+const GRADLE = "gradle";
+const GO_MOD = "go.mod";
+const CARGO_TOML = "Cargo.toml";
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const GATE_RELATIVE = ["..", "..", "..", "..", "..", "development", "chains", "plan-implement-review", "scripts", "regression-gate.sh"];
@@ -49,28 +54,28 @@ function fromMakefile(repo) {
 function pythonCommands(repo) {
   const text = repo.has("pyproject.toml") ? repo.read("pyproject.toml") : "";
   const result = {};
-  if (text.includes("[tool.ruff") || repo.has("ruff.toml")) result.lint = found("ruff check .", "python");
-  if (text.includes("[tool.mypy") || repo.has("mypy.ini")) result.typecheck = found("mypy .", "python");
-  if (text.includes("[tool.pytest") || repo.has("pytest.ini") || repo.has("tests")) result.test = found("pytest", "python");
+  if (text.includes("[tool.ruff") || repo.has("ruff.toml")) result.lint = found("ruff check .", PYTHON);
+  if (text.includes("[tool.mypy") || repo.has("mypy.ini")) result.typecheck = found("mypy .", PYTHON);
+  if (text.includes("[tool.pytest") || repo.has("pytest.ini") || repo.has("tests")) result.test = found("pytest", PYTHON);
   return result;
 }
 
 function ecosystemDefaults(repo) {
   const result = {};
-  if (repo.has("pom.xml")) {
+  if (repo.has(POM_XML)) {
     const runner = repo.has("mvnw") ? "./mvnw -B" : "mvn -B";
-    Object.assign(result, { test: found(runner + " verify", "pom.xml"), build: found(runner + " package", "pom.xml") });
+    Object.assign(result, { test: found(runner + " verify", POM_XML), build: found(runner + " package", POM_XML) });
   }
   if (repo.has("build.gradle") || repo.has("build.gradle.kts")) {
-    const runner = repo.has("gradlew") ? "./gradlew" : "gradle";
-    Object.assign(result, { test: found(runner + " test", "gradle"), build: found(runner + " build", "gradle") });
+    const runner = repo.has("gradlew") ? "./gradlew" : GRADLE;
+    Object.assign(result, { test: found(runner + " test", GRADLE), build: found(runner + " build", GRADLE) });
   }
-  if (repo.has("go.mod")) {
-    Object.assign(result, { lint: found("go vet ./...", "go.mod"), test: found("go test ./...", "go.mod"),
-      build: found("go build ./...", "go.mod") });
+  if (repo.has(GO_MOD)) {
+    Object.assign(result, { lint: found("go vet ./...", GO_MOD), test: found("go test ./...", GO_MOD),
+      build: found("go build ./...", GO_MOD) });
   }
-  if (repo.has("Cargo.toml")) {
-    Object.assign(result, { test: found("cargo test", "Cargo.toml"), build: found("cargo build", "Cargo.toml") });
+  if (repo.has(CARGO_TOML)) {
+    Object.assign(result, { test: found("cargo test", CARGO_TOML), build: found("cargo build", CARGO_TOML) });
   }
   return result;
 }

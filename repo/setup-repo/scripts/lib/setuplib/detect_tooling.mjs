@@ -1,7 +1,11 @@
 import fs from "node:fs";
+const ESLINT = "eslint";
+const LEFTHOOK = "lefthook";
+const PACKAGE_JSON = "package.json";
+const PYPROJECT_TOML = "pyproject.toml";
 
 const LINTER_RULES = [
-  ["eslint", ["eslint.config.js", "eslint.config.mjs", "eslint.config.cjs", "eslint.config.ts", ".eslintrc",
+  [ESLINT, ["eslint.config.js", "eslint.config.mjs", "eslint.config.cjs", "eslint.config.ts", ".eslintrc",
     ".eslintrc.js", ".eslintrc.cjs", ".eslintrc.json", ".eslintrc.yml", ".eslintrc.yaml"]],
   ["prettier", [".prettierrc", ".prettierrc.json", ".prettierrc.js", ".prettierrc.yml", "prettier.config.js"]],
   ["biome", ["biome.json", "biome.jsonc"]],
@@ -16,10 +20,10 @@ const LINTER_RULES = [
   ["sonar", ["sonar-project.properties"]],
 ];
 const PYPROJECT_SECTIONS = [["ruff", "[tool.ruff"], ["black", "[tool.black"], ["pylint", "[tool.pylint"], ["flake8", "[flake8]"]];
-const PACKAGE_DEPENDENCIES = ["eslint", "prettier", "@biomejs/biome"];
+const PACKAGE_DEPENDENCIES = [ESLINT, "prettier", "@biomejs/biome"];
 const DEPENDENCY_NAMES = { "@biomejs/biome": "biome" };
-const HOOK_FILES = [[".husky", "husky"], ["lefthook.yml", "lefthook"], ["lefthook.yaml", "lefthook"],
-  [".lefthook.yml", "lefthook"], [".pre-commit-config.yaml", "pre-commit"]];
+const HOOK_FILES = [[".husky", "husky"], ["lefthook.yml", LEFTHOOK], ["lefthook.yaml", LEFTHOOK],
+  [".lefthook.yml", LEFTHOOK], [".pre-commit-config.yaml", "pre-commit"]];
 const HOOK_NAMES = ["pre-commit", "pre-push", "commit-msg", "prepare-commit-msg", "post-commit", "post-merge"];
 const BUILD_FILE_PATTERNS = ["build.gradle", "build.gradle.kts", "*/build.gradle", "*/build.gradle.kts", "pom.xml", "*/pom.xml"];
 const BUILD_FILE_LINTERS = ["detekt", "ktlint", "checkstyle"];
@@ -30,7 +34,7 @@ const MAX_RULES = [["max-params", 3], ["max-depth", 3], ["max-lines-per-function
 const RULE_NUMBER = /(?:max\s*:\s*|,\s*)(\d+)/;
 
 function packageDependencies(repo) {
-  const pkg = repo.has("package.json") ? repo.json("package.json") : {};
+  const pkg = repo.has(PACKAGE_JSON) ? repo.json(PACKAGE_JSON) : {};
   const deps = {};
   for (const key of ["dependencies", "devDependencies"]) Object.assign(deps, pkg[key] || {});
   return [pkg, deps];
@@ -56,11 +60,11 @@ export function detectLinters(repo) {
     if (hits.length) found.set(name, hits[0]);
   }
   for (const [linter, evidence] of buildFileLinters(repo)) setDefault(linter, evidence);
-  const pyproject = repo.has("pyproject.toml") ? repo.read("pyproject.toml") : "";
-  for (const [name, section] of PYPROJECT_SECTIONS) if (pyproject.includes(section)) setDefault(name, "pyproject.toml");
+  const pyproject = repo.has(PYPROJECT_TOML) ? repo.read(PYPROJECT_TOML) : "";
+  for (const [name, section] of PYPROJECT_SECTIONS) if (pyproject.includes(section)) setDefault(name, PYPROJECT_TOML);
   const [pkg, deps] = packageDependencies(repo);
-  for (const dep of PACKAGE_DEPENDENCIES) if (dep in deps) setDefault(DEPENDENCY_NAMES[dep] ?? dep, "package.json");
-  if ("eslintConfig" in pkg) setDefault("eslint", "package.json");
+  for (const dep of PACKAGE_DEPENDENCIES) if (dep in deps) setDefault(DEPENDENCY_NAMES[dep] ?? dep, PACKAGE_JSON);
+  if ("eslintConfig" in pkg) setDefault(ESLINT, PACKAGE_JSON);
   return [...found.entries()].sort(([a], [b]) => (a < b ? -1 : 1)).map(([name, evidence]) => ({ name, evidence }));
 }
 
@@ -97,7 +101,7 @@ export function detectHookSystems(repo) {
   for (const [item, label] of HOOK_FILES) if (repo.has(item)) systems.push({ name: label, detail: item });
   const [, deps] = packageDependencies(repo);
   if ("simple-git-hooks" in deps || repo.has(".simple-git-hooks.json")) {
-    systems.push({ name: "simple-git-hooks", detail: "package.json" });
+    systems.push({ name: "simple-git-hooks", detail: PACKAGE_JSON });
   }
   const found = nativeHooks(repo);
   for (const [kind, label] of [["foreign", "native"], ["wired", "native-wired"], ["own", "native-own"]]) {
@@ -107,8 +111,8 @@ export function detectHookSystems(repo) {
 }
 
 export function looseEslintRules(repo, linters) {
-  const config = (linters.find((item) => item.name === "eslint") ?? {}).evidence;
-  if (!config || config === "package.json") return [];
+  const config = (linters.find((item) => item.name === ESLINT) ?? {}).evidence;
+  if (!config || config === PACKAGE_JSON) return [];
   const text = repo.read(config);
   const loose = [];
   for (const [rule, limit] of MAX_RULES) {

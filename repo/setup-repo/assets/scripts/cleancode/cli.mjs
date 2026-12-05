@@ -5,7 +5,7 @@ import { GitError } from "./gitdiff.mjs";
 import { HELP, USAGE } from "./help.mjs";
 import { exitCode, headline, renderHuman, skippedJson, toJson } from "./report.mjs";
 import { analyzeAll } from "./runner.mjs";
-import { ConfigError, loadConfig, skipReason } from "./settings.mjs";
+import { loadOrNull, skipReason } from "./settings.mjs";
 import { changedTargets, fileOptions, rangeTargets, stagedTargets } from "./targets.mjs";
 
 const USAGE_ERROR = 2;
@@ -16,7 +16,7 @@ export function main(argv, env = process.env) {
   if (args === null) return USAGE_ERROR;
   const early = earlyExit(args, env);
   if (early !== null) return early;
-  const config = configOrFail(env);
+  const config = loadOrNull(env);
   if (config === null) return USAGE_ERROR;
   if (!hasMode(args)) return missingMode();
   return runChecked(args, config);
@@ -79,16 +79,6 @@ function parseOrFail(argv) {
   } catch (error) {
     if (!(error instanceof UsageError)) throw error;
     process.stderr.write(`${USAGE}code-quality-check.sh: error: ${error.message}\n`);
-    return null;
-  }
-}
-
-function configOrFail(env) {
-  try {
-    return loadConfig(env);
-  } catch (error) {
-    if (!(error instanceof ConfigError)) throw error;
-    process.stderr.write(`code-quality-check.sh: error: ${error.message}\n`);
     return null;
   }
 }

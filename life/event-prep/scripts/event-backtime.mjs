@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 import { parseArgs } from "node:util";
+import { exitUsage as usage } from "../../../shared/exit-usage.mjs";
+const STRING = "string";
 
 const DESCRIPTION = `Usage: event-backtime.mjs --start ISO --buffer-min N --drive-min N --load-min N --getready-min N [--prep-min N] [--stated LIST] [--text]
 Work backward from an event start to a chronological schedule.
@@ -14,11 +16,6 @@ const STEPS = [["buffer", "Arrive"], ["drive", "Depart"], ["load", "Load"], ["ge
 const ISO = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2})(?::(\d{2})(?::(\d{2})(?:[.,](\d{1,6}))?)?)?)?(Z|[+-]\d{2}(?::?\d{2})?)?$/i;
 
 const pad = (n, w = 2) => String(n).padStart(w, "0");
-
-function usage(message) {
-  process.stderr.write(`${message}\n`);
-  process.exit(2);
-}
 
 function normalizeOffset(raw) {
   if (!raw || /^z$/i.test(raw)) return raw ? "+00:00" : "";
@@ -62,9 +59,9 @@ function build(start, minutes, stated) {
 
 function parse() {
   const options = {
-    start: { type: "string" }, "buffer-min": { type: "string" }, "drive-min": { type: "string" },
-    "load-min": { type: "string" }, "getready-min": { type: "string" }, "prep-min": { type: "string", default: "0" },
-    stated: { type: "string", default: "" }, text: { type: "boolean" }, help: { type: "boolean", short: "h" },
+    start: { type: STRING }, "buffer-min": { type: STRING }, "drive-min": { type: STRING },
+    "load-min": { type: STRING }, "getready-min": { type: STRING }, "prep-min": { type: STRING, default: "0" },
+    stated: { type: STRING, default: "" }, text: { type: "boolean" }, help: { type: "boolean", short: "h" },
   };
   try {
     return parseArgs({ options, args: process.argv.slice(2) }).values;

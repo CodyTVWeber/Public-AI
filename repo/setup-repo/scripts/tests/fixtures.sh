@@ -80,6 +80,9 @@ fake_clone() {
   done
 }
 
+status_of() { jq -r --arg id "$2" '.checks[] | select(.id == $id) | .status' <<<"$1"; }
+apply_from_clone() { local t="$1"; shift; "$BOOTSTRAP" "$t" --apply --yes --skills-from "$clone" "$@" 2>/dev/null; }
+apply_skills_none() { local t="$1"; shift; "$BS" "$t" --apply --yes --skills none "$@" 2>/dev/null; }
 step_action() { jq -r --arg id "$2" '.steps[] | select(.id == $id) | .action' <<<"$1"; }
 step_ids() { jq -r '[.steps[].id] | join(" ")' <<<"$1"; }
 summary() { jq -r --arg k "$2" '.summary[$k]' <<<"$1"; }

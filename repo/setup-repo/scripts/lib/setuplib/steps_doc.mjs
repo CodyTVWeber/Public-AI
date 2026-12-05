@@ -4,6 +4,10 @@ import { Step, writeBytes } from "./plan_model.mjs";
 import { buildRecord, recordPath } from "./record.mjs";
 import { localDocStep } from "./steps_local.mjs";
 import { readText, splitlines } from "./util.mjs";
+const CLAUDE_MD = "CLAUDE.md";
+const AGENTS_MD = "AGENTS.md";
+const CREATE = "create";
+const AGENTS_DOC = "agents-doc";
 
 const POINTER_MAX_LINES = 3;
 const POINTER_TEXT = "@AGENTS.md\n";
@@ -16,23 +20,23 @@ function isPointer(text) {
 }
 
 const VENDOR_POINTERS = [
-  ["CLAUDE.md", "agents-doc:pointer"],
+  [CLAUDE_MD, "agents-doc:pointer"],
   ["GEMINI.md", "agents-doc:gemini"],
 ];
 
 function pickDoc(ctx) {
-  const agents = readText(ctx.dest("AGENTS.md"));
-  const claude = readText(ctx.dest("CLAUDE.md"));
-  if (agents !== null) return ["AGENTS.md", agents];
-  if (claude !== null && !isPointer(claude)) return ["CLAUDE.md", claude];
-  return ["AGENTS.md", null];
+  const agents = readText(ctx.dest(AGENTS_MD));
+  const claude = readText(ctx.dest(CLAUDE_MD));
+  if (agents !== null) return [AGENTS_MD, agents];
+  if (claude !== null && !isPointer(claude)) return [CLAUDE_MD, claude];
+  return [AGENTS_MD, null];
 }
 
 function pointerSteps(ctx) {
   const steps = [];
   for (const [name, id] of VENDOR_POINTERS) {
     if (readText(ctx.dest(name)) !== null) continue;
-    steps.push(new Step(id, "create", name, "pointer to AGENTS.md; rules live in AGENTS.md",
+    steps.push(new Step(id, CREATE, name, "pointer to AGENTS.md; rules live in AGENTS.md",
       { run: () => writeBytes(ctx.dest(name), Buffer.from(POINTER_TEXT), false) }));
   }
   return steps;
@@ -45,19 +49,19 @@ function mergeSection(current, section) {
 }
 
 export function docSteps(ctx) {
-  if (!ctx.on("agents-doc")) return [];
+  if (!ctx.on(AGENTS_DOC)) return [];
   if (ctx.local) return [localDocStep(ctx, renderSection(ctx))];
   const [name, current] = pickDoc(ctx);
   const updated = mergeSection(current, renderSection(ctx));
   const steps = [];
-  if (updated === current) steps.push(new Step("agents-doc", "skip", name, "AI guardrails section is current"));
+  if (updated === current) steps.push(new Step(AGENTS_DOC, "skip", name, "AI guardrails section is current"));
   else {
     const fresh = current === null || !current.includes(MARKER_BEGIN);
-    steps.push(new Step("agents-doc", current === null ? "create" : "merge", name,
+    steps.push(new Step(AGENTS_DOC, current === null ? CREATE : "merge", name,
       fresh ? "adds the AI guardrails section" : "refreshes the AI guardrails section",
       { run: () => writeBytes(ctx.dest(name), Buffer.from(updated), false) }));
   }
-  if (name === "AGENTS.md") steps.push(...pointerSteps(ctx));
+  if (name === AGENTS_MD) steps.push(...pointerSteps(ctx));
   return steps;
 }
 
@@ -67,7 +71,7 @@ export function manifestStep(ctx) {
   const shown = dest.startsWith(ctx.root) ? path.relative(ctx.root, dest) : dest;
   const current = readText(dest);
   if (current === text) return new Step("manifest", "skip", shown, "install record is current");
-  return new Step("manifest", current === null ? "create" : "merge", shown,
+  return new Step("manifest", current === null ? CREATE : "merge", shown,
     "records profile, features, source commit and file hashes for verify-repo.sh",
     { run: () => writeBytes(dest, Buffer.from(text), false) });
 }

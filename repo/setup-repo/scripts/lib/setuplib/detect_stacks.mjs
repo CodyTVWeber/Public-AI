@@ -1,5 +1,6 @@
 import path from "node:path";
 import { truthy } from "./util.mjs";
+const PACKAGE_JSON = "package.json";
 
 const LOCKFILES = [["pnpm-lock.yaml", "pnpm"], ["yarn.lock", "yarn"], ["bun.lockb", "bun"], ["bun.lock", "bun"],
   ["package-lock.json", "npm"], ["npm-shrinkwrap.json", "npm"]];
@@ -16,7 +17,7 @@ const MANIFESTS = [
 export const CODE_EXTENSIONS = new Set(["js", "jsx", "mjs", "cjs", "ts", "tsx", "py", "go", "rs", "java", "kt", "kts", "rb",
   "php", "cs", "swift", "scala", "c", "h", "cc", "cpp", "hpp"]);
 const TOP_LANGUAGES = 8;
-const MONOREPO_MANIFESTS = ["package.json", "pom.xml", "build.gradle", "build.gradle.kts", "go.mod",
+const MONOREPO_MANIFESTS = [PACKAGE_JSON, "pom.xml", "build.gradle", "build.gradle.kts", "go.mod",
   "pyproject.toml", "Cargo.toml", "composer.json"];
 const MONOREPO_MIN_DIRS = 2;
 const PACKAGE_DEPTH = 4;
@@ -38,9 +39,9 @@ export function languageCounts(repo) {
 }
 
 function nodeStack(repo) {
-  if (!repo.has("package.json")) return null;
+  if (!repo.has(PACKAGE_JSON)) return null;
   const manager = (LOCKFILES.find(([lock]) => repo.has(lock)) ?? [null, null])[1];
-  const evidence = ["package.json", ...LOCKFILES.map(([lock]) => lock).filter((lock) => repo.has(lock))];
+  const evidence = [PACKAGE_JSON, ...LOCKFILES.map(([lock]) => lock).filter((lock) => repo.has(lock))];
   return { name: "node", evidence, package_manager: manager };
 }
 
@@ -86,7 +87,7 @@ function packageDirs(repo) {
 
 export function detectMonorepo(repo) {
   const markers = [];
-  const pkg = repo.has("package.json") ? repo.json("package.json") : {};
+  const pkg = repo.has(PACKAGE_JSON) ? repo.json(PACKAGE_JSON) : {};
   if (truthy(pkg.workspaces)) markers.push("workspaces");
   markers.push(...WORKSPACE_FILES.filter(([name]) => repo.has(name)).map(([, label]) => label));
   const dirs = packageDirs(repo);

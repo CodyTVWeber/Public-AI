@@ -13,10 +13,9 @@ git -C "$tool" add -- .; git -C "$tool" commit -qm tool
 sha="$(git -C "$tool" rev-parse HEAD)"
 BS="$tool/setup-repo/scripts/bootstrap.sh"; VR="$tool/setup-repo/scripts/verify-repo.sh"
 rules="$tool/setup-repo/assets/rules"
-status_of() { jq -r --arg id "$2" '.checks[] | select(.id == $id) | .status' <<<"$1"; }
 drift_of() { jq -r --arg p "$2" '[.drift[] | select(.path == $p) | .status] | join(",")' <<<"$1"; }
 hash_of() { shasum -a 256 "$1" | cut -d' ' -f1; }
-apply() { local t="$1"; shift; "$BS" "$t" --apply --yes --skills none "$@" 2>/dev/null; }
+apply() { apply_skills_none "$@"; }
 
 a="$TMPROOT/target"; go_bare "$a"
 apply "$a" >/dev/null

@@ -1,13 +1,17 @@
 import { cpSync, existsSync, mkdirSync, readdirSync } from "node:fs";
 import { join } from "node:path";
+const AI_SETUP = "AI-setup";
+const SKILLS = "skills";
+const ASSETS = "assets";
+const PRIVACY_MD = "PRIVACY.md";
 
 const PACK_ROOT_SKIP = new Set([
   "docs",
   "site",
   "packages",
   "test-consumer",
-  "AI-setup",
-  "skills",
+  AI_SETUP,
+  SKILLS,
   "rules",
   "shared",
   "scripts",
@@ -15,14 +19,14 @@ const PACK_ROOT_SKIP = new Set([
   "node_modules",
 ]);
 
-const SKIP_DIRS = new Set(["node_modules", "assets", "references", "scripts", "experimental"]);
+const SKIP_DIRS = new Set(["node_modules", ASSETS, "references", "scripts", "experimental"]);
 const SKILL_FILE = "SKILL.md";
 
 export function projectMissingPath(from, to, rel) {
-  if (rel === "skills") projectSkills(from, join(to, "skills"));
+  if (rel === SKILLS) projectSkills(from, join(to, SKILLS));
   else if (rel === "rules") projectRules(from, join(to, "rules"));
-  else if (rel === "AI-setup") copyIfExists(join(from, "repo", "ai-setup"), join(to, "AI-setup"));
-  else if (rel === "PRIVACY.md") copyIfExists(join(from, "repo", "PRIVACY.md"), join(to, "PRIVACY.md"));
+  else if (rel === AI_SETUP) copyIfExists(join(from, "repo", "ai-setup"), join(to, AI_SETUP));
+  else if (rel === PRIVACY_MD) copyIfExists(join(from, "repo", PRIVACY_MD), join(to, PRIVACY_MD));
 }
 
 function copyIfExists(src, dest) {
@@ -51,12 +55,12 @@ function projectSkills(from, dest) {
 }
 
 function projectRules(from, dest) {
-  const image = join(from, "repo", "setup-repo", "assets", "rules");
+  const image = join(from, "repo", "setup-repo", ASSETS, "rules");
   if (existsSync(image)) {
     cpSync(image, dest, { recursive: true });
     return;
   }
-  const legacy = join(from, "skills", "repo", "setup-repo", "assets", "rules");
+  const legacy = join(from, SKILLS, "repo", "setup-repo", ASSETS, "rules");
   if (existsSync(legacy)) {
     cpSync(legacy, dest, { recursive: true });
     return;

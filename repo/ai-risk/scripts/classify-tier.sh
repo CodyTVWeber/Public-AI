@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+LOW_TESTS='low|tests only'
+
 usage() {
   cat <<'EOF'
 Usage: classify-tier.sh [base-ref] [-h|--help]
@@ -74,13 +76,13 @@ tier_tests() {
   lc="$(printf '%s' "$path" | tr '[:upper:]' '[:lower:]')"
   base="${lc##*/}"
   case "/$lc" in
-    */test/*|*/tests/*|*/__tests__/*|*/spec/*|*/specs/*|*/e2e/*|*/fixtures/*|*/__mocks__/*) echo "low|tests only"; return ;;
+    */test/*|*/tests/*|*/__tests__/*|*/spec/*|*/specs/*|*/e2e/*|*/fixtures/*|*/__mocks__/*) echo "$LOW_TESTS"; return ;;
   esac
   case "$path" in
-    *Test.*|*Tests.*) echo "low|tests only"; return ;;
+    *Test.*|*Tests.*) echo "$LOW_TESTS"; return ;;
   esac
   case "$base" in
-    *.test.*|*.spec.*|*_test.*|*_spec.*|test_*) echo "low|tests only"; return ;;
+    *.test.*|*.spec.*|*_test.*|*_spec.*|test_*) echo "$LOW_TESTS"; return ;;
   esac
   return 1
 }

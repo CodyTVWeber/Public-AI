@@ -9,14 +9,7 @@ trap 'rm -rf "$tmp"' EXIT
 pass=0
 fail=0
 
-check() {
-  if [ "$2" = "$3" ]; then
-    pass=$((pass + 1))
-  else
-    fail=$((fail + 1))
-    printf 'FAIL %s\n  want: %s\n  got:  %s\n' "$1" "$2" "$3" >&2
-  fi
-}
+. "$here/../../../../shared/tests/check.sh"
 
 git init -q -b main "$tmp/r"
 cd "$tmp/r"
