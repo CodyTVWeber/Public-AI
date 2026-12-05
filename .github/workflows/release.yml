@@ -161,6 +161,8 @@ jobs:
         run: bash packages/release-gate.sh rubygems oidc
       - if: ${{ steps.gate.outputs.result == 'publish' }}
         uses: rubygems/configure-rubygems-credentials@c6ca7f4bac0e29c9bde8eeae0a0a986b27efa05f
+        with:
+          owner: "${{ vars.RUBYGEMS_OWNER || '257491' }}"
       - if: ${{ steps.gate.outputs.result == 'publish' }}
         working-directory: packages/public-ai-gem
         run: gem push public-ai-install-*.gem
