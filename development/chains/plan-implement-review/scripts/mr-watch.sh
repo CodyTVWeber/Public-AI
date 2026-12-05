@@ -76,9 +76,9 @@ tick() {
   local n=$1 peek=$2 reset=$3 core extra snapshot file prev result wait
   core=$("$here/mr-state.sh" ${n:+"$n"}) || exit $?
   n=$(jq -r .number <<<"$core")
-  extra=$(extra_json "$n" | jq -c --argjson ours "$(ours_json "$(snapshot_file "$n")")" '. + {resolved_by_us: $ours}')
-  snapshot=$(snapshot_json "$core" "$extra")
   file=$(snapshot_file "$n")
+  extra=$(extra_json "$n" "$(ours_json "$file")")
+  snapshot=$(snapshot_json "$core" "$extra")
   [ "$reset" -eq 0 ] || rm -f "$file" "$(ours_file "$file")" "$(wait_file "$file")"
   prev=null
   [ ! -f "$file" ] || prev=$(cat "$file")
@@ -122,7 +122,7 @@ ours_json() {
 
 snapshot_file() {
   local dir=${PIR_WATCH_DIR:-$(git rev-parse --absolute-git-dir)/pir-watch}
-  mkdir -p "$dir"
+  [ -d "$dir" ] || mkdir -p "$dir"
   printf '%s/%s-%s.json\n' "$dir" "${PROJECT//\//_}" "$1"
 }
 

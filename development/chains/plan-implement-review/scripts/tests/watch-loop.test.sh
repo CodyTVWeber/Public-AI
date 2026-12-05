@@ -34,6 +34,15 @@ note() {
 }
 thread() { jq -nc --arg id "$1" --argjson n "$2" '{id: $id, individual_note: false, notes: [$n]}'; }
 write_threads() { printf '%s\n' "$@" | jq -sc . >"$stubs/discussions.json"; }
+wait_for_changes() {
+  local tries=0 seen
+  while [ "$tries" -lt 400 ]; do
+    seen=$(grep -c '"event":"change"' "$1" || true)
+    [ "$seen" -lt "$2" ] || return 0
+    tries=$((tries + 1))
+    sleep 0.05
+  done
+}
 events() { printf '%s\n' "$out" | jq -sc "$1"; }
 
 write_mr opened
@@ -82,9 +91,9 @@ write_mr opened
 write_threads "$(thread d1 "$(note 1)")"
 log="$tmp/loop.log"
 rm -rf "$PIR_WATCH_DIR"
-"$wl" --stack-from s2 --min 1 --max-running 1 --max-idle 1 --max-time 7 >"$log" &
+"$wl" --stack-from s2 --min 1 --max-running 1 --max-idle 1 --max-time 3 >"$log" &
 loop_pid=$!
-sleep 3
+wait_for_changes "$log" 2
 write_threads "$(thread d1 "$(note 1)")" "$(thread d2 "$(note 2)")"
 loop_rc=0
 wait "$loop_pid" || loop_rc=$?

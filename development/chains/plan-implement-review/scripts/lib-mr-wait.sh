@@ -17,18 +17,6 @@ check_seconds() {
   esac
 }
 
-pipeline_active() {
-  jq -e '.snapshot.pipeline.status | IN("running", "pending")' <<<"$1" >/dev/null
-}
-
-is_draft() {
-  jq -e '.snapshot.draft == true' <<<"$1" >/dev/null
-}
-
-changed_since_last() {
-  jq -e '.first or (.changes | length) > 0' <<<"$1" >/dev/null
-}
-
 previous_wait() {
   local file
   file=$(wait_file "$1")
@@ -36,15 +24,17 @@ previous_wait() {
 }
 
 next_wait_s() {
-  local prev=$1 min=$WAIT_MIN step=$WAIT_STEP running=$WAIT_MAX_RUNNING cap=$WAIT_MAX_IDLE
-  if is_draft "$2"; then
+  local prev=$1 min=$WAIT_MIN step=$WAIT_STEP running=$WAIT_MAX_RUNNING cap=$WAIT_MAX_IDLE draft changed active
+  read -r draft changed active < <(jq -r '[(.snapshot.draft == true), (.first or (.changes | length) > 0),
+    (.snapshot.pipeline.status | IN("running", "pending"))] | map(tostring) | join(" ")' <<<"$2")
+  if [ "$draft" = true ]; then
     min=$DRAFT_MIN step=$DRAFT_STEP running=$DRAFT_MAX_RUNNING cap=$DRAFT_MAX_IDLE
   fi
-  if changed_since_last "$2" || [ "$prev" -le 0 ]; then
+  if [ "$changed" = true ] || [ "$prev" -le 0 ]; then
     printf '%s' "$min"
     return 0
   fi
-  ! pipeline_active "$2" || cap=$running
+  [ "$active" != true ] || cap=$running
   prev=$((prev + step))
   [ "$prev" -le "$cap" ] || prev=$cap
   [ "$prev" -ge "$min" ] || prev=$min

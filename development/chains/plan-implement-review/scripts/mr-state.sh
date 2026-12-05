@@ -56,17 +56,31 @@ case "$n" in
 esac
 
 bot_re='(^|[-_.\[])bot($|[-_.0-9\]])|^(dependabot|renovate)'
+finish_jq='
+  def isbot: .bot or ((.author // "") | test($re; "i"));
+  (.threads | map(select(.resolved | not))) as $open
+  | .threads = {
+      human_unresolved: ($open | map(select(isbot | not) | {id, author, file, line, body})),
+      bot_count: ($open | map(select(isbot)) | length)}
+  | .next = (if .state != "open" then "done"
+             elif .pipeline.status == "failed" then "fix_ci"
+             elif (.threads.human_unresolved | length) > 0 then "reply_threads"
+             elif ((.behind_target // 0) > 0 or .conflicts) then "rebase_needed"
+             elif .pipeline.status == "success" then "done"
+             else "wait" end)'
 
 if [ "$FORGE" = gitlab ]; then
   mr=$(forge_cli glab api "projects/:id/merge_requests/$n?include_diverged_commits_count=true") || die 3 "glab failed for MR $n"
   pid=$(printf '%s' "$mr" | jq -r '(.head_pipeline // .pipeline // {}).id // empty')
-  jobs='[]'
+  jobs=''
   if [ -n "$pid" ]; then
-    jobs=$(forge_api "projects/:id/pipelines/$pid/jobs?per_page=100") || die 3 "glab failed for pipeline $pid"
+    jobs=$(forge_cli glab api --paginate "projects/:id/pipelines/$pid/jobs?per_page=100") || die 3 "glab failed for pipeline $pid"
   fi
-  disc=$(forge_api "projects/:id/merge_requests/$n/discussions?per_page=100") || die 3 "glab failed for discussions"
-  base=$(jq -n --argjson mr "$mr" --argjson jobs "$jobs" --argjson disc "$disc" '
-    ($mr.head_pipeline // $mr.pipeline // null) as $p
+  disc=$(forge_cli glab api --paginate "projects/:id/merge_requests/$n/discussions?per_page=100") || die 3 "glab failed for discussions"
+  base=$(jq -nc --argjson mr "$mr" --slurpfile jobs <(printf '%s' "$jobs") --slurpfile disc <(printf '%s' "$disc") --arg re "$bot_re" '
+    def norm: map(if type == "array" then . else [.] end) | add // [];
+    ($jobs | norm) as $jobs | ($disc | norm) as $disc
+    | ($mr.head_pipeline // $mr.pipeline // null) as $p
     | {number: $mr.iid,
        state: (if $mr.state == "merged" then "merged" elif $mr.state == "closed" then "closed" else "open" end),
        head_sha: $mr.sha,
@@ -87,7 +101,7 @@ if [ "$FORGE" = gitlab ]; then
                   bot: ($f.author.bot // false),
                   file: ($f.position.new_path // $f.position.old_path // null),
                   line: ($f.position.new_line // $f.position.old_line // null),
-                  body: ($f.body // "" | .[0:200])}))}')
+                  body: ($f.body // "" | .[0:200])}))} | '"$finish_jq"'')
 else
   owner=${PROJECT%%/*}
   repo=${PROJECT#*/}
@@ -101,7 +115,7 @@ else
   case "$behind" in
     "" | *[!0-9]*) behind=null ;;
   esac
-  base=$(jq -n --argjson pr "$pr" --argjson disc "$disc" --argjson behind "$behind" '
+  base=$(jq -nc --argjson pr "$pr" --argjson disc "$disc" --argjson behind "$behind" --arg re "$bot_re" '
     ($pr.statusCheckRollup // []) as $checks
     | ($checks | map(select(
         (.conclusion // "" | IN("FAILURE", "TIMED_OUT", "STARTUP_FAILURE", "ACTION_REQUIRED", "CANCELLED"))
@@ -127,18 +141,7 @@ else
                   bot: (($f.author.__typename // "") == "Bot"),
                   file: $t.path,
                   line: $t.line,
-                  body: ($f.body // "" | .[0:200])}))}')
+                  body: ($f.body // "" | .[0:200])}))} | '"$finish_jq"'')
 fi
 
-printf '%s' "$base" | jq -c --arg re "$bot_re" '
-  def isbot: .bot or ((.author // "") | test($re; "i"));
-  (.threads | map(select(.resolved | not))) as $open
-  | .threads = {
-      human_unresolved: ($open | map(select(isbot | not) | {id, author, file, line, body})),
-      bot_count: ($open | map(select(isbot)) | length)}
-  | .next = (if .state != "open" then "done"
-             elif .pipeline.status == "failed" then "fix_ci"
-             elif (.threads.human_unresolved | length) > 0 then "reply_threads"
-             elif ((.behind_target // 0) > 0 or .conflicts) then "rebase_needed"
-             elif .pipeline.status == "success" then "done"
-             else "wait" end)'
+printf '%s\n' "$base"

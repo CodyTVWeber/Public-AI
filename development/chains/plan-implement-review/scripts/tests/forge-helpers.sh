@@ -76,73 +76,75 @@ no_mutations() {
   fi
 }
 
+stub_show() { local d; IFS= read -r -d '' d <"$1" || true; printf '%s' "$d"; }
+
+glab() {
+  printf '%s\n' "$*" >>"$STUBS/calls.log"
+  if [ -f "$STUBS/cli.fail" ]; then
+    echo "auth error" >&2
+    return 1
+  fi
+  if [ -f "$STUBS/cli.down" ]; then
+    echo "read: connection reset by peer" >&2
+    return 1
+  fi
+  if [ -f "$STUBS/cli.flaky" ] && [ "$(stub_show "$STUBS/cli.flaky")" -gt 0 ]; then
+    echo $(($(stub_show "$STUBS/cli.flaky") - 1)) >"$STUBS/cli.flaky"
+    echo "read: connection reset by peer" >&2
+    return 1
+  fi
+  mr_file() {
+    local n=${1##*merge_requests/}
+    n=${n%%[!0-9]*}
+    if [ -f "$STUBS/mr-$n.json" ]; then echo "mr-$n.json"; else echo mr.json; fi
+  }
+  case "$*" in
+    *merge_requests/*/discussions*) stub_show "$STUBS/discussions.json" ;;
+    *merge_requests/*/approvals*) stub_show "$STUBS/approvals.json" ;;
+    *merge_requests/*/commits*) stub_show "$STUBS/commits.json" ;;
+    *commits/*/statuses*) stub_show "$STUBS/statuses.json" ;;
+    "api user") stub_show "$STUBS/user.json" ;;
+    *pipelines/*/jobs*) stub_show "$STUBS/jobs.json" ;;
+    *jobs/*/trace*) stub_show "$STUBS/trace.txt" ;;
+    *merge_requests/[0-9]*) stub_show "$STUBS/$(mr_file "$*")" ;;
+    *merge_requests\?*) stub_show "$STUBS/mr_list.json" ;;
+    *)
+      echo "unexpected: $*" >&2
+      return 1
+      ;;
+  esac
+}
+
+gh() {
+  printf '%s\n' "$*" >>"$STUBS/calls.log"
+  if [ -f "$STUBS/cli.fail" ]; then
+    echo "auth error" >&2
+    return 1
+  fi
+  if [ -f "$STUBS/cli.down" ]; then
+    echo "read: connection reset by peer" >&2
+    return 1
+  fi
+  if [ -f "$STUBS/cli.flaky" ] && [ "$(stub_show "$STUBS/cli.flaky")" -gt 0 ]; then
+    echo $(($(stub_show "$STUBS/cli.flaky") - 1)) >"$STUBS/cli.flaky"
+    echo "read: connection reset by peer" >&2
+    return 1
+  fi
+  case "$*" in
+    "pr list"*) stub_show "$STUBS/gh_list.json" ;;
+    "pr view"*) stub_show "$STUBS/gh_view.json" ;;
+    "api graphql"*) stub_show "$STUBS/gh_graphql.json" ;;
+    "api user") stub_show "$STUBS/user.json" ;;
+    "api repos/"*compare*) stub_show "$STUBS/compare.txt" ;;
+    "run view"*) stub_show "$STUBS/trace.txt" ;;
+    *)
+      echo "unexpected: $*" >&2
+      return 1
+      ;;
+  esac
+}
+
 make_stub_clis() {
   stub_bin
-  cat >"$tmp/bin/glab" <<'STUB'
-#!/usr/bin/env bash
-printf '%s\n' "$*" >>"$STUBS/calls.log"
-if [ -f "$STUBS/cli.fail" ]; then
-  echo "auth error" >&2
-  exit 1
-fi
-if [ -f "$STUBS/cli.down" ]; then
-  echo "read: connection reset by peer" >&2
-  exit 1
-fi
-if [ -f "$STUBS/cli.flaky" ] && [ "$(cat "$STUBS/cli.flaky")" -gt 0 ]; then
-  echo $(($(cat "$STUBS/cli.flaky") - 1)) >"$STUBS/cli.flaky"
-  echo "read: connection reset by peer" >&2
-  exit 1
-fi
-mr_file() {
-  local n=${1##*merge_requests/}
-  n=${n%%[!0-9]*}
-  if [ -f "$STUBS/mr-$n.json" ]; then echo "mr-$n.json"; else echo mr.json; fi
-}
-case "$*" in
-  *merge_requests/*/discussions*) cat "$STUBS/discussions.json" ;;
-  *merge_requests/*/approvals*) cat "$STUBS/approvals.json" ;;
-  *merge_requests/*/commits*) cat "$STUBS/commits.json" ;;
-  *commits/*/statuses*) cat "$STUBS/statuses.json" ;;
-  "api user") cat "$STUBS/user.json" ;;
-  *pipelines/*/jobs*) cat "$STUBS/jobs.json" ;;
-  *jobs/*/trace*) cat "$STUBS/trace.txt" ;;
-  *merge_requests/[0-9]*) cat "$STUBS/$(mr_file "$*")" ;;
-  *merge_requests\?*) cat "$STUBS/mr_list.json" ;;
-  *)
-    echo "unexpected: $*" >&2
-    exit 1
-    ;;
-esac
-STUB
-  cat >"$tmp/bin/gh" <<'STUB'
-#!/usr/bin/env bash
-printf '%s\n' "$*" >>"$STUBS/calls.log"
-if [ -f "$STUBS/cli.fail" ]; then
-  echo "auth error" >&2
-  exit 1
-fi
-if [ -f "$STUBS/cli.down" ]; then
-  echo "read: connection reset by peer" >&2
-  exit 1
-fi
-if [ -f "$STUBS/cli.flaky" ] && [ "$(cat "$STUBS/cli.flaky")" -gt 0 ]; then
-  echo $(($(cat "$STUBS/cli.flaky") - 1)) >"$STUBS/cli.flaky"
-  echo "read: connection reset by peer" >&2
-  exit 1
-fi
-case "$*" in
-  "pr list"*) cat "$STUBS/gh_list.json" ;;
-  "pr view"*) cat "$STUBS/gh_view.json" ;;
-  "api graphql"*) cat "$STUBS/gh_graphql.json" ;;
-  "api user") cat "$STUBS/user.json" ;;
-  "api repos/"*compare*) cat "$STUBS/compare.txt" ;;
-  "run view"*) cat "$STUBS/trace.txt" ;;
-  *)
-    echo "unexpected: $*" >&2
-    exit 1
-    ;;
-esac
-STUB
-  chmod +x "$tmp/bin/glab" "$tmp/bin/gh"
+  export -f stub_show glab gh
 }
