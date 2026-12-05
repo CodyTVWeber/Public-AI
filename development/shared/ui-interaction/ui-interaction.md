@@ -56,6 +56,7 @@ Also cover long text, a narrow width, and a reason when an action is unavailable
 |---|---|
 | empty | what is missing, why, and the one action that fills it |
 | loading | a skeleton in the shape of the content when that shape is known; a spinner only when it is not |
+| slow | Wait over 1 s: [perceived-wait](../../../engineering/speed-up/references/perceived-wait.md) |
 | error | what failed, how to retry, input kept |
 | success | the outcome, then a still state. One burst is enough. It does not loop |
 | long text | wraps. It does not spill off the screen |
