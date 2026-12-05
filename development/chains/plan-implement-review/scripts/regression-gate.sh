@@ -139,7 +139,7 @@ node_fallback() {
     if pkg_has_script "$s"; then parts+=("$runner $s"); break; fi
   done
   if pkg_has_script test && ! pkg_script_is_placeholder test; then parts+=("$runner test"); fi
-  accept_chain package.json "${parts[@]}"
+  accept_chain package.json ${parts[@]+"${parts[@]}"}
 }
 
 make_fallback() {
@@ -149,7 +149,7 @@ make_fallback() {
     make_has_target "$s" && parts+=("make $s")
   done
   if [[ ${#parts[@]} -eq 0 ]] && make_has_target check; then parts+=("make check"); fi
-  accept_chain Makefile "${parts[@]}"
+  accept_chain Makefile ${parts[@]+"${parts[@]}"}
 }
 
 maven_fallback() {
@@ -164,7 +164,7 @@ python_fallback() {
   python_tool_present ruff.toml ruff && parts+=("ruff check .")
   python_tool_present mypy.ini mypy && parts+=("mypy .")
   if pytest_present; then parts+=("pytest"); fi
-  accept_chain python "${parts[@]}"
+  accept_chain python ${parts[@]+"${parts[@]}"}
 }
 
 accept_chain() {
