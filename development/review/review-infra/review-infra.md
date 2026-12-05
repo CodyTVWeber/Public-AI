@@ -15,6 +15,7 @@ One stage of [review](../review/review.md). Findings: format per [review](../rev
 - Rollout and rollback path stated. Flag defaults off, has owner and removal point
 - Resource limits, health checks, timeouts, permissions least-privilege
 - Pipeline change cannot skip repo checks
+- Change grows pipeline, build, image, or rollout time: [speed-up](../../../engineering/speed-up/SKILL.md) ([ci](../../../engineering/speed-up/references/ci.md), [deployments](../../../engineering/speed-up/references/deployments.md), [builds](../../../engineering/speed-up/references/builds.md))
 
 ## Not here
 

@@ -13,7 +13,8 @@ One stage of [review](../review/review.md). Findings: format per [review](../rev
 - Shared mutable state guarded or removed. Lock order consistent. No blocking inside async paths
 - Retries: limits, backoff, idempotent targets. Timeouts on every wait
 - Queries and loops bounded: no N+1, `select *` on wide tables, full scans, unbounded lists
-- Caches: invalidation rule, size bound, stale-read answer
+- Caches: invalidation rule, size bound, stale-read answer. Batch, debounce, TTL sum within the freshness tolerance ([speed-up](../../../engineering/speed-up/references/batching.md))
+- Slow queries or calls: [speed-up database](../../../engineering/speed-up/references/database.md), [network](../../../engineering/speed-up/references/network.md)
 - Background work and queues handle duplicates, reordering, shutdown
 
 ## Not here

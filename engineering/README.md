@@ -7,4 +7,5 @@ Design and debugging method.
 | [codebase-design](codebase-design/SKILL.md) | Depth, seam, and interface |
 | [diagnosing-bugs](diagnosing-bugs/SKILL.md) | A gated loop for a bug that will not stay reproduced |
 | [easy-to-change](easy-to-change/SKILL.md) | One reason to change, one place |
+| [speed-up](speed-up/SKILL.md) | Measure, classify, fix the long pole, lock the gain |
 | [tdd](tdd/SKILL.md) | Failing test first, at a named seam |
