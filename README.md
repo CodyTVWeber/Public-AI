@@ -37,7 +37,7 @@ Stage manuals and every other name: [skills/CATALOG.md](skills/CATALOG.md).
 | This turn in another npm repo | `npm i -D public-ai-sync`, then [wire the consumer](packages/public-ai-sync/README.md#wire-a-consumer) |
 | Tracked copies / local profile / no npm | `skills/repo/setup-repo/scripts/detect-repo.sh <repo>`, then `bootstrap.sh <repo>` |
 
-Operator manual: [AGENTS.md](AGENTS.md). Rules: [rules/](rules/README.md).
+Operator manual: [AGENTS.md](AGENTS.md). Rules: [rules/](rules/README.md). Glossary: [docs/glossary.md](docs/glossary.md).
 
 ## How to use the skills
 

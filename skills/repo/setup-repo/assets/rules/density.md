@@ -24,7 +24,7 @@ Fewest tokens that still pick the correct action. Accuracy does not excuse lengt
 
 ## AI files (agents, human skims)
 
-Rules, skills, hooks, `AGENTS.md`, `CLAUDE.md`, prompts, templates.
+Rules, skills, hooks, lint, entry files, prompts, templates: instruction and enforcement.
 - Budget: skill body ≤ ~60 lines; rule ≤ ~40; one screen preferred
 - Not minified: keep headings, line breaks, real words; readable cold in one pass
 - Scripts own the detail (`--help`); the file names the script and when ([muscles-and-skeleton](muscles-and-skeleton.md))
