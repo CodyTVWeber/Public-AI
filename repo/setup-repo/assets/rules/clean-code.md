@@ -77,7 +77,6 @@ Generated code, type barrels, pure data tables, migrations, large fixtures. No m
 - Item 15 is `repository-naming` (warn) for a Kotlin or Java `*Repository` in a file that uses a Feign or HTTP client; the `fetch` / `find` / `get` verbs stay review judgment
 - Item 18 is `train-wreck` (warn) at 3 member hops (`a.b.c.d`, `a.getB().getC().getD()`). Two hops stay review judgment. A namespace (last hop PascalCase, earlier hops single lowercase words, no call) is skipped
 - Item 19 is `mutable-global` (warn): a Python `global` or `nonlocal`, a JavaScript module `let` or `var` assigned on another line, a Kotlin or Scala file-level `var`, a Java `static` field that is not `final`
-- A body that is one `if` with no `else`, once the function reaches 8 logic lines, is `guard-clause` (warn)
 - Judgment stays with review: item 11 (one definition per rule), 12 (names match docs), 14 and 18 below the script threshold, 17 (which reason, which second site). Item 13 is `lint-docs.sh`. Item 17 also loads the `easy-to-change` skill
 - Function length profiles (`CC_FUNC_SIZE` or repo-root `.func-size` line `size: a|b|c`; default `b`). `CC_FUNC_WARN` / `CC_FUNC_ERROR` override the pair
 
