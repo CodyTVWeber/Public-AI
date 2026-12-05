@@ -17,6 +17,16 @@ A copy goes stale; the source does not. Agents read the source before acting, ne
 | Owners | `CODEOWNERS`, tracker | Point at the file |
 | Code behavior | the code | [docs-current-or-dated](docs-current-or-dated.md): code before a doc |
 
+## Markdown files
+
+One claim lives in one file. Other `.md` files link; they do not paste. Same test as [easy-to-change](easy-to-change.md): one reason to change → one file. Split when two change reasons share a doc; not for length alone ([density](density.md)).
+
+| Signal | Do |
+|---|---|
+| Same guidance in two files | Keep the owner; replace the copy with a link |
+| One file, two change reasons | Split; each file owns its claim |
+| Index, skill, README, AGENTS | Point at the rule or skill; never restate its body |
+
 ## Keep a copy
 
 - Intent: why, scope, acceptance, tradeoffs
@@ -33,4 +43,4 @@ A copy goes stale; the source does not. Agents read the source before acting, ne
 ## Checks
 
 - `shared/lint-docs.sh` flags PR/MR ids beside status words in a plan-doc table row
-- Review: any copied status, id, or count → replace with a link
+- Review: any copied status, id, count, or guidance → replace with a link

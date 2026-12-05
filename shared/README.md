@@ -13,7 +13,7 @@ Canonical, repo-independent rules. Copy into any project's `.ai/rules/`, or boot
 | [deterministic-checks.md](deterministic-checks.md) | Scripts decide mechanical checks. AI judges only the gaps. | the scripts that file names |
 | [avoid-approval-commands.md](avoid-approval-commands.md) | Commands (and names shadowing them, e.g. `snap`) that prompt for approval; alternatives. | always |
 | [density.md](density.md) | Thinking, AI files, replies: fewest tokens that still pick the action; reply caps. | review |
-| [source-of-truth.md](source-of-truth.md) | Link or query facts with a cheap source; never copy ids, counts, status, or versions into docs. | `shared/lint-docs.sh`, review |
+| [source-of-truth.md](source-of-truth.md) | One claim per markdown file; link or query; never copy ids, counts, status, versions, or guidance into a second doc. | `shared/lint-docs.sh`, review |
 | [outline-hierarchy.md](outline-hierarchy.md) | Outlines: fewest words up top, specifics in subpoints; a parent is shorter than its children. | review |
 | [context-window.md](context-window.md) | Working context cap 200k tokens, checkpoint at ~150k; autocompact at the cap unless a closer instruction names another. | agent judgment |
 | [agent-neutral-names.md](agent-neutral-names.md) | Name generic assets for the job, not a vendor. | review |

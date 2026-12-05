@@ -83,7 +83,7 @@ The gate covers commit-like and push-like commands per the guard row. Not caught
 - Floors: [clean-code](shared/clean-code.md), [easy-to-change](shared/easy-to-change.md), [small-mrs](shared/small-mrs.md), [research-latest-main](shared/research-latest-main.md), [glossary-overloaded-terms](shared/glossary-overloaded-terms.md), [delegate-work](shared/delegate-work.md)
 - Default: do not implement. Plan (`write-plan` / `plan`), then load `implement` (spawns workers): [delegate-work](shared/delegate-work.md)
 - Thinking, AI files, replies: fewest tokens that pick the action: [density](shared/density.md); outlines: words grow with depth ([outline-hierarchy](shared/outline-hierarchy.md))
-- Queryable facts (PR/MR ids, counts, status, versions) stay at their source; link or query, never copy: [source-of-truth](shared/source-of-truth.md)
+- Queryable facts (PR/MR ids, counts, status, versions) stay at their source; markdown claims live in one file, others link: [source-of-truth](shared/source-of-truth.md)
 - Scripts, CI, hooks = skeleton; AI = muscles (glue and judgment): [muscles-and-skeleton](shared/muscles-and-skeleton.md)
 - Context cap 200000 tokens (200k), checkpoint at ~150k; autocompact at the cap unless a user message, skill, or repo rule names another: [context-window](shared/context-window.md)
 - Conversation with humans (chat, voice, email, tickets, comments; not PR-only): [conversation](shared/conversation.md)
