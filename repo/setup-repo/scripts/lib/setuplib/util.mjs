@@ -102,10 +102,6 @@ export function readJson(file) {
   }
 }
 
-export function relpath(target, base) {
-  return path.relative(base, target);
-}
-
 export function isMain(url) {
   return process.argv[1] !== undefined && url === pathToFileURL(fs.realpathSync(process.argv[1])).href;
 }
