@@ -37,12 +37,12 @@ Provider-agnostic. Prefer **connected background agents** over detached shell pr
 |------|-----|----------------|
 | **Orchestrator** | Agent that loaded this skill | Drive phases, **review**, **final regression**, stop conditions, user updates |
 | **Plan builder** | Default = orchestrator; override `plan-builder=...` | Write plan doc, commit, push, draft plan PR |
-| **Feature implementer** | **Background agent**, cheap/fast profile | Product code and **unit** tests from plan, lint, **commit often**; push only when user/orchestrator says |
-| **ATDD implementer** | **Background agent**, same cheap profile | Test-first from outside the app (`system` + `api`: UI, API, contracts). Writer=`atdd`. Not product code or unit tests |
-| **Script implementer** | **Background agent**, same cheap profile | Plan-folder manual verification scripts, in parallel with feature. Writer=`script` rows |
+| **Feature implementer** | **Background agent**, `fast` tier | Product code and **unit** tests from plan, lint, **commit often**; push only when user/orchestrator says |
+| **ATDD implementer** | **Background agent**, same tier | Test-first from outside the app (`system` + `api`: UI, API, contracts). Writer=`atdd`. Not product code or unit tests |
+| **Script implementer** | **Background agent**, same tier | Plan-folder manual verification scripts, in parallel with feature. Writer=`script` rows |
 
 - No `plan-builder` given → current agent is plan builder (no extra spawn).
-- No `implementer` given → cheap/fast for current stack. See selection in `references/implementers.md`.
+- No `implementer` given → tier per [pick-model](../../../../rules/pick-model.md). Selection: `references/implementers.md`.
 - Pyramid skip line or no Writer=`atdd`/`script` rows → do not spawn that role.
 - Implement phase: load `implement`. That skill spawns workers. Do not implement inline. Do not spawn workers outside it.
 - `/implement` alone: same. That skill covers every role the plan names by spawning, not by writing.
@@ -51,14 +51,14 @@ Provider-agnostic. Prefer **connected background agents** over detached shell pr
 
 | Role | Tier |
 |---|---|
-| planner, reviewer, orchestrator | `strong` |
-| implementer | `cheap` (`cheap-low` for mechanical plans: renames, docs, config, one file) |
+| planner, reviewer, orchestrator | `smart`, one long-lived agent |
+| implementer | `fast` (`low` effort for mechanical plans: renames, docs, config, one file) |
 | fixer | same tier and agent as launch |
 | host without subagents | run `scripts/run-implementer.sh` |
 
-Tier to model slug, spawn call, and CLI profile per host: [references/implementers.md](references/implementers.md). Explicit `implementer=<tier or profile id>` → that only.
+Choice, effort, and escalation: [pick-model](../../../../rules/pick-model.md). Spawn call and CLI profile per host: [references/implementers.md](references/implementers.md). Explicit `implementer=<tier or profile id>` → that only.
 
-**Rule:** never default implementer to the orchestrator's model when a cheaper tier exists. Implement phase = load `implement` (spawns). Never implement inline.
+**Rule:** never default implementer to the orchestrator's model. Implement phase = load `implement` (spawns). Never implement inline.
 
 ## Configuration (parse from user message)
 
@@ -66,7 +66,7 @@ Tier to model slug, spawn call, and CLI profile per host: [references/implemente
 
 | Key | Default | Notes |
 |-----|---------|-------|
-| `implementer` | `cheap` | tier or profile id ([implementers](references/implementers.md)) |
+| `implementer` | `fast` | tier or profile id ([implementers](references/implementers.md)) |
 | `plan-builder` | `self` | `self` = orchestrator; or profile id |
 | `max-rounds` | `3` | Implement attempts (not review count alone) |
 | `phases=` · `plan-only` / `implement-only` / `review-only` / `verify-only` | `plan,implement,review` | Contiguous run of `align`, `ticket` (optional), `plan`, `implement`, `review`, `verify`, `watch`, `deploy`, `monitor` (+ loop keys below). Aliases (`apir`, `apirw`, `apirvw`, `apirvwdm`, `atpir`, `atpirw`, `atpirvwdm`, `pi`, `ir`, `pir`, `pirvw`, …) in [plan-implement-review-watch](../plan-implement-review-watch/) |
@@ -86,7 +86,7 @@ State: `skills/development/chains/plan-implement-review/scripts/pir-state.sh ini
   "plan_pr": "https://...",
   "feat_branch": "feat/...",
   "implement_pr": "https://...",
-  "implementer_id": "cheap",
+  "implementer_id": "fast",
   "session_id": "...",
   "subagent_id": "...",
   "atdd_implementer_id": "...",
@@ -148,8 +148,8 @@ Skip if `implement-only`, or plan exists and user says use it.
 
 **Canonical:** [`write-plan`](../../plan/write-plan/write-plan.md) (also `/write-plan`). Don't fork a second plan workflow. Load and execute **write-plan**.
 
-1. `plan-builder=self` (default): orchestrator runs write-plan fully. Orchestrator runs on the `strong` tier.
-2. `plan-builder=<tier or profile id>`: spawn that as background agent with `write-plan.md` + user task. Wait for draft plan PR URL. A spawned planner uses the `strong` tier, never `cheap`.
+1. `plan-builder=self` (default): orchestrator runs write-plan fully. Orchestrator runs on the `smart` tier.
+2. `plan-builder=<tier or profile id>`: spawn that as background agent with `write-plan.md` + user task. Wait for draft plan PR URL. A spawned planner uses the `smart` tier, never `fast`, and stays alive to review.
 3. Success: `pir-state.sh set plan_path=… plan_branch=… plan_pr=…`.
 4. Respect project red lines: migrations immutable, no force-push through conflicts, approval before risky deploys.
 
@@ -158,7 +158,7 @@ Skip if `implement-only`, or plan exists and user says use it.
 When user assigns model tiers to roles, **orchestrator must not pre-digest substantive research itself**, even before Phase A starts, if it feeds the plan.
 
 - Orchestrator / cheap scouts may do narrow, mechanical fact-finding: grep a symbol, confirm file/endpoint exists, list call sites.
-- Planner (`strong` tier) must do anything needing synthesis or judgment: reconcile contradictory findings across repos, decide whether a code path is truly dead, check whether one endpoint supersedes another, cross-repo dead-code verification.
+- Planner (`smart` tier) must do anything needing synthesis or judgment: reconcile contradictory findings across repos, decide whether a code path is truly dead, check whether one endpoint supersedes another, cross-repo dead-code verification.
 - If orchestrator is weighing evidence, resolving a contradiction, or forming a verdict ("safe to remove" / "not superseded") instead of reporting a grep result → stop, hand that to planner.
 - Why: this reasoning *is* planning. Doing it solo with the wrong tier defeats the tier assignment and yields a plan the assigned planner never vetted.
 
@@ -180,7 +180,7 @@ Before every **feature** attempt (launch or resume): `skills/development/chains/
 
 ### Preferred: background agent (connected)
 
-1. Resolve the `cheap` tier (`cheap-low` for a mechanical plan) from [adapters](references/implementers.md#host-adapters). `strong` for hard implement only when asked.
+1. Run the pre-spawn check in [pick-model](../../../../rules/pick-model.md#before-every-spawn); map the tier through [adapters](references/implementers.md#host-adapters).
 2. **Round 1:** spawn a background subagent with:
    - Background mode. Orchestrator stays connected. Don't block chat forever without a wait handle.
    - Model and effort of the resolved tier. If effort can't be set on spawn, pass `reasoning_effort: medium` in prompt.
@@ -208,7 +208,7 @@ Project rules: repo forbids worktrees → parallel slices use `--mode clone`. Ot
 - "Ensure PR exists only if none; one PR with plan when possible (usually already open)"
 - "No product changes outside plan; flag plan gaps instead"
 - Project `AGENTS.md` / migration rules if present
-- "You are the cheap/fast implementer; keep changes minimal and plan-faithful"
+- "You are the fast implementer; keep changes minimal and plan-faithful"
 - `role=feature|atdd|script` (PIR sets this; standalone implement defaults to all roles the plan names)
 - Commit messages in repo's numbered format: `skills/development/chains/plan-implement-review/scripts/commit-msg.sh <branch> <item>...`
 - Work from tracker task → one **Implement rN** comment per `plan-implement-review/references/tracker-comments.md`. Comments only, never edit task.

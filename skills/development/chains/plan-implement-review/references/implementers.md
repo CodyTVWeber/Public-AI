@@ -1,18 +1,9 @@
 # Implementer tiers and host adapters
 
-Skills name capability tiers. This file maps tiers to host products: the only place vendor model slugs, spawn flags, and CLI flags live. Host data, vendor-named by design.
+Tier and effort per job: [pick-model](../../../../../rules/pick-model.md). Tier → model id per provider: [model-ids](../../../../../rules/model-ids.md). This file holds host spawn calls, spawn slugs, and CLI profiles. Host data, vendor-named by design.
 
-## Tiers
-
-| Tier | Role | Model class | Effort |
-|---|---|---|---|
-| `strong` | planner, reviewer, orchestrator | strongest available | host default |
-| `cheap` | implementer, fixer (same agent as launch) | cheap/fast | `medium` |
-| `cheap-low` | mechanical implementer: renames, docs, config, one file, no logic change | cheap/fast | `low` |
-
-- Never default the implementer to the orchestrator's model when a cheaper tier exists
 - Host without subagents → run `scripts/run-implementer.sh` (see Script profiles)
-- Hard work stays on `strong`. Two failed rounds at `medium` = plan unclear or task needs the orchestrator; hand back, never raise effort
+- Legacy tier names: `strong` = `smart`; `cheap` = `fast`; `cheap-low` = `fast` at `low` effort (script id `fast-low`)
 
 ## "Spawn" = connected background agent
 
@@ -24,14 +15,15 @@ Persist `subagent_id` (agent) and/or `session_id` (script) with `scripts/pir-sta
 
 ## Host adapters
 
-| Host | `strong` slug | `cheap` / `cheap-low` slug | Spawn | Resume | Skills dir |
+| Host | `smart` slug | `fast` slug | Spawn | Resume | Skills dir |
 |---|---|---|---|---|---|
 | Cursor/Grok | Task `cursor-grok-4.6-medium` | Task `composer-2.5` | `spawn_subagent` with `model`, `background: true`, `description: "[implementer] <topic> rN"`, `capability_mode` allowing edit + git | `spawn_subagent` + `resume_from: <subagent_id>`, same slug. Model switch fails with `MODEL_SWITCH_INCOMPATIBLE_AGENT` | `~/.grok/skills/` |
-| Claude | Sonnet or Opus | Haiku | Background agent / Task with model `haiku` | Resume the same agent | `~/.claude/skills/` |
-| Other | host's strongest | host's cheapest | host subagent API | same agent id | per host; [AI-setup](../../../../../AI-setup/README.md) |
+| Claude | per [model-ids](../../../../../rules/model-ids.md) | per [model-ids](../../../../../rules/model-ids.md) | Background agent / Task with `model` set to the tier's alias | Resume the same agent | `~/.claude/skills/` |
+| Other | per [model-ids](../../../../../rules/model-ids.md) | per [model-ids](../../../../../rules/model-ids.md) | host subagent API | same agent id | per host; [AI-setup](../../../../../AI-setup/README.md) |
 
-- Host cannot set effort on spawn → put `reasoning_effort: <tier effort>` in the agent prompt
-- Orchestrator model unknown → cheapest installed tier row; none → `run-implementer.sh`
+- `standard` on every host: per [model-ids](../../../../../rules/model-ids.md)
+- Host cannot set effort on spawn → put `reasoning_effort: <effort>` in the agent prompt
+- Orchestrator model unknown → first installed script profile for the tier; none → `run-implementer.sh`
 - Resume uses the same slug and effort as launch. Never change effort mid-session; a fresh agent after handoff may pick again
 
 ## Planner hosts
@@ -52,14 +44,15 @@ Data: [implementer-profiles.psv](implementer-profiles.psv), read by `scripts/run
 
 | Profile id (aliases) | Tier | CLI | Model | Effort |
 |---|---|---|---|---|
-| `composer-2.5` | `cheap` | `grok` | `grok-composer-2.5-fast` | host default |
-| `grok-medium` | `cheap` | `grok` | `grok-4.5` | `medium` |
-| `grok-low` (`grok-4.5-low`, `grok-4.5-low-effort`, `grok45-low`) | `cheap-low` | `grok` | `grok-4.5` | `low` |
-| `claude-haiku` | `cheap`, `cheap-low` | `claude` | `haiku` | host default |
-| `grok-4.5` | `strong` | `grok` | `grok-4.5` | host default |
-| `claude-sonnet` | `strong` | `claude` | `sonnet` | host default |
+| `composer-2.5` | `fast` | `grok` | `grok-composer-2.5-fast` | host default |
+| `grok-medium` | `fast` | `grok` | `grok-4.5` | `medium` |
+| `grok-low` (`grok-4.5-low`, `grok-4.5-low-effort`, `grok45-low`) | `fast-low` | `grok` | `grok-4.5` | `low` |
+| `claude-haiku` | `fast`, `fast-low` | `claude` | `haiku` | host default |
+| `claude-sonnet` | `standard` | `claude` | `sonnet` | host default |
+| `grok-4.5` | `smart` | `grok` | `grok-4.5` | host default |
+| `claude-opus` | `smart` | `claude` | `opus` | host default |
 
-- Ids are aliases of tiers. A tier picks the first table row whose CLI is installed. `strong` only when the user forces it
+- Ids are aliases of tiers; legacy tier names map as above. A tier picks the first table row whose CLI is installed. `smart` implementer only when the user forces it or [pick-model](../../../../../rules/pick-model.md) escalates
 - `.psv` rows: `profile|ids|tiers|cli|model|effort|effort_args` and `cli|name|base_args|launch_args|resume_args`. `{placeholder}` words with an empty value drop out. `PIR_EXTRA_ARGS` replaces `effort_args`
 - Check CLIs: `command -v grok`, `command -v claude`; list models with `grok models`
 - Skip a profile whose model id the CLI does not list
@@ -68,7 +61,7 @@ Data: [implementer-profiles.psv](implementer-profiles.psv), read by `scripts/run
 ## Selection
 
 1. User set `implementer=<tier or id>` → use it; error if CLI or model missing
-2. Else map the orchestrator host to its `cheap` adapter row; unknown host → first installed script profile in table order
+2. Else tier and effort from [pick-model](../../../../../rules/pick-model.md), mapped through the orchestrator host's adapter row; unknown host → first installed script profile for the tier
 3. Prefer background agent; script only as fallback
 4. Implementer is a separate agent or process from the orchestrator (isolation, resume)
 
@@ -76,9 +69,7 @@ Data: [implementer-profiles.psv](implementer-profiles.psv), read by `scripts/run
 
 | Rule | Value |
 |---|---|
-| Default effort | `medium` where the host sets effort |
-| `low` | `cheap-low` tier only |
-| `high` | Never auto-selected |
+| Effort | per [pick-model](../../../../../rules/pick-model.md); host default where the host sets none |
 | Context cap | 200k tokens per implementer agent. `implement` §Budget defines checkpoint |
 
 ## Worktrees
