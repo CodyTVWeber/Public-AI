@@ -80,7 +80,7 @@ c="$TMPROOT/unknown"; go_bare "$c"
 "$n/setup-repo/scripts/bootstrap.sh" "$c" --apply --yes --skills none >/dev/null 2>&1
 assert_eq "no source commit records unknown" "unknown" "$(jq -r .source_sha "$c/.ai/guardrails.json")"
 
-pub="$TMPROOT/pub"; real="$here/../../../../.."
+pub="$TMPROOT/pub"; real="$here/../../../.."
 mkdir -p "$pub/repo/ai-risk" "$pub/repo/guard/adapters/claude" "$pub/repo/setup-repo"
 cp "$real/repo/check-privacy.sh" "$real/repo/lib-privacy.sh" "$real/repo/install-hooks.sh" "$pub/repo/"
 cp "$real/repo/guard/git-approval-guard.sh" "$real/repo/guard/research-ref.sh" "$pub/repo/guard/"

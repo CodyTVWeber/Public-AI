@@ -64,14 +64,14 @@ function privacySteps(ctx) {
   if (!ctx.on("privacy")) return [];
   if (!ctx.publicRoot) return missingClone("privacy");
   const specs = [
-    ["check-privacy.sh", "repo/check-privacy.sh"],
-    ["lib-privacy.sh", "repo/lib-privacy.sh"],
-    ["install-hooks.sh", "repo/install-hooks.sh"],
-    ["lint/check-languages.sh", "shared/check-languages.sh"],
-    ["lint/check-db-outcome.sh", "shared/check-db-outcome.sh"],
-    ["lint/check-db-outcome.mjs", "shared/check-db-outcome.mjs"],
-  ].map(([name, from]) => ({
-    id: "privacy:" + name, path: "scripts/" + name, src: source(ctx, from), reason: PRIVACY_REASON }));
+    ["scripts/check-privacy.sh", "repo/check-privacy.sh"],
+    ["scripts/lib-privacy.sh", "repo/lib-privacy.sh"],
+    ["scripts/install-hooks.sh", "repo/install-hooks.sh"],
+    ["shared/check-languages.sh", "shared/check-languages.sh"],
+    ["shared/check-db-outcome.sh", "shared/check-db-outcome.sh"],
+    ["shared/check-db-outcome.mjs", "shared/check-db-outcome.mjs"],
+  ].map(([dest, from]) => ({
+    id: "privacy:" + path.basename(dest), path: dest, src: source(ctx, from), reason: PRIVACY_REASON }));
   return [...copySteps(ctx, specs), new Step("privacy:patterns", "manual", "scripts/check-privacy.sh", PATTERNS_HINT)];
 }
 
