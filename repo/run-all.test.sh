@@ -39,5 +39,26 @@ printf 'import test from "node:test";\ntest("bad", () => { throw new Error("x");
 "$runner" --fast >/dev/null 2>&1; assert_rc "a failing mjs test fails the run" 1 $?
 
 assert_contains "help documents the fast tier" "$("$runner" --help)" "--fast"
+assert_contains "help documents jobs" "$("$runner" --help)" "--jobs"
 "$runner" --bogus >/dev/null 2>&1; assert_rc "unknown flag is a usage error" 2 $?
+"$runner" --jobs 0 >/dev/null 2>&1; assert_rc "zero jobs is a usage error" 2 $?
+"$runner" --jobs x >/dev/null 2>&1; assert_rc "non-numeric jobs is a usage error" 2 $?
+
+rm "$tree/development/demo/bad.test.mjs"
+printf '#!/usr/bin/env bash\nsleep 2\necho ran-nap\n' > "$tree/shared/nap1.test.sh"
+cp "$tree/shared/nap1.test.sh" "$tree/shared/nap2.test.sh"
+start=$(date +%s)
+out="$("$runner" --fast --jobs 4 2>&1)"; rc=$?
+elapsed=$(( $(date +%s) - start ))
+assert_rc "parallel run passes" 0 $rc
+assert_contains "parallel run keeps test output" "$out" "ran-nap"
+assert_contains "parallel run counts every file" "$out" "5 test files, 0 failed, 0 skipped"
+[ "$elapsed" -lt 4 ]; assert_rc "parallel run overlaps sleeping tests" 0 $?
+
+printf '#!/usr/bin/env bash\nexit 1\n' > "$tree/shared/broken.test.sh"
+chmod +x "$tree/shared/broken.test.sh"
+out="$("$runner" --fast -j 4 2>&1)"; rc=$?
+assert_rc "parallel failure fails the run" 1 $rc
+assert_contains "parallel failure is named" "$out" "FAIL"
+assert_contains "parallel failure counted" "$out" "1 failed"
 finish
