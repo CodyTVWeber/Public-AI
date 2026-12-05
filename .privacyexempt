@@ -4,3 +4,5 @@ version ^scripts/tests/public-ai-sync
 version ^docs/plans/2026/11/2026-11-28_public-ai-sync
 version ^\.github/workflows/public-ai-sync
 ticket ^skills/development/plan/ticket/scripts/tests/
+version ^rules/model-ids\.md:
+version ^skills/repo/setup-repo/assets/rules/model-ids\.md:

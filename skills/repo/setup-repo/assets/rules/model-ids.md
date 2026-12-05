@@ -7,18 +7,18 @@ Tier → model per provider, for [pick-model](pick-model.md). IDs churn: check t
 | Anthropic | `smart` | `claude-opus-5-5` | `output_config.effort` | 2026-12-04 |
 | Anthropic | `standard` | `claude-sonnet-5-5` | `output_config.effort` | 2026-12-04 |
 | Anthropic | `fast` | `claude-haiku-5-5` | `output_config.effort` | 2026-12-04 |
-| OpenAI | `smart` | withheld: version-pin check | `reasoning.effort` | 2026-12-04 |
-| OpenAI | `standard` | withheld: version-pin check | `reasoning.effort` | 2026-12-04 |
+| OpenAI | `smart` | `gpt-6.2-astra` | `reasoning.effort` | 2026-12-04 |
+| OpenAI | `standard` | `gpt-6.2-sol` | `reasoning.effort` | 2026-12-04 |
 | OpenAI | `fast` | `gpt-6-luna` | `reasoning.effort` | 2026-12-04 |
 | Google | `smart` | `gemini-4-carbon` | thinking level | 2026-12-04 |
 | Google | `standard` | `gemini-4-neon` | thinking level | 2026-12-04 |
 | Google | `fast` | `gemini-4-hydrogen` | thinking level | 2026-12-04 |
-| xAI | `smart` | withheld: version-pin check | none listed | 2026-12-04 |
-| xAI | `standard` | withheld: version-pin check | none listed | Not verified: no tier labels; lowest listed price |
-| xAI | `fast` | withheld: version-pin check | none listed | Not verified: no small model listed |
-| Meta | `smart` | withheld: version-pin check | none listed | 2026-12-04 |
-| Meta | `standard` | withheld: version-pin check | none listed | 2026-12-04 |
-| Meta | `fast` | withheld: version-pin check | none listed | 2026-12-04 |
+| xAI | `smart` | `grok-4.7` | none listed | 2026-12-04 |
+| xAI | `standard` | `grok-4.3` | none listed | Not verified: no tier labels; lowest listed price |
+| xAI | `fast` | `grok-4.3` | none listed | Not verified: no small model listed |
+| Meta | `smart` | `muse-wonder-1.0` | none listed | 2026-12-04 |
+| Meta | `standard` | `muse-spark-1.3` | none listed | 2026-12-04 |
+| Meta | `fast` | `muse-ember-1.0` | none listed | 2026-12-04 |
 | Mistral | `smart` | `mistral-large-4-0` | none listed | 2026-12-04 |
 | Mistral | `standard` | `mistral-large-4-0` | none listed | Not verified: no current medium model; Medium 3.5 deprecated |
 | Mistral | `fast` | Mistral Small 4 | none listed | Not verified: API id not on the models page |
@@ -34,7 +34,6 @@ Tier → model per provider, for [pick-model](pick-model.md). IDs churn: check t
 
 - Anthropic: `claude-fable-5-2` sits above Opus for the hardest work; Claude Code alias `fable`
 - Meta: the Model API lists the Muse family; no Llama model there. Its `smart` model is preview
-- Withheld ids: `scripts/check-privacy.sh` blocks `name-N.N` tokens. Read them from Sources until a `version` line in `.privacyexempt` covers this file
 - Cursor and Claude Code spawn slugs and CLI profiles: [implementers](../skills/development/chains/plan-implement-review/references/implementers.md)
 
 ## Sources
