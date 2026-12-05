@@ -20,4 +20,4 @@ One stage of [review](../review/review.md). Findings: format per [review](../rev
 
 ## Not here
 
-Query speed at scale → review-concurrency (N+1, unbounded reads).
+Query speed at scale → review-concurrency (N+1, unbounded reads). Slow query or lock: [speed-up database](../../../engineering/speed-up/references/database.md).

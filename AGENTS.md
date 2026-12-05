@@ -92,6 +92,7 @@ The gate covers commit-like and push-like commands per the guard row. Not caught
 - Chase an issue to the root cause. Fix what this agent can. Exact human steps for the rest: [chase-root-cause](shared/chase-root-cause.md)
 - Every loop has an end time; unbounded only after `forever` twice: [loop-limits](shared/loop-limits.md)
 - Business-capability tree: top folders are spoken domains; nested folders inherit that context. Same part, 2 consumers → lift guideline into `shared/`; 3 → near-hard. No depth cap; a crowded folder → group deeper. Growing `shared/` is a smell; extract a generic kit (design system or other) once it has a shape. Agents lift, never sink: [business-capability-structure](shared/business-capability-structure.md)
+- Slow script, test, startup, pipeline, build, deploy, query, hook, or call: [speed-up](engineering/speed-up/SKILL.md)
 - Tests: suite shape, branch coverage, boundary values, speed: [tests](shared/tests.md). Group by the thing under test; short case names: [test-names](shared/test-names.md)
 - Verify every change on every system this agent can reach. Run tests and builds. Published artifacts: each registry serves that version. Deploys: the live system. Report evidence, not "done"
 - Scripts are Bash or JavaScript: [scripting-languages](shared/scripting-languages.md)

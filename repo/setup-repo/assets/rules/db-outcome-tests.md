@@ -14,4 +14,6 @@ Enforced by `shared/check-db-outcome.sh` on test files added or modified versus 
 
 Fails when a quoted string (single, double, or backtick) names one migration file: a path whose segments include `supabase/migrations/`, `db/migrations/`, `db/migrate/`, or `prisma/migrations/` and that ends in `.sql` with no `*` or `?` (a `../` or `./` prefix still counts), or a bare name of eight or more digits, then `_` or `-`, a stem, then `.sql`. Glob patterns such as `supabase/migrations/*.sql` do not fail. A directory read in the same file does not cancel a single-file quote.
 
+Slow database tests or queries: [speed-up database](../engineering/speed-up/references/database.md).
+
 Review: a path built without a filename literal may still be that bug; the script does not dataflow-analyze `join(dir, name)`.

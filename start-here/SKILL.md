@@ -27,6 +27,7 @@ Then run one skill.
 | PR is open | `watch` |
 | PR is merged | `deploy`, then `monitor` |
 | Bug will not stay reproduced | `diagnosing-bugs` |
+| Script, test, startup, pipeline, build, deploy, query, or hook is slow | `speed-up` |
 | Behavior change needs tests | `tdd` |
 | Module shape is the question | `codebase-design` |
 | A change is hard, or one reason touches many files | `easy-to-change` |

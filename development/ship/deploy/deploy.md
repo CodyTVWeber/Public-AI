@@ -36,6 +36,10 @@ One of, tied to the merge commit:
 
 Hand off `{commit, env, proof link or version, deployed_at}` to `monitor`; window starts at `deployed_at`. Proof missing → ask once. Never report an undeployed change as deployed.
 
+## Slow rollout
+
+Build, pull, health-check, or migration time: [speed-up deployments](../../../engineering/speed-up/references/deployments.md). Read-only here: report, never change.
+
 ## Failure
 
 Failed job name, URL, last ~80 log lines (`gh run view <id> --log-failed` · `glab api projects/:id/jobs/<id>/trace`, tail). Ask the human what to do. Never retry, re-run, rollback, revert, flag flip, or fix forward.
