@@ -1,0 +1,10 @@
+{
+  "name": "public-ai/installer",
+  "description": "Download the public AI pack",
+  "license": "MIT",
+  "bin": ["bin/public-ai-install"],
+  "scripts": {
+    "post-install-cmd": ["bash bin/public-ai-install"],
+    "post-update-cmd": ["bash bin/public-ai-install"]
+  }
+}

@@ -13,6 +13,15 @@ Repo-aware bootstrap. Reusable pieces ship in this skill; scripts read the repo,
 | Path | When |
 | --- | --- |
 | `npm i -D public-ai-sync` | npm consumer. Gitignored `.public-ai/`, root links. Wire CI, Husky, floors: [`packages/public-ai-sync/README.md`](../../packages/public-ai-sync/README.md) |
+| `PUBLIC_AI_DIR=<this checkout> packages/public-ai-sync/bin/install-public-ai.sh <consumer>` | Bash download |
+| `PUBLIC_AI_DIR=<this checkout> pip install -e packages/public-ai-python` then `public-ai-install <consumer>` | Python download |
+| `PUBLIC_AI_DIR=<this checkout> packages/public-ai-composer/bin/public-ai-install <consumer>` | Composer download |
+| `PUBLIC_AI_DIR=<this checkout> mvn -f packages/public-ai-maven/pom.xml exec:exec -DpublicAiConsumerDir=<consumer>` | Maven download |
+| Gradle resolves the Maven package, then the Bash launcher | Gradle download |
+| `PUBLIC_AI_DIR=<this checkout> go run -C packages/public-ai-go . <consumer>` | Go download |
+| `PUBLIC_AI_DIR=<this checkout> cargo run --manifest-path packages/public-ai-cargo/Cargo.toml -- <consumer>` | Cargo download |
+| `PUBLIC_AI_DIR=<this checkout>` then in `packages/public-ai-gem` run `gem build public-ai-install.gemspec` and `gem install --local` on the `.gem` that build writes, then `public-ai-install <consumer>` | RubyGems download |
+| `PUBLIC_AI_DIR=<this checkout> dotnet msbuild packages/public-ai-dotnet/PublicAiInstall.csproj -t:InstallPublicAi -p:PublicAiConsumerDir=<consumer>` | .NET download |
 | This skill's bootstrap | Tracked copies, `--profile local`, or no npm |
 
 npm consumer: install the package first, then Detect (this playbook) only for the linter merge. CI template: `assets/ci/github-ai-guardrails-npm.yml`. Hook calls: `repo/setup-repo/assets/scripts/check-clean-code.sh` and `pre-push-gate.sh` (not `scripts/clean-code/`).

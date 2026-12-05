@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "public-ai-python"
+version = "0"
+description = "Download the public AI pack"
+
+[project.scripts]
+public-ai-install = "public_ai_install:main"
+
+[tool.setuptools]
+py-modules = ["public_ai_install"]

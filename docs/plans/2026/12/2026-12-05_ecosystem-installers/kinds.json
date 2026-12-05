@@ -1,0 +1,4 @@
+{
+  "kinds": ["script"],
+  "reason": "ecosystem install tests and no-registry-publish guard"
+}

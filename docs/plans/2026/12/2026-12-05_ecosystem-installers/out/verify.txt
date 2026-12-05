@@ -1,0 +1,3 @@
+FAIL ecosystem-install.test.sh
+FAIL public-ai-sync-consumer.test.sh
+PASS no-registry-publish

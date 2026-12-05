@@ -1,0 +1,43 @@
+cat: /agent/repos/Public-AI/packages/test-consumer/package.json: No such file or directory
+cat: /agent/repos/Public-AI/packages/test-consumer/.gitignore: No such file or directory
+FAIL: npm install in test-consumer
+      expected rc 0, got 254
+cat: /agent/repos/Public-AI/packages/test-consumer/ai-source/AGENTS.md: No such file or directory
+cat: /agent/repos/Public-AI/packages/test-consumer/.public-ai/AGENTS.md: No such file or directory
+cat: /agent/repos/Public-AI/packages/test-consumer/ai-source/rules/sample.md: No such file or directory
+cat: /agent/repos/Public-AI/packages/test-consumer/.public-ai/rules/sample.md: No such file or directory
+FAIL: skills/demo/SKILL.md missing
+FAIL: scripts/lint missing from target
+grep: /agent/repos/Public-AI/packages/test-consumer/.gitignore: No such file or directory
+FAIL: gitignore missing /.public-ai/
+FAIL: AGENTS.md not linked at consumer root
+FAIL: AGENTS.md link
+      expected '.public-ai/AGENTS.md', got ''
+FAIL: configured vendor entry link
+      expected '.public-ai/SAMPLE.md', got ''
+grep: /agent/repos/Public-AI/packages/test-consumer/.gitignore: No such file or directory
+FAIL: gitignore missing /SAMPLE.md
+FAIL: scripts should be a real directory
+FAIL: scripts/lint not linked
+FAIL: .claude should be a real directory
+FAIL: .claude/settings.json not linked
+grep: /agent/repos/Public-AI/packages/test-consumer/.gitignore: No such file or directory
+FAIL: gitignore missing /scripts/lint
+grep: /agent/repos/Public-AI/packages/test-consumer/.gitignore: No such file or directory
+FAIL: gitignore missing /.claude/settings.json
+grep: /agent/repos/Public-AI/packages/test-consumer/package.json: No such file or directory
+FAIL: npm script public-ai:code-quality missing
+cp: cannot stat '/agent/repos/Public-AI/packages/test-consumer/ai-source': No such file or directory
+/agent/repos/Public-AI/packages/public-ai-sync/test/public-ai-sync-consumer.test.sh: line 48: /tmp/tmp.0gcWrateA5/later/rules/sample.md: No such file or directory
+/agent/repos/Public-AI/packages/public-ai-sync/test/public-ai-sync-consumer.test.sh: line 49: /tmp/tmp.0gcWrateA5/later/rules/extra.md: No such file or directory
+FAIL: second sync
+      expected rc 0, got 1
+/agent/repos/Public-AI/packages/public-ai-sync/test/public-ai-sync-consumer.test.sh: line 56: /agent/repos/Public-AI/packages/test-consumer/.public-ai/rules/sample.md: No such file or directory
+FAIL: sample replaced
+      expected 'later-body', got ''
+/agent/repos/Public-AI/packages/public-ai-sync/test/public-ai-sync-consumer.test.sh: line 57: /agent/repos/Public-AI/packages/test-consumer/.public-ai/rules/extra.md: No such file or directory
+FAIL: extra landed
+      expected 'extra-body', got ''
+public-ai-sync-consumer.test.sh: 3 passed, 18 failed
+/agent/repos/Public-AI/packages/public-ai-sync/test/public-ai-sync-consumer.test.sh: line 14: /agent/repos/Public-AI/packages/test-consumer/package.json: No such file or directory
+/agent/repos/Public-AI/packages/public-ai-sync/test/public-ai-sync-consumer.test.sh: line 15: /agent/repos/Public-AI/packages/test-consumer/.gitignore: No such file or directory
