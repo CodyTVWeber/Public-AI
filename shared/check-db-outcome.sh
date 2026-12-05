@@ -29,4 +29,13 @@ case "${1:-}" in
     }
     ;;
 esac
+
+staged_has_test() {
+  git diff --cached --name-only --diff-filter=ACM \
+    | grep -Eq '(^|/)[^/]*(\.(test|spec)|_test)\.(js|jsx|ts|tsx|mjs|cjs|go|py)$'
+}
+
+if [ "${1:-}" = "--staged" ] && ! staged_has_test; then
+  exit 0
+fi
 exec node "$here/check-db-outcome.mjs" "$@"

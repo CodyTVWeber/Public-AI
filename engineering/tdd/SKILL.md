@@ -28,6 +28,8 @@ One slice: one failing test, the least code that passes, repeat.
 
 Name the test per [test-names](../../shared/test-names.md): group = the seam, case = the slice.
 
+Shape, coverage, and cost: [tests](../../shared/tests.md). A unit test does not boot the application.
+
 A rename that breaks a seam test means the test was on the wrong boundary.
 
 ## Where tests go

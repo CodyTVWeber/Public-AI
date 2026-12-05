@@ -21,6 +21,21 @@ while [ $# -gt 0 ]; do
 done
 [ -n "$root" ] || root="$(git rev-parse --show-toplevel 2>/dev/null)" || { usage >&2; exit 2; }
 
+LINK_AWK='
+FNR == 1 { fenced = 0 }
+/^[[:space:]]*```/ { fenced = !fenced; next }
+fenced { next }
+{
+  line = $0
+  gsub(/`[^`]*`/, "", line)
+  while (match(line, /\]\([^) ]+\)/)) {
+    target = substr(line, RSTART + 2, RLENGTH - 3)
+    print FILENAME "\t" target
+    line = substr(line, RSTART + RLENGTH)
+  }
+}
+'
+
 scan_roots() {
   [ -d "$root/shared" ] && printf '%s\0' "$root/shared"
   for domain in development repo understand writing life engineering experimental start-here; do
@@ -28,21 +43,32 @@ scan_roots() {
   done
 }
 
+markdown_files() {
+  local tree roots=()
+  while IFS= read -r -d '' tree; do
+    roots+=("$tree")
+  done < <(scan_roots)
+  [ ${#roots[@]} -eq 0 ] && return 0
+  find "${roots[@]}" -type f -name '*.md' -not -path '*/setup-repo/assets/*' -print0 2>/dev/null
+}
+
+files=()
+while IFS= read -r -d '' file; do
+  files+=("$file")
+done < <(markdown_files | sort -z)
+
 bad=0
-while IFS= read -r -d '' tree; do
-  while IFS= read -r -d '' file; do
-    dir="$(dirname "$file")"
-    while IFS= read -r target; do
-      path="${target%%#*}"
-      [ -n "$path" ] || continue
-      case "$path" in
-        http://*|https://*|mailto:*|*'<'*|*'{'*|*'$'*|*'*'*|*YYYY*) continue ;;
-      esac
-      if [ ! -e "$dir/$path" ]; then
-        printf 'check-links: %s -> %s\n' "${file#"$root"/}" "$target" >&2
-        bad=1
-      fi
-    done < <(awk '/^[[:space:]]*```/{f=!f; next} !f{gsub(/`[^`]*`/,""); s=$0; while (match(s, /\]\([^) ]+\)/)) {print substr(s, RSTART+2, RLENGTH - 3); s=substr(s, RSTART+RLENGTH)}}' "$file")
-  done < <(find "$tree" -type f -name '*.md' -not -path '*/setup-repo/assets/*' -print0 2>/dev/null)
-done < <(scan_roots)
+[ ${#files[@]} -eq 0 ] && exit 0
+while IFS=$'\t' read -r file target; do
+  [ -n "$file" ] || continue
+  path="${target%%#*}"
+  [ -n "$path" ] || continue
+  case "$path" in
+    http://*|https://*|mailto:*|*'<'*|*'{'*|*'$'*|*'*'*|*YYYY*) continue ;;
+  esac
+  if [ ! -e "${file%/*}/$path" ]; then
+    printf 'check-links: %s -> %s\n' "${file#"$root"/}" "$target" >&2
+    bad=1
+  fi
+done < <(awk "$LINK_AWK" "${files[@]}")
 exit "$bad"

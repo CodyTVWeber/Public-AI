@@ -6,7 +6,7 @@ new_tmp
 
 tree="$TMPROOT/tree"
 mkdir -p "$tree/repo/setup-repo/scripts" "$tree/shared" "$tree/scripts" "$tree/mirror/rules" "$tree/mirror/scripts"
-cp "$here/../../repo/setup-repo/scripts/check-copies.sh" "$tree/repo/setup-repo/scripts/"
+cp "$here/../check-copies.sh" "$tree/repo/setup-repo/scripts/"
 sync="$tree/repo/setup-repo/scripts/check-copies.sh"
 printf 'shared/*.md\tmirror/rules/\n!shared/README.md\nscripts/tool.sh\tmirror/scripts/tool.sh\n' > "$tree/repo/setup-repo/scripts/copies.list"
 
@@ -49,5 +49,5 @@ out="$("$sync")"; assert_contains "missing canonical named" "$out" "canonical fi
 rm "$tree/repo/setup-repo/scripts/copies.list"
 "$sync" >/dev/null 2>&1; assert_rc "missing manifest is usage error" 2 $?
 
-"$here/../../repo/setup-repo/scripts/check-copies.sh" >/dev/null; assert_rc "this repo's copies are in sync" 0 $?
+"$here/../check-copies.sh" >/dev/null; assert_rc "this repo's copies are in sync" 0 $?
 finish

@@ -27,61 +27,174 @@ list="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/copies.list"
 
 drift=()
 wanted=()
-note() { drift+=("$(jq -cn --arg f "$1" --arg i "$2" '{file:$f,issue:$i}')"); }
+froms=()
+tos=()
+excludes=$'\n'
+dirs=()
 
-excluded() {
-  grep -qxF -- "!$1" "$list"
+note() { drift+=("$1"$'\t'"$2"); }
+
+is_excluded() {
+  local rest="${excludes#*$'\n'}" line
+  while [ -n "$rest" ]; do
+    line="${rest%%$'\n'*}"
+    [ "$line" = "$1" ] && return 0
+    [ "$rest" = "$line" ] && return 1
+    rest="${rest#*$'\n'}"
+  done
+  return 1
 }
 
-sync_pair() {
+queue() {
+  froms+=("$1")
+  tos+=("$2")
+  wanted+=("$2")
+}
+
+copy_over() {
+  mkdir -p "$(dirname "$root/$2")"
+  cp "$root/$1" "$root/$2"
+}
+
+digest_lines() {
+  if command -v sha256sum >/dev/null 2>&1; then
+    sha256sum -- "$@"
+  elif command -v shasum >/dev/null 2>&1; then
+    shasum -a 256 -- "$@"
+  else
+    return 1
+  fi
+}
+
+classify_pair() {
   local from="$1" to="$2"
-  wanted+=("$to")
   if [ ! -f "$root/$from" ]; then
     note "$from" "canonical file missing"
   elif [ ! -f "$root/$to" ]; then
     note "$to" "missing copy of $from"
-  elif ! cmp -s "$root/$from" "$root/$to"; then
-    note "$to" "differs from $from"
+    [ "$fix" -eq 1 ] && copy_over "$from" "$to"
   else
-    return 0
+    both_from+=("$from")
+    both_to+=("$to")
   fi
-  [ "$fix" -eq 1 ] && [ -f "$root/$from" ] && { mkdir -p "$(dirname "$root/$to")"; cp "$root/$from" "$root/$to"; }
-  return 0
+}
+
+write_pairs() {
+  local i from to
+  abs=()
+  : > "$work/pairs"
+  for i in "${!both_from[@]}"; do
+    from="${both_from[$i]}"
+    to="${both_to[$i]}"
+    abs+=("$root/$from" "$root/$to")
+    printf '%s\t%s\t%s\t%s\n' "$root/$from" "$root/$to" "$from" "$to" >> "$work/pairs"
+  done
+}
+
+note_drifts() {
+  local to from
+  while IFS=$'\t' read -r to from; do
+    note "$to" "differs from $from"
+    [ "$fix" -eq 1 ] && copy_over "$from" "$to"
+  done
+}
+
+content_drift() {
+  local lines
+  [ ${#both_from[@]} -eq 0 ] && return 0
+  write_pairs
+  if ! lines="$(digest_lines "${abs[@]}")"; then cmp_pairs; return 0; fi
+  printf '%s\n' "$lines" > "$work/hashes"
+  note_drifts < <(awk '
+    NR == FNR { hash[substr($0, 67)] = substr($0, 1, 64); next }
+    { split($0, a, "\t"); if (hash[a[1]] != hash[a[2]]) print a[4] "\t" a[3] }
+  ' "$work/hashes" "$work/pairs")
+}
+
+cmp_pairs() {
+  local i from to
+  for i in "${!both_from[@]}"; do
+    from="${both_from[$i]}"
+    to="${both_to[$i]}"
+    cmp -s "$root/$from" "$root/$to" && continue
+    note "$to" "differs from $from"
+    [ "$fix" -eq 1 ] && copy_over "$from" "$to"
+  done
 }
 
 expand_glob() {
-  local pattern="$1" dir="$2" f
+  local pattern="$1" dir="$2" f rel
   for f in "$root"/$pattern; do
     [ -f "$f" ] || continue
-    excluded "${f#"$root"/}" || sync_pair "${f#"$root"/}" "$dir$(basename "$f")"
-  done
-}
-
-find_orphans() {
-  local dir="$1" f rel
-  for f in "$root/$dir"*; do
-    [ -f "$f" ] || continue
     rel="${f#"$root"/}"
-    printf '%s\n' "${wanted[@]+"${wanted[@]}"}" | grep -qxF -- "$rel" && continue
-    note "$rel" "copy has no canonical source"
-    [ "$fix" -eq 1 ] && rm "$f"
+    is_excluded "$rel" && continue
+    queue "$rel" "$dir$(basename "$f")"
+  done
+  dirs+=("$dir")
+}
+
+list_present() {
+  local dir f
+  : > "$work/present"
+  for dir in "${dirs[@]+"${dirs[@]}"}"; do
+    for f in "$root/$dir"*; do
+      [ -f "$f" ] || continue
+      printf '%s\n' "${f#"$root"/}" >> "$work/present"
+    done
   done
 }
 
-dirs=()
-while IFS=$'\t' read -r canonical copy; do
-  case "$canonical" in ""|'!'*) continue ;; esac
+scan_orphans() {
+  local rel
+  list_present
+  [ -s "$work/present" ] || return 0
+  printf '%s\n' "${wanted[@]+"${wanted[@]}"}" > "$work/wanted"
+  if [ -s "$work/wanted" ]; then
+    orphans="$(awk 'NR == FNR { w[$0] = 1; next } $0 != "" && !($0 in w)' "$work/wanted" "$work/present")"
+  else
+    orphans="$(cat "$work/present")"
+  fi
+  while IFS= read -r rel; do
+    [ -n "$rel" ] || continue
+    note "$rel" "copy has no canonical source"
+    [ "$fix" -eq 1 ] && rm "$root/$rel"
+  done <<< "$orphans"
+}
+
+emit_drift() {
+  if [ ${#drift[@]} -eq 0 ]; then
+    echo '{"drift":[]}'
+    return 0
+  fi
+  printf '%s\n' "${drift[@]}" | jq -Rnc '[inputs | select(length > 0) | split("\t") | {file:.[0], issue:(.[1:] | join("\t"))}] | {drift:.}'
+}
+
+while IFS=$'\t' read -r canonical _; do
   case "$canonical" in
-    *'*'*) expand_glob "$canonical" "$copy"; dirs+=("$copy") ;;
-    *) sync_pair "$canonical" "$copy" ;;
+    '!'*) excludes="$excludes${canonical#!}"$'\n' ;;
   esac
 done < "$list"
-for d in "${dirs[@]+"${dirs[@]}"}"; do find_orphans "$d"; done
 
-if [ ${#drift[@]} -eq 0 ]; then
-  echo '{"drift":[]}'
-  exit 0
-fi
-printf '%s\n' "${drift[@]}" | jq -sc '{drift: .}'
+both_from=()
+both_to=()
+while IFS=$'\t' read -r canonical copy; do
+  case "$canonical" in
+    ""|'!'*) continue ;;
+  esac
+  case "$canonical" in
+    *'*'*) expand_glob "$canonical" "$copy" ;;
+    *) queue "$canonical" "$copy" ;;
+  esac
+done < "$list"
+
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
+for i in "${!froms[@]}"; do
+  classify_pair "${froms[$i]}" "${tos[$i]}"
+done
+content_drift
+scan_orphans
+emit_drift
+[ ${#drift[@]} -eq 0 ] && exit 0
 [ "$fix" -eq 1 ] && exit 0
 exit 1
