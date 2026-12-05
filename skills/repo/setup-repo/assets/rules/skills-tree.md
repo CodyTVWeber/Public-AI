@@ -1,8 +1,8 @@
 # Skills tree
 
-Inherits [business-capability-structure](business-capability-structure.md): spoken domains at the top, nested folders narrower, agents lift and never sink. Names domains, nodes, and edges only.
+Inherits [business-capability-structure](business-capability-structure.md): spoken domains at the pack root, nested folders narrower, agents lift and never sink. Placement of rules and checks follows the parent count ([business-capability-structure](business-capability-structure.md#dry)). Names domains, nodes, and edges only.
 
-| Domain | Nodes under `skills/` |
+| Domain | Nodes |
 |---|---|
 | `development` | `plan` · `build` · `review` · `ship` · `shared` · `chains` · `intake` (each holds skills) |
 | `repo` | repo guardrails, risk tier and merge policy, session learnings |
@@ -14,7 +14,7 @@ Inherits [business-capability-structure](business-capability-structure.md): spok
 
 - `plan` holds `align` → `ticket` → `write-plan`; `ticket` runs only when no ticket exists
 - `intake` is the core in this folder. Sub-intakes `intake-logs`, `intake-bugs`, `intake-ci` print a signal. A full recreate routes to `plan`. A thin issue routes to `align`. Greenfield writes `index.html`, `app.css`, and `app.js` before either route
-- Edges: sub-intakes → `intake`; `intake` → `align`, `plan`, or `ticket` (triage path); `chains` → `plan`, `build`, `review`, `ship`; `review`, `ship` → `build/verify-change` (proof); `development` → `rules/`
+- Edges: sub-intakes → `intake`; `intake` → `align`, `plan`, or `ticket` (triage path); `chains` → `plan`, `build`, `review`, `ship`; `review`, `ship` → `build/verify-change` (proof); `development` → pack `shared/` and domain-local rules beside the skill or check that loads them
 - Bundles (manifest `bundles`, e.g. `assistant`) cut across domains; members stay in their domain folder ([CATALOG](../skills/CATALOG.md#bundles))
 - Skill name = directory name = frontmatter `name`. The parent path is not part of the name
 - Each group folder has a `README.md`: one line per child; `start-here` stays at the top (router, not a domain)
