@@ -106,9 +106,9 @@ Runtime change: a **Verification** section. Contract for ATDD and script impleme
 
 | Layer | What | Cases | Writer |
 | --- | --- | --- | --- |
-| system | UI, REST, or other in-system observable | happy and critical only, few | `atdd` |
-| api | Talks to the app; no external services | happy and critical only, few | `atdd` |
-| (script rows) | Same observables as a shell recipe | happy and critical only, few | `script` |
+| system | UI, REST, or other in-system observable | happy, critical, and/or common; few | `atdd` |
+| api | Talks to the app; no external services | happy, critical, and/or common; few | `atdd` |
+| (script rows) | Same observables as a shell recipe | happy, critical, and/or common; few | `script` |
 
 Each row: Layer, Cases, AC, Observable, Writer. Observable is what a person or API caller sees ("user clicks Save and the row appears", "POST /items creates an item"). Align spec **Verification** folds in here with the acceptance criteria.
 

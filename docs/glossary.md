@@ -1,6 +1,6 @@
 # Glossary
 
-Overloaded terms in this pack. One meaning per row. Rule: [glossary-overloaded-terms](../rules/glossary-overloaded-terms.md).
+Overloaded terms in this pack. One meaning per row. Rule: [glossary-overloaded-terms](../shared/glossary-overloaded-terms.md).
 
 ## AI files
 
@@ -12,7 +12,7 @@ Files that support, shape, and enforce how the AI behaves.
 | Density | The same files as a writing surface: short, one-screen, skim-able |
 | Casual | Files the AI generated. Not this term |
 
-Kinds: **rules** (always-on floors), **skills** (procedures), **hooks** (when a check fires; adapters and settings fold in), **linting** (scripts that fail a miss; CI is the same scripts later). Enforcement is the skeleton those files wrap ([muscles-and-skeleton](../rules/muscles-and-skeleton.md)).
+Kinds: **rules** (always-on floors), **skills** (procedures), **hooks** (when a check fires; adapters and settings fold in), **linting** (scripts that fail a miss; CI is the same scripts later). Enforcement is the skeleton those files wrap ([muscles-and-skeleton](../shared/muscles-and-skeleton.md)).
 
 Not AI files: product code, plan docs, tests of the checks, install records (`.ai/guardrails.json`).
 
@@ -32,3 +32,14 @@ Misleading names: **AI guardrails** as a synonym (drops skills; the setup-repo h
 |---|---|
 | AGENTS.md pointers | Vendor entry files that only redirect (`CLAUDE.md`, `GEMINI.md`) |
 | Casual | AI files. Use **AI files** |
+
+## Boundary
+
+| Scope | Means |
+| --- | --- |
+| Seam | The public surface a test calls without reaching inside |
+| Value | An input at the edge of a decision: empty or zero, one, at the limit, one past, one invalid |
+
+Seam: [codebase-design](../engineering/codebase-design/SKILL.md), [tdd](../engineering/tdd/SKILL.md). Value: [tests](../shared/tests.md).
+
+Misleading names: a boundary test that calls a private collaborator is on the wrong seam. A seam test that sweeps input edges belongs with unit tests.
