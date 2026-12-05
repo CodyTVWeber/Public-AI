@@ -127,50 +127,68 @@ join_and() {
 }
 
 fallback_command() {
+  node_fallback || make_fallback || maven_fallback || python_fallback
+}
+
+node_fallback() {
   local parts=() s runner
+  [[ -f "$repo/package.json" ]] || return 1
+  runner="$(pkg_runner)"
+  pkg_has_script lint && parts+=("$runner lint")
+  for s in typecheck type-check check-types; do
+    if pkg_has_script "$s"; then parts+=("$runner $s"); break; fi
+  done
+  if pkg_has_script test && ! pkg_script_is_placeholder test; then parts+=("$runner test"); fi
+  accept_chain package.json "${parts[@]}"
+}
 
-  if [[ -f "$repo/package.json" ]]; then
-    runner="$(pkg_runner)"
-    pkg_has_script lint && parts+=("$runner lint")
-    for s in typecheck type-check check-types; do
-      if pkg_has_script "$s"; then parts+=("$runner $s"); break; fi
-    done
-    if pkg_has_script test && ! pkg_script_is_placeholder test; then parts+=("$runner test"); fi
-    if [[ ${#parts[@]} -gt 0 ]]; then
-      CMD="$(join_and "${parts[@]}")"; SOURCE="package.json"; return 0
-    fi
-  fi
+make_fallback() {
+  local parts=() s
+  [[ -f "$repo/Makefile" ]] || return 1
+  for s in lint typecheck test; do
+    make_has_target "$s" && parts+=("make $s")
+  done
+  if [[ ${#parts[@]} -eq 0 ]] && make_has_target check; then parts+=("make check"); fi
+  accept_chain Makefile "${parts[@]}"
+}
 
-  if [[ -f "$repo/Makefile" ]]; then
-    for s in lint typecheck test; do
-      make_has_target "$s" && parts+=("make $s")
-    done
-    if [[ ${#parts[@]} -eq 0 ]] && make_has_target check; then parts+=("make check"); fi
-    if [[ ${#parts[@]} -gt 0 ]]; then
-      CMD="$(join_and "${parts[@]}")"; SOURCE="Makefile"; return 0
-    fi
-  fi
+maven_fallback() {
+  [[ -f "$repo/pom.xml" ]] || return 1
+  if [[ -x "$repo/mvnw" ]]; then CMD="./mvnw -B verify"; else CMD="mvn -B verify"; fi
+  SOURCE="pom.xml"
+}
 
-  if [[ -f "$repo/pom.xml" ]]; then
-    if [[ -x "$repo/mvnw" ]]; then CMD="./mvnw -B verify"; else CMD="mvn -B verify"; fi
-    SOURCE="pom.xml"; return 0
-  fi
+python_fallback() {
+  local parts=()
+  python_present || return 1
+  python_tool_present ruff.toml ruff && parts+=("ruff check .")
+  python_tool_present mypy.ini mypy && parts+=("mypy .")
+  if pytest_present; then parts+=("pytest"); fi
+  accept_chain python "${parts[@]}"
+}
 
-  if [[ -f "$repo/pyproject.toml" || -f "$repo/pytest.ini" || -f "$repo/setup.cfg" || -f "$repo/ruff.toml" || -f "$repo/mypy.ini" ]]; then
-    if [[ -f "$repo/ruff.toml" ]] || { [[ -f "$repo/pyproject.toml" ]] && grep -q '^\[tool\.ruff' "$repo/pyproject.toml"; }; then
-      parts+=("ruff check .")
-    fi
-    if [[ -f "$repo/mypy.ini" ]] || { [[ -f "$repo/pyproject.toml" ]] && grep -q '^\[tool\.mypy' "$repo/pyproject.toml"; }; then
-      parts+=("mypy .")
-    fi
-    if [[ -f "$repo/pytest.ini" || -d "$repo/tests" ]] || { [[ -f "$repo/pyproject.toml" ]] && grep -q '^\[tool\.pytest' "$repo/pyproject.toml"; }; then
-      parts+=("pytest")
-    fi
-    if [[ ${#parts[@]} -gt 0 ]]; then
-      CMD="$(join_and "${parts[@]}")"; SOURCE="python"; return 0
-    fi
-  fi
-  return 1
+accept_chain() {
+  local source="$1"
+  shift
+  [[ $# -gt 0 ]] || return 1
+  CMD="$(join_and "$@")"
+  SOURCE="$source"
+}
+
+python_present() {
+  [[ -f "$repo/pyproject.toml" || -f "$repo/pytest.ini" || -f "$repo/setup.cfg" || -f "$repo/ruff.toml" || -f "$repo/mypy.ini" ]]
+}
+
+python_tool_present() {
+  [[ -f "$repo/$1" ]] || pyproject_section "$2"
+}
+
+pytest_present() {
+  [[ -f "$repo/pytest.ini" || -d "$repo/tests" ]] || pyproject_section pytest
+}
+
+pyproject_section() {
+  [[ -f "$repo/pyproject.toml" ]] && grep -q '^\[tool\.'"$1" "$repo/pyproject.toml"
 }
 
 doc_command || explicit_command || fallback_command || true
