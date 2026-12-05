@@ -12,10 +12,10 @@ Repo-aware bootstrap. Reusable pieces ship in this skill; scripts read the repo,
 
 | Path | When |
 | --- | --- |
-| `npm i -D public-ai-sync` | npm consumer. Gitignored `.public-ai/`, root links. Wire CI, Husky, floors: [`packages/public-ai-sync/README.md`](../../../packages/public-ai-sync/README.md) |
+| `npm i -D public-ai-sync` | npm consumer. Gitignored `.public-ai/`, root links. Wire CI, Husky, floors: [`packages/public-ai-sync/README.md`](../../packages/public-ai-sync/README.md) |
 | This skill's bootstrap | Tracked copies, `--profile local`, or no npm |
 
-npm consumer: install the package first, then Detect (this playbook) only for the linter merge. CI template: `assets/ci/github-ai-guardrails-npm.yml`. Hook calls: `skills/repo/setup-repo/assets/scripts/check-clean-code.sh` and `pre-push-gate.sh` (not `scripts/clean-code/`).
+npm consumer: install the package first, then Detect (this playbook) only for the linter merge. CI template: `assets/ci/github-ai-guardrails-npm.yml`. Hook calls: `repo/setup-repo/assets/scripts/check-clean-code.sh` and `pre-push-gate.sh` (not `scripts/clean-code/`).
 
 ## Playbook
 
@@ -25,7 +25,7 @@ Run from this skill's directory. `<t>` = target (argument, else current repo; mu
 2. **Summarize** ≤8 lines: forge + CI, stacks, hook system, conflicts, legacy debt, recommended profile + flags with reasons
 3. **Ask** only what `recommend.questions[]` lists (profile, ci, approval-gate), via AskUserQuestion when available. None listed → take recommended flags
    - Ask again when the team has not agreed to guardrails: `--profile local` installs without touching tracked files (hooks in `.claude/settings.local.json` and `.git/hooks`, note in `.git/info/local-guardrails.md`, paths in `.git/info/exclude`)
-   - Skills: default `--skills core` (6 plus 15 support skills). `core+aliases`, `assistant` ([bundle](../../../CATALOG.md#bundles)), `all`, `none`, or a comma list are opt-in. Source: `--skills-from PATH` or `$PUBLIC_AI_DIR`; neither set → `manual` step
+   - Skills: default `--skills core` (6 plus 15 support skills). `core+aliases`, `assistant` ([bundle](../../CATALOG.md#bundles)), `all`, `none`, or a comma list are opt-in. Source: `--skills-from PATH` or `$PUBLIC_AI_DIR`; neither set → `manual` step
 4. **Plan.** `scripts/bootstrap.sh <t> --plan [--profile P|--local] [--with a,b] [--without a,b] [--hooks-via V] [--skills SET] [--skills-from PATH]`. Digest ≤10 lines: counts per action, every `manual` step with reason, notes
 5. **Apply.** `scripts/bootstrap.sh <t> --apply --yes` with the same flags. Never commit for the user
 6. **Verify.** `scripts/verify-repo.sh <t>`. Failed check → fix cause, re-apply, verify again

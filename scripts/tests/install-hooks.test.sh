@@ -103,11 +103,11 @@ assert_contains "legacy hook upgraded" "$(cat "$repo4/.git/hooks/pre-commit")" "
 
 repo5="$TMPROOT/repo5"
 new_repo "$repo5"
-mkdir -p "$repo5/scripts" "$repo5/skills/repo/setup-repo/assets/scripts"
+mkdir -p "$repo5/scripts" "$repo5/repo/setup-repo/assets/scripts"
 cp "$here/../check-privacy.sh" "$here/../lib-privacy.sh" "$here/../install-hooks.sh" "$repo5/scripts/"
 : > "$repo5/.privacyallow"
-printf '#!/usr/bin/env bash\necho canonical-ran >&2\nexit 1\n' > "$repo5/skills/repo/setup-repo/assets/scripts/check-clean-code.sh"
-chmod +x "$repo5/skills/repo/setup-repo/assets/scripts/check-clean-code.sh"
+printf '#!/usr/bin/env bash\necho canonical-ran >&2\nexit 1\n' > "$repo5/repo/setup-repo/assets/scripts/check-clean-code.sh"
+chmod +x "$repo5/repo/setup-repo/assets/scripts/check-clean-code.sh"
 out="$(cd "$repo5" && scripts/install-hooks.sh 2>&1)"; assert_rc "install with canonical clean-code only" 0 $?
 printf 'z\n' > "$repo5/h.txt"
 git -C "$repo5" add -- h.txt
@@ -142,10 +142,10 @@ out="$(cd "$repo6" && .git/hooks/pre-push origin url 2>&1)"; assert_rc "pre-push
 
 repo7="$TMPROOT/repo7"
 new_repo "$repo7"
-mkdir -p "$repo7/scripts" "$repo7/skills/repo/setup-repo/assets/scripts"
+mkdir -p "$repo7/scripts" "$repo7/repo/setup-repo/assets/scripts"
 cp "$here/../check-privacy.sh" "$here/../lib-privacy.sh" "$here/../install-hooks.sh" "$repo7/scripts/"
-printf '#!/usr/bin/env bash\nexit 1\n' > "$repo7/skills/repo/setup-repo/assets/scripts/check-mr-size.sh"
-chmod +x "$repo7/skills/repo/setup-repo/assets/scripts/check-mr-size.sh"
+printf '#!/usr/bin/env bash\nexit 1\n' > "$repo7/repo/setup-repo/assets/scripts/check-mr-size.sh"
+chmod +x "$repo7/repo/setup-repo/assets/scripts/check-mr-size.sh"
 (cd "$repo7" && scripts/install-hooks.sh >/dev/null 2>&1)
 (cd "$repo7" && .git/hooks/pre-push origin url >/dev/null 2>&1); assert_rc "pre-push falls back to the canonical size check" 1 $?
 

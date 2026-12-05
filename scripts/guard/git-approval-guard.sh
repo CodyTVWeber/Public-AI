@@ -67,7 +67,7 @@ ASK_TAIL="Show git status and git diff --staged first, then wait for explicit ap
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 scan=""
-for candidate in "$here/../clean-code/git-scan.sh" "$here/../../skills/repo/setup-repo/assets/scripts/git-scan.sh"; do
+for candidate in "$here/../clean-code/git-scan.sh" "$here/../../repo/setup-repo/assets/scripts/git-scan.sh"; do
   [ -x "$candidate" ] && { scan="$candidate"; break; }
 done
 

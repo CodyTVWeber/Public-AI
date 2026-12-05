@@ -24,7 +24,7 @@ Done when all of these hold:
 - `check-pr-body.sh`, `proof-check.sh` (with `kinds.json` when present), `check-evidence-dir.sh` when the folder exists, `evidence-check.sh` for media all pass
 - Docs-only: **no behavior change** line, no invented screenshots or scripts
 
-Who may merge: merge policy (`skills/repo/ai-risk/rules/merge-policy.md`). Proof does not change it.
+Who may merge: merge policy (`repo/ai-risk/rules/merge-policy.md`). Proof does not change it.
 
 ## Assemble, do not author
 

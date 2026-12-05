@@ -9,7 +9,7 @@ Re-derives every number on the Public AI deck from the checkout and writes facts
   --registry  also read the latest public-ai-sync version from registry.npmjs.org
   --root DIR  repo root (default: git toplevel of this script)`;
 
-const RULE_SCRIPT_HOSTS = ["scripts", "skills/repo/setup-repo/assets/scripts", ".claude"];
+const RULE_SCRIPT_HOSTS = ["scripts", "repo/setup-repo/assets/scripts", ".claude"];
 const CLASSES = ["core", "support", "aliases", "design", "experimental", "other"];
 const STATIONS = ["align", "write-plan", "implement", "review", "verify-change", "watch", "deploy", "monitor"];
 
@@ -31,7 +31,7 @@ function catalogRows(root) {
 function skillFacts(root) {
   const files = tracked(root, "skills/**/SKILL.md");
   const rows = catalogRows(root);
-  const manifest = JSON.parse(read(root, "skills/repo/setup-repo/assets/skills-manifest.json"));
+  const manifest = JSON.parse(read(root, "repo/setup-repo/assets/skills-manifest.json"));
   return {
     skillFiles: files.length,
     catalogRows: rows.length,
@@ -85,7 +85,7 @@ function ruleFacts(root) {
 
 function toolingFacts(root) {
   const settings = JSON.parse(read(root, ".claude/settings.json"));
-  const rules = JSON.parse(execFileSync("bash", [join(root, "skills/repo/setup-repo/assets/scripts/code-quality-check.sh"), "--list-rules"], { encoding: "utf8" }));
+  const rules = JSON.parse(execFileSync("bash", [join(root, "repo/setup-repo/assets/scripts/code-quality-check.sh"), "--list-rules"], { encoding: "utf8" }));
   return {
     lintScripts: directChildren(root, "scripts/lint", ".sh").length,
     guardScripts: directChildren(root, "scripts/guard", ".sh").length,

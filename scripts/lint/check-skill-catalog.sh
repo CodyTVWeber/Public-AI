@@ -32,8 +32,8 @@ bad=0
 resolve_manifest() {
   if [ -f "$root/repo/setup-repo/assets/skills-manifest.json" ]; then
     printf '%s\n' "$root/repo/setup-repo/assets/skills-manifest.json"
-  elif [ -f "$root/skills/repo/setup-repo/assets/skills-manifest.json" ]; then
-    printf '%s\n' "$root/skills/repo/setup-repo/assets/skills-manifest.json"
+  elif [ -f "$root/repo/setup-repo/assets/skills-manifest.json" ]; then
+    printf '%s\n' "$root/repo/setup-repo/assets/skills-manifest.json"
   fi
 }
 

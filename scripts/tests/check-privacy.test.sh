@@ -11,8 +11,8 @@ new_repo "$repo"
 mkdir -p "$repo/scripts"
 cp "$script" "$repo/scripts/check-privacy.sh"
 cp "$here/../lib-privacy.sh" "$repo/scripts/lib-privacy.sh"
-mkdir -p "$repo/skills/repo/setup-repo/assets/scripts"
-cp "$here/../../skills/repo/setup-repo/assets/scripts/default-branch.sh" "$repo/skills/repo/setup-repo/assets/scripts/"
+mkdir -p "$repo/repo/setup-repo/assets/scripts"
+cp "$here/../../repo/setup-repo/assets/scripts/default-branch.sh" "$repo/repo/setup-repo/assets/scripts/"
 : > "$repo/.privacyallow"
 git -C "$repo" add -- .
 git -C "$repo" commit -q -m init

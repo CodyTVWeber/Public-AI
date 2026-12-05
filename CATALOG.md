@@ -1,6 +1,6 @@
 # Skill catalog
 
-Every skill in this pack, one class. Classes come from `skills/repo/setup-repo/assets/skills-manifest.json`. `scripts/lint/check-skill-catalog.sh` fails when this file, the manifest, and `SKILL.md` names disagree.
+Every skill in this pack, one class. Classes come from `repo/setup-repo/assets/skills-manifest.json`. `scripts/lint/check-skill-catalog.sh` fails when this file, the manifest, and `SKILL.md` names disagree.
 
 | Skill | Class | Does |
 | --- | --- | --- |

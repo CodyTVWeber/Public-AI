@@ -16,7 +16,7 @@ USAGE
 }
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-analyzer="$(cd "$here/../.." && pwd)/skills/repo/setup-repo/assets/scripts/code-quality-check.sh"
+analyzer="$(cd "$here/../.." && pwd)/repo/setup-repo/assets/scripts/code-quality-check.sh"
 
 case "${1:-}" in -h|--help) usage; exit 0 ;; esac
 [ $# -eq 1 ] || { usage >&2; exit 2; }

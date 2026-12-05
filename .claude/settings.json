@@ -11,7 +11,7 @@
           },
           {
             "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR\"/skills/repo/setup-repo/assets/scripts/adapters/claude/push-mr-guard.sh",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/repo/setup-repo/assets/scripts/adapters/claude/push-mr-guard.sh",
             "timeout": 20
           }
         ]
@@ -49,7 +49,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR\"/skills/repo/setup-repo/assets/scripts/adapters/claude/code-quality-check.sh --hook",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/repo/setup-repo/assets/scripts/adapters/claude/code-quality-check.sh --hook",
             "timeout": 20
           }
         ]
@@ -59,7 +59,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR\"/skills/repo/setup-repo/assets/scripts/adapters/claude/post-git-check.sh",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/repo/setup-repo/assets/scripts/adapters/claude/post-git-check.sh",
             "timeout": 20
           }
         ]
@@ -70,7 +70,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR\"/skills/repo/setup-repo/assets/scripts/adapters/claude/code-quality-check.sh --stop-hook",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/repo/setup-repo/assets/scripts/adapters/claude/code-quality-check.sh --stop-hook",
             "timeout": 60
           }
         ]

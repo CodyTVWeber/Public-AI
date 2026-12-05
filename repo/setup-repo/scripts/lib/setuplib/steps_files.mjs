@@ -77,7 +77,7 @@ function privacySteps(ctx) {
 
 function aiRiskSteps(ctx) {
   if (!ctx.on("ai-risk")) return [];
-  const base = source(ctx, "skills/repo/ai-risk");
+  const base = source(ctx, "repo/ai-risk");
   if (!base || !isDir(base)) return missingClone("ai-risk");
   const specs = copyTreeFiles(path.join(base, "rules"), ".md").map((name) => ({
     id: "ai-risk:" + name, path: "docs/rules/" + name, src: path.join(base, "rules", name), reason: "risk tiers, merge policy and agent-stop rules" }));

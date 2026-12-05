@@ -8,7 +8,7 @@ Usage: scripts/install-hooks.sh [-h|--help]
 Installs git hooks (once per clone):
   pre-commit   scripts/check-privacy.sh            (staged content and file names), then
                scripts/clean-code/check-clean-code.sh when present, else
-               skills/repo/setup-repo/assets/scripts/check-clean-code.sh (the canonical copy; it also
+               repo/setup-repo/assets/scripts/check-clean-code.sh (the canonical copy; it also
                runs the code-quality analyzer in --staged mode), then
                scripts/lint/check-languages.sh --staged when present (Bash or JavaScript only), then
                scripts/lint/check-db-outcome.sh --staged when present (no single migration file quotes in tests), then
@@ -19,7 +19,7 @@ Installs git hooks (once per clone):
                commits being pushed; blocks on findings), then the app, support, and docs MR size checks
                (check-mr-size-app.sh, check-mr-size-support.sh, check-mr-size-docs.sh beside
                scripts/clean-code/check-mr-size.sh when that tree exists, else under
-               skills/repo/setup-repo/assets/scripts/; each blocks on exit 1)
+               repo/setup-repo/assets/scripts/; each blocks on exit 1)
 When <git-dir>/info/privacy-patterns or the user-level patterns file (see check-privacy.sh --help) exists at install time,
 each hook sets PRIVACY_REQUIRE_PATTERNS=1 so deleting every patterns file blocks.
 Warns when core.hooksPath is set: hooks install into that directory instead of .git/hooks, and every
@@ -75,7 +75,7 @@ HOOK
 
 PRE_COMMIT_BODY='"$root/scripts/check-privacy.sh" || exit $?
 clean_code="$root/scripts/clean-code/check-clean-code.sh"
-[ -x "$clean_code" ] || clean_code="$root/skills/repo/setup-repo/assets/scripts/check-clean-code.sh"
+[ -x "$clean_code" ] || clean_code="$root/repo/setup-repo/assets/scripts/check-clean-code.sh"
 [ -x "$clean_code" ] && { "$clean_code" || exit $?; }
 languages="$root/scripts/lint/check-languages.sh"
 [ -x "$languages" ] && { "$languages" --staged || exit $?; }
@@ -88,7 +88,7 @@ links="$root/scripts/lint/check-links.sh"
 COMMIT_MSG_BODY='"$root/scripts/check-privacy.sh" --message "$1" || exit $?'
 PRE_PUSH_BODY='"$root/scripts/check-privacy.sh" --range auto || exit $?
 size_dir="$root/scripts/clean-code"
-[ -x "$size_dir/check-mr-size.sh" ] || size_dir="$root/skills/repo/setup-repo/assets/scripts"
+[ -x "$size_dir/check-mr-size.sh" ] || size_dir="$root/repo/setup-repo/assets/scripts"
 ran=0
 for name in app support docs; do
   one="$size_dir/check-mr-size-$name.sh"

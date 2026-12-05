@@ -35,7 +35,7 @@ Stage manuals and every other name: [CATALOG.md](CATALOG.md).
 | --- | --- |
 | Rules on your own machine | [AI-setup](AI-setup/README.md) |
 | This turn in another npm repo | `npm i -D public-ai-sync`, then [wire the consumer](packages/public-ai-sync/README.md#wire-a-consumer) |
-| Tracked copies / local profile / no npm | `skills/repo/setup-repo/scripts/detect-repo.sh <repo>`, then `bootstrap.sh <repo>` |
+| Tracked copies / local profile / no npm | `repo/setup-repo/scripts/detect-repo.sh <repo>`, then `bootstrap.sh <repo>` |
 
 Operator manual: [AGENTS.md](AGENTS.md). Rules: [rules/](rules/README.md). Glossary: [docs/glossary.md](docs/glossary.md).
 
@@ -49,7 +49,7 @@ Grouped by domain ([skills-tree](rules/skills-tree.md), parent [business-capabil
 | [engineering](engineering/README.md) | Design and debugging method |
 | [experimental](experimental/README.md) | In development; install by hand |
 | [life](life/README.md) | Personal planning and household tasks |
-| [repo](skills/repo/README.md) | Repo guardrails and risk policy |
+| [repo](repo/README.md) | Repo guardrails and risk policy |
 | [understand](understand/README.md) | Explain, search, and track what exists |
 | [writing](writing/README.md) | Outbound text and recorded speech |
 | [start-here](start-here/SKILL.md) | Route a task to one skill |
@@ -107,7 +107,7 @@ One well-known skill from each group.
 | [`explain-code`](understand/explain-code/SKILL.md) (understand): a bug that must be seen | `/explain-code the stale-snapshot rollback in the task queue` | The AI re-verifies the bug against the source, pins real numbers, builds a before/after simulation | Self-contained animated HTML saved next to the plan doc |
 | [`email-style`](writing/email-style/SKILL.md) (writing): outbound email in a plain voice | `/email-style reply to the vendor about the renewal date` | The AI drafts a nested outline; you review | A `draft-<topic>.md` file. Never sent |
 | [`presentation`](writing/presentation/SKILL.md) (writing): a deck or talk | `Make a deck about the new onboarding flow` | The AI proposes slide headlines; you confirm; it builds from the template | Single-file HTML deck, `./presentations/<deck>/<deck>.html` by default |
-| [`setup-repo`](skills/repo/setup-repo/SKILL.md) (repo): guardrails for a repo | `/setup-repo ~/code/my-repo` | The AI detects the repo, prints a plan that writes nothing, applies on your yes, then verifies | Hooks, rules, and skill links per profile; verify result; nothing committed for you |
+| [`setup-repo`](repo/setup-repo/SKILL.md) (repo): guardrails for a repo | `/setup-repo ~/code/my-repo` | The AI detects the repo, prints a plan that writes nothing, applies on your yes, then verifies | Hooks, rules, and skill links per profile; verify result; nothing committed for you |
 | [`weekend-list`](life/weekend-list/SKILL.md) (life): a paper plan for the weekend | `Build me a printable weekend checklist` | The AI buckets items into Carryover, Weekend, Weekday prep and checks the sheet | One US Letter checklist, no URLs. Printed only when you ask |
 | [`context-reuse`](experimental/context-reuse/README.md) (experimental): carry state across sessions | `Continue from prior sessions` | Install by hand. The AI reads `STATE.md` and 1 to 2 summaries, not transcripts | Updated `STATE.md` and a dated `summaries/YYYY-MM-DD-<slug>.md` |
 

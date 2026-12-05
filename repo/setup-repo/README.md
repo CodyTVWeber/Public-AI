@@ -7,14 +7,14 @@ agent hooks are optional.
 
 ## Fast start
 
-npm consumer: `npm i -D public-ai-sync` and [wire the consumer](../../../packages/public-ai-sync/README.md#wire-a-consumer). This bootstrap copies tracked files; use it for `--profile local` or a repo with no npm.
+npm consumer: `npm i -D public-ai-sync` and [wire the consumer](../../packages/public-ai-sync/README.md#wire-a-consumer). This bootstrap copies tracked files; use it for `--profile local` or a repo with no npm.
 
 ```bash
-skills/repo/setup-repo/scripts/detect-repo.sh /path/to/repo      # read-only profile + recommendation
-skills/repo/setup-repo/scripts/bootstrap.sh   /path/to/repo      # plan (default): writes nothing
-skills/repo/setup-repo/scripts/bootstrap.sh   /path/to/repo --apply --yes
-skills/repo/setup-repo/scripts/bootstrap.sh   /path/to/repo --local --apply --yes   # same guardrails, tracked files unchanged
-skills/repo/setup-repo/scripts/verify-repo.sh /path/to/repo      # hooks active, settings valid, analyzer bites, drift
+repo/setup-repo/scripts/detect-repo.sh /path/to/repo      # read-only profile + recommendation
+repo/setup-repo/scripts/bootstrap.sh   /path/to/repo      # plan (default): writes nothing
+repo/setup-repo/scripts/bootstrap.sh   /path/to/repo --apply --yes
+repo/setup-repo/scripts/bootstrap.sh   /path/to/repo --local --apply --yes   # same guardrails, tracked files unchanged
+repo/setup-repo/scripts/verify-repo.sh /path/to/repo      # hooks active, settings valid, analyzer bites, drift
 ```
 
 Then wire the linter snippet for the stack (SKILL.md step 7). Output contract: JSON on stdout, text on stderr;
@@ -35,7 +35,7 @@ exit 0 ok, 1 check failed, 2 usage, 3 precondition.
 |---|---|
 | `--plan` / `--apply` | print the JSON plan (default) / execute it |
 | `--profile minimal\|standard\|factory\|local`, `--local` | starting feature set; `--local` is `--profile local` |
-| `--with a,b` / `--without a,b` | add or drop features: `rules`, `git-hooks`, `agent-hooks`, `post-git-hook`, `agents-doc`, `skills`, `ci`, `ai-risk`, `pr-template`, `approval-gate`, `privacy`, `research-ref`, `claude-link`, `ui-lists` (`.ai/ui/branding.json` and `design-systems.json`, one generic default entry each; [schema](../../../development/shared/ui/references/ui-lists.md)) |
+| `--with a,b` / `--without a,b` | add or drop features: `rules`, `git-hooks`, `agent-hooks`, `post-git-hook`, `agents-doc`, `skills`, `ci`, `ai-risk`, `pr-template`, `approval-gate`, `privacy`, `research-ref`, `claude-link`, `ui-lists` (`.ai/ui/branding.json` and `design-systems.json`, one generic default entry each; [schema](../../development/shared/ui/references/ui-lists.md)) |
 | `--hooks-via auto\|githooks\|husky\|lefthook\|precommit\|none` | git hook adapter; `auto` follows `detect-repo.sh` |
 | `--skills SET`, `--skills-from PATH` | skill set and the Public-AI clone to link from (`PATH`, else `$PUBLIC_AI_DIR`; with neither, the skills step is a `manual` step) |
 | `--upgrade` | re-apply only files whose source changed since install; locally modified files are kept and reported |
@@ -44,7 +44,7 @@ exit 0 ok, 1 check failed, 2 usage, 3 precondition.
 
 Skill sets: `core` (default: `write-plan`, `align`, `implement`, `review`, `watch`, `plan-implement-review-watch`, plus the support skills they call: `plan-implement-review`, `verify-change`, `verify-database`, `verify-ui`, `success`, `ticket`, `deploy`, `monitor`, `monitor-database`, `monitor-ui`, the UI skills `ui-design`, `ui`, `ui-craft`, and `ui-interaction`, eleven `review-*` stage skills, and `review-proof` as the verify check),
 `core+aliases` (core plus the one-line aliases `pirw`, `pirvw`, `ir`, `irw`, `rw`, `pi`, `pir`, `review-watch`, `implement-review`,
-`implement-review-watch`, `plan-implement`, `plan`, `verify`, `apir`, `apirw`, `apirvw`, `apirvwdm`, `atpir`, `atpirw`, `atpirvw`, `atpirwdm`, `atpirvwdm`, `code-review`), `assistant` (the [Personal assistant bundle](../../../CATALOG.md#personal-assistant-assistant): writing and life skills; its rules ride on the `rules` feature, and `--without rules` turns them into a `manual` step), `all` (every skill with a `SKILL.md`), `none`, or a comma list of names.
+`implement-review-watch`, `plan-implement`, `plan`, `verify`, `apir`, `apirw`, `apirvw`, `apirvwdm`, `atpir`, `atpirw`, `atpirvw`, `atpirwdm`, `atpirvwdm`, `code-review`), `assistant` (the [Personal assistant bundle](../../CATALOG.md#personal-assistant-assistant): writing and life skills; its rules ride on the `rules` feature, and `--without rules` turns them into a `manual` step), `all` (every skill with a `SKILL.md`), `none`, or a comma list of names.
 Aliases overlap plugin skills of the same name, so they stay opt-in. One `.git/info/exclude` entry per link
 (`.ai/skills/<name>`, and `.claude/skills/<name>` for Claude Code) hides the links and leaves the team's own skills visible; entries of removed links drop on the next run.
 
@@ -110,7 +110,7 @@ cannot silently delete: make the jobs required and protect the CI files with cod
 ## Bare install
 
 ```bash
-skills/repo/setup-repo/scripts/install.sh /path/to/repo
+repo/setup-repo/scripts/install.sh /path/to/repo
 ```
 
 The only code that copies files into a target; `bootstrap.sh` decides, merges JSON and AGENTS.md, and calls it for every copy (core files and add-ons).

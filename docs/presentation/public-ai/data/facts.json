@@ -93,7 +93,7 @@
       {
         "rule": "clean-code",
         "kind": "script",
-        "cell": "`code-quality-check.sh` (agent hooks, pre-commit), linters in `skills/repo/setup-repo/assets/lint/`",
+        "cell": "`code-quality-check.sh` (agent hooks, pre-commit), linters in `repo/setup-repo/assets/lint/`",
         "scripts": [
           "scripts/lint/lint-clean-code.sh"
         ],
@@ -128,7 +128,7 @@
         "scripts": [
           "scripts/lint/adapters/claude/lint-docs.sh",
           "scripts/lint/lint-docs.sh",
-          "skills/repo/setup-repo/assets/scripts/adapters/claude/lint-docs.sh"
+          "repo/setup-repo/assets/scripts/adapters/claude/lint-docs.sh"
         ],
         "named": [
           "scripts/lint/lint-docs.sh"

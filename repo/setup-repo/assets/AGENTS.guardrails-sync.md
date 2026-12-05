@@ -6,12 +6,12 @@ Installed by npm devDependency `public-ai-sync`. Source lands in gitignored `.pu
 ### Installed
 
 - Rules: `rules/` (symlink)
-- Analyzer, size gate, and git-command scanner: `skills/repo/setup-repo/assets/scripts/`
+- Analyzer, size gate, and git-command scanner: `repo/setup-repo/assets/scripts/`
 - Docs lint: `scripts/lint/lint-docs.sh`
 - DB outcome tests: `scripts/lint/check-db-outcome.sh`
 - Git hooks: Husky keeps `.husky/` (sync skips `install-hooks.sh` when `.husky/` or `core.hooksPath` is set). Consumer without Husky: `scripts/install-hooks.sh` writes privacy, language, skill-catalog, and size hooks
 - Agent hooks follow the vendor settings file (Claude: `.claude/settings.json`) when it is a pack link; a real settings file stays
-- CI: `.github/workflows/ai-guardrails.yml` from `skills/repo/setup-repo/assets/ci/github-ai-guardrails-npm.yml`
+- CI: `.github/workflows/ai-guardrails.yml` from `repo/setup-repo/assets/ci/github-ai-guardrails-npm.yml`
 
 ### Thresholds
 
@@ -27,7 +27,7 @@ Installed by npm devDependency `public-ai-sync`. Source lands in gitignored `.pu
 - Findings count only on lines the change touches
 - Hard branch size omits documentation and repo-support files (AI setup, lint and guard scripts). The warning still counts them
 - Linked `.func-size` `size: b` is warn 20 / error 40. Linked `.mr-size` `risk: low` or `none` turns size hard caps advisory. Omit both from `publicAiSync.paths` to keep product floors (hard size; profile `a` = 40/80)
-- Tune: `CC_*`, `MR_SIZE_*`, `FILE_*` env vars. `skills/repo/setup-repo/assets/scripts/code-quality-check.sh -h` lists them
+- Tune: `CC_*`, `MR_SIZE_*`, `FILE_*` env vars. `repo/setup-repo/assets/scripts/code-quality-check.sh -h` lists them
 - Blocked commit or push → fix or split. Never bypass
 
 ### Skills

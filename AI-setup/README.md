@@ -20,7 +20,7 @@ Every skill README links here for installing. Evidence column: `verified` names 
 
 | Agent | Entry file | Skills | Hooks | Evidence |
 |---|---|---|---|---|
-| Claude Code | `CLAUDE.md` redirect (`@AGENTS.md`); user level `~/.claude/CLAUDE.md` | Repo: `.ai/skills/<name>` symlinks, linked from `.claude/skills/<name>` (the path Claude Code reads). User: `~/.claude/skills/<name>` (symlink the skill folder) | Repo: `.claude/settings.json`, or `.claude/settings.local.json` in local mode. Statusline: `~/.claude/statusline-command.sh` + `statusLine` in `~/.claude/settings.json` | Verified: redirect text, repo skill links, hook files (`skills/repo/setup-repo/scripts/tests/bootstrap.test.sh`, `bootstrap-local.test.sh`). Claimed, not verified: that Claude Code loads each path; user-level paths; statusline |
+| Claude Code | `CLAUDE.md` redirect (`@AGENTS.md`); user level `~/.claude/CLAUDE.md` | Repo: `.ai/skills/<name>` symlinks, linked from `.claude/skills/<name>` (the path Claude Code reads). User: `~/.claude/skills/<name>` (symlink the skill folder) | Repo: `.claude/settings.json`, or `.claude/settings.local.json` in local mode. Statusline: `~/.claude/statusline-command.sh` + `statusLine` in `~/.claude/settings.json` | Verified: redirect text, repo skill links, hook files (`repo/setup-repo/scripts/tests/bootstrap.test.sh`, `bootstrap-local.test.sh`). Claimed, not verified: that Claude Code loads each path; user-level paths; statusline |
 | Gemini CLI | `GEMINI.md` redirect (`@AGENTS.md`); user level `~/.gemini/GEMINI.md` | none documented here | none documented here | Verified: redirect text (`bootstrap.test.sh`). Claimed, not verified: that Gemini CLI reads it; user-level path |
 | Cursor | reads `AGENTS.md`; no second file | none documented here | `.cursor/` is a Cursor-owned path | Claimed, not verified |
 | Codex | reads `AGENTS.md`; no second file | none documented here | none documented here | Claimed, not verified |
@@ -59,7 +59,7 @@ Statusline in `~/.claude/settings.json`:
 }
 ```
 
-Links in `AGENTS.md` to `../rules/` resolve inside this repo. When the file is copied or symlinked elsewhere, copy `rules/` next to it or install the rules per repo with `skills/repo/setup-repo`.
+Links in `AGENTS.md` to `../rules/` resolve inside this repo. When the file is copied or symlinked elsewhere, copy `rules/` next to it or install the rules per repo with `repo/setup-repo`.
 
 ## Behavior
 

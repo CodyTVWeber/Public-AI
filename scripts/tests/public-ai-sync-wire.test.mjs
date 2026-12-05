@@ -402,7 +402,7 @@ function sourceFiles() {
     "AGENTS.md": "agents-v1\n",
     "rules/sample.md": "rule-v1\n",
     "scripts/install-hooks.sh": "#!/usr/bin/env bash\nprintf 'yes\\n' > hooked\n",
-    "skills/repo/setup-repo/assets/scripts/code-quality-check.sh": "#!/usr/bin/env bash\nprintf 'quality-ok\\n' > quality.out\n",
+    "repo/setup-repo/assets/scripts/code-quality-check.sh": "#!/usr/bin/env bash\nprintf 'quality-ok\\n' > quality.out\n",
     [`${CLAUDE_DIR}/settings.json`]: "{}\n",
   };
   for (const rel of Object.values(TOOLS)) if (!files[rel]) files[rel] = SHELL_STUB;

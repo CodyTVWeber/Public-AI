@@ -1,13 +1,13 @@
 # Rules
 
-Canonical, repo-independent rules. Copy into any project's `.ai/rules/`, or bootstrap a whole repo with `skills/repo/setup-repo/scripts/bootstrap.sh <repo>` (`detect-repo.sh` first).
+Canonical, repo-independent rules. Copy into any project's `.ai/rules/`, or bootstrap a whole repo with `repo/setup-repo/scripts/bootstrap.sh <repo>` (`detect-repo.sh` first).
 
 | Rule | One line | Enforced by |
 | --- | --- | --- |
 | [ban-comments.md](ban-comments.md) | No comments; rename or extract. Machine-read lines only. | `code-quality-check.sh` (agent hooks, pre-commit), `check-clean-code.sh`, `scripts/lint/lint-clean-code.sh` |
 | [ban-worktrees.md](ban-worktrees.md) | Never create, use, or merge git worktrees; merges drop changes. | agent judgment; `setup-repo` copies into `.ai/rules/` |
 | [docs-current-or-dated.md](docs-current-or-dated.md) | Docs are current or historical. | `scripts/lint/lint-docs.sh` |
-| [clean-code.md](clean-code.md) | Portable floor: size, order, nesting, params, naming. | `code-quality-check.sh` (agent hooks, pre-commit), linters in `skills/repo/setup-repo/assets/lint/` |
+| [clean-code.md](clean-code.md) | Portable floor: size, order, nesting, params, naming. | `code-quality-check.sh` (agent hooks, pre-commit), linters in `repo/setup-repo/assets/lint/` |
 | [muscles-and-skeleton.md](muscles-and-skeleton.md) | Scripts, CI, hooks take compute; AI is glue and judgment. | review, when writing skills / rules / hooks |
 | [deterministic-checks.md](deterministic-checks.md) | Scripts decide mechanical checks. AI judges only the gaps. | the scripts that file names |
 | [avoid-approval-commands.md](avoid-approval-commands.md) | Commands (and names shadowing them, e.g. `snap`) that prompt for approval; alternatives. | always |
@@ -35,7 +35,7 @@ Canonical, repo-independent rules. Copy into any project's `.ai/rules/`, or boot
 
 `conversation/` holds [examples.md](conversation/examples.md), [teaching-mode.md](conversation/teaching-mode.md), [external-system-writes.md](conversation/external-system-writes.md) — same enforcement: agent judgment.
 
-`skills/repo/setup-repo/assets/rules/` mirrors top-level rules and `rules/conversation/` for installation. `scripts/lint/check-copies.sh` fails on drift (pairs listed in `scripts/lint/copies.list`); `--fix` copies here → there.
+`repo/setup-repo/assets/rules/` mirrors top-level rules and `rules/conversation/` for installation. `scripts/lint/check-copies.sh` fails on drift (pairs listed in `scripts/lint/copies.list`); `--fix` copies here → there.
 - [avoid-approval-commands](avoid-approval-commands.md) — commands and names that prompt; use the alternative
 - [density](density.md) — thinking, AI files, replies: fewest tokens that still pick the action
 - [commit-and-ship](commit-and-ship.md) — commit, push, MR by default; merge in low-risk repos

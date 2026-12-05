@@ -12,12 +12,12 @@
 ai-guardrails-mr-size:
   extends: .ai-guardrails
   script:
-    - skills/repo/setup-repo/assets/scripts/pre-push-gate.sh "$AI_BASE"
+    - repo/setup-repo/assets/scripts/pre-push-gate.sh "$AI_BASE"
 
 ai-guardrails-clean-code:
   extends: .ai-guardrails
   script:
-    - skills/repo/setup-repo/assets/scripts/code-quality-check.sh --changed "$AI_BASE"
+    - repo/setup-repo/assets/scripts/code-quality-check.sh --changed "$AI_BASE"
 
 ai-guardrails-docs-lint:
   extends: .ai-guardrails

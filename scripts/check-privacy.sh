@@ -61,7 +61,7 @@ grep -Eqx 'risk:[[:space:]]*none[[:space:]]*' .mr-size 2>/dev/null && strict=1
 [ "$mode" != message ] || [ -f "$msgfile" ] || { echo "check-privacy: no such file: $msgfile" >&2; exit 3; }
 
 default_base_ref() { :; }
-BRANCH_LIB="$root/skills/repo/setup-repo/assets/scripts/default-branch.sh"
+BRANCH_LIB="$root/repo/setup-repo/assets/scripts/default-branch.sh"
 [ ! -f "$BRANCH_LIB" ] || . "$BRANCH_LIB"
 
 ALLOW_FILE=".privacyallow"

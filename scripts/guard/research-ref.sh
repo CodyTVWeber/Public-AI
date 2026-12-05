@@ -25,7 +25,7 @@ for arg in "$@"; do
 done
 
 repo="${repo:-.}"
-. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../../skills/repo/setup-repo/assets/scripts/default-branch.sh"
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../../repo/setup-repo/assets/scripts/default-branch.sh"
 
 fail() {
   echo "research-ref: $1" >&2

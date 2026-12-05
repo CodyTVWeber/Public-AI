@@ -24,7 +24,7 @@ seed_old() {
   rm "$t/.claude/rules"; mv "$t/.ai/rules" "$t/.claude/rules"
   jq --arg h "$(hash_of "$guard")" '.features |= (map(select(. != "claude-link")) | map(if . == "agent-hooks" then "claude-hooks" else . end))
     | .files |= with_entries(.key |= sub("^\\.ai/rules/"; ".claude/rules/"))
-    | .files["scripts/clean-code/claude-pre-tool-guard.sh"] = {hash: $h, source: "skills/repo/setup-repo/assets/scripts/claude-pre-tool-guard.sh"}' \
+    | .files["scripts/clean-code/claude-pre-tool-guard.sh"] = {hash: $h, source: "repo/setup-repo/assets/scripts/claude-pre-tool-guard.sh"}' \
     "$t/.ai/guardrails.json" > "$t/.claude/ai-guardrails.json"
   rm "$t/.ai/guardrails.json"
   if [ -d "$t/.ai/skills" ]; then

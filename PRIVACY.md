@@ -48,7 +48,7 @@ pin anywhere, build-file version elements, `@vN` action pins, `name-N.N` model-v
   `PRIVACY_EMPLOYER_PATTERN` (or `EMPLOYER_PATTERN` in the script) adds one more employer regex.
 - Binaries (`git diff --numstat` reports `-`, or extension png jpg jpeg gif webp pdf zip gz ico mov mp4
   docx xlsx) block until a human reviews them and lists the path in `.privacyallow-binaries`, one path per line.
-- Version-pin exception: `actions/checkout@v4` and `actions/setup-node@v4` in `skills/repo/setup-repo/assets/ci/`
+- Version-pin exception: `actions/checkout@v4` and `actions/setup-node@v4` in `repo/setup-repo/assets/ci/`
   (allowed in `.privacyallow`); the CI templates need a real pin.
 - `core.hooksPath` redirects where git looks for hooks; `scripts/install-hooks.sh` warns when it is set.
 - Existing foreign hooks are saved once as `<name>.bak` and still run after the check; install never
