@@ -14,18 +14,25 @@ git_init() {
 }
 
 forge_init() {
-  git_init
   local url p
+  if [ -n "${PIR_FORGE_READY:-}" ]; then
+    FORGE=${PIR_FORGE_READY%% *} CLI=${PIR_FORGE_READY#* }
+    PROJECT=$PIR_PROJECT_READY
+    return 0
+  fi
+  git_init
   url=$(git config --get remote.origin.url || true)
   [ -n "$url" ] || die 3 "no origin remote"
   case "${PIR_FORGE:-}" in
     gitlab | github) FORGE=$PIR_FORGE ;;
     *)
-      case $(printf '%s' "$url" | tr '[:upper:]' '[:lower:]') in
+      shopt -s nocasematch
+      case $url in
         *github*) FORGE=github ;;
         *gitlab*) FORGE=gitlab ;;
-        *) die 3 "cannot detect forge from origin url; set PIR_FORGE=gitlab|github" ;;
+        *) shopt -u nocasematch; die 3 "cannot detect forge from origin url; set PIR_FORGE=gitlab|github" ;;
       esac
+      shopt -u nocasematch
       ;;
   esac
   if [ "$FORGE" = gitlab ]; then CLI=glab; else CLI=gh; fi
@@ -77,17 +84,18 @@ forge_transient() {
 }
 
 forge_cli() {
-  local tool=$1 out err rc delay tries=0
+  local tool=$1 res out err rc delay tries=0 rs=$'\036'
   local delays=(${PIR_RETRY_SLEEPS:-5 15 45})
   shift
-  out=$(mktemp) err=$(mktemp)
   while true; do
-    rc=0
-    "$tool" "$@" >"$out" 2>"$err" || rc=$?
-    if [ "$rc" -eq 0 ] || ! forge_transient "$(cat "$err")" || [ "$tries" -ge "${#delays[@]}" ]; then
-      cat "$out"
-      cat "$err" >&2
-      rm -f "$out" "$err"
+    res=$({ err=$("$tool" "$@" 2>&1 1>&3 3>&-) && rc=0 || rc=$?; printf '%s%s%s%s' "$rs" "$rc" "$rs" "$err"; } 3>&1)
+    err=${res##*"$rs"}
+    out=${res%"$rs"*}
+    rc=${out##*"$rs"}
+    out=${out%"$rs"*}
+    if [ "$rc" -eq 0 ] || ! forge_transient "$err" || [ "$tries" -ge "${#delays[@]}" ]; then
+      printf '%s' "$out"
+      [ -z "$err" ] || printf '%s\n' "$err" >&2
       return "$rc"
     fi
     delay=${delays[$tries]}
@@ -96,22 +104,10 @@ forge_cli() {
   done
 }
 
-slurp_arrays() {
-  jq -s 'map(if type == "array" then . else [.] end) | add // []'
-}
-
-forge_api() {
-  if [ "$FORGE" = gitlab ]; then
-    forge_cli glab api --paginate "$1" | slurp_arrays
-  else
-    forge_cli gh api --paginate "$1" | slurp_arrays
-  fi
-}
-
 forge_list_open() {
   if [ "$FORGE" = gitlab ]; then
-    forge_cli glab api --paginate "projects/:id/merge_requests?state=opened&per_page=100" | slurp_arrays |
-      jq -c 'map({number: .iid, url: .web_url, branch: .source_branch, title: .title, base: .target_branch})'
+    forge_cli glab api --paginate "projects/:id/merge_requests?state=opened&per_page=100" |
+      jq -sc 'map(if type == "array" then . else [.] end) | add // [] | map({number: .iid, url: .web_url, branch: .source_branch, title: .title, base: .target_branch})'
   else
     forge_cli gh pr list --state open --limit 1000 --json number,url,headRefName,title,baseRefName |
       jq -c 'map({number: .number, url: .url, branch: .headRefName, title: .title, base: .baseRefName})'
@@ -119,7 +115,13 @@ forge_list_open() {
 }
 
 forge_number_for_branch() {
-  forge_list_open | jq -r --arg b "$1" 'map(select(.branch == $b)) | .[0].number // empty'
+  if [ "$FORGE" = gitlab ]; then
+    forge_cli glab api --paginate "projects/:id/merge_requests?state=opened&per_page=100" |
+      jq -rs --arg b "$1" 'map(if type == "array" then . else [.] end) | add // [] | map(select(.source_branch == $b)) | .[0].iid // empty'
+  else
+    forge_cli gh pr list --state open --limit 1000 --json number,url,headRefName,title,baseRefName |
+      jq -r --arg b "$1" 'map(select(.headRefName == $b)) | .[0].number // empty'
+  fi
 }
 
 forge_resolve_thread() {

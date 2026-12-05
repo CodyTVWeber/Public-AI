@@ -19,6 +19,7 @@ Done when all of these hold:
 - `check-pyramid.sh <plan>` exits 0 (skip line when there is no runtime behavior)
 - Writer=`atdd` rows pass (the commands or files the plan names)
 - Plan-folder `*.sh` ran; stdout on the PR (omit the folder when kinds is empty)
+- `repo/check-test-time.sh` exits 0 when the change touches tests or hooks (else skip)
 - Extra manual checks only for gaps those rows do not cover
 - The PR body is the [platter](references/platter.md): **Where**, **Diagram** (runtime only), **Proof** with Claim, Kind, Checked, Result, and **Try it** (one paste block bootstrapping the plan-folder `try-it.sh`; see platter)
 - `check-pr-body.sh`, `proof-check.sh` (with `kinds.json` when present), `check-evidence-dir.sh` when the folder exists, `evidence-check.sh` for media all pass
@@ -29,7 +30,7 @@ Who may merge: merge policy (`repo/ai-risk/rules/merge-policy.md`). Proof does n
 ## Assemble, do not author
 
 1. `scripts/check-pyramid.sh <plan.md>`
-2. Run each Writer=`atdd` row
+2. Run each Writer=`atdd` row; run `repo/check-test-time.sh` when tests or hooks changed
 3. Run each plan-folder `*.sh`; copy tiny stdout into `out/`
 4. Capture extra UI or video only when a plan observable has no passing test or script
 5. Fill `assets/pr-body.md` from that evidence

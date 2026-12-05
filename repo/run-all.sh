@@ -3,7 +3,7 @@ set -uo pipefail
 
 usage() {
   cat <<'EOF2'
-Usage: run-all.sh [--fast] [-j|--jobs N] [-h|--help]
+Usage: run-all.sh [--fast] [-j|--jobs N] [--timings FILE] [-h|--help]
 Runs every *.test.sh (bash) and *.test.mjs (node --test) under pack domain trees.
   (default)  full run: every test file
   --fast     smoke tier: skips the test files whose basename is listed in
@@ -11,6 +11,8 @@ Runs every *.test.sh (bash) and *.test.mjs (node --test) under pack domain trees
   -j, --jobs N
              test files run at once (default: RUN_ALL_JOBS, else CPU count).
              Each file's output prints when it ends; failures end with a FAIL line
+  --timings FILE
+             write <seconds><TAB><file relative to repo> per test file, sorted by file
 Exit: 0 all passed, 1 at least one failed, 2 usage
 EOF2
 }
@@ -18,12 +20,14 @@ EOF2
 cpu_count() { getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4; }
 
 fast=0
+timings=""
 jobs="${RUN_ALL_JOBS:-$(cpu_count)}"
 while [ $# -gt 0 ]; do
   case "$1" in
     -h|--help) usage; exit 0 ;;
     --fast) fast=1 ;;
     -j|--jobs) jobs="${2:-}"; shift ;;
+    --timings) timings="${2:-}"; [ -n "$timings" ] || { usage >&2; exit 2; }; shift ;;
     *) usage >&2; exit 2 ;;
   esac
   shift
@@ -49,14 +53,20 @@ scan_tests() {
   done
 }
 
+now_ms() { node -p 'Date.now()'; }
+
 run_one() {
-  local t="$1" id="$2" rc
+  local t="$1" id="$2" rc started ended ms
+  started="$(now_ms)"
   case "$t" in
     *.test.mjs) node --test "$t" >"$work/$id.log" 2>&1 ;;
     *) bash "$t" >"$work/$id.log" 2>&1 ;;
   esac
   rc=$?
   [ "$rc" -eq 0 ] || echo "FAIL $t (exit $rc)" >>"$work/$id.log"
+  ended="$(now_ms)"
+  ms=$((ended - started))
+  printf '%d.%03d\t%s\n' "$((ms / 1000))" "$((ms % 1000))" "${t#"$root"/}" >"$work/$id.time"
   echo "$rc" >"$work/$id.rc"
 }
 
@@ -85,6 +95,7 @@ done < <(sort -z < <(scan_tests))
 wait
 flush_done
 
+[ -z "$timings" ] || cat "$work"/*.time 2>/dev/null | sort -t "$(printf '\t')" -k2 >"$timings"
 failed="$(cat "$work"/*.done 2>/dev/null | grep -cvx 0)"
 echo "run-all: $count test files, $failed failed, $skipped skipped"
 [ "$failed" -eq 0 ]

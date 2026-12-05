@@ -73,5 +73,6 @@ snapshot_json() {
 }
 
 diff_json() {
-  jq -nc --argjson prev "$1" --argjson cur "$2" --arg me_email "$3" "$DIFF_JQ"
+  jq -nc --argjson prev "$1" --argjson cur "$2" --arg me_email "$3" --argjson pw "${PREV_WAIT:-0}" --argjson wp "$(wait_params)" \
+    "$WAIT_JQ $DIFF_JQ | . + {next_wait_s: next_wait(\$pw; \$wp)}"
 }

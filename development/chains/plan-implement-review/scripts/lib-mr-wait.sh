@@ -17,38 +17,28 @@ check_seconds() {
   esac
 }
 
-pipeline_active() {
-  jq -e '.snapshot.pipeline.status | IN("running", "pending")' <<<"$1" >/dev/null
-}
-
-is_draft() {
-  jq -e '.snapshot.draft == true' <<<"$1" >/dev/null
-}
-
-changed_since_last() {
-  jq -e '.first or (.changes | length) > 0' <<<"$1" >/dev/null
-}
-
 previous_wait() {
-  local file
+  local file prev
   file=$(wait_file "$1")
-  if [ -f "$file" ]; then tr -d '[:space:]' <"$file"; else printf '0'; fi
+  if [ -f "$file" ]; then
+    prev=$(<"$file")
+    printf '%s' "${prev//[[:space:]]/}"
+  else
+    printf '0'
+  fi
 }
 
-next_wait_s() {
-  local prev=$1 min=$WAIT_MIN step=$WAIT_STEP running=$WAIT_MAX_RUNNING cap=$WAIT_MAX_IDLE
-  if is_draft "$2"; then
-    min=$DRAFT_MIN step=$DRAFT_STEP running=$DRAFT_MAX_RUNNING cap=$DRAFT_MAX_IDLE
-  fi
-  if changed_since_last "$2" || [ "$prev" -le 0 ]; then
-    printf '%s' "$min"
-    return 0
-  fi
-  ! pipeline_active "$2" || cap=$running
-  prev=$((prev + step))
-  [ "$prev" -le "$cap" ] || prev=$cap
-  [ "$prev" -ge "$min" ] || prev=$min
-  printf '%s' "$prev"
+WAIT_JQ='
+  def next_wait($prev; $w):
+    (if .snapshot.draft == true then {min: $w.dmin, step: $w.dstep, run: $w.drun, cap: $w.dcap}
+     else {min: $w.min, step: $w.step, run: $w.run, cap: $w.cap} end) as $k
+    | if .first or (.changes | length) > 0 or $prev <= 0 then $k.min
+      else (if (.snapshot.pipeline.status | IN("running", "pending")) then $k.run else $k.cap end) as $cap
+        | ([$prev + $k.step, $cap] | min) as $x | [$x, $k.min] | max end;'
+
+wait_params() {
+  printf '{"min":%s,"step":%s,"run":%s,"cap":%s,"dmin":%s,"dstep":%s,"drun":%s,"dcap":%s}' \
+    "$WAIT_MIN" "$WAIT_STEP" "$WAIT_MAX_RUNNING" "$WAIT_MAX_IDLE" "$DRAFT_MIN" "$DRAFT_STEP" "$DRAFT_MAX_RUNNING" "$DRAFT_MAX_IDLE"
 }
 
 save_wait() {
