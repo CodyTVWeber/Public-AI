@@ -1,0 +1,251 @@
+name: release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Pack without publishing
+        type: boolean
+        default: true
+      version:
+        description: Version without a v prefix when the run is not a tag
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.parse.outputs.version }}
+      dry_run: ${{ steps.parse.outputs.dry_run }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: parse
+        env:
+          RELEASE_REF: ${{ github.ref }}
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          version="$(node packages/set-release-version.mjs --print)"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [ "${{ github.event_name }}" = workflow_dispatch ] && [ "${{ inputs.dry_run }}" = true ]; then
+            echo "dry_run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "dry_run=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  pypi:
+    needs: version
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+      contents: read
+    outputs:
+      result: ${{ steps.gate.outputs.result }}
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          RELEASE_VERSION: ${{ needs.version.outputs.version }}
+        run: node packages/set-release-version.mjs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - working-directory: packages/public-ai-python
+        run: python -m pip install build && python -m build
+      - id: gate
+        env:
+          RELEASE_DRY_RUN: ${{ needs.version.outputs.dry_run }}
+          RELEASE_GATE: ${{ vars.PUBLISH_PYPI }}
+        run: bash packages/release-gate.sh pypi oidc
+      - if: ${{ steps.gate.outputs.result == 'publish' }}
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: packages/public-ai-python/dist
+
+  npm:
+    needs: version
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      id-token: write
+      contents: read
+    outputs:
+      result: ${{ steps.gate.outputs.result }}
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          RELEASE_VERSION: ${{ needs.version.outputs.version }}
+        run: node packages/set-release-version.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          registry-url: "https://registry.npmjs.org"
+          package-manager-cache: false
+      - run: sed -i.bak '/_authToken=/d' "${NPM_CONFIG_USERCONFIG:-$HOME/.npmrc}"
+      - working-directory: packages/public-ai-sync
+        run: npm pack
+      - id: gate
+        env:
+          RELEASE_DRY_RUN: ${{ needs.version.outputs.dry_run }}
+          RELEASE_GATE: ${{ vars.PUBLISH_NPM }}
+        run: bash packages/release-gate.sh npm oidc
+      - if: ${{ steps.gate.outputs.result == 'publish' }}
+        working-directory: packages/public-ai-sync
+        run: npm publish --access public
+
+  crates-io:
+    needs: version
+    runs-on: ubuntu-latest
+    environment: crates-io
+    permissions:
+      id-token: write
+      contents: read
+    outputs:
+      result: ${{ steps.gate.outputs.result }}
+    env:
+      CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          RELEASE_VERSION: ${{ needs.version.outputs.version }}
+        run: node packages/set-release-version.mjs
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo package --allow-dirty --manifest-path packages/public-ai-cargo/Cargo.toml
+      - id: gate
+        env:
+          RELEASE_DRY_RUN: ${{ needs.version.outputs.dry_run }}
+          RELEASE_GATE: ${{ vars.PUBLISH_CRATES_IO }}
+        run: bash packages/release-gate.sh crates-io cargo
+      - id: auth
+        if: ${{ steps.gate.outputs.auth == 'oidc' }}
+        uses: rust-lang/crates-io-auth-action@v1
+      - if: ${{ steps.gate.outputs.result == 'publish' }}
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token || env.CARGO_REGISTRY_TOKEN }}
+        run: cargo publish --allow-dirty --manifest-path packages/public-ai-cargo/Cargo.toml
+
+  rubygems:
+    needs: version
+    runs-on: ubuntu-latest
+    environment: rubygems
+    permissions:
+      id-token: write
+      contents: read
+    outputs:
+      result: ${{ steps.gate.outputs.result }}
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          RELEASE_VERSION: ${{ needs.version.outputs.version }}
+        run: node packages/set-release-version.mjs
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: ruby
+          bundler-cache: false
+      - working-directory: packages/public-ai-gem
+        run: gem build public-ai-install.gemspec
+      - id: gate
+        env:
+          RELEASE_DRY_RUN: ${{ needs.version.outputs.dry_run }}
+          RELEASE_GATE: ${{ vars.PUBLISH_RUBYGEMS }}
+        run: bash packages/release-gate.sh rubygems oidc
+      - if: ${{ steps.gate.outputs.result == 'publish' }}
+        uses: rubygems/configure-rubygems-credentials@c6ca7f4bac0e29c9bde8eeae0a0a986b27efa05f
+      - if: ${{ steps.gate.outputs.result == 'publish' }}
+        working-directory: packages/public-ai-gem
+        run: gem push public-ai-install-*.gem
+
+  nuget:
+    needs: version
+    runs-on: windows-latest
+    environment: nuget
+    permissions:
+      id-token: write
+      contents: read
+    outputs:
+      result: ${{ steps.gate.outputs.result }}
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          RELEASE_VERSION: ${{ needs.version.outputs.version }}
+        run: node packages/set-release-version.mjs
+      - uses: actions/setup-dotnet@v4
+      - working-directory: packages/public-ai-dotnet
+        shell: bash
+        run: nuget pack PublicAiInstall.nuspec -OutputDirectory nupkgs
+      - id: gate
+        shell: bash
+        env:
+          RELEASE_DRY_RUN: ${{ needs.version.outputs.dry_run }}
+          RELEASE_GATE: ${{ vars.PUBLISH_NUGET }}
+        run: bash packages/release-gate.sh nuget oidc
+      - if: ${{ steps.gate.outputs.result == 'publish' }}
+        id: login
+        uses: NuGet/login@v1
+        with:
+          user: CodyTVWeber
+      - if: ${{ steps.gate.outputs.result == 'publish' }}
+        working-directory: packages/public-ai-dotnet
+        shell: bash
+        run: dotnet nuget push nupkgs/*.nupkg --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json
+
+  maven-central:
+    needs: version
+    runs-on: ubuntu-latest
+    environment: maven-central
+    permissions:
+      contents: read
+    outputs:
+      result: ${{ steps.gate.outputs.result }}
+    env:
+      MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+      MAVEN_CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+      MAVEN_GPG_PRIVATE_KEY: ${{ secrets.MAVEN_GPG_PRIVATE_KEY }}
+      MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          RELEASE_VERSION: ${{ needs.version.outputs.version }}
+        run: node packages/set-release-version.mjs
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          server-id: central
+          server-username: MAVEN_CENTRAL_USERNAME
+          server-password: MAVEN_CENTRAL_PASSWORD
+          gpg-private-key: ${{ secrets.MAVEN_GPG_PRIVATE_KEY }}
+          gpg-passphrase: MAVEN_GPG_PASSPHRASE
+      - run: mvn -B -f packages/public-ai-maven/pom.xml verify
+      - id: gate
+        run: bash packages/release-gate.sh maven-central maven
+        env:
+          RELEASE_DRY_RUN: ${{ needs.version.outputs.dry_run }}
+      - if: ${{ steps.gate.outputs.result == 'publish' }}
+        run: mvn -B -f packages/public-ai-maven/pom.xml -Pcentral deploy
+
+  summary:
+    if: always()
+    needs: [pypi, npm, crates-io, rubygems, nuget, maven-central]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          ROW_PYPI: ${{ needs.pypi.result }},${{ needs.pypi.outputs.result }}
+          ROW_NPM: ${{ needs.npm.result }},${{ needs.npm.outputs.result }}
+          ROW_CRATES_IO: ${{ needs.crates-io.result }},${{ needs.crates-io.outputs.result }}
+          ROW_RUBYGEMS: ${{ needs.rubygems.result }},${{ needs.rubygems.outputs.result }}
+          ROW_NUGET: ${{ needs.nuget.result }},${{ needs.nuget.outputs.result }}
+          ROW_MAVEN_CENTRAL: ${{ needs.maven-central.result }},${{ needs.maven-central.outputs.result }}
+        run: bash packages/release-summary.sh

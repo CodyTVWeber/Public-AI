@@ -1,0 +1,8 @@
+<Project>
+  <PropertyGroup>
+    <PublicAiConsumerDir Condition="'$(PublicAiConsumerDir)' == ''">$(MSBuildStartupDirectory)</PublicAiConsumerDir>
+  </PropertyGroup>
+  <Target Name="InstallPublicAi">
+    <Exec Command="bash &quot;$(MSBuildThisFileDirectory)../bin/public-ai-install&quot; &quot;$(PublicAiConsumerDir)&quot;" />
+  </Target>
+</Project>

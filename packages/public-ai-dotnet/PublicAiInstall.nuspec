@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2013/05/nuspec.xsd">
+  <metadata>
+    <id>PublicAiInstall</id>
+    <version>0.0.0</version>
+    <authors>CodyTVWeber</authors>
+    <description>Download the public AI pack</description>
+    <license type="expression">MIT</license>
+    <projectUrl>https://github.com/CodyTVWeber/Public-AI</projectUrl>
+    <repository type="git" url="https://github.com/CodyTVWeber/Public-AI" />
+    <developmentDependency>true</developmentDependency>
+  </metadata>
+  <files>
+    <file src="build/PublicAiInstall.targets" target="build/PublicAiInstall.targets" />
+    <file src="bin/public-ai-install" target="bin/public-ai-install" />
+  </files>
+</package>

@@ -1,8 +1,13 @@
 <Project>
   <PropertyGroup>
-    <PublicAiConsumerDir Condition="'$(PublicAiConsumerDir)' == ''">$(MSBuildStartupDirectory)</PublicAiConsumerDir>
+    <PackageId>PublicAiInstall</PackageId>
+    <Version>0.0.0</Version>
+    <Authors>CodyTVWeber</Authors>
+    <Description>Download the public AI pack</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/CodyTVWeber/Public-AI</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/CodyTVWeber/Public-AI</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
   </PropertyGroup>
-  <Target Name="InstallPublicAi">
-    <Exec Command="bash &quot;$(MSBuildThisFileDirectory)bin/public-ai-install&quot; &quot;$(PublicAiConsumerDir)&quot;" />
-  </Target>
+  <Import Project="build/PublicAiInstall.targets" />
 </Project>

@@ -6,6 +6,13 @@ build-backend = "setuptools.build_meta"
 name = "public-ai-python"
 version = "0"
 description = "Download the public AI pack"
+license = "MIT"
+authors = [{ name = "CodyTVWeber" }]
+requires-python = ">=3.9"
+
+[project.urls]
+Homepage = "https://github.com/CodyTVWeber/Public-AI"
+Repository = "https://github.com/CodyTVWeber/Public-AI"
 
 [project.scripts]
 public-ai-install = "public_ai_install:main"

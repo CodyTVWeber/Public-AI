@@ -4,6 +4,11 @@
   "description": "Dev dependency that installs the public AI environment into a consuming repo on install",
   "type": "module",
   "license": "MIT",
+  "author": "CodyTVWeber",
+  "homepage": "https://github.com/CodyTVWeber/Public-AI",
+  "bugs": {
+    "url": "https://github.com/CodyTVWeber/Public-AI/issues"
+  },
   "repository": {
     "type": "git",
     "url": "https://github.com/CodyTVWeber/Public-AI",
