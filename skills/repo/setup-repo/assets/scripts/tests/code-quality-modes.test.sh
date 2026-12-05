@@ -101,7 +101,7 @@ assert_contains "BASE diff names the file" "$out" "t.ts"
 (cd "$TMPROOT" && "$CQ" --staged >/dev/null 2>&1); assert_rc "outside a repo is a precondition error" 3 $?
 (cd "$repo" && "$CQ" --changed no-such-ref >/dev/null 2>&1); assert_rc "bad BASE is a precondition error" 3 $?
 
-assert_eq "list-rules is JSON with every rule" "19" "$("$CQ" --list-rules | jq 'length')"
+assert_eq "list-rules is JSON with every rule" "21" "$("$CQ" --list-rules | jq 'length')"
 assert_contains "help documents modes" "$("$CQ" -h)" "--staged"
 "$CQ" --hook >/dev/null 2>&1 </dev/null; assert_rc "core has no hook mode" 2 $?
 assert_contains "help documents range mode" "$("$CQ" -h)" "--range BASE..HEAD"

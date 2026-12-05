@@ -205,7 +205,7 @@ Known limits (heuristics, not parsers):
   literals do not count. `with` and `case` arms do not count.
 - `param-mutation` cannot tell a local alias from a parameter and skips plain reassignment.
 - `function-order` compares functions at the same indent with no lesser-indent line between them, so a method does not order against a function in another class. Shell calls are command words.
-- Judgment left for review: one definition per business rule, names that match docs.
+- Judgment left for review: one definition per business rule, names that match docs, which second edit site breaks easy to change.
 
 ## Layout
 
@@ -217,7 +217,7 @@ scripts/verify-repo.sh      post-install checks
 scripts/link-skills.sh      symlink skills from a Public-AI clone
 scripts/install.sh          the one file writer (rules, scripts, hooks, add-on copies)
 scripts/lib/                Node modules behind the wrappers (setuplib/*.mjs)
-assets/rules                clean-code.md, ban-comments.md, ban-worktrees.md, docs-current-or-dated.md, small-mrs.md, research-latest-main.md
+assets/rules                clean-code.md, easy-to-change.md, ban-comments.md, ban-worktrees.md, docs-current-or-dated.md, small-mrs.md, research-latest-main.md
 assets/scripts              check-mr-size.sh, check-mr-size-app.sh, check-mr-size-support.sh, check-mr-size-docs.sh,
                             omit-generated.sh, default-branch.sh, check-clean-code.sh, push-mr-guard.sh, post-git-check.sh,
                             pre-push-gate.sh, git-scan.sh, lint-docs.sh, code-quality-check.sh
