@@ -6,32 +6,34 @@ import { Step } from "./plan_model.mjs";
 import { applyLinks, excludeNeeded, planLinks } from "./skills_link.mjs";
 import { SOURCE_HINT, bundleOf, skillNames, sourceDir } from "./skills_sets.mjs";
 import { lexists } from "./util.mjs";
+const SKILLS = "skills";
+const CREATE = "create";
 
 const LINK_PATH = SKILLS_DIR + "/";
 const MANUAL = "manual";
 
 export function skillsSteps(ctx) {
-  if (!ctx.on("skills")) return [];
+  if (!ctx.on(SKILLS)) return [];
   return [...linkSteps(ctx), ...bundleRuleSteps(ctx)];
 }
 
 function linkSteps(ctx) {
   const source = sourceDir(ctx.options.skillsFrom);
   if (source === null) {
-    return [new Step("skills", MANUAL, LINK_PATH, "no Public-AI clone: " + SOURCE_HINT + ", then rerun bootstrap or link-skills.sh")];
+    return [new Step(SKILLS, MANUAL, LINK_PATH, "no Public-AI clone: " + SOURCE_HINT + ", then rerun bootstrap or link-skills.sh")];
   }
   const renamed = renamedSkillLinks(ctx.root);
   const moved = ctx.options.upgrade ? renamed : [];
   const names = [...new Set([...skillNames(ctx.skillDir, source, ctx.options.skills), ...moved.map((entry) => entry.now)])];
   const options = { force: ctx.options.force, upgrade: ctx.options.upgrade, claude: ctx.on(CLAUDE_LINK), renamed: moved.map((entry) => entry.old) };
   const [links, warnings] = planLinks([ctx.root, source], names, options);
-  const changes = links.filter((link) => ["create", "replace"].includes(link.status) || ["create", "replace"].includes(link.claude));
+  const changes = links.filter((link) => [CREATE, "replace"].includes(link.status) || [CREATE, "replace"].includes(link.claude));
   const steps = conflictSteps(links);
   const extra = warnings.length ? { warnings } : {};
   if (changes.length || excludeNeeded(ctx.root, links)) {
     const reason = "symlinks " + changes.length + " skills from the Public-AI clone into .ai/skills (and .claude/skills), one .git/info/exclude entry per link";
-    steps.unshift(new Step("skills", "create", LINK_PATH, reason, { run: () => applyLinks(ctx.root, links), extra }));
-  } else steps.unshift(new Step("skills", "skip", LINK_PATH, "skill links already in place", { extra }));
+    steps.unshift(new Step(SKILLS, CREATE, LINK_PATH, reason, { run: () => applyLinks(ctx.root, links), extra }));
+  } else steps.unshift(new Step(SKILLS, "skip", LINK_PATH, "skill links already in place", { extra }));
   return [...renameSteps(ctx, { renamed, names }), ...steps];
 }
 

@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+LOW_TESTS='low|tests only'
+
 usage() {
   cat <<'EOF'
 Usage: classify-tier.sh [base-ref] [-h|--help]
@@ -56,15 +58,7 @@ classify() {
     */agents.md|*/claude.md|*/gemini.md|*/.claude/*|*/.cursor/*|*/.cursorrules|*/skills/*|*/skill.md|*/rules/*|*/codeowners|*/.github/*|*/.gitlab/*|*/.circleci/*|*/.buildkite/*|*/.gitlab-ci.yml|*/jenkinsfile|*/azure-pipelines.yml|*/.githooks/*|*/.husky/*|*/lefthook.yml|*/.pre-commit-config.yaml|*/.git/hooks/*)
       echo "high|agent rules, CI, or git hooks: governs how work is built, checked or run"; return ;;
   esac
-  case "/$lc" in
-    */test/*|*/tests/*|*/__tests__/*|*/spec/*|*/specs/*|*/e2e/*|*/fixtures/*|*/__mocks__/*) echo "low|tests only"; return ;;
-  esac
-  case "$p" in
-    *Test.*|*Tests.*) echo "low|tests only"; return ;;
-  esac
-  case "$base" in
-    *.test.*|*.spec.*|*_test.*|*_spec.*|test_*) echo "low|tests only"; return ;;
-  esac
+  if is_low_tests "$lc" "$p"; then echo "$LOW_TESTS"; return; fi
   case "/$lc" in
     */migrations/*|*/migrate/*|*/alembic/*|*/prisma/*|*/db/*.sql|*/database/*.sql) echo "high|schema migration or database definition"; return ;;
     */secrets/*|*/.env|*/.env.*|*.pem|*.key|*.tfvars)
@@ -91,6 +85,20 @@ classify() {
     package-lock.json|yarn.lock|pnpm-lock.yaml|*.lock|*lock.json|*lock.yaml) echo "medium|lockfile: confirm no new top-level dependency"; return ;;
   esac
   echo "medium|application code or unmatched path"
+}
+
+is_low_tests() {
+  local lc="$1" p="$2" base="${lc##*/}"
+  case "/$lc" in
+    */test/*|*/tests/*|*/__tests__/*|*/spec/*|*/specs/*|*/e2e/*|*/fixtures/*|*/__mocks__/*) return 0 ;;
+  esac
+  case "$p" in
+    *Test.*|*Tests.*) return 0 ;;
+  esac
+  case "$base" in
+    *.test.*|*.spec.*|*_test.*|*_spec.*|test_*) return 0 ;;
+  esac
+  return 1
 }
 
 rank() { case "$1" in low) echo 1 ;; medium) echo 2 ;; high) echo 3 ;; esac; }

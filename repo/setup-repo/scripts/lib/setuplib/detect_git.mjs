@@ -1,3 +1,4 @@
+const QUIET = "--quiet";
 const FORGE_HOSTS = [["github", "github"], ["gitlab", "gitlab"]];
 const SLUG_PATTERN = /[^/:@]+\/[^/]+?(?:\.git)?\/?$/;
 
@@ -17,12 +18,12 @@ function forgeOf(url) {
 }
 
 function defaultBranch(repo) {
-  const ref = (repo.git("symbolic-ref", "--quiet", "--short", "refs/remotes/origin/HEAD") || "").trim();
+  const ref = (repo.git("symbolic-ref", QUIET, "--short", "refs/remotes/origin/HEAD") || "").trim();
   if (ref) return ref.split("/").slice(1).join("/") || ref;
   for (const name of ["main", "master"]) {
-    if (repo.git("show-ref", "--verify", "--quiet", "refs/remotes/origin/" + name) !== null) return name;
+    if (repo.git("show-ref", "--verify", QUIET, "refs/remotes/origin/" + name) !== null) return name;
   }
-  const current = (repo.git("symbolic-ref", "--quiet", "--short", "HEAD") || "").trim();
+  const current = (repo.git("symbolic-ref", QUIET, "--short", "HEAD") || "").trim();
   return current || null;
 }
 

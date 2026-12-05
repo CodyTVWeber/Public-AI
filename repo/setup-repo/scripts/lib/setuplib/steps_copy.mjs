@@ -4,6 +4,7 @@ import { noteInstalled, overwriteFlags, runInstall } from "./installer.mjs";
 import { Step } from "./plan_model.mjs";
 import { takeStale } from "./stale.mjs";
 import { isFile } from "./util.mjs";
+const CREATE = "create";
 
 function copyFlags(ctx, specs) {
   const flags = ctx.options.force ? ["--force"] : [];
@@ -24,10 +25,10 @@ function oneStep(ctx, spec, item) {
     return new Step(spec.id, "manual", file, differsReason(ctx.driftMap, file, stale));
   }
   if (stale) {
-    return new Step(spec.id, "create", file, "replaces an unchanged copy of an earlier upstream version", { run: install });
+    return new Step(spec.id, CREATE, file, "replaces an unchanged copy of an earlier upstream version", { run: install });
   }
-  const reason = item.status === "create" ? (spec.reason ?? "installs the file") : "overwrites the differing file";
-  return new Step(spec.id, "create", file, reason, { run: install });
+  const reason = item.status === CREATE ? (spec.reason ?? "installs the file") : "overwrites the differing file";
+  return new Step(spec.id, CREATE, file, reason, { run: install });
 }
 
 export function copySteps(ctx, specs) {

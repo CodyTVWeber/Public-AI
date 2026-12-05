@@ -3,11 +3,14 @@ import { CLAUDE_LINK, CLAUDE_RULES, RULES_DIR } from "./layout.mjs";
 import { noteInstalled, overwriteFlags, runInstall } from "./installer.mjs";
 import { Step } from "./plan_model.mjs";
 import { takeStale } from "./stale.mjs";
+const GIT_HOOKS = "git-hooks";
+const CREATE = "create";
+const MANUAL = "manual";
 
-const GROUP_PREFIXES = [["rules", RULES_DIR + "/"], ["scripts", "scripts/clean-code/"], ["git-hooks", ".githooks/"]];
+const GROUP_PREFIXES = [["rules", RULES_DIR + "/"], ["scripts", "scripts/clean-code/"], [GIT_HOOKS, ".githooks/"]];
 
 function githooksActive(ctx) {
-  return ctx.on("git-hooks") && ctx.hooksVia === "githooks";
+  return ctx.on(GIT_HOOKS) && ctx.hooksVia === "githooks";
 }
 
 function installFlags(ctx) {
@@ -45,12 +48,12 @@ function groupSteps(ctx, spec, files) {
   const stale = new Map(files.filter((item) => item.status === "differs").map((item) => [item.path, takeStale(ctx, item)]));
   const replaced = files.filter((item) => stale.get(item.path) && ctx.options.upgrade);
   const differing = files.filter((item) => stale.has(item.path) && !replaced.includes(item));
-  const written = [...files.filter((item) => ["create", "overwrite"].includes(item.status)), ...replaced];
-  const steps = differing.map((item) => new Step(stepId + ":" + item.path, "manual", item.path,
+  const written = [...files.filter((item) => [CREATE, "overwrite"].includes(item.status)), ...replaced];
+  const steps = differing.map((item) => new Step(stepId + ":" + item.path, MANUAL, item.path,
     differsReason(ctx.driftMap, item.path, stale.get(item.path))));
   const dir = files[0].path.slice(0, files[0].path.lastIndexOf("/")) + "/";
   if (written.length) {
-    steps.unshift(new Step(stepId, "create", dir, reason + " (" + written.length + " files)", { run: () => runCore(ctx) }));
+    steps.unshift(new Step(stepId, CREATE, dir, reason + " (" + written.length + " files)", { run: () => runCore(ctx) }));
   } else if (!differing.length) {
     steps.unshift(new Step(stepId, "skip", dir, "all " + files.length + " files already installed and identical"));
   }
@@ -61,10 +64,10 @@ function claudeLinkSteps(ctx, link) {
   if (!ctx.on("rules") || !ctx.on(CLAUDE_LINK)) return [];
   const reason = "links " + CLAUDE_RULES + " to " + RULES_DIR + " so Claude Code loads the rules";
   if (link.status === "same") return [new Step(CLAUDE_LINK, "skip", CLAUDE_RULES, "link already in place")];
-  if (link.status === "create" || (link.status === "conflict" && ctx.relinkRules)) {
-    return [new Step(CLAUDE_LINK, "create", CLAUDE_RULES, reason, { run: () => runCore(ctx) })];
+  if (link.status === CREATE || (link.status === "conflict" && ctx.relinkRules)) {
+    return [new Step(CLAUDE_LINK, CREATE, CLAUDE_RULES, reason, { run: () => runCore(ctx) })];
   }
-  return [new Step(CLAUDE_LINK, "manual", CLAUDE_RULES, link.note + "; rerun with --without claude-link to skip the link")];
+  return [new Step(CLAUDE_LINK, MANUAL, CLAUDE_RULES, link.note + "; rerun with --without claude-link to skip the link")];
 }
 
 export function coreSteps(ctx) {
@@ -83,11 +86,11 @@ export function coreSteps(ctx) {
 export function githooksSteps(ctx) {
   const preview = corePreview(ctx);
   const files = groupFiles(preview, GROUP_PREFIXES[2][1]);
-  const steps = groupSteps(ctx, ["git-hooks", "git pre-commit and pre-push via core.hooksPath=.githooks"], files);
+  const steps = groupSteps(ctx, [GIT_HOOKS, "git pre-commit and pre-push via core.hooksPath=.githooks"], files);
   const { status, note } = preview.git_hooks;
-  if (status === "foreign") steps.push(new Step("git-hooks:hooks-path", "manual", "core.hooksPath", note));
+  if (status === "foreign") steps.push(new Step("git-hooks:hooks-path", MANUAL, "core.hooksPath", note));
   else if (status === "set" && steps.length && steps[0].action === "skip") {
-    steps[0] = new Step("git-hooks", "merge", "core.hooksPath", "sets core.hooksPath=.githooks", { run: () => runCore(ctx) });
+    steps[0] = new Step(GIT_HOOKS, "merge", "core.hooksPath", "sets core.hooksPath=.githooks", { run: () => runCore(ctx) });
   }
   return steps;
 }

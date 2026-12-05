@@ -4,6 +4,7 @@ import { CLAUDE_LINK, CLAUDE_RULES } from "./layout.mjs";
 import { Step, writeBytes } from "./plan_model.mjs";
 import { gitPath, LOCAL_NOTE_RELATIVE } from "./record.mjs";
 import { readText } from "./util.mjs";
+const EXCLUDE = "exclude";
 
 const EXCLUDE_TAG = "local";
 const SETTINGS_ENTRY = ".claude/settings.local.json";
@@ -35,8 +36,8 @@ function excludeEntries(ctx) {
 export function excludeStep(ctx) {
   if (!ctx.local) return [];
   const entries = excludeEntries(ctx);
-  const file = shown(ctx, path.join(path.dirname(gitPath(ctx.root, LOCAL_NOTE_RELATIVE)), "exclude"));
-  if (!blockNeeded(ctx.root, EXCLUDE_TAG, entries)) return [new Step("exclude", "skip", file, "installed paths already excluded")];
-  return [new Step("exclude", "merge", file, "excludes " + entries.length + " installed paths so git status stays clean",
+  const file = shown(ctx, path.join(path.dirname(gitPath(ctx.root, LOCAL_NOTE_RELATIVE)), EXCLUDE));
+  if (!blockNeeded(ctx.root, EXCLUDE_TAG, entries)) return [new Step(EXCLUDE, "skip", file, "installed paths already excluded")];
+  return [new Step(EXCLUDE, "merge", file, "excludes " + entries.length + " installed paths so git status stays clean",
     { run: () => writeBlock(ctx.root, EXCLUDE_TAG, entries) })];
 }

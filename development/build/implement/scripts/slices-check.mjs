@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { readFileSync } from "node:fs";
+const STRING = "string";
 
 const NAME = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const GLOB_CHARS = "*?[{";
@@ -9,14 +10,14 @@ const isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v)
 function repr(v) {
   if (v === null || v === undefined) return "None";
   if (typeof v === "boolean") return v ? "True" : "False";
-  if (typeof v === "string") {
+  if (typeof v === STRING) {
     const q = v.includes("'") && !v.includes('"') ? '"' : "'";
     return `${q}${v.replaceAll("\\", "\\\\").replaceAll(q, `\\${q}`).replaceAll("\n", "\\n")}${q}`;
   }
   return JSON.stringify(v);
 }
 
-const str = (v) => (typeof v === "string" ? v : repr(v));
+const str = (v) => (typeof v === STRING ? v : repr(v));
 
 function load(path) {
   let doc;
@@ -54,7 +55,7 @@ function pathErrors(name, paths) {
   if (!Array.isArray(paths) || !paths.length) return [`slice ${str(name)}: paths is empty`];
   const errors = [];
   for (const path of paths) {
-    const bad = typeof path !== "string" || !path || path.startsWith("/") || path.split("/").includes("..");
+    const bad = typeof path !== STRING || !path || path.startsWith("/") || path.split("/").includes("..");
     if (bad) errors.push(`slice ${str(name)}: invalid path ${repr(path)}`);
   }
   return errors;
@@ -67,7 +68,7 @@ function sliceErrors(slices, maxSlices) {
   for (const item of slices) {
     const name = isObject(item) ? item.name ?? null : null;
     const paths = isObject(item) ? item.paths : null;
-    if (typeof name !== "string" || !NAME.test(name)) errors.push(`invalid slice name: ${repr(name)}`);
+    if (typeof name !== STRING || !NAME.test(name)) errors.push(`invalid slice name: ${repr(name)}`);
     else if (seen.has(name)) errors.push(`duplicate slice name: ${name}`);
     seen.add(name);
     errors.push(...pathErrors(name, paths));
@@ -79,7 +80,7 @@ function pairOverlaps(left, right) {
   const found = [];
   for (const lpath of left.paths) {
     for (const rpath of right.paths) {
-      if (typeof lpath === "string" && typeof rpath === "string" && overlaps(normalize(lpath), normalize(rpath))) {
+      if (typeof lpath === STRING && typeof rpath === STRING && overlaps(normalize(lpath), normalize(rpath))) {
         found.push({ a: left.name ?? null, b: right.name ?? null, pattern: `${lpath} | ${rpath}` });
       }
     }

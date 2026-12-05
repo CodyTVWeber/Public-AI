@@ -1,3 +1,12 @@
+const NUMERIC = "numeric";
+const BUTTON = "button";
+const BLANK = "_blank";
+const NOOPENER_NOREFERRER = "noopener noreferrer";
+const SUMMARY = "summary";
+const DETAILS = "details";
+const CHANGE = "change";
+const BULK_CB = "bulk-cb";
+const HIDE_DONE = "hide-done";
 (function () {
   "use strict";
   var D = window.TRIAGE_DATA;
@@ -31,24 +40,24 @@
   function fmtDate(iso) {
     var p = iso.split("-");
     var d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2]));
-    return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+    return d.toLocaleDateString("en-US", { month: "short", day: NUMERIC, year: NUMERIC, timeZone: "UTC" });
   }
   function longDate(iso) {
     var p = iso.split("-");
     var d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2]));
-    return d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
+    return d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: NUMERIC, year: NUMERIC, timeZone: "UTC" });
   }
 
   function linkEl(l, card) {
     var cls = "btn" + (l.kind === "ghost" ? " ghost" : "");
     if (l.expand) {
-      var b = el("button", { type: "button", "class": cls + " small", "data-expand": l.expand, text: l.label });
+      var b = el(BUTTON, { type: BUTTON, "class": cls + " small", "data-expand": l.expand, text: l.label });
       b.addEventListener("click", function () { openSection(l.expand); });
       return b;
     }
     var url = l.ref === "webLink" ? card.webLink : l.url;
     var attrs = { "class": cls + " small", href: url, text: l.label };
-    if (!/^mailto:/.test(url)) { attrs.target = "_blank"; attrs.rel = "noopener noreferrer"; }
+    if (!/^mailto:/.test(url)) { attrs.target = BLANK; attrs.rel = NOOPENER_NOREFERRER; }
     return el("a", attrs);
   }
 
@@ -65,7 +74,7 @@
   }
 
   function copyButton(text) {
-    var btn = el("button", { type: "button", "class": "btn ghost small", text: "Copy" });
+    var btn = el(BUTTON, { type: BUTTON, "class": "btn ghost small", text: "Copy" });
     btn.addEventListener("click", function () {
       var label = btn.textContent;
       copyText(text, function () {
@@ -84,7 +93,7 @@
     t.rows.forEach(function (r) {
       tb.appendChild(el("tr", {}, r.map(function (c) {
         if (typeof c === "string") return el("td", { text: c });
-        return el("td", {}, [el("a", { href: c.url, target: "_blank", rel: "noopener noreferrer", text: c.text })]);
+        return el("td", {}, [el("a", { href: c.url, target: BLANK, rel: NOOPENER_NOREFERRER, text: c.text })]);
       })));
     });
     tbl.appendChild(tb);
@@ -97,14 +106,14 @@
     if (!d) return;
     d.open = true;
     d.scrollIntoView({ behavior: "smooth", block: "start" });
-    var s = d.querySelector("summary");
+    var s = d.querySelector(SUMMARY);
     if (s) s.focus({ preventScroll: true });
   }
 
   function renderSection(sec) {
-    var d = el("details", { "class": "sec", id: sec.id });
+    var d = el(DETAILS, { "class": "sec", id: sec.id });
     if (sec.open) d.open = true;
-    d.appendChild(el("summary", { text: sec.title }));
+    d.appendChild(el(SUMMARY, { text: sec.title }));
     var body = el("div", { "class": "secbody" });
     sec.blocks.forEach(function (b) {
       if (b.heading) body.appendChild(el("h4", { text: b.heading }));
@@ -119,7 +128,7 @@
         } else {
           li.appendChild(document.createTextNode(it.text));
           (it.links || []).forEach(function (l) {
-            li.appendChild(el("a", { href: l.url, target: "_blank", rel: "noopener noreferrer", text: l.label }));
+            li.appendChild(el("a", { href: l.url, target: BLANK, rel: NOOPENER_NOREFERRER, text: l.label }));
           });
         }
         ul.appendChild(li);
@@ -135,7 +144,7 @@
     var li = el("li", { "class": "step", "data-step": step.id });
     var cb = el("input", { type: "checkbox", id: "cb-" + step.id });
     cb.checked = !!state.done[step.id];
-    cb.addEventListener("change", function () {
+    cb.addEventListener(CHANGE, function () {
       if (cb.checked) state.done[step.id] = true; else delete state.done[step.id];
       save(); update();
     });
@@ -166,7 +175,7 @@
       el("h2", { id: card.id + "-h", text: card.title }),
       meta
     ]);
-    var open = el("a", { "class": "btn open", href: card.webLink, target: "_blank", rel: "noopener noreferrer", text: "Open original message" });
+    var open = el("a", { "class": "btn open", href: card.webLink, target: BLANK, rel: NOOPENER_NOREFERRER, text: "Open original message" });
     return el("div", { "class": "card-head" }, [left, open]);
   }
 
@@ -258,12 +267,12 @@
     });
     if (D.bulk) {
       var us = unflagSteps(D.bulk.cardIds);
-      document.getElementById("bulk-cb").checked = us.length > 0 && us.every(function (s) { return !!state.done[s.id]; });
+      document.getElementById(BULK_CB).checked = us.length > 0 && us.every(function (s) { return !!state.done[s.id]; });
     }
     setBar("overall", dn, tot);
     document.getElementById("overall-text").textContent = dn + " of " + tot + " steps done";
-    document.body.classList.toggle("hide-done", state.hide);
-    document.getElementById("hide-done").checked = state.hide;
+    document.body.classList.toggle(HIDE_DONE, state.hide);
+    document.getElementById(HIDE_DONE).checked = state.hide;
     document.getElementById("alldone").hidden = !(tot > 0 && dn === tot);
   }
 
@@ -295,20 +304,20 @@
     var links = el("div", { "class": "links" });
     b.cardIds.forEach(function (id) {
       var c = byId[id];
-      if (c) links.appendChild(el("a", { "class": "btn ghost small", href: c.webLink, target: "_blank", rel: "noopener noreferrer", text: c.sender + ": " + c.title.slice(0, 32) + (c.title.length > 32 ? "..." : "") }));
+      if (c) links.appendChild(el("a", { "class": "btn ghost small", href: c.webLink, target: BLANK, rel: NOOPENER_NOREFERRER, text: c.sender + ": " + c.title.slice(0, 32) + (c.title.length > 32 ? "..." : "") }));
     });
     root.appendChild(links);
-    var cb = el("input", { type: "checkbox", id: "bulk-cb" });
-    cb.addEventListener("change", function () {
+    var cb = el("input", { type: "checkbox", id: BULK_CB });
+    cb.addEventListener(CHANGE, function () {
       unflagSteps(b.cardIds).forEach(function (s) { if (cb.checked) state.done[s.id] = true; else delete state.done[s.id]; });
       save(); update();
     });
-    root.appendChild(el("label", { "class": "bulklabel", "for": "bulk-cb" }, [cb, el("span", { text: b.label })]));
+    root.appendChild(el("label", { "class": "bulklabel", "for": BULK_CB }, [cb, el("span", { text: b.label })]));
   }
 
   function renderCoverage() {
     var c = D.coverage, root = document.getElementById("coverage");
-    root.appendChild(el("summary", { text: c.title + " (as of " + fmtDate(c.asOf) + ")" }));
+    root.appendChild(el(SUMMARY, { text: c.title + " (as of " + fmtDate(c.asOf) + ")" }));
     var body = el("div", { "class": "secbody" });
     var ul = el("ul");
     c.facts.forEach(function (f) { ul.appendChild(el("li", { text: f })); });
@@ -349,7 +358,7 @@
     renderOrder();
     renderBulk(byId);
     renderCoverage();
-    document.getElementById("hide-done").addEventListener("change", function (e) {
+    document.getElementById(HIDE_DONE).addEventListener(CHANGE, function (e) {
       state.hide = e.target.checked; save(); update();
     });
     document.getElementById("reset").addEventListener("click", function () {
@@ -358,10 +367,10 @@
     var wasOpen = [];
     window.addEventListener("beforeprint", function () {
       wasOpen = [];
-      document.querySelectorAll("details").forEach(function (d) { wasOpen.push(d.open); d.open = true; });
+      document.querySelectorAll(DETAILS).forEach(function (d) { wasOpen.push(d.open); d.open = true; });
     });
     window.addEventListener("afterprint", function () {
-      document.querySelectorAll("details").forEach(function (d, i) { d.open = !!wasOpen[i]; });
+      document.querySelectorAll(DETAILS).forEach(function (d, i) { d.open = !!wasOpen[i]; });
     });
     update();
   }

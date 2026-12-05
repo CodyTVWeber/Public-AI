@@ -3,6 +3,7 @@ import path from "node:path";
 import { CLAUDE_RULES, CLAUDE_SKILLS, OLD_RECORD_PATH, RECORD_PATH, RULES_DIR, SKILLS_DIR } from "./layout.mjs";
 import { legacyRegistered } from "./settings_merge.mjs";
 import { isDir, isFile, lexists } from "./util.mjs";
+const IS_NOW = " is now ";
 
 export const RENAMED_FEATURES = { "claude-hooks": "agent-hooks" };
 export const RENAMED_FILES = {
@@ -51,21 +52,21 @@ export function renamedSkillLinks(root) {
 
 function layoutFindings(root, manifest) {
   const found = [];
-  if (isFile(path.join(root, OLD_RECORD_PATH))) found.push(OLD_RECORD_PATH + " is now " + RECORD_PATH);
-  if (oldRulesDir(root, manifest)) found.push(CLAUDE_RULES + " is now " + RULES_DIR + " (and a link)");
+  if (isFile(path.join(root, OLD_RECORD_PATH))) found.push(OLD_RECORD_PATH + IS_NOW + RECORD_PATH);
+  if (oldRulesDir(root, manifest)) found.push(CLAUDE_RULES + IS_NOW + RULES_DIR + " (and a link)");
   const links = oldSkillLinks(root);
   if (links.length) found.push(links.length + " skill links in " + CLAUDE_SKILLS + " point at the clone: they move to " + SKILLS_DIR);
-  for (const { old, now } of renamedSkillLinks(root)) found.push("skill " + old + " is now " + now);
+  for (const { old, now } of renamedSkillLinks(root)) found.push("skill " + old + IS_NOW + now);
   return found;
 }
 
 export function legacyFindings(root, manifest) {
   const found = [];
   for (const name of manifest && Array.isArray(manifest.features) ? manifest.features : []) {
-    if (name in RENAMED_FEATURES) found.push("record feature " + name + " is now " + RENAMED_FEATURES[name]);
+    if (name in RENAMED_FEATURES) found.push("record feature " + name + IS_NOW + RENAMED_FEATURES[name]);
   }
   for (const [old, now] of Object.entries(RENAMED_FILES)) {
-    if (isFile(path.join(root, old))) found.push(old + " is now " + now);
+    if (isFile(path.join(root, old))) found.push(old + IS_NOW + now);
   }
   for (const rel of SETTINGS) {
     const commands = legacyRegistered(path.join(root, rel));
