@@ -8,17 +8,17 @@ Date: 2026-12-04
 
 Skill folders already follow [business-capability-structure](../../../../rules/business-capability-structure.md): spoken domains, narrower folders inside them ([skills-tree](../../../../rules/skills-tree.md)). The rest of the AI files do not. `rules/` is a flat list. `scripts/guard` and `scripts/lint` are grouped by mechanism. `skills/` is itself a technical root above the domains.
 
-The 2026-11-27 plan lists that folder move under Out of scope. This plan is that move, for AI files: skills, rules, and the checks that enforce them.
+The 2026-11-27 plan lists that folder move under Out of scope. This plan is that move for every kind named in the glossary.
 
 Align skipped: `assess.sh` size small, vagueness low.
 
-Read from: `origin/main` `454732231e4814cbc7ccac475edf7512ea5637c7`.
+Read from: `origin/main` `454732231e4814cbc7ccac475edf7512ea5637c7`. Merge of that ref into this branch: already the base. Nothing further to merge.
 
 ## Terms
 
-[AI files](../../../glossary.md#ai-files): instruction and enforcement for how the agent behaves. This move covers that set. Tests of a check move with the check ([test-names](../../../../rules/test-names.md)); the glossary leaves those tests outside the term. Plan docs stay in `docs/plans/`.
+[AI files](../../../glossary.md#ai-files): instruction and enforcement for how the agent behaves. Kinds: rules, skills, entry files, prompts, templates, catalogs, hooks, linting, privacy and size gates. This move covers each kind. Tests of a check move with the check ([test-names](../../../../rules/test-names.md)); the glossary leaves those tests outside the term. Plan docs stay in `docs/plans/`.
 
-`docs/`, `site/`, `packages/` (except path updates in `public-ai-sync`), `test-consumer/`, and `AI-setup/` stay at the pack root. Their internal grouping is out of scope. Links inside them update when a target moves.
+`docs/`, `site/`, `packages/` (except path updates in `public-ai-sync`), and `test-consumer/` stay at the pack root. Links inside them update when a target moves.
 
 ## Why this approach
 
@@ -83,6 +83,24 @@ Those consumer paths stay. The sync writer builds `.public-ai/skills` and `.publ
 
 `packages/public-ai-sync/lib/tools.mjs` points `code-quality` at `skills/repo/setup-repo/assets/scripts/code-quality-check.sh`. That path follows `setup-repo` to `repo/setup-repo/...`.
 
+### D5. Every kind
+
+Prompts and templates have no pack-root directory of their own. They sit inside the skill that owns them (`presentation/template.html`, plan and align templates, `assets/pr-body.md`) and move with that skill.
+
+| Kind | Authoring home | Stays at the pack root |
+| --- | --- | --- |
+| Rules | D2 | — |
+| Skills | The domain directories in D1 | — |
+| Prompts, templates | Inside the owning skill | — |
+| Catalogs | `CATALOG.md` at the pack root. `skills-manifest.json` moves with `setup-repo` | `CATALOG.md` |
+| Hooks | Adapter beside the check it calls | `.claude/settings.json` (the host reads that path). Command strings follow the checks |
+| Linting | Beside the rule it enforces. Guardrail CI templates under `setup-repo/assets/ci` move with `repo` | — |
+| Entry files | `AI-setup/` moves to `repo/ai-setup` | `AGENTS.md`, `CLAUDE.md`, `GEMINI.md` ([agent-source](../../../../rules/agent-source.md): hosts read those names) |
+| Privacy | `PRIVACY.md`, `scripts/check-privacy.sh`, `scripts/lib-privacy.sh` move to `repo/` | Sync still emits a consumer-root `PRIVACY.md` from that file |
+| Size gates | — | `.mr-size`, `.func-size`. The checks read that path in every repo, including this pack |
+
+`.github/workflows/pages.yml` publishes the site. `.github/workflows/public-ai-sync-bump.yml` publishes the package. Guardrail CI is the `assets/ci` set, and that set moves with `repo`.
+
 ## Slices
 
 | Name | Concept | Est. size | Depends on | Owned paths |
@@ -92,7 +110,7 @@ Those consumer paths stay. The sync writer builds `.public-ai/skills` and `.publ
 | move-small-domains | Mechanical move of the smaller domains and `start-here`; relative links resolve | support band | readers | `life`, `writing`, `understand`, `engineering`, `experimental`, `start-here` |
 | move-development | Mechanical move of `development` | support band | move-small-domains | `development` |
 | move-repo | Mechanical move of `repo`, including the install image and the sync tool path | support band | move-development | `repo`, `packages/public-ai-sync/lib/tools.mjs` |
-| place-shared | Rules and top-level checks move by the D2 count; hooks and the script table point at those paths | support band | move-repo | `rules`, `scripts`, `shared`, `AGENTS.md`, `scripts/lint/copies.list`, `scripts/install-hooks.sh` |
+| place-shared | Rules, checks, privacy, and `AI-setup` move by D2 and D5; hooks and the script table point at those paths | support band | move-repo | `rules`, `scripts`, `shared`, `AI-setup`, `PRIVACY.md`, `AGENTS.md`, `.claude/settings.json`, `scripts/lint/copies.list`, `scripts/install-hooks.sh` |
 | drop-fallback | Readers stop treating a `skills/` directory as required. Empty technical roots are gone | support band | place-shared | the readers from slice `readers` |
 
 Low-risk repo: a support diff over the hard line is advisory. Split a slice on a seam from this table if a review cannot read it in one pass. Safest first: the dual-read lands before any move; the fallback drop is last.
@@ -124,7 +142,7 @@ Low-risk repo: a support diff over the hard line is advisory. Split a slice on a
 
 13. For each file in `rules/` (except the assets copy) and each top-level check under `scripts/`, record the load-site count in the commit message and move per D2. Tests move with the check they exercise (`rules/test-names.md`).
 14. Retarget `scripts/lint/copies.list`. Run `check-copies.sh --fix`.
-15. `scripts/install-hooks.sh`, `.claude/settings.json` command paths, and the script table in `AGENTS.md` and `AI-setup/AGENTS.md` use the paths that exist after the move. Adapters move with the check they call. `PRIVACY.md` stays at the pack root.
+15. `scripts/install-hooks.sh`, `.claude/settings.json` command paths, and the script table in `AGENTS.md` and `repo/ai-setup/AGENTS.md` use the paths that exist after the move. Adapters move with the check they call. `git mv AI-setup repo/ai-setup`. `git mv PRIVACY.md`, `scripts/check-privacy.sh`, and `scripts/lib-privacy.sh` into `repo/`. `.mr-size` and `.func-size` stay at the pack root.
 16. `scripts/tests/run-all.sh` moves with the checks it runs, or stays a one-file runner at the pack root if it has every domain as a consumer. The count decides.
 
 ### drop-fallback
@@ -165,7 +183,8 @@ No deployed service. Monitoring skipped.
 ## Out of scope
 
 - Regrouping `docs/`, `site/`, or the internals of `packages/` and `test-consumer`
+- Moving `.github/workflows/pages.yml` or `.github/workflows/public-ai-sync-bump.yml`
 - Renaming a skill, or changing `.ai/rules` and `.ai/skills/<name>` on a consumer
-- Removing the install-time `rules` / `skills` / `scripts` projection
+- Removing the install-time `rules` / `skills` / `scripts` / `PRIVACY.md` projection
 - A structure linter, or a script that sinks files
 - Editing the 2026-11-27 plan file
