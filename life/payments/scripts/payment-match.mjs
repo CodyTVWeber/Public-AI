@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { readFileSync, statSync } from "node:fs";
 import { parseArgs } from "node:util";
+import { exitUsage as usage } from "../../../shared/exit-usage.mjs";
 
 const DESCRIPTION = `Usage: payment-match.mjs --expect JSON|FILE --actual JSON|FILE
 Compare an expected obligation with an actual receipt on recipient, amount, purpose.
@@ -11,11 +12,6 @@ Exit: 0 all match, 1 mismatch, 2 usage.`;
 
 const FIELDS = ["recipient", "amount", "purpose"];
 const NUMBER = /^([+-]?)(\d*)\.?(\d*)(?:e([+-]?\d+))?$/i;
-
-function usage(message) {
-  process.stderr.write(`${message}\n`);
-  process.exit(2);
-}
 
 function isFile(path) {
   try {

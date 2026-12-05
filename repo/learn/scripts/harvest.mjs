@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-import { readFileSync } from 'node:fs';
 import { parseFileArgs } from '../../../shared/parse-file-args.mjs';
+import { parseJson } from '../../../shared/parse-json.mjs';
+import { readFileOrStdin } from '../../../shared/read-file-or-stdin.mjs';
 
 const HELP = `Usage: harvest.mjs [FILE]   (JSONL transcript; stdin when FILE is omitted)
 Prints one JSON line per candidate signal: {turn, role, kind, excerpt}.
@@ -29,25 +30,8 @@ function main() {
     process.exit(0);
   }
   if (opts.bad) process.exit(2);
-  const lines = readInput(opts).split('\n');
+  const lines = readFileOrStdin(opts).split('\n');
   lines.forEach((line, index) => emitHits(parseJson(line), index + 1));
-}
-
-function readInput(opts) {
-  if (opts.file) return readFileSync(opts.file, 'utf8');
-  try {
-    return readFileSync(0, 'utf8');
-  } catch {
-    return '';
-  }
-}
-
-function parseJson(text) {
-  try {
-    return JSON.parse(text);
-  } catch {
-    return null;
-  }
 }
 
 function emitHits(entry, turn) {

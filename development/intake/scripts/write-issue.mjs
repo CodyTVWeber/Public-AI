@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { parseJson } from '../../../shared/parse-json.mjs';
 import { problems, signal } from './lib/signal.mjs';
 
 const HELP = 'Usage: write-issue.mjs --signal FILE --date YYYY-MM-DD --dir DIR';
@@ -38,14 +39,6 @@ function parseArgs(argv) {
     else opts.bad = true;
   }
   return opts;
-}
-
-function parseJson(text) {
-  try {
-    return JSON.parse(text);
-  } catch {
-    return null;
-  }
 }
 
 function issuePath(opts, row) {

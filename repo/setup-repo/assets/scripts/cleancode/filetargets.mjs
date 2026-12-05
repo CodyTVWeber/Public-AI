@@ -4,7 +4,7 @@ import { FileChange, baseRef, diffChanges, everything, git } from "./gitdiff.mjs
 import { specFor } from "./languages.mjs";
 import { fileOptions, readWorktree } from "./targets.mjs";
 
-function realpath(file) {
+export function realpath(file) {
   try {
     return fs.realpathSync(file);
   } catch {

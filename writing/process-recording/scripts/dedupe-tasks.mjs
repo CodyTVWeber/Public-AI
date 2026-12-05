@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { readFileSync } from "node:fs";
 import { parseArgs } from "node:util";
+import { exitUsage as usage } from "../../../shared/exit-usage.mjs";
 
 const DESCRIPTION = `Usage: dedupe-tasks.mjs NEW.json EXISTING.json
 Split new tasks into new and duplicates against an existing task list.
@@ -10,11 +11,6 @@ punctuation, and collapsing whitespace. A repeat inside NEW counts as a duplicat
 Stdout: {"new": [...], "duplicates": [{"item", "match"}]}. Exit: 0 ok, 2 usage.`;
 
 const KEYS = ["action", "title", "text", "summary", "name"];
-
-function usage(message) {
-  process.stderr.write(`${message}\n`);
-  process.exit(2);
-}
 
 function sortedJson(value) {
   return JSON.stringify(value, (_, v) =>

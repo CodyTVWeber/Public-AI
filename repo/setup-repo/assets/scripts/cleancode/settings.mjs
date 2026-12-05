@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { git } from "./gitdiff.mjs";
+import { toplevel } from "./gitdiff.mjs";
 
 export class ConfigError extends Error {}
 
@@ -37,6 +37,16 @@ const VARIABLES = {
   nestWarn: "CC_NEST_WARN", nestError: "CC_NEST_ERROR", fileWarn: "CC_FILE_WARN", fileError: "CC_FILE_ERROR",
 };
 
+export function loadOrNull(env) {
+  try {
+    return loadConfig(env);
+  } catch (error) {
+    if (!(error instanceof ConfigError)) throw error;
+    process.stderr.write(`code-quality-check.sh: error: ${error.message}\n`);
+    return null;
+  }
+}
+
 export function loadConfig(env, cwd = process.cwd()) {
   const disabled = parseDisabled(env[DISABLE_VARIABLE] || "");
   return { limits: loadLimits(env, cwd), isDisabled: ruleDisabled(disabled) };
@@ -62,7 +72,7 @@ function loadLimits(env, cwd) {
 }
 
 function chosenSize(env, cwd) {
-  return namedProfile(env.CC_FUNC_SIZE || "") || fileProfile(gitRoot(cwd)) || DEFAULT_FUNC_SIZE;
+  return namedProfile(env.CC_FUNC_SIZE || "") || fileProfile(toplevel(cwd)) || DEFAULT_FUNC_SIZE;
 }
 
 function fileProfile(root) {
@@ -93,11 +103,6 @@ function namedProfile(value) {
   if (!key) return null;
   if (key in FUNC_SIZE_PROFILES) return key;
   throw new ConfigError(`unknown function-size profile '${value.trim()}' (want a, b, or c)`);
-}
-
-function gitRoot(cwd) {
-  const [code, out] = git(cwd, ["rev-parse", "--show-toplevel"]);
-  return code === 0 ? out.trim() : null;
 }
 
 function parseDisabled(text) {

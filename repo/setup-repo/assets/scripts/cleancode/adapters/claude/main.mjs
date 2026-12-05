@@ -1,18 +1,8 @@
-import { ConfigError, loadConfig, skipReason } from "../../settings.mjs";
+import { loadOrNull, skipReason } from "../../settings.mjs";
 import { HookSession, readPayload } from "./hooks.mjs";
 
 const USAGE_ERROR = 2;
 const USAGE = "usage: adapters/claude/code-quality-check.sh --hook | --stop-hook (hook JSON on stdin)\n";
-
-function loadOrNull(env) {
-  try {
-    return loadConfig(env);
-  } catch (error) {
-    if (!(error instanceof ConfigError)) throw error;
-    process.stderr.write(`code-quality-check.sh: error: ${error.message}\n`);
-    return null;
-  }
-}
 
 export function main(argv, env = process.env) {
   const mode = argv[0];

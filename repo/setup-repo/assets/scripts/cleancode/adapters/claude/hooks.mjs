@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { fileTargets } from "../../filetargets.mjs";
+import { fileTargets, realpath } from "../../filetargets.mjs";
 import { GitError } from "../../gitdiff.mjs";
 import { exitCode, headline, renderHuman, warningsOf } from "../../report.mjs";
 import { analyzeAll } from "../../runner.mjs";
@@ -35,14 +35,6 @@ function stopTargets(payload) {
   const logged = session.loggedPaths(payload);
   if (logged.length) return fileTargets(logged, HOOK_OPTIONS);
   return trackedTargets(payload.cwd || process.cwd());
-}
-
-function realpath(file) {
-  try {
-    return fs.realpathSync(file);
-  } catch {
-    return path.resolve(file);
-  }
 }
 
 export class HookSession {
