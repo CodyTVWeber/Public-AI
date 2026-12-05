@@ -82,20 +82,20 @@
       {
         "rule": "ban-comments",
         "kind": "script",
-        "cell": "`code-quality-check.sh` (agent hooks, pre-commit), `check-clean-code.sh`, `scripts/lint/lint-clean-code.sh`",
+        "cell": "`code-quality-check.sh` (agent hooks, pre-commit), `check-clean-code.sh`, `shared/lint-clean-code.sh`",
         "scripts": [],
         "named": [
           "code-quality-check.sh",
           "check-clean-code.sh",
-          "scripts/lint/lint-clean-code.sh"
+          "shared/lint-clean-code.sh"
         ]
       },
       {
         "rule": "clean-code",
         "kind": "script",
-        "cell": "`code-quality-check.sh` (agent hooks, pre-commit), linters in `skills/repo/setup-repo/assets/lint/`",
+        "cell": "`code-quality-check.sh` (agent hooks, pre-commit), linters in `repo/setup-repo/assets/lint/`",
         "scripts": [
-          "scripts/lint/lint-clean-code.sh"
+          "shared/lint-clean-code.sh"
         ],
         "named": [
           "code-quality-check.sh"
@@ -106,32 +106,32 @@
         "kind": "script",
         "cell": "",
         "scripts": [
-          "scripts/guard/git-approval-guard.sh"
+          "repo/guard/git-approval-guard.sh"
         ],
         "named": []
       },
       {
         "rule": "db-outcome-tests",
         "kind": "script",
-        "cell": "`scripts/lint/check-db-outcome.sh` (git `pre-commit`, CI)",
+        "cell": "`shared/check-db-outcome.sh` (git `pre-commit`, CI)",
         "scripts": [
-          "scripts/lint/check-db-outcome.sh"
+          "shared/check-db-outcome.sh"
         ],
         "named": [
-          "scripts/lint/check-db-outcome.sh"
+          "shared/check-db-outcome.sh"
         ]
       },
       {
         "rule": "docs-current-or-dated",
         "kind": "script",
-        "cell": "`scripts/lint/lint-docs.sh`",
+        "cell": "`shared/lint-docs.sh`",
         "scripts": [
-          "scripts/lint/adapters/claude/lint-docs.sh",
-          "scripts/lint/lint-docs.sh",
-          "skills/repo/setup-repo/assets/scripts/adapters/claude/lint-docs.sh"
+          "shared/lint/adapters/claude/lint-docs.sh",
+          "shared/lint-docs.sh",
+          "repo/setup-repo/assets/scripts/adapters/claude/lint-docs.sh"
         ],
         "named": [
-          "scripts/lint/lint-docs.sh"
+          "shared/lint-docs.sh"
         ]
       },
       {
@@ -148,32 +148,32 @@
       {
         "rule": "research-latest-main",
         "kind": "script",
-        "cell": "`scripts/guard/research-ref.sh`",
+        "cell": "`repo/guard/research-ref.sh`",
         "scripts": [
-          "scripts/guard/adapters/claude/research-ref.sh"
+          "repo/guard/adapters/claude/research-ref.sh"
         ],
         "named": [
-          "scripts/guard/research-ref.sh"
+          "repo/guard/research-ref.sh"
         ]
       },
       {
         "rule": "scripting-languages",
         "kind": "script",
-        "cell": "`scripts/lint/check-languages.sh` (git `pre-commit`)",
+        "cell": "`shared/check-languages.sh` (git `pre-commit`)",
         "scripts": [
-          "scripts/lint/check-languages.sh"
+          "shared/check-languages.sh"
         ],
         "named": [
-          "scripts/lint/check-languages.sh"
+          "shared/check-languages.sh"
         ]
       },
       {
         "rule": "skills-tree",
         "kind": "script",
-        "cell": "review, `scripts/lint/check-links.sh`",
+        "cell": "review, `shared/check-links.sh`",
         "scripts": [],
         "named": [
-          "scripts/lint/check-links.sh"
+          "shared/check-links.sh"
         ]
       },
       {

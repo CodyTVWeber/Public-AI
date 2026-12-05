@@ -1,0 +1,113 @@
+# Skill catalog
+
+Every skill in this pack, one class. Classes come from `repo/setup-repo/assets/skills-manifest.json`. `shared/check-skill-catalog.sh` fails when this file, the manifest, and `SKILL.md` names disagree.
+
+| Skill | Class | Does |
+| --- | --- | --- |
+| `ai-risk` | other | Risk tier and merge policy before a ship |
+| `align` | core | Two-way context conversation before planning |
+| `apir` | aliases | Align through review |
+| `apirvw` | aliases | Align through watch |
+| `apirvwdm` | aliases | Align through monitor |
+| `apirw` | aliases | Align through watch |
+| `atpir` | aliases | Align, ticket, plan, implement, review |
+| `atpirvw` | aliases | Align, ticket, through watch |
+| `atpirvwdm` | aliases | Align, ticket, through monitor |
+| `atpirw` | aliases | Align, ticket, through watch |
+| `atpirwdm` | aliases | Align, ticket, through monitor |
+| `calendar-facts` | other | Calendar events that carry their own facts |
+| `check-work` | other | A verification pass over a diff |
+| `code-review` | aliases | Strict maintainability review |
+| `codebase-design` | design | Depth, seam, and interface |
+| `context-reuse` | experimental | Opt-in session memory |
+| `deploy` | support | Watch a merged change reach PROD, read-only |
+| `diagnosing-bugs` | design | A gated loop for a bug that will not stay reproduced |
+| `discover` | other | Continuous discovery: outcome, opportunity tree, tests, one bet |
+| `easy-to-change` | design | One reason to change, one place |
+| `email-style` | other | Plain, scannable outbound email |
+| `event-prep` | other | Work backward from an event start |
+| `explain-code` | other | Animated HTML for a hard bug or path |
+| `feedback` | other | Peer-feedback review plus anonymous reply draft |
+| `implement` | core | Build the plan and open the PR |
+| `implement-review` | aliases | Implement, then review |
+| `implement-review-watch` | aliases | Implement, review, then watch the PR |
+| `inbox-triage` | other | Triage flagged email, check sources, build a todo page |
+| `insights-dash` | other | A growth dashboard at a path the user names |
+| `intake` | experimental | Triage any source into ranked cards, yes, then ticket; or a signal into a dated issue routed to plan or align |
+| `intake-bugs` | experimental | Turn a bug form into an intake signal |
+| `intake-ci` | experimental | Turn a failed check into an intake signal |
+| `intake-logs` | experimental | Turn a matching error log into an intake signal |
+| `ir` | aliases | Implement, then review |
+| `irw` | aliases | Implement, review, then watch the PR |
+| `learn` | other | Turn session issues and learnings into durable artifacts |
+| `monitor` | support | Watch a deployed change for a set window |
+| `monitor-database` | support | Post-deploy database signals as read-only checks, via the shared success predicate |
+| `monitor-ui` | support | Post-deploy UI signals from logs and a live look at PROD screens, via the shared success predicate |
+| `outline-output` | other | Dense outline form for agent output |
+| `payments` | other | Estimated, agreed, and receipted amounts |
+| `pi` | aliases | Plan, then implement |
+| `pir` | aliases | Plan, implement, review |
+| `pirvw` | aliases | Plan through watch |
+| `pirw` | aliases | Plan through watch |
+| `plan` | aliases | write-plan |
+| `plan-implement` | aliases | Plan, then implement |
+| `plan-implement-review` | support | Capped plan, implement, review loop |
+| `plan-implement-review-watch` | core | Run the chain as separate skills |
+| `presentation` | other | Polished HTML decks: problem, proof, solution |
+| `process-recording` | other | Transcribe a recording and extract actions |
+| `review` | core | Read-only multi-stage review of a branch |
+| `review-code-quality` | support | Clean-code floor and docs rules |
+| `review-concurrency` | support | Races, retries, caches, unbounded work |
+| `review-data` | support | Schema, migrations, queries |
+| `review-dependencies` | support | Added or bumped packages |
+| `review-infra` | support | CI, containers, IaC, env, flags |
+| `review-logic` | support | Main-path logic against acceptance criteria |
+| `review-non-happy-logic` | support | Errors, boundaries, timeouts, external failure |
+| `review-plan` | support | Scope against the plan |
+| `review-proof` | support | The PR description proves the change |
+| `review-security` | support | Auth, injection, secrets, crypto |
+| `review-tests` | support | Coverage and quality of tests |
+| `review-ui` | support | Design fidelity, accessibility, states |
+| `review-watch` | aliases | Review, then watch the PR |
+| `rw` | aliases | Review, then watch the PR |
+| `scout` | other | Parallel search, then one answer |
+| `setup-repo` | other | Bootstrap guardrails shaped to the repo |
+| `success` | support | Whether a UI or database change succeeded |
+| `start-here` | design | Route a task to one skill |
+| `tdd` | design | Failing test first, at a named seam |
+| `ticket` | support | Create a tracker ticket from the align docs |
+| `ui` | support | A screen with one job |
+| `ui-design` | support | Design system, prototypes, and fidelity before a build |
+| `ui-craft` | support | How a screen looks and moves |
+| `ui-interaction` | support | How a person moves through a screen |
+| `verify` | aliases | Prove the change on the pull request |
+| `verify-change` | support | Proof in the PR body |
+| `verify-database` | support | PR proof for a database change, via the shared success predicate |
+| `verify-ui` | support | PR proof for a UI change plus a UI issue pass on rendered screens, via the shared success predicate |
+| `watch` | core | Watch a PR before merge until the pipeline is green |
+| `watch-mr-pipeline` | other | Watch a PR pipeline on a schedule |
+| `weekend-list` | other | A printable weekend checklist |
+| `write-plan` | core | Write the plan, then open the PR |
+
+## Stations by zone
+
+Chain letters stay A, T, P, I, R, V, W, D, M. Pull is the first step of `write-plan`, not a station.
+
+| Zone | Stations | Ends at |
+| --- | --- | --- |
+| Upstream | [discover](development/plan/discover/SKILL.md) · [intake](development/intake/SKILL.md) (triage) · [align](development/plan/align/SKILL.md) · [ticket](development/plan/ticket/SKILL.md) | A card in Ready: the commitment point |
+| Kanban | [write-plan](development/plan/write-plan/SKILL.md) · [implement](development/build/implement/SKILL.md) · [review](development/review/review/SKILL.md) · [verify-change](development/build/verify-change/SKILL.md) · [watch](development/ship/watch/SKILL.md) · [deploy](development/ship/deploy/SKILL.md) | PROD, under the board's WIP limit |
+| Bridge | [monitor](development/ship/monitor/SKILL.md), column Validating | Results back to the `discover` outcome and to `intake` |
+
+## Bundles
+
+A bundle cuts across domains and classes; its members keep their own class. Members live in the manifest `bundles` key; `check-skill-catalog.sh` fails on a name with no skill or rule file. Install: `bootstrap.sh <repo> --skills <bundle>` ([setup-repo](repo/setup-repo/README.md)).
+
+### Personal assistant (`assistant`)
+
+| Kind | Members |
+| --- | --- |
+| Skills, writing | [email-style](writing/email-style/SKILL.md) · [feedback](writing/feedback/SKILL.md) · [outline-output](writing/outline-output/SKILL.md) · [presentation](writing/presentation/SKILL.md) · [process-recording](writing/process-recording/SKILL.md) |
+| Skills, life | [calendar-facts](life/calendar-facts/SKILL.md) · [event-prep](life/event-prep/SKILL.md) · [payments](life/payments/SKILL.md) · [weekend-list](life/weekend-list/SKILL.md) · [inbox-triage](life/inbox-triage/SKILL.md) |
+| Rules (installed by the `rules` feature) | [teaching-mode](../rules/conversation/teaching-mode.md) · [external-system-writes](../rules/conversation/external-system-writes.md) · [density](../rules/density.md) · [outline-hierarchy](../rules/outline-hierarchy.md) · [frustration-fix-agent](../rules/frustration-fix-agent.md) |
+| Hooks | None |

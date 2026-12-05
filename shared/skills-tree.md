@@ -1,0 +1,25 @@
+# Skills tree
+
+Inherits [business-capability-structure](business-capability-structure.md): spoken domains at the pack root, nested folders narrower, agents lift and never sink. Placement of rules and checks follows the parent count ([business-capability-structure](business-capability-structure.md#dry)). Names domains, nodes, and edges only.
+
+| Domain | Nodes |
+|---|---|
+| `development` | `plan` · `build` · `review` · `ship` · `shared` · `chains` · `intake` (each holds skills) |
+| `repo` | repo guardrails, risk tier and merge policy, session learnings |
+| `understand` | explain, search, track what exists |
+| `writing` | outbound text, recorded speech |
+| `life` | personal planning, household |
+| `engineering` | design and debugging method |
+| `experimental` | in development; not linked by `--skills all` |
+
+- `plan` holds `align` → `ticket` → `write-plan`; `ticket` runs only when no ticket exists
+- `intake` is the core in this folder. Sub-intakes `intake-logs`, `intake-bugs`, `intake-ci` print a signal. A full recreate routes to `plan`. A thin issue routes to `align`. Greenfield writes `index.html`, `app.css`, and `app.js` before either route
+- Edges: sub-intakes → `intake`; `intake` → `align`, `plan`, or `ticket` (triage path); `chains` → `plan`, `build`, `review`, `ship`; `review`, `ship` → `build/verify-change` (proof); `development` → pack `shared/` and domain-local rules beside the skill or check that loads them
+- Bundles (manifest `bundles`, e.g. `assistant`) cut across domains; members stay in their domain folder ([CATALOG](../CATALOG.md#bundles))
+- Skill name = directory name = frontmatter `name`. The parent path is not part of the name
+- Each group folder has a `README.md`: one line per child; `start-here` stays at the top (router, not a domain)
+- `development/shared/success`: shared predicate; callers are `build/verify-change` and `ship/monitor`
+- `development/shared/{ui,ui-craft,ui-interaction}`: UI bars; callers are `plan/ui-design`, `build/implement`, and `review/review-ui`. `plan/ui-design` owns design decisions; `discover` and `align` call it, `write-plan` and `implement` fall back to `ui-design quick`
+- Lift candidate: `chains/plan-implement-review/scripts` (used by `plan`, `build`, `ship`)
+- Moves are their own commit; `shared/check-links.sh` must pass after
+- Enforced by: review; `check-links.sh`, `check-skill-catalog.sh`

@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { SyncError } from "./errors.mjs";
 import { listFiles, rmIfExists } from "./fs-util.mjs";
+import { projectMissingPath } from "./project.mjs";
 
 const CLONE_DEPTH = "1";
 
@@ -52,8 +53,12 @@ function copyListedPaths(spec) {
 
 function copyOnePath(spec) {
   const src = join(spec.from, spec.rel);
-  if (!existsSync(src)) return;
-  cpSync(src, join(spec.to, spec.rel), { recursive: true });
+  const dest = join(spec.to, spec.rel);
+  if (existsSync(src)) {
+    cpSync(src, dest, { recursive: true });
+    return;
+  }
+  projectMissingPath(spec.from, spec.to, spec.rel);
 }
 
 function assertNonEmpty(dir) {
