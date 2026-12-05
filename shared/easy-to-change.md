@@ -11,6 +11,7 @@ Good design is easy to change. One reason to change touches one place. Size, nam
 3. No shared writable cell. A module binding other code assigns, a `global` or `nonlocal`, a file-level `var`, or a Java `static` field that is not `final` is a second edit site you cannot see. Pass the value, or keep the cell in the one module that owns it
 4. A new variant does not grow a second list. One switch, or one module per variant
 5. What might change sits behind one seam: vendor, storage, clock, config. Callers of the seam do not name the concrete thing ([codebase-design](../engineering/codebase-design/SKILL.md))
+6. Markdown: one claim, one file; others link ([source-of-truth](source-of-truth.md#markdown-files))
 
 ## Enforcement
 
