@@ -2,6 +2,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readInput } from '../../scripts/lib/read-input.mjs';
 import { signal, sourceId } from '../../scripts/lib/signal.mjs';
 
 const HELP = 'Usage: intake-log.mjs [--config FILE] [--input FILE] [--out DIR]';
@@ -75,15 +76,6 @@ function emit(row, job) {
 
 function loadConfig(path) {
   return JSON.parse(readFileSync(path, 'utf8'));
-}
-
-function readInput(opts) {
-  if (opts.input) return readFileSync(opts.input, 'utf8');
-  try {
-    return readFileSync(0, 'utf8');
-  } catch {
-    return '';
-  }
 }
 
 function skillDir() {
