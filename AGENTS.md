@@ -80,6 +80,7 @@ The gate covers commit-like and push-like commands per the guard row. Not caught
 - No comments: [ban-comments](shared/ban-comments.md)
 - No worktrees: [ban-worktrees](shared/ban-worktrees.md). Merging them drops changes; use stacked branches and PRs, and split agents to minimize conflicts
 - Docs are current or historical: [docs-current-or-dated](shared/docs-current-or-dated.md); historical ids are a date file, `doc-<n>.md`, or a `YYYY-MM-DD` folder; `docs/plans/` stays editable
+- Doc format: AI-only plan docs may be Markdown; human-facing docs keep the repo's existing format ([doc-format](shared/doc-format.md))
 - Floors: [clean-code](shared/clean-code.md), [easy-to-change](shared/easy-to-change.md), [small-mrs](shared/small-mrs.md), [research-latest-main](shared/research-latest-main.md), [glossary-overloaded-terms](shared/glossary-overloaded-terms.md), [delegate-work](shared/delegate-work.md)
 - Default: do not implement. Plan (`write-plan` / `plan`), then load `implement` (spawns workers): [delegate-work](shared/delegate-work.md)
 - Thinking, AI files, replies: fewest tokens that pick the action: [density](shared/density.md); outlines: words grow with depth ([outline-hierarchy](shared/outline-hierarchy.md))
