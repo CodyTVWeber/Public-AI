@@ -111,7 +111,7 @@ run_maven_door() {
 gradle_coords_block() {
   local pom="$1" coords
   coords="$(maven_coords "$pom")"
-  printf "repositories { mavenLocal() }\n"
+  printf 'repositories { maven { url "file://%s" } }\n' "$MAVEN_LOCAL"
   printf "configurations { publicAi }\n"
   printf "dependencies { publicAi '%s' }\n" "$coords"
   printf "task installPublicAi {\n"
@@ -130,7 +130,7 @@ run_gradle_door() {
   with_door_env mvn -q -f "$pom" -Dmaven.repo.local="$MAVEN_LOCAL" install >/dev/null 2>&1 \
     || { door_fail "maven local install for gradle failed"; return 1; }
   gradle_coords_block "$pom" >"$repo/build.gradle"
-  with_door_env gradle -q -p "$repo" installPublicAi >/dev/null 2>&1 \
+  with_door_env gradle -q --no-daemon -p "$repo" installPublicAi >/dev/null 2>&1 \
     || { door_fail "gradle installPublicAi failed"; return 1; }
 }
 
