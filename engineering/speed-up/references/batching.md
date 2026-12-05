@@ -1,11 +1,22 @@
 # Batching, debouncing, and freshness
 
-Three axes pick the pattern:
+Four axes pick the pattern:
+- Volume × wait: how often the action fires, and how long the user happily waits
 - Latency need: how fast a response must come
 - Per-call cost: spawn, round trip, auth, rate limit, db connection, money
 - Freshness: how old data may be at read (staleness tolerance)
 
+Rule: batch, debounce, or cache only when volume is high or per-call cost is high. Low volume and a patient user → none of them.
+
 Rule: batch window + debounce delay + cache TTL, summed along one path, stay under the freshness tolerance.
+
+## By volume and expected wait
+
+| Volume | User's expected wait | Pattern | Spend effort on |
+|---|---|---|---|
+| Rare, few users (submit a referral or an application) | 10-20 s is fine | None: no batching, debouncing, or caching | Correctness, idempotent retry, [wait UX](perceived-wait.md) |
+| Rare | Expects instant | Fix the call itself | Real speed, then [wait UX](perceived-wait.md) |
+| High | Any | Per the tables below | Calls per item, p95 |
 
 ## By latency need and cost
 
