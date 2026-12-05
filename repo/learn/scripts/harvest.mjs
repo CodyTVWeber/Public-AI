@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { readFileSync } from 'node:fs';
+import { parseFileArgs } from '../../../shared/parse-file-args.mjs';
 
 const HELP = `Usage: harvest.mjs [FILE]   (JSONL transcript; stdin when FILE is omitted)
 Prints one JSON line per candidate signal: {turn, role, kind, excerpt}.
@@ -22,7 +23,7 @@ const USER_KINDS = [
 ];
 
 function main() {
-  const opts = parseArgs(process.argv.slice(2));
+  const opts = parseFileArgs(process.argv.slice(2));
   if (opts.help) {
     console.log(HELP);
     process.exit(0);
@@ -30,16 +31,6 @@ function main() {
   if (opts.bad) process.exit(2);
   const lines = readInput(opts).split('\n');
   lines.forEach((line, index) => emitHits(parseJson(line), index + 1));
-}
-
-function parseArgs(argv) {
-  const opts = {};
-  for (const arg of argv) {
-    if (arg === '-h' || arg === '--help') opts.help = true;
-    else if (!arg.startsWith('-') && !opts.file) opts.file = arg;
-    else opts.bad = true;
-  }
-  return opts;
 }
 
 function readInput(opts) {
