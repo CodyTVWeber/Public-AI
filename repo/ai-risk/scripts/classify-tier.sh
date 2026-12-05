@@ -48,49 +48,105 @@ while [ $# -gt 0 ]; do
 done
 
 classify() {
-  local p="$1" lc base
+  local p="$1" lc base verdict
   lc="$(printf '%s' "$p" | tr '[:upper:]' '[:lower:]')"
   base="${lc##*/}"
+  if verdict="$(tier_control "$lc")"; then printf '%s\n' "$verdict"; return; fi
+  if verdict="$(tier_tests "$p")"; then printf '%s\n' "$verdict"; return; fi
+  if verdict="$(tier_store "$lc" "$base")"; then printf '%s\n' "$verdict"; return; fi
+  if verdict="$(tier_auth "$lc")"; then printf '%s\n' "$verdict"; return; fi
+  if verdict="$(tier_prod "$lc" "$base")"; then printf '%s\n' "$verdict"; return; fi
+  if verdict="$(tier_data_script "$lc" "$base")"; then printf '%s\n' "$verdict"; return; fi
+  if verdict="$(tier_docs "$lc" "$base")"; then printf '%s\n' "$verdict"; return; fi
+  echo "medium|application code or unmatched path"
+}
 
-  case "/$lc" in
+tier_control() {
+  case "/$1" in
     */agents.md|*/claude.md|*/gemini.md|*/.claude/*|*/.cursor/*|*/.cursorrules|*/skills/*|*/skill.md|*/rules/*|*/codeowners|*/.github/*|*/.gitlab/*|*/.circleci/*|*/.buildkite/*|*/.gitlab-ci.yml|*/jenkinsfile|*/azure-pipelines.yml|*/.githooks/*|*/.husky/*|*/lefthook.yml|*/.pre-commit-config.yaml|*/.git/hooks/*)
-      echo "high|agent rules, CI, or git hooks: governs how work is built, checked or run"; return ;;
+      echo "high|agent rules, CI, or git hooks: governs how work is built, checked or run" ;;
+    *) return 1 ;;
   esac
+}
+
+tier_tests() {
+  local path="$1" lc base
+  lc="$(printf '%s' "$path" | tr '[:upper:]' '[:lower:]')"
+  base="${lc##*/}"
   case "/$lc" in
     */test/*|*/tests/*|*/__tests__/*|*/spec/*|*/specs/*|*/e2e/*|*/fixtures/*|*/__mocks__/*) echo "low|tests only"; return ;;
   esac
-  case "$p" in
+  case "$path" in
     *Test.*|*Tests.*) echo "low|tests only"; return ;;
   esac
   case "$base" in
     *.test.*|*.spec.*|*_test.*|*_spec.*|test_*) echo "low|tests only"; return ;;
   esac
+  return 1
+}
+
+tier_store() {
+  local lc="$1" base="$2"
   case "/$lc" in
-    */migrations/*|*/migrate/*|*/alembic/*|*/prisma/*|*/db/*.sql|*/database/*.sql) echo "high|schema migration or database definition"; return ;;
+    */migrations/*|*/migrate/*|*/alembic/*|*/prisma/*|*/db/*.sql|*/database/*.sql)
+      echo "high|schema migration or database definition"; return ;;
     */secrets/*|*/.env|*/.env.*|*.pem|*.key|*.tfvars)
-      case "$base" in .env.example|.env.sample|.env.template) ;; *) echo "high|secret storage or environment config"; return ;; esac ;;
+      case "$base" in
+        .env.example|.env.sample|.env.template) ;;
+        *) echo "high|secret storage or environment config"; return ;;
+      esac ;;
     */cron/*|*/crontab|*/scheduled/*|*/cronjobs/*) echo "high|scheduled job"; return ;;
-    */dockerfile*|*/docker-compose*|*/makefile|*.tf|*/k8s/*|*/helm/*|*/terraform/*) echo "high|build, run or infrastructure definition"; return ;;
-    */package.json|*/pom.xml|*/build.gradle|*/build.gradle.kts|*/cargo.toml|*/pyproject.toml|*/requirements*.txt|*/go.mod|*/gemfile) echo "high|dependency manifest (a pure version bump of an existing dependency is low: judge the diff)"; return ;;
+    */dockerfile*|*/docker-compose*|*/makefile|*.tf|*/k8s/*|*/helm/*|*/terraform/*)
+      echo "high|build, run or infrastructure definition"; return ;;
+    */package.json|*/pom.xml|*/build.gradle|*/build.gradle.kts|*/cargo.toml|*/pyproject.toml|*/requirements*.txt|*/go.mod|*/gemfile)
+      echo "high|dependency manifest (a pure version bump of an existing dependency is low: judge the diff)"; return ;;
   esac
-  if [[ "/$lc" =~ /(auth|authn|authz|oauth|iam|rbac|acl|permissions|security|authentication|authorization)(/|\.|-|_|$) ]]; then
-    echo "high|auth or access control"; return
+  return 1
+}
+
+tier_auth() {
+  if [[ "/$1" =~ /(auth|authn|authz|oauth|iam|rbac|acl|permissions|security|authentication|authorization)(/|\.|-|_|$) ]]; then
+    echo "high|auth or access control"
+    return
   fi
+  return 1
+}
+
+tier_prod() {
+  local lc="$1" base="$2"
   if [[ "$lc" =~ (^|/)config/[^/]*(prod|production) ]] || [[ "$base" =~ (^|[._-])(prod|production)([._-]|$) ]]; then
-    case "$base" in *.md|*.txt) ;; *) echo "high|config that can point at production"; return ;; esac
+    case "$base" in
+      *.md|*.txt) return 1 ;;
+      *) echo "high|config that can point at production"; return ;;
+    esac
   fi
+  return 1
+}
+
+tier_data_script() {
+  local lc="$1" base="$2"
   case "/$lc" in
     */scripts/*|*/bin/*)
-      if [[ "$base" =~ (backup|restore|apply|seed|schedule) ]]; then echo "high|script that applies, backs up, restores or schedules a data store"; return; fi ;;
+      if [[ "$base" =~ (backup|restore|apply|seed|schedule) ]]; then
+        echo "high|script that applies, backs up, restores or schedules a data store"
+        return
+      fi ;;
   esac
+  return 1
+}
+
+tier_docs() {
+  local lc="$1" base="$2"
   case "/$lc" in
     */docs/*|*/doc/*|*/readme*|*/locales/*|*/i18n/*) echo "low|docs or copy"; return ;;
   esac
   case "$base" in
-    *.md|*.txt|*.rst|*.css|*.scss|*.less|*.svg|*.png|*.jpg|*.jpeg|*.gif|*.webp|*.ico) echo "low|docs, copy or styling"; return ;;
-    package-lock.json|yarn.lock|pnpm-lock.yaml|*.lock|*lock.json|*lock.yaml) echo "medium|lockfile: confirm no new top-level dependency"; return ;;
+    *.md|*.txt|*.rst|*.css|*.scss|*.less|*.svg|*.png|*.jpg|*.jpeg|*.gif|*.webp|*.ico)
+      echo "low|docs, copy or styling"; return ;;
+    package-lock.json|yarn.lock|pnpm-lock.yaml|*.lock|*lock.json|*lock.yaml)
+      echo "medium|lockfile: confirm no new top-level dependency"; return ;;
   esac
-  echo "medium|application code or unmatched path"
+  return 1
 }
 
 rank() { case "$1" in low) echo 1 ;; medium) echo 2 ;; high) echo 3 ;; esac; }
