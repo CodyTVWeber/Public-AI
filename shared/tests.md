@@ -33,6 +33,8 @@ Counts are the whole suite. A case earns its place by failing for a reason no ot
 - Fixture cost matches the fact. A pure decision calls the function. It does not boot an application, a server, a browser, or a database
 - A Spring Boot context, a container, a browser, or a migrated database runs only when the assertion needs that process. One shared context for the cases that need it, not a context per case
 - Expensive setup is a sub-group ([test-names](test-names.md)), so cheap cases do not pay for it
+- Suite time has a gate: `repo/check-test-time.sh` fails when total time grows over max(5%, 2s), a file over its baseline by max(20%, 1s), or a new file takes over 2s. Speed the test up; raise a baseline only by editing `repo/test-times.tsv` in the same change
+- Hooks (git and agent) are on the clock too: a tiny staged change must clear the budgets in `repo/install-hooks.test.sh`
 
 ## Review
 

@@ -40,6 +40,7 @@ Scheduled variant of [`watch`](../watch/watch.md). **Policy from `watch`**: neve
 ## Fix scope
 
 - Fix alone: mechanical failures with an obvious cause (formatting, lint, unused or missing imports, stale snapshots, one-line type errors, trivial analyzer warnings)
+- Test-time gate (`repo/check-test-time.sh`) fails: report the file and seconds; never raise `repo/test-times.tsv` to pass
 - Leave for a human: design judgment, behavior change, security review, CI infrastructure access
 - Verify `git branch --show-current` before every git operation. Push to the branch explicitly. Never force-push
 
