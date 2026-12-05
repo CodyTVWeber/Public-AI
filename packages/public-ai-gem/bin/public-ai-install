@@ -1,28 +1,37 @@
-#!/usr/bin/env bash
-set -euo pipefail
+#!/usr/bin/env ruby
 
-rel="packages/public-ai-sync/bin/install-public-ai.sh"
+REL = File.join("packages", "public-ai-sync", "bin", "install-public-ai.sh")
 
-from_env() {
-  [ -n "${PUBLIC_AI_DIR:-}" ] || return 1
-  [ -f "$PUBLIC_AI_DIR/$rel" ] || return 1
-  printf '%s\n' "$PUBLIC_AI_DIR/$rel"
-}
+def main
+  launcher = found_launcher
+  abort "public-ai-install: set PUBLIC_AI_DIR to a checkout of this pack" if launcher.nil?
+  exec "bash", launcher, consumer
+end
 
-from_parents() {
-  local dir parent hit
-  dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-  while true; do
-    hit="$dir/$rel"
-    [ -f "$hit" ] && { printf '%s\n' "$hit"; return 0; }
-    parent="$(dirname "$dir")"
-    [ "$parent" = "$dir" ] && return 1
-    dir="$parent"
-  done
-}
+def consumer
+  ARGV[0] || Dir.pwd
+end
 
-launcher="$(from_env || from_parents)" || {
-  printf 'public-ai-install: set PUBLIC_AI_DIR to a checkout of this pack\n' >&2
-  exit 1
-}
-exec bash "$launcher" "${1:-$(pwd)}"
+def found_launcher
+  from_env || walk_from(File.dirname(File.expand_path(__FILE__)))
+end
+
+def from_env
+  dir = ENV.fetch("PUBLIC_AI_DIR", "")
+  return nil if dir.empty?
+  hit = File.join(dir, REL)
+  File.file?(hit) ? hit : nil
+end
+
+def walk_from(start)
+  cur = start
+  loop do
+    hit = File.join(cur, REL)
+    return hit if File.file?(hit)
+    parent = File.dirname(cur)
+    return nil if parent == cur
+    cur = parent
+  end
+end
+
+main

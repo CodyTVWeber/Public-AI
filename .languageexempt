@@ -1,3 +1,4 @@
 ^packages/public-ai-python/.*\.py$
 ^packages/public-ai-go/.*\.go$
 ^packages/public-ai-cargo/.*\.rs$
+^packages/public-ai-gem/bin/public-ai-install$

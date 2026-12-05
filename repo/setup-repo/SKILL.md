@@ -20,7 +20,7 @@ Repo-aware bootstrap. Reusable pieces ship in this skill; scripts read the repo,
 | Gradle resolves the Maven package, then the Bash launcher | Gradle download |
 | `PUBLIC_AI_DIR=<this checkout> go run -C packages/public-ai-go . <consumer>` | Go download |
 | `PUBLIC_AI_DIR=<this checkout> cargo run --manifest-path packages/public-ai-cargo/Cargo.toml -- <consumer>` | Cargo download |
-| `PUBLIC_AI_DIR=<this checkout> gem install --local packages/public-ai-gem/public-ai-install.gemspec` then `public-ai-install <consumer>` | RubyGems download |
+| `PUBLIC_AI_DIR=<this checkout>` then in `packages/public-ai-gem` run `gem build public-ai-install.gemspec` and `gem install --local` on the `.gem` that build writes, then `public-ai-install <consumer>` | RubyGems download |
 | `PUBLIC_AI_DIR=<this checkout> dotnet msbuild packages/public-ai-dotnet/PublicAiInstall.csproj -t:InstallPublicAi -p:PublicAiConsumerDir=<consumer>` | .NET download |
 | This skill's bootstrap | Tracked copies, `--profile local`, or no npm |
 
