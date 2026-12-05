@@ -23,11 +23,7 @@ Anything whose primary reader is a person. Keep that repo's existing human forma
 
 ## Current / Dated
 
-Unchanged ([docs-current-or-dated](docs-current-or-dated.md)):
-
-- Current: present tense; no time-relative words; rewrite in place. Live plans under `docs/plans/` stay Current
-- Dated / Historical: `YYYY-MM-DD-*`, `doc-<n>.md`, or a `YYYY-MM-DD` folder; immutable except typos
-- A dated AI plan still uses `YYYY-MM-DD-*` and stays immutable
+A dated AI plan still uses `YYYY-MM-DD-*` and stays immutable. Current vs dated is [docs-current-or-dated](docs-current-or-dated.md).
 
 ## Enforcement
 

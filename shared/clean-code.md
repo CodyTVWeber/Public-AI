@@ -22,8 +22,8 @@ Project rules may extend this; this is the floor.
 15. Names tell what the thing talks to. Repository = persistence only. A port or adapter that calls an external service is a Gateway or Client, never a Repository. `fetch*` = external call; `find*` and `get*` = local or database lookup, never an external call
 16. UI copy (labels, headings, messages) is not a constant: write it inline in the component that renders it. No `copy`, `strings`, or `constants` file gathering text. Shared only when 3+ components use the same string, lifted per [business-capability-structure](business-capability-structure.md) DRY
 17. One reason, one place ([easy-to-change.md](easy-to-change.md)). Two modules for the same reason is a miss
-18. Ask the neighbor. A walk through its fields belongs on the neighbor (`order.shipCity()`, not `order.customer.address.city`)
-19. No shared writable cell: a module binding other code assigns, `global` / `nonlocal`, a file-level `var`, or a Java `static` field that is not `final`
+18. Ask the neighbor ([easy-to-change.md](easy-to-change.md))
+19. No shared writable cell ([easy-to-change.md](easy-to-change.md))
 
 ## Comments
 
@@ -75,8 +75,8 @@ Generated code, type barrels, pure data tables, migrations, large fixtures. No m
 - Item 6 is `function-order` (warn): a caller below its callee, or a private helper above a public function in the same block. Cycles are skipped. A Kotlin `companion object` above the functions of its class and a private test helper above the tests are the same rule. Constants, single-caller placement across files, and JS test helpers are review judgment
 - Item 14 is `long-chain` (warn) when 4+ calls, or 3+ transform calls beside other statements, chain in one expression; 2-transform chains stay review judgment
 - Item 15 is `repository-naming` (warn) for a Kotlin or Java `*Repository` in a file that uses a Feign or HTTP client; the `fetch` / `find` / `get` verbs stay review judgment
-- Item 18 is `train-wreck` (warn) at 3 member hops (`a.b.c.d`, `a.getB().getC().getD()`). Two hops stay review judgment. A namespace (last hop PascalCase, earlier hops single lowercase words, no call) is skipped
-- Item 19 is `mutable-global` (warn): a Python `global` or `nonlocal`, a JavaScript module `let` or `var` assigned on another line, a Kotlin or Scala file-level `var`, a Java `static` field that is not `final`
+- Item 18 is `train-wreck` (warn). The hop rule is [easy-to-change.md](easy-to-change.md)
+- Item 19 is `mutable-global` (warn). The cell rule is [easy-to-change.md](easy-to-change.md)
 - A body that is one `if` with no `else`, once the function reaches 8 logic lines, is `guard-clause` (warn)
 - Judgment stays with review: item 11 (one definition per rule), 12 (names match docs), 14 and 18 below the script threshold, 17 (which reason, which second site). Item 13 is `lint-docs.sh`. Item 17 also loads the `easy-to-change` skill
 - Function length profiles (`CC_FUNC_SIZE` or repo-root `.func-size` line `size: a|b|c`; default `b`). `CC_FUNC_WARN` / `CC_FUNC_ERROR` override the pair

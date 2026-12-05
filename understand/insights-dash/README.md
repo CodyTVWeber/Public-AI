@@ -71,14 +71,4 @@ Edit `growth-rules.md` directly to:
 
 ## Example
 
-[`example/`](example/) is a fictional dashboard — a made-up engineer tracking three generic habits: shipping cadence, test-first discipline, and tool adoption. Open `report.html` in a browser; all focus cards and list items link through to their detail pages.
-
-| File | What it shows |
-|---|---|
-| `report.html` | Main dashboard — overall score, focus cards, period history |
-| `slideshow.html` | Slide-deck walkthrough of the dashboard's anatomy |
-| `detail-commit-cadence.html` | Commit cadence deep-dive — why it matters, how to fix it, copyable prompts |
-| `detail-test-first.html` | Test-first habit building, pattern examples, copyable prompts |
-| `detail-tooling.html` | Tool adoption framework, scoring approach, getting-started steps |
-
-No real data — every number in `example/` is invented to demonstrate the shape of a filled-out dashboard.
+Open [`templates/report.html`](templates/report.html). Focus cards and list items link to the detail pages, and [`templates/slideshow.html`](templates/slideshow.html) walks the layout. The scaffold is the example.
