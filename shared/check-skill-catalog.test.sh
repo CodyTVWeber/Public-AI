@@ -4,7 +4,7 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$here/../repo/test-lib.sh"
 new_tmp
 
-tool="$here/../lint/check-skill-catalog.sh"
+tool="$here/check-skill-catalog.sh"
 root="$TMPROOT/repo"
 
 write_pack() {

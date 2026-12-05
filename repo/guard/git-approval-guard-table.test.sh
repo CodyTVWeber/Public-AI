@@ -5,7 +5,7 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 guard="${GUARD:-$here/../guard/git-approval-guard.sh}"
 cd "$(mktemp -d)"
-fixtures="$here/fixtures"
+fixtures="$here/../test-fixtures"
 NL=$'\n'
 
 decision() {

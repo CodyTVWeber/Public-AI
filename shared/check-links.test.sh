@@ -4,7 +4,7 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$here/../repo/test-lib.sh"
 new_tmp
 
-tool="$here/../lint/check-links.sh"
+tool="$here/check-links.sh"
 root="$TMPROOT/repo"
 mkdir -p "$root/skills/g/a" "$root/skills/g/b" "$root/rules"
 printf '%s\n' '# B' > "$root/skills/g/b/b.md"
