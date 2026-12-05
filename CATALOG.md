@@ -23,6 +23,7 @@ Every skill in this pack, one class. Classes come from `repo/setup-repo/assets/s
 | `deploy` | support | Watch a merged change reach PROD, read-only |
 | `diagnosing-bugs` | design | A gated loop for a bug that will not stay reproduced |
 | `discover` | other | Continuous discovery: outcome, opportunity tree, tests, one bet |
+| `easy-to-change` | design | One reason to change, one place |
 | `email-style` | other | Plain, scannable outbound email |
 | `event-prep` | other | Work backward from an event start |
 | `explain-code` | other | Animated HTML for a hard bug or path |

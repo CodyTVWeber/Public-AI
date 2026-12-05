@@ -74,4 +74,4 @@ Tell the user to unflag or send manually when the connector cannot (drafts with 
 
 ## Delegation
 
-One cheap read agent per source or date window. Lead synthesizes, writes drafts, builds the page.
+One `fast` read agent per source or date window ([pick-model](../../shared/pick-model.md)). Lead synthesizes, writes drafts, builds the page.

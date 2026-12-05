@@ -1,7 +1,7 @@
 ---
 name: plan-implement-review-watch
 description: Run the full chain [align → [ticket →]] plan → implement → review → verify → watch [→ deploy → monitor] as separate skills, with a capped fix loop, a distinct verify stage after review, a pre-merge watch (which may start during verify), a post-merge deploy watch, and a post-deploy monitor. Use for "plan implement review watch", /plan-implement-review-watch, /pirw or /pirvw, /apir to start with align and stop after review, /apirw or /apirvw to start with align, /atpirw or /atpirvwdm to add the ticket phase after align, or /apirvwdm for the whole line through monitor.
-argument-hint: "<task> [phases=align,ticket,plan,implement,review,verify,watch,deploy,monitor] [ticket=X] [no-plan] [implementer=<cheap model>] [fix-comments=simple|yes|no] [max-rounds=3] [window=1h] [cadence=10m] [max-time=8h]"
+argument-hint: "<task> [phases=align,ticket,plan,implement,review,verify,watch,deploy,monitor] [ticket=X] [no-plan] [implementer=<tier or profile id>] [fix-comments=simple|yes|no] [max-rounds=3] [window=1h] [cadence=10m] [max-time=8h]"
 ---
 
 # Plan → Implement → Review → Verify → Watch
@@ -64,7 +64,7 @@ Starting mid-chain needs that phase's input. Missing → ask once.
 1. Parse args: `development/chains/plan-implement-review/scripts/pir-args.sh "<args>"` → JSON `{phases, ticket, no_plan, implementer, fix_comments, max_rounds, window, cadence, max_time, forever_requested, task}`. Exit 2 (unknown phase, non-contiguous run, bad value) → ask once.
    - Every loop (watch, deploy, monitor) has an end time: [loop-limits](../../../shared/loop-limits.md). `forever_requested` true → ask the one confirmation there; else defaults.
    - `ticket` null → plain branch names, commits `<type>: <desc>`.
-   - `implementer` null → cheap tier of orchestrator's model family.
+   - `implementer` null → tier per [pick-model](../../../shared/pick-model.md), mapped to the orchestrator's model family.
 2. Vague term in task → one-line flag: what was said, what it could mean, which you assume.
 3. Repo location unknown → search by distinctive text. Several clones → ask.
    - Isolated work = fresh clone under scratch workspace (`<workspace>/<topic>/<repo>`).
@@ -94,7 +94,7 @@ Mismatch, or anything under Needs your OK → stop, ask, even for local-only run
 
 ## B. Implement
 
-- Spawn **background sub-agents** if host supports it (cheap model, same effort every resume). Plan **Verification** rows → three roles in one wave: **atdd** (Writer=`atdd` top-of-pyramid tests), **script** (plan-folder recipes, parallel with feature), **feature** (product + unit tests). Skip a role when the plan has no rows for it. Otherwise one feature agent.
+- Spawn **background sub-agents** if host supports it (tier and effort per [pick-model](../../../shared/pick-model.md), same every resume). Plan **Verification** rows → three roles in one wave: **atdd** (Writer=`atdd` top-of-pyramid tests), **script** (plan-folder recipes, parallel with feature), **feature** (product + unit tests). Skip a role when the plan has no rows for it. Otherwise one feature agent.
 - Prompt minimum: repo path, branch, plan path or checklist, `role=feature|atdd|script`, "run `implement`", commit often, **do not push**, do not capture proof (`verify` phase owns it), repo rules. ATDD/script prompts name owned paths from the plan.
 - Feature attempt: `pir-state.sh inc-round` (exit 3 = rounds spent → hand off), then `set implementer_id=… subagent_id=…`. ATDD/script: `set atdd_subagent_id=…` / `script_subagent_id=…` only; do not `inc-round`.
 - Wait on them. Don't poll transcripts.

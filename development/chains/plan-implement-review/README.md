@@ -30,10 +30,10 @@ Always keep **`subagent_id` and/or `session_id`** in `/tmp/pir-<topic>/state.jso
 
 | Role | Tier |
 |---|---|
-| Orchestrator, planner, reviewer | `strong` |
-| Implementer, fixer | `cheap` (`cheap-low` for mechanical plans) |
+| Orchestrator, planner, reviewer | `smart`, one long-lived agent |
+| Implementer, fixer | `fast` (`low` effort for mechanical plans) |
 
-Tier to model slug, spawn call, and CLI profile: [references/implementers.md](references/implementers.md). Script profile ids are aliases of tiers (listed there).
+Choice and effort: [pick-model](../../../shared/pick-model.md). Tier to model id: [model-ids](../../../shared/model-ids.md). Spawn call and CLI profile: [references/implementers.md](references/implementers.md).
 
 ## Install
 
@@ -43,11 +43,11 @@ Install: link this folder into your agent's skills dir ([vendor paths](../../../
 
 - `/plan-implement-review`
 - “Write a plan, implement with a background cheap agent, review up to 3 times”
-- “Plan loop with implementer cheap-low”
+- “Plan loop with implementer fast-low”
 
 Optional args:
 
-- `implementer=cheap|cheap-low|strong|<profile id>`
+- `implementer=fast|fast-low|standard|smart|<profile id>`
 - `plan-builder=self|…`
 - `max-rounds=3`
 - `plan-only` / `implement-only` / `review-only`

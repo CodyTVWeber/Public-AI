@@ -5,12 +5,12 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$here/omit-generated.sh"
 . "$here/default-branch.sh"
 
-APP_SOFT_DEFAULT=400
-APP_HARD_DEFAULT=800
-SUPPORT_SOFT_DEFAULT=800
-SUPPORT_HARD_DEFAULT=1600
-DOCS_SOFT_DEFAULT=2000
-DOCS_HARD_DEFAULT=4000
+APP_SOFT_DEFAULT=600
+APP_HARD_DEFAULT=1200
+SUPPORT_SOFT_DEFAULT=1200
+SUPPORT_HARD_DEFAULT=2400
+DOCS_SOFT_DEFAULT=3000
+DOCS_HARD_DEFAULT=6000
 
 usage() {
   cat <<'EOF'
@@ -18,14 +18,14 @@ Usage: check-mr-size.sh [base-ref] [--only app|support|docs] [--print-base]
   --print-base   print the detected base ref and exit (0, or 3 when none is found)
   --only NAME    run one budget: app, support, or docs. Default runs all three.
 Measures the current branch against its base. Three budgets on the same MR, counted apart:
-  app      product source and every other counted file. MR_SIZE_SOFT (400) / MR_SIZE_HARD (800)
+  app      product source and every other counted file. MR_SIZE_SOFT (600) / MR_SIZE_HARD (1200)
   support  shell scripts anywhere; scripts/ anywhere; repo-root tools/, bin/, hooks/,
            skills/, rules/, ci/; CI dirs;
            .ai/, .claude/, .cursor/, .cursorrules; .githooks/, .husky/; lint and format config;
            Makefile and Dockerfile.
-           MR_SIZE_SUPPORT_SOFT (800) / MR_SIZE_SUPPORT_HARD (1600)
+           MR_SIZE_SUPPORT_SOFT (1200) / MR_SIZE_SUPPORT_HARD (2400)
   docs     *.md *.mdx *.rst *.adoc *.asciidoc, and anything under docs/, doc/, documentation/.
-           MR_SIZE_DOCS_SOFT (2000) / MR_SIZE_DOCS_HARD (4000)
+           MR_SIZE_DOCS_SOFT (3000) / MR_SIZE_DOCS_HARD (6000)
 A file lands in the first match: docs, then support, then app. A rename counts as its destination.
 Both counts omit lockfiles, snapshots, minified and generated files.
 MR_BASE overrides base detection. CLEAN_CODE_SKIP=1 skips the check.

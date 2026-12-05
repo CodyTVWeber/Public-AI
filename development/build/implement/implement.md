@@ -22,17 +22,10 @@ Lead hands off here ([delegate-work](../../../shared/delegate-work.md)). Workers
 
 ## Spawn
 
-Default: one worker per role the plan names (`feature`; plus `atdd` / `script` when those rows exist). Cheap/fast tier ([implementers](../../chains/plan-implement-review/references/implementers.md)). This skill spawns the implementer and the fixer, not the planner or the reviewer.
-
-| Role | Tier ([adapters](../../chains/plan-implement-review/references/implementers.md#host-adapters)) |
-| --- | --- |
-| planner, reviewer | `strong` |
-| implementer | `cheap` |
-| mechanical implementer | `cheap-low` |
-| fixer | same tier and agent as launch |
+Default: one worker per role the plan names (`feature`; plus `atdd` / `script` when those rows exist). This skill spawns the implementer and the fixer, not the planner or the reviewer. Tier and effort: [pick-model](../../../shared/pick-model.md); host slugs: [adapters](../../chains/plan-implement-review/references/implementers.md#host-adapters).
 
 1. Resolve inputs (§0) enough to brief: plan path, branch, roles
-2. Spawn a background agent per role. Prompt: this file, `role=…`, plan path, branch, owned paths. Pre-authorize feature-branch git when the parent run allows. Model from the tier table (`strong` only when the task is hard)
+2. Run the pre-spawn check in [pick-model](../../../shared/pick-model.md#before-every-spawn). Spawn a background agent per role with that tier and effort set explicitly. Prompt: this file, `role=…`, plan path, branch, owned paths. Pre-authorize feature-branch git when the parent run allows
 3. Wait. Resume the same worker for fix rounds, same model as launch. Never fill the gap yourself
 4. Slices come from the plan's **Slices** ([write-plan §1c](../../plan/write-plan/write-plan.md#1c-slices)). Run them in `Depends on` order, one commit- or MR-sized unit each; disjoint independent ones may run parallel (§Parallel slices). You merge; workers do not
 

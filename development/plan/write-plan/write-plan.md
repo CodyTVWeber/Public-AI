@@ -55,7 +55,7 @@ Applies when ticket type is Discovery or Technical Planning, or user says the pl
 
 Any host that can plan, write the plan file, then delegate to implementers can run this skill as the lead ([implement §Project AI](../../build/implement/implement.md)). The plan file in the repo is the contract; host-native plan stores are drafts.
 
-- Planner runs on the `strong` tier. Plan surfaces and delegation per host: [planner hosts](../../chains/plan-implement-review/references/implementers.md#planner-hosts)
+- Planner runs on the `smart` tier ([pick-model](../../../shared/pick-model.md)). Plan surfaces and delegation per host: [planner hosts](../../chains/plan-implement-review/references/implementers.md#planner-hosts)
 - Host plan store → copy the final plan to this skill's path; never leave the only copy there
 - Unknown host: ask the agent to write the plan file; separate background process per implementer
 

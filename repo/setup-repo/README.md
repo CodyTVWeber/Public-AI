@@ -131,7 +131,7 @@ The AGENTS.md section (local: `.git/info/local-guardrails.md`) states these floo
 | `pre-commit` | each commit | A large file that grows past the hard cap; empty catch blocks; an added comment (tests included); every analyzer error on staged lines |
 | Analyzer hook | agent edits a file (`PostToolUse`) | Analyzer errors on that file's changed lines come back as feedback (exit 2); warnings arrive as `additionalContext`; the file joins the session edit log |
 | Analyzer stop hook | agent finishes a turn (`Stop`) | Analyzer errors on the files edited this session (tracked files with changes when no log exists), exit 2 once; `stop_hook_active` true exits 0, so the agent never loops |
-| `pre-push` | each push | Branch over the hard MR size (default 800 changed lines; documentation and repo-support files omitted) |
+| `pre-push` | each push | Branch over the hard MR size (default 1200 changed lines; documentation and repo-support files omitted) |
 | Git post-check hook | agent ran `git commit`, `push`, `merge` or `pull` (`PostToolUse` on Bash) | Never blocks the finished command and always exits 0; analyzer errors on the commit's lines (`--range PARENT..HEAD`) or conflict-resolved files, subject over 72 chars, branch size, one-PR and watch reminder after push, conflicts left by a merge all go out as `additionalContext` |
 | Claude Code guard | agent runs push or MR/PR create (`PreToolUse` on Bash) | Same size check, plus analyzer errors on `merge-base..HEAD` read through `--range` (never the working tree); exit 2 to the agent |
 | Docs lint hook | agent edits a `.md` file | Time-relative wording in current docs; edits to historical docs, exit 2 to the agent |
@@ -205,7 +205,7 @@ Known limits (heuristics, not parsers):
   literals do not count. `with` and `case` arms do not count.
 - `param-mutation` cannot tell a local alias from a parameter and skips plain reassignment.
 - `function-order` compares functions at the same indent with no lesser-indent line between them, so a method does not order against a function in another class. Shell calls are command words.
-- Judgment left for review: one definition per business rule, names that match docs.
+- Judgment left for review: one definition per business rule, names that match docs, which second edit site breaks easy to change.
 
 ## Layout
 
@@ -217,7 +217,7 @@ scripts/verify-repo.sh      post-install checks
 scripts/link-skills.sh      symlink skills from a Public-AI clone
 scripts/install.sh          the one file writer (rules, scripts, hooks, add-on copies)
 scripts/lib/                Node modules behind the wrappers (setuplib/*.mjs)
-assets/rules                clean-code.md, ban-comments.md, ban-worktrees.md, docs-current-or-dated.md, small-mrs.md, research-latest-main.md
+assets/rules                clean-code.md, easy-to-change.md, ban-comments.md, ban-worktrees.md, docs-current-or-dated.md, small-mrs.md, research-latest-main.md
 assets/scripts              check-mr-size.sh, check-mr-size-app.sh, check-mr-size-support.sh, check-mr-size-docs.sh,
                             omit-generated.sh, default-branch.sh, check-clean-code.sh, push-mr-guard.sh, post-git-check.sh,
                             pre-push-gate.sh, git-scan.sh, lint-docs.sh, code-quality-check.sh

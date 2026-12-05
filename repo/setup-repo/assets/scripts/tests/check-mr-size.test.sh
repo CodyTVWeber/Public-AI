@@ -153,4 +153,45 @@ custom="$TMPROOT/custom"
 git -C "$custom" update-ref refs/remotes/origin/main "$(git -C "$custom" rev-parse origin/develop)"
 assert_eq "remote default beats a legacy origin/main" "origin/develop" "$(cd "$custom" && "$check" --print-base)"
 
+help="$("$check" --help)"
+assert_contains "help states app defaults" "$help" "MR_SIZE_SOFT (600) / MR_SIZE_HARD (1200)"
+assert_contains "help states support defaults" "$help" "MR_SIZE_SUPPORT_SOFT (1200) / MR_SIZE_SUPPORT_HARD (2400)"
+assert_contains "help states docs defaults" "$help" "MR_SIZE_DOCS_SOFT (3000) / MR_SIZE_DOCS_HARD (6000)"
+
+defaults="$TMPROOT/defaults"
+new_repo "$defaults"
+git -C "$defaults" checkout -q -b main
+printf 'base\n' > "$defaults/base.txt"
+git -C "$defaults" add -- base.txt
+git -C "$defaults" commit -q -m base
+git -C "$defaults" checkout -q -b feature
+add_default() {
+  mkdir -p "$(dirname "$defaults/$1")"
+  seq 1 "$2" > "$defaults/$1"
+  git -C "$defaults" add -- "$1"
+  git -C "$defaults" commit -q -m "$1"
+}
+run_default() {
+  (cd "$defaults" && unset MR_SIZE_SOFT MR_SIZE_HARD MR_SIZE_SUPPORT_SOFT MR_SIZE_SUPPORT_HARD \
+    MR_SIZE_DOCS_SOFT MR_SIZE_DOCS_HARD && MR_BASE=main "$check")
+}
+add_default src/app.ts 1000
+add_default scripts/tool.sh 2000
+add_default docs/guide.md 5000
+out="$(run_default)"; rc=$?
+assert_rc "default limits pass under every hard limit" 0 $rc
+assert_contains "app over 600 warns by default" "$out" "WARN app:"
+assert_contains "support over 1200 warns by default" "$out" "WARN support:"
+assert_contains "docs over 3000 warns by default" "$out" "WARN docs:"
+assert_not_contains "nothing blocks under the defaults" "$out" "BLOCKED"
+add_default src/more.ts 201
+out="$(run_default)"; rc=$?
+assert_rc "app over 1200 blocks by default" 1 $rc
+assert_contains "default app block names the bucket" "$out" "BLOCKED app:"
+add_default scripts/more.sh 401
+add_default docs/more.md 1001
+out="$(run_default)"; rc=$?
+assert_contains "support over 2400 blocks by default" "$out" "BLOCKED support:"
+assert_contains "docs over 6000 blocks by default" "$out" "BLOCKED docs:"
+
 finish

@@ -14,6 +14,7 @@ Default: do not implement. Plan, then hand off.
 
 - Lead loads `implement` to hand off. Never implement inline when a worker can run
 - Lead may load `write-plan` / `plan`, or spawn a plan-builder. Then `implement`
+- Before every spawn: the pre-spawn check in [pick-model](pick-model.md#before-every-spawn)
 - One long-lived worker per stream: resume it; never a fresh one per step
 - Parallel workers only when scopes are disjoint and independent
 - Worker report = lead's input: verify key claims against the source; never paste raw dumps into replies or docs

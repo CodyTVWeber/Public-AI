@@ -15,7 +15,7 @@ The clean-code script measures size, nesting, and names. This skill is the judgm
 | Depth | Behavior behind that interface. Deep means a lot of behavior behind a small interface |
 | Seam | The boundary a test can call without reaching inside |
 | Adapter | The edge that talks to a system the module does not own |
-| Locality | A change for one reason lands in one module |
+| Locality | A change for one reason lands in one module ([easy-to-change](../../shared/easy-to-change.md)) |
 
 ## When choosing
 

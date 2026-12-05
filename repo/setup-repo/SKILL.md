@@ -35,6 +35,7 @@ Run from this skill's directory. `<t>` = target (argument, else current repo; mu
    - JS/TS: import `cleanCodeRules` from `assets/lint/eslint.clean-code.js`, spread into a flat-config entry for `src/**`; relax for tests, generated code, data tables
    - Kotlin/Java: `assets/lint/detekt-clean-code.yml` into detekt config
    - Python: `assets/lint/ruff-clean-code.toml` into `pyproject.toml`
+   - Easy to change: the JS snippet warns on a property walk of three hops (`a.b.c.d`); the Python snippet selects `PLW0603` (`global`). `train-wreck` and `mutable-global` in the analyzer cover every language it parses, through the same edit, stop, and pre-commit hooks
    - Other: pick a linter that can cap nesting depth, parameter count, function length
    - Snippets use function-size profile `b` (error at 40). For `a` set 80, for `c` set 100
    - Existing violations: set new rules to `warn` first, or baseline them, so the gate blocks only new debt

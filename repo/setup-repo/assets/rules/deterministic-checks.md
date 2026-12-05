@@ -4,7 +4,7 @@ Split: [muscles-and-skeleton.md](muscles-and-skeleton.md). A script's result is 
 
 | Check | Script |
 |---|---|
-| File size, function order, length, params, nesting, guard wraps, comments, magic numbers, mutation, boolean flags, duplicate strings, inline try/catch, layer folders | `code-quality-check.sh` |
+| File size, function order, length, params, nesting, guard wraps, comments, magic numbers, mutation, boolean flags, duplicate strings, inline try/catch, layer folders, train wrecks, mutable globals | `code-quality-check.sh` |
 | Docs: current state or dated snapshot | `lint-docs.sh` |
 | MR size | `check-mr-size.sh` |
 | Script language | `check-languages.sh` |
@@ -13,5 +13,5 @@ Split: [muscles-and-skeleton.md](muscles-and-skeleton.md). A script's result is 
 
 - Repo-local `lint-clean-code.sh BASE` runs the comment and banner grep, then the same `code-quality-check.sh` rules
 - Thresholds and skips: `code-quality-check.sh -h`. `CC_SKIP=1` and `CLEAN_CODE_SKIP=1` skip a run and say so; fix the code instead
-- AI judges only what no script covers: one definition per business rule, names that match docs, which extraction is the right boundary ([clean-code.md](clean-code.md))
+- AI judges only what no script covers: one definition per business rule, names that match docs, which extraction is the right boundary ([clean-code.md](clean-code.md)), and which second edit site breaks easy to change ([easy-to-change.md](easy-to-change.md))
 - Review reads the script output first ([review-code-quality](../development/review/review-code-quality/review-code-quality.md))

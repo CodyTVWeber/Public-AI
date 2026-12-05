@@ -43,7 +43,10 @@ Env thresholds (defaults from rules/clean-code.md):
   in the same block, or a Kotlin companion object sits above the functions of its class (cycles skipped). guard-clause (warn): one if with no else holds the whole body once
   the function reaches 8 logic lines (Python and brace languages). long-chain (warn): 4+ calls, or 3+ transform calls (map, filter,
   flatMap, distinct, sorted, ...) next to other statements, chained in one expression outside tests. repository-naming (warn): a Kotlin or Java *Repository in a file that uses an
-  HTTP or Feign client.
+  HTTP or Feign client. train-wreck (warn): 3+ member hops in one expression (a.b.c.d or a.getB().getC().getD()) outside tests and shell;
+  a namespace whose last hop is PascalCase, earlier hops are single lowercase words, and which has no call, is skipped.
+  mutable-global (warn): a Python global or nonlocal, a JavaScript module let or var assigned on another line, a Kotlin or Scala
+  file-level var, or a Java static field that is not final.
   Python docstrings on a module, class or function are warnings (docstring); a free-floating string used
   as a comment is an error. Parameter mutation through res, req, ctx, event, self, this or
   ref.current is a warning; any other parameter mutation is an error.

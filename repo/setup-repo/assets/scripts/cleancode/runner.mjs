@@ -7,12 +7,15 @@ import { companionFindings } from "./rules_companion.mjs";
 import { duplicateFindings, layerFindings, sizeFindings } from "./rules_file.mjs";
 import { checkFunctions } from "./rules_functions.mjs";
 import { emptyCatchFindings, magicFindings } from "./rules_lines.mjs";
+import { globalFindings } from "./rules_global.mjs";
 import { namingFindings } from "./rules_naming.mjs";
 import { orderFindings } from "./rules_order.mjs";
+import { trainFindings } from "./rules_train.mjs";
 
 const CHECKS = [
   checkComments, emptyCatchFindings, checkFunctions, magicFindings, sizeFindings,
   layerFindings, duplicateFindings, orderFindings, chainFindings, companionFindings, namingFindings,
+  trainFindings, globalFindings,
 ];
 
 function analyzeTarget(target, config) {
