@@ -11,7 +11,10 @@
     } catch (e) { return { done: {}, hide: false }; }
   }
   function save() {
-    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* storage unavailable */ }
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (err) { ignoreStorageFailure(err); }
+  }
+  function ignoreStorageFailure(err) {
+    return err;
   }
 
   function el(tag, attrs, kids) {
