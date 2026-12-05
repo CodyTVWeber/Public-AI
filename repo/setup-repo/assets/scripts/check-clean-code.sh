@@ -90,7 +90,8 @@ comment_allowed() {
   return 1
 }
 [ "${CLEAN_CODE_SKIP:-0}" = "1" ] && { echo "clean-code: skipped (CLEAN_CODE_SKIP=1)"; exit 0; }
-DIFF_AWK=$(cat <<'AWK'
+diff_awk() {
+  cat <<'AWK'
 function sep() { printf "%s", "\034" }
 function flush(i) {
   if (file == "") return
@@ -113,7 +114,8 @@ file == "" { next }
 }
 END { flush() }
 AWK
-)
+}
+DIFF_AWK=$(diff_awk)
 report_growth() {
   local f="$1" n
   [ "$cur_add" -gt "$cur_del" ] || return 0
