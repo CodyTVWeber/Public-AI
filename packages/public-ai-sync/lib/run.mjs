@@ -52,7 +52,7 @@ function fillThenSwap(cfg, work) {
 }
 
 function installGitHooks(cfg) {
-  const script = join(cfg.root, "scripts", "install-hooks.sh");
+  const script = join(cfg.root, "repo", "install-hooks.sh");
   if (!existsSync(script)) return;
   const reason = skipHooksReason(cfg);
   if (reason) {

@@ -9,7 +9,7 @@ Re-derives every number on the Public AI deck from the checkout and writes facts
   --registry  also read the latest public-ai-sync version from registry.npmjs.org
   --root DIR  repo root (default: git toplevel of this script)`;
 
-const RULE_SCRIPT_HOSTS = ["scripts", "skills/repo/setup-repo/assets/scripts", ".claude"];
+const RULE_SCRIPT_HOSTS = ["scripts", "repo/setup-repo/assets/scripts", ".claude"];
 const CLASSES = ["core", "support", "aliases", "design", "experimental", "other"];
 const STATIONS = ["align", "write-plan", "implement", "review", "verify-change", "watch", "deploy", "monitor"];
 
@@ -22,7 +22,7 @@ const tally = items => items.reduce((acc, key) => ({ ...acc, [key]: (acc[key] ||
 const sortKeys = object => Object.fromEntries(Object.entries(object).sort(([a], [b]) => a.localeCompare(b)));
 
 function catalogRows(root) {
-  return lines(read(root, "skills/CATALOG.md"))
+  return lines(read(root, "CATALOG.md"))
     .map(line => line.match(/^\| `([^`]+)` \| (\w+) \|/))
     .filter(Boolean)
     .map(([, skill, skillClass]) => ({ skill, skillClass }));
@@ -31,7 +31,7 @@ function catalogRows(root) {
 function skillFacts(root) {
   const files = tracked(root, "skills/**/SKILL.md");
   const rows = catalogRows(root);
-  const manifest = JSON.parse(read(root, "skills/repo/setup-repo/assets/skills-manifest.json"));
+  const manifest = JSON.parse(read(root, "repo/setup-repo/assets/skills-manifest.json"));
   return {
     skillFiles: files.length,
     catalogRows: rows.length,
@@ -39,7 +39,7 @@ function skillFacts(root) {
     manifestClassSizes: Object.fromEntries(CLASSES.map(name => [name, manifest[name].length])),
     byDomain: sortKeys(tally(files.map(file => file.split("/")[1]))),
     reviewStages: files.filter(file => /^skills\/development\/review\/review-[^/]+\/SKILL\.md$/.test(file)).length,
-    chainSkillDirs: files.filter(file => file.startsWith("skills/development/chains/")).length,
+    chainSkillDirs: files.filter(file => file.startsWith("development/chains/")).length,
     stationSkillsPresent: STATIONS.filter(name => files.some(file => file.endsWith(`/${name}/SKILL.md`))),
     ticketOptional: files.some(file => file.endsWith("/ticket/SKILL.md")),
   };
@@ -85,12 +85,12 @@ function ruleFacts(root) {
 
 function toolingFacts(root) {
   const settings = JSON.parse(read(root, ".claude/settings.json"));
-  const rules = JSON.parse(execFileSync("bash", [join(root, "skills/repo/setup-repo/assets/scripts/code-quality-check.sh"), "--list-rules"], { encoding: "utf8" }));
+  const rules = JSON.parse(execFileSync("bash", [join(root, "repo/setup-repo/assets/scripts/code-quality-check.sh"), "--list-rules"], { encoding: "utf8" }));
   return {
-    lintScripts: directChildren(root, "scripts/lint", ".sh").length,
-    guardScripts: directChildren(root, "scripts/guard", ".sh").length,
-    privacyCheck: existsSync(join(root, "scripts/check-privacy.sh")),
-    installHooks: existsSync(join(root, "scripts/install-hooks.sh")),
+    lintScripts: directChildren(root, "shared", ".sh").length,
+    guardScripts: directChildren(root, "repo/guard", ".sh").length,
+    privacyCheck: existsSync(join(root, "repo/check-privacy.sh")),
+    installHooks: existsSync(join(root, "repo/install-hooks.sh")),
     claudeHookEvents: Object.keys(settings.hooks),
     codeQualityRules: rules.length,
     testFiles: tracked(root, "**/*.test.sh", "**/*.test.mjs", "**/*.test.js").length,
