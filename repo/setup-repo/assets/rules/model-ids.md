@@ -16,8 +16,8 @@ Model holds an alias or family name, meaning the newest model of that size. `fam
 | Google | `standard` | Neon: newest `gemini-*-neon` | thinking level | 2026-12-05 |
 | Google | `fast` | Hydrogen: newest `gemini-*-hydrogen` | thinking level | 2026-12-05 |
 | xAI | `smart` | `grok-4.7` | `reasoning_effort` | 2026-12-05 |
-| xAI | `standard` | `grok-4.3` | `reasoning_effort` | Not verified: no tier labels; lowest listed price |
-| xAI | `fast` | `grok-4.3` | `reasoning_effort` | Not verified: no small model listed |
+| xAI | `standard` | `grok-4.5` | `reasoning_effort` | 2026-12-05 |
+| xAI | `fast` | `grok-4.3` | `reasoning_effort` | 2026-12-05 |
 | Meta | `smart` | Muse Wonder: newest `muse-wonder-*` | none listed | 2026-12-05 |
 | Meta | `standard` | Muse Spark: newest `muse-spark-*` | none listed | 2026-12-05 |
 | Meta | `fast` | Muse Ember: newest `muse-ember-*` | none listed | 2026-12-05 |
@@ -30,11 +30,12 @@ Model holds an alias or family name, meaning the newest model of that size. `fam
 | Claude Code | `smart` | `opus` | `--effort`, agent `effort` | 2026-12-05 |
 | Claude Code | `standard` | `sonnet` | `--effort`, agent `effort` | 2026-12-05 |
 | Claude Code | `fast` | `haiku` | `--effort`, agent `effort` | 2026-12-05 |
-| Cursor | `smart` | Grok 4.7 | slug suffix | Not verified: display name only; docs redirect to Grok Build |
-| Cursor | `standard` | Composer 2.5 | slug suffix | Not verified: display name only; docs redirect to Grok Build |
-| Cursor | `fast` | Composer 2.5 | slug suffix | Not verified: display name only; docs redirect to Grok Build |
+| Cursor | `smart` | Grok 4.7 | slug suffix | 2026-12-05 |
+| Cursor | `standard` | Grok 4.5 | slug suffix | 2026-12-05 |
+| Cursor | `fast` | Composer 2.5 | slug suffix | 2026-12-05 |
 
-- xAI pins: `grok-4.7` has a larger base than `grok-4.6` at the same price; `grok-4.3` is the cheaper "fast, reliable" model. Each has only a per-version `-latest` alias
+- xAI pins: `grok-4.7` smart (docs: "for most new work"); `grok-4.5` standard; `grok-4.3` fast, with `grok-4.5` as its escalation. No `grok-4.4` is listed. Skipped `grok-4.6`: same $2/$6 as 4.5 but about 2x the output tokens, so Artificial Analysis cost per index task is $0.84 vs $0.36 for 4.5 (4.7: $2.36 at high). `grok-4.3` ($1.25/$2.50) has no per-task data and a lower Intelligence Index (38 vs 54); weigh it against 4.5 for anything beyond clear steps. Each pin has only a per-version `-latest` alias
+- Cursor: `fast` is Composer 2.5, about $0.07 per task (Artificial Analysis) and ahead of `grok-4.3` on Vals Terminal-Bench 2.1 (58.4 vs 41.9); `standard` is Grok 4.5, ahead of Composer on SWE-Bench Pro (64.7 vs 54). Composer is not in the xAI API, so on the API `grok-4.3` stays `fast`. SpaceX owns Cursor and xAI (closed 2026-08-14), which sets availability, not quality
 - Frontier, for the pick-model escalation: Anthropic `claude-fable-*` (Claude Code `fable`); OpenAI Astra, already its `smart` row
 - Never map `fast` to a "(Fast)" variant: same model on faster infrastructure at a higher price (Composer 2.5 (Fast) $3/$15 vs $0.5/$2.5)
 - Meta: the Model API lists the Muse family; no Llama model there. Muse Wonder is preview
