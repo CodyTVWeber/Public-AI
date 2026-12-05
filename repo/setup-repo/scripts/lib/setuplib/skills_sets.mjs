@@ -35,9 +35,7 @@ function expandUser(file) {
 }
 
 function hasSetupRepo(root) {
-  return (
-    isDir(path.join(root, "repo", "setup-repo")) || isDir(path.join(root, "skills", "repo", "setup-repo"))
-  );
+  return isDir(path.join(root, "repo", "setup-repo"));
 }
 
 export function sourceDir(explicit) {
@@ -45,7 +43,6 @@ export function sourceDir(explicit) {
   if (!candidate) return null;
   const expanded = expandUser(candidate);
   if (hasSetupRepo(expanded)) return realpath(expanded);
-  if (isDir(path.join(expanded, "skills"))) return realpath(expanded);
   return null;
 }
 
@@ -64,8 +61,6 @@ export function findSkills(source) {
       } else walk(child);
     }
   };
-  const skillsRoot = path.join(source, "skills");
-  if (isDir(skillsRoot)) walk(skillsRoot);
   for (const entry of fs.readdirSync(source, { withFileTypes: true })) {
     if (!entry.isDirectory() || entry.name.startsWith(".") || PACK_ROOT_SKIP.has(entry.name)) continue;
     walk(path.join(source, entry.name));

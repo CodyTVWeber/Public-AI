@@ -2,7 +2,7 @@
 
 Date: 2026-12-04
 **Branch:** `cursor/ai-files-by-domain-7645`
-**Status:** draft
+**Status:** done
 
 ## Context
 

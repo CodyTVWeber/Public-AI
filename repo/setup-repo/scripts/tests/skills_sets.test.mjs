@@ -5,16 +5,6 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { findSkills, sourceDir } from "../lib/setuplib/skills_sets.mjs";
 
-test("findSkills resolves skills under skills/", () => {
-  const root = pack();
-  try {
-    writeSkill(join(root, "skills", "life", "weekend-list"));
-    assert.equal(findSkills(root).get("weekend-list"), join(root, "skills", "life", "weekend-list"));
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-});
-
 test("findSkills resolves skills at the domain root", () => {
   const root = pack();
   try {

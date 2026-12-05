@@ -22,8 +22,6 @@ done
 [ -n "$root" ] || root="$(git rev-parse --show-toplevel 2>/dev/null)" || { usage >&2; exit 2; }
 
 scan_roots() {
-  [ -d "$root/skills" ] && printf '%s\0' "$root/skills"
-  [ -d "$root/rules" ] && printf '%s\0' "$root/rules"
   [ -d "$root/shared" ] && printf '%s\0' "$root/shared"
   for domain in development repo understand writing life engineering experimental start-here; do
     [ -d "$root/$domain" ] && printf '%s\0' "$root/$domain"
