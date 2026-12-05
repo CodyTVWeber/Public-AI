@@ -13,7 +13,7 @@ Expensive tier on mechanical work wastes cost; cheap tier on hard reasoning cost
 Weigh in this order. Budget gates; the rest choose among what passes.
 
 1. Budget: cost per task (tokens × price), not per-token price. Verbose models and high effort burn tokens; caching and batch discounts, plan quotas, and rate limits shift the real cost
-2. Ability for the task: a model can be best at UI, agentic tools, long context, vision, or writing ([model-ids](model-ids.md) Strengths)
+2. Ability for the task: a model can be best at UI, agentic tools, long context, vision, or writing ([model-ids](model-ids.md) Factors)
 3. Intelligence: the tier
 4. Speed: latency and output tokens/s; matters for interactive work, not background work
 
