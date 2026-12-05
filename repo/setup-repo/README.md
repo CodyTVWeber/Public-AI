@@ -7,7 +7,7 @@ agent hooks are optional.
 
 ## Fast start
 
-npm consumer: `npm i -D public-ai-sync` and [wire the consumer](../../packages/public-ai-sync/README.md#wire-a-consumer). This bootstrap copies tracked files; use it for `--profile local` or a repo with no npm.
+npm consumer: `npm i -D public-ai-sync` and [wire the consumer](../../packages/public-ai-sync/README.md#wire-a-consumer). The Bash, Python, Composer, Maven, Go, Cargo, RubyGems, and .NET doors exec the same sync; this bootstrap remains the tracked copy. Use it for `--profile local` or a repo with no npm.
 
 ```bash
 repo/setup-repo/scripts/detect-repo.sh /path/to/repo      # read-only profile + recommendation

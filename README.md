@@ -35,6 +35,15 @@ Stage manuals and every other name: [CATALOG.md](CATALOG.md).
 | --- | --- |
 | Rules on your own machine | [AI-setup](AI-setup/README.md) |
 | This turn in another npm repo | `npm i -D public-ai-sync`, then [wire the consumer](packages/public-ai-sync/README.md#wire-a-consumer) |
+| Download with Bash | `PUBLIC_AI_DIR=<this checkout> packages/public-ai-sync/bin/install-public-ai.sh <consumer>` |
+| Download with Python | `PUBLIC_AI_DIR=<this checkout> pip install -e packages/public-ai-python`, then `public-ai-install <consumer>` |
+| Download with Composer | `PUBLIC_AI_DIR=<this checkout> packages/public-ai-composer/bin/public-ai-install <consumer>` |
+| Download with Maven | `PUBLIC_AI_DIR=<this checkout> mvn -f packages/public-ai-maven/pom.xml exec:exec -DpublicAiConsumerDir=<consumer>` |
+| Download with Gradle | Resolve the Maven package from a local repo, then run the Bash launcher with `PUBLIC_AI_DIR=<this checkout>` |
+| Download with Go | `PUBLIC_AI_DIR=<this checkout> go run -C packages/public-ai-go . <consumer>` |
+| Download with Cargo | `PUBLIC_AI_DIR=<this checkout> cargo run --manifest-path packages/public-ai-cargo/Cargo.toml -- <consumer>` |
+| Download with RubyGems | `PUBLIC_AI_DIR=<this checkout> gem install --local packages/public-ai-gem/public-ai-install.gemspec`, then `public-ai-install <consumer>` |
+| Download with .NET | `PUBLIC_AI_DIR=<this checkout> dotnet msbuild packages/public-ai-dotnet/PublicAiInstall.csproj -t:InstallPublicAi -p:PublicAiConsumerDir=<consumer>` |
 | Tracked copies / local profile / no npm | `repo/setup-repo/scripts/detect-repo.sh <repo>`, then `bootstrap.sh <repo>` |
 
 Operator manual: [AGENTS.md](AGENTS.md). Rules: [rules/](shared/README.md). Glossary: [docs/glossary.md](docs/glossary.md).
