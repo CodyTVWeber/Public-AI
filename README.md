@@ -42,7 +42,7 @@ Stage manuals and every other name: [CATALOG.md](CATALOG.md).
 | Download with Gradle | Resolve the Maven package from a local repo, then run the Bash launcher with `PUBLIC_AI_DIR=<this checkout>` |
 | Download with Go | `PUBLIC_AI_DIR=<this checkout> go run -C packages/public-ai-go . <consumer>` |
 | Download with Cargo | `PUBLIC_AI_DIR=<this checkout> cargo run --manifest-path packages/public-ai-cargo/Cargo.toml -- <consumer>` |
-| Download with RubyGems | `PUBLIC_AI_DIR=<this checkout> gem install --local packages/public-ai-gem/public-ai-install.gemspec`, then `public-ai-install <consumer>` |
+| Download with RubyGems | `PUBLIC_AI_DIR=<this checkout>` then in `packages/public-ai-gem` run `gem build public-ai-install.gemspec` and `gem install --local` on the `.gem` that build writes, then `public-ai-install <consumer>` |
 | Download with .NET | `PUBLIC_AI_DIR=<this checkout> dotnet msbuild packages/public-ai-dotnet/PublicAiInstall.csproj -t:InstallPublicAi -p:PublicAiConsumerDir=<consumer>` |
 | Tracked copies / local profile / no npm | `repo/setup-repo/scripts/detect-repo.sh <repo>`, then `bootstrap.sh <repo>` |
 
