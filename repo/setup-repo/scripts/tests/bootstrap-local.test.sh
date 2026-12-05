@@ -37,7 +37,7 @@ assert_contains "settings.local.json excluded" "$(cat "$a/.git/info/exclude")" "
 assert_contains "skill links excluded" "$(cat "$a/.git/info/exclude")" ".claude/skills/review"
 assert_contains "rules link excluded" "$(cat "$a/.git/info/exclude")" ".claude/rules"
 assert_contains "neutral skill links excluded" "$(cat "$a/.git/info/exclude")" ".ai/skills/review"
-assert_eq "skills linked into .ai" "$clone/skills/review" "$(readlink "$a/.ai/skills/review")"
+assert_eq "skills linked into .ai" "$clone/development/review" "$(readlink "$a/.ai/skills/review")"
 assert_eq "claude skill link is relative" "../../.ai/skills/review" "$(readlink "$a/.claude/skills/review")"
 assert_eq "claude rules link is relative" "../.ai/rules" "$(readlink "$a/.claude/rules")"
 

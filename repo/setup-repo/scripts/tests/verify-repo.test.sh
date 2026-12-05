@@ -42,7 +42,7 @@ json="$("$VERIFY" "$d" 2>/dev/null)"; assert_rc "inactive hooks fail" 1 $?
 assert_eq "git-hooks check fails" "fail" "$(status_of "$json" git-hooks)"
 
 e="$TMPROOT/broken-link"; applied "$e"
-rm -rf "$clone/skills/review"
+rm -rf "$clone/development/review"
 json="$("$VERIFY" "$e" 2>/dev/null)"; assert_rc "dangling skill link fails" 1 $?
 assert_eq "skills check fails" "fail" "$(status_of "$json" skills)"
 fake_clone "$clone" review

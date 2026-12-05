@@ -111,12 +111,12 @@ assert_eq "link step reports the conflict" "manual" "$(jq -r '.steps[] | select(
 clone="$TMPROOT/clone"; mkdir -p "$clone"; clone="$(cd "$clone" && pwd -P)"
 fake_clone "$clone" review check-work
 e="$TMPROOT/old-skills"; seed_old "$e" --skills-from "$clone" --skills review,check-work
-assert_eq "seeded an old direct skill link" "$clone/skills/review" "$(readlink "$e/.claude/skills/review")"
+assert_eq "seeded an old direct skill link" "$clone/development/review" "$(readlink "$e/.claude/skills/review")"
 assert_contains "detect-repo lists the old skill links" "$("$DETECT" "$e" 2>/dev/null | jq -r '.legacy_install | join(" ")')" "skill links in .claude/skills point at the clone"
 plan="$("$BS" "$e" --plan --skills-from "$clone" --skills review,check-work 2>/dev/null)"
 assert_eq "plan without --upgrade flags the old skill link" "manual" "$(jq -r '.steps[] | select(.id == "skills-claude:review") | .action' <<<"$plan")"
 "$BS" "$e" --apply --yes --skills-from "$clone" --skills review,check-work --upgrade >/dev/null 2>&1; assert_rc "skills upgrade ok" 0 $?
-assert_eq "neutral skill link points at the clone" "$clone/skills/review" "$(readlink "$e/.ai/skills/review")"
+assert_eq "neutral skill link points at the clone" "$clone/development/review" "$(readlink "$e/.ai/skills/review")"
 assert_eq "claude skill link goes through .ai" "../../.ai/skills/review" "$(readlink "$e/.claude/skills/review")"
 assert_contains "exclude lists the neutral link" "$(cat "$e/.git/info/exclude")" ".ai/skills/review"
 assert_contains "exclude still lists the claude link" "$(cat "$e/.git/info/exclude")" ".claude/skills/review"

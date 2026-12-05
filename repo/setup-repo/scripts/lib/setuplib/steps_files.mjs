@@ -64,14 +64,14 @@ function privacySteps(ctx) {
   if (!ctx.on("privacy")) return [];
   if (!ctx.publicRoot) return missingClone("privacy");
   const specs = [
-    "check-privacy.sh",
-    "lib-privacy.sh",
-    "install-hooks.sh",
-    "lint/check-languages.sh",
-    "lint/check-db-outcome.sh",
-    "lint/check-db-outcome.mjs",
-  ].map((name) => ({
-    id: "privacy:" + name, path: "scripts/" + name, src: source(ctx, "scripts/" + name), reason: PRIVACY_REASON }));
+    ["check-privacy.sh", "repo/check-privacy.sh"],
+    ["lib-privacy.sh", "repo/lib-privacy.sh"],
+    ["install-hooks.sh", "repo/install-hooks.sh"],
+    ["lint/check-languages.sh", "shared/check-languages.sh"],
+    ["lint/check-db-outcome.sh", "shared/check-db-outcome.sh"],
+    ["lint/check-db-outcome.mjs", "shared/check-db-outcome.mjs"],
+  ].map(([name, from]) => ({
+    id: "privacy:" + name, path: "scripts/" + name, src: source(ctx, from), reason: PRIVACY_REASON }));
   return [...copySteps(ctx, specs), new Step("privacy:patterns", "manual", "scripts/check-privacy.sh", PATTERNS_HINT)];
 }
 
@@ -95,7 +95,7 @@ export function templatePath(forge) {
 
 function prTemplateSteps(ctx) {
   if (!ctx.on("pr-template")) return [];
-  const base = source(ctx, "skills/development/build/verify-change");
+  const base = source(ctx, "development/build/verify-change");
   if (!base || !isDir(base)) return missingClone("pr-template");
   const file = templatePath(ctx.detected.git.forge);
   const specs = [{ id: "pr-template:check", path: "scripts/clean-code/check-pr-body.sh",
