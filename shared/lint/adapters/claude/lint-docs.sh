@@ -19,7 +19,8 @@ case "${1:-}" in
 esac
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-core="$here/../../../lint-docs.sh"
+core="$here/../../lint-docs.sh"
+[ -x "$core" ] || core="$here/../../../lint-docs.sh"
 command -v jq >/dev/null 2>&1 || exit 0
 target="$(jq -r '.tool_input.file_path // empty' 2>/dev/null)"
 [[ "$target" == *.md ]] || exit 0

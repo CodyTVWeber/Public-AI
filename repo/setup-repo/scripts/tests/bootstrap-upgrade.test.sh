@@ -82,7 +82,7 @@ assert_eq "no source commit records unknown" "unknown" "$(jq -r .source_sha "$c/
 
 pub="$TMPROOT/pub"; real="$here/../../../../.."
 mkdir -p "$pub/repo/ai-risk" "$pub/repo/guard/adapters/claude" "$pub/repo/setup-repo"
-cp "$real/repo/check-privacy.sh" "$real/repo/lib-privacy.sh" "$real/repo/install-hooks.sh" "$pub/scripts/"
+cp "$real/repo/check-privacy.sh" "$real/repo/lib-privacy.sh" "$real/repo/install-hooks.sh" "$pub/repo/"
 cp "$real/repo/guard/git-approval-guard.sh" "$real/repo/guard/research-ref.sh" "$pub/repo/guard/"
 cp "$real/repo/guard/adapters/claude/git-approval-guard.sh" "$real/repo/guard/adapters/claude/research-ref.sh" "$pub/repo/guard/adapters/claude/"
 w="$pub/repo/setup-repo"; cp -R "$tool/setup-repo/." "$w/"
