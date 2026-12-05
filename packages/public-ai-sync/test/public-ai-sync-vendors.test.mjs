@@ -174,8 +174,8 @@ test("the neutral link is dropped when the neutral dir is no longer wired", () =
   }
 });
 
-test("bump workflow triggers on every default path", () => {
-  const yaml = readFileSync(join(ROOT, ".github", "workflows", "public-ai-sync-bump.yml"), "utf8");
+test("release workflow triggers on every default path", () => {
+  const yaml = readFileSync(join(ROOT, ".github", "workflows", "release.yml"), "utf8");
   const triggers = [...yaml.matchAll(/^\s+- "([^"!][^"]*)"$/gm)].map((m) => m[1]);
   for (const rel of DEFAULT_PATHS) {
     const covered = triggers.includes(rel) || triggers.includes(`${rel}/**`);

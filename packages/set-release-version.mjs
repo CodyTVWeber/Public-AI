@@ -2,9 +2,8 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { isPlaceholder, parseReleaseVersion } from "./release-version.mjs";
 
-const PART_COUNT = 3;
-const PLACEHOLDERS = new Set(["0", "0.0.0", "0-local"]);
 const VERSION_KEY = "version";
 const PRINT = "--print";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -62,9 +61,19 @@ function main(argv) {
   applyReleaseVersion(ROOT, version);
   process.stdout.write(`set-release-version: ${version}\n`);
 }
+
+export { isPlaceholder, parseReleaseVersion };
+
 export function applyReleaseVersion(root, version) {
   for (const spec of MANIFESTS) {
-    writeManifest(root, spec, version);
+    assertManifestVersion(spec.name, readSpec(root, spec), version);
+    writeSpec(root, spec, version);
+  }
+}
+
+export function overwriteReleaseVersion(root, version) {
+  for (const spec of MANIFESTS) {
+    writeSpec(root, spec, version);
   }
 }
 
@@ -77,30 +86,31 @@ export function versionFromEnv(env) {
   throw new Error("set RELEASE_VERSION or push a v* tag");
 }
 
-export function parseReleaseVersion(raw) {
-  const value = String(raw || "").trim();
-  if (!value) throw new Error("missing version");
-  const version = value.startsWith("v") ? value.slice(1) : value;
-  if (!isSemver(version)) {
-    throw new Error(`not major.minor.patch: ${value}`);
-  }
-  return version;
-}
-
 export function assertManifestVersion(name, committed, tag) {
   if (isPlaceholder(committed) || committed === tag) return;
   throw new Error(`${name} version ${committed} does not match ${tag}`);
 }
 
-export function isPlaceholder(version) {
-  return PLACEHOLDERS.has(String(version));
+export function readManifests(root) {
+  return MANIFESTS.map((spec) => ({
+    name: spec.name,
+    rel: spec.rel,
+    version: readSpec(root, spec),
+  }));
 }
 
-function writeManifest(root, spec, version) {
+export function manifestRels() {
+  return MANIFESTS.map((spec) => spec.rel);
+}
+
+function readSpec(root, spec) {
+  return spec.read(readFileSync(join(root, spec.rel), "utf8"));
+}
+
+function writeSpec(root, spec, version) {
   const path = join(root, spec.rel);
   const before = readFileSync(path, "utf8");
   const committed = spec.read(before);
-  assertManifestVersion(spec.name, committed, version);
   const after = spec.write(before, version);
   if (after === before && committed !== version) {
     throw new Error(`${spec.name} version field not updated`);
@@ -185,10 +195,6 @@ function setMavenProjectVersion(text, version) {
   );
 }
 
-function isSemver(version) {
-  const parts = String(version).split(".");
-  return parts.length === PART_COUNT && parts.every((part) => /^\d+$/.test(part));
-}
 const invoked = process.argv[1];
 if (invoked && import.meta.url === pathToFileURL(invoked).href) {
   try {
