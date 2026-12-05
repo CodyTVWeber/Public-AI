@@ -2,7 +2,7 @@
 set -uo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$here/../../../repo/test-lib.sh"
-root="$(cd "$here/../.." && pwd)"
+root="$(cd "$here/../../.." && pwd)"
 consumer="$root/test-consumer"
 pkg="$root/packages/public-ai-sync"
 new_tmp
