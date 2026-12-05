@@ -4,7 +4,7 @@ set -uo pipefail
 usage() {
   cat <<'EOF2'
 Usage: check-copies.sh [--fix]
-Keeps byte-identical copies equal to their canonical files. The manifest scripts/lint/copies.list holds one
+Keeps byte-identical copies equal to their canonical files. The manifest repo/setup-repo/scripts/copies.list holds one
 line per rule: `canonical<TAB>copy`, or `!canonical` to exclude a path from a glob.
   canonical may be a glob (rules/*.md); then copy is a directory ending in `/`, and files in that
   directory with no canonical source count as drift.

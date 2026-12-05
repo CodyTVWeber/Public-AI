@@ -7,7 +7,7 @@ usage() {
 Usage: check-db-outcome.sh [BASE|--staged|--all]
 
 Fails when a test file quotes one migration file instead of asserting database outcome
-(rules/db-outcome-tests.md). Default BASE is HEAD. File selection matches lint-docs.sh:
+(shared/db-outcome-tests.md). Default BASE is HEAD. File selection matches lint-docs.sh:
 added and modified versus BASE, plus untracked. --staged is the index only. --all scans
 every matching test file. Skips path regexes in .dboutcomeexempt.
 

@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 set -uo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-. "$here/lib.sh"
+. "$here/../repo/test-lib.sh"
 new_tmp
 
-lint="$here/../lint/lint-clean-code.sh"
+lint="$here/lint-clean-code.sh"
 repo="$TMPROOT/repo"
 new_repo "$repo"
 mkdir -p "$repo/src"

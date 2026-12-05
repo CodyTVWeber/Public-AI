@@ -21,5 +21,5 @@ Inherits [business-capability-structure](business-capability-structure.md): spok
 - `development/shared/success`: shared predicate; callers are `build/verify-change` and `ship/monitor`
 - `development/shared/{ui,ui-craft,ui-interaction}`: UI bars; callers are `plan/ui-design`, `build/implement`, and `review/review-ui`. `plan/ui-design` owns design decisions; `discover` and `align` call it, `write-plan` and `implement` fall back to `ui-design quick`
 - Lift candidate: `chains/plan-implement-review/scripts` (used by `plan`, `build`, `ship`)
-- Moves are their own commit; `scripts/lint/check-links.sh` must pass after
+- Moves are their own commit; `shared/check-links.sh` must pass after
 - Enforced by: review; `check-links.sh`, `check-skill-catalog.sh`

@@ -199,22 +199,22 @@ assert_eq "research ref registered" "true" "$(jq -r '[.hooks.SessionStart[].hook
 assert_contains "approval wording in the section" "$(cat "$m/AGENTS.md")" "Commit and ship"
 [ -x "$m/scripts/check-privacy.sh" ] && ok || bad "privacy gate installed"
 assert_contains "privacy script reads the local patterns file" "$(cat "$m/scripts/check-privacy.sh")" "info/privacy-patterns"
-[ -x "$m/scripts/lint/check-languages.sh" ] && ok || bad "language check installed"
-[ -x "$m/scripts/lint/check-db-outcome.sh" ] && ok || bad "db outcome check installed"
+[ -x "$m/shared/check-languages.sh" ] && ok || bad "language check installed"
+[ -x "$m/shared/check-db-outcome.sh" ] && ok || bad "db outcome check installed"
 assert_eq "privacy patterns manual step is listed" "manual" "$(step_action "$(plan "$m" --with privacy)" privacy:patterns)"
 assert_contains "patterns step names the strict switch" "$(plan "$m" --with privacy | jq -r '.steps[] | select(.id == "privacy:patterns") | .reason')" "PRIVACY_REQUIRE_PATTERNS=1"
-decision="$(jq -nc --arg c 'git push' '{tool_name:"Bash",tool_input:{command:$c}}' | (cd "$m" && scripts/guard/adapters/claude/git-approval-guard.sh) | jq -r '.hookSpecificOutput.permissionDecision')"
+decision="$(jq -nc --arg c 'git push' '{tool_name:"Bash",tool_input:{command:$c}}' | (cd "$m" && repo/guard/adapters/claude/git-approval-guard.sh) | jq -r '.hookSpecificOutput.permissionDecision')"
 assert_eq "installed approval gate asks on push" "ask" "$decision"
 
 q="$TMPROOT/privacy-chain"; go_bare "$q"
-mkdir -p "$q/scripts"; cp "$SCRIPTS/../../../../scripts/check-privacy.sh" "$SCRIPTS/../../../../scripts/lib-privacy.sh" "$q/scripts/"; commit_all "$q" privacy
+mkdir -p "$q/scripts"; cp "$SCRIPTS/../../../../repo/check-privacy.sh" "$SCRIPTS/../../../../repo/lib-privacy.sh" "$q/scripts/"; commit_all "$q" privacy
 apply "$q" --without skills >/dev/null
 ticket="AB""C-12"
 printf 'see %s\n' "$ticket" > "$q/net.txt"; git -C "$q" add -- net.txt
 git -C "$q" commit -q -m net >/dev/null 2>&1; assert_rc "existing privacy gate runs first in the git hook" 1 $?
 git -C "$q" reset -q
 qh="$TMPROOT/privacy-husky"; js_husky_gitlab "$qh"
-mkdir -p "$qh/scripts"; cp "$SCRIPTS/../../../../scripts/check-privacy.sh" "$SCRIPTS/../../../../scripts/lib-privacy.sh" "$qh/scripts/"; commit_all "$qh" privacy
+mkdir -p "$qh/scripts"; cp "$SCRIPTS/../../../../repo/check-privacy.sh" "$SCRIPTS/../../../../repo/lib-privacy.sh" "$qh/scripts/"; commit_all "$qh" privacy
 apply "$qh" --without skills >/dev/null
 assert_contains "husky chains the privacy gate" "$(cat "$qh/.husky/pre-commit")" "scripts/check-privacy.sh"
 assert_contains "husky checks the commit message" "$(cat "$qh/.husky/commit-msg")" "check-privacy.sh --message"

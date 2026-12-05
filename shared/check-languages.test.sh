@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 set -uo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-. "$here/lib.sh"
+. "$here/../repo/test-lib.sh"
 new_tmp
 
 repo="$TMPROOT/repo"
 new_repo "$repo"
-mkdir -p "$repo/scripts/lint"
-cp "$here/../../shared/check-languages.sh" "$repo/scripts/lint/"
-tool="$repo/scripts/lint/check-languages.sh"
+mkdir -p "$repo/shared"
+cp "$here/check-languages.sh" "$repo/shared/"
+tool="$repo/shared/check-languages.sh"
 printf 'x\n' > "$repo/seed.txt"
 git -C "$repo" add -A
 git -C "$repo" commit -q -m seed

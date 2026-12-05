@@ -4,15 +4,15 @@ Canonical, repo-independent rules. Copy into any project's `.ai/rules/`, or boot
 
 | Rule | One line | Enforced by |
 | --- | --- | --- |
-| [ban-comments.md](ban-comments.md) | No comments; rename or extract. Machine-read lines only. | `code-quality-check.sh` (agent hooks, pre-commit), `check-clean-code.sh`, `scripts/lint/lint-clean-code.sh` |
+| [ban-comments.md](ban-comments.md) | No comments; rename or extract. Machine-read lines only. | `code-quality-check.sh` (agent hooks, pre-commit), `check-clean-code.sh`, `shared/lint-clean-code.sh` |
 | [ban-worktrees.md](ban-worktrees.md) | Never create, use, or merge git worktrees; merges drop changes. | agent judgment; `setup-repo` copies into `.ai/rules/` |
-| [docs-current-or-dated.md](docs-current-or-dated.md) | Docs are current or historical. | `scripts/lint/lint-docs.sh` |
+| [docs-current-or-dated.md](docs-current-or-dated.md) | Docs are current or historical. | `shared/lint-docs.sh` |
 | [clean-code.md](clean-code.md) | Portable floor: size, order, nesting, params, naming. | `code-quality-check.sh` (agent hooks, pre-commit), linters in `repo/setup-repo/assets/lint/` |
 | [muscles-and-skeleton.md](muscles-and-skeleton.md) | Scripts, CI, hooks take compute; AI is glue and judgment. | review, when writing skills / rules / hooks |
 | [deterministic-checks.md](deterministic-checks.md) | Scripts decide mechanical checks. AI judges only the gaps. | the scripts that file names |
 | [avoid-approval-commands.md](avoid-approval-commands.md) | Commands (and names shadowing them, e.g. `snap`) that prompt for approval; alternatives. | always |
 | [density.md](density.md) | Thinking, AI files, replies: fewest tokens that still pick the action; reply caps. | review |
-| [source-of-truth.md](source-of-truth.md) | Link or query facts with a cheap source; never copy ids, counts, status, or versions into docs. | `scripts/lint/lint-docs.sh`, review |
+| [source-of-truth.md](source-of-truth.md) | Link or query facts with a cheap source; never copy ids, counts, status, or versions into docs. | `shared/lint-docs.sh`, review |
 | [outline-hierarchy.md](outline-hierarchy.md) | Outlines: fewest words up top, specifics in subpoints; a parent is shorter than its children. | review |
 | [context-window.md](context-window.md) | Working context cap 200k tokens, checkpoint at ~150k; autocompact at the cap unless a closer instruction names another. | agent judgment |
 | [agent-neutral-names.md](agent-neutral-names.md) | Name generic assets for the job, not a vendor. | review |
@@ -20,13 +20,13 @@ Canonical, repo-independent rules. Copy into any project's `.ai/rules/`, or boot
 | [small-mrs.md](small-mrs.md) | One concern per MR; app, support, and docs sized apart; stack within one ticket, safest first. | `check-mr-size-app.sh`, `check-mr-size-support.sh`, `check-mr-size-docs.sh`, `post-git-check.sh` (size note after a commit) |
 | [../repo/guard/research-latest-main.md](../repo/guard/research-latest-main.md) | Research from the fetched default branch. | `repo/guard/research-ref.sh` |
 | [glossary-overloaded-terms.md](glossary-overloaded-terms.md) | One glossary entry per term with two meanings; list misleading code names. | review, plan check |
-| [scripting-languages.md](scripting-languages.md) | Scripts are Bash or JavaScript; deps pinned and locked. | `scripts/lint/check-languages.sh` (git `pre-commit`) |
-| [db-outcome-tests.md](db-outcome-tests.md) | Database tests query after every migration; not one migration file quote. | `scripts/lint/check-db-outcome.sh` (git `pre-commit`, CI) |
+| [scripting-languages.md](scripting-languages.md) | Scripts are Bash or JavaScript; deps pinned and locked. | `shared/check-languages.sh` (git `pre-commit`) |
+| [db-outcome-tests.md](db-outcome-tests.md) | Database tests query after every migration; not one migration file quote. | `shared/check-db-outcome.sh` (git `pre-commit`, CI) |
 | [test-names.md](test-names.md) | Group tests by the thing under test; short case names that never repeat the group. | review (`review-tests`) |
 | [delegate-work.md](delegate-work.md) | Plan, then hand off via `implement` (spawns) or `write-plan` / `plan`. Lead does not implement inline. | review |
 | [frustration-fix-agent.md](frustration-fix-agent.md) | Frustration or vague "work harder" → setup tweak, then cleanup rounds (extract copies, domain grouping). | agent judgment |
 | [business-capability-structure.md](business-capability-structure.md) | Business-capability tree; 2/3 DRY; nest when a folder is crowded (no depth cap); extract generic kits from `shared/`; agents lift, never sink. | review |
-| [skills-tree.md](skills-tree.md) | Skill domains, nodes, edges at the pack root; inherits the parent rule. | review, `scripts/lint/check-links.sh` |
+| [skills-tree.md](skills-tree.md) | Skill domains, nodes, edges at the pack root; inherits the parent rule. | review, `shared/check-links.sh` |
 | [conversation.md](conversation.md) | Human interaction on every channel; index into `conversation/`. Not PR-body-only. | agent judgment |
 | [bias-to-action.md](bias-to-action.md) | Low-risk or `yolo` repo: change, commit, merge, push without a confirmation round; ask only on a real blocker. | agent judgment |
 | [chase-root-cause.md](chase-root-cause.md) | Follow an issue to the root cause; fix what this agent can; exact human steps for the rest. | agent judgment |

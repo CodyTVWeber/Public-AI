@@ -26,4 +26,4 @@ Symlink or copy this directory into the agent's skills folder. `SKILL.md` points
 | `assets/templates/` | `spec.md`, `adr.md`, `glossary.md`, `alignment.md` with `{{fill-ins}}` |
 | `scripts/` | `assess.sh`, `find-related-docs.sh`, `new-doc.sh`, `check-align.sh`, `tests/` |
 
-Run all tests: `scripts/tests/run-all.sh` in the repo root.
+Run all tests: `repo/run-all.sh` in the repo root.

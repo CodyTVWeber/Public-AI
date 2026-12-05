@@ -29,7 +29,7 @@ Apply baseline plus:
    - Delete complexity > rearrange it.
 1. **No PR pushing a file ≤1000 lines to >1000 lines** without very strong reason.
    - Strong smell by default. Extract helpers, subcomponents, modules, local abstractions.
-   - Mechanical check: `scripts/lint/check-1k-cross.sh <base>` (exit 1 on hits; each hit = presumptive blocker). No script: count lines at base and head.
+   - Mechanical check: `shared/check-1k-cross.sh <base>` (exit 1 on hits; each hit = presumptive blocker). No script: count lines at base and head.
    - Diff crosses threshold → ask whether to decompose first.
    - Waive only with compelling structural reason + file still clearly organized.
 2. **No random spaghetti growth.**

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -uo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-. "$here/../../../../../../scripts/tests/lib.sh"
+. "$here/../../../../../../repo/test-lib.sh"
 new_tmp
 
 check="$here/../check-mr-size.sh"
@@ -34,7 +34,7 @@ add_file .claude/settings.json 30
 add_file .cursor/rules/style.mdc 15
 add_file scripts/clean-code/check.sh 25
 add_file scripts/lint/run-lint.sh 12
-add_file scripts/guard/privacy.sh 12
+add_file repo/guard/privacy.sh 12
 add_file .githooks/pre-commit 8
 add_file eslint.config.js 16
 out="$(run_size "$check")"; rc=$?

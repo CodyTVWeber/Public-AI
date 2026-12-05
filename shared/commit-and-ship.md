@@ -23,6 +23,6 @@ Default unless the user says otherwise: finished work is committed, pushed, and 
 
 ## Enforcement
 
-- `scripts/guard/git-approval-guard.sh`: in a low-risk or no-risk repo allows commit, push, merge; denies force push and hook bypasses; asks elsewhere
+- `repo/guard/git-approval-guard.sh`: in a low-risk or no-risk repo allows commit, push, merge; denies force push and hook bypasses; asks elsewhere
 - `risk: none`: `check-privacy.sh` runs strict in every hook; nothing sensitive → push
 - Pre-commit and pre-push hooks still run; a blocked hook means fix, not bypass

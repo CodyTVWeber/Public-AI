@@ -42,7 +42,7 @@ Animation shows *why* the bug happens. Usually ordering: later failure clobbers 
 
 Common failure: `buildList()` builds item DOM ids with one prefix; `setStatus()`/`markReverted()` look up another (e.g. container id `'before-list'` vs intended prefix `'before'`). Throws on first status update; animation dies silently; buttons stay disabled. Page loads fine and log prints a line or two, so it looks like partial progress.
 
-1. Run `scripts/lint/lint-explainer.sh <file.html>` (the agent hook runs it on written explainers). Checks: leftover `{{TOKEN}}`, `getElementById` literal with no matching `id=`, unbalanced `<script>`. No script → check by hand.
+1. Run `understand/explain-code/lint-explainer.sh <file.html>` (the agent hook runs it on written explainers). Checks: leftover `{{TOKEN}}`, `getElementById` literal with no matching `id=`, unbalanced `<script>`. No script → check by hand.
 2. Grep every constructed id (`buildList`, `resetAll`) against every `getElementById` with constructed id (`setStatus`, `markReverted`). Confirm identical strings for `before-*` and `after-*`.
 3. Trace `runAnimation()` by hand: every `setStatus`/`markReverted`/`log` call has right argument count and order; loop reaches every item (no early return leaving items `pending`).
 4. If you can open the file in a browser and click "Run simulation," do it. Static tracing misses some bugs. High stakes → independent read (other model, fresh context) on narrative and JS.

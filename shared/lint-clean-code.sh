@@ -5,7 +5,7 @@ usage() {
   cat <<'USAGE'
 Usage: lint-clean-code.sh BASE
 Greps lines added since the merge-base of BASE and HEAD (committed, uncommitted, untracked)
-against the rules in rules/clean-code.md. Run from inside the repo.
+against the rules in shared/clean-code.md. Run from inside the repo.
 Errors (exit 1): comment, banner (STATUS:, now unified, new approach, previously), empty_catch,
   plus code-quality-check.sh errors (file-size at 400 lines when the change grows the file, and the rest).
 Warnings: file-size when a changed file grows past 200 lines, function-order, guard-clause,
@@ -16,7 +16,7 @@ USAGE
 }
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-analyzer="$(cd "$here/../.." && pwd)/repo/setup-repo/assets/scripts/code-quality-check.sh"
+analyzer="$(cd "$here/.." && pwd)/repo/setup-repo/assets/scripts/code-quality-check.sh"
 
 case "${1:-}" in -h|--help) usage; exit 0 ;; esac
 [ $# -eq 1 ] || { usage >&2; exit 2; }
@@ -110,7 +110,7 @@ analyzer_rows() {
   [ -n "$raw" ] || return 0
   printf '%s' "$raw" | jq -r '
     .findings[]?
-    | select(.file | test("^scripts/lint/") | not)
+    | select(.file | test("^shared/") | not)
     | [(if .severity == "error" then "error" else "warning" end), .file, (.line | tostring), .rule]
     | @tsv
   ' 2>/dev/null || true
@@ -127,7 +127,7 @@ extra=$(analyzer_rows || true)
 warnings=""
 while IFS= read -r f; do
   [ -n "$f" ] && [ -f "$f" ] || continue
-  case "$f" in scripts/lint/*) continue ;; esac
+  case "$f" in shared/lint-*|shared/check-*) continue ;; esac
   dir=$(dirname "$f")
   if printf '%s\n' "$dir" | tr '[:upper:]' '[:lower:]' | grep -Eq '(^|/)(controllers?|services?|models?)(/|$)'; then
     warnings+=$(printf 'warning\t%s\t0\tlayer_folder\n' "$dir")$'\n'

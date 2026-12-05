@@ -32,7 +32,7 @@ Loop: spawn verifier → read verdict → fix → repeat until PASS.
      <focus area text>
      Pay special attention to these areas during verification.
      ```
-2. Save result to file; run `scripts/lint/verdict-parse.sh <file>` (or pipe with `-`).
+2. Save result to file; run `development/build/check-work/verdict-parse.sh <file>` (or pipe with `-`).
    - Reads last `VERDICT: PASS` / `VERDICT: FAIL` line.
    - Exit 0 PASS · 1 FAIL · 2 no verdict (counts as FAIL).
    - No script: read last verdict line yourself.

@@ -7,9 +7,9 @@ Installed by npm devDependency `public-ai-sync`. Source lands in gitignored `.pu
 
 - Rules: `rules/` (symlink)
 - Analyzer, size gate, and git-command scanner: `repo/setup-repo/assets/scripts/`
-- Docs lint: `scripts/lint/lint-docs.sh`
-- DB outcome tests: `scripts/lint/check-db-outcome.sh`
-- Git hooks: Husky keeps `.husky/` (sync skips `install-hooks.sh` when `.husky/` or `core.hooksPath` is set). Consumer without Husky: `scripts/install-hooks.sh` writes privacy, language, skill-catalog, and size hooks
+- Docs lint: `shared/lint-docs.sh`
+- DB outcome tests: `shared/check-db-outcome.sh`
+- Git hooks: Husky keeps `.husky/` (sync skips `install-hooks.sh` when `.husky/` or `core.hooksPath` is set). Consumer without Husky: `repo/install-hooks.sh` writes privacy, language, skill-catalog, and size hooks
 - Agent hooks follow the vendor settings file (Claude: `.claude/settings.json`) when it is a pack link; a real settings file stays
 - CI: `.github/workflows/ai-guardrails.yml` from `repo/setup-repo/assets/ci/github-ai-guardrails-npm.yml`
 

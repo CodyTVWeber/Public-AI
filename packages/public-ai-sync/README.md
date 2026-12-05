@@ -30,7 +30,7 @@ repo/setup-repo/assets/scripts/check-clean-code.sh || exit $?
 repo/setup-repo/assets/scripts/pre-push-gate.sh || exit $?
 ```
 
-5. Ignore synced trees in the product linter / formatter / test runner: `.public-ai/**`, `skills/**`, `rules/**`, `AI-setup/**`, `scripts/lint/**`, `scripts/guard/**`, `scripts/tests/**`
+5. Ignore synced trees in the product linter / formatter / test runner: `.public-ai/**`, `skills/**`, `rules/**`, `AI-setup/**`, `scripts/lint/**`, `repo/guard/**`, `scripts/tests/**`
 6. JS/TS: import `cleanCodeRules` from `repo/setup-repo/assets/lint/eslint.clean-code.js` (exists after `npm ci`). Spread into a flat-config entry; relax for tests
 7. Paste [AGENTS.guardrails-sync.md](../../repo/setup-repo/assets/AGENTS.guardrails-sync.md) into consumer `AGENTS.md` (keep a real `AGENTS.md` if the product index must stay tracked)
 
@@ -42,7 +42,7 @@ repo/setup-repo/assets/scripts/pre-push-gate.sh || exit $?
 | `.func-size` | `size: b` → function warn 20 / error 40 | Omit; keep profile `a` (40/80) or `c` (50/100) via env / own file |
 | `AGENTS.md`, vendor entry files | Whole-file link when the name is free | Omit when the consumer already has a real file |
 | `PRIVACY.md`, `scripts/check-privacy.sh` | Privacy grep for this public pack | Omit or leave unhooked on a private product repo |
-| `scripts/install-hooks.sh` | Privacy + language (Bash/JS only) + skill-catalog + size | Skip: Husky / `core.hooksPath` already set, or `PUBLIC_AI_SYNC_SKIP_HOOKS=1`. Language check fails on Python and other languages |
+| `repo/install-hooks.sh` | Privacy + language (Bash/JS only) + skill-catalog + size | Skip: Husky / `core.hooksPath` already set, or `PUBLIC_AI_SYNC_SKIP_HOOKS=1`. Language check fails on Python and other languages |
 
 `scripts/`, the neutral dir, and each vendor config dir merge as real directories: each child is linked; a real child file stays. Other default paths link as a whole, or stay if a real file or directory already occupies the name.
 
@@ -51,7 +51,7 @@ repo/setup-repo/assets/scripts/pre-push-gate.sh || exit $?
 - Real `AGENTS.md`, vendor entry files, `.claude/settings.json`, Husky: left in place
 - `.ai/rules` is linked next to a real `.ai`
 - `.claude` links to `.ai` only when the name is free. This pack ships `.claude/settings.json`, so `.claude` stays a real dir and gets no `rules` or `skills` link; the consumer's own `.claude/rules` link (from `setup-repo`) is untouched
-- Tracked `scripts/install-hooks.sh` that is not a pack link runs as-is (a no-op stub keeps Husky even on an empty `.husky` miss)
+- Tracked `repo/install-hooks.sh` that is not a pack link runs as-is (a no-op stub keeps Husky even on an empty `.husky` miss)
 - Product skills stay in `.ai/skills/`; pack skills live at gitignored `skills/`
 
 ## What install does
@@ -59,7 +59,7 @@ repo/setup-repo/assets/scripts/pre-push-gate.sh || exit $?
 1. Copy the default paths into the target folder (atomic replace: staging, then swap)
 2. Create relative symlinks at the consumer root so agent hooks (project-dir-relative commands) resolve. The neutral dir, vendor config dirs, and `scripts/` stay real directories; each child is linked. `AGENTS.md`, vendor entry files, `PRIVACY.md`, `rules`, `skills`, `AI-setup`, `.func-size`, and `.mr-size` link as a whole when those names are free. An existing non-link file is left in place
 3. Gitignore the target and every link this package created
-4. Run `scripts/install-hooks.sh` when that script is present **and** the consumer has no `.husky/` directory and no `core.hooksPath`. A consumer that is not a git repo, or that already has a foreign hook plus a `.bak`, does not fail the install
+4. Run `repo/install-hooks.sh` when that script is present **and** the consumer has no `.husky/` directory and no `core.hooksPath`. A consumer that is not a git repo, or that already has a foreign hook plus a `.bak`, does not fail the install
 5. Add `public-ai:*` npm scripts when those names are free: `public-ai:sync` (manual re-run), `public-ai:lint-docs`, `public-ai:lint-explainer`, `public-ai:lint`, `public-ai:check-languages`, `public-ai:check-copies`, `public-ai:check-duplicates`, `public-ai:check-skill-catalog`, `public-ai:check-1k-cross`, `public-ai:verdict-parse`, `public-ai:code-quality`, `public-ai:privacy`, and `public-ai:install-hooks`. Consumer `postinstall` and `prepare` scripts are not added
 
 ## Vendors

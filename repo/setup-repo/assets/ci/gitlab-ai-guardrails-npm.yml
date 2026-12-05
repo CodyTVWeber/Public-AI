@@ -22,9 +22,9 @@ ai-guardrails-clean-code:
 ai-guardrails-docs-lint:
   extends: .ai-guardrails
   script:
-    - scripts/lint/lint-docs.sh "$AI_BASE"
+    - shared/lint-docs.sh "$AI_BASE"
 
 ai-guardrails-db-outcome:
   extends: .ai-guardrails
   script:
-    - scripts/lint/check-db-outcome.sh "$AI_BASE"
+    - shared/check-db-outcome.sh "$AI_BASE"

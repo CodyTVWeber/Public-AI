@@ -23,4 +23,4 @@ Symlink or copy this directory into the agent's skills folder. `SKILL.md` points
 | `ticket.md` | playbook |
 | `scripts/` | `find-ticket.sh`, `draft-ticket.mjs` (+ `draft-lib.mjs`), `detect-tracker.sh`, `board-read.sh` and `board-wip.sh` (WIP check for the pull in `write-plan`), `tests/` |
 
-Run all tests: `scripts/tests/run-all.sh` in the repo root.
+Run all tests: `repo/run-all.sh` in the repo root.

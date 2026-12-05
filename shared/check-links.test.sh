@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -uo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-. "$here/lib.sh"
+. "$here/../repo/test-lib.sh"
 new_tmp
 
 tool="$here/../lint/check-links.sh"

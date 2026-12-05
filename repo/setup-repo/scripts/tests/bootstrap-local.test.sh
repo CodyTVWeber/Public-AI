@@ -77,5 +77,5 @@ json="$("$BOOTSTRAP" "$c" --plan --profile local --with approval-gate,privacy --
 assert_contains "add-on files are planned" "$(step_ids "$json")" "approval-gate"
 apply "$c" --profile local --with approval-gate,privacy,research-ref --skills none >/dev/null
 assert_eq "add-ons leave git status empty" "" "$(git -C "$c" status --porcelain --untracked-files=all)"
-assert_contains "add-on file excluded" "$(cat "$c/.git/info/exclude")" "scripts/guard/git-approval-guard.sh"
+assert_contains "add-on file excluded" "$(cat "$c/.git/info/exclude")" "repo/guard/git-approval-guard.sh"
 finish

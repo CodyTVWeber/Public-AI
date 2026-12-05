@@ -14,7 +14,7 @@ Mechanical privacy gate for this repo (see PRIVACY.md).
                   @{u}..HEAD; "auto" picks @{u}..HEAD, else origin/<default>..HEAD, else HEAD's
                   last commit; used by the pre-push hook
   --strict        no patterns file at all blocks (exit 1)
-Install as git hooks:  scripts/install-hooks.sh
+Install as git hooks:  repo/install-hooks.sh
 Local patterns: the user-level file ${XDG_CONFIG_HOME:-$HOME/.config}/public-ai/privacy-patterns
      (shared by every clone; create it once) and the untracked per-clone <git-dir>/info/privacy-patterns.
      PUBLIC_AI_PRIVACY_PATTERNS names one more file and only adds: it never replaces the others.

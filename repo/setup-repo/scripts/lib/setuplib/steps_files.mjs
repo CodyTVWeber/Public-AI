@@ -39,9 +39,9 @@ export function agentHookSteps(ctx) {
   return steps;
 }
 
-const guardSpec = (ctx, id, name) => ({ id, path: "scripts/guard/" + name, src: source(ctx, "scripts/guard/" + name), reason: GUARD_REASONS[id] });
+const guardSpec = (ctx, id, name) => ({ id, path: "repo/guard/" + name, src: source(ctx, "repo/guard/" + name), reason: GUARD_REASONS[id] });
 const adapterSpec = (ctx, id, name) => {
-  const rel = "scripts/guard/adapters/claude/" + name;
+  const rel = "repo/guard/adapters/claude/" + name;
   return { id: id + ":adapter", path: rel, src: source(ctx, rel), reason: "Claude hook adapter for " + name };
 };
 

@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 set -uo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-. "$here/lib.sh"
+. "$here/../repo/test-lib.sh"
 new_tmp
 
-lint="$here/../lint/lint-docs.sh"
+lint="$here/lint-docs.sh"
 repo="$TMPROOT/repo"
 new_repo "$repo"
 mkdir -p "$repo/docs/log"
@@ -77,7 +77,7 @@ rm "$repo/docs/other.md"
 
 printf 'The cache previously held ten minutes.\n' > "$repo/docs/hooked.md"
 printf 'Fine sentence.\n' > "$repo/docs/other-clean.md"
-adapter="$here/../lint/adapters/claude/lint-docs.sh"
+adapter="$here/lint/adapters/claude/lint-docs.sh"
 hook() { printf '{"tool_input":{"file_path":"%s"}}' "$1" | (cd "$repo" && "$adapter" 2>&1); }
 file_mode() { (cd "$repo" && "$lint" --file "$1" 2>/dev/null); }
 out="$(file_mode "$repo/docs/hooked.md")"; rc=$?

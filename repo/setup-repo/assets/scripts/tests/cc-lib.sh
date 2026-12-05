@@ -1,4 +1,4 @@
-. "$here/../../../../../../scripts/tests/lib.sh"
+. "$here/../../../../../../repo/test-lib.sh"
 CQ="$here/../code-quality-check.sh"
 HOOK_CQ="$here/../adapters/claude/code-quality-check.sh"
 

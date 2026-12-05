@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -uo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-. "$here/lib.sh"
+. "$here/test-lib.sh"
 new_tmp
 unset PRIVACY_REQUIRE_PATTERNS
 

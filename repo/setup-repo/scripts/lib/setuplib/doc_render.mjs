@@ -16,9 +16,9 @@ const INSTALLED_LINES = {
   "post-git-hook": "PostToolUse(Bash) `post-git-check.sh`: analyzer on each commit's lines, subject length, branch size, one-PR reminder after push, conflict files after merge or pull.",
   "ai-risk": "AI risk: `docs/rules/` holds risk tiers, merge policy (`conservative`, auto-merge off) and agent-stop rules; `scripts/ai-risk/` classifies a change.",
   "pr-template": "PR template: `{template}`; `scripts/clean-code/check-pr-body.sh` validates a body against it.",
-  "approval-gate": "Approval gate: `scripts/guard/git-approval-guard.sh` (PreToolUse on Bash).",
+  "approval-gate": "Approval gate: `repo/guard/git-approval-guard.sh` (PreToolUse on Bash).",
   privacy: "Privacy gate: `scripts/check-privacy.sh`; local patterns live in `${XDG_CONFIG_HOME:-$HOME/.config}/public-ai/privacy-patterns` and `<git-dir>/info/privacy-patterns` (`--strict` or `PRIVACY_REQUIRE_PATTERNS=1` blocks when neither exists).",
-  "research-ref": "Research ref: `scripts/guard/research-ref.sh` (SessionStart) reports when the checkout is behind the default branch.",
+  "research-ref": "Research ref: `repo/guard/research-ref.sh` (SessionStart) reports when the checkout is behind the default branch.",
   ci: "CI: `{ci}` runs the same `scripts/clean-code/*` checks on every merge request.",
 };
 const STACK_NOTES = {

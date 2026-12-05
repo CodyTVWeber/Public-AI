@@ -5,7 +5,7 @@ export const DEFAULT_VENDORS = [
   { name: "claude", entry: "CLAUDE.md", dir: ".claude", neutralLink: true, what: "Claude Code redirect and hooks" },
   { name: "gemini", entry: "GEMINI.md", what: "Gemini redirect" },
 ];
-const HEAD_PATHS = ["rules", "skills", "AI-setup", "AGENTS.md"];
+const HEAD_PATHS = ["rules", "skills", "AI-setup", "AGENTS.md", "shared", "repo", "understand"];
 const TAIL_PATHS = [".func-size", ".mr-size", "scripts"];
 
 export function resolveVendors(extra) {

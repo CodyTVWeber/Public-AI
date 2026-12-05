@@ -15,7 +15,7 @@ const hook = (moment, command, extra) => {
   return { event, matcher, command, ...extra };
 };
 const oldCleanCode = (name) => PROJECT_DIR + "/scripts/clean-code/" + name;
-const oldGuard = (name) => PROJECT_DIR + "/scripts/guard/" + name;
+const oldGuard = (name) => PROJECT_DIR + "/repo/guard/" + name;
 const cleanCode = (name) => PROJECT_DIR + "/scripts/clean-code" + ADAPTER_DIR + name;
 const guard = (name) => PROJECT_DIR + "/scripts/guard" + ADAPTER_DIR + name;
 

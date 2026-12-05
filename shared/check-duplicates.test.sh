@@ -1,16 +1,15 @@
 #!/usr/bin/env bash
 set -uo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-. "$here/lib.sh"
+. "$here/../repo/test-lib.sh"
 new_tmp
 
 src="$TMPROOT/src"
 other="$TMPROOT/other"
 new_repo "$src"
 new_repo "$other"
-mkdir -p "$src/scripts/lint" "$src/rules" "$other/rules" "$other/.claude"
-cp "$here/../lint/check-duplicates.sh" "$src/scripts/lint/"
-tool="$src/scripts/lint/check-duplicates.sh"
+mkdir -p "$src/shared" "$src/rules" "$other/rules" "$other/.claude"
+tool="$here/check-duplicates.sh"
 printf 'rule one\n' > "$src/rules/one.md"
 printf 'rule two\n' > "$src/rules/two.md"
 printf 'license\n' > "$src/LICENSE"

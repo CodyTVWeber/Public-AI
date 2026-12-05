@@ -32,6 +32,6 @@ A rename that breaks a seam test means the test was on the wrong boundary.
 
 ## Where tests go
 
-This pack: Bash under `scripts/tests/` or `skills/**/scripts/tests/`, Node `node --test` for `.test.mjs`. The host repo's runner wins when one exists.
+This pack: Bash under `repo/run-all.sh` scope or `**/scripts/tests/`, Node `node --test` for `.test.mjs`. The host repo's runner wins when one exists.
 
 Load [codebase-design](../codebase-design/SKILL.md) when the seam itself is the question.

@@ -16,8 +16,8 @@ import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const SHELL = join(ROOT, "scripts", "lint", "check-db-outcome.sh");
-const MJS = join(ROOT, "scripts", "lint", "check-db-outcome.mjs");
+const SHELL = join(ROOT, "shared", "check-db-outcome.sh");
+const MJS = join(ROOT, "shared", "check-db-outcome.mjs");
 const MIGRATION_PATH = "supabase/migrations/20261115120000_fetch_reviews_invoker_timeout.sql";
 const BARE_MIGRATION = "20261115120000_fetch_reviews_invoker_timeout.sql";
 const PRISMA_PATH = "prisma/migrations/20240101120000_init/migration.sql";
@@ -237,7 +237,7 @@ test("unknown arg exits 2", () => {
 test("repo self check all passes with exempt", () => {
   assert(existsSync(join(ROOT, ".dboutcomeexempt")));
   const excerpt = readFileSync(join(ROOT, ".dboutcomeexempt"), "utf8").trim();
-  assert.equal(excerpt, "^scripts/tests/check-db-outcome\\.test\\.mjs$");
+  assert.equal(excerpt, "^shared/tests/check-db-outcome\\.test\\.mjs$");
   const result = spawnSync(SHELL, ["--all"], { cwd: ROOT, encoding: "utf8" });
   assert.equal(result.status, 0, result.stderr);
 });

@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 set -uo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-. "$here/lib.sh"
+. "$here/../../repo/test-lib.sh"
 new_tmp
 
-lint="$here/../lint/lint-explainer.sh"
-cross="$here/../lint/check-1k-cross.sh"
-verdict="$here/../lint/verdict-parse.sh"
+lint="$here/lint-explainer.sh"
+cross="$here/../../shared/check-1k-cross.sh"
+verdict="$here/../../development/build/check-work/verdict-parse.sh"
 
 good="$TMPROOT/good.html"
 cat > "$good" <<'EOF'
@@ -38,7 +38,7 @@ assert_contains "script reported" "$out" "unbalanced script tags"
 printf '<html>{{NOT_AN_EXPLAINER}}</html>\n' > "$TMPROOT/other.html"
 out="$("$lint" "$TMPROOT/other.html" 2>&1)"; assert_rc "non-explainer html ignored" 0 $?
 
-hook() { printf '{"tool_name":"Write","tool_input":{"file_path":"%s"}}' "$1" | "$here/../lint/adapters/claude/lint-explainer.sh" 2>&1; }
+hook() { printf '{"tool_name":"Write","tool_input":{"file_path":"%s"}}' "$1" | "$here/adapters/claude/lint-explainer.sh" 2>&1; }
 out="$(hook "$TMPROOT/id.html")"; rc=$?
 assert_rc "hook exits 2 on failure" 2 $rc
 assert_contains "hook feedback on stderr text" "$out" "after-list"

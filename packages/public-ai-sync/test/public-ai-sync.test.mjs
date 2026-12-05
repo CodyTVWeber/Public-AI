@@ -5,12 +5,12 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
-import { loadConfig } from "../../packages/public-ai-sync/lib/config.mjs";
-import { sync } from "../../packages/public-ai-sync/lib/run.mjs";
-import { nextPatch } from "../../packages/public-ai-sync/lib/version.mjs";
-import { listFiles } from "../../packages/public-ai-sync/lib/fs-util.mjs";
+import { loadConfig } from "../lib/config.mjs";
+import { sync } from "../lib/run.mjs";
+import { nextPatch } from "../lib/version.mjs";
+import { listFiles } from "../lib/fs-util.mjs";
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 const BIN = join(ROOT, "packages", "public-ai-sync", "bin", "sync.mjs");
 const BUMP = join(ROOT, "packages", "public-ai-sync", "scripts", "bump.mjs");
 

@@ -20,10 +20,10 @@ commit-checkpoint instruction — and applies to **this repo only**.
 The approval gate above is the rule. This hook only lowers the odds of a mistake reaching it:
 
 ```sh
-scripts/install-hooks.sh    # once per clone
+repo/install-hooks.sh    # once per clone
 ```
 
-`scripts/install-hooks.sh` installs three hooks, all calling `scripts/check-privacy.sh`:
+`repo/install-hooks.sh` installs three hooks, all calling `repo/check-privacy.sh`:
 
 | Hook | Scans |
 |---|---|
@@ -31,7 +31,7 @@ scripts/install-hooks.sh    # once per clone
 | `commit-msg` | the commit message (`#` comment lines ignored; `Signed-off-by`/`Co-Authored-By` lines skip the email check only) |
 | `pre-push` | added lines, file names, commit messages and binaries of the commits being pushed (`--range auto`: `@{u}..HEAD`, else `origin/<default>..HEAD`, else the last commit), then the branch size check |
 
-By hand: `scripts/check-privacy.sh [--content | --paths | --message FILE | --range REV_RANGE] [--strict]`. It blocks on: employer
+By hand: `repo/check-privacy.sh [--content | --paths | --message FILE | --range REV_RANGE] [--strict]`. It blocks on: employer
 name, internal hostname, ticket id (`[A-Z]{2,}-[0-9]+`, case-sensitive; `SHA-256`, `UTF-8` and similar
 standards tokens pass), account id, home path, email, private IP, git remote, cloud ARN, phone
 number, PO box, street address, city/state/ZIP, version pins (semver, docker tag, `name:N.N` tag-style
@@ -43,21 +43,21 @@ pin anywhere, build-file version elements, `@vN` action pins, `name-N.N` model-v
   the employer name, internal hostnames and repo slugs; blank and `#` lines are ignored. Pattern text is
   never printed. Create the user-level file once; do not copy patterns files between clones. With neither
   file the script warns on stderr every run and only the generic checks apply. `--strict` or
-  `PRIVACY_REQUIRE_PATTERNS=1` turns that into a block; `scripts/install-hooks.sh` writes that env into the
+  `PRIVACY_REQUIRE_PATTERNS=1` turns that into a block; `repo/install-hooks.sh` writes that env into the
   hooks when either file exists at install time.
   `PRIVACY_EMPLOYER_PATTERN` (or `EMPLOYER_PATTERN` in the script) adds one more employer regex.
 - Binaries (`git diff --numstat` reports `-`, or extension png jpg jpeg gif webp pdf zip gz ico mov mp4
   docx xlsx) block until a human reviews them and lists the path in `.privacyallow-binaries`, one path per line.
 - Version-pin exception: `actions/checkout@v4` and `actions/setup-node@v4` in `repo/setup-repo/assets/ci/`
   (allowed in `.privacyallow`); the CI templates need a real pin.
-- `core.hooksPath` redirects where git looks for hooks; `scripts/install-hooks.sh` warns when it is set.
+- `core.hooksPath` redirects where git looks for hooks; `repo/install-hooks.sh` warns when it is set.
 - Existing foreign hooks are saved once as `<name>.bak` and still run after the check; install never
   overwrites a second one.
 - False positive? Add a narrow regex to `.privacyallow` — each entry is a hole in the gate, keep it short.
 - Test fixtures with fake ticket ids or emails: `.privacyallow` line `file <path> # <reason>`. One existing file under a `tests/` or `fixtures/` directory, no globs; exempts that file from the ticket-id and email checks only, never from local patterns. Added entries print a NOTICE; under `--strict` a new regex entry, or a file entry whose file has no such shape, blocks.
 - Agents: add a `file` entry only for a test fixture holding fake data, and name each entry in the report. Never use `--no-verify`, an override, a runtime-built string, or any other obfuscation to pass the hook; a blocked commit is a stop-and-ask.
 - `git commit --no-verify` bypasses the commit hooks; `git push --no-verify` bypasses `pre-push`. Use deliberately, not to get unstuck.
-- Agents are also gated by an agent hook (core `scripts/guard/git-approval-guard.sh`, Claude adapter in `scripts/guard/adapters/claude/`) that asks before
+- Agents are also gated by an agent hook (core `repo/guard/git-approval-guard.sh`, Claude adapter in `repo/guard/adapters/claude/`) that asks before
   any commit or push and denies `--no-verify`. It backs up the gate; it does not replace it.
 
 **Limit to know:** the hook matches *named* patterns. It cannot detect employer-specific behaviour,

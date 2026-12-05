@@ -35,4 +35,4 @@ Symlink or copy this directory to the agent's skills folder (`SKILL.md` points t
 | `scripts/log-entry.sh` | Append to the dated log; freezes at the final entry |
 | `scripts/check-plan.sh` | Validate the Monitoring plan |
 
-Tests: `scripts/tests/*.test.sh`, run by the repo-root `scripts/tests/run-all.sh`.
+Tests: `scripts/tests/*.test.sh`, run by the repo-root `repo/run-all.sh`.

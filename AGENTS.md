@@ -15,7 +15,7 @@ No-risk repo (`.mr-size` `risk: none`, this repo): superset of `risk: low`. Comm
 
 ### Privacy backstop
 
-- Run once per clone: `scripts/install-hooks.sh`
+- Run once per clone: `repo/install-hooks.sh`
 - `repo/check-privacy.sh` fails commit on: internal hostnames/repo slugs, ticket ids, work email, account ids, version pins, secrets, binaries
 - Employer names and hostnames: user-level `${XDG_CONFIG_HOME:-$HOME/.config}/public-ai/privacy-patterns` (`PUBLIC_AI_PRIVACY_PATTERNS` adds a file, never replaces), shared by all clones; one extended regex per line
   - Per-clone `<git-dir>/info/privacy-patterns` still works; both apply when both exist
@@ -29,22 +29,22 @@ No-risk repo (`.mr-size` `risk: none`, this repo): superset of `risk: low`. Comm
 
 - Scripts decide every check they implement. Run the script; do not re-judge its result. AI judges only what no script covers ([deterministic-checks](shared/deterministic-checks.md))
 - Agent hooks: each core script is vendor-free (args in, verdict out). A thin adapter per vendor under `adapters/<vendor>/` parses that vendor's hook JSON and calls the core; the Claude adapters are registered in `.claude/settings.json` (`$CLAUDE_PROJECT_DIR`-relative). Table lists the core and the adapter that calls it
-- All tests: `scripts/tests/run-all.sh` (`--fast` skips files in `scripts/tests/slow.list`)
+- All tests: `repo/run-all.sh` (`--fast` skips files in `repo/slow.list`)
 
 | Script | Enforces | Called by |
 |---|---|---|
 | `repo/guard/git-approval-guard.sh` | Low-risk repo (`.mr-size` `risk: low` or `none`, command stays in repo): allows commit, push, merge, forge writes; denies force/delete push. Elsewhere asks before commit-like (`commit`, `merge`, `cherry-pick`, `revert`, `am`, `rebase -x`, `commit-tree`, `update-ref`) and push-like (`push`, `send-pack`) commands in any spelling (`-C`, `env`, `sh -c`, chained, aliases defined in same command), naming the gate. Asks on forge writes (`gh`/`glab` pr or mr create and merge, api writes), runtime-built command words, unknown git subcommands. Denies `--no-verify`, `-n` on commit, `core.hooksPath` writes, `CLEAN_CODE_SKIP`/`SKIP`/`HUSKY=0`. Parses via `git-scan.sh`. Not caught: scripts, Makefiles, package scripts running git inside; encoded text like `base64 -d \| sh`; plain `rebase` and `pull` | `repo/guard/adapters/claude/git-approval-guard.sh` (Claude `PreToolUse` Bash) |
 | `repo/guard/research-ref.sh` | Fetches default branch; reports `{ref, sha, behind, ahead, fetched}`. Hook speaks up only when local is behind | `repo/guard/adapters/claude/research-ref.sh` (Claude `SessionStart`) |
-| `scripts/lint/lint-explainer.sh` | Explainer HTML: leftover `{{TOKEN}}`, `getElementById` with no matching `id=`, unbalanced `<script>` | `scripts/lint/adapters/claude/lint-explainer.sh` (Claude `PostToolUse` Write, Edit) |
+| `understand/explain-code/lint-explainer.sh` | Explainer HTML: leftover `{{TOKEN}}`, `getElementById` with no matching `id=`, unbalanced `<script>` | `understand/explain-code/adapters/claude/lint-explainer.sh` (Claude `PostToolUse` Write, Edit) |
 | `shared/lint-docs.sh [BASE]` | Docs rule: time-relative wording in added lines of Current docs; PR/MR id beside a status word in a plan-doc table row ([shared/source-of-truth.md](shared/source-of-truth.md)); edits, deletes, or bad headers on Historical docs (`YYYY-MM-DD-*.md`, `doc-<n>.md`, a `YYYY-MM-DD` folder; `docs/plans/` stays Current) ([shared/docs-current-or-dated.md](shared/docs-current-or-dated.md)) | `shared/lint/adapters/claude/lint-docs.sh` (Claude `PostToolUse` Write, Edit; `.md` only) |
 | `repo/setup-repo/scripts/check-copies.sh` | Every pair in `repo/setup-repo/scripts/copies.list` (`shared/*.md` and `lint-docs.sh` into `repo/setup-repo/assets/`) stays byte-identical. `--fix` copies canonical over copy | Run before commit |
-| `shared/check-languages.sh [--staged \| --range REV]` | Added files in a language other than Bash or JavaScript ([shared/scripting-languages.md](shared/scripting-languages.md)); skips regexes in `.languageexempt` | git `pre-commit` (`scripts/install-hooks.sh`) |
+| `shared/check-languages.sh [--staged \| --range REV]` | Added files in a language other than Bash or JavaScript ([shared/scripting-languages.md](shared/scripting-languages.md)); skips regexes in `.languageexempt` | git `pre-commit` (`repo/install-hooks.sh`) |
 | `shared/check-db-outcome.sh [BASE\|--staged\|--all]` | Test files that quote one migration file ([shared/db-outcome-tests.md](shared/db-outcome-tests.md)); skips regexes in `.dboutcomeexempt` | git `pre-commit`, npm CI guardrails |
-| `shared/check-skill-catalog.sh` | Every `SKILL.md` name sits in one manifest class and one `CATALOG.md` row; manifest bundles name real skills and `rules/` files | git `pre-commit` when the script is executable (`scripts/install-hooks.sh`) |
-| `repo/check-privacy.sh` | Privacy patterns in staged content, staged file names, binaries (blocked unless in `.privacyallow-binaries`), commit message; local patterns from the user-level file and `<git-dir>/info/privacy-patterns` (`--strict` or `PRIVACY_REQUIRE_PATTERNS=1` blocks when neither exists). `--range REV` scans commit range (added lines, names, messages, binaries). Version pins | git `pre-commit`, `commit-msg`, `pre-push` (`scripts/install-hooks.sh`; pre-push scans `@{u}..HEAD`, then the app, support, and docs size checks) |
+| `shared/check-skill-catalog.sh` | Every `SKILL.md` name sits in one manifest class and one `CATALOG.md` row; manifest bundles name real skills and `shared/` rule files | git `pre-commit` when the script is executable (`repo/install-hooks.sh`) |
+| `repo/check-privacy.sh` | Privacy patterns in staged content, staged file names, binaries (blocked unless in `.privacyallow-binaries`), commit message; local patterns from the user-level file and `<git-dir>/info/privacy-patterns` (`--strict` or `PRIVACY_REQUIRE_PATTERNS=1` blocks when neither exists). `--range REV` scans commit range (added lines, names, messages, binaries). Version pins | git `pre-commit`, `commit-msg`, `pre-push` (`repo/install-hooks.sh`; pre-push scans `@{u}..HEAD`, then the app, support, and docs size checks) |
 | `shared/check-duplicates.sh <repo>` | Files in `<repo>` byte-identical to a tracked file here and absent from its install record (LICENSE allowed); JSON `{duplicates}` | Run on downstream repos |
 | `shared/check-1k-cross.sh <base>` | Files growing from ≤1000 lines to over 1000 | `code-review` skill step |
-| `scripts/lint/verdict-parse.sh <file>` | Last `VERDICT: PASS` or `FAIL` in `check-work` output | `check-work` skill step |
+| `development/build/check-work/verdict-parse.sh <file>` | Last `VERDICT: PASS` or `FAIL` in `check-work` output | `check-work` skill step |
 | `development/review/review/scripts/stages.sh <base>` | Review stage skills (`review-<id>`) applying to diff, from changed paths and added lines. `plan` always; rest only on signal and above size threshold. Proof is the verify phase, not a review stage | `review` skill step 1 |
 | `repo/ai-risk/scripts/merge-policy.sh` | Declared merge profile (conservative when missing or unknown) | `ai-risk` skill step |
 | `repo/ai-risk/scripts/classify-tier.sh` | Risk tier per path, highest wins, who approves | `ai-risk` skill step |

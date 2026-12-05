@@ -87,10 +87,10 @@ function toolingFacts(root) {
   const settings = JSON.parse(read(root, ".claude/settings.json"));
   const rules = JSON.parse(execFileSync("bash", [join(root, "repo/setup-repo/assets/scripts/code-quality-check.sh"), "--list-rules"], { encoding: "utf8" }));
   return {
-    lintScripts: directChildren(root, "scripts/lint", ".sh").length,
-    guardScripts: directChildren(root, "scripts/guard", ".sh").length,
-    privacyCheck: existsSync(join(root, "scripts/check-privacy.sh")),
-    installHooks: existsSync(join(root, "scripts/install-hooks.sh")),
+    lintScripts: directChildren(root, "shared", ".sh").length,
+    guardScripts: directChildren(root, "repo/guard", ".sh").length,
+    privacyCheck: existsSync(join(root, "repo/check-privacy.sh")),
+    installHooks: existsSync(join(root, "repo/install-hooks.sh")),
     claudeHookEvents: Object.keys(settings.hooks),
     codeQualityRules: rules.length,
     testFiles: tracked(root, "**/*.test.sh", "**/*.test.mjs", "**/*.test.js").length,

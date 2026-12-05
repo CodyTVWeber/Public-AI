@@ -19,23 +19,23 @@ import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
-import { loadConfig } from "../../packages/public-ai-sync/lib/config.mjs";
+import { loadConfig } from "../lib/config.mjs";
 import {
   DEFAULT_NEUTRAL_DIR,
   DEFAULT_VENDORS,
   defaultPathsFor,
-} from "../../packages/public-ai-sync/lib/vendors.mjs";
-import { sync } from "../../packages/public-ai-sync/lib/run.mjs";
-import { TOOLS } from "../../packages/public-ai-sync/lib/tools.mjs";
+} from "../lib/vendors.mjs";
+import { sync } from "../lib/run.mjs";
+import { TOOLS } from "../lib/tools.mjs";
 
 const DEFAULT_PATHS = defaultPathsFor(DEFAULT_VENDORS, DEFAULT_NEUTRAL_DIR);
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 const BIN = join(ROOT, "packages", "public-ai-sync", "bin", "sync.mjs");
 const CLAUDE_DIR = DEFAULT_VENDORS.find((row) => row.name === "claude").dir;
 const SETTINGS = join(ROOT, CLAUDE_DIR, "settings.json");
 const SHELL_STUB = "#!/usr/bin/env bash\nexit 0\n";
 const EXEC_MODE = 0o755;
-const LINT_PREFIX = "scripts/lint/";
+const LINT_PREFIX = "shared/";
 
 test("default paths include the full AI environment", () => {
   const root = tempDir();
@@ -63,7 +63,7 @@ test("sync links boot paths and gitignores directory symlinks", () => {
     gitInit(root);
     assert.equal(sync(cfgOf(root)), 0);
     assert.equal(readlinkSync(join(root, "AGENTS.md")), ".public-ai/AGENTS.md");
-    assert.equal(readlinkSync(join(root, "scripts", "lint")), "../.public-ai/scripts/lint");
+    assert.equal(readlinkSync(join(root, "shared")), ".public-ai/shared");
     assert.equal(readFileSync(join(root, "scripts", "app.sh"), "utf8"), "mine\n");
     mkdirSync(join(root, "pkg"));
     writeFileSync(join(root, "pkg", "AGENTS.md"), "nested\n");
@@ -72,12 +72,12 @@ test("sync links boot paths and gitignores directory symlinks", () => {
     assert.match(ignore, /^# end public-ai-sync$/m);
     assert.match(ignore, /^\/\.public-ai\/$/m);
     assert.match(ignore, /^\/AGENTS\.md$/m);
-    assert.match(ignore, /^\/scripts\/lint$/m);
+    assert.match(ignore, /^\/shared$/m);
     assert.equal(lstatSync(join(root, CLAUDE_DIR)).isSymbolicLink(), false);
     assert.equal(lstatSync(join(root, CLAUDE_DIR, "settings.json")).isSymbolicLink(), true);
     assert.match(ignore, new RegExp(`^/${escapeRe(CLAUDE_DIR)}/settings\\.json$`, "m"));
     assertIgnored(root, `${CLAUDE_DIR}/settings.json`);
-    assertIgnored(root, "scripts/lint");
+    assertIgnored(root, "shared");
     assertIgnored(root, "AGENTS.md");
     assertNotIgnored(root, "pkg/AGENTS.md");
   } finally {
@@ -169,19 +169,17 @@ test("second sync removes a boot link omitted from paths", () => {
 test("dotted and trailing-slash paths still wire", () => {
   const root = seedPack();
   try {
-    rmSync(join(root, "scripts"), { recursive: true, force: true });
+    rmSync(join(root, "shared"), { recursive: true, force: true });
     gitInit(root);
     const cfg = loadConfig(baseEnv(root, {
-      PUBLIC_AI_SYNC_PATHS: "./rules,scripts/,foo/../AGENTS.md,../escape",
+      PUBLIC_AI_SYNC_PATHS: "./rules,shared/,foo/../AGENTS.md,../escape",
     }));
-    assert.deepEqual(cfg.paths, ["rules", "scripts", "AGENTS.md"]);
+    assert.deepEqual(cfg.paths, ["rules", "shared", "AGENTS.md"]);
     assert.equal(sync(cfg), 0);
     assert.equal(lstatSync(join(root, "rules")).isSymbolicLink(), true);
-    assert.equal(lstatSync(join(root, "scripts")).isSymbolicLink(), false);
-    assert.equal(lstatSync(join(root, "scripts")).isDirectory(), true);
-    assert.equal(lstatSync(join(root, "scripts", "lint")).isSymbolicLink(), true);
+    assert.equal(lstatSync(join(root, "shared")).isSymbolicLink(), true);
     assertIgnored(root, "rules");
-    assertIgnored(root, "scripts/lint");
+    assertIgnored(root, "shared");
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
@@ -306,7 +304,7 @@ test("lint directory link reaches every lint script", () => {
   try {
     assert.equal(sync(cfgOf(root)), 0);
     for (const name of lintScriptNames()) {
-      assert.equal(existsSync(join(root, "scripts", "lint", name)), true, name);
+      assert.equal(existsSync(join(root, "shared", name)), true, name);
     }
   } finally {
     rmSync(root, { recursive: true, force: true });
@@ -401,18 +399,23 @@ function sourceFiles() {
   const files = {
     "AGENTS.md": "agents-v1\n",
     "rules/sample.md": "rule-v1\n",
-    "scripts/install-hooks.sh": "#!/usr/bin/env bash\nprintf 'yes\\n' > hooked\n",
+    "repo/install-hooks.sh": "#!/usr/bin/env bash\nprintf 'yes\\n' > hooked\n",
     "repo/setup-repo/assets/scripts/code-quality-check.sh": "#!/usr/bin/env bash\nprintf 'quality-ok\\n' > quality.out\n",
     [`${CLAUDE_DIR}/settings.json`]: "{}\n",
   };
   for (const rel of Object.values(TOOLS)) if (!files[rel]) files[rel] = SHELL_STUB;
   for (const rel of hookRels(readSettings())) if (!files[rel]) files[rel] = SHELL_STUB;
+  for (const rel of Object.values(TOOLS)) {
+    if (!rel.startsWith("shared/")) continue;
+    const legacy = `scripts/lint/${rel.slice("shared/".length)}`;
+    if (!files[legacy]) files[legacy] = files[rel];
+  }
   return files;
 }
 
 function cfgOf(root) {
   return loadConfig(baseEnv(root, {
-    PUBLIC_AI_SYNC_PATHS: `AGENTS.md,rules,scripts,skills,${CLAUDE_DIR}`,
+    PUBLIC_AI_SYNC_PATHS: `AGENTS.md,rules,scripts,skills,shared,repo,understand,${CLAUDE_DIR}`,
   }));
 }
 

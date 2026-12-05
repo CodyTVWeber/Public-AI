@@ -3,7 +3,7 @@ set -euo pipefail
 
 usage() {
   cat <<'EOF'
-Usage: scripts/install-hooks.sh [-h|--help]
+Usage: repo/install-hooks.sh [-h|--help]
 
 Installs git hooks (once per clone):
   pre-commit   repo/check-privacy.sh            (staged content and file names), then
@@ -48,10 +48,12 @@ user_patterns="${XDG_CONFIG_HOME:-${HOME:-}/.config}/public-ai/privacy-patterns"
 require=""
 { [ -f "$(git rev-parse --git-path info/privacy-patterns)" ] || [ -f "$user_patterns" ] || [ -f "${PUBLIC_AI_PRIVACY_PATTERNS:-}" ]; } && require="export PRIVACY_REQUIRE_PATTERNS=1"
 
-MARK='# managed-by: scripts/install-hooks.sh'
+MARK='# managed-by: repo/install-hooks.sh'
 
 install_hook() {
-  local name="$1" body="$2" path="$hooks_dir/$1"
+  local name="$1" body="$2" path
+  path="$hooks_dir/$name"
+  [ -L "$path" ] && rm -f "$path"
   if [ -e "$path" ] && ! grep -Fq "$MARK" "$path" && ! grep -Fq 'check-privacy.sh' "$path"; then
     if [ -e "$path.bak" ]; then
       echo "install-hooks: foreign $name hook exists and $name.bak is taken; move one aside" >&2
@@ -65,15 +67,19 @@ install_hook() {
 $MARK
 root="\$(git rev-parse --show-toplevel)"
 $require
-$body
-[ -x "\$0.bak" ] && exec "\$0.bak" "\$@"
+HOOK
+  printf '%s\n' "$body" >> "$path"
+  cat >> "$path" <<'HOOK'
+[ -x "$0.bak" ] && exec "$0.bak" "$@"
 exit 0
 HOOK
   chmod +x "$path"
   echo "installed $path"
 }
 
-PRE_COMMIT_BODY='"$root/repo/check-privacy.sh" || exit $?
+pre_commit_hook_body() {
+  cat <<'EOF'
+"$root/repo/check-privacy.sh" || exit $?
 clean_code="$root/scripts/clean-code/check-clean-code.sh"
 [ -x "$clean_code" ] || clean_code="$root/repo/setup-repo/assets/scripts/check-clean-code.sh"
 [ -x "$clean_code" ] && { "$clean_code" || exit $?; }
@@ -84,9 +90,19 @@ db_outcome="$root/shared/check-db-outcome.sh"
 catalog="$root/shared/check-skill-catalog.sh"
 [ -x "$catalog" ] && { "$catalog" || exit $?; }
 links="$root/shared/check-links.sh"
-[ -x "$links" ] && { "$links" || exit $?; }'
-COMMIT_MSG_BODY='"$root/repo/check-privacy.sh" --message "$1" || exit $?'
-PRE_PUSH_BODY='"$root/repo/check-privacy.sh" --range auto || exit $?
+[ -x "$links" ] && { "$links" || exit $?; }
+EOF
+}
+
+commit_msg_hook_body() {
+  cat <<'EOF'
+"$root/repo/check-privacy.sh" --message "$1" || exit $?
+EOF
+}
+
+pre_push_hook_body() {
+  cat <<'EOF'
+"$root/repo/check-privacy.sh" --range auto || exit $?
 size_dir="$root/scripts/clean-code"
 [ -x "$size_dir/check-mr-size.sh" ] || size_dir="$root/repo/setup-repo/assets/scripts"
 ran=0
@@ -100,9 +116,11 @@ done
 if [ "$ran" -eq 0 ] && [ -x "$size_dir/check-mr-size.sh" ]; then
   "$size_dir/check-mr-size.sh"
   [ $? -eq 1 ] && exit 1
-fi'
+fi
+EOF
+}
 
 chmod +x repo/check-privacy.sh
-install_hook pre-commit "$PRE_COMMIT_BODY"
-install_hook commit-msg "$COMMIT_MSG_BODY"
-install_hook pre-push "$PRE_PUSH_BODY"
+install_hook pre-commit "$(pre_commit_hook_body)"
+install_hook commit-msg "$(commit_msg_hook_body)"
+install_hook pre-push "$(pre_push_hook_body)"

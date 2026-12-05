@@ -1,1 +1,1 @@
-^scripts/tests/check-db-outcome\.test\.mjs$
+^shared/tests/check-db-outcome\.test\.mjs$
