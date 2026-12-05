@@ -150,15 +150,19 @@ run_cargo_door() {
 }
 
 run_gem_door() {
-  local repo="$1" spec dir
-  dir="$repo_root/packages/public-ai-gem"
+  local repo="$1" src dir gemfile
+  src="$repo_root/packages/public-ai-gem"
   require_cli gem || return 1
-  [ -d "$dir" ] || { door_fail "gem package missing"; return 1; }
-  spec="$(find "$dir" -maxdepth 1 -name '*.gemspec' -print -quit)"
-  [ -n "$spec" ] || { door_fail "gem package missing"; return 1; }
+  [ -d "$src" ] && [ -f "$src/public-ai-install.gemspec" ] || { door_fail "gem package missing"; return 1; }
+  dir="$(mktemp -d "$TMPROOT/gem-pkg.XXXX")"
+  cp -a "$src/." "$dir/"
   rm -rf "$GEM_HOME"
   mkdir -p "$GEM_HOME"
-  with_door_env gem install -q --local "$spec" >/dev/null 2>&1 || { door_fail "gem install failed"; return 1; }
+  with_door_env bash -c "cd \"$dir\" && gem build -q --silent public-ai-install.gemspec" >/dev/null 2>&1 \
+    || { door_fail "gem build failed"; return 1; }
+  gemfile="$(find "$dir" -maxdepth 1 -name 'public-ai-install-*.gem' -print -quit)"
+  [ -n "$gemfile" ] || { door_fail "gem build missing artifact"; return 1; }
+  with_door_env gem install -q --local "$gemfile" >/dev/null 2>&1 || { door_fail "gem install failed"; return 1; }
   with_door_env public-ai-install "$repo" >/dev/null 2>&1 || { door_fail "gem bin failed"; return 1; }
 }
 
