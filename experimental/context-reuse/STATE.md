@@ -4,11 +4,11 @@ Experimental living state for [context-reuse](context-reuse.md). Keep short (und
 
 ## Architecture
 
-- Agent source: `AGENTS.md` plus `rules/`. Vendor files redirect ([agent-source](../../rules/agent-source.md))
+- Agent source: `AGENTS.md` plus `rules/`. Vendor files redirect ([agent-source](../../shared/agent-source.md))
 - Portable install: `repo/setup-repo` copies rules, hooks, and checks into other repos
-- Privacy gate on commit and push ([PRIVACY.md](../../PRIVACY.md)
-- Docs: current vs dated ([docs-current-or-dated](../../rules/docs-current-or-dated.md))
-- Low-risk repo (`.mr-size` `risk: low`): commit, push, open MR ([commit-and-ship](../../rules/commit-and-ship.md))
+- Privacy gate on commit and push ([PRIVACY.md](../../repo/PRIVACY.md)
+- Docs: current vs dated ([docs-current-or-dated](../../shared/docs-current-or-dated.md))
+- Low-risk repo (`.mr-size` `risk: low`): commit, push, open MR ([commit-and-ship](../../shared/commit-and-ship.md))
 - This skill lives under `skills/experimental/`
 
 ## Goals

@@ -28,7 +28,7 @@ Find the bet worth a card. Upstream of [`align`](../align/align.md). Ends at a h
 ## Rules
 
 - Human names the outcome. Do not invent evidence; unheard needs are `Assumption:` rows
-- A test round is a loop: at most 3 rounds per session (`rounds=`), per [loop-limits](../../../rules/loop-limits.md). At the cap: stop, report the open tests
+- A test round is a loop: at most 3 rounds per session (`rounds=`), per [loop-limits](../../../shared/loop-limits.md). At the cap: stop, report the open tests
 - No card is created without the explicit yes. A cloud or background host prints the draft and stops
 - Transcripts, notes, and `bet.md` stay uncommitted
 

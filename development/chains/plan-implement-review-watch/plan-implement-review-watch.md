@@ -62,7 +62,7 @@ Starting mid-chain needs that phase's input. Missing → ask once.
 ## 0. Setup
 
 1. Parse args: `development/chains/plan-implement-review/scripts/pir-args.sh "<args>"` → JSON `{phases, ticket, no_plan, implementer, fix_comments, max_rounds, window, cadence, max_time, forever_requested, task}`. Exit 2 (unknown phase, non-contiguous run, bad value) → ask once.
-   - Every loop (watch, deploy, monitor) has an end time: [loop-limits](../../../rules/loop-limits.md). `forever_requested` true → ask the one confirmation there; else defaults.
+   - Every loop (watch, deploy, monitor) has an end time: [loop-limits](../../../shared/loop-limits.md). `forever_requested` true → ask the one confirmation there; else defaults.
    - `ticket` null → plain branch names, commits `<type>: <desc>`.
    - `implementer` null → cheap tier of orchestrator's model family.
 2. Vague term in task → one-line flag: what was said, what it could mean, which you assume.
@@ -87,7 +87,7 @@ Run `write-plan`. `no-plan` → skip; put 5-line inline checklist (scope, steps,
 **Check plan before B.** Review compares code to plan, so wrong plan passes review. Before spawning implementer, compare plan with user's own words and ticket:
 
 - Every user statement about domain (what a term means, what is stored or sent) appears in plan. Nothing contradicts it.
-- Each overloaded term uses glossary meaning ([glossary-overloaded-terms](../../../rules/glossary-overloaded-terms.md)).
+- Each overloaded term uses glossary meaning ([glossary-overloaded-terms](../../../shared/glossary-overloaded-terms.md)).
 - Any decision changing what is stored, sent, or returned → listed under **Needs your OK**.
 
 Mismatch, or anything under Needs your OK → stop, ask, even for local-only runs. Never settle silently in plan rationale.

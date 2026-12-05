@@ -37,7 +37,7 @@ Tier to model slug, spawn call, and CLI profile: [references/implementers.md](re
 
 ## Install
 
-Install: link this folder into your agent's skills dir ([vendor paths](../../../AI-setup/README.md#vendor-paths)).
+Install: link this folder into your agent's skills dir ([vendor paths](../../../repo/ai-setup/README.md#vendor-paths)).
 
 ## Invoke
 
@@ -73,7 +73,7 @@ Optional args:
 | `scripts/triage-comments.sh` | Tags unresolved human threads `simple` (auto-fix) or `hard` (report); unsure is hard; a `?` with a stated fix is simple; `followup` flags Public AI asks |
 | `scripts/ci-failure-tail.sh` | Trimmed log tail of a failed CI job |
 | `scripts/branch-behind.sh` | Behind/ahead and merge-conflict probe without touching the working tree |
-| `scripts/stack-discover.sh` | Rebuilds the open PR/MR stack from the forge by following target-to-source branch links; bottom-up JSON `{target, stack, forks}`; `integrate-plan.sh` uses it when `--stack` is omitted ([source-of-truth](../../../rules/source-of-truth.md)) |
+| `scripts/stack-discover.sh` | Rebuilds the open PR/MR stack from the forge by following target-to-source branch links; bottom-up JSON `{target, stack, forks}`; `integrate-plan.sh` uses it when `--stack` is omitted ([source-of-truth](../../../shared/source-of-truth.md)) |
 | `scripts/integrate-plan.sh` | Plans merge or rebase of the base into the branch (flag, env, repo file, user file, default merge); `--stack` plans only the bottom N (default 3) and lists the rest as `deferred`; never runs it |
 | `scripts/tests/*.test.sh` | Plain-bash tests (temp repos, stubbed `glab`/`gh`); each script also has `--help` |
 

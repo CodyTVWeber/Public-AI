@@ -13,7 +13,7 @@ A skill that maintains a personal growth tracking dashboard — an HTML report s
 
 **1. Install the skill**
 
-Install: link this folder into your agent's skills dir ([vendor paths](../../AI-setup/README.md#vendor-paths)).
+Install: link this folder into your agent's skills dir ([vendor paths](../../repo/ai-setup/README.md#vendor-paths)).
 
 **2. Create your dashboard directory**
 

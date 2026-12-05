@@ -12,7 +12,7 @@ Phase after [`deploy`](../deploy/deploy.md). `deploy` ends when change is live i
 
 | Arg | Default | Meaning |
 |---|---|---|
-| `window=` | `1h` | Monitoring duration; `<n>s\|m\|h\|d`. Always ends: `forever` only per [loop-limits](../../../rules/loop-limits.md) |
+| `window=` | `1h` | Monitoring duration; `<n>s\|m\|h\|d`. Always ends: `forever` only per [loop-limits](../../../shared/loop-limits.md) |
 | `cadence=` | `10m` | Time between ticks |
 | `env=` | `prod` | Environment under watch |
 | `plan=` | none | Path to Monitoring plan (section or doc) |
@@ -88,7 +88,7 @@ A migration loads [`monitor-database`](../monitor-database/monitor-database.md).
 
 ## Monitoring log
 
-Dated doc ([docs-current-or-dated](../../../rules/docs-current-or-dated.md)): `docs/monitor/YYYY-MM-DD-<slug>.md` or repo convention.
+Dated doc ([docs-current-or-dated](../../../shared/docs-current-or-dated.md)): `docs/monitor/YYYY-MM-DD-<slug>.md` or repo convention.
 
 - `log-entry.sh` creates it with `Date:` header, appends entries during run, refuses writes after `## Final`.
 - Commit only after final entry. Correction = separate dated log linking back.

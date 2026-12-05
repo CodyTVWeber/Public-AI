@@ -12,7 +12,7 @@ before/after behavior side by side, instead of just describing it in prose.
   code diff underneath
 - Traces the generated JS by hand (and recommends independent verification) before calling it done
 
-Install: link this folder into your agent's skills dir ([vendor paths](../../AI-setup/README.md#vendor-paths)).
+Install: link this folder into your agent's skills dir ([vendor paths](../../repo/ai-setup/README.md#vendor-paths)).
 
 ## Usage
 

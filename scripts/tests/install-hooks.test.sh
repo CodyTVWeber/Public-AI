@@ -60,7 +60,7 @@ repo10="$TMPROOT/repo10"
 new_repo "$repo10"
 mkdir -p "$repo10/scripts/lint" "$repo10/skills/g"
 cp "$here/../check-privacy.sh" "$here/../lib-privacy.sh" "$here/../install-hooks.sh" "$repo10/scripts/"
-cp "$here/../lint/check-links.sh" "$repo10/scripts/lint/"
+cp "$here/../../shared/check-links.sh" "$repo10/scripts/lint/"
 : > "$repo10/.privacyallow"
 (cd "$repo10" && scripts/install-hooks.sh >/dev/null 2>&1)
 printf '[gone](missing.md)\n' > "$repo10/skills/g/a.md"

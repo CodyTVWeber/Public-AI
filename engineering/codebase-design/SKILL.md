@@ -22,6 +22,6 @@ The clean-code script measures size, nesting, and names. This skill is the judgm
 1. Name the caller and the one job
 2. Write the interface in a few lines. A caller that must know the steps inside is a leak
 3. Put the seam on that interface
-4. A second caller of the same part → lift, per [business-capability-structure](../../rules/business-capability-structure.md)
+4. A second caller of the same part → lift, per [business-capability-structure](../../shared/business-capability-structure.md)
 
 Do not split a module because a file is long. Split when two jobs share an interface, or one interface covers two jobs.

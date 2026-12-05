@@ -5,7 +5,7 @@ Experimental session memory in this folder. Opt-in. Not a `rules/` floor. Load `
 | Path | Kind | Role |
 |---|---|---|
 | `STATE.md` | Current | Architecture, goals, open items, constraints. Rewrite in place. Keep under ~2k tokens |
-| `summaries/YYYY-MM-DD-<slug>.md` | Dated | One session or slice. `Date:` header. Immutable except typos ([docs-current-or-dated](../../rules/docs-current-or-dated.md)) |
+| `summaries/YYYY-MM-DD-<slug>.md` | Dated | One session or slice. `Date:` header. Immutable except typos ([docs-current-or-dated](../../shared/docs-current-or-dated.md)) |
 | `summaries/INDEX.md` | Current | Optional table when the folder is large |
 
 ## Session start
@@ -13,7 +13,7 @@ Experimental session memory in this folder. Opt-in. Not a `rules/` floor. Load `
 1. Read `STATE.md`
 2. Task matches prior work → list or search `summaries/`; read 1–2 files (else the 2–3 with the latest `YYYY-MM-DD-` prefix)
 3. Continue from a named summary. Do not rebuild from transcripts
-4. Research still fetches the default branch ([research-latest-main](../../rules/research-latest-main.md))
+4. Research still fetches the default branch ([research-latest-main](../../repo/guard/research-latest-main.md))
 
 ## During work and session end
 

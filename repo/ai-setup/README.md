@@ -1,6 +1,6 @@
 # Agent setup
 
-Portable global agent rules: density-first, clean-code floor, safe external writes. Rules live in `AGENTS.md`. Each product file only redirects there ([rules/agent-source.md](../rules/agent-source.md)).
+Portable global agent rules: density-first, clean-code floor, safe external writes. Rules live in `AGENTS.md`. Each product file only redirects there ([rules/agent-source.md](../../shared/agent-source.md)).
 
 ## Files
 
@@ -29,7 +29,7 @@ Every skill README links here for installing. Evidence column: `verified` names 
 | Other | `AGENTS.md` | `~/.agents/skills/<name>` | none | Claimed, not verified |
 
 - A skill folder installs by symlink, so repo edits stay live. Skills that ship `scripts/` need the whole folder linked and `chmod +x scripts/*.sh`
-- A product that only reads its own filename gets a redirect file, never a copy of the rules ([agent-source](../rules/agent-source.md))
+- A product that only reads its own filename gets a redirect file, never a copy of the rules ([agent-source](../../shared/agent-source.md))
 
 ## Setup
 

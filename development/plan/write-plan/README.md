@@ -16,7 +16,7 @@ A change that deploys also gets a Monitoring plan ([template](../../ship/monitor
 
 Runtime work carries a **Verification** pyramid (system + api observables, not unit tests), checked by `development/build/verify-change/scripts/check-pyramid.sh`. ATDD and script implementers code against those rows; [`verify-change`](../../build/verify-change/) runs them.
 
-Install: link this folder into your agent's skills dir ([vendor paths](../../../AI-setup/README.md#vendor-paths)).
+Install: link this folder into your agent's skills dir ([vendor paths](../../../repo/ai-setup/README.md#vendor-paths)).
 
 ## Invoke
 

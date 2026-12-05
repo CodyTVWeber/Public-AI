@@ -43,7 +43,7 @@ Examples: [references/examples.md](references/examples.md).
 
 - Generic → Public-AI artifact (rule, skill, script, hook), never host memory. Memory is only for facts that cannot be public and have no repo owner, and then ask first
 - Employer, person, or system-specific → private location (private rules, the work repo's own `AGENTS.md`); memory only when none owns it
-- Never split one learning across both; strip the specifics or keep it private ([PRIVACY](../../PRIVACY.md) when shipping here)
+- Never split one learning across both; strip the specifics or keep it private ([PRIVACY](../PRIVACY.md) when shipping here)
 
 ## 5. Read back, then apply
 

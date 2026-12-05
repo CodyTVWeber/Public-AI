@@ -26,7 +26,7 @@ One slice: one failing test, the least code that passes, repeat.
 | Public only | Call the seam. Do not assert a private function |
 | No test-only production code | Never add an export, flag, or hook only a test calls. Test helpers and fixtures live in the test tree |
 
-Name the test per [test-names](../../rules/test-names.md): group = the seam, case = the slice.
+Name the test per [test-names](../../shared/test-names.md): group = the seam, case = the slice.
 
 A rename that breaks a seam test means the test was on the wrong boundary.
 

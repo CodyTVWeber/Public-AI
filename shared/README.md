@@ -18,7 +18,7 @@ Canonical, repo-independent rules. Copy into any project's `.ai/rules/`, or boot
 | [agent-neutral-names.md](agent-neutral-names.md) | Name generic assets for the job, not a vendor. | review |
 | [agent-source.md](agent-source.md) | Edit `AGENTS.md` only. Vendor files redirect there. | review |
 | [small-mrs.md](small-mrs.md) | One concern per MR; app, support, and docs sized apart; stack within one ticket, safest first. | `check-mr-size-app.sh`, `check-mr-size-support.sh`, `check-mr-size-docs.sh`, `post-git-check.sh` (size note after a commit) |
-| [research-latest-main.md](research-latest-main.md) | Research from the fetched default branch. | `scripts/guard/research-ref.sh` |
+| [../repo/guard/research-latest-main.md](../repo/guard/research-latest-main.md) | Research from the fetched default branch. | `scripts/guard/research-ref.sh` |
 | [glossary-overloaded-terms.md](glossary-overloaded-terms.md) | One glossary entry per term with two meanings; list misleading code names. | review, plan check |
 | [scripting-languages.md](scripting-languages.md) | Scripts are Bash or JavaScript; deps pinned and locked. | `scripts/lint/check-languages.sh` (git `pre-commit`) |
 | [db-outcome-tests.md](db-outcome-tests.md) | Database tests query after every migration; not one migration file quote. | `scripts/lint/check-db-outcome.sh` (git `pre-commit`, CI) |
@@ -35,7 +35,7 @@ Canonical, repo-independent rules. Copy into any project's `.ai/rules/`, or boot
 
 `conversation/` holds [examples.md](conversation/examples.md), [teaching-mode.md](conversation/teaching-mode.md), [external-system-writes.md](conversation/external-system-writes.md) — same enforcement: agent judgment.
 
-`repo/setup-repo/assets/rules/` mirrors top-level rules and `rules/conversation/` for installation. `scripts/lint/check-copies.sh` fails on drift (pairs listed in `scripts/lint/copies.list`); `--fix` copies here → there.
+`repo/setup-repo/assets/rules/` mirrors top-level rules and `shared/conversation/` for installation. `repo/setup-repo/scripts/check-copies.sh` fails on drift (pairs listed in `repo/setup-repo/scripts/copies.list`); `--fix` copies here → there.
 - [avoid-approval-commands](avoid-approval-commands.md) — commands and names that prompt; use the alternative
 - [density](density.md) — thinking, AI files, replies: fewest tokens that still pick the action
 - [commit-and-ship](commit-and-ship.md) — commit, push, MR by default; merge in low-risk repos

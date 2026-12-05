@@ -7,7 +7,7 @@ new_tmp
 repo="$TMPROOT/repo"
 new_repo "$repo"
 mkdir -p "$repo/scripts/lint"
-cp "$here/../lint/check-languages.sh" "$repo/scripts/lint/"
+cp "$here/../../shared/check-languages.sh" "$repo/scripts/lint/"
 tool="$repo/scripts/lint/check-languages.sh"
 printf 'x\n' > "$repo/seed.txt"
 git -C "$repo" add -A

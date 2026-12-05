@@ -70,7 +70,7 @@ Tier to model slug, spawn call, and CLI profile per host: [references/implemente
 | `plan-builder` | `self` | `self` = orchestrator; or profile id |
 | `max-rounds` | `3` | Implement attempts (not review count alone) |
 | `phases=` · `plan-only` / `implement-only` / `review-only` / `verify-only` | `plan,implement,review` | Contiguous run of `align`, `ticket` (optional), `plan`, `implement`, `review`, `verify`, `watch`, `deploy`, `monitor` (+ loop keys below). Aliases (`apir`, `apirw`, `apirvw`, `apirvwdm`, `atpir`, `atpirw`, `atpirvwdm`, `pi`, `ir`, `pir`, `pirvw`, …) in [plan-implement-review-watch](../plan-implement-review-watch/) |
-| `max-time=` | null → skill default | `<n>s\|m\|h\|d` or `forever`; needs `watch` or `deploy` phase. End times and `forever` twice: [loop-limits](../../../rules/loop-limits.md) |
+| `max-time=` | null → skill default | `<n>s\|m\|h\|d` or `forever`; needs `watch` or `deploy` phase. End times and `forever` twice: [loop-limits](../../../shared/loop-limits.md) |
 | `window=` · `cadence=` | null → monitor defaults | `<n>s\|m\|h\|d`; `window=forever` as `max-time`; needs `monitor` phase |
 | (`forever_requested`) | `false` | `true` when `max-time` or `window` is `forever`; orchestrator then asks once to confirm |
 
@@ -110,7 +110,7 @@ State: `development/chains/plan-implement-review/scripts/pir-state.sh init --top
 }
 ```
 
-- `forever_original` / `forever_confirmed`: the two `forever` statements ([loop-limits](../../../rules/loop-limits.md)); `status` → `forever_ok`.
+- `forever_original` / `forever_confirmed`: the two `forever` statements ([loop-limits](../../../shared/loop-limits.md)); `status` → `forever_ok`.
 
 - `phases`: parsed run phases, set after init. `started_phases`: grown by `pir-state.sh start <phase>` on phase entry. `pir-state.sh pending` → JSON array of `phases` not yet started; non-empty means the run is unfinished.
 - `subagent_id`: host background-agent id (resume with it). `session_id`: CLI/host session id.

@@ -8,7 +8,7 @@ If the work came from a **tracker task** (e.g. Asana), post one Implement rN com
 
 ## Install
 
-Install: link this folder into your agent's skills dir ([vendor paths](../../../AI-setup/README.md#vendor-paths)).
+Install: link this folder into your agent's skills dir ([vendor paths](../../../repo/ai-setup/README.md#vendor-paths)).
 
 ## Invoke
 

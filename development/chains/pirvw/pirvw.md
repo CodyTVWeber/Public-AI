@@ -6,4 +6,4 @@ argument-hint: "<task> [ticket=X] [no-plan] [fix-comments=simple|yes|no] [max-ti
 
 # pirvw
 
-Alias. Load `plan-implement-review-watch` with `phases=plan,implement,review,verify,watch` + user args. Follow unchanged. End times: [loop-limits](../../../rules/loop-limits.md).
+Alias. Load `plan-implement-review-watch` with `phases=plan,implement,review,verify,watch` + user args. Follow unchanged. End times: [loop-limits](../../../shared/loop-limits.md).

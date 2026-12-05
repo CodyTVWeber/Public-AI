@@ -22,7 +22,7 @@ Route is PR Proof. Evidence kinds come from stdout `evidence` (for example `imag
 Render the changed screens, run the scripts, then judge what they cannot see. Procedure: [ui-issues](references/ui-issues.md).
 
 1. `development/shared/ui/scripts/ui-capture.mjs <url>... --out <dir> --viewport <each plan viewport> --scheme both` from the project under test. Exit 4 → print its install hint on the PR; skip the pass, never vendor Playwright
-2. Script findings stand as emitted ([deterministic-checks](../../../rules/deterministic-checks.md))
+2. Script findings stand as emitted ([deterministic-checks](../../../shared/deterministic-checks.md))
 3. AI judgment on the PNGs against the plan's **Design** section at its fidelity, [ui-interaction](../../shared/ui-interaction/ui-interaction.md), [ui-craft](../../shared/ui-craft/ui-craft.md), the [cheat sheet](../../shared/ui/references/interface-cheatsheet.md), and the design-system rule
 4. PR gets a **UI issues** list (severity `bug` or `suggestion`). Never fix here. A `bug` → verify-round back to Implement ([verify-change](../verify-change/verify-change.md) Chain)
 

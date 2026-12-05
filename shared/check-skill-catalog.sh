@@ -130,7 +130,7 @@ check_bundles() {
       if ! grep -qxF "$name" "$work/skills"; then fail "bundle $bundle names an unknown skill: $name"; fi
     done < <(jq -r --arg b "$bundle" '.bundles[$b].skills // [] | .[]' "$manifest")
     while IFS= read -r rule; do
-      if [ ! -f "$root/rules/$rule" ]; then fail "bundle $bundle names a missing rule: $rule"; fi
+      if [ ! -f "$root/shared/$rule" ] && [ ! -f "$root/repo/setup-repo/assets/rules/$rule" ]; then fail "bundle $bundle names a missing rule: $rule"; fi
     done < <(jq -r --arg b "$bundle" '.bundles[$b].rules // [] | .[]' "$manifest")
   done < <(jq -r '.bundles // {} | keys[]' "$manifest")
 }

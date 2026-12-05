@@ -12,7 +12,7 @@ Applies to all agent output: chat replies, drafts, PR descriptions. Extends [ema
 - Nested outline, 1–4 layers
 - Layer 1: `1. **Label.**`. Layers 2–4: indented bullets. Layer 4 rare.
 - "More outline" = deeper nesting, not more bullets or words
-- Labels shortest up top, specifics in leaves: [outline-hierarchy](../../rules/outline-hierarchy.md)
+- Labels shortest up top, specifics in leaves: [outline-hierarchy](../../shared/outline-hierarchy.md)
 - One idea per line. Distinctions → sub-bullets, never dense paragraph
 
 ## Word economy

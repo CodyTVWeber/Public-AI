@@ -20,5 +20,5 @@ Human-source path of [`intake`](../SKILL.md): any text, file, `monitor` final re
 ## Rules
 
 - No ticket and no comment without the explicit yes. A cloud or background host prints the draft and stops
-- Read-back is a loop: at most 3 rounds (`rounds=`) per batch ([loop-limits](../../../rules/loop-limits.md)), then stop and report the open cards
+- Read-back is a loop: at most 3 rounds (`rounds=`) per batch ([loop-limits](../../../shared/loop-limits.md)), then stop and report the open cards
 - Source text, reports, and `triage.md` stay uncommitted

@@ -1,4 +1,4 @@
-Human-facing tone and structure for every channel: [rules/conversation.md](../../../../rules/conversation.md). This file is only the PR/MR section contract (`check-pr-body.sh`).
+Human-facing tone and structure for every channel: [rules/conversation.md](../../../../shared/conversation.md). This file is only the PR/MR section contract (`check-pr-body.sh`).
 
 ## What changed
 
@@ -51,7 +51,7 @@ d=$(mktemp -d) && git clone -q --branch feat/slug https://forge.example/org/repo
 - **Look hard:** `<file:line>` `<why it is tricky or risky>` (list every hunk that deserves care)
 - **Skim:** `<mechanical, generated, renamed or moved files>`
 - **Not in this change:** `<what a reviewer might expect but is deliberately left out, and where it goes>`
-- **Stack:** `<stands alone | link the parent and child PR/MR; never list the stack>` ([source-of-truth](../../../../rules/source-of-truth.md))
+- **Stack:** `<stands alone | link the parent and child PR/MR; never list the stack>` ([source-of-truth](../../../../shared/source-of-truth.md))
 - **Decisions to check:** `<the judgment calls where you want a second opinion>`
 
 ## Build

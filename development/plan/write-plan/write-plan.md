@@ -15,7 +15,7 @@ AI-agnostic: any agent that can edit files and run git, `gh` or `glab`. Helpers:
 - User asks to "make a plan", "write a plan doc", `/write-plan`, `/plan`
 - Before multi-step work that should leave a durable record
 - Phase A of **plan-implement-review** (plan builder role)
-- [delegate-work](../../../rules/delegate-work.md) hands a plan here when it is more than a tiny note
+- [delegate-work](../../../shared/delegate-work.md) hands a plan here when it is more than a tiny note
 
 Not for one-off bug fixes or already-finished work. After the plan exists, hand off with [`implement`](../../build/implement/implement.md) (that skill spawns; it does not write).
 
@@ -87,7 +87,7 @@ Before writing any plan file, leave the current feature branch and start clean. 
   - Out of scope
 - Grep or confirm every file, symbol, table, or route named. Unsure → say so in the plan. Never invent paths
 - Dense: tables over prose; no filler
-- Slice tables hold scope and intent only: no PR/MR ids, counts, or status; link, never copy ([source-of-truth](../../../rules/source-of-truth.md))
+- Slice tables hold scope and intent only: no PR/MR ids, counts, or status; link, never copy ([source-of-truth](../../../shared/source-of-truth.md))
 
 ## 1a. Monitoring plan (changes that deploy)
 
@@ -121,13 +121,13 @@ Cut the work into conceptual slices here, before code. [`implement`](../../build
 | Column | Content |
 | --- | --- |
 | Name | kebab-case, unique |
-| Concept | The one behavior or seam it lands: thin vertical path or natural seam ([small-mrs](../../../rules/small-mrs.md#how-to-keep-it-small)) |
+| Concept | The one behavior or seam it lands: thin vertical path or natural seam ([small-mrs](../../../shared/small-mrs.md#how-to-keep-it-small)) |
 | Est. size | Rough changed lines and files per budget check (app, support, docs) |
 | Depends on | Slice names, or `none` |
 | Owned paths | Globs when known, else `TBD` |
 
 - Concept picks the cut; the estimate only checks it. Estimate over a warn budget → cut again
-- Each slice = one commit- or MR-sized unit. Order safest first ([Stacks](../../../rules/small-mrs.md#stacks-one-ticket-safest-first)); `Depends on` fixes the order
+- Each slice = one commit- or MR-sized unit. Order safest first ([Stacks](../../../shared/small-mrs.md#stacks-one-ticket-safest-first)); `Depends on` fixes the order
 - Small work: one row
 
 ## 2. Commit, push, PR

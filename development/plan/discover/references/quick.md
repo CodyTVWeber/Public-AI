@@ -26,7 +26,7 @@ A salesperson taking an order: short, warm, fast. It must feel smooth.
 | Turn speed | No tool calls or long reasoning between turns; only an order-sheet update |
 | Moves | Repeat back, offer two options, confirm |
 | Adapt | Never re-ask a filled slot. Barge-in allowed; the interruption counts as the answer |
-| End | All slots full, or the human says "that's it". Time cap `max-time=` (default `20m`, [loop-limits](../../../../rules/loop-limits.md)) |
+| End | All slots full, or the human says "that's it". Time cap `max-time=` (default `20m`, [loop-limits](../../../../shared/loop-limits.md)) |
 | Close | Chunked read-back; a yes per chunk |
 
 - Voice tool: the host's own. It needs two capabilities: speak at a set rate, and listen with barge-in. This repo ships no voice code

@@ -6,16 +6,16 @@ usage() {
 Usage: scripts/install-hooks.sh [-h|--help]
 
 Installs git hooks (once per clone):
-  pre-commit   scripts/check-privacy.sh            (staged content and file names), then
+  pre-commit   repo/check-privacy.sh            (staged content and file names), then
                scripts/clean-code/check-clean-code.sh when present, else
                repo/setup-repo/assets/scripts/check-clean-code.sh (the canonical copy; it also
                runs the code-quality analyzer in --staged mode), then
-               scripts/lint/check-languages.sh --staged when present (Bash or JavaScript only), then
-               scripts/lint/check-db-outcome.sh --staged when present (no single migration file quotes in tests), then
-               scripts/lint/check-skill-catalog.sh when present (skill names match the catalog), then
-               scripts/lint/check-links.sh when present (relative markdown links under skills/ and rules/ resolve)
-  commit-msg   scripts/check-privacy.sh --message  (the commit message)
-  pre-push     scripts/check-privacy.sh --range auto (added lines, names, messages and binaries of the
+               shared/check-languages.sh --staged when present (Bash or JavaScript only), then
+               shared/check-db-outcome.sh --staged when present (no single migration file quotes in tests), then
+               shared/check-skill-catalog.sh when present (skill names match the catalog), then
+               shared/check-links.sh when present (relative markdown links under domain trees resolve)
+  commit-msg   repo/check-privacy.sh --message  (the commit message)
+  pre-push     repo/check-privacy.sh --range auto (added lines, names, messages and binaries of the
                commits being pushed; blocks on findings), then the app, support, and docs MR size checks
                (check-mr-size-app.sh, check-mr-size-support.sh, check-mr-size-docs.sh beside
                scripts/clean-code/check-mr-size.sh when that tree exists, else under
@@ -39,7 +39,7 @@ esac
 
 root="$(git rev-parse --show-toplevel 2>/dev/null)" || { echo "install-hooks: not a git repo" >&2; exit 3; }
 cd "$root"
-[ -f scripts/check-privacy.sh ] || { echo "install-hooks: scripts/check-privacy.sh missing" >&2; exit 3; }
+[ -f repo/check-privacy.sh ] || { echo "install-hooks: repo/check-privacy.sh missing" >&2; exit 3; }
 hooks_dir="$(git rev-parse --git-path hooks)"
 mkdir -p "$hooks_dir"
 hooks_path_cfg="$(git config core.hooksPath || true)"
@@ -52,7 +52,7 @@ MARK='# managed-by: scripts/install-hooks.sh'
 
 install_hook() {
   local name="$1" body="$2" path="$hooks_dir/$1"
-  if [ -e "$path" ] && ! grep -Fq "$MARK" "$path" && ! grep -Fq 'scripts/check-privacy.sh' "$path"; then
+  if [ -e "$path" ] && ! grep -Fq "$MARK" "$path" && ! grep -Fq 'check-privacy.sh' "$path"; then
     if [ -e "$path.bak" ]; then
       echo "install-hooks: foreign $name hook exists and $name.bak is taken; move one aside" >&2
       exit 3
@@ -73,20 +73,20 @@ HOOK
   echo "installed $path"
 }
 
-PRE_COMMIT_BODY='"$root/scripts/check-privacy.sh" || exit $?
+PRE_COMMIT_BODY='"$root/repo/check-privacy.sh" || exit $?
 clean_code="$root/scripts/clean-code/check-clean-code.sh"
 [ -x "$clean_code" ] || clean_code="$root/repo/setup-repo/assets/scripts/check-clean-code.sh"
 [ -x "$clean_code" ] && { "$clean_code" || exit $?; }
-languages="$root/scripts/lint/check-languages.sh"
+languages="$root/shared/check-languages.sh"
 [ -x "$languages" ] && { "$languages" --staged || exit $?; }
-db_outcome="$root/scripts/lint/check-db-outcome.sh"
+db_outcome="$root/shared/check-db-outcome.sh"
 [ -x "$db_outcome" ] && { "$db_outcome" --staged || exit $?; }
-catalog="$root/scripts/lint/check-skill-catalog.sh"
+catalog="$root/shared/check-skill-catalog.sh"
 [ -x "$catalog" ] && { "$catalog" || exit $?; }
-links="$root/scripts/lint/check-links.sh"
+links="$root/shared/check-links.sh"
 [ -x "$links" ] && { "$links" || exit $?; }'
-COMMIT_MSG_BODY='"$root/scripts/check-privacy.sh" --message "$1" || exit $?'
-PRE_PUSH_BODY='"$root/scripts/check-privacy.sh" --range auto || exit $?
+COMMIT_MSG_BODY='"$root/repo/check-privacy.sh" --message "$1" || exit $?'
+PRE_PUSH_BODY='"$root/repo/check-privacy.sh" --range auto || exit $?
 size_dir="$root/scripts/clean-code"
 [ -x "$size_dir/check-mr-size.sh" ] || size_dir="$root/repo/setup-repo/assets/scripts"
 ran=0
@@ -102,7 +102,7 @@ if [ "$ran" -eq 0 ] && [ -x "$size_dir/check-mr-size.sh" ]; then
   [ $? -eq 1 ] && exit 1
 fi'
 
-chmod +x scripts/check-privacy.sh
+chmod +x repo/check-privacy.sh
 install_hook pre-commit "$PRE_COMMIT_BODY"
 install_hook commit-msg "$COMMIT_MSG_BODY"
 install_hook pre-push "$PRE_PUSH_BODY"

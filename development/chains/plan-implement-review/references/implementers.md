@@ -28,7 +28,7 @@ Persist `subagent_id` (agent) and/or `session_id` (script) with `scripts/pir-sta
 |---|---|---|---|---|---|
 | Cursor/Grok | Task `cursor-grok-4.6-medium` | Task `composer-2.5` | `spawn_subagent` with `model`, `background: true`, `description: "[implementer] <topic> rN"`, `capability_mode` allowing edit + git | `spawn_subagent` + `resume_from: <subagent_id>`, same slug. Model switch fails with `MODEL_SWITCH_INCOMPATIBLE_AGENT` | `~/.grok/skills/` |
 | Claude | Sonnet or Opus | Haiku | Background agent / Task with model `haiku` | Resume the same agent | `~/.claude/skills/` |
-| Other | host's strongest | host's cheapest | host subagent API | same agent id | per host; [AI-setup](../../../../AI-setup/README.md) |
+| Other | host's strongest | host's cheapest | host subagent API | same agent id | per host; [AI-setup](../../../../repo/ai-setup/README.md) |
 
 - Host cannot set effort on spawn → put `reasoning_effort: <tier effort>` in the agent prompt
 - Orchestrator model unknown → cheapest installed tier row; none → `run-implementer.sh`

@@ -2,7 +2,7 @@
 
 Nested-outline output shape for all agent output: chat, drafts, PR descriptions. Word economy, plain voice, rejected patterns, handoff rules, and a self-check backed by [email-style](../email-style/)'s lint.
 
-Install: link this folder into your agent's skills dir ([vendor paths](../../AI-setup/README.md#vendor-paths)).
+Install: link this folder into your agent's skills dir ([vendor paths](../../repo/ai-setup/README.md#vendor-paths)).
 
 ## Invoke
 

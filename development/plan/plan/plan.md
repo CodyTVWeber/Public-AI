@@ -8,4 +8,4 @@ argument-hint: "<task>"
 
 Alias. Load `write-plan` with user args. Follow unchanged.
 
-[delegate-work](../../../rules/delegate-work.md) may hand a plan here. Then `implement` spawns workers.
+[delegate-work](../../../shared/delegate-work.md) may hand a plan here. Then `implement` spawns workers.

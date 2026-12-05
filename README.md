@@ -37,11 +37,11 @@ Stage manuals and every other name: [CATALOG.md](CATALOG.md).
 | This turn in another npm repo | `npm i -D public-ai-sync`, then [wire the consumer](packages/public-ai-sync/README.md#wire-a-consumer) |
 | Tracked copies / local profile / no npm | `repo/setup-repo/scripts/detect-repo.sh <repo>`, then `bootstrap.sh <repo>` |
 
-Operator manual: [AGENTS.md](AGENTS.md). Rules: [rules/](rules/README.md). Glossary: [docs/glossary.md](docs/glossary.md).
+Operator manual: [AGENTS.md](AGENTS.md). Rules: [rules/](shared/README.md). Glossary: [docs/glossary.md](docs/glossary.md).
 
 ## Skills
 
-Grouped by domain ([skills-tree](rules/skills-tree.md), parent [business-capability-structure](rules/business-capability-structure.md)). Class per skill: [CATALOG.md](CATALOG.md).
+Grouped by domain ([skills-tree](shared/skills-tree.md), parent [business-capability-structure](shared/business-capability-structure.md)). Class per skill: [CATALOG.md](CATALOG.md).
 
 | Group | Does |
 |---|---|

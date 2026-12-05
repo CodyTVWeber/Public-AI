@@ -2,7 +2,7 @@
 
 Polished single-file HTML decks that lead with problem, proof, solution and back every claim with data. Pure CSS and SVG; one theme block to rebrand.
 
-Install: link this folder into your agent's skills dir ([vendor paths](../../AI-setup/README.md#vendor-paths)).
+Install: link this folder into your agent's skills dir ([vendor paths](../../repo/ai-setup/README.md#vendor-paths)).
 
 ## Invoke
 

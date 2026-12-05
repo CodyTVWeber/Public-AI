@@ -8,7 +8,7 @@ argument-hint: "[plan path or ticket]"
 
 Spawn workers. Do not write the product.
 
-Lead hands off here ([delegate-work](../../../rules/delegate-work.md)). Workers edit, test, commit, push, **ensure PR exists** (create only if none).
+Lead hands off here ([delegate-work](../../../shared/delegate-work.md)). Workers edit, test, commit, push, **ensure PR exists** (create only if none).
 
 - AI-agnostic: any agent that edits files and runs `git`, `gh` or `glab`.
 - Helpers: `development/chains/plan-implement-review/scripts/` (repo-root-relative). Each has `--help`.
@@ -38,7 +38,7 @@ Default: one worker per role the plan names (`feature`; plus `atdd` / `script` w
 
 Host cannot spawn → `development/chains/plan-implement-review/scripts/run-implementer.sh`. Still not inline.
 
-Tiny lead writes stay in [delegate-work](../../../rules/delegate-work.md). They are not this skill.
+Tiny lead writes stay in [delegate-work](../../../shared/delegate-work.md). They are not this skill.
 
 ## When to use
 

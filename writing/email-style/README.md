@@ -2,7 +2,7 @@
 
 Draft outbound email in a plain, scannable business voice: nested outline, delta only, light source tags, document-shaped asks. Never sends; drafts are files awaiting a go-ahead.
 
-Install: link this folder into your agent's skills dir ([vendor paths](../../AI-setup/README.md#vendor-paths)).
+Install: link this folder into your agent's skills dir ([vendor paths](../../repo/ai-setup/README.md#vendor-paths)).
 
 ## Invoke
 

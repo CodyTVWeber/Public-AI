@@ -1,6 +1,6 @@
 # Ship
 
-Watch the pull request, the deploy, then the deployed result. That result is the next input. Every loop has an end time: [loop-limits](../../rules/loop-limits.md).
+Watch the pull request, the deploy, then the deployed result. That result is the next input. Every loop has an end time: [loop-limits](../../shared/loop-limits.md).
 
 | Skill | Does |
 |---|---|

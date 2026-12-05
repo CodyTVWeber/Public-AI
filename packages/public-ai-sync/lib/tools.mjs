@@ -12,13 +12,13 @@ export const TOOLS = {
   lint: "scripts/lint/lint-clean-code.sh",
   "check-languages": "scripts/lint/check-languages.sh",
   "check-db-outcome": "scripts/lint/check-db-outcome.sh",
-  "check-copies": "scripts/lint/check-copies.sh",
+  "check-copies": "repo/setup-repo/scripts/check-copies.sh",
   "check-duplicates": "scripts/lint/check-duplicates.sh",
   "check-skill-catalog": "scripts/lint/check-skill-catalog.sh",
   "check-1k-cross": "scripts/lint/check-1k-cross.sh",
   "verdict-parse": "scripts/lint/verdict-parse.sh",
   "code-quality": "repo/setup-repo/assets/scripts/code-quality-check.sh",
-  privacy: "scripts/check-privacy.sh",
+  privacy: "repo/check-privacy.sh",
   "install-hooks": "scripts/install-hooks.sh",
 };
 

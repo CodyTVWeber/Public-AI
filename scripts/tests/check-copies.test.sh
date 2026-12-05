@@ -6,7 +6,7 @@ new_tmp
 
 tree="$TMPROOT/tree"
 mkdir -p "$tree/scripts/lint" "$tree/rules" "$tree/mirror/rules" "$tree/mirror/scripts"
-cp "$here/../lint/check-copies.sh" "$tree/scripts/lint/"
+cp "$here/../../repo/setup-repo/scripts/check-copies.sh" "$tree/scripts/lint/"
 sync="$tree/scripts/lint/check-copies.sh"
 printf 'rules/*.md\tmirror/rules/\n!rules/README.md\nscripts/tool.sh\tmirror/scripts/tool.sh\n' > "$tree/scripts/lint/copies.list"
 

@@ -2,7 +2,7 @@
 
 One turn of the flywheel, and shorter ranges over the same stages: align, plan, implement, review, verify, watch, deploy, monitor.
 
-Every watch, deploy, and monitor loop has an end time: [loop-limits](../../rules/loop-limits.md).
+Every watch, deploy, and monitor loop has an end time: [loop-limits](../../shared/loop-limits.md).
 
 | Skill | Does |
 |---|---|

@@ -21,8 +21,8 @@ case "${1:-}" in
   *) usage >&2; exit 2 ;;
 esac
 
-root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-list="$root/scripts/lint/copies.list"
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
+list="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/copies.list"
 [ -f "$list" ] || { echo "check-copies: missing $list" >&2; exit 2; }
 
 drift=()

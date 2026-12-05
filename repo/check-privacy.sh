@@ -79,7 +79,7 @@ TICKET_EXEMPT="$(exempt_for ticket)"
 
 BINARY_ALLOW_FILE=".privacyallow-binaries"
 BINARY_EXT='png|jpg|jpeg|gif|webp|pdf|zip|gz|ico|mov|mp4|docx|xlsx'
-SELF_EXCLUDE='^(scripts/check-privacy\.sh|\.privacyallow)$'
+SELF_EXCLUDE='^(repo/check-privacy\.sh|\.privacyallow)$'
 KNOWN_TOKENS='(SHA|UTF|ISO|AES|RSA|HMAC|ECDSA|PBKDF|CRC|HTTP|TLS|SSL|IPV|IEEE|RFC|BCP|CVE|CWE|GPT|COVID|WCAG|UTC|GMT|PEP|JEP|ASCII|ISBN|ISSN|PDF|AC)-[0-9]+'
 STD_TOKENS="${KNOWN_TOKENS/GPT|/}"
 CSS_UNITS='(rem|em|px|vh|vw|vmin|vmax|ch|ex|pt|pc|cm|mm|in|fr|deg|ms|s|%)'
