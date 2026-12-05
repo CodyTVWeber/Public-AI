@@ -144,6 +144,14 @@ test('exit 1 without acceptance criteria', () => {
   assert.equal(r.status, 1);
 });
 
+test('includes bug writeup when bug.md exists', () => {
+  const dir = topic();
+  writeFileSync(join(dir, 'bug.md'), '# Bug: save drops\n\n## Issue description\n\nSave drops the row.\n');
+  const out = JSON.parse(run([dir, '--attribution', 'x']).stdout);
+  rmSync(dir, { recursive: true });
+  assert.match(out.body, /## Bug\n\n## Issue description\n\nSave drops the row\./);
+});
+
 test('usage exits', () => {
   assert.equal(run([]).status, 2);
   assert.equal(run(['--bogus']).status, 2);

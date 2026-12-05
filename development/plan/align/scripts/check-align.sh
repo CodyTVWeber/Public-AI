@@ -12,6 +12,7 @@ Checks
   placeholder         no {{...}} fill-in left
   ac-number           spec acceptance criteria are `- AC-N: text`, numbered 1..n in order, at least one
   unit-layer, bad-layer, no-table  Verification pyramid (check-pyramid.sh on spec.md)
+  bug-writeup       bug.md present → check-bug-writeup.sh (headings, Recreate)
   question-unmarked   open questions start `- (blocking)` or `- (non-blocking)`
   design-authority    design source rows use exact | partial | reference
   task-too-long       alignment Task is at most 5 lines
@@ -82,6 +83,16 @@ check_pyramid() {
   while IFS="$TAB" read -r rule detail; do
     [[ -n "$rule" ]] || continue
     v "$rule" spec.md 0 "$detail"
+  done < <(jq -r '.violations[]? | [.rule, .detail] | @tsv' <<<"$raw")
+}
+
+check_bug() {
+  local tool="$here/../../../intake/scripts/check-bug-writeup.sh" raw rule detail
+  [[ -f "$tool" ]] || return 0
+  raw="$(bash "$tool" "$DIR/bug.md" 2>/dev/null || true)"
+  while IFS="$TAB" read -r rule detail; do
+    [[ -n "$rule" ]] || continue
+    v bug-writeup bug.md 0 "$detail"
   done < <(jq -r '.violations[]? | [.rule, .detail] | @tsv' <<<"$raw")
 }
 
@@ -216,7 +227,7 @@ run_checks() {
     check_design
   }
   [[ -f "$DIR/glossary.md" ]] && check_headings glossary.md "${GLOSSARY_HEADINGS[@]}"
-  [[ -f "$DIR/alignment.md" ]] && { check_headings alignment.md "${ALIGNMENT_HEADINGS[@]}"; check_questions alignment.md; check_alignment; }
+  [[ -f "$DIR/alignment.md" ]] && { check_headings alignment.md "${ALIGNMENT_HEADINGS[@]}"; check_questions alignment.md; check_alignment; [[ -f "$DIR/bug.md" ]] && check_bug; }
   [[ -f "$DIR/spec.md" && -f "$DIR/glossary.md" ]] && check_terms
   while IFS= read -r f; do check_adr_fields "$f"; done < <(adr_files)
   while IFS= read -r f; do check_placeholders "$f"; check_links "$f"; done < <(find "$DIR" -name '*.md' | sort)

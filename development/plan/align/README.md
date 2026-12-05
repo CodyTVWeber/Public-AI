@@ -23,7 +23,7 @@ Symlink or copy this directory into the agent's skills folder. `SKILL.md` points
 | Path | Holds |
 |---|---|
 | `align.md` | playbook |
-| `assets/templates/` | `spec.md`, `adr.md`, `glossary.md`, `alignment.md` with `{{fill-ins}}` |
+| `assets/templates/` | `spec.md`, `adr.md`, `glossary.md`, `alignment.md` with `{{fill-ins}}`. `bug` kind uses intake `bug.md` |
 | `scripts/` | `assess.sh`, `find-related-docs.sh`, `new-doc.sh`, `check-align.sh`, `tests/` |
 
 Run all tests: `repo/run-all.sh` in the repo root.

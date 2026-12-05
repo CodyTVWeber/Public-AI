@@ -93,6 +93,7 @@ The gate covers commit-like and push-like commands per the guard row. Not caught
 - Every loop has an end time; unbounded only after `forever` twice: [loop-limits](shared/loop-limits.md)
 - Business-capability tree: top folders are spoken domains; nested folders inherit that context. Same part, 2 consumers → lift guideline into `shared/`; 3 → near-hard. No depth cap; a crowded folder → group deeper. Growing `shared/` is a smell; extract a generic kit (design system or other) once it has a shape. Agents lift, never sink: [business-capability-structure](shared/business-capability-structure.md)
 - Tests: suite shape, branch coverage, boundary values, speed: [tests](shared/tests.md). Group by the thing under test; short case names: [test-names](shared/test-names.md)
+- Bug tasks: reproduce, record the writeup and Evidence, read that before a fix, re-run at verify: [bug-repro](shared/bug-repro.md)
 - Verify every change on every system this agent can reach. Run tests and builds. Published artifacts: each registry serves that version. Deploys: the live system. Report evidence, not "done"
 - Scripts are Bash or JavaScript: [scripting-languages](shared/scripting-languages.md)
 - Commit, push, open MR by default; merge in low-risk repos: [commit-and-ship](shared/commit-and-ship.md)

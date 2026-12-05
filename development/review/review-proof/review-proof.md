@@ -32,6 +32,7 @@ Judge by eye what scripts can't:
 | Proof | Result or stdout missing |
 | Edge | Edge function has no re-runnable script in Proof |
 | Try it | No clone-and-run block for `try-it.sh`, a block over 15 lines or with a placeholder, a localhost URL assuming a running app, or a step that omits the action or the expected sight |
+| Bug repro | Writeup Evidence unread, or the re-run still shows the intake actual outcome |
 
 - Open every image. Play every video. Judge by eye, not filenames
 - Any fail → `fix required`. Missing proof for a runtime change = bug-severity finding

@@ -11,12 +11,12 @@ Turn agreed align docs into one tracker ticket, once. Runs after [`align`](../al
 ## Steps
 
 1. **Exists?** `scripts/find-ticket.sh --dir <topic dir> [--ticket T]`. Exit 0 (`found`) → report `{ticket, source}`, stop. Sources: arg, branch name (`[A-Z]+-[0-9]+` or `#N`), filled `Ticket:` line in `alignment.md`
-2. **Draft.** `scripts/draft-ticket.mjs <topic dir> --agent <name> --user <handle>` → `{title, body, labels?}`. Exit 3 → stop, say why (not `Aligned: yes`, or a `(blocking)` question open); back to `align`
+2. **Draft.** `scripts/draft-ticket.mjs <topic dir> --agent <name> --user <handle>` → `{title, body, labels?}`. Exit 3 → stop, say why (not `Aligned: yes`, or a `(blocking)` question open); back to `align`. `bug.md` present → body includes that writeup
 3. **Tracker.** `scripts/detect-tracker.sh` → `{tracker, how}`. Override: env `AI_TRACKER` or `git config ai.tracker`. Wrong or `none` → ask once which
 4. **Show and ask.** Print title, labels, body. Ask for an explicit yes. **End the turn**
    - No human this turn (cloud, background host) → print the draft, stop. Never create
    - Edits → redraft from the docs; change docs, not the output
-5. **Create** per the table. Body keeps the attribution first line. Never hardcode org, project key, or host: take them from the human, repo config, or the CLI's own context
+5. **Create** per the table. Body keeps the attribution first line. Never hardcode org, project key, or host: take them from the human, repo config, or the CLI's own context. Bug: attach Evidence media (screenshot, video) to the ticket; URLs stay in the writeup table ([bug-repro](../../../shared/bug-repro.md))
 6. **Write back.** Add `Ticket: <key or URL>` under `## Status` in `alignment.md`. `write-plan` and `implement` read it for branch names and commit subjects
 7. Report the key or URL
 
@@ -45,7 +45,7 @@ Each prints JSON, has `--help`. Exit 0 ok, 1 check failed, 2 usage, 3 preconditi
 | Script | Use |
 |---|---|
 | `scripts/find-ticket.sh [--ticket T] [--branch B] [--dir D]` | `{found, ticket, source}`; exit 1 when none |
-| `scripts/draft-ticket.mjs <topic dir> [--attribution T] [--markdown]` | `{title, body, labels?}` from `alignment.md` + `spec.md` |
+| `scripts/draft-ticket.mjs <topic dir> [--attribution T] [--markdown]` | `{title, body, labels?}` from `alignment.md` + `spec.md` + `bug.md` when present |
 | `scripts/detect-tracker.sh [--remote URL] [--clis LIST]` | `{tracker: jira\|gitlab\|github\|linear\|none, how}` |
 | `scripts/board-read.sh [--tracker T] [--board ID] [--project N --owner O]` | Board as `{tracker, columns[{name, limit, cards}]}` (GitLab, GitHub; Jira and Linear via MCP, exit 3) |
 | `scripts/board-wip.sh [BOARD] [--wip NAME] [--ready NAME] [--limit N]` | WIP check for `write-plan`'s pull: exit 0 with `next` card, 1 at the limit, 3 no limit (ask) |

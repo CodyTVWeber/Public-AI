@@ -6,7 +6,7 @@ argument-hint: "[symptom]"
 
 # Diagnose
 
-Do not patch until a command goes red on this bug.
+Do not patch until a command goes red on this bug. Record into the bug writeup ([bug-repro](../../shared/bug-repro.md)).
 
 | Phase | Exit when |
 | --- | --- |
