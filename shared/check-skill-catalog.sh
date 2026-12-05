@@ -4,9 +4,9 @@ usage() {
   cat <<'EOF'
 Usage: check-skill-catalog.sh [--root DIR]
 Fails unless the manifest classes core, support, aliases, design, experimental,
-and other partition every SKILL.md name, and CATALOG.md has one row
+and other partition every SKILL.md name, and skills/CATALOG.md has one row
 "| name | class |" for that name. Each manifest bundle must name existing skills
-and shared/ rule files, and no bundle may share a skill's name.
+and rules/ files, and no bundle may share a skill's name.
 Name: frontmatter name, else the skill directory basename.
 Exit: 0 ok, 1 mismatch, 2 usage
 EOF
@@ -24,7 +24,8 @@ if [ -z "$root" ]; then
 fi
 CLASSES="core support aliases design experimental other"
 bad=0
-SKILL_AWK=$(cat <<'AWK'
+skill_awk() {
+  cat <<'AWK'
 function base_dir(path, n, parts) {
   n = split(path, parts, "/")
   if (n < 2) return path
@@ -52,8 +53,10 @@ depth == 1 && /^name:[[:space:]]/ {
 }
 END { emit() }
 AWK
-)
-CATALOG_AWK=$(cat <<'AWK'
+}
+SKILL_AWK=$(skill_awk)
+catalog_awk() {
+  cat <<'AWK'
 BEGIN {
   while ((getline line < skills) > 0) if (line != "") skill[line] = 1
   close(skills)
@@ -83,14 +86,21 @@ END {
   }
 }
 AWK
-)
+}
+CATALOG_AWK=$(catalog_awk)
 resolve_manifest() {
-  [ -f "$root/repo/setup-repo/assets/skills-manifest.json" ] && printf '%s\n' "$root/repo/setup-repo/assets/skills-manifest.json"
-  return 0
+  if [ -f "$root/repo/setup-repo/assets/skills-manifest.json" ]; then
+    printf '%s\n' "$root/repo/setup-repo/assets/skills-manifest.json"
+  elif [ -f "$root/repo/setup-repo/assets/skills-manifest.json" ]; then
+    printf '%s\n' "$root/repo/setup-repo/assets/skills-manifest.json"
+  fi
 }
 resolve_catalog() {
-  [ -f "$root/CATALOG.md" ] && printf '%s\n' "$root/CATALOG.md"
-  return 0
+  if [ -f "$root/skills/CATALOG.md" ]; then
+    printf '%s\n' "$root/skills/CATALOG.md"
+  elif [ -f "$root/CATALOG.md" ]; then
+    printf '%s\n' "$root/CATALOG.md"
+  fi
 }
 require_files() {
   manifest="$(resolve_manifest)"
@@ -100,11 +110,10 @@ require_files() {
   [ "$bad" -eq 0 ]
 }
 skill_roots() {
-  local domain
+  [ -d "$root/skills" ] && printf '%s\n' "$root/skills"
   for domain in development repo understand writing life engineering experimental start-here; do
     [ -d "$root/$domain" ] && printf '%s\n' "$root/$domain"
   done
-  return 0
 }
 list_skills() {
   local trees=() tree files=() file
