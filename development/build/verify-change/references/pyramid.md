@@ -4,10 +4,12 @@ Plan and align name the **top** of the testing pyramid (`system` and `api`). Tho
 
 | Layer | Means | Cases | Who writes it |
 | --- | --- | --- | --- |
-| `system` | UI, REST, or other in-system observable | happy and critical only, few | ATDD implementer |
-| `api` | Talks to the app; no external services | happy and critical only, few | ATDD implementer |
-| (script rows) | Same observables, run by a person or a shell recipe | happy and critical only, few | script implementer |
+| `system` | UI, REST, or other in-system observable | happy, critical, and/or common; few | ATDD implementer |
+| `api` | Talks to the app; no external services | happy, critical, and/or common; few | ATDD implementer |
+| (script rows) | Same observables, run by a person or a shell recipe | happy, critical, and/or common; few | script implementer |
 | unit | Internals | — | feature implementer, never this table |
+
+The few rows together cover happy paths, critical paths, and common paths. One row may be more than one of those. Integration tests are not rows here. Suite counts, branch coverage, boundary values, and speed: [tests](../../../../shared/tests.md).
 
 Observable = what a person or an API caller sees: "user clicks Save and the row appears", "POST /items creates an item".
 

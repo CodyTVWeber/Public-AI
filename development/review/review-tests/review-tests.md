@@ -18,6 +18,7 @@ One stage of [review](../review/review.md). Findings: format per [review](../rev
 - Unhappy paths named by review-non-happy-logic covered
 - Styling-only change: snapshot diffs are class-string or structure only
 - Tests not grouped by the thing under test, or case names repeating the group name = suggestion ([test-names](../../../shared/test-names.md))
+- A changed branch with no case, and no plan reason, is a bug. A deployed case outside happy, critical, and common; a unit test that only raises a coverage number; booting an app, server, browser, or database for a decision a unit test can call = suggestion ([tests](../../../shared/tests.md))
 - Deterministic: no sleeps, real clocks, network, ordering luck. Small factories over shared god setup
 - A test that quotes one migration file does not prove database behavior; ask for a query after every migration. A path built without a filename literal is still that bug
 

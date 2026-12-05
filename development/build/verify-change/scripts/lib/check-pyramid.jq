@@ -1,6 +1,6 @@
 def trim: gsub("^ +| +$"; "");
 def words: split(",") | map(trim) | map(ascii_downcase) | map(select(length > 0));
-def ok_case: . == "happy" or . == "critical";
+def ok_case: . == "happy" or . == "critical" or . == "common";
 def norm_ac:
   ascii_upcase
   | if test("^AC-[0-9]+$") then . else sub("^AC"; "AC-") end;
@@ -19,7 +19,7 @@ def writer_issue($r):
     else empty end;
 def cases_issue($r):
   if ($r.cases | words | length) == 0 or ($r.cases | words | any(ok_case | not)) then
-    {rule: "bad-cases", detail: "cases '\($r.cases)' must be happy and/or critical"}
+    {rule: "bad-cases", detail: "cases '\($r.cases)' must be happy, critical, and/or common"}
   else empty end;
 def cell_issue($r):
   if ($r.observable | trim | length) == 0 then {rule: "empty-cell", detail: "Observable is empty"}

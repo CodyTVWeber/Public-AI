@@ -84,9 +84,11 @@ pushed_base() {
 }
 
 clean_code_gate() {
-  local analyzer="$here/code-quality-check.sh" merge_base out
+  local analyzer="$here/code-quality-check.sh" merge_base out head
   [ -x "$analyzer" ] || return 0
   merge_base="$(pushed_base)" || return 0
+  head="$(git rev-parse --verify --quiet HEAD)" || return 0
+  [ "$merge_base" = "$head" ] && return 0
   out="$("$analyzer" --range "$merge_base..HEAD" 2>&1 >/dev/null)" && return 0
   deny "$out
 Fix the clean-code errors on the commits being pushed before pushing."
