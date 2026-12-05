@@ -13,6 +13,8 @@ cp "$here/check-privacy.sh" "$here/lib-privacy.sh" "$here/install-hooks.sh" "$re
 ticket="AB""C-12"
 
 blocks=""
+HOOK_BUDGET_PRECOMMIT_MS=3000
+now_ms() { node -p 'Date.now()'; }
 bg() {
   local n="$1"
   ( export XDG_CONFIG_HOME="$TMPROOT/xdg-$n"; "block_$n"; printf "%d %d\n" "$PASS" "$FAIL" > "$TMPROOT/res.$n" ) 2> "$TMPROOT/err.$n" &
@@ -228,6 +230,35 @@ block_repo9() {
   [ -x "$repo9/custom-hooks/pre-commit" ] && ok || bad "hooks written to core.hooksPath"
 }
 
+block_latency() {
+  local root clone t0 t1 ms name budget cmd
+  root="$(cd "$here/.." && pwd)"
+  clone="$TMPROOT/real"
+  git clone -q --local "$root" "$clone" 2>/dev/null || { bad "clone for latency check"; return; }
+  git -C "$clone" config user.name tester
+  git -C "$clone" config user.email tester.example
+  mkdir -p "$clone/.git/info"
+  printf 'zzzunmatchablezzz\n' > "$clone/.git/info/privacy-patterns"
+  (cd "$clone" && repo/install-hooks.sh >/dev/null 2>&1)
+  printf 'tiny\n' > "$clone/latency.txt"
+  git -C "$clone" add -- latency.txt
+  t0="$(now_ms)"; (cd "$clone" && .git/hooks/pre-commit >/dev/null 2>&1); t1="$(now_ms)"
+  ms=$((t1 - t0))
+  [ "$ms" -le "$HOOK_BUDGET_PRECOMMIT_MS" ] && ok || bad "pre-commit on a tiny change took ${ms}ms, budget ${HOOK_BUDGET_PRECOMMIT_MS}ms"
+  payload='{"tool_name":"Bash","tool_input":{"command":"ls"},"cwd":"'"$clone"'"}'
+  while IFS='|' read -r name budget cmd; do
+    t0="$(now_ms)"; (cd "$clone" && CLAUDE_PROJECT_DIR="$clone" printf '%s' "$payload" | "$clone/$cmd" >/dev/null 2>&1); t1="$(now_ms)"
+    ms=$((t1 - t0))
+    [ "$ms" -le "$budget" ] && ok || bad "agent hook $name took ${ms}ms, budget ${budget}ms"
+  done <<EOF2
+git-approval-guard|1500|repo/guard/adapters/claude/git-approval-guard.sh
+push-mr-guard|2000|repo/setup-repo/assets/scripts/adapters/claude/push-mr-guard.sh
+post-git-check|2000|repo/setup-repo/assets/scripts/adapters/claude/post-git-check.sh
+lint-docs|1500|shared/lint/adapters/claude/lint-docs.sh
+lint-explainer|1500|understand/explain-code/adapters/claude/lint-explainer.sh
+EOF2
+}
+
 bg main
 bg repo2
 bg repo10
@@ -245,6 +276,7 @@ for n in $blocks; do
   if [ -f "$TMPROOT/res.$n" ]; then read -r p f < "$TMPROOT/res.$n"; PASS=$((PASS + p)); FAIL=$((FAIL + f)); else bad "block $n aborted"; fi
 done
 
+block_latency
 (cd "$repo" && .git/hooks/pre-push origin url >/dev/null 2>&1); assert_rc "pre-push without clean-code is a no-op" 0 $?
 out="$(cd "$repo" && repo/install-hooks.sh 2>&1)"
 assert_not_contains "no warning without core.hooksPath" "$out" "core.hooksPath"
