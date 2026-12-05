@@ -40,6 +40,33 @@ waits() {
   printf '%s' "${w[*]}"
 }
 
+case_n=0
+pwaits() {
+  local label=$1 want=$2 dir
+  shift 2
+  case_n=$((case_n + 1))
+  dir="$tmp/case$case_n"
+  cp -R "$stubs" "$dir"
+  (
+    export STUBS="$dir" PIR_WATCH_DIR="$dir/watch"
+    waits "$@" >"$dir/result"
+  ) 2>/dev/null &
+  pending+=("$case_n|$label|$want")
+}
+
+collect() {
+  local entry id rest label want
+  wait
+  for entry in ${pending[@]+"${pending[@]}"}; do
+    id=${entry%%|*}
+    rest=${entry#*|}
+    label=${rest%%|*}
+    want=${rest#*|}
+    check "$label" "$want" "$(<"$tmp/case$id/result")"
+  done
+}
+pending=()
+
 base_mr
 check "ready: first tick then linear steps" "30,60,90,120,150,180,210" "$(waits 7)"
 
@@ -71,46 +98,31 @@ jcheck "pipeline finishing is a change" .next_wait_s 30
 check "steps continue once the pipeline is done" "60,90,120,150,180,210" "$(waits 6)"
 
 base_mr
-fresh
-check "min flag sets the floor and the start" "10,40,70,100" "$(waits 4 --min 10)"
-fresh
-check "max-idle flag caps the wait" "30,60,90,100,100" "$(waits 5 --max-idle 100)"
+pwaits "min flag sets the floor and the start" "10,40,70,100" 4 --min 10
+pwaits "max-idle flag caps the wait" "30,60,90,100,100" 5 --max-idle 100
 base_mr running
-fresh
-check "max-running flag caps the wait" "30,60,90,90" "$(waits 4 --max-running 90)"
+pwaits "max-running flag caps the wait" "30,60,90,90" 4 --max-running 90
 base_mr
-fresh
-check "flags after the number" "60,90" "$(waits 2 7 --min 60)"
+pwaits "flags after the number" "60,90" 2 7 --min 60
 
-fresh
-check "step flag sets the increment" "30,40,50,60" "$(waits 4 --step 10)"
-fresh
-check "ready: default idle cap is 300" "30,230,300,300" "$(waits 4 --step 200)"
+pwaits "step flag sets the increment" "30,40,50,60" 4 --step 10
+pwaits "ready: default idle cap is 300" "30,230,300,300" 4 --step 200
 base_mr running
-fresh
-check "ready: default running cap is 120" "30,90,120,120" "$(waits 4 --step 60)"
+pwaits "ready: default running cap is 120" "30,90,120,120" 4 --step 60
 
 base_mr
 tweak '.draft = true'
-fresh
-check "draft: first tick then 5 min steps" "300,600,900,1200,1500" "$(waits 5)"
-fresh
-check "draft: default idle cap is 3600" "300,2300,3600,3600" "$(waits 4 --draft-step 2000)"
+pwaits "draft: first tick then 5 min steps" "300,600,900,1200,1500" 5
+pwaits "draft: default idle cap is 3600" "300,2300,3600,3600" 4 --draft-step 2000
 tweak '.head_pipeline.status = "running"'
-fresh
-check "draft: running pipeline caps at 900" "300,600,900,900" "$(waits 4)"
-fresh
-check "draft: ready flags leave the draft cadence alone" "300,600" "$(waits 2 --min 10 --step 10 --max-running 20)"
-fresh
-check "draft-max-running flag caps a running draft" "300,400,400" "$(waits 3 --draft-max-running 400)"
+pwaits "draft: running pipeline caps at 900" "300,600,900,900" 4
+pwaits "draft: ready flags leave the draft cadence alone" "300,600" 2 --min 10 --step 10 --max-running 20
+pwaits "draft-max-running flag caps a running draft" "300,400,400" 3 --draft-max-running 400
 base_mr
 tweak '.draft = true'
-fresh
-check "draft-min flag sets the draft floor and start" "100,400,700" "$(waits 3 --draft-min 100)"
-fresh
-check "draft-max-idle flag caps an idle draft" "300,500,500" "$(waits 3 --draft-max-idle 500)"
-fresh
-check "draft-step flag sets the draft increment" "300,360,420" "$(waits 3 --draft-step 60)"
+pwaits "draft-min flag sets the draft floor and start" "100,400,700" 3 --draft-min 100
+pwaits "draft-max-idle flag caps an idle draft" "300,500,500" 3 --draft-max-idle 500
+pwaits "draft-step flag sets the draft increment" "300,360,420" 3 --draft-step 60
 
 fresh
 waits 2 >/dev/null
@@ -138,4 +150,5 @@ check "non-numeric seconds rejected" 2 "$rc"
 run "$mw" --min
 check "flag without value rejected" 2 "$rc"
 
+collect
 finish
