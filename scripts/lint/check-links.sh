@@ -4,8 +4,8 @@ set -uo pipefail
 usage() {
   cat <<'EOF2'
 Usage: check-links.sh [--root DIR]
-Skips skills/repo/setup-repo/assets (templates for other repos).
-Fails when a relative markdown link [text](path) under skills/ or rules/ does not resolve.
+Skips setup-repo/assets (templates for other repos).
+Fails when a relative markdown link under scanned trees does not resolve.
 Skips fenced code, http(s)/mailto/#anchor targets, and targets with placeholders (<>, {}, $, *, YYYY).
 Exit: 0 ok, 1 broken link, 2 usage
 EOF2
@@ -21,6 +21,15 @@ while [ $# -gt 0 ]; do
 done
 [ -n "$root" ] || root="$(git rev-parse --show-toplevel 2>/dev/null)" || { usage >&2; exit 2; }
 
+scan_roots() {
+  [ -d "$root/skills" ] && printf '%s\0' "$root/skills"
+  [ -d "$root/rules" ] && printf '%s\0' "$root/rules"
+  [ -d "$root/shared" ] && printf '%s\0' "$root/shared"
+  for domain in development repo understand writing life engineering experimental start-here; do
+    [ -d "$root/$domain" ] && printf '%s\0' "$root/$domain"
+  done
+}
+
 bad=0
 while IFS= read -r -d '' file; do
   dir="$(dirname "$file")"
@@ -35,5 +44,5 @@ while IFS= read -r -d '' file; do
       bad=1
     fi
   done < <(awk '/^[[:space:]]*```/{f=!f; next} !f{gsub(/`[^`]*`/,""); s=$0; while (match(s, /\]\([^) ]+\)/)) {print substr(s, RSTART+2, RLENGTH - 3); s=substr(s, RSTART+RLENGTH)}}' "$file")
-done < <(find "$root/skills" "$root/rules" -type f -name '*.md' -not -path '*/setup-repo/assets/*' -print0 2>/dev/null | sort -z)
+done < <(scan_roots | xargs -0 -r find -type f -name '*.md' -not -path '*/setup-repo/assets/*' -print0 2>/dev/null | sort -z)
 exit "$bad"

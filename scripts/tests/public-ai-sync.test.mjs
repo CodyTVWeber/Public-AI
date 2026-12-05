@@ -14,6 +14,17 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const BIN = join(ROOT, "packages", "public-ai-sync", "bin", "sync.mjs");
 const BUMP = join(ROOT, "packages", "public-ai-sync", "scripts", "bump.mjs");
 
+test("domain layout projects consumer rules and skills", () => {
+  const root = seedDomainConsumer();
+  try {
+    assert.equal(sync(cfgFor(root)), 0);
+    assert.equal(readFileSync(join(root, ".public-ai", "skills", "demo", "SKILL.md"), "utf8"), "skill-v1\n");
+    assert.equal(readFileSync(join(root, ".public-ai", "rules", "sample.md"), "utf8"), "rule-v1\n");
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test("local source fills the target and gitignore", () => {
   const root = seedConsumer();
   try {
@@ -148,6 +159,18 @@ test("bump dry-run publishes from GitHub Actions without a token", () => {
   assert.match(result.stdout, /next version/);
   assert.equal(result.stdout.includes("skip npm publish"), false);
 });
+
+function seedDomainConsumer() {
+  const root = tempDir();
+  writeFileSync(join(root, "package.json"), JSON.stringify({ name: "demo-app" }));
+  writeTree(join(root, "ai-source"), {
+    "AGENTS.md": "agents-v1\n",
+    "shared/sample.md": "rule-v1\n",
+    "life/demo/SKILL.md": "skill-v1\n",
+    "repo/setup-repo/assets/skills-manifest.json": "{}\n",
+  });
+  return root;
+}
 
 function seedConsumer() {
   const root = tempDir();

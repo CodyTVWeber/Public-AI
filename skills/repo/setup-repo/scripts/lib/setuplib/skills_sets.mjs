@@ -9,6 +9,22 @@ const SET_NAMES = ["core", "core+aliases", "all", "none"];
 const NAME_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
 export const SOURCE_HINT = "set PUBLIC_AI_DIR to a Public-AI clone or pass --skills-from PATH";
 
+const PACK_ROOT_SKIP = new Set([
+  "docs",
+  "site",
+  "packages",
+  "test-consumer",
+  "AI-setup",
+  "skills",
+  "rules",
+  "shared",
+  "scripts",
+  "adapters",
+  "node_modules",
+]);
+
+const SKIP_DIRS = new Set(["node_modules", "assets", "references", "scripts", "experimental"]);
+
 export function validSet(value) {
   return SET_NAMES.includes(value) || value.split(",").every((name) => NAME_PATTERN.test(name));
 }
@@ -18,18 +34,24 @@ function expandUser(file) {
   return file.startsWith("~/") ? path.join(os.homedir(), file.slice(2)) : file;
 }
 
+function hasSetupRepo(root) {
+  return (
+    isDir(path.join(root, "repo", "setup-repo")) || isDir(path.join(root, "skills", "repo", "setup-repo"))
+  );
+}
+
 export function sourceDir(explicit) {
   const candidate = explicit || process.env.PUBLIC_AI_DIR;
   if (!candidate) return null;
   const expanded = expandUser(candidate);
-  return isDir(path.join(expanded, "skills")) ? realpath(expanded) : null;
+  if (hasSetupRepo(expanded)) return realpath(expanded);
+  if (isDir(path.join(expanded, "skills"))) return realpath(expanded);
+  return null;
 }
 
 function readManifest(skillDir) {
   return JSON.parse(fs.readFileSync(path.join(skillDir, ...MANIFEST_RELATIVE), "utf8"));
 }
-
-const SKIP_DIRS = new Set(["node_modules", "assets", "references", "scripts", "experimental"]);
 
 export function findSkills(source) {
   const found = new Map();
@@ -42,7 +64,12 @@ export function findSkills(source) {
       } else walk(child);
     }
   };
-  walk(path.join(source, "skills"));
+  const skillsRoot = path.join(source, "skills");
+  if (isDir(skillsRoot)) walk(skillsRoot);
+  for (const entry of fs.readdirSync(source, { withFileTypes: true })) {
+    if (!entry.isDirectory() || entry.name.startsWith(".") || PACK_ROOT_SKIP.has(entry.name)) continue;
+    walk(path.join(source, entry.name));
+  }
   return found;
 }
 

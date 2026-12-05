@@ -27,13 +27,29 @@ if [ -z "$root" ]; then
 fi
 
 CLASSES="core support aliases design experimental other"
-manifest="$root/skills/repo/setup-repo/assets/skills-manifest.json"
-catalog="$root/skills/CATALOG.md"
 bad=0
 
+resolve_manifest() {
+  if [ -f "$root/repo/setup-repo/assets/skills-manifest.json" ]; then
+    printf '%s\n' "$root/repo/setup-repo/assets/skills-manifest.json"
+  elif [ -f "$root/skills/repo/setup-repo/assets/skills-manifest.json" ]; then
+    printf '%s\n' "$root/skills/repo/setup-repo/assets/skills-manifest.json"
+  fi
+}
+
+resolve_catalog() {
+  if [ -f "$root/skills/CATALOG.md" ]; then
+    printf '%s\n' "$root/skills/CATALOG.md"
+  elif [ -f "$root/CATALOG.md" ]; then
+    printf '%s\n' "$root/CATALOG.md"
+  fi
+}
+
 require_files() {
-  [ -f "$manifest" ] || fail "missing $manifest"
-  [ -f "$catalog" ] || fail "missing $catalog"
+  manifest="$(resolve_manifest)"
+  catalog="$(resolve_catalog)"
+  [ -n "$manifest" ] && [ -f "$manifest" ] || fail "missing skills manifest"
+  [ -n "$catalog" ] && [ -f "$catalog" ] || fail "missing catalog"
   [ "$bad" -eq 0 ]
 }
 
@@ -43,8 +59,17 @@ skill_name() {
   if [ -n "$found" ]; then printf '%s\n' "$found"; else basename "$(dirname "$file")"; fi
 }
 
+skill_roots() {
+  [ -d "$root/skills" ] && printf '%s\n' "$root/skills"
+  for domain in development repo understand writing life engineering experimental start-here; do
+    [ -d "$root/$domain" ] && printf '%s\n' "$root/$domain"
+  done
+}
+
 list_skills() {
-  find "$root/skills" \( -type f -o -type l \) -name SKILL.md | sort | while IFS= read -r file; do
+  skill_roots | while IFS= read -r tree; do
+  find "$tree" \( -type f -o -type l \) -name SKILL.md
+  done | sort | while IFS= read -r file; do
     skill_name "$file"
   done
 }
