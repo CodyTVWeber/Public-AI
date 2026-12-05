@@ -59,7 +59,7 @@ plan_json() {
         ticks: [range(0; $count) | $start + . * $cadence | todate],
         cadence_seconds: $cadence,
         tick_count: $count,
-        capped: $forever or (($duration / $cadence | floor) + 1 > $max),
+        capped: ($forever or (($duration / $cadence | floor) + 1 > $max)),
         forever: $forever
       }'
 }

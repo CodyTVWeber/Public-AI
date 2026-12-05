@@ -123,10 +123,7 @@ function seedManifests() {
   copyRel(root, "packages/public-ai-dotnet/PublicAiInstall.csproj");
   copyRel(root, "packages/public-ai-dotnet/PublicAiInstall.nuspec");
   copyRel(root, "packages/public-ai-maven/pom.xml");
-  const pkgPath = join(root, "packages/public-ai-sync/package.json");
-  const pkg = JSON.parse(read(pkgPath));
-  pkg.version = "0.0.0";
-  writeFileSync(pkgPath, `${JSON.stringify(pkg, null, 2)}\n`);
+  overwriteReleaseVersion(root, "0.0.0");
   return root;
 }
 
