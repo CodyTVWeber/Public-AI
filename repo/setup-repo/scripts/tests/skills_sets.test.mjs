@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { findSkills, sourceDir } from "../lib/setuplib/skills_sets.mjs";
@@ -31,7 +31,7 @@ test("sourceDir accepts setup-repo at domain root", () => {
   const root = pack();
   try {
     mkdirSync(join(root, "repo", "setup-repo"), { recursive: true });
-    assert.equal(sourceDir(root), root);
+    assert.equal(sourceDir(root), realpathSync(root));
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
