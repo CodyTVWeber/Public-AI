@@ -19,7 +19,7 @@ Write to `.ai/rules/` on every touched line. The checks above fail the edit, com
 | Function length (`CC_FUNC_SIZE`, default `b`) | 20 lines of logic | 40 lines |
 | Parameters | 3 | 4 |
 | Nesting depth | 3 | 4 |
-| Branch size | 400 changed lines | 800 changed lines; docs and repo-support files omitted |
+| Branch size | 600 changed lines | 1200 changed lines; docs and repo-support files omitted |
 | Commit subject | | 72 characters |
 
 - Findings count only on lines the change touches

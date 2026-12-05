@@ -8,11 +8,11 @@ Three checks on the same MR. Each total is its own files only. A large doc diff 
 
 | Check | Files | Warn | Block |
 |---|---|---|---|
-| App | Product source and everything else counted | > 400 | > 800 |
-| Support | Shell scripts anywhere; `scripts/` anywhere; repo-root `tools/`, `bin/`, `hooks/`, `skills/`, `rules/`, `ci/`; CI (`.github/`, `.gitlab/`, `.circleci/`); AI setup (`.ai/`, `.claude/`, `.cursor/`, `.cursorrules`); git hooks (`.githooks/`, `.husky/`); lint and format config; Makefile and Dockerfile | > 800 | > 1600 |
-| Docs | `*.md`, `*.mdx`, `*.rst`, `*.adoc`, `*.asciidoc`, and anything under `docs/`, `doc/`, or `documentation/` | > 2000 | > 4000 |
+| App | Product source and everything else counted | > 600 | > 1200 |
+| Support | Shell scripts anywhere; `scripts/` anywhere; repo-root `tools/`, `bin/`, `hooks/`, `skills/`, `rules/`, `ci/`; CI (`.github/`, `.gitlab/`, `.circleci/`); AI setup (`.ai/`, `.claude/`, `.cursor/`, `.cursorrules`); git hooks (`.githooks/`, `.husky/`); lint and format config; Makefile and Dockerfile | > 1200 | > 2400 |
+| Docs | `*.md`, `*.mdx`, `*.rst`, `*.adoc`, `*.asciidoc`, and anything under `docs/`, `doc/`, or `documentation/` | > 3000 | > 6000 |
 
-App bands: ≤ 200 ideal, 201-400 fine, 401-800 warn, > 800 block. Support is that scale doubled. Docs are the wide band: prose reviews differently from code, and a doc MR can be long without hiding a behavior change.
+App bands: ≤ 200 ideal, 201-600 fine, 601-1200 warn, > 1200 block. Support is that scale doubled. Docs are the wide band: prose reviews differently from code, and a doc MR can be long without hiding a behavior change.
 
 A file matches the first row that fits: docs, then support, then app. A rename counts as the destination. Tests that sit with the app count as app.
 
