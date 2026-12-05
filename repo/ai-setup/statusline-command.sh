@@ -13,19 +13,6 @@ fmt_num() {
   fi
 }
 
-fmt_duration() {
-  local ms=$1
-  local secs=$(( ms / 1000 ))
-  local mins=$(( secs / 60 ))
-  local hrs=$(( mins / 60 ))
-  mins=$(( mins % 60 ))
-  secs=$(( secs % 60 ))
-  if [ "$hrs" -gt 0 ]; then printf '%dh%02dm' "$hrs" "$mins"
-  elif [ "$mins" -gt 0 ]; then printf '%dm%02ds' "$mins" "$secs"
-  else printf '%ds' "$secs"
-  fi
-}
-
 CWD=$(get '.workspace.current_dir')
 MODEL_NAME=$(get '.model.display_name')
 MODEL_ID=$(get '.model.id')
