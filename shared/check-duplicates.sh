@@ -17,7 +17,7 @@ case "${1:-}" in
 esac
 
 other="$1"
-root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 [ -d "$other/.git" ] || { echo "check-duplicates: $other is not a git repo" >&2; exit 2; }
 other="$(cd "$other" && pwd)"
 

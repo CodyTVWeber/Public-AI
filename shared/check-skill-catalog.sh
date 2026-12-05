@@ -24,7 +24,8 @@ if [ -z "$root" ]; then
 fi
 CLASSES="core support aliases design experimental other"
 bad=0
-SKILL_AWK=$(cat <<'AWK'
+skill_awk() {
+  cat <<'AWK'
 function base_dir(path, n, parts) {
   n = split(path, parts, "/")
   if (n < 2) return path
@@ -52,8 +53,10 @@ depth == 1 && /^name:[[:space:]]/ {
 }
 END { emit() }
 AWK
-)
-CATALOG_AWK=$(cat <<'AWK'
+}
+SKILL_AWK=$(skill_awk)
+catalog_awk() {
+  cat <<'AWK'
 BEGIN {
   while ((getline line < skills) > 0) if (line != "") skill[line] = 1
   close(skills)
@@ -83,7 +86,8 @@ END {
   }
 }
 AWK
-)
+}
+CATALOG_AWK=$(catalog_awk)
 resolve_manifest() {
   if [ -f "$root/repo/setup-repo/assets/skills-manifest.json" ]; then
     printf '%s\n' "$root/repo/setup-repo/assets/skills-manifest.json"

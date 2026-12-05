@@ -5,14 +5,14 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 new_tmp
 unset PRIVACY_REQUIRE_PATTERNS
 
-script="$here/../check-privacy.sh"
+script="$here/check-privacy.sh"
 repo="$TMPROOT/repo"
 new_repo "$repo"
 mkdir -p "$repo/scripts"
 cp "$script" "$repo/scripts/check-privacy.sh"
-cp "$here/../lib-privacy.sh" "$repo/scripts/lib-privacy.sh"
+cp "$here/lib-privacy.sh" "$repo/scripts/lib-privacy.sh"
 mkdir -p "$repo/repo/setup-repo/assets/scripts"
-cp "$here/../../repo/setup-repo/assets/scripts/default-branch.sh" "$repo/repo/setup-repo/assets/scripts/"
+cp "$here/setup-repo/assets/scripts/default-branch.sh" "$repo/repo/setup-repo/assets/scripts/"
 : > "$repo/.privacyallow"
 git -C "$repo" add -- .
 git -C "$repo" commit -q -m init
@@ -292,7 +292,7 @@ stage a.txt "tool:1"".2"
 out="$(run --content)"; assert_contains "unitless tool:x.y still blocked" "$out" "image-tag style pin"
 reset
 
-grep 'bump public-ai-sync' "$here/../../.privacyallow" > "$repo/.privacyallow"
+grep 'bump public-ai-sync' "$here/../.privacyallow" > "$repo/.privacyallow"
 printf '%s\n' "chore: bump public-ai-sync 0.0"".35" > "$msg"
 out="$(run --message "$msg")"; assert_rc "own-package bump message passes" 0 $?
 printf '%s\n' "chore(deps): bump public-ai-sync 0.0"".35" > "$msg"

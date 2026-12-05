@@ -42,6 +42,42 @@ Model holds an alias or family name, meaning the newest model of that size. `fam
 - Mistral: Large 4 takes `reasoning_effort` `low` to `high` only
 - Cursor and Claude Code spawn slugs and CLI profiles: [implementers](../development/chains/plan-implement-review/references/implementers.md)
 
+## Factors
+
+Per-provider ratings for the [pick-model](pick-model.md) factors, in its order: budget, ability for the task, speed (intelligence is the tier). Relative labels, as of 2026-12-05; cost cells read `fast / standard / smart`. Verify on your own workload before relying on a cell.
+
+| Provider | Budget: cost per task | Ability: best for | Speed |
+|---|---|---|---|
+| Anthropic, Claude Code | `$` / `$$` / `$$$`; Haiku at high effort is verbose (about 3x GPT-6 Luna output tokens) [c][f] | UI and frontend in an existing codebase, writing, agentic coding [a][b] | fast / medium / Not verified: no figure [g] |
+| OpenAI | `$` / `$$` / `$$$`; terse output [h][i] | Matching a spec or screenshot, computer use, charts, frontend [a][a] | medium / Not verified: no figure / Not verified: no figure [g] |
+| Google | `$` / `$$` to `$$$` by effort (Neon 28M output tokens at low, 283M at xhigh) / Not verified: no figure [i] | Long context, vision and mixed media (vendor-claimed), cheap exploration [a][b] | fast / Not verified: no figure / Not verified: no figure [g] |
+| xAI | `$` / `$$` / `$$$`; per index task 4.5 $0.36, 4.6 $0.84, 4.7 $2.36 [d][l] | Bulk and agentic coding on a budget; UI trails the leaders [a][d] | medium / medium / medium (4.7: about 85 tokens/s, 33-51 s to first token) [d][d] |
+| Cursor | `$` / `$$` / `$$$`; Composer 2.5 about $0.07 per task [n] | Composer: everyday coding; Grok 4.5: harder tasks [o][n] | fast / medium / medium (Composer faster than Grok 4.5) [o] |
+| Meta | Not verified: not researched | Not verified: not researched | Not verified: not researched |
+| Mistral | Not verified: not researched | Not verified: not researched | Not verified: not researched |
+| DeepSeek | Not verified: not researched | Not verified: not researched | Not verified: not researched |
+
+- Caching: reads cost 0.1x input on most Claude models (0.05x on Sonnet 5.5 and Opus 5.5) [c], 0.1x on OpenAI [h], 0.25x on Grok 4.7 [e]; changing top-level Claude effort mid-conversation can invalidate the cache [f]
+- Batch: 50% off on Claude [c] and OpenAI [h]. Fast, priority, and Grok 4.7 "(Fast)" modes cost 2x or more: never for `fast` [c][h][p]
+- Effort: Claude effort scales every output token, tool calls included; lower effort means fewer and terser calls [f]. Claude 4.7 and later tokenizers emit about 30% more tokens for the same text [c]
+- Quota: Grok Build's weekly pool covers Grok 4.7, 4.6, 4.5, and Composer 2.5; rates apply beyond it [e]. Claude Code plan quotas: Not verified: not researched
+
+| Key | Source |
+|---|---|
+| a | https://www.subframe.com/tips/best-ai-model-for-ui-design, https://gate.ai/blog/best-frontend-coding-llms-in-2026-top-7-ai-models-ranked |
+| b | https://ofox.ai/blog/gemini-4-neon-vs-claude-opus-5-5-vs-gpt-6-2-sol/ |
+| c | https://platform.claude.com/docs/en/about-claude/pricing |
+| d | https://artificialanalysis.ai/models/comparisons/grok-4-7-vs-grok-4-6 |
+| e | https://docs.grok.com/build/agents-window/models-and-pricing |
+| f | https://platform.claude.com/docs/en/build-with-claude/effort |
+| g | https://www.requesty.ai/blog/gemini-4-hydrogen-vs-gemini-3-8-flash-luna-terra-haiku-sonnet |
+| h | https://developers.openai.com/api/docs/pricing |
+| i | https://artificialanalysis.ai/models/gemini-4-neon |
+| l | https://artificialanalysis.ai/articles/grok-4-5-brings-spacexai-to-the-the-intelligence-frontier |
+| n | https://benchlm.ai/compare/composer-2-5-vs-grok-4-3 |
+| o | https://docs.grok.com/build/agents-window/help/models-and-usage/grok-4-5 |
+| p | https://docs.grok.com/developers/release-notes |
+
 ## Sources
 
 | Provider | Page |

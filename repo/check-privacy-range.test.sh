@@ -8,8 +8,8 @@ unset PRIVACY_REQUIRE_PATTERNS
 repo="$TMPROOT/repo"
 new_repo "$repo"
 mkdir -p "$repo/scripts"
-cp "$here/../check-privacy.sh" "$repo/scripts/check-privacy.sh"
-cp "$here/../lib-privacy.sh" "$repo/scripts/lib-privacy.sh"
+cp "$here/check-privacy.sh" "$repo/scripts/check-privacy.sh"
+cp "$here/lib-privacy.sh" "$repo/scripts/lib-privacy.sh"
 : > "$repo/.privacyallow"
 git -C "$repo" add -- .
 git -C "$repo" commit -q -m init
@@ -59,8 +59,8 @@ out="$(run --range auto)"; assert_rc "auto: older unpushed bad commit still scan
 
 empty="$TMPROOT/empty"
 new_repo "$empty"
-cp "$here/../check-privacy.sh" "$empty/check-privacy.sh"
-cp "$here/../lib-privacy.sh" "$empty/lib-privacy.sh"
+cp "$here/check-privacy.sh" "$empty/check-privacy.sh"
+cp "$here/lib-privacy.sh" "$empty/lib-privacy.sh"
 out="$(cd "$empty" && ./check-privacy.sh --range auto 2>&1)"; assert_rc "auto with no commits passes" 0 $?
 
 git -C "$repo" reset -q --hard HEAD

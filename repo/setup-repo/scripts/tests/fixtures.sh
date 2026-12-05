@@ -73,9 +73,10 @@ shell_only() {
 fake_clone() {
   local root="$1" name
   shift
+  mkdir -p "$root/repo/setup-repo"
   for name in "$@"; do
-    mkdir -p "$root/skills/$name"
-    printf -- '---\nname: %s\n---\n' "$name" > "$root/skills/$name/SKILL.md"
+    mkdir -p "$root/development/$name"
+    printf -- '---\nname: %s\n---\n' "$name" > "$root/development/$name/SKILL.md"
   done
 }
 
