@@ -17,7 +17,7 @@ Find the bet worth a card. Upstream of [`align`](../align/align.md). Ends at a h
 ## Steps
 
 1. **Outcome.** One product outcome: metric, direction, target, by when. An output (a feature) is not an outcome; ask what it should change. None → offer `discover quick`, **end the turn**
-2. **Evidence.** Interviews, recordings ([`process-recording`](../../../writing/process-recording/SKILL.md)), support tickets, `monitor` reports, files the human names. Read them. No evidence → ask for one interview or story, **end the turn**
+2. **Evidence.** Interviews, recordings ([`process-recording`](../../../../writing/process-recording/SKILL.md)), support tickets, `monitor` reports, files the human names. Read them. No evidence → ask for one interview or story, **end the turn**
 3. **Opportunity solution tree.** Opportunities are customer needs, pains, or desires heard in the evidence, never solutions. Each row cites its source. Nest children under parents. Pick one target opportunity with the human: reach, pain, fit with the outcome
 4. **Solutions.** At least 3 for the target opportunity. Compare; never one idea dressed as a choice
 5. **Assumption tests.** Per top solution: desirability, viability, feasibility, usability, ethics. Riskiest first (least evidence, most impact). Smallest test that could fail; `Pass when` written before it runs. Usability on a UI bet → a [ui-design](../ui-design/ui-design.md) prototype. Record each result
@@ -40,5 +40,5 @@ Find the bet worth a card. Upstream of [`align`](../align/align.md). Ends at a h
 | `scripts/voice-replay.sh <session.json>` | Mode B turn shape: exit 1 on a turn over ~12 words, more than one ask, or a re-asked slot ([quick](references/quick.md#b-two-way-voice)) |
 ## Related
 
-- [`scout`](../../../understand/scout/SKILL.md): parallel search when the evidence is scattered across repos or pages
+- [`scout`](../../../../understand/scout/SKILL.md): parallel search when the evidence is scattered across repos or pages
 - [`align`](../align/align.md) reads the bet through its `Outcome:` line

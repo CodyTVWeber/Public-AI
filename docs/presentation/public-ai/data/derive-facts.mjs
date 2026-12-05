@@ -22,7 +22,7 @@ const tally = items => items.reduce((acc, key) => ({ ...acc, [key]: (acc[key] ||
 const sortKeys = object => Object.fromEntries(Object.entries(object).sort(([a], [b]) => a.localeCompare(b)));
 
 function catalogRows(root) {
-  return lines(read(root, "skills/CATALOG.md"))
+  return lines(read(root, "CATALOG.md"))
     .map(line => line.match(/^\| `([^`]+)` \| (\w+) \|/))
     .filter(Boolean)
     .map(([, skill, skillClass]) => ({ skill, skillClass }));

@@ -23,7 +23,7 @@ Per topic dir, default `docs/align/<topic>/`. Working notes only: never committe
 ## Steps
 
 1. **Intake.** Ticket or task text is a ballpark, not the scope. Restate outcome, in, out in ≤ 5 lines. `scripts/assess.sh` → size, vagueness, ui in one line
-   - Source, one of: a ticket key or URL (read it via the tracker), a recording ([`process-recording`](../../../writing/process-recording/SKILL.md); transcript is evidence), or files the human points at (read them). None yet → ask which, **end the turn**
+   - Source, one of: a ticket key or URL (read it via the tracker), a recording ([`process-recording`](../../../../writing/process-recording/SKILL.md); transcript is evidence), or files the human points at (read them). None yet → ask which, **end the turn**
    - No outcome named and no `bet.md` → suggest `discover quick` once; never block
    - Clarifying questions for what the source leaves unknown. No count cap. One decision each, a default + one reason, free text. `AskUserQuestion` when available. Shortest round that unblocks; further rounds are allowed
    - **End the turn.** No docs, no files, no defaults. Host cannot wait → print restatement + questions, stop. Never `Aligned: yes`

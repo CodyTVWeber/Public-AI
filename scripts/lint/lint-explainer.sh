@@ -49,7 +49,7 @@ if [ "${#problems[@]}" -gt 0 ]; then
   {
     echo "lint-explainer: $file"
     printf '  - %s\n' "${problems[@]}"
-    echo "Fix the explainer (see skills/understand/explain-code/explain-code.md, Step 4) and re-check."
+    echo "Fix the explainer (see understand/explain-code/explain-code.md, Step 4) and re-check."
   } >&2
   exit 1
 fi

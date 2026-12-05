@@ -10,7 +10,7 @@ export const RENAMED_FILES = {
   "scripts/clean-code/cleancode/hooks.mjs": "scripts/clean-code/cleancode/adapters/claude/hooks.mjs",
   "scripts/clean-code/cleancode/session.mjs": "scripts/clean-code/cleancode/adapters/claude/session.mjs",
 };
-export const RENAMED_SKILLS = { discover: { now: "scout", from: "skills/understand/discover" } };
+export const RENAMED_SKILLS = { discover: { now: "scout", from: "understand/discover" } };
 export const UPGRADE_NOTICE = "notice: hook scripts, flags, skills and the claude-hooks feature were renamed, and rules, skills and the record moved to .ai/ "
   + "(claude-hooks is now agent-hooks, claude-pre-tool-guard.sh is now push-mr-guard.sh, .claude/rules is now .ai/rules, "
   + "the discover skill (parallel scouts) is now scout); "

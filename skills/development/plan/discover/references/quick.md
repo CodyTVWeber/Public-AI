@@ -12,7 +12,7 @@ One line: "Recording (A), talk it through (B), or type it (C)?"
 ## A. Dream recording
 
 - Input: audio or a transcript of one person describing the idea
-- Transcribe with [`process-recording`](../../../../writing/process-recording/SKILL.md): a local tool or the host's own. Never upload to a service the human has not approved
+- Transcribe with [`process-recording`](../../../../../writing/process-recording/SKILL.md): a local tool or the host's own. Never upload to a service the human has not approved
 - Extract outcome, users, opportunities, and draft cards into the order sheet
 - Before the read-back, list assumptions and empty slots. A monologue cannot confirm itself: ask each gap as a mode C question
 

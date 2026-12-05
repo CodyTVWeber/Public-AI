@@ -15,7 +15,7 @@ God loves you. Jesus died for our sins and rose again, and whoever trusts in Him
 >
 > The letters spell one full turn: Align, Plan, Implement, Review, Verify, Watch, Deploy, Monitor. The result feeds the next turn. `/apirvw` stops at Watch.
 
-Unsure which skill? **[`/start-here`](skills/start-here/SKILL.md)** 🧭 is the explainer for how to interact with this repo.
+Unsure which skill? **[`/start-here`](start-here/SKILL.md)** 🧭 is the explainer for how to interact with this repo.
 
 ## The flywheel
 
@@ -27,7 +27,7 @@ Each stage is a skill. A script passes or fails the check. The agent judges only
 
 A failing check returns to Implement. Review is read-only. Verify puts proof on the pull request. Watch never merges. Monitor is read-only after deploy, and that reading is the next input.
 
-Stage manuals and every other name: [skills/CATALOG.md](skills/CATALOG.md).
+Stage manuals and every other name: [CATALOG.md](CATALOG.md).
 
 ## On a machine
 
@@ -39,9 +39,24 @@ Stage manuals and every other name: [skills/CATALOG.md](skills/CATALOG.md).
 
 Operator manual: [AGENTS.md](AGENTS.md). Rules: [rules/](rules/README.md). Glossary: [docs/glossary.md](docs/glossary.md).
 
+## Skills
+
+Grouped by domain ([skills-tree](rules/skills-tree.md), parent [business-capability-structure](rules/business-capability-structure.md)). Class per skill: [CATALOG.md](CATALOG.md).
+
+| Group | Does |
+|---|---|
+| [development](skills/development/README.md) | One turn of the flywheel: plan, build, review, ship, shared, chains |
+| [engineering](engineering/README.md) | Design and debugging method |
+| [experimental](experimental/README.md) | In development; install by hand |
+| [life](life/README.md) | Personal planning and household tasks |
+| [repo](skills/repo/README.md) | Repo guardrails and risk policy |
+| [understand](understand/README.md) | Explain, search, and track what exists |
+| [writing](writing/README.md) | Outbound text and recorded speech |
+| [start-here](start-here/SKILL.md) | Route a task to one skill |
+
 ## How to use the skills
 
-Type the example, or say it in plain words. Each skill ends with the artifact named in the last column. Full list: [skills/README.md](skills/README.md), [skills/CATALOG.md](skills/CATALOG.md).
+Type the example, or say it in plain words. Each skill ends with the artifact named in the last column. Full list: [CATALOG.md](CATALOG.md).
 
 ### The whole line
 
@@ -50,7 +65,7 @@ Letter strings run a range of stations in order; the stations below run inside i
 | Skill and when | Example | How it runs | You end with |
 | --- | --- | --- | --- |
 | `/apirvwdm`: the idea should ride the whole line | `/apirvwdm add CSV export to the reports page window=1h cadence=10m` | You give the idea. The AI runs Align through Watch in order; a failed check is a fix round back to Implement. Watch may start during Verify. Deploy starts once the PR is merged and ends with proof of PROD; Monitor starts from that proof, else one line names what is missing; resume with `phases=deploy,monitor` | Plan path, PR URL, verdict, pipeline state, unresolved threads, deploy proof, monitor verdict. Watch never merges |
-| [`start-here`](skills/start-here/SKILL.md): unsure which skill | `/start-here fix a flaky checkout test` | You describe the task. The AI routes it | One named skill to run |
+| [`start-here`](start-here/SKILL.md): unsure which skill | `/start-here fix a flaky checkout test` | You describe the task. The AI routes it | One named skill to run |
 
 ### The line, one station at a time
 
@@ -88,13 +103,13 @@ One well-known skill from each group.
 
 | Skill and when | Example | How it runs | You end with |
 | --- | --- | --- | --- |
-| [`tdd`](skills/engineering/tdd/SKILL.md) (engineering): behavior change that needs tests | `/tdd docs/plans/2026/12/2026-12-01_csv-export.md` | The AI lists the seams, then loops: one failing test, the least code that passes | Tests at the plan's seams, each seen failing first |
-| [`explain-code`](skills/understand/explain-code/SKILL.md) (understand): a bug that must be seen | `/explain-code the stale-snapshot rollback in the task queue` | The AI re-verifies the bug against the source, pins real numbers, builds a before/after simulation | Self-contained animated HTML saved next to the plan doc |
-| [`email-style`](skills/writing/email-style/SKILL.md) (writing): outbound email in a plain voice | `/email-style reply to the vendor about the renewal date` | The AI drafts a nested outline; you review | A `draft-<topic>.md` file. Never sent |
-| [`presentation`](skills/writing/presentation/SKILL.md) (writing): a deck or talk | `Make a deck about the new onboarding flow` | The AI proposes slide headlines; you confirm; it builds from the template | Single-file HTML deck, `./presentations/<deck>/<deck>.html` by default |
+| [`tdd`](engineering/tdd/SKILL.md) (engineering): behavior change that needs tests | `/tdd docs/plans/2026/12/2026-12-01_csv-export.md` | The AI lists the seams, then loops: one failing test, the least code that passes | Tests at the plan's seams, each seen failing first |
+| [`explain-code`](understand/explain-code/SKILL.md) (understand): a bug that must be seen | `/explain-code the stale-snapshot rollback in the task queue` | The AI re-verifies the bug against the source, pins real numbers, builds a before/after simulation | Self-contained animated HTML saved next to the plan doc |
+| [`email-style`](writing/email-style/SKILL.md) (writing): outbound email in a plain voice | `/email-style reply to the vendor about the renewal date` | The AI drafts a nested outline; you review | A `draft-<topic>.md` file. Never sent |
+| [`presentation`](writing/presentation/SKILL.md) (writing): a deck or talk | `Make a deck about the new onboarding flow` | The AI proposes slide headlines; you confirm; it builds from the template | Single-file HTML deck, `./presentations/<deck>/<deck>.html` by default |
 | [`setup-repo`](skills/repo/setup-repo/SKILL.md) (repo): guardrails for a repo | `/setup-repo ~/code/my-repo` | The AI detects the repo, prints a plan that writes nothing, applies on your yes, then verifies | Hooks, rules, and skill links per profile; verify result; nothing committed for you |
-| [`weekend-list`](skills/life/weekend-list/SKILL.md) (life): a paper plan for the weekend | `Build me a printable weekend checklist` | The AI buckets items into Carryover, Weekend, Weekday prep and checks the sheet | One US Letter checklist, no URLs. Printed only when you ask |
-| [`context-reuse`](skills/experimental/context-reuse/README.md) (experimental): carry state across sessions | `Continue from prior sessions` | Install by hand. The AI reads `STATE.md` and 1 to 2 summaries, not transcripts | Updated `STATE.md` and a dated `summaries/YYYY-MM-DD-<slug>.md` |
+| [`weekend-list`](life/weekend-list/SKILL.md) (life): a paper plan for the weekend | `Build me a printable weekend checklist` | The AI buckets items into Carryover, Weekend, Weekday prep and checks the sheet | One US Letter checklist, no URLs. Printed only when you ask |
+| [`context-reuse`](experimental/context-reuse/README.md) (experimental): carry state across sessions | `Continue from prior sessions` | Install by hand. The AI reads `STATE.md` and 1 to 2 summaries, not transcripts | Updated `STATE.md` and a dated `summaries/YYYY-MM-DD-<slug>.md` |
 
 ## Commands
 

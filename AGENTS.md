@@ -5,7 +5,7 @@
 - Agent files (`CLAUDE.md`, `GEMINI.md`, ...) only point here. Never edit them ([agent-source](rules/agent-source.md))
 - Add or change rules here only
 - Terms: [docs/glossary.md](docs/glossary.md) (**AI files** = files that shape and enforce AI behavior)
-- Experimental, opt-in, not a floor: [context-reuse](skills/experimental/context-reuse/)
+- Experimental, opt-in, not a floor: [context-reuse](experimental/context-reuse/)
 
 ## Personal public repo, external to any employer
 
@@ -40,7 +40,7 @@ No-risk repo (`.mr-size` `risk: none`, this repo): superset of `risk: low`. Comm
 | `scripts/lint/check-copies.sh` | Every pair in `scripts/lint/copies.list` (`rules/*.md` and `lint-docs.sh` into `skills/repo/setup-repo/assets/`) stays byte-identical. `--fix` copies canonical over copy | Run before commit |
 | `scripts/lint/check-languages.sh [--staged \| --range REV]` | Added files in a language other than Bash or JavaScript ([rules/scripting-languages.md](rules/scripting-languages.md)); skips regexes in `.languageexempt` | git `pre-commit` (`scripts/install-hooks.sh`) |
 | `scripts/lint/check-db-outcome.sh [BASE\|--staged\|--all]` | Test files that quote one migration file ([rules/db-outcome-tests.md](rules/db-outcome-tests.md)); skips regexes in `.dboutcomeexempt` | git `pre-commit`, npm CI guardrails |
-| `scripts/lint/check-skill-catalog.sh` | Every `SKILL.md` name sits in one manifest class and one `skills/CATALOG.md` row; manifest bundles name real skills and `rules/` files | git `pre-commit` when the script is executable (`scripts/install-hooks.sh`) |
+| `scripts/lint/check-skill-catalog.sh` | Every `SKILL.md` name sits in one manifest class and one `CATALOG.md` row; manifest bundles name real skills and `rules/` files | git `pre-commit` when the script is executable (`scripts/install-hooks.sh`) |
 | `scripts/check-privacy.sh` | Privacy patterns in staged content, staged file names, binaries (blocked unless in `.privacyallow-binaries`), commit message; local patterns from the user-level file and `<git-dir>/info/privacy-patterns` (`--strict` or `PRIVACY_REQUIRE_PATTERNS=1` blocks when neither exists). `--range REV` scans commit range (added lines, names, messages, binaries). Version pins | git `pre-commit`, `commit-msg`, `pre-push` (`scripts/install-hooks.sh`; pre-push scans `@{u}..HEAD`, then the app, support, and docs size checks) |
 | `scripts/lint/check-duplicates.sh <repo>` | Files in `<repo>` byte-identical to a tracked file here and absent from its install record (LICENSE allowed); JSON `{duplicates}` | Run on downstream repos |
 | `scripts/lint/check-1k-cross.sh <base>` | Files growing from ≤1000 lines to over 1000 | `code-review` skill step |
@@ -111,6 +111,6 @@ Never commit:
 
 **Name the technology, never the version.** `React`, `Kotlin`, `Postgres`, `Spring Boot` are fine. `React 9.9`, `somedb:42.0`, `<version>9.9.9</version>` are the shape to avoid: a pinned version reveals which release an employer runs. Use obviously-fake versions in examples. Don't copy lockfiles, dependency manifests, or build files from a work project.
 
-Skill/tool source (like `skills/understand/insights-dash/`) stays generic and reusable by anyone. Example data is fictional, never a real personal or work dashboard.
+Skill/tool source (like `understand/insights-dash/`) stays generic and reusable by anyone. Example data is fictional, never a real personal or work dashboard.
 
 Full rules and pre-commit grep checks: [PRIVACY.md](PRIVACY.md).

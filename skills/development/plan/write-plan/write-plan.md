@@ -43,7 +43,7 @@ Work from a **tracker task** (e.g. Asana): follow [`../plan-implement-review/ref
 
 Applies when ticket type is Discovery or Technical Planning, or user says the plan starts from unknowns. Skip when scope is known.
 
-1. Run [`scout`](../../../understand/scout/SKILL.md) on the ticket's question. Targets: repos and forge projects the ticket names, else inferred. One wave, ≤8 scouts; forge slice optional. Read-only; writes nothing
+1. Run [`scout`](../../../../understand/scout/SKILL.md) on the ticket's question. Targets: repos and forge projects the ticket names, else inferred. One wave, ≤8 scouts; forge slice optional. Read-only; writes nothing
 2. Output into the plan:
    - **Answer**, **Corrections** → Context, Why this approach
    - **Gaps** → concrete steps or open questions
@@ -173,6 +173,6 @@ Plan builder inside `/plan-implement-review`:
 
 - Sibling skill [`implement`](../../build/implement/implement.md) (`/implement`): codes the plan; same one-PR rules
 - [`plan-implement-review`](../../chains/plan-implement-review/plan-implement-review.md): full loop
-- [`scout`](../../../understand/scout/SKILL.md): parallel scouts for the context a discovery or technical-planning plan starts from
+- [`scout`](../../../../understand/scout/SKILL.md): parallel scouts for the context a discovery or technical-planning plan starts from
 - [`align`](../align/align.md): spec, ADRs, glossary this plan folds in; [ui-design](../ui-design/ui-design.md): design system, prototypes, and fidelity
 - [`monitor`](../../ship/monitor/monitor.md): runs the Monitoring plan after the PROD deploy
