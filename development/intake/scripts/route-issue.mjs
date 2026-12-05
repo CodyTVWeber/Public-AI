@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { readFileSync } from 'node:fs';
+import { parseFileArgs } from '../../../shared/parse-file-args.mjs';
 import { spawnSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,7 +12,7 @@ const BLOCKED = { route: 'blocked' };
 const FILLED = ['Expected behavior', 'Actual behavior', 'Desired behavior', 'Should happen', 'Did happen'];
 
 function main() {
-  const opts = parseArgs(process.argv.slice(2));
+  const opts = parseFileArgs(process.argv.slice(2));
   if (opts.help) {
     console.log(HELP);
     process.exit(0);
@@ -24,16 +25,6 @@ function main() {
   }
   const route = ready(blocks) ? PLAN : ALIGN;
   process.stdout.write(`${JSON.stringify(route)}\n`);
-}
-
-function parseArgs(argv) {
-  const opts = {};
-  for (const arg of argv) {
-    if (arg === '-h' || arg === '--help') opts.help = true;
-    else if (!arg.startsWith('-') && !opts.file) opts.file = arg;
-    else opts.bad = true;
-  }
-  return opts;
 }
 
 function sections(text) {

@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 import { readFileSync } from 'node:fs';
+import { parseFileArgs } from '../../../shared/parse-file-args.mjs';
 import { problems } from './lib/signal.mjs';
 
 const HELP = 'Usage: check-signal.mjs [FILE]   (stdin when FILE is omitted)';
 
 function main() {
-  const opts = parseArgs(process.argv.slice(2));
+  const opts = parseFileArgs(process.argv.slice(2));
   if (opts.help) {
     console.log(HELP);
     process.exit(0);
@@ -18,16 +19,6 @@ function main() {
     process.exit(1);
   }
   process.stdout.write('{"ok":true}\n');
-}
-
-function parseArgs(argv) {
-  const opts = {};
-  for (const arg of argv) {
-    if (arg === '-h' || arg === '--help') opts.help = true;
-    else if (!arg.startsWith('-') && !opts.file) opts.file = arg;
-    else opts.bad = true;
-  }
-  return opts;
 }
 
 function parseJson(text) {
