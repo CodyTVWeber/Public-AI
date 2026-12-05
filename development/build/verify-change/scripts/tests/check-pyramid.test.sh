@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -uo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-. "$here/../../../../../../repo/test-lib.sh"
+. "$here/../../../../../repo/test-lib.sh"
 new_tmp
 
 tool="$here/../check-pyramid.sh"
@@ -59,6 +59,13 @@ write_plan "$header
 $api"
 check
 expect_rule "edge cases" bad-cases
+
+write_plan "$header
+| system | common | AC-1 | member opens the default gallery | atdd |
+| api | happy, common | AC-2 | GET /templates returns the default page | atdd |"
+check
+assert_rc "common cases" 0 "$rc"
+assert_eq "common has no violations" '{"violations":[]}' "$(jq -c . <<<"$out")"
 
 write_plan "$header
 | system | happy | AC-1 | member sees templates | feature |
