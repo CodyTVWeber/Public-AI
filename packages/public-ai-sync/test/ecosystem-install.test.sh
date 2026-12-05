@@ -13,12 +13,12 @@ new_tmp
 export PUBLIC_AI_DIR="$repo_root"
 export PUBLIC_AI_SYNC_SOURCE="$fixture"
 MAVEN_LOCAL="$TMPROOT/m2"
-PY_PREFIX="$TMPROOT/py-prefix"
+PY_VENV="$TMPROOT/py-venv"
 GEM_HOME="$TMPROOT/gem-home"
 DOTNET_ROOT="$TMPROOT/dotnet-tools"
 CARGO_HOME="$TMPROOT/cargo-home"
 GOPATH="$TMPROOT/gopath"
-export GEM_HOME GEM_SPEC_CACHE="$TMPROOT/gem-spec" PATH="$PY_PREFIX/bin:$GEM_HOME/bin:$DOTNET_ROOT:$CARGO_HOME/bin:$GOPATH/bin:$PATH"
+export GEM_HOME GEM_SPEC_CACHE="$TMPROOT/gem-spec" PATH="$GEM_HOME/bin:$DOTNET_ROOT:$CARGO_HOME/bin:$GOPATH/bin:$PATH"
 mkdir -p "$MAVEN_LOCAL"
 
 require_cli() {
@@ -71,27 +71,18 @@ run_bash_door() {
 run_python_door() {
   local repo="$1" pkg="$repo_root/packages/public-ai-python"
   require_cli python3 || return 1
-  require_cli pip || return 1
   [ -f "$pkg/pyproject.toml" ] || [ -f "$pkg/setup.py" ] || { door_fail "python package missing"; return 1; }
-  rm -rf "$PY_PREFIX"
-  mkdir -p "$PY_PREFIX"
-  with_door_env python3 -m pip install -q --prefix "$PY_PREFIX" -e "$pkg" >/dev/null 2>&1 \
+  rm -rf "$PY_VENV"
+  python3 -m venv "$PY_VENV" >/dev/null 2>&1 || { door_fail "python venv failed"; return 1; }
+  with_door_env "$PY_VENV/bin/pip" install -q -e "$pkg" >/dev/null 2>&1 \
     || { door_fail "python install failed"; return 1; }
-  with_door_env "$PY_PREFIX/bin/public-ai-install" "$repo" >/dev/null 2>&1
-}
-
-composer_pkg_dir() {
-  printf '%s\n' "$repo_root/packages/public-ai-composer"
+  with_door_env "$PY_VENV/bin/public-ai-install" "$repo" >/dev/null 2>&1
 }
 
 run_composer_door() {
-  local repo="$1" pkg
-  pkg="$(composer_pkg_dir)"
-  require_cli composer || return 1
-  require_cli php || return 1
-  [ -f "$pkg/composer.json" ] || { door_fail "composer package missing"; return 1; }
-  printf '%s\n' "{\"repositories\":[{\"type\":\"path\",\"url\":\"$pkg\"}],\"require\":{\"public-ai/installer\":\"*\"}}" >"$repo/composer.json"
-  with_door_env composer install -q -d "$repo" >/dev/null 2>&1 || { door_fail "composer install failed"; return 1; }
+  local repo="$1" bin="$repo_root/packages/public-ai-composer/bin/public-ai-install"
+  [ -x "$bin" ] || { door_fail "composer bin missing"; return 1; }
+  with_door_env bash "$bin" "$repo" >/dev/null 2>&1 || { door_fail "composer bin failed"; return 1; }
 }
 
 maven_pom() {
@@ -147,7 +138,7 @@ run_go_door() {
   local repo="$1" pkg="$repo_root/packages/public-ai-go"
   require_cli go || return 1
   [ -f "$pkg/go.mod" ] || { door_fail "go package missing"; return 1; }
-  with_door_env go run "$pkg" "$repo" >/dev/null 2>&1 || { door_fail "go run failed"; return 1; }
+  with_door_env go run -C "$pkg" . "$repo" >/dev/null 2>&1 || { door_fail "go run failed"; return 1; }
 }
 
 run_cargo_door() {
