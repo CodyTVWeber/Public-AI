@@ -83,6 +83,11 @@ Pending publisher: [RubyGems pending trusted publishers](https://rubygems.org/pr
 | Workflow filename | `release.yml` |
 | Environment | `rubygems` |
 | Gem name | `public-ai-install` |
+| RubyGems account ID | `257491` |
+
+The credentials step passes `owner` to `rubygems/configure-rubygems-credentials` when exchanging the OIDC token. RubyGems.org rejects a first push of a gem that does not exist yet unless that input is this account's immutable ID from the Pending Trusted Publishers page. The workflow uses `vars.RUBYGEMS_OWNER` when set, else `257491`.
+
+A pending publisher expires after about 12 hours. Create it again if that window ends before the first push.
 
 ### NuGet (`PublicAiInstall`)
 
