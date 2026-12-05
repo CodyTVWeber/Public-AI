@@ -2,6 +2,33 @@ name: release
 
 on:
   push:
+    branches:
+      - main
+    paths:
+      - "rules/**"
+      - "skills/**"
+      - "AI-setup/**"
+      - "AGENTS.md"
+      - "shared/**"
+      - "repo/**"
+      - "understand/**"
+      - "CLAUDE.md"
+      - "GEMINI.md"
+      - "PRIVACY.md"
+      - "scripts/**"
+      - ".ai/**"
+      - ".claude/**"
+      - ".func-size"
+      - ".mr-size"
+      - "packages/**"
+      - "!packages/public-ai-sync/package.json"
+      - "!packages/public-ai-python/pyproject.toml"
+      - "!packages/public-ai-cargo/Cargo.toml"
+      - "!packages/public-ai-gem/public-ai-install.gemspec"
+      - "!packages/public-ai-dotnet/PublicAiInstall.csproj"
+      - "!packages/public-ai-dotnet/PublicAiInstall.nuspec"
+      - "!packages/public-ai-maven/pom.xml"
+      - ".github/workflows/release.yml"
     tags:
       - "v*"
   workflow_dispatch:
@@ -16,28 +43,68 @@ on:
         required: true
 
 permissions:
-  contents: read
+  contents: write
+  id-token: write
 
 concurrency:
-  group: release-${{ github.ref }}
+  group: release
   cancel-in-progress: false
 
 jobs:
-  version:
+  bump:
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.actor != 'github-actions[bot]' }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      version: ${{ steps.bump.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: bump
+        run: node packages/public-ai-sync/scripts/bump.mjs
+
+  version:
+    needs: bump
+    if: ${{ always() && !cancelled() && (needs.bump.result == 'success' || needs.bump.result == 'skipped') && (github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v') || (github.ref == 'refs/heads/main' && github.actor != 'github-actions[bot]')) }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
     outputs:
       version: ${{ steps.parse.outputs.version }}
       dry_run: ${{ steps.parse.outputs.dry_run }}
+      ref: ${{ steps.parse.outputs.ref }}
     steps:
       - uses: actions/checkout@v4
       - id: parse
         env:
+          BUMP_RESULT: ${{ needs.bump.result }}
+          BUMP_VERSION: ${{ needs.bump.outputs.version }}
           RELEASE_REF: ${{ github.ref }}
           RELEASE_VERSION: ${{ inputs.version }}
+          EVENT_NAME: ${{ github.event_name }}
+          EVENT_SHA: ${{ github.sha }}
+          RELEASE_DRY_INPUT: ${{ inputs.dry_run }}
         run: |
-          version="$(node packages/set-release-version.mjs --print)"
+          if [ "$BUMP_RESULT" = success ]; then
+            version="$BUMP_VERSION"
+            ref="v$version"
+          else
+            version="$(node packages/set-release-version.mjs --print)"
+            if [ "$EVENT_NAME" = workflow_dispatch ]; then
+              ref="$EVENT_SHA"
+            else
+              ref="$RELEASE_REF"
+            fi
+          fi
+          if [ -z "$version" ]; then
+            echo "release: empty version" >&2
+            exit 1
+          fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          if [ "${{ github.event_name }}" = workflow_dispatch ] && [ "${{ inputs.dry_run }}" = true ]; then
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+          if [ "$EVENT_NAME" = workflow_dispatch ] && [ "$RELEASE_DRY_INPUT" = true ]; then
             echo "dry_run=true" >> "$GITHUB_OUTPUT"
           else
             echo "dry_run=false" >> "$GITHUB_OUTPUT"
@@ -54,6 +121,8 @@ jobs:
       result: ${{ steps.gate.outputs.result }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.version.outputs.ref }}
       - env:
           RELEASE_VERSION: ${{ needs.version.outputs.version }}
         run: node packages/set-release-version.mjs
@@ -83,6 +152,8 @@ jobs:
       result: ${{ steps.gate.outputs.result }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.version.outputs.ref }}
       - env:
           RELEASE_VERSION: ${{ needs.version.outputs.version }}
         run: node packages/set-release-version.mjs
@@ -91,7 +162,8 @@ jobs:
           node-version: "24"
           registry-url: "https://registry.npmjs.org"
           package-manager-cache: false
-      - run: sed -i.bak '/_authToken=/d' "${NPM_CONFIG_USERCONFIG:-$HOME/.npmrc}"
+      - name: Drop empty npm auth token
+        run: sed -i.bak '/_authToken=/d' "${NPM_CONFIG_USERCONFIG:-$HOME/.npmrc}"
       - working-directory: packages/public-ai-sync
         run: npm pack
       - id: gate
@@ -116,6 +188,8 @@ jobs:
       CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.version.outputs.ref }}
       - env:
           RELEASE_VERSION: ${{ needs.version.outputs.version }}
         run: node packages/set-release-version.mjs
@@ -145,6 +219,8 @@ jobs:
       result: ${{ steps.gate.outputs.result }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.version.outputs.ref }}
       - env:
           RELEASE_VERSION: ${{ needs.version.outputs.version }}
         run: node packages/set-release-version.mjs
@@ -178,6 +254,8 @@ jobs:
       result: ${{ steps.gate.outputs.result }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.version.outputs.ref }}
       - env:
           RELEASE_VERSION: ${{ needs.version.outputs.version }}
         run: node packages/set-release-version.mjs
@@ -216,6 +294,8 @@ jobs:
       MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.version.outputs.ref }}
       - env:
           RELEASE_VERSION: ${{ needs.version.outputs.version }}
         run: node packages/set-release-version.mjs
@@ -238,9 +318,11 @@ jobs:
         run: mvn -B -f packages/public-ai-maven/pom.xml -Pcentral deploy
 
   summary:
-    if: always()
-    needs: [pypi, npm, crates-io, rubygems, nuget, maven-central]
+    if: ${{ always() && needs.version.result == 'success' }}
+    needs: [version, pypi, npm, crates-io, rubygems, nuget, maven-central]
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v4
       - env:

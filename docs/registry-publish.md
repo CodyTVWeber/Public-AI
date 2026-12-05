@@ -1,17 +1,36 @@
 # Registry publish
 
-A `v*` tag on this repository publishes installer packages. `workflow_dispatch` packs without publishing when `dry_run` is true.
+One workflow, `.github/workflows/release.yml`, publishes every installer registry at one shared version.
 
-Workflow: `.github/workflows/release.yml`.
+## Triggers
 
-Tag shape: `v` plus major.minor.patch. The workflow writes that number into each installer manifest. A committed non-placeholder version that does not equal the tag fails that registry job.
+| Event | What runs |
+| --- | --- |
+| Push to `main` on pack paths | Bump every installer manifest, tag `v<version>`, publish |
+| Push of a `v*` tag | Publish that version (the tagged commit must match the same path filter as `main`) |
+| `workflow_dispatch` | Pack; upload only when `dry_run` is false |
+
+Pack paths match the public-ai-sync default trees plus `packages/**`, excluding the version fields bump writes. A `GITHUB_TOKEN` tag push does not start a second run; bump and publish share this workflow.
+
+Auto-bump on `main` stays: installer consumers pick up pack edits without a manual tag. One workflow file (not a reusable caller) so npm trusted publishing matches a single filename. npm documents that `workflow_call` and `workflow_dispatch` validate the **calling** workflow filename, not the file that runs `npm publish`.
+
+## Shared version
+
+The bump job takes the highest major.minor.patch among:
+
+- committed installer manifests, skipping placeholders (`0`, `0.0.0`, `0-local`)
+- git tags `v*` and `public-ai-sync-v*`
+
+then patch-increments. npm `public-ai-sync` is the floor that is already on the registry; the shared number never goes backwards relative to that. Composer and Go have no version field; Packagist and Go modules follow the `v*` tag.
+
+A committed non-placeholder that does not equal the tag fails that registry job. After a bump commit, every installer manifest equals the tag.
 
 ```sh
 git tag v<major>.<minor>.<patch>
 git push origin v<major>.<minor>.<patch>
 ```
 
-Set `packages/public-ai-sync/package.json` `version` to the same number before the tag, or the npm job fails. Other installer manifests may stay placeholders (`0`, three-part zeros, `0-local`).
+`workflow_dispatch` `version` is major.minor.patch without a `v`, and must match committed non-placeholder manifests.
 
 ## GitHub environments
 
@@ -28,7 +47,7 @@ Create one environment per publish job. Names must match the workflow and the tr
 
 ## Trusted publishers
 
-Owner and repository are `CodyTVWeber` and `Public-AI`. Workflow filename is `release.yml` in every form (filename only, not `.github/workflows/`).
+Owner and repository are `CodyTVWeber` and `Public-AI`. Workflow filename is `release.yml` in every form (filename only, not `.github/workflows/`). npm trusted publishing binds that filename and the job environment; existing publisher rows cannot be edited, only replaced.
 
 ### PyPI (`public-ai-python`)
 
@@ -119,7 +138,7 @@ The job skips upload when any of those four secrets is empty. A notice lists the
 
 ## Skip when a credential is missing
 
-Each registry job packs. Upload runs only when that registry is enabled. A skip writes `::notice` and job output `result=skipped`. The job succeeds, so a missing credential does not fail the run. A failed upload still fails that job.
+Each registry job packs. Upload runs only when that registry is enabled. A skip writes `::notice` and job output `result=skipped`. The job succeeds, so a missing credential does not fail the run. A failed upload still fails that job. Registry jobs do not depend on each other.
 
 GitHub does not report whether a trusted publisher exists. Catching an OIDC token-exchange error would also hide a mistyped publisher. OIDC jobs therefore use a repository or environment variable set to the string `true`. Any other value, including empty, skips upload.
 
@@ -145,7 +164,7 @@ crates.io: token secret, else `PUBLISH_CRATES_IO=true` for OIDC, else skip.
 
 Maven Central: skip when any of `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`, `MAVEN_GPG_PRIVATE_KEY`, or `MAVEN_GPG_PASSPHRASE` is empty.
 
-The `summary` job always runs and writes a table of `publish`, `skipped`, `dry-run`, or `failed` per registry.
+The `summary` job writes a table of `publish`, `skipped`, `dry-run`, or `failed` per registry.
 
 ## Packagist (`public-ai/installer`)
 

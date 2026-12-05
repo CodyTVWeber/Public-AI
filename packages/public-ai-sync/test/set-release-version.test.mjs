@@ -9,9 +9,15 @@ import {
   applyReleaseVersion,
   assertManifestVersion,
   isPlaceholder,
+  overwriteReleaseVersion,
   parseReleaseVersion,
   versionFromEnv,
 } from "../../set-release-version.mjs";
+import {
+  nextPatch,
+  nextSharedVersion,
+  versionsFromTagNames,
+} from "../../release-version.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 const BIN = join(ROOT, "packages", "set-release-version.mjs");
@@ -70,6 +76,33 @@ test("applyReleaseVersion fails a mismatched npm version", () => {
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
+});
+
+test("overwriteReleaseVersion writes a non-placeholder npm version", () => {
+  const root = seedManifests();
+  try {
+    const pkgPath = join(root, "packages/public-ai-sync/package.json");
+    const pkg = JSON.parse(read(pkgPath));
+    pkg.version = "0.0.81";
+    writeFileSync(pkgPath, `${JSON.stringify(pkg, null, 2)}\n`);
+    overwriteReleaseVersion(root, TAG);
+    assert.equal(jsonVersion(pkgPath), TAG);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("nextSharedVersion ignores placeholders and takes the numeric max", () => {
+  assert.equal(nextSharedVersion(["0", "0.0.0", "0-local", "0.0.85", "0.0.9"]), "0.0.86");
+  assert.equal(nextPatch("0.0.85"), "0.0.86");
+  assert.throws(() => nextSharedVersion(["0", "0-local"]), /no committed release version/);
+});
+
+test("versionsFromTagNames reads v and public-ai-sync-v prefixes", () => {
+  assert.deepEqual(
+    versionsFromTagNames(["v0.0.85", "public-ai-sync-v0.0.9", "other", "v1"]),
+    ["0.0.85", "0.0.9"],
+  );
 });
 
 test("CLI --print reads RELEASE_VERSION", () => {

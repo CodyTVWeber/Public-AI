@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import { loadConfig } from "../lib/config.mjs";
 import { sync } from "../lib/run.mjs";
-import { nextPatch } from "../lib/version.mjs";
+import { nextPatch } from "../../release-version.mjs";
 import { listFiles } from "../lib/fs-util.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
@@ -122,22 +122,29 @@ test("nextPatch increments the patch", () => {
   assert.equal(got.split(".")[2], "10");
 });
 
-test("bump dry-run skips publish without a token", () => {
+test("bump dry-run prints the next shared version", () => {
+  const out = join(tempDir(), "github-output");
+  writeFileSync(out, "");
   const result = spawnSync(process.execPath, [BUMP, "--dry-run"], {
     encoding: "utf8",
-    env: { ...process.env, NPM_TOKEN: "", GITHUB_ACTIONS: "" },
+    env: { ...process.env, GITHUB_OUTPUT: out },
     cwd: ROOT,
   });
-  assert.equal(result.status, 0);
-  assert.match(result.stdout, /next version/);
-  assert.match(result.stdout, /skip npm publish/);
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /next version \d+\.\d+\.\d+/);
+  assert.match(readFileSync(out, "utf8"), /^version=\d+\.\d+\.\d+$/m);
 });
 
-test("bump workflow drops an empty auth token and keeps the registry", () => {
-  const yaml = readFileSync(join(ROOT, ".github", "workflows", "public-ai-sync-bump.yml"), "utf8");
+test("bump script does not publish", () => {
+  const src = readFileSync(BUMP, "utf8");
+  assert.equal(src.includes("npm publish"), false);
+});
+
+test("release npm job drops an empty auth token and keeps the registry", () => {
+  const yaml = readFileSync(join(ROOT, ".github", "workflows", "release.yml"), "utf8");
   const npmrc = join(tempDir(), ".npmrc");
   writeFileSync(npmrc, "//registry.npmjs.org/:_authToken=\nregistry=https://registry.npmjs.org/\n");
-  const step = yaml.match(/name: Remove empty registry token so OIDC runs\n\s+run: (.+)/);
+  const step = yaml.match(/name: Drop empty npm auth token\n\s+run: (.+)/);
   assert.ok(step, "token step missing");
   const result = spawnSync("bash", ["-c", step[1]], {
     encoding: "utf8",
@@ -147,17 +154,6 @@ test("bump workflow drops an empty auth token and keeps the registry", () => {
   assert.equal(readFileSync(npmrc, "utf8").includes("_authToken"), false);
   assert.match(readFileSync(npmrc, "utf8"), /registry=https:\/\/registry\.npmjs\.org\//);
   assert.match(yaml, /registry-url: "https:\/\/registry\.npmjs\.org"/);
-});
-
-test("bump dry-run publishes from GitHub Actions without a token", () => {
-  const result = spawnSync(process.execPath, [BUMP, "--dry-run"], {
-    encoding: "utf8",
-    env: { ...process.env, NPM_TOKEN: "", GITHUB_ACTIONS: "true" },
-    cwd: ROOT,
-  });
-  assert.equal(result.status, 0);
-  assert.match(result.stdout, /next version/);
-  assert.equal(result.stdout.includes("skip npm publish"), false);
 });
 
 function seedDomainConsumer() {
