@@ -37,6 +37,10 @@ Counts are the whole suite. A case earns its place by failing for a reason no ot
 - Slow suite or case: [speed-up](../engineering/speed-up/references/tests.md)
 - Hooks (git and agent) are on the clock too: a tiny staged change must clear the budgets in `repo/install-hooks.test.sh`
 
+## Failing tests
+
+- Any failing test found during work is fixed in the same session, in its own commit, whether or not this change caused it. Never ask whether to; never skip, delete, or weaken it. Report it
+
 ## Review
 
 Judgment in `review-tests`. A changed branch with no case, and no plan reason, is a bug. A suggestion: a deployed case outside happy, critical, and common; a unit test that only raises a coverage number; a full environment for a decision a unit test can call; wall time spent on one boot per case.
