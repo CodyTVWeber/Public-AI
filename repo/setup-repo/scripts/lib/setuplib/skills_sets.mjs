@@ -53,12 +53,11 @@ function readManifest(skillDir) {
 export function findSkills(source) {
   const found = new Map();
   const walk = (dir) => {
+    const own = path.join(dir, SKILL_FILE);
+    if (isFile(own) && !found.has(path.basename(dir))) found.set(path.basename(dir), dir);
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
       if (!entry.isDirectory() || SKIP_DIRS.has(entry.name) || entry.name.startsWith(".")) continue;
-      const child = path.join(dir, entry.name);
-      if (isFile(path.join(child, SKILL_FILE))) {
-        if (!found.has(entry.name)) found.set(entry.name, child);
-      } else walk(child);
+      walk(path.join(dir, entry.name));
     }
   };
   for (const entry of fs.readdirSync(source, { withFileTypes: true })) {
