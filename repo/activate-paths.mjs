@@ -136,7 +136,7 @@ function isSharedRule(file) {
 }
 
 function isCheckScript(file) {
-  return /(?:^|\/)(?:check|lint)-[^/]+\.(?:sh|mjs)$/.test(file);
+  return /(?:^|\/)(?:check|lint)-[^/.]+\.(?:sh|mjs)$/.test(file);
 }
 
 function joinPosix(dir, name) {

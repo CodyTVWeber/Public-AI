@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
 import { loadReport, main } from "./activate-ai.mjs";
 import { parseCopies } from "./activate-copies.mjs";
-import { classesFor, dependentBasenames } from "./activate-paths.mjs";
+import { aiKind, classesFor, dependentBasenames } from "./activate-paths.mjs";
 import { parseMap, select } from "./activate-select.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -72,6 +72,15 @@ describe("classesFor", () => {
     const names = classesFor("engineering/tdd/SKILL.md");
     assert.equal(names.includes("catalog"), true);
     assert.equal(names.includes("docs"), true);
+  });
+});
+
+describe("aiKind", () => {
+  test("a check script is a check and its test is not", () => {
+    assert.equal(aiKind("repo/check-privacy.sh"), "check");
+    assert.equal(aiKind("shared/lint-docs.sh"), "check");
+    assert.equal(aiKind("repo/check-test-time.test.sh"), "");
+    assert.equal(aiKind("shared/tests/check-db-outcome.test.mjs"), "");
   });
 });
 
