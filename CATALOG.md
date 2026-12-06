@@ -8,7 +8,7 @@ Every skill in this pack, one class. Classes come from `repo/setup-repo/assets/s
 | `align` | core | Two-way context conversation before planning |
 | `apir` | aliases | Align through review |
 | `apirvw` | aliases | Align through watch |
-| `apirvwdm` | aliases | Align through monitor |
+| `apirvwdm` | core | Align through monitor. Default when asked to make a change |
 | `apirw` | aliases | Align through watch |
 | `atpir` | aliases | Align, ticket, plan, implement, review |
 | `atpirvw` | aliases | Align, ticket, through watch |
@@ -48,6 +48,7 @@ Every skill in this pack, one class. Classes come from `repo/setup-repo/assets/s
 | `pi` | aliases | Plan, then implement |
 | `pir` | aliases | Plan, implement, review |
 | `pirvw` | aliases | Plan through watch |
+| `pirvwdm` | aliases | Plan through monitor. A named shorter chain |
 | `pirw` | aliases | Plan through watch |
 | `plan` | aliases | write-plan |
 | `plan-implement` | aliases | Plan, then implement |
@@ -85,6 +86,7 @@ Every skill in this pack, one class. Classes come from `repo/setup-repo/assets/s
 | `verify-change` | support | Proof in the PR body |
 | `verify-database` | support | PR proof for a database change, via the shared success predicate |
 | `verify-ui` | support | PR proof for a UI change plus a UI issue pass on rendered screens, via the shared success predicate |
+| `vw` | aliases | Verify, then watch the PR |
 | `watch` | core | Watch a PR before merge until the pipeline is green |
 | `watch-mr-pipeline` | other | Watch a PR pipeline on a schedule |
 | `weekend-list` | other | A printable weekend checklist |

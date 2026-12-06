@@ -1,6 +1,6 @@
 ---
 name: plan-implement-review-watch
-description: Run the full chain [align → [ticket →]] plan → implement → review → verify → watch [→ deploy → monitor] as separate skills, with a capped fix loop, a distinct verify stage after review, a pre-merge watch (which may start during verify), a post-merge deploy watch, and a post-deploy monitor. Use for "plan implement review watch", /plan-implement-review-watch, /pirw or /pirvw, /apir to start with align and stop after review, /apirw or /apirvw to start with align, /atpirw or /atpirvwdm to add the ticket phase after align, or /apirvwdm for the whole line through monitor.
+description: Run the full chain [align → [ticket →]] plan → implement → review → verify → watch [→ deploy → monitor] as separate skills, with a capped fix loop, a distinct verify stage after review, a pre-merge watch (which may start during verify), a post-merge deploy watch, and a post-deploy monitor. Use for "plan implement review watch", /plan-implement-review-watch, /pirw or /pirvw, /pirvwdm for plan through monitor, /apir to start with align and stop after review, /apirw or /apirvw to start with align, /atpirw or /atpirvwdm to add the ticket phase after align, or /apirvwdm for the whole line through monitor.
 argument-hint: "<task> [phases=align,ticket,plan,implement,review,verify,watch,deploy,monitor] [ticket=X] [no-plan] [implementer=<tier or profile id>] [fix-comments=simple|yes|no] [max-rounds=3] [window=1h] [cadence=10m] [max-time=8h]"
 ---
 
@@ -24,7 +24,7 @@ Orchestrator drives one turn of the flywheel. Each stage is its own skill. Stage
 
 ## Phases and aliases
 
-`phases=` picks a contiguous run of the nine skills; `ticket` is optional between `align` and `plan`. Default `plan` through `watch` (PIRVW). `align`, `ticket` (letter `t`), `deploy` (`d`), and `monitor` (`m`) only when asked. `pir-args` inserts `verify` after `review` only when the run includes watch and lacks verify. Aliases only set it:
+`phases=` picks a contiguous run of the nine skills; `ticket` is optional between `align` and `plan`. Named by itself, this skill runs plan through watch (PIRVW). A change that names no shorter span runs plan through monitor, `pirvwdm` ([change-pipeline](../../../shared/change-pipeline.md)). `align` and `ticket` when that rule says so. `pir-args` inserts `verify` after `review` only when the run includes watch and lacks verify. Aliases only set it:
 
 | Phases | Short | Long |
 |---|---|---|
@@ -35,8 +35,10 @@ Orchestrator drives one turn of the flywheel. Each stage is its own skill. Stage
 | plan → implement → review → verify | `pirv` | — |
 | align → plan → implement → review | `apir` | — |
 | align → plan → implement → review → verify | `apirv` | — |
+| verify → watch | `vw` | — |
 | implement → review → verify → watch | `irw` | `implement-review-watch` |
 | plan → implement → review → verify → watch | `pirw`, `pirvw` | `plan-implement-review-watch` |
+| plan → implement → review → verify → watch → deploy → monitor | `pirvwdm` | — |
 | align → plan → implement → review → verify → watch | `apirw`, `apirvw` | — |
 | align → plan → implement → review → verify → watch → deploy → monitor | `apirvwdm` | — |
 | align → ticket → plan → implement → review | `atpir` | — |
@@ -135,7 +137,7 @@ If the product is wrong (proof shows a failure, or a runtime change with no evid
 
 Pre-merge only: PR pipeline and review threads. Stops at merged or closed; never claims a deploy.
 
-Behind base or conflicts: `development/chains/plan-implement-review/scripts/integrate-plan.sh origin/<base>`; run its `command` only when strategy is merge or the user said so; rebase always asks first. Stacked branch: merge the parent into the child. Stack: `integrate-plan.sh` reads it from the forge via `stack-discover.sh` (pass `--stack b1,b2,...` only to override); plans only the bottom N (default 3); the rest come back as `deferred`, left alone (deep stacks burn tokens; the parent merges up when the lower MRs land).
+Behind base or conflicts: `development/chains/plan-implement-review/scripts/integrate-plan.sh origin/<base>`; run its `command` only when strategy is merge or the user said so; rebase always asks first. Stacked branch: merge the parent into the child. Parent squash-merged: `stack-after-squash.sh --parent-ref <parent PR head ref>` (merge, never rebase; child side wins where the default holds only the squashed parent; re-deletes the child's deletions; fails when files beyond the child's differ from the default). Stack: `integrate-plan.sh` reads it from the forge via `stack-discover.sh` (pass `--stack b1,b2,...` only to override); plans only the bottom N (default 3); the rest come back as `deferred`, left alone (deep stacks burn tokens; the parent merges up when the lower MRs land).
 
 Interim note first (URL, gate result, evidence summary). Then run `watch <n>` with `fix-comments` (default `simple`: auto-fix simple review comments and resolve their threads after the reply; hard ones are asked on their thread, [Hard flow](../../ship/watch/references/comment-triage.md#hard-flow)) and `max-time`. Final report held until last phase run stops or hands off.
 
@@ -158,6 +160,13 @@ Run `monitor` with `window=` (default `1h`, always ends) and `cadence=` (default
 - Read-only: observe and report, never act.
 - `degraded` → stop, give evidence + recommended action, ask human.
 - Final report line: monitor verdict · window · signals ok/warn/fail/unknown.
+
+## Stack of PRs
+
+- One worker per PR. It owns conflicts, verify, and watch end to end; the lead resumes it per PR, never a fresh worker per step
+- Brief line: "you are the one worker for this PR; do the whole job; do not ask for a further split"
+- `vw` on a PR = verify, then watch, same worker. Watch ends at merged; the lead then hands that worker the next PR in the stack
+- Parent squash-merged → worker runs `stack-after-squash.sh` first ([F](#f-watch))
 
 ## Rules
 

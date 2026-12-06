@@ -1,0 +1,15 @@
+# Change pipeline
+
+A request to make a change runs align through monitor. A shorter span runs only when the user names it.
+
+| Work | Run |
+|---|---|
+| A change, including a small one | [apirvwdm](../development/chains/apirvwdm/SKILL.md): align, plan, implement, review, verify, watch, deploy, monitor |
+| Outcome is still open | [discover](../development/plan/discover/SKILL.md) or [align](../development/plan/align/SKILL.md), then [apirvwdm](../development/chains/apirvwdm/SKILL.md) |
+| Needs a ticket and has none | [atpirvwdm](../development/chains/atpirvwdm/SKILL.md) |
+| User named a shorter alias | That alias. [pirvwdm](../development/chains/pirvwdm/SKILL.md) is plan through monitor |
+
+- A read, a review, or a memory note is not a change ([delegate-work](delegate-work.md))
+- Code, tests, hooks, and rules are a change, however small
+- A method skill (`speed-up`, `tdd`, `easy-to-change`) works inside the run. It does not replace the run
+- Stages and loops: [plan-implement-review-watch](../development/chains/plan-implement-review-watch/SKILL.md)

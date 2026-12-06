@@ -26,7 +26,7 @@ Tokens:
 Aliases: a align | t ticket | ap align-plan | apir | apirv | apirw | apirvw | apirvwdm
          atpir | atpirw | atpirvw | atpirwdm | atpirvwdm (align, ticket, then the rest)
          d deploy | m monitor | pi plan-implement | ir implement-review | rw review-watch
-         pir | pirv | pirw | pirvw | irw | verify
+         pir | pirv | pirw | pirvw | pirvwdm | irw | verify | vw
 --default PHASES  phases when none given (default: plan,implement,review,verify,watch)
 Exit: 0 ok, 2 usage / unknown phase / bad value
 USAGE
@@ -57,7 +57,9 @@ alias_phases() {
     pirv) echo "plan,implement,review,verify" ;;
     irw|implement-review-watch) echo "implement,review,watch" ;;
     pirw|pirvw|plan-implement-review-watch) echo "$ALL" ;;
+    pirvwdm) echo "$ALL,deploy,monitor" ;;
     verify) echo "verify" ;;
+    vw) echo "verify,watch" ;;
     *) echo "$1" ;;
   esac
 }

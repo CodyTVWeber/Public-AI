@@ -40,9 +40,7 @@ new_repo() {
   local dir="$1"
   mkdir -p "$dir"
   git -C "$dir" init -q
-  git -C "$dir" config user.name tester
-  git -C "$dir" config user.email tester.example
-  git -C "$dir" config commit.gpgsign false
+  printf '[user]\n\tname = tester\n\temail = tester.example\n[commit]\n\tgpgsign = false\n' >> "$dir/.git/config"
 }
 
 finish() {

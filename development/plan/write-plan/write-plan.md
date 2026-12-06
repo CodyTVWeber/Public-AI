@@ -93,7 +93,7 @@ Before writing any plan file, leave the current feature branch and start clean. 
 
 ## 1a. Monitoring plan (changes that deploy)
 
-A run whose phases include `monitor` (`apirvwdm`, `m`, `phases=…,monitor`), or a user who asks for one, carries a **Monitoring plan** section. Otherwise offer it in one line for a change that deploys, and move on. Build from [`monitoring-plan.md`](../../ship/monitor/assets/templates/monitoring-plan.md); `development/ship/monitor/scripts/check-plan.sh <plan>` exits 0.
+A run whose phases include `monitor` (`pirvwdm`, `apirvwdm`, `m`, `phases=…,monitor`), or a user who asks for one, carries a **Monitoring plan** section. Otherwise offer it in one line for a change that deploys, and move on. Build from [`monitoring-plan.md`](../../ship/monitor/assets/templates/monitoring-plan.md); `development/ship/monitor/scripts/check-plan.sh <plan>` exits 0.
 
 - Signals derive from acceptance criteria (align spec `AC-n` ids when present). Every criterion maps to a signal
 - Baseline captured **before** deploy: name when and how (query, time range)

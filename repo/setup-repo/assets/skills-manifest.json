@@ -5,7 +5,8 @@
     "implement",
     "review",
     "watch",
-    "plan-implement-review-watch"
+    "plan-implement-review-watch",
+    "apirvwdm"
   ],
   "support": [
     "plan-implement-review",
@@ -49,16 +50,17 @@
     "plan-implement",
     "plan",
     "verify",
+    "vw",
     "apir",
     "apirw",
     "apirvw",
-    "apirvwdm",
     "atpir",
     "atpirw",
     "atpirvw",
     "atpirwdm",
     "atpirvwdm",
     "pirvw",
+    "pirvwdm",
     "code-review"
   ],
   "design": [

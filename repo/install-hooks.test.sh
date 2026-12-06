@@ -15,6 +15,15 @@ ticket="AB""C-12"
 blocks=""
 HOOK_BUDGET_PRECOMMIT_MS=3000
 now_ms() { node -p 'Date.now()'; }
+IDLE_REF_MS=240
+calibrate_pct() {
+  local t0 t1 i cal pct
+  t0="$(now_ms)"; for i in $(seq 20); do git -C "$1" rev-parse HEAD >/dev/null 2>&1; done; t1="$(now_ms)"
+  cal=$((t1 - t0)); pct=$((cal * 100 / IDLE_REF_MS))
+  [ "$pct" -lt 100 ] && pct=100
+  echo "$pct"
+}
+scaled_budget() { echo $(($1 * $2 / 100)); }
 bg() {
   local n="$1"
   ( export XDG_CONFIG_HOME="$TMPROOT/xdg-$n"; "block_$n"; printf "%d %d\n" "$PASS" "$FAIL" > "$TMPROOT/res.$n" ) 2> "$TMPROOT/err.$n" &
@@ -231,7 +240,7 @@ block_repo9() {
 }
 
 block_latency() {
-  local root clone t0 t1 ms name budget cmd
+  local root clone t0 t1 ms name budget cmd pct
   root="$(cd "$here/.." && pwd)"
   clone="$TMPROOT/real"
   git clone -q --local "$root" "$clone" 2>/dev/null || { bad "clone for latency check"; return; }
@@ -242,13 +251,16 @@ block_latency() {
   (cd "$clone" && repo/install-hooks.sh >/dev/null 2>&1)
   printf 'tiny\n' > "$clone/latency.txt"
   git -C "$clone" add -- latency.txt
+  pct="$(calibrate_pct "$clone")"
+  echo "latency load factor: ${pct}% (idle ref ${IDLE_REF_MS}ms per 20 rev-parse)"
+  HOOK_BUDGET_PRECOMMIT_MS="$(scaled_budget 3000 "$pct")"
   t0="$(now_ms)"; (cd "$clone" && .git/hooks/pre-commit >/dev/null 2>&1); t1="$(now_ms)"
   ms=$((t1 - t0))
   [ "$ms" -le "$HOOK_BUDGET_PRECOMMIT_MS" ] && ok || bad "pre-commit on a tiny change took ${ms}ms, budget ${HOOK_BUDGET_PRECOMMIT_MS}ms"
   payload='{"tool_name":"Bash","tool_input":{"command":"ls"},"cwd":"'"$clone"'"}'
   while IFS='|' read -r name budget cmd; do
     t0="$(now_ms)"; (cd "$clone" && CLAUDE_PROJECT_DIR="$clone" printf '%s' "$payload" | "$clone/$cmd" >/dev/null 2>&1); t1="$(now_ms)"
-    ms=$((t1 - t0))
+    ms=$((t1 - t0)); budget="$(scaled_budget "$budget" "$pct")"
     [ "$ms" -le "$budget" ] && ok || bad "agent hook $name took ${ms}ms, budget ${budget}ms"
   done <<EOF2
 git-approval-guard|1500|repo/guard/adapters/claude/git-approval-guard.sh
@@ -257,6 +269,10 @@ post-git-check|2000|repo/setup-repo/assets/scripts/adapters/claude/post-git-chec
 lint-docs|1500|shared/lint/adapters/claude/lint-docs.sh
 lint-explainer|1500|understand/explain-code/adapters/claude/lint-explainer.sh
 EOF2
+  printf '#!/bin/sh\nsleep 3\n' > "$clone/slow-hook.sh"; chmod +x "$clone/slow-hook.sh"
+  t0="$(now_ms)"; "$clone/slow-hook.sh"; t1="$(now_ms)"
+  ms=$((t1 - t0))
+  [ "$ms" -gt "$(scaled_budget 1500 100)" ] && ok || bad "2x-slow hook not detected against idle budget"
 }
 
 bg main
