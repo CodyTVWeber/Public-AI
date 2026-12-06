@@ -3,17 +3,20 @@ set -uo pipefail
 
 usage() {
   cat <<'EOF2'
-Usage: run-all.sh [--fast] [-j|--jobs N] [--timings FILE] [-h|--help]
+Usage: run-all.sh [--fast] [-j|--jobs N] [--timings FILE] [--changed BASE] [-h|--help]
 Runs every *.test.sh (bash) and *.test.mjs (node --test) under pack domain trees.
   (default)  full run: every test file
   --fast     smoke tier: skips the test files whose basename is listed in
              repo/slow.list (one basename per line, the slowest quarter by wall time)
+  --changed BASE
+             tests repo/activate-ai.mjs selects for git diff BASE...HEAD.
+             When that selector reports a full suite, every test file runs
   -j, --jobs N
              test files run at once (default: RUN_ALL_JOBS, else CPU count).
              Each file's output prints when it ends; failures end with a FAIL line
   --timings FILE
              write <seconds><TAB><file relative to repo> per test file, sorted by file
-Exit: 0 all passed, 1 at least one failed, 2 usage
+Exit: 0 all passed, 1 at least one failed, 2 usage, 3 when --changed cannot read the diff
 EOF2
 }
 
@@ -21,6 +24,8 @@ cpu_count() { getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4; }
 
 fast=0
 timings=""
+changed_base=""
+activated_mode=""
 jobs="${RUN_ALL_JOBS:-$(cpu_count)}"
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -28,6 +33,11 @@ while [ $# -gt 0 ]; do
     --fast) fast=1 ;;
     -j|--jobs) jobs="${2:-}"; shift ;;
     --timings) timings="${2:-}"; [ -n "$timings" ] || { usage >&2; exit 2; }; shift ;;
+    --changed)
+      changed_base="${2:-}"
+      [ -n "$changed_base" ] || { usage >&2; exit 2; }
+      shift
+      ;;
     *) usage >&2; exit 2 ;;
   esac
   shift
@@ -37,12 +47,29 @@ case "$jobs" in ''|*[!0-9]*|0) usage >&2; exit 2 ;; esac
 export TEST_JOBS=1
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 slow_list="$root/repo/slow.list"
+activated=""
+if [ -n "$changed_base" ]; then
+  activated="$(node "$root/repo/activate-ai.mjs" --print tests --root "$root" "$changed_base")" || exit $?
+  activated_mode="$(printf '%s\n' "$activated" | head -n 1)"
+fi
 work="$(mktemp -d "${TMPDIR:-/tmp}/run-all.XXXXXX")"
 trap 'rm -rf "$work"' EXIT
 count=0
 skipped=0
 
 is_slow() { [ -f "$slow_list" ] && grep -qxF -- "$(basename "$1")" "$slow_list"; }
+
+list_tests() {
+  if [ -n "$changed_base" ] && [ "$activated_mode" != full ]; then
+    printf '%s\n' "$activated" | tail -n +2 | while IFS= read -r rel; do
+      [ -n "$rel" ] || continue
+      [ -f "$root/$rel" ] || continue
+      printf '%s\0' "$root/$rel"
+    done
+    return
+  fi
+  scan_tests
+}
 
 scan_tests() {
   for tree in development repo understand writing life engineering experimental start-here shared packages/public-ai-sync; do
@@ -92,11 +119,13 @@ while IFS= read -r -d '' t; do
     sleep 0.1
   done
   run_one "$t" "$count" </dev/null &
-done < <(sort -z < <(scan_tests))
+done < <(sort -z < <(list_tests))
 wait
 flush_done
 
 [ -z "$timings" ] || cat "$work"/*.time 2>/dev/null | sort -t "$(printf '\t')" -k2 >"$timings"
 failed="$(cat "$work"/*.done 2>/dev/null | grep -cvx 0)"
-echo "run-all: $count test files, $failed failed, $skipped skipped"
+scope="full"
+[ -n "$changed_base" ] && [ "$activated_mode" != full ] && scope="activated"
+echo "run-all: $count test files, $failed failed, $skipped skipped ($scope)"
 [ "$failed" -eq 0 ]
