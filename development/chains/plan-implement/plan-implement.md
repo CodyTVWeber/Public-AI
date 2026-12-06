@@ -1,9 +1,9 @@
 ---
 name: plan-implement
-description: Shorthand for plan → implement (plan-implement-review-watch, phases=plan,implement). Use for "plan-implement" or /plan-implement.
-argument-hint: "<task> [ticket=X] [no-plan] [fix-comments=simple|yes|no]"
+description: Chain plan and implement. Use when the user says "plan-implement" or /plan-implement.
+argument-hint: "<task>"
 ---
 
 # plan-implement
 
-Alias. Load `plan-implement-review-watch` with `phases=plan,implement` + user args. Follow unchanged.
+Chain [plan](../../plan/plan/SKILL.md) and [implement](../../build/implement/SKILL.md). Run each in that order. Follow each unchanged.

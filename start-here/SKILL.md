@@ -34,4 +34,4 @@ Then run one skill.
 | Session had corrections, blocks, or lessons to keep | `learn` |
 | User names a chain (`apir`, `pirvw`, `apirvwdm`) | That chain, unchanged |
 
-Aliases only select stages. The long skill is the procedure. Default install: manifest `core` (includes `apirvwdm`) plus `support`. Design skills link when named, or with `--skills all`. Full list: [CATALOG.md](../CATALOG.md).
+A chain runs the skills its name spells, in order. Each of those skills is the procedure. Default install: manifest `core` (includes `apirvwdm`) plus `support`. Design skills link when named, or with `--skills all`. Full list: [CATALOG.md](../CATALOG.md).

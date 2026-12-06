@@ -137,7 +137,7 @@ By-eye checks live in [`review-proof`](../../review/review-proof/review-proof.md
 
 ## Chain
 
-`pir-args` inserts `verify` after `review` when the run includes watch and lacks verify. `/apir`, `/pir`, and `/ir` do not insert. `/verify`, `apirv`, `pirv`, and watch-range aliases include verify. Product wrong → orchestrator may run up to 3 more implement → review → verify cycles (`inc-verify-round`, separate from the original 3). Thin description stays in this phase. Missing recipe → resume the script or atdd implementer. `pi` / `implement-only`: implement still proves. Standalone: `/verify` or `phases=verify`. Review-only stays review.
+Runs when a letter chain names `verify`, or when `plan-implement-review-watch` reaches this stage. There, `pir-args` inserts `verify` after `review` when `phases=` includes watch and lacks verify. Product wrong → orchestrator may run up to 3 more implement → review → verify cycles (`inc-verify-round`, separate from the original 3). Thin description stays in this phase. Missing recipe → resume the script or atdd implementer. `pi` / `implement-only`: implement still proves. Standalone: `/verify` or `phases=verify`. Review-only stays review.
 
 ## Scripts
 

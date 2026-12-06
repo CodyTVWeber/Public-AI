@@ -1,9 +1,9 @@
 ---
 name: pirvwdm
-description: Shorthand for plan → implement → review → verify → watch → deploy → monitor (plan-implement-review-watch with phases=plan,implement,review,verify,watch,deploy,monitor). Use when the user says "pirvwdm", "plan to monitor", or /pirvwdm. A named shorter chain. A change that was not named runs apirvwdm.
-argument-hint: "<task> [ticket=X] [no-plan] [fix-comments=simple|yes|no] [window=1h] [cadence=10m] [max-time=8h]"
+description: Chain plan, implement, review, verify, watch, deploy, and monitor. Use when the user says "pirvwdm", "plan to monitor", or /pirvwdm. A named shorter chain. A change that was not named runs apirvwdm.
+argument-hint: "<task>"
 ---
 
 # pirvwdm
 
-Alias. Load `plan-implement-review-watch` with `phases=plan,implement,review,verify,watch,deploy,monitor` + user args. Follow unchanged. End times: [loop-limits](../../../shared/loop-limits.md). A named shorter chain: [change-pipeline](../../../shared/change-pipeline.md).
+Chain [plan](../../plan/plan/SKILL.md), [implement](../../build/implement/SKILL.md), [review](../../review/review/SKILL.md), [verify](../../build/verify/SKILL.md), [watch](../../ship/watch/SKILL.md), [deploy](../../ship/deploy/SKILL.md), and [monitor](../../ship/monitor/SKILL.md). Run each in that order. Follow each unchanged. An unnamed change runs [apirvwdm](../apirvwdm/SKILL.md).

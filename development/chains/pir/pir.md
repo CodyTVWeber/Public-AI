@@ -1,9 +1,9 @@
 ---
 name: pir
-description: Shorthand for plan → implement → review (plan-implement-review-watch with phases=plan,implement,review). Use when the user says "pir" or /pir.
-argument-hint: "<task> [ticket=X] [no-plan] [fix-comments=simple|yes|no]"
+description: Chain plan, implement, and review. Use when the user says "pir" or /pir.
+argument-hint: "<task>"
 ---
 
 # pir
 
-Alias. Load `plan-implement-review-watch` with `phases=plan,implement,review` + user args. Follow unchanged.
+Chain [plan](../../plan/plan/SKILL.md), [implement](../../build/implement/SKILL.md), and [review](../../review/review/SKILL.md). Run each in that order. Follow each unchanged.

@@ -1,9 +1,9 @@
 ---
 name: atpir
-description: Shorthand for align → ticket → plan → implement → review (plan-implement-review-watch with phases=align,ticket,plan,implement,review). Use when the user says "atpir" or /atpir.
-argument-hint: "<task> [ticket=X] [no-plan] [fix-comments=simple|yes|no]"
+description: Chain align, ticket, plan, implement, and review. Use when the user says "atpir" or /atpir.
+argument-hint: "<task>"
 ---
 
 # atpir
 
-Alias. Load `plan-implement-review-watch` with `phases=align,ticket,plan,implement,review` + user args. Follow unchanged.
+Chain [align](../../plan/align/SKILL.md), [ticket](../../plan/ticket/SKILL.md), [plan](../../plan/plan/SKILL.md), [implement](../../build/implement/SKILL.md), and [review](../../review/review/SKILL.md). Run each in that order. Follow each unchanged.

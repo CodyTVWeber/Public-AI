@@ -2,7 +2,7 @@
 
 AI-agnostic skill: after `align` reaches `Aligned: yes`, create one tracker ticket from `alignment.md` and `spec.md` when none exists. Tracker-agnostic: Jira, GitLab, GitHub, Linear, or a saved draft.
 
-Used alone or as phase A1 of [plan-implement-review-watch](../../chains/plan-implement-review-watch/), between align and plan, via aliases `atpir`, `atpirw`, `atpirvw`, `atpirwdm`, `atpirvwdm`. Skipped when a ticket exists (arg, branch name, or `Ticket:` line).
+Used alone, after align in `atpir`, `atpirw`, `atpirvw`, `atpirwdm`, and `atpirvwdm`, or as phase A1 of [plan-implement-review-watch](../../chains/plan-implement-review-watch/) when `phases=` includes ticket. Skipped when a ticket exists (arg, branch name, or `Ticket:` line).
 
 Creating a ticket is an outward-facing write: draft first, explicit human yes, then create. Background and cloud hosts print the draft and stop.
 
@@ -14,7 +14,7 @@ Symlink or copy this directory into the agent's skills folder. `SKILL.md` points
 
 - `/ticket <topic dir>`
 - "Create a ticket from the alignment"
-- Automatic after align in `/apirw` when no ticket exists
+- After align in `/atpir`, `/atpirw`, `/atpirvw`, `/atpirwdm`, and `/atpirvwdm` when no ticket exists
 
 ## Layout
 
