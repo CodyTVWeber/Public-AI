@@ -28,6 +28,22 @@ Render the changed screens, run the scripts, then judge what they cannot see. Pr
 
 Keep the PNGs: monitor-ui diffs PROD against them.
 
+## Uploads
+
+Images and video: `development/build/implement/scripts/upload-evidence.mjs`, never `glab api .../uploads -F file=@` (HTTP 400). Embed the returned markdown in the PR body ([verify-change](../verify-change/verify-change.md) Capture).
+
+## Components not yet wired into a page
+
+The change adds components; a later PR wires them in, so no screen shows them yet.
+
+- Proof is a script row: the visible-text diff of the affected pages before and after (identical), plus one after screenshot
+- Name the later PR that carries the rendered proof
+- No before/after image pair: it fails as byte-identical
+
+## Upstream outage
+
+Test service down: retry once, then `not verified: <service> <status or timeout> at <UTC time>` in Proof; keep what rendered; never fake a capture ([verify-change](../verify-change/verify-change.md) Upstream outage).
+
 ## Cross-layer
 
 Record `cross_layer` from stdout. Do not reconcile layers here.

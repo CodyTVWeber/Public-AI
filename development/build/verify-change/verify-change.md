@@ -22,7 +22,8 @@ Done when all of these hold:
 - `repo/check-test-time.sh` exits 0 when the change touches tests or hooks (else skip); over budget → [speed-up](../../../engineering/speed-up/SKILL.md)
 - Extra manual checks only for gaps those rows do not cover
 - The PR body is the [platter](references/platter.md): **Where**, **Diagram** (runtime only), **Proof** with Claim, Kind, Checked, Result, and **Try it** (one paste block bootstrapping the plan-folder `try-it.sh`; see platter)
-- `check-pr-body.sh`, `proof-check.sh` (with `kinds.json` when present), `check-evidence-dir.sh` when the folder exists, `evidence-check.sh` for media all pass
+- `check-pr-body.sh`, `proof-check.sh` (with `kinds.json` when present), `check-evidence-dir.sh` when the folder exists, `evidence-check.sh` for media all pass; the description is posted only by `post-description.sh`, which runs those gates first
+- Static-analysis gate read from the CI log, not only the pipeline status ([watch](../../ship/watch/watch.md) Quality gate)
 - Docs-only: **no behavior change** line, no invented screenshots or scripts
 - Bug: re-run the writeup steps or `repro.sh`; Proof row that expected outcome holds; UI → after screenshot or video on the PR ([bug-repro](../../../shared/bug-repro.md))
 
@@ -92,7 +93,7 @@ Fill `assets/pr-body.md` and [platter](references/platter.md). The body makes sa
 4. **Proof.** Columns Claim, Kind, Checked, Result. UI: images and/or video of the rendered screen, embedded in the body (test-output screenshots don't count; behavior → video). Edge: script path and stdout
 5. **Try it.** Runnable from nothing: one `sh` block (at most 15 lines) that clones the branch to a temp dir and runs `<plan-dir>/try-it.sh` (clone, build, run, check, tear down). Inline A only for a deployed URL ([platter](references/platter.md)). Numbered steps only for what a script cannot do, each with what to see. Then Risk, Review guide, Build
 
-Before opening or updating the PR: `scripts/check-pr-body.sh <body-file>`
+Open or update the description only through `scripts/post-description.sh <body-file> <scope.json> <n> [--evidence-dir <dir>]`: it runs `check-pr-body.sh`, `proof-check.sh`, and `check-evidence-dir.sh`, then the forge update (`glab` or `gh`), and posts nothing when a gate fails (exit 1). Never chain the gates and the update with `;` or separate calls: a failing body would post anyway. `--dry-run` stops before the forge call
 
 Title edits keep the draft marker (GitLab `Draft: ` prefix): dropping it marks the MR ready. Never change draft state
 
@@ -100,13 +101,24 @@ Match proof to the solution. Use the kinds already picked. A still image does no
 
 ## Capture
 
-- Media stays out of git. Attach to the PR so the forge hosts it. GitLab: `development/build/implement/scripts/upload-evidence.mjs`
+- Media stays out of git. Attach to the PR so the forge hosts it. GitLab: `development/build/implement/scripts/upload-evidence.mjs` is the only upload path (`glab api .../uploads -F file=@` returned HTTP 400)
 - Run `development/build/implement/scripts/evidence-check.sh <files> --before <b> --after <a>` first. Exit 1 = failed capture
 - Open every image and play every video. Blank frame, error page, or login wall = capture again
 - Before = checkout of the base branch, built on its own. Not this branch
 - Fake or local data only. No production rows, secrets, or real personal data
 - Text that fits the plan-folder cap may be copied next to the plan so the plan still points at what passed
 - App cannot run here: say so in the PR and still leave Try it
+
+## Running the app
+
+- Start each server as a host background run (Bash tool `run_in_background`) of the plain start command: no `exec`, no `cd dir &&` prefix, no redirect (the permission checker denies that form). Set the directory by tool argument or the script's `--dir`; the log by the app's own log flag
+- A port range per PR (for example 10 ports from a base unique to the PR). Port taken → pick the next free one; never kill its holder ([avoid-approval-commands](../../../shared/avoid-approval-commands.md))
+- Stop only the servers you started, by the host background-task stop
+- Before the final report, list orphan servers still listening in the range (pid, port) and stop yours
+
+## Upstream outage
+
+A service the proof needs is down (off-hours test environments): retry once. Still down → Proof row `not verified: <service> <status or timeout> at <UTC time>`; keep what did render. Never stub, mock, or fake evidence.
 
 ## Not ready
 
@@ -133,6 +145,7 @@ By-eye checks live in [`review-proof`](../../review/review-proof/review-proof.md
 | --- | --- |
 | `scripts/check-pyramid.sh <plan>` | Plan Verification section: layers, cases, caps, AC coverage |
 | `scripts/check-pr-body.sh <body>` | Headers, tier, review guide, Try it A/B, placeholders |
+| `scripts/post-description.sh <body> <scope.json> <n>` | Runs the body, proof, and evidence gates, then updates the description; no post on a failed gate |
 | `scripts/plan-dir.sh <plan.md>` | Sibling folder path |
 | `scripts/check-evidence-dir.sh <dir>` | Recipe gate: kinds, scripts, size, no binaries |
 | `../implement/scripts/proof-check.sh` | Body vs picked kinds |

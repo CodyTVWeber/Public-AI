@@ -30,6 +30,11 @@ Scripted loop (`watch-loop.sh`) over one PR/MR or a stack, pre-merge only: the w
 | Evidence changed | Re-upload; refresh Where, Diagram, Proof, and Try it in the description |
 | `snapshot.bot_count` > 0 | Report counts; fix only findings inside this diff |
 
+## Quality gate
+
+- Read the static-analysis gate result in the CI log (`ci-failure-tail.sh`), not only the pipeline status: a green pipeline can hide a failed or skipped gate. Verify does the same before ready
+- Duplication fails because experimental code copies production code: reuse the production code through a parameter or seam, production behavior unchanged. Never add a duplication exclusion
+
 ## Comment triage
 
 `fix-comments=simple` (default) | `yes` | `no`. On `triage_comments` run `triage-comments.sh <n>`, then follow [comment-triage](references/comment-triage.md): simple → fix, reply, resolve the thread, hard → ask the user on the thread ([Hard flow](references/comment-triage.md#hard-flow)), then keep watching for the reply; unsure → hard. Counts toward the 2 fix rounds.
