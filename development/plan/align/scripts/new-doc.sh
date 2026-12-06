@@ -3,7 +3,7 @@ set -euo pipefail
 
 usage() {
   cat <<'USAGE'
-Usage: new-doc.sh spec|adr|glossary|alignment|architecture <topic> [--slug S] [--date YYYY-MM-DD] [--root DIR]
+Usage: new-doc.sh spec|adr|glossary|alignment|architecture|bug <topic> [--slug S] [--date YYYY-MM-DD] [--root DIR]
        new-doc.sh -h|--help
 
 Scaffolds one doc from assets/templates and prints JSON:
@@ -24,7 +24,9 @@ USAGE
 }
 
 KIND="" TOPIC="" SLUG="" DATE="" ROOT="" DOCS_ROOT="" TOPIC_DIR="" ADR_DIR=""
-TEMPLATES="$(cd "$(dirname "${BASH_SOURCE[0]}")/../assets/templates" && pwd)"
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+TEMPLATES="$here/../assets/templates"
+INTAKE_TEMPLATES="$here/../../../intake/assets/templates"
 
 die() { echo "new-doc: $1" >&2; exit "${2:-2}"; }
 
@@ -59,10 +61,16 @@ convention_of() {
 render() {
   local body title="$TOPIC"
   [[ "$KIND" == adr ]] && title="${SLUG//-/ }"
-  body="$(cat "$TEMPLATES/$KIND.md")"
+  body="$(cat "$(template_of)")"
   body="${body//\{\{TITLE\}\}/$title}"
   body="${body//\{\{DATE\}\}/$DATE}"
   printf '%s\n' "$body"
+}
+
+template_of() {
+  if [[ "$KIND" == bug ]]; then echo "$INTAKE_TEMPLATES/bug.md"
+  else echo "$TEMPLATES/$KIND.md"
+  fi
 }
 
 write_new() {
@@ -114,13 +122,13 @@ parse_args() {
 }
 
 validate() {
-  case "$KIND" in spec|adr|glossary|alignment|architecture) ;; *) usage >&2; exit 2 ;; esac
+  case "$KIND" in spec|adr|glossary|alignment|architecture|bug) ;; *) usage >&2; exit 2 ;; esac
   [[ -n "$TOPIC" && -n "$(slugify "$TOPIC")" ]] || die "topic needed"
   [[ "$DATE" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || die "bad --date: $DATE"
   ROOT="${ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}"
   [[ -d "$ROOT" ]] || die "not a directory: $ROOT" 3
   ROOT="$(cd "$ROOT" && pwd)"
-  [[ -f "$TEMPLATES/$KIND.md" ]] || die "missing template: $KIND" 3
+  [[ -f "$(template_of)" ]] || die "missing template: $KIND" 3
   SLUG="$(slugify "${SLUG:-$TOPIC}")"
 }
 

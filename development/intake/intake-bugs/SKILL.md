@@ -22,3 +22,5 @@ Admit a JSON object when `title` and `actual` are non-empty strings. Anything el
 `source` is `bug-form`. `kind` is `bug`. `source_id` is the sha256 of title and actual.
 
 `scripts/intake-bug.mjs [--input FILE]`. No `--input` reads stdin. One object per admitted line.
+
+Intake writes the issue from [bug.md](../assets/templates/bug.md) and recreates per [bug-repro](../../../shared/bug-repro.md).

@@ -23,11 +23,17 @@ printf 'mine\n' > "$r/docs/align/template-gallery/glossary.md"
 assert_rc "glossary exists" 3 $?
 assert_eq "existing file untouched" mine "$(cat "$r/docs/align/template-gallery/glossary.md")"
 
-for kind in glossary alignment architecture; do
+for kind in glossary alignment architecture bug; do
   fresh
   out="$("$tool" "$kind" "Template Gallery" --root "$r")"
   assert_eq "$kind path" "docs/align/template-gallery/$kind.md" "$(jq -r .path <<<"$out")"
 done
+
+fresh
+out="$("$tool" bug "Save drops" --date 2026-12-05 --root "$r")"
+assert_rc "bug ok" 0 $?
+assert_contains "bug heading" "$(cat "$r/docs/align/save-drops/bug.md")" "# Bug: Save drops"
+assert_contains "bug writeup order" "$(cat "$r/docs/align/save-drops/bug.md")" "## Root-cause hypotheses"
 
 fresh
 out="$("$tool" architecture "Template Gallery" --root "$r")"

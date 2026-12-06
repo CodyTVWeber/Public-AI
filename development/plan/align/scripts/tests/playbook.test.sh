@@ -15,6 +15,7 @@ assert_contains "architecture delta in outputs" "$body" "architecture.md"
 assert_contains "ends the turn after asking" "$body" "End the turn"
 assert_contains "human names the work" "$body" "Human names the work"
 assert_contains "writes after they answer" "$body" "**Write after they answer.**"
+assert_contains "bug writeup" "$body" "bug.md"
 assert_contains "cloud host stops" "$body" "Host cannot wait"
 assert_not_contains "no four-question cap" "$body" "≤ 4 questions"
 

@@ -1,8 +1,12 @@
 #!/usr/bin/env node
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { parseJson } from '../../../shared/parse-json.mjs';
 import { problems, signal } from './lib/signal.mjs';
+
+const TEMPLATE = join(dirname(fileURLToPath(import.meta.url)), '..', 'assets', 'templates', 'bug.md');
+const BUG_GAPS = ['description', 'steps', 'expected', 'actual', 'impact', 'hypotheses', 'monitor', 'evidence'];
 
 const HELP = 'Usage: write-issue.mjs --signal FILE --date YYYY-MM-DD --dir DIR';
 const DATE = /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/;
@@ -51,7 +55,48 @@ function slug(title) {
 }
 
 function body(date, row) {
+  if (row.kind === 'bug') return bugBody(date, row);
   return [heading(row), sourceBlock(date, row), behavior(row), steps(), close(row)].join('\n');
+}
+
+function bugBody(date, row) {
+  const text = readFileSync(TEMPLATE, 'utf8');
+  const values = bugValues(date, row);
+  return Object.keys(values).reduce((out, key) => out.replaceAll(`{{${key}}}`, values[key]), text);
+}
+
+function bugValues(date, row) {
+  return {
+    TITLE: row.title,
+    DATE: date,
+    SOURCE: row.source,
+    SOURCE_ID: row.source_id,
+    GREENFIELD: row.greenfield || row.kind === 'feature' ? 'yes' : 'no',
+    DESCRIPTION: row.desired,
+    STEPS: row.context,
+    EXPECTED: row.expected,
+    ACTUAL: row.actual,
+    IMPACT: '',
+    HYPOTHESES: '',
+    MONITOR: '',
+    EVIDENCE_ROWS: '',
+    RECREATE: 'needs-context',
+    GAPS: bugGaps(row),
+  };
+}
+
+function bugGaps(row) {
+  const filled = {
+    description: row.desired,
+    steps: row.context,
+    expected: row.expected,
+    actual: row.actual,
+    impact: '',
+    hypotheses: '',
+    monitor: '',
+    evidence: '',
+  };
+  return BUG_GAPS.filter((key) => filled[key].trim() === '').join(', ');
 }
 
 function heading(row) {

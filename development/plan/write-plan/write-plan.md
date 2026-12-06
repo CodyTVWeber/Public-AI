@@ -37,7 +37,8 @@ Work from a **tracker task** (e.g. Asana): follow [`../plan-implement-review/ref
 1. `development/plan/align/scripts/assess.sh "<task>"` (absent → skip). `suggest_align` true → say why in one line (`reasons`), run [`align`](../align/align.md). Do not plan until `Aligned: yes`. Declined → write "align skipped by user" in Context
    - Plan spans repos or ≥3 slices → Context: `Lead: project AI per repo` ([implement §Project AI](../../build/implement/implement.md))
 2. Align dir exists (`docs/align/<topic>/`, or `align=<path>`): `spec.md` is the scope source. Read `Ticket:` from `alignment.md` (filled, not `none`) → use it for the branch name and commit subjects; none and the work has no ticket → offer [`ticket`](../ticket/ticket.md) first. Fold spec, ADRs, glossary into the plan once (Terms, Decisions, Acceptance criteria sections). An `architecture.md` in the align dir lists agreed facts the code cannot hold. Merge those facts into the repo's current architecture doc (the stable file already in the repo, else `docs/architecture.md` or `doc/architecture.md` per the align convention). Commit that file with the plan. Skip the merge when the file is absent or still a fill-in. The align dir stays uncommitted. `(non-blocking)` open questions → Risks. `Aligned: no` or a `(blocking)` question → stop and ask
-3. `ui` true: copy the spec's Design sources into the plan's **Design** section (design system, **Design source of truth** table, prototypes). No spec design → run [ui-design](../ui-design/ui-design.md) `quick` (asks once for Figma links; fidelity per [figma-fidelity](../../shared/ui/references/figma-fidelity.md)); it finds no system → a Risk row. Never leave the section out; implementer and reviewer treat only `exact` frames as pixel-authority. Also name the job, the primary action, and empty, loading, error, and success ([ui](../../shared/ui/ui.md))
+3. Bug (issue `kind` bug, triage class bug, or a fix): writeup is the intake issue or align `bug.md`. `development/intake/scripts/check-bug-writeup.sh` exits 0. Plan **Bug** section links that file and its Evidence table. Implement needs `--ready`
+4. `ui` true: copy the spec's Design sources into the plan's **Design** section (design system, **Design source of truth** table, prototypes). No spec design → run [ui-design](../ui-design/ui-design.md) `quick` (asks once for Figma links; fidelity per [figma-fidelity](../../shared/ui/references/figma-fidelity.md)); it finds no system → a Risk row. Never leave the section out; implementer and reviewer treat only `exact` frames as pixel-authority. Also name the job, the primary action, and empty, loading, error, and success ([ui](../../shared/ui/ui.md))
 
 ## Scout first (Discovery and Technical Planning tasks)
 
@@ -82,6 +83,7 @@ Before writing any plan file, leave the current feature branch and start clean. 
   - Concrete steps, grouped by slice
   - Risks (open non-blocking align questions)
   - Design (UI work): design system, Design source of truth, prototypes
+  - Bug (bug task: link the writeup; [bug-repro](../../../shared/bug-repro.md); never paste the seven sections)
   - Monitoring plan (monitored runs; §1a)
   - Verification (top-of-pyramid: system + api only; §1b)
   - Out of scope
@@ -168,6 +170,7 @@ Plan builder inside `/plan-implement-review`:
 - Coding against a design frame whose fidelity nobody confirmed
 - Monitored run with no Monitoring plan, or baseline first captured after the deploy
 - Leaving agreed architecture facts only in the uncommitted align dir
+- Planning a bug with no writeup link, or pasting the seven sections into the plan
 
 ## Related
 

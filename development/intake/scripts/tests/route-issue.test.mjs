@@ -14,7 +14,7 @@ const shape = join(here, '..', '..', 'assets', 'mock');
 
 function issue(fields) {
   return [
-    '# Issue: sample',
+    '# Bug: sample',
     '',
     'Date: 2026-12-01',
     '',
@@ -25,31 +25,41 @@ function issue(fields) {
     '- kind: bug',
     `- greenfield: ${fields.greenfield || 'no'}`,
     '',
-    '## Expected behavior',
+    '## Issue description',
     '',
-    'answers',
-    '',
-    '## Actual behavior',
-    '',
-    'throws',
-    '',
-    '## Desired behavior',
-    '',
-    fields.desired ?? 'answers',
+    'Save drops the row.',
     '',
     '## Steps to reproduce',
     '',
-    '### Should happen',
+    'Open gallery and click Save.',
     '',
-    'a response',
+    '## Expected outcome',
     '',
-    '### Did happen',
+    fields.expected ?? 'The row stays.',
     '',
-    'a throw',
+    '## Actual outcome',
     '',
-    '## How it occurred',
+    'The row disappears.',
     '',
-    'no catch',
+    '## Impact of the issue',
+    '',
+    'A member cannot keep a chosen template.',
+    '',
+    '## Root-cause hypotheses',
+    '',
+    '### H1: client drops the id',
+    '',
+    '- Fix: keep the id in the form payload',
+    '',
+    '## What to monitor',
+    '',
+    'UI: chosen row after Save.',
+    '',
+    '## Evidence',
+    '',
+    '| Kind | Ref |',
+    '| --- | --- |',
+    '| script | docs/intake/2026-12-01-logs-sample/repro.sh |',
     '',
     '## Recreate',
     '',
@@ -78,8 +88,8 @@ test('a complete issue routes to plan', () => {
   assert.equal(JSON.parse(got.stdout).route, 'plan');
 });
 
-test('an empty desired behavior routes to align', () => {
-  const got = runRoute(issue({ desired: '', gaps: 'desired' }));
+test('an empty expected outcome routes to align', () => {
+  const got = runRoute(issue({ expected: '', gaps: 'expected' }));
   assert.equal(got.status, 0);
   assert.equal(JSON.parse(got.stdout).route, 'align');
 });

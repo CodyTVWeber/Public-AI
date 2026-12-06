@@ -43,3 +43,12 @@ Misleading names: **AI guardrails** as a synonym (drops skills; the setup-repo h
 Seam: [codebase-design](../engineering/codebase-design/SKILL.md), [tdd](../engineering/tdd/SKILL.md). Value: [tests](../shared/tests.md).
 
 Misleading names: a boundary test that calls a private collaborator is on the wrong seam. A seam test that sweeps input edges belongs with unit tests.
+
+## Recreate
+
+| Scope | Means |
+|---|---|
+| Intake | Gate on a bug writeup: `possible` when a command, click, or query showed the actual outcome and Evidence records it; else `needs-context` |
+| Casual | The steps themselves. Use **Steps to reproduce** |
+
+Misleading names: **repro** as the gate (that is Recreate) or as the writeup (that is the seven sections plus Evidence).

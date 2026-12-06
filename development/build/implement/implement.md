@@ -46,6 +46,7 @@ Not for: investigation with no code change; plan-only docs (`/write-plan`).
 | Input | Resolve |
 |---|---|
 | Plan path | User path, open PR plan file, or `docs/plans/YYYY/MM/*` matching topic |
+| Bug writeup | Plan **Bug** link, else align `bug.md`, else intake issue. `development/intake/scripts/check-bug-writeup.sh --ready`. Open every Evidence ref before a product edit. Missing → stop |
 | Asana / ticket | Fetch notes; map to plan or Concrete steps |
 | Feature branch | See §1. Open plan/topic PR → **reuse its head branch**, don't rename. Fresh branch, no open plan PR → plan header `**Branch:**` as-is, or `fix/<topic>` / `feat/<topic>`. Never invent a parallel `fix/` branch that orphans a plan PR |
 | Base | Always `origin/main` (or project default base) |
@@ -80,6 +81,7 @@ Not for: investigation with no code change; plan-only docs (`/write-plan`).
 Pyramid rows are observables, not internals ([pyramid](../verify-change/references/pyramid.md)). They should not change when implementation does. ATDD role may leave tests red until feature lands.
 
 1. Follow plan **Slices** in order, each slice's **Concrete steps** in order. Stay inside **Out of scope**.
+   - Bug: read the writeup and every Evidence ref first ([bug-repro](../../../shared/bug-repro.md)). Do not patch first.
    - UI work and the plan has no **Design** section → run [ui-design](../../plan/ui-design/ui-design.md) `quick` first; write its output into the plan and commit it before code.
    - UI frame = pixel authority only if plan's Design source of truth marks it `exact`.
    - `partial` → follow agreed parts, ask on rest. `reference` → inspiration only ([figma-fidelity](../../shared/ui/references/figma-fidelity.md)).
@@ -206,6 +208,7 @@ Rules:
 ## 4. Done criteria
 
 - [ ] Plan steps implemented (or explicit gaps listed); role=`atdd`/`script` only their rows
+- [ ] Bug: writeup Evidence read; product edits only after that
 - [ ] Lint/tests green (feature). Top-of-pyramid tests may stay red on the atdd slice until feature merges
 - [ ] Slices used: all merged, `worktree-clean.sh` ran, `git worktree list` = main checkout only (stated in report)
 - [ ] Pushed (after approval when required)
@@ -230,6 +233,7 @@ As **worker** (prompt has `role=`):
 - Orchestrator editing product files while this skill is loaded
 - Worker spawning another worker
 - Implementing without reading plan, or inventing extra scope
+- Patching a bug without opening every Evidence ref
 - Branching from dirty feature branch instead of `origin/main` or existing ticket PR branch
 - Stashing/discarding WIP without asking
 - Creating `fix/<topic>` when open `plan/<topic>` PR exists for same work
