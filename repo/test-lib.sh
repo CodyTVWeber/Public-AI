@@ -59,7 +59,7 @@ par() {
 par_wait() {
   local f p q
   wait
-  [ -d "$TMPROOT/.par" ] || return 0
+  [ -d "${TMPROOT:-/nonexistent}/.par" ] || return 0
   for f in "$TMPROOT"/.par/*.count; do
     read -r p q < "$f"
     PASS=$((PASS + p)); FAIL=$((FAIL + q))
