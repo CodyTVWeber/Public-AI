@@ -18,5 +18,6 @@ Default: do not implement. Plan, then hand off.
 - Before every spawn: the pre-spawn check in [pick-model](pick-model.md#before-every-spawn)
 - One long-lived worker per stream: resume it; never a fresh one per step
 - Parallel workers only when scopes are disjoint and independent
+- Several independent tasks → one worker each, in parallel; never queue them on one worker
 - Worker report = lead's input: verify key claims against the source; never paste raw dumps into replies or docs
-- Brief each worker with: goal, scope, constraints, report shape
+- Brief each worker with: goal, scope, constraints, report shape, time box (default 15 min wall clock)
