@@ -118,6 +118,7 @@ npm sync fills `.public-ai/`, links the boot paths at the consumer root, rewrite
 | [AGENTS.md](AGENTS.md) | Agent rules. [`CLAUDE.md`](CLAUDE.md) and [`GEMINI.md`](GEMINI.md) only redirect here |
 | [shared/](shared/README.md) | Canonical rules. A consumer links this tree as `rules/` |
 | [CATALOG.md](CATALOG.md) | Every skill, one row |
+| `.agents/skills/`, `.claude/skills/`, `.cursor/skills/` | Relative symlink per skill, onto the authored folder, so agents in this checkout load it |
 | [development/](development/README.md) | The turn: plan, build, review, ship |
 | [engineering/](engineering/README.md) | Design and debugging |
 | [understand/](understand/README.md) | Explain, search, and track what exists |
@@ -137,7 +138,7 @@ Edit [AGENTS.md](AGENTS.md). Put a rule in [shared/](shared/README.md); that is 
 
 Narrow an npm install with `publicAiSync` in the consumer `package.json` (`source`, `ref`, `target`, `paths`). Env wins: `PUBLIC_AI_SYNC_SOURCE`, `PUBLIC_AI_SYNC_REF`, `PUBLIC_AI_SYNC_TARGET`, `PUBLIC_AI_SYNC_PATHS`. Omit `paths` for the full default list.
 
-Add a skill under its domain folder and one row in [CATALOG.md](CATALOG.md). Terms: [docs/glossary.md](docs/glossary.md). This is a public repository: [privacy](repo/PRIVACY.md). Checks: `repo/run-all.sh`.
+Add a skill under its domain folder, one row in [CATALOG.md](CATALOG.md), then `node repo/install-self-skills.mjs`. Terms: [docs/glossary.md](docs/glossary.md). This is a public repository: [privacy](repo/PRIVACY.md). Checks: `repo/run-all.sh`.
 
 ## Release
 
