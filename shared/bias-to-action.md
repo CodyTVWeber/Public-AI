@@ -1,6 +1,6 @@
 # Bias to action
 
-Low-risk or no-risk repo: do the work, then ship it. No confirmation round.
+Low-risk or no-risk repo: do the work, then ship it. No confirmation round. Doing the work still runs [change-pipeline](change-pipeline.md).
 
 | Repo | Default |
 | --- | --- |
