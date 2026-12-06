@@ -13,6 +13,7 @@ newrepo() {
   git -C "$d" init -q -b main
   git -C "$d" config user.email tester
   git -C "$d" config user.name Tester
+  git -C "$d" config commit.gpgsign false
   echo "$d"
 }
 commit() { git -C "$1" add -A && git -C "$1" commit -qm "${2:-change}"; }
