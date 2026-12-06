@@ -19,6 +19,7 @@ Per topic dir, default `docs/align/<topic>/`. Working notes only: never committe
 | `adr/YYYY-MM-DD-<slug>.md` | Historical | `Date:`, `Status:` proposed, accepted or superseded, `Supersedes:`, Context, Decision, Alternatives, Consequences. Never edited after accept; a later ADR supersedes it ([docs-current-or-dated](../../../shared/docs-current-or-dated.md)) |
 | `glossary.md` | Current | term, definition, synonyms to avoid, source. Second table: terms the human uses differently than the code |
 | `architecture.md` | Current | agreed facts the code cannot hold, merged into the repo architecture doc by `write-plan`. Omit the file when there are none |
+| `bug.md` | Current | bug writeup when the work is a bug ([bug-repro](../../../shared/bug-repro.md)). Template from intake. Omit when the work is not a bug |
 
 ## Steps
 
@@ -30,7 +31,7 @@ Per topic dir, default `docs/align/<topic>/`. Working notes only: never committe
 2. **Confirm the work.** Replies update the restatement. Loop until the human confirms. Then `scripts/new-doc.sh alignment <topic>`. `Aligned: no`
 3. **Find related docs.** `scripts/find-related-docs.sh <topic words>`. Read every hit and the current architecture doc. Link; never copy. Conflict → ask which holds, end the turn. Do not ask what a doc answers. Superseded ADR stays; write one that supersedes it
 4. **Ask remaining gaps.** Same round rules as step 1. `ui` true → [ui-design](../ui-design/ui-design.md); its output fills Design sources, prefilled from the [ui-lists](../../shared/ui/references/ui-lists.md). **End the turn** each round
-5. **Write after they answer.** `scripts/new-doc.sh spec|adr|glossary|architecture <topic> [--slug S]`, then fill. Every `[[term]]` has a glossary row. One ADR per real alternative set. `architecture` only for a fact code cannot hold
+5. **Write after they answer.** `scripts/new-doc.sh spec|adr|glossary|architecture|bug <topic> [--slug S]`, then fill. Every `[[term]]` has a glossary row. One ADR per real alternative set. `architecture` only for a fact code cannot hold. Bug (issue `kind` bug, triage class bug) → `bug`; fill and recreate per [bug-repro](../../../shared/bug-repro.md). `scripts/check-bug-writeup.sh` exits 0 on that file
 6. **Read back.** ≤ 10 lines. Ask for explicit yes. **End the turn.** Yes → `Aligned: yes` and `Confirmed by:`. Else `Aligned: no`, loop to step 4
 7. **Validate and hand off.** `scripts/check-align.sh <topic dir>` exits 0. Scratch stays uncommitted. No ticket (`find-ticket.sh` exit 1) → [`ticket`](../ticket/ticket.md), then `write-plan`; else `write-plan` with that ticket. It folds scratch into the plan once and commits the architecture delta. Next session asks only what architecture does not answer
 
@@ -51,8 +52,8 @@ Each prints JSON, has `--help`. Exit 0 ok, 1 check failed, 2 usage, 3 preconditi
 |---|---|
 | `scripts/assess.sh [--file F \| TEXT…]` | `{size, vagueness, ui, suggest_align, reasons[]}` from fixed heuristics |
 | `scripts/find-related-docs.sh <words…> [--root DIR]` | Ranked `{path, kind, score, title, date?}`, ≤ 15 |
-| `scripts/new-doc.sh <kind> <topic> [--slug S]` | Scaffold from `assets/templates`; never overwrites |
-| `scripts/check-align.sh [DIR]` | Structure, numbering, ADR fields, links, glossary terms, aligned state |
+| `scripts/new-doc.sh <kind> <topic> [--slug S]` | Scaffold from `assets/templates` (`bug` from intake); never overwrites |
+| `scripts/check-align.sh [DIR]` | Structure, numbering, ADR fields, links, glossary terms, aligned state; `bug.md` via `check-bug-writeup.sh` |
 
 ## Related
 

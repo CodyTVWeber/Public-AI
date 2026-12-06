@@ -23,7 +23,7 @@ function main() {
     process.stdout.write(`${JSON.stringify(BLOCKED)}\n`);
     process.exit(3);
   }
-  const route = ready(blocks) ? PLAN : ALIGN;
+  const route = ready(blocks, opts.file) ? PLAN : ALIGN;
   process.stdout.write(`${JSON.stringify(route)}\n`);
 }
 
@@ -52,10 +52,22 @@ function greenfield(blocks) {
   return /^[-*] greenfield: yes$/m.test(blocks.Source || '');
 }
 
-function ready(blocks) {
+function ready(blocks, file) {
+  if (kindOf(blocks) === 'bug') return bugReady(file);
   if ((blocks.Recreate || '') !== 'possible') return false;
   if ((blocks.Gaps || '') !== 'none') return false;
   return FILLED.every((name) => (blocks[name] || '').trim() !== '');
+}
+
+function kindOf(blocks) {
+  const hit = /^[-*] kind: (\S+)$/m.exec(blocks.Source || '');
+  return hit ? hit[1] : '';
+}
+
+function bugReady(file) {
+  const checker = join(dirname(fileURLToPath(import.meta.url)), 'check-bug-writeup.sh');
+  const result = spawnSync('bash', [checker, file, '--ready'], { encoding: 'utf8' });
+  return result.status === 0;
 }
 
 function mockOk(issuePath) {

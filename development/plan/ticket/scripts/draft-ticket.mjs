@@ -5,8 +5,8 @@ import { userInfo } from 'node:os';
 import { sections, bullets, plain, criteria, questions, blocking, designRows, field, title, numbered, block } from './draft-lib.mjs';
 
 const HELP = `Usage: draft-ticket.mjs <topic dir> [--attribution TEXT] [--agent NAME] [--user NAME] [--markdown]   (-h|--help)
-Builds a ticket from <topic dir>/alignment.md and spec.md. Stdout JSON: {title, body, labels?}
-  body        summary (max 5 lines), numbered acceptance criteria, out of scope, open questions, design sources
+Builds a ticket from <topic dir>/alignment.md, spec.md, and bug.md when present. Stdout JSON: {title, body, labels?}
+  body        summary (max 5 lines), bug writeup when present, numbered acceptance criteria, out of scope, open questions, design sources
   labels      from an optional \`Labels: a, b\` line in alignment.md
   attribution first body line. --attribution TEXT, else env TICKET_ATTRIBUTION, else
               "🤖 _Posted by <agent> (AI) on behalf of @<user>_" (--agent default "an AI agent", --user default login name)
@@ -30,7 +30,7 @@ function parseArgs(argv) {
 
 function load(dir) {
   const read = (n) => (existsSync(join(dir, n)) ? readFileSync(join(dir, n), 'utf8') : null);
-  return { alignment: read('alignment.md'), spec: read('spec.md') };
+  return { alignment: read('alignment.md'), spec: read('spec.md'), bug: read('bug.md') };
 }
 
 function precondition(docs) {
@@ -56,6 +56,7 @@ function build(docs, opts) {
     attribution(opts),
     '',
     ...block('Summary', summary),
+    ...bugBlock(docs.bug),
     ...block('Acceptance criteria', numbered(ac)),
     ...block('Out of scope', bullets(s['Non-goals']).map((t) => `- ${t}`)),
     ...block('Open questions', questions([a, s]).map((t) => `- ${t}`)),
@@ -65,6 +66,13 @@ function build(docs, opts) {
   const result = { title: title(docs.spec, docs.alignment), body: lines.join('\n').trimEnd() + '\n' };
   if (labels.length) result.labels = labels;
   return { result, acCount: ac.length };
+}
+
+function bugBlock(text) {
+  if (!text) return [];
+  const lines = text.trimEnd().split('\n');
+  if (lines[0].startsWith('# ')) lines[0] = '## Bug';
+  return [...lines, ''];
 }
 
 function fail(code, message) {

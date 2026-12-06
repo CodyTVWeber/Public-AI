@@ -15,7 +15,7 @@ Human-source path of [`intake`](../SKILL.md): any text, file, `monitor` final re
 5. **Rank.** Impact and urgency (high, medium, low), effort (s, m, l). Cost of delay first: high urgency × high impact, then smallest effort. Ranks 1..n, no ties
 6. **Read back.** ≤ 10 lines: ranked titles, duplicates and where they fold in. Explicit yes. **End the turn.** Yes → `Confirmed by:`. Else back to the step the reply changes
 7. **Validate.** `scripts/check-triage.sh docs/align/<topic>/triage.md` exits 0
-8. **Hand off, per yes card, in rank order.** Clear card → `docs/align/<card>/` via align `new-doc.sh alignment|spec`, filled from the card, `Aligned: yes`, the same `Confirmed by:`, then [`ticket`](../../plan/ticket/ticket.md). Vague card (`assess.sh` `suggest_align`) → [`align`](../../plan/align/align.md). Duplicate → offer a comment on the match; never a second ticket
+8. **Hand off, per yes card, in rank order.** Clear card → `docs/align/<card>/` via align `new-doc.sh alignment|spec`, filled from the card, `Aligned: yes`, the same `Confirmed by:`, then [`ticket`](../../plan/ticket/ticket.md). Class `bug` → also `new-doc.sh bug`, fill and recreate per [bug-repro](../../../shared/bug-repro.md) before ticket. Vague card (`assess.sh` `suggest_align`) → [`align`](../../plan/align/align.md). Duplicate → offer a comment on the match; never a second ticket
 
 ## Rules
 

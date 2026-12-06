@@ -24,6 +24,7 @@ Done when all of these hold:
 - The PR body is the [platter](references/platter.md): **Where**, **Diagram** (runtime only), **Proof** with Claim, Kind, Checked, Result, and **Try it** (one paste block bootstrapping the plan-folder `try-it.sh`; see platter)
 - `check-pr-body.sh`, `proof-check.sh` (with `kinds.json` when present), `check-evidence-dir.sh` when the folder exists, `evidence-check.sh` for media all pass
 - Docs-only: **no behavior change** line, no invented screenshots or scripts
+- Bug: re-run the writeup steps or `repro.sh`; Proof row that expected outcome holds; UI → after screenshot or video on the PR ([bug-repro](../../../shared/bug-repro.md))
 
 Who may merge: merge policy (`repo/ai-risk/rules/merge-policy.md`). Proof does not change it.
 
