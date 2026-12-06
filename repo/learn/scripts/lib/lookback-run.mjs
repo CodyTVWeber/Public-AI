@@ -4,6 +4,8 @@ import { loadAdapter, adapterNames } from '../adapters/load.mjs';
 import { harvestText } from './harvest-text.mjs';
 import { fromHit } from './opportunity.mjs';
 import { buildClusters } from './aggregate-lib.mjs';
+import { inWindow, windowForCadence, windowRange } from './window.mjs';
+import { buildReport } from './findings.mjs';
 
 export function runLookback(opts) {
   const sources = opts.sources.length ? opts.sources : adapterNames();
@@ -18,7 +20,16 @@ export function runLookback(opts) {
       opportunities.push(...wrapEnvelope(envelope));
     }
   }
-  return { opportunities, clusters: buildClusters(opportunities, opts.min).clusters, access };
+  return withReport({ opts, opportunities, access });
+}
+
+function withReport({ opts, opportunities, access }) {
+  const cadence = opts.cadence || 'daily';
+  const range = windowRange(opts.asOf || new Date().toISOString(), windowForCadence(cadence, opts.window));
+  const kept = range ? opportunities.filter((row) => inWindow(row.occurred_at, range)) : opportunities;
+  const clusters = buildClusters(kept, opts.min).clusters;
+  const report = range ? buildReport({ opportunities: kept, clusters, access }, { cadence, range }) : null;
+  return { opportunities: kept, clusters, access, report };
 }
 
 function wrapEnvelope(envelope) {
