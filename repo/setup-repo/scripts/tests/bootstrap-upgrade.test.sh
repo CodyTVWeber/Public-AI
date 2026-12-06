@@ -23,10 +23,11 @@ use_tool() {
   rules="$tool/setup-repo/assets/rules"
 }
 
-g_target() {
-use_tool target
-a="$TMPROOT/target"; go_bare "$a"
-apply "$a" >/dev/null
+tpl="$TMPROOT/tpl-target"; go_bare "$tpl"; apply "$tpl" >/dev/null
+
+g_fresh() {
+use_tool fresh
+a="$TMPROOT/fresh"; cp -R "$TMPROOT/tpl-target" "$a"
 record="$a/.ai/guardrails.json"
 assert_eq "record stamps the source commit" "$sha" "$(jq -r .source_sha "$record")"
 assert_eq "record hashes each installed file" "$(hash_of "$a/.ai/rules/clean-code.md")" "$(jq -r '.files[".ai/rules/clean-code.md"].hash' "$record")"
@@ -34,7 +35,12 @@ assert_eq "record covers scripts too" "true" "$(jq -r '.files | has("scripts/cle
 json="$("$VR" "$a" 2>/dev/null)"; assert_rc "fresh install verifies" 0 $?
 assert_eq "no drift" "[]" "$(jq -c .drift <<<"$json")"
 assert_eq "drift check passes" "pass" "$(status_of "$json" drift)"
+}
+par fresh g_fresh
 
+g_drift() {
+use_tool drift
+a="$TMPROOT/drift"; cp -R "$TMPROOT/tpl-target" "$a"
 printf 'upstream change\n' >> "$rules/clean-code.md"
 printf 'my edit\n' >> "$a/.ai/rules/ban-comments.md"
 rm "$a/.ai/rules/small-mrs.md"
@@ -44,6 +50,16 @@ assert_eq "modified-locally reported" "modified-locally" "$(drift_of "$json" .ai
 assert_eq "missing reported" "missing" "$(drift_of "$json" .ai/rules/small-mrs.md)"
 assert_eq "drift check fails on missing" "fail" "$(status_of "$json" drift)"
 
+}
+par drift g_drift
+
+g_chain() {
+use_tool chain
+a="$TMPROOT/chain"; cp -R "$TMPROOT/tpl-target" "$a"
+record="$a/.ai/guardrails.json"
+printf 'upstream change\n' >> "$rules/clean-code.md"
+printf 'my edit\n' >> "$a/.ai/rules/ban-comments.md"
+rm "$a/.ai/rules/small-mrs.md"
 mine="$(cat "$a/.ai/rules/ban-comments.md")"
 out="$(apply "$a")"
 assert_eq "plain apply keeps the upstream-changed file" "false" "$(cmp -s "$rules/clean-code.md" "$a/.ai/rules/clean-code.md" && echo true || echo false)"
@@ -67,12 +83,19 @@ apply "$a" --upgrade --force >/dev/null
 assert_eq "force overwrites the local edit" "true" "$(cmp -s "$rules/ban-comments.md" "$a/.ai/rules/ban-comments.md" && echo true || echo false)"
 assert_eq "no drift after force" "[]" "$(jq -c .drift <<<"$("$VR" "$a" 2>/dev/null)")"
 
+}
+par chain g_chain
+
+g_mrsize() {
+use_tool mrsize
+a="$TMPROOT/mrsize"; cp -R "$TMPROOT/tpl-target" "$a"
 printf 'second upstream change\n' >> "$tool/setup-repo/assets/scripts/check-mr-size.sh"
 printf 'edit\n' >> "$a/scripts/clean-code/check-mr-size.sh"
 json="$("$VR" "$a" 2>/dev/null)"
 assert_eq "local edit wins over upstream change" "modified-locally" "$(drift_of "$json" scripts/clean-code/check-mr-size.sh)"
 }
-par target g_target
+par mrsize g_mrsize
+
 
 g_local() {
 use_tool local
