@@ -76,6 +76,7 @@ assert_eq "settings registers the git check" "true" "$(jq -r '[.hooks.PostToolUs
 assert_eq "agents section once" "1" "$(grep -c 'ai-guardrails:begin' "$a/AGENTS.md")"
 assert_contains "no-ci line in the guardrails section" "$(cat "$a/AGENTS.md")" "No pipeline jobs installed: local and Claude hooks are the guardrails"
 assert_contains "while-editing line in the guardrails section" "$(cat "$a/AGENTS.md")" "While editing"
+assert_contains "a change runs the full line" "$(cat "$a/AGENTS.md")" "apirvwdm"
 assert_contains "guardrails section names the worktree ban" "$(cat "$a/AGENTS.md")" "ban-worktrees"
 assert_contains "while-editing forbids worktrees" "$(cat "$a/AGENTS.md")" "no worktrees"
 assert_not_contains "section records no absolute home path" "$(cat "$a/AGENTS.md")" "$clone"

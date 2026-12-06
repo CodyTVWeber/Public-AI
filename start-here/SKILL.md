@@ -22,7 +22,7 @@ Then run one skill.
 | Outcome is fuzzy, or what to build is open | `discover` (`discover quick` when new to it) |
 | Notes, complaints, bugs, or a `monitor` report to turn into cards | `intake` — triage, then `ticket` |
 | Task is vague or large | `align` — agree the work with the human first |
-| Task is agreed | `write-plan`, then `implement` |
+| Asked to make a change | `/apirvwdm` (align through monitor). A named shorter chain runs instead |
 | Diff needs a verdict | `review` |
 | PR is open | `watch` |
 | PR is merged | `deploy`, then `monitor` |
@@ -32,7 +32,6 @@ Then run one skill.
 | Module shape is the question | `codebase-design` |
 | A change is hard, or one reason touches many files | `easy-to-change` |
 | Session had corrections, blocks, or lessons to keep | `learn` |
-| The idea should take a full turn | `/apirvwdm` |
-| User typed a chain alias (`apir`, `pirvw`) | That alias, unchanged |
+| User names a chain (`apir`, `pirvw`, `apirvwdm`) | That chain, unchanged |
 
-Aliases only select stages. The long skill is the procedure. Default install: manifest `core` plus `support`. Design skills link when named, or with `--skills all`. Full list: [CATALOG.md](../CATALOG.md).
+Aliases only select stages. The long skill is the procedure. Default install: manifest `core` (includes `apirvwdm`) plus `support`. Design skills link when named, or with `--skills all`. Full list: [CATALOG.md](../CATALOG.md).

@@ -1,6 +1,6 @@
 # Delegate work
 
-Default: do not implement. Plan, then hand off.
+A request to make a change runs align through monitor (`apirvwdm`). A named shorter chain runs instead. Inside that line, the lead does not implement. Plan, then hand off.
 
 | Task | Who | How |
 |---|---|---|

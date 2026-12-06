@@ -3,6 +3,8 @@
 
 Installed by npm devDependency `public-ai-sync`. Source lands in gitignored `.public-ai/`; boot paths are linked at the repo root. Re-run: `npm run public-ai:sync`. CI must `npm ci` first so those links exist.
 
+A request to make a change runs align, plan, implement, review, verify, watch, deploy, monitor (`apirvwdm`). A named shorter chain runs instead.
+
 ### Installed
 
 - Rules: `rules/` (symlink)

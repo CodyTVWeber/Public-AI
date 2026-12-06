@@ -6,7 +6,7 @@ new_tmp
 unset PUBLIC_AI_DIR
 
 clone="$TMPROOT/clone"; mkdir -p "$clone"; clone="$(cd "$clone" && pwd -P)"
-fake_clone "$clone" write-plan implement review watch plan-implement-review-watch align plan-implement-review verify-change monitor review-plan review-logic review-non-happy-logic review-tests review-security review-data review-ui review-dependencies review-infra review-concurrency review-code-quality review-proof
+fake_clone "$clone" write-plan implement review watch plan-implement-review-watch apirvwdm align plan-implement-review verify-change monitor review-plan review-logic review-non-happy-logic review-tests review-security review-data review-ui review-dependencies review-infra review-concurrency review-code-quality review-proof
 apply() { apply_from_clone "$@"; }
 
 a="$TMPROOT/local"; js_husky_gitlab "$a"
