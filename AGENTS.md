@@ -29,7 +29,7 @@ No-risk repo (`.mr-size` `risk: none`, this repo): superset of `risk: low`. Comm
 
 - Scripts decide every check they implement. Run the script; do not re-judge its result. AI judges only what no script covers ([deterministic-checks](shared/deterministic-checks.md))
 - Agent hooks: each core script is vendor-free (args in, verdict out). A thin adapter per vendor under `adapters/<vendor>/` parses that vendor's hook JSON and calls the core; the Claude adapters are registered in `.claude/settings.json` (`$CLAUDE_PROJECT_DIR`-relative). Table lists the core and the adapter that calls it
-- All tests: `repo/run-all.sh` (`--fast` skips files in `repo/slow.list`)
+- All tests: `repo/run-all.sh` (`--fast` skips files in `repo/slow.list`). A pull request runs `repo/run-all.sh --changed <base>`; `repo/activate-ai.mjs` picks the AI files and tests for that diff
 
 | Script | Enforces | Called by |
 |---|---|---|
@@ -42,7 +42,8 @@ No-risk repo (`.mr-size` `risk: none`, this repo): superset of `risk: low`. Comm
 | `shared/check-db-outcome.sh [BASE\|--staged\|--all]` | Test files that quote one migration file ([shared/db-outcome-tests.md](shared/db-outcome-tests.md)); skips regexes in `.dboutcomeexempt` | git `pre-commit`, npm CI guardrails |
 | `shared/check-model-tiers.sh` | Every provider in [shared/model-ids.md](shared/model-ids.md) has one row per tier of [shared/pick-model.md](shared/pick-model.md); each Verified cell is a date or `Not verified: <reason>` | `shared/check-model-tiers.test.sh` |
 | `shared/check-skill-catalog.sh` | Every `SKILL.md` name sits in one manifest class and one `CATALOG.md` row; manifest bundles name real skills and `shared/` rule files | git `pre-commit` when the script is executable (`repo/install-hooks.sh`) |
-| `repo/check-test-time.sh [TIMINGS]` | Suite time vs `repo/test-times.tsv`: total over max(5%, 2s), a file over baseline by max(20%, 1s), or a new file over 2s fails; hints a refresh when much faster. No arg runs `repo/run-all.sh --timings`. Refresh: `repo/run-all.sh --timings repo/test-times.tsv` | `verify-change` step, `watch-mr-pipeline`, `review-tests` |
+| `repo/activate-ai.mjs <base>` | AI files and tests for `git diff <base>...HEAD`: rules, skills, checks, and paired tests from changed paths plus copies, the owning skill, and one hop of dependents. `full` when suite machinery changed; otherwise the rest of the suite stays off | `repo/run-all.sh --changed`, `review` step 1, `verify-change` |
+| `repo/check-test-time.sh [TIMINGS]` | Suite time vs `repo/test-times.tsv`: total over max(5%, 2s), a file over baseline by max(20%, 1s), or a new file over 2s fails; hints a refresh when much faster. No arg runs `repo/run-all.sh --timings`. Refresh: `repo/run-all.sh --timings repo/test-times.tsv` | `watch-mr-pipeline`, `review-tests`; `verify-change` when `activate-ai.mjs` reports `full` |
 | `repo/check-privacy.sh` | Privacy patterns in staged content, staged file names, binaries (blocked unless in `.privacyallow-binaries`), commit message; local patterns from the user-level file and `<git-dir>/info/privacy-patterns` (`--strict` or `PRIVACY_REQUIRE_PATTERNS=1` blocks when neither exists). `--range REV` scans commit range (added lines, names, messages, binaries). Version pins | git `pre-commit`, `commit-msg`, `pre-push` (`repo/install-hooks.sh`; pre-push scans `@{u}..HEAD`, then the app, support, and docs size checks) |
 | `shared/check-duplicates.sh <repo>` | Files in `<repo>` byte-identical to a tracked file here and absent from its install record (LICENSE allowed); JSON `{duplicates}` | Run on downstream repos |
 | `shared/check-1k-cross.sh <base>` | Files growing from ≤1000 lines to over 1000 | `code-review` skill step |

@@ -40,6 +40,8 @@ printf 'import test from "node:test";\ntest("bad", () => { throw new Error("x");
 
 assert_contains "help documents the fast tier" "$("$runner" --help)" "--fast"
 assert_contains "help documents jobs" "$("$runner" --help)" "--jobs"
+assert_contains "help documents changed" "$("$runner" --help)" "--changed"
+"$runner" --changed >/dev/null 2>&1; assert_rc "changed needs a base" 2 $?
 "$runner" --bogus >/dev/null 2>&1; assert_rc "unknown flag is a usage error" 2 $?
 "$runner" --jobs 0 >/dev/null 2>&1; assert_rc "zero jobs is a usage error" 2 $?
 "$runner" --jobs x >/dev/null 2>&1; assert_rc "non-numeric jobs is a usage error" 2 $?

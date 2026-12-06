@@ -12,4 +12,5 @@ Suite shape and budget: [tests](../../../shared/tests.md#speed). Test count is r
 | Pure decision boots an app, server, browser, or database | Call the function | Case time in ms |
 | Independent files run serially | Parallel runner; exclusive-resource groups stay serial | Pass count equal; no new flakes over 10 runs |
 | Slow tier slows every edit | `--fast` plus an explicit slow list | Fast tier time; slow tier still runs in CI |
+| Whole suite on a one-file change | `repo/run-all.sh --changed <base>` | Selected tests pass; the bare `repo/run-all.sh` and the test-time gate stay the full suite |
 | Timings flaky | Capture on an idle machine; parallel load inflates them | Same value twice, within noise |

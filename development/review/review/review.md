@@ -11,6 +11,7 @@ Read-only. Never edit code; findings go back to the implementer. Host CLI: `gh` 
 ## 1. Pick stages
 
 - `development/review/review/scripts/stages.sh <base>` → `{stages:[{id, skill, active, reason, files[]}]}`. Thresholds: `stages.sh -h`
+- `repo/activate-ai.mjs <base>` → AI files for this diff (rules, checks, the owning skill, tests). Load those. Review stages stay with `stages.sh`
 - `plan`: always run
 - Other stages: run only when `reason` shows a diff signal
 - Name active stages in one line: `stages: plan, logic, security`. Skipped stages need no mention
