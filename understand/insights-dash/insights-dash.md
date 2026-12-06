@@ -1,3 +1,8 @@
+---
+name: insights-dash
+description: A growth dashboard at a path the user names. Use when that dashboard is created or refreshed.
+---
+
 Update growth tracking dashboard at user-defined path.
 
 ## Step 0: Locate rules file

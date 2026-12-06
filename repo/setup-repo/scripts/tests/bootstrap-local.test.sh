@@ -9,6 +9,7 @@ clone="$TMPROOT/clone"; mkdir -p "$clone"; clone="$(cd "$clone" && pwd -P)"
 fake_clone "$clone" write-plan implement review watch plan-implement-review-watch apirvwdm align plan-implement-review verify-change monitor review-plan review-logic review-non-happy-logic review-tests review-security review-data review-ui review-dependencies review-infra review-concurrency review-code-quality review-proof
 apply() { apply_from_clone "$@"; }
 
+g_main() {
 a="$TMPROOT/local"; js_husky_gitlab "$a"
 git -C "$a" config --local --unset core.hooksPath 2>/dev/null
 rm -rf "$a/.husky"; commit_all "$a" "drop husky"
@@ -59,14 +60,20 @@ done
 rm "$a/.git/info/exclude"
 json="$("$VERIFY" "$a" 2>/dev/null)"; assert_rc "unexcluded installed paths fail" 1 $?
 assert_eq "local-clean fails" "fail" "$(status_of "$json" local-clean)"
+}
+par main g_main
 
+g_hookspath() {
 b="$TMPROOT/hookspath"; go_bare "$b"; git -C "$b" config core.hooksPath shared-hooks
 json="$("$BOOTSTRAP" "$b" --plan --local --skills none 2>/dev/null)"
 assert_eq "foreign hooksPath is a manual step" "manual" "$(step_action "$json" git-hooks)"
 apply "$b" --local --skills none >/dev/null
 assert_eq "hooksPath kept" "shared-hooks" "$(git -C "$b" config --local core.hooksPath)"
 [ -e "$b/.git/hooks/pre-commit" ] && bad "nothing in .git/hooks when it would not run" || ok
+}
+par hookspath g_hookspath
 
+g_alias() {
 c="$TMPROOT/alias"; go_bare "$c"
 json="$("$BOOTSTRAP" "$c" --plan --local --skills none 2>/dev/null)"
 assert_eq "--local selects the local profile" "local" "$(jq -r .profile <<<"$json")"
@@ -77,4 +84,7 @@ assert_contains "add-on files are planned" "$(step_ids "$json")" "approval-gate"
 apply "$c" --profile local --with approval-gate,privacy,research-ref --skills none >/dev/null
 assert_eq "add-ons leave git status empty" "" "$(git -C "$c" status --porcelain --untracked-files=all)"
 assert_contains "add-on file excluded" "$(cat "$c/.git/info/exclude")" "repo/guard/git-approval-guard.sh"
+}
+par alias g_alias
+
 finish

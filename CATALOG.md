@@ -48,6 +48,7 @@ Every skill in this pack, one class. Classes come from `repo/setup-repo/assets/s
 | `pi` | aliases | Plan, then implement |
 | `pir` | aliases | Plan, implement, review |
 | `pirvw` | aliases | Plan through watch |
+| `pirvwdm` | aliases | Plan through monitor. A named shorter chain |
 | `pirw` | aliases | Plan through watch |
 | `plan` | aliases | write-plan |
 | `plan-implement` | aliases | Plan, then implement |

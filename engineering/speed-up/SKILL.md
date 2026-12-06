@@ -6,7 +6,7 @@ argument-hint: "[target]"
 
 # Speed up
 
-Measure, classify, fix the biggest unit, re-measure, lock. Never tune a guess.
+Measure, classify, fix the biggest unit, re-measure, lock. Never tune a guess. This procedure sits inside [change-pipeline](../../shared/change-pipeline.md). It does not replace that run.
 
 1. **Measure.** Time every unit (file, stage, step, startup phase). Sort. The long pole is the unit that sets wall time; wall time is not the sum of parts when work runs at once
    - Note machine load; take baselines on an idle machine. Parallel load inflates timings and makes gates flaky
@@ -50,7 +50,7 @@ Measure, classify, fix the biggest unit, re-measure, lock. Never tune a guess.
    - Test count is rarely the problem. Delete only true duplicates
 5. **Re-measure.** Report a before/after table per unit plus total
 6. **Lock it in.**
-   - Per-unit baseline file; a check fails on growth past max(%, absolute) margins
+   - Per-unit baseline file; a check fails on growth past max(%, absolute) margins, normalized by machine factor (median current/baseline) so load and slow hardware pass
    - New units capped; raise a baseline only in the same diff
    - Latency budgets for hooks
    - Worked example: `repo/check-test-time.sh` and `repo/run-all.sh --timings`; budget rule in [tests](../../shared/tests.md#speed)

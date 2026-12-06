@@ -16,6 +16,21 @@ test("findSkills resolves skills at the domain root", () => {
   }
 });
 
+test("findSkills keeps a top-level skill and a skill nested inside a skill", () => {
+  const root = pack();
+  try {
+    mkdirSync(join(root, "repo", "setup-repo"), { recursive: true });
+    writeSkill(join(root, "start-here"));
+    writeSkill(join(root, "development", "intake"));
+    writeSkill(join(root, "development", "intake", "intake-bugs"));
+    const found = findSkills(root);
+    assert.equal(found.get("start-here"), join(root, "start-here"));
+    assert.equal(found.get("intake-bugs"), join(root, "development", "intake", "intake-bugs"));
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test("findSkills ignores test-consumer", () => {
   const root = pack();
   try {

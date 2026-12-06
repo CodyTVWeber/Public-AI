@@ -16,9 +16,18 @@ rules="$tool/setup-repo/assets/rules"
 drift_of() { jq -r --arg p "$2" '[.drift[] | select(.path == $p) | .status] | join(",")' <<<"$1"; }
 hash_of() { shasum -a 256 "$1" | cut -d' ' -f1; }
 apply() { apply_skills_none "$@"; }
+use_tool() {
+  cp -R "$TMPROOT/tool" "$TMPROOT/tool-$1"
+  tool="$TMPROOT/tool-$1"
+  BS="$tool/setup-repo/scripts/bootstrap.sh"; VR="$tool/setup-repo/scripts/verify-repo.sh"
+  rules="$tool/setup-repo/assets/rules"
+}
 
-a="$TMPROOT/target"; go_bare "$a"
-apply "$a" >/dev/null
+tpl="$TMPROOT/tpl-target"; go_bare "$tpl"; apply "$tpl" >/dev/null
+
+g_fresh() {
+use_tool fresh
+a="$TMPROOT/fresh"; cp -R "$TMPROOT/tpl-target" "$a"
 record="$a/.ai/guardrails.json"
 assert_eq "record stamps the source commit" "$sha" "$(jq -r .source_sha "$record")"
 assert_eq "record hashes each installed file" "$(hash_of "$a/.ai/rules/clean-code.md")" "$(jq -r '.files[".ai/rules/clean-code.md"].hash' "$record")"
@@ -26,7 +35,12 @@ assert_eq "record covers scripts too" "true" "$(jq -r '.files | has("scripts/cle
 json="$("$VR" "$a" 2>/dev/null)"; assert_rc "fresh install verifies" 0 $?
 assert_eq "no drift" "[]" "$(jq -c .drift <<<"$json")"
 assert_eq "drift check passes" "pass" "$(status_of "$json" drift)"
+}
+par fresh g_fresh
 
+g_drift() {
+use_tool drift
+a="$TMPROOT/drift"; cp -R "$TMPROOT/tpl-target" "$a"
 printf 'upstream change\n' >> "$rules/clean-code.md"
 printf 'my edit\n' >> "$a/.ai/rules/ban-comments.md"
 rm "$a/.ai/rules/small-mrs.md"
@@ -36,6 +50,16 @@ assert_eq "modified-locally reported" "modified-locally" "$(drift_of "$json" .ai
 assert_eq "missing reported" "missing" "$(drift_of "$json" .ai/rules/small-mrs.md)"
 assert_eq "drift check fails on missing" "fail" "$(status_of "$json" drift)"
 
+}
+par drift g_drift
+
+g_chain() {
+use_tool chain
+a="$TMPROOT/chain"; cp -R "$TMPROOT/tpl-target" "$a"
+record="$a/.ai/guardrails.json"
+printf 'upstream change\n' >> "$rules/clean-code.md"
+printf 'my edit\n' >> "$a/.ai/rules/ban-comments.md"
+rm "$a/.ai/rules/small-mrs.md"
 mine="$(cat "$a/.ai/rules/ban-comments.md")"
 out="$(apply "$a")"
 assert_eq "plain apply keeps the upstream-changed file" "false" "$(cmp -s "$rules/clean-code.md" "$a/.ai/rules/clean-code.md" && echo true || echo false)"
@@ -59,11 +83,22 @@ apply "$a" --upgrade --force >/dev/null
 assert_eq "force overwrites the local edit" "true" "$(cmp -s "$rules/ban-comments.md" "$a/.ai/rules/ban-comments.md" && echo true || echo false)"
 assert_eq "no drift after force" "[]" "$(jq -c .drift <<<"$("$VR" "$a" 2>/dev/null)")"
 
+}
+par chain g_chain
+
+g_mrsize() {
+use_tool mrsize
+a="$TMPROOT/mrsize"; cp -R "$TMPROOT/tpl-target" "$a"
 printf 'second upstream change\n' >> "$tool/setup-repo/assets/scripts/check-mr-size.sh"
 printf 'edit\n' >> "$a/scripts/clean-code/check-mr-size.sh"
 json="$("$VR" "$a" 2>/dev/null)"
 assert_eq "local edit wins over upstream change" "modified-locally" "$(drift_of "$json" scripts/clean-code/check-mr-size.sh)"
+}
+par mrsize g_mrsize
 
+
+g_local() {
+use_tool local
 b="$TMPROOT/local"; go_bare "$b"
 apply "$b" --local >/dev/null
 lrec="$b/.git/info/local-guardrails.json"
@@ -73,12 +108,20 @@ assert_eq "local drift reported" "changed-upstream" "$(drift_of "$("$VR" "$b" 2>
 apply "$b" --local --upgrade >/dev/null
 assert_eq "local upgrade applies" "true" "$(cmp -s "$rules/small-mrs.md" "$b/.ai/rules/small-mrs.md" && echo true || echo false)"
 assert_eq "local tree stays clean" "" "$(git -C "$b" status --porcelain --untracked-files=all)"
+}
+par local g_local
 
+g_nogit() {
+use_tool nogit
 n="$TMPROOT/nogit"; mkdir -p "$n/setup-repo"; cp -R "$tool/setup-repo/." "$n/setup-repo/"
 c="$TMPROOT/unknown"; go_bare "$c"
 "$n/setup-repo/scripts/bootstrap.sh" "$c" --apply --yes --skills none >/dev/null 2>&1
 assert_eq "no source commit records unknown" "unknown" "$(jq -r .source_sha "$c/.ai/guardrails.json")"
+}
+par nogit g_nogit
 
+g_onewriter() {
+use_tool onewriter
 pub="$TMPROOT/pub"; real="$here/../../../.."
 mkdir -p "$pub/repo/ai-risk" "$pub/repo/guard/adapters/claude" "$pub/repo/setup-repo"
 cp "$real/repo/check-privacy.sh" "$real/repo/lib-privacy.sh" "$real/repo/install-hooks.sh" "$pub/repo/"
@@ -97,6 +140,11 @@ assert_contains "the guard copy names its destination" "$log" "repo/guard/git-ap
 [ -x "$d/repo/guard/research-ref.sh" ] && ok || bad "add-on copy is executable"
 [ -x "$d/repo/guard/adapters/claude/research-ref.sh" ] && ok || bad "add-on adapter copy is executable"
 assert_eq "setuplib holds no file-copy code" "" "$(grep -rlE 'copyFile|cpSync|filecmp' "$here/../lib/setuplib" || true)"
+}
+par onewriter g_onewriter
+
+g_removed() {
+use_tool removed
 r="$TMPROOT/removed"; go_bare "$r"
 apply "$r" >/dev/null
 rm "$rules/research-latest-main.md"
@@ -106,7 +154,12 @@ assert_eq "removed-upstream warns, never fails" "warn" "$(status_of "$json" drif
 rm "$r/.ai/rules/research-latest-main.md"
 apply "$r" >/dev/null
 assert_eq "re-apply prunes entries whose file is gone" "false" "$(jq -r '.files | has(".ai/rules/research-latest-main.md")' "$r/.ai/guardrails.json")"
-git -C "$tool" add -- . && git -C "$tool" commit -qm baseline
+}
+par removed g_removed
+
+g_norecord() {
+use_tool norecord
+git -C "$tool" add -- . && git -C "$tool" commit -qm baseline >/dev/null 2>&1
 s="$TMPROOT/no-record"; go_bare "$s"
 "$tool/setup-repo/scripts/install.sh" "$s" --no-githooks >/dev/null 2>&1
 printf 'stale upstream change\n' >> "$rules/clean-code.md"
@@ -120,4 +173,7 @@ apply "$s" --upgrade >/dev/null
 assert_eq "upgrade replaces the pristine old copy" "$(tail -1 "$rules/clean-code.md")" "$(tail -1 "$s/.ai/rules/clean-code.md")"
 assert_eq "upgrade records the replaced stale copy" "true" "$(jq -r '.files | has(".ai/rules/clean-code.md")' "$s/.ai/guardrails.json")"
 assert_eq "upgrade keeps the local edit" "my local edit" "$(tail -1 "$s/.ai/rules/ban-comments.md")"
+}
+par norecord g_norecord
+
 finish

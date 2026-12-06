@@ -29,11 +29,36 @@ tsv "$TMPROOT/now.tsv" 3.1 a.test.sh 2 b.test.sh
 check; assert_rc "small file +1.1s fails" 1 $rc
 
 tsv "$TEST_TIMES_BASELINE" 10 a.test.sh 10 b.test.sh 10 c.test.sh 10 d.test.sh 10 e.test.sh 10 f.test.sh 10 g.test.sh 10 h.test.sh 10 i.test.sh 10 j.test.sh
-tsv "$TMPROOT/now.tsv" 10.5 a.test.sh 10.5 b.test.sh 10.5 c.test.sh 10.5 d.test.sh 10.5 e.test.sh 10.5 f.test.sh 10.5 g.test.sh 10.5 h.test.sh 10.5 i.test.sh 10.5 j.test.sh
+names="a b c d e f g h i j"
+mk() { local f="$1" m="$2" n="${3:-}"; : > "$f"; for x in $names; do case " $n " in *" $x "*) printf '%s\t%s.test.sh\n' "$(awk -v m="$m" 'BEGIN{print 10*m}')" "$x" >> "$f" ;; *) printf '%s\t%s.test.sh\n' 10 "$x" >> "$f" ;; esac; done; }
+mk "$TMPROOT/now.tsv" 1.05 "$names"
 check; assert_rc "total +5% passes" 0 $rc
-tsv "$TMPROOT/now.tsv" 11.1 a.test.sh 11.1 b.test.sh 11.1 c.test.sh 11.1 d.test.sh 11.1 e.test.sh 11.1 f.test.sh 11.1 g.test.sh 11.1 h.test.sh 11.1 i.test.sh 11.1 j.test.sh
-check; assert_rc "total +11% fails" 1 $rc
+mk "$TMPROOT/now.tsv" 1.3 "$names"
+check; assert_rc "uniform 1.3x slower machine passes" 0 $rc
+assert_contains "prints factor" "$out" "machine factor 1.30"
+mk "$TMPROOT/now.tsv" 0.7 "$names"
+check; assert_rc "uniform faster passes" 0 $rc
+mk "$TMPROOT/now.tsv" 1.3 "$names"
+{ grep -v 'a.test.sh' "$TMPROOT/now.tsv"; printf '20\ta.test.sh\n'; } > "$TMPROOT/now2.tsv"
+mv "$TMPROOT/now2.tsv" "$TMPROOT/now.tsv"
+check; assert_rc "one file 2x while others 1.3x fails" 1 $rc
+assert_contains "names outlier" "$out" "SLOW a.test.sh"
+mk "$TMPROOT/now.tsv" 1 "a"
+{ grep -v 'a.test.sh' "$TMPROOT/now.tsv"; printf '5\ta.test.sh\n'; } > "$TMPROOT/now2.tsv"; mv "$TMPROOT/now2.tsv" "$TMPROOT/now.tsv"
+check; assert_rc "one file faster passes" 0 $rc
+mk "$TMPROOT/now.tsv" 1.5 "a b c d"
+check; assert_rc "skewed total over scaled fails" 1 $rc
 assert_contains "names total" "$out" "TOTAL"
+tsv "$TMPROOT/now.tsv" 26 a.test.sh 10 b.test.sh 10 c.test.sh 10 d.test.sh
+tsv "$TEST_TIMES_BASELINE" 10 a.test.sh 10 b.test.sh 10 c.test.sh 10 d.test.sh
+check; assert_rc "under 5 shared files: no scaling" 1 $rc
+assert_contains "too few note" "$out" "too few to scale"
+mk "$TEST_TIMES_BASELINE" 1 ""
+mk "$TMPROOT/now.tsv" 1.3 "$names"
+{ cat "$TMPROOT/now.tsv"; printf '2.5\tnew.test.sh\n'; } > "$TMPROOT/now2.tsv"; mv "$TMPROOT/now2.tsv" "$TMPROOT/now.tsv"
+check; assert_rc "new file cap scales with factor" 0 $rc
+{ cat "$TMPROOT/now.tsv"; printf '2.7\tnew2.test.sh\n'; } > "$TMPROOT/now2.tsv"; mv "$TMPROOT/now2.tsv" "$TMPROOT/now.tsv"
+check; assert_rc "new file over scaled cap fails" 1 $rc
 
 tsv "$TEST_TIMES_BASELINE" 10 a.test.sh
 tsv "$TMPROOT/now.tsv" 10 a.test.sh 1.9 new.test.sh

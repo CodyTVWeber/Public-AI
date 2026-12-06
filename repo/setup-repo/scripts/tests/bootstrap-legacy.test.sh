@@ -37,10 +37,30 @@ seed_old() {
       {matcher: "Bash", hooks: [{type: "command", command: "echo mine"}, {type: "command", command: ($p + "post-git-check.sh"), timeout: 20}]}],
     Stop: [{hooks: [{type: "command", command: ($p + "code-quality-check.sh --stop-hook"), timeout: 60}]}]}}' > "$t/.claude/settings.json"
   rm -rf "$t/scripts/clean-code/adapters" "$t/scripts/clean-code/cleancode/adapters"
-  git -C "$t" add -A; git -C "$t" commit -qm "old install"
+  git -C "$t" add -A; git -C "$t" -c core.hooksPath=/dev/null commit -qm "old install"
 }
 
-a="$TMPROOT/old"; seed_old "$a"
+g_skills() {
+clone="$TMPROOT/clone"; mkdir -p "$clone"; clone="$(cd "$clone" && pwd -P)"
+fake_clone "$clone" review check-work
+e="$TMPROOT/old-skills"; seed_old "$e" --skills-from "$clone" --skills review,check-work
+assert_eq "seeded an old direct skill link" "$clone/development/review" "$(readlink "$e/.claude/skills/review")"
+assert_contains "detect-repo lists the old skill links" "$("$DETECT" "$e" 2>/dev/null | jq -r '.legacy_install | join(" ")')" "skill links in .claude/skills point at the clone"
+plan="$("$BS" "$e" --plan --skills-from "$clone" --skills review,check-work 2>/dev/null)"
+assert_eq "plan without --upgrade flags the old skill link" "manual" "$(jq -r '.steps[] | select(.id == "skills-claude:review") | .action' <<<"$plan")"
+"$BS" "$e" --apply --yes --skills-from "$clone" --skills review,check-work --upgrade >/dev/null 2>&1; assert_rc "skills upgrade ok" 0 $?
+assert_eq "neutral skill link points at the clone" "$clone/development/review" "$(readlink "$e/.ai/skills/review")"
+assert_eq "claude skill link goes through .ai" "../../.ai/skills/review" "$(readlink "$e/.claude/skills/review")"
+assert_contains "exclude lists the neutral link" "$(cat "$e/.git/info/exclude")" ".ai/skills/review"
+assert_contains "exclude still lists the claude link" "$(cat "$e/.git/info/exclude")" ".claude/skills/review"
+"$VR" "$e" >/dev/null 2>&1; assert_rc "verify after skills upgrade" 0 $?
+}
+par skills g_skills
+
+seed_old "$TMPROOT/tpl-old"
+
+g_old() {
+a="$TMPROOT/old"; cp -R "$TMPROOT/tpl-old" "$a"
 json="$("$VR" "$a" 2>/dev/null)"; assert_rc "verify flags the old-name install" 1 $?
 assert_eq "names check fails" "fail" "$(status_of "$json" names)"
 assert_contains "names check says what to run" "$(jq -r '.checks[] | select(.id == "names") | .detail' <<<"$json")" "--upgrade"
@@ -90,15 +110,21 @@ assert_eq "names check passes" "pass" "$(status_of "$json" names)"
 assert_eq "legacy_install is empty" "0" "$("$DETECT" "$a" 2>/dev/null | jq '.legacy_install | length')"
 out="$("$BS" "$a" --apply --yes --skills none --upgrade 2>/dev/null)"
 assert_eq "second upgrade writes nothing" "" "$(jq -r '[.steps[] | select(.action == "create" or .action == "merge") | .id] | join(" ")' <<<"$out")"
+}
+par old g_old
 
-b="$TMPROOT/old-edited"; seed_old "$b"
+g_edited() {
+b="$TMPROOT/old-edited"; cp -R "$TMPROOT/tpl-old" "$b"
 printf '# my change\n' >> "$b/scripts/clean-code/claude-pre-tool-guard.sh"
 out="$("$BS" "$b" --apply --yes --skills none --upgrade 2>/dev/null)"
 assert_eq "locally edited old guard is kept" "true" "$([ -e "$b/scripts/clean-code/claude-pre-tool-guard.sh" ] && echo true || echo false)"
 assert_eq "edited old guard is a manual step" "manual" "$(jq -r '.steps[] | select(.id == "legacy:scripts/clean-code/claude-pre-tool-guard.sh") | .action' <<<"$out")"
 assert_not_contains "settings still migrate" "$(cmds "$b")" "claude-pre-tool-guard.sh"
+}
+par edited g_edited
 
-d="$TMPROOT/old-team-rule"; seed_old "$d"
+g_team() {
+d="$TMPROOT/old-team-rule"; cp -R "$TMPROOT/tpl-old" "$d"
 printf 'team\n' > "$d/.claude/rules/team.md"
 out="$("$BS" "$d" --apply --yes --skills none --upgrade 2>/dev/null)"
 assert_eq "foreign rule file refuses the migration" "manual" "$(jq -r '.steps[] | select(.id == "legacy-rules") | .action' <<<"$out")"
@@ -106,22 +132,14 @@ assert_eq "team rule kept" "team" "$(cat "$d/.claude/rules/team.md")"
 assert_eq "rules dir stays a real directory" "false" "$([ -L "$d/.claude/rules" ] && echo true || echo false)"
 assert_eq "rules still land in .ai/rules" "true" "$([ -f "$d/.ai/rules/clean-code.md" ] && echo true || echo false)"
 assert_eq "link step reports the conflict" "manual" "$(jq -r '.steps[] | select(.id == "claude-link") | .action' <<<"$out")"
+}
+par team g_team
 
-clone="$TMPROOT/clone"; mkdir -p "$clone"; clone="$(cd "$clone" && pwd -P)"
-fake_clone "$clone" review check-work
-e="$TMPROOT/old-skills"; seed_old "$e" --skills-from "$clone" --skills review,check-work
-assert_eq "seeded an old direct skill link" "$clone/development/review" "$(readlink "$e/.claude/skills/review")"
-assert_contains "detect-repo lists the old skill links" "$("$DETECT" "$e" 2>/dev/null | jq -r '.legacy_install | join(" ")')" "skill links in .claude/skills point at the clone"
-plan="$("$BS" "$e" --plan --skills-from "$clone" --skills review,check-work 2>/dev/null)"
-assert_eq "plan without --upgrade flags the old skill link" "manual" "$(jq -r '.steps[] | select(.id == "skills-claude:review") | .action' <<<"$plan")"
-"$BS" "$e" --apply --yes --skills-from "$clone" --skills review,check-work --upgrade >/dev/null 2>&1; assert_rc "skills upgrade ok" 0 $?
-assert_eq "neutral skill link points at the clone" "$clone/development/review" "$(readlink "$e/.ai/skills/review")"
-assert_eq "claude skill link goes through .ai" "../../.ai/skills/review" "$(readlink "$e/.claude/skills/review")"
-assert_contains "exclude lists the neutral link" "$(cat "$e/.git/info/exclude")" ".ai/skills/review"
-assert_contains "exclude still lists the claude link" "$(cat "$e/.git/info/exclude")" ".claude/skills/review"
-"$VR" "$e" >/dev/null 2>&1; assert_rc "verify after skills upgrade" 0 $?
-
+g_flag() {
 c="$TMPROOT/renamed-flag"; go_bare "$c"
 "$BS" "$c" --plan --with claude-hooks >/dev/null 2>"$TMPROOT/flag.err"; assert_rc "old feature name is refused" 2 $?
 assert_contains "refusal names the new feature" "$(cat "$TMPROOT/flag.err")" "agent-hooks"
+}
+par flag g_flag
+
 finish

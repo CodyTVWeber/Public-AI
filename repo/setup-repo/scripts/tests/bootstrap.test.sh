@@ -12,8 +12,20 @@ plan() { local t="$1"; shift; "$BOOTSTRAP" "$t" --plan --skills-from "$clone" "$
 apply() { apply_from_clone "$@"; }
 tree_hash() { (cd "$1" && find . -type f -not -path './.git/*' | sort | while IFS= read -r f; do cksum "$f"; done); }
 
+g_plans() {
 a="$TMPROOT/plain"; go_bare "$a"
 before="$(tree_hash "$a")"
+bg minimal plan "$a" --profile minimal
+bg standard plan "$a"
+bg factory plan "$a" --profile factory
+bg with plan "$a" --profile minimal --with approval-gate,privacy,research-ref
+bg noagents plan "$a" --without agents-doc
+bg noui plan "$a" --without ui-lists
+bg bogus "$BOOTSTRAP" "$a" --profile bogus
+bg nonsense "$BOOTSTRAP" "$a" --with nonsense
+bg nope "$BOOTSTRAP" "$TMPROOT/nope"
+bg nonrepo "$BOOTSTRAP" "$TMPROOT"
+bg help "$BOOTSTRAP" --help
 json="$("$BOOTSTRAP" "$a" --skills-from "$clone" 2>/dev/null)"; assert_rc "default mode plans" 0 $?
 assert_eq "default mode is plan" "plan" "$(jq -r .mode <<<"$json")"
 assert_eq "plan does not apply" "false" "$(jq -r .applied <<<"$json")"
@@ -22,38 +34,43 @@ assert_eq "plan leaves hooksPath alone" "" "$(git -C "$a" config --local --get c
 assert_eq "every step has the contract fields" "true" "$(jq -r '[.steps[] | has("id","action","path","reason")] | all' <<<"$json")"
 assert_eq "actions come from the contract" "true" "$(jq -r '[.steps[].action] | all(. == "create" or . == "merge" or . == "skip" or . == "manual")' <<<"$json")"
 
-json="$(plan "$a" --profile minimal)"
+bg_wait
+json="$(bg_out minimal)"
 assert_eq "minimal steps" "rules claude-link scripts git-hooks agents-doc agents-doc:pointer agents-doc:gemini manifest" "$(step_ids "$json")"
-json="$(plan "$a")"
+json="$(bg_out standard)"
 assert_eq "standard steps" "rules claude-link scripts ui-lists:branding.json ui-lists:design-systems.json git-hooks agent-hooks post-git-hook skills agents-doc agents-doc:pointer agents-doc:gemini manifest" "$(step_ids "$json")"
 assert_eq "standard has no ci step" "" "$(step_action "$json" ci)"
 assert_contains "no-pipeline note" "$(jq -r '.notes | join(" ")' <<<"$json")" "No pipeline jobs installed: local and Claude hooks are the guardrails"
-json="$(plan "$a" --profile factory)"
+json="$(bg_out factory)"
 assert_contains "factory has ai-risk" "$(step_ids "$json")" "ai-risk:policy"
 assert_contains "factory has the pr template" "$(step_ids "$json")" "pr-template"
 assert_not_contains "factory has no approval gate" "$(step_ids "$json")" "approval-gate"
 assert_eq "factory without a forge asks for a manual ci step" "manual" "$(step_action "$json" ci)"
 assert_contains "ci control note" "$(jq -r '.notes | join(" ")' <<<"$json")" "a PR cannot silently delete"
-json="$(plan "$a" --profile minimal --with approval-gate,privacy,research-ref)"
+json="$(bg_out with)"
 assert_contains "add-ons via --with" "$(step_ids "$json")" "approval-gate"
 assert_contains "privacy add-on" "$(step_ids "$json")" "privacy:check-privacy.sh"
-assert_eq "without removes a feature" "false" "$(jq -r '.features | index("agents-doc") != null' <<<"$(plan "$a" --without agents-doc)")"
-assert_contains "agents-doc opt-out is named" "$(jq -r '.notes | join(" ")' <<<"$(plan "$a" --without agents-doc)")" "without the AGENTS section"
-assert_not_contains "without ui-lists drops the scaffold" "$(step_ids "$(plan "$a" --without ui-lists)")" "ui-lists"
+assert_eq "without removes a feature" "false" "$(jq -r '.features | index("agents-doc") != null' <<<"$(bg_out noagents)")"
+assert_contains "agents-doc opt-out is named" "$(jq -r '.notes | join(" ")' <<<"$(bg_out noagents)")" "without the AGENTS section"
+assert_not_contains "without ui-lists drops the scaffold" "$(step_ids "$(bg_out noui)")" "ui-lists"
 
-"$BOOTSTRAP" "$a" --profile bogus >/dev/null 2>&1; assert_rc "bad profile is usage" 2 $?
-"$BOOTSTRAP" "$a" --with nonsense >/dev/null 2>&1; assert_rc "unknown feature is usage" 2 $?
-"$BOOTSTRAP" "$TMPROOT/nope" >/dev/null 2>&1; assert_rc "missing target is precondition" 3 $?
-"$BOOTSTRAP" "$TMPROOT" >/dev/null 2>&1; assert_rc "non-repo target is precondition" 3 $?
-"$BOOTSTRAP" --help >/dev/null 2>&1; assert_rc "help" 0 $?
+assert_rc "bad profile is usage" 2 "$(bg_rc bogus)"
+assert_rc "unknown feature is usage" 2 "$(bg_rc nonsense)"
+assert_rc "missing target is precondition" 3 "$(bg_rc nope)"
+assert_rc "non-repo target is precondition" 3 "$(bg_rc nonrepo)"
+assert_rc "help" 0 "$(bg_rc help)"
 printf 'dirty\n' > "$a/scratch.txt"
 "$BOOTSTRAP" "$a" --apply --skills-from "$clone" >/dev/null 2>&1; assert_rc "apply on a dirty tree needs --yes" 3 $?
 rm "$a/scratch.txt"
+}
+par plans g_plans
 
+a="$TMPROOT/applied"; go_bare "$a"
 out="$(apply "$a")"; assert_rc "apply ok" 0 $?
 assert_eq "apply reports applied" "true" "$(jq -r .applied <<<"$out")"
 assert_eq "no step failed" "0" "$(summary "$out" failed)"
 assert_eq "hooksPath set" ".githooks" "$(git -C "$a" config --local core.hooksPath)"
+g_applied() {
 for f in .ai/rules/clean-code.md .ai/rules/ban-worktrees.md scripts/clean-code/post-git-check.sh scripts/clean-code/gitscan/cli.mjs .githooks/pre-push .claude/settings.json .ai/guardrails.json AGENTS.md CLAUDE.md GEMINI.md; do
   [ -e "$a/$f" ] && ok || bad "applied $f"
 done
@@ -68,10 +85,6 @@ assert_contains "links stay local" "$(cat "$a/.git/info/exclude")" ".ai/skills/"
 assert_eq "claude rules link" "../.ai/rules" "$(readlink "$a/.claude/rules")"
 assert_eq "claude skill link goes through .ai" "../../.ai/skills/review" "$(readlink "$a/.claude/skills/review")"
 assert_contains "record names the link feature" "$(jq -r '.features | join(",")' "$a/.ai/guardrails.json")" "claude-link"
-nl="$TMPROOT/nolink"; go_bare "$nl"
-"$BOOTSTRAP" "$nl" --apply --yes --skills-from "$clone" --without claude-link >/dev/null 2>&1; assert_rc "without claude-link applies" 0 $?
-[ -e "$nl/.claude/rules" ] || [ -e "$nl/.claude/skills" ] && bad "without claude-link writes no .claude links" || ok
-[ -f "$nl/.ai/rules/clean-code.md" ] && [ -L "$nl/.ai/skills/review" ] && ok || bad "without claude-link keeps the neutral install"
 assert_eq "settings registers the git check" "true" "$(jq -r '[.hooks.PostToolUse[] | select(.matcher == "Bash") | .hooks[].command] | any(endswith("post-git-check.sh"))' "$a/.claude/settings.json")"
 assert_eq "agents section once" "1" "$(grep -c 'ai-guardrails:begin' "$a/AGENTS.md")"
 assert_contains "no-ci line in the guardrails section" "$(cat "$a/AGENTS.md")" "No pipeline jobs installed: local and Claude hooks are the guardrails"
@@ -82,6 +95,11 @@ assert_contains "while-editing forbids worktrees" "$(cat "$a/AGENTS.md")" "no wo
 assert_not_contains "section records no absolute home path" "$(cat "$a/AGENTS.md")" "$clone"
 assert_contains "section names the skills source variable" "$(cat "$a/AGENTS.md")" '$PUBLIC_AI_DIR'
 
+}
+par applied g_applied
+
+g_again() {
+a="$TMPROOT/again"; cp -R "$TMPROOT/applied" "$a"
 out="$(apply "$a")"
 assert_eq "second apply creates nothing" "0" "$(summary "$out" create)"
 assert_eq "second apply merges nothing" "0" "$(summary "$out" merge)"
@@ -89,6 +107,11 @@ assert_eq "second apply fails nothing" "0" "$(summary "$out" failed)"
 assert_eq "agents section still once" "1" "$(grep -c 'ai-guardrails:begin' "$a/AGENTS.md")"
 assert_eq "tree is stable on re-apply" "$(tree_hash "$a")" "$(tree_hash "$a")"
 
+}
+par again g_again
+
+g_hooks() {
+a="$TMPROOT/hooks"; cp -R "$TMPROOT/applied" "$a"
 printf 'export const ok = 1;\n' > "$a/ok.ts"; git -C "$a" add -- ok.ts
 git -C "$a" commit -q -m 'add ok' >/dev/null 2>&1; assert_rc "hooks let a clean commit through" 0 $?
 printf 'export const bad = 1;\n// note\n' > "$a/bad.ts"; git -C "$a" add -- bad.ts
@@ -96,6 +119,11 @@ git -C "$a" commit -q -m 'add bad' >/dev/null 2>&1; assert_rc "hooks block an ad
 git -C "$a" reset -q
 rm -f "$a/bad.ts"
 
+}
+par hooks g_hooks
+
+g_rules() {
+a="$TMPROOT/rules"; cp -R "$TMPROOT/applied" "$a"
 printf 'mine\n' > "$a/.ai/rules/ban-comments.md"
 out="$(plan "$a")"
 assert_eq "differing rule is manual" "manual" "$(step_action "$out" "rules:.ai/rules/ban-comments.md")"
@@ -103,7 +131,19 @@ apply "$a" >/dev/null
 assert_eq "differing rule kept" "mine" "$(cat "$a/.ai/rules/ban-comments.md")"
 apply "$a" --force >/dev/null
 assert_contains "force overwrites" "$(cat "$a/.ai/rules/ban-comments.md")" "comment"
+}
+par rules g_rules
 
+
+g_nolink() {
+nl="$TMPROOT/nolink"; go_bare "$nl"
+"$BOOTSTRAP" "$nl" --apply --yes --skills-from "$clone" --without claude-link >/dev/null 2>&1; assert_rc "without claude-link applies" 0 $?
+[ -e "$nl/.claude/rules" ] || [ -e "$nl/.claude/skills" ] && bad "without claude-link writes no .claude links" || ok
+[ -f "$nl/.ai/rules/clean-code.md" ] && [ -L "$nl/.ai/skills/review" ] && ok || bad "without claude-link keeps the neutral install"
+}
+par nolink g_nolink
+
+g_foreign() {
 f="$TMPROOT/foreign"; go_bare "$f"
 printf '#!/bin/sh\ntouch "%s/foreign-ran"\nexit 0\n' "$TMPROOT" > "$f/.git/hooks/pre-commit"; chmod +x "$f/.git/hooks/pre-commit"
 json="$(plan "$f")"
@@ -118,13 +158,19 @@ printf 'export const k2 = 1;\n// note\n' > "$f/k2.ts"; git -C "$f" add -- k2.ts
 git -C "$f" commit -q -m k2 >/dev/null 2>&1; assert_rc "chained hooks block comments" 1 $?
 out="$(apply "$f")"; assert_eq "native re-apply creates nothing" "0" "$(summary "$out" create)"
 assert_eq "native re-apply merges nothing" "0" "$(summary "$out" merge)"
+}
+par foreign g_foreign
 
+g_hookspath() {
 h="$TMPROOT/hookspath"; go_bare "$h"; git -C "$h" config core.hooksPath other-hooks
 json="$(plan "$h")"
 assert_eq "foreign hooksPath is a manual step" "manual" "$(step_action "$json" git-hooks)"
 apply "$h" >/dev/null
 assert_eq "foreign hooksPath kept" "other-hooks" "$(git -C "$h" config --local core.hooksPath)"
+}
+par hookspath g_hookspath
 
+g_pointer() {
 p="$TMPROOT/pointer"; new_fixture "$p"
 printf '# Team rules\n\nBe kind.\n' > "$p/AGENTS.md"; printf '@AGENTS.md\n' > "$p/CLAUDE.md"; commit_all "$p"
 apply "$p" >/dev/null
@@ -133,14 +179,20 @@ assert_eq "missing GEMINI.md redirect added" "@AGENTS.md" "$(cat "$p/GEMINI.md")
 assert_contains "existing rules kept" "$(cat "$p/AGENTS.md")" "Be kind."
 assert_contains "section appended" "$(cat "$p/AGENTS.md")" "## AI guardrails"
 assert_eq "section is current after re-apply" "skip" "$(step_action "$(plan "$p")" agents-doc)"
+}
+par pointer g_pointer
 
+g_claude() {
 c="$TMPROOT/claude"; new_fixture "$c"
 printf '# Project notes\n\nReal content.\n' > "$c/CLAUDE.md"; commit_all "$c"
 apply "$c" >/dev/null
 assert_contains "real CLAUDE.md gets the section when no AGENTS.md exists" "$(cat "$c/CLAUDE.md")" "ai-guardrails:begin"
 [ -e "$c/AGENTS.md" ] && bad "no AGENTS.md created beside a real CLAUDE.md" || ok
 [ -e "$c/GEMINI.md" ] && bad "no GEMINI.md redirect beside a real CLAUDE.md" || ok
+}
+par claude g_claude
 
+g_husky() {
 j="$TMPROOT/husky"; js_husky_gitlab "$j"
 json="$(plan "$j" --without skills)"
 assert_eq "auto picks husky" "husky" "$(jq -r .hooks_via <<<"$json")"
@@ -154,7 +206,10 @@ assert_eq "husky leaves hooksPath alone" "" "$(git -C "$j" config --local --get 
 assert_eq "husky call added once" "1" "$(grep -c 'check-clean-code.sh' "$j/.husky/pre-commit")"
 assert_eq "ci stays off for standard" "" "$(step_action "$(plan "$j")" ci)"
 assert_eq "existing gitlab ci untouched in standard" "stages:" "$(head -1 "$j/.gitlab-ci.yml")"
+}
+par husky g_husky
 
+g_gitlab() {
 k="$TMPROOT/gitlab"; js_husky_gitlab "$k"
 json="$(plan "$k" --with ci --without skills)"
 assert_eq "gitlab job file planned" "create" "$(step_action "$json" ci)"
@@ -170,13 +225,19 @@ out="$(apply "$k" --with ci --without skills)"
 assert_eq "ci re-apply merges nothing" "0" "$(summary "$out" merge)"
 assert_eq "ci re-apply creates nothing" "0" "$(summary "$out" create)"
 assert_eq "include listed once" "1" "$(grep -c 'ai-guardrails.yml' "$k/.gitlab-ci.yml")"
+}
+par gitlab g_gitlab
 
+g_fresh() {
 g="$TMPROOT/gitlab-fresh"; new_fixture "$g" "$GITLAB_REMOTE"; printf 'x\n' > "$g/a.txt"; commit_all "$g"
 apply "$g" --with ci --without skills >/dev/null
 assert_eq "minimal gitlab ci created" "include:" "$(head -1 "$g/.gitlab-ci.yml")"
 s="$TMPROOT/gitlab-scalar"; new_fixture "$s" "$GITLAB_REMOTE"; printf 'include: other.yml\n' > "$s/.gitlab-ci.yml"; commit_all "$s"
 assert_eq "scalar include is manual" "manual" "$(step_action "$(plan "$s" --with ci)" ci:include)"
+}
+par fresh g_fresh
 
+g_github() {
 gh="$TMPROOT/github"; python_precommit_github "$gh"
 json="$(plan "$gh" --profile factory --without skills)"
 assert_eq "factory github workflow" "create" "$(step_action "$json" ci)"
@@ -192,7 +253,10 @@ assert_eq "ai-risk policy is conservative" "Merge policy: conservative" "$(grep 
 [ -x "$gh/scripts/ai-risk/classify-tier.sh" ] && ok || bad "ai-risk scripts installed"
 assert_eq "ai-risk scripts run" "conservative" "$(cd "$gh" && scripts/ai-risk/merge-policy.sh | jq -r .profile)"
 assert_eq "factory has no approval gate in settings" "false" "$(jq -r '[.. | .command? // empty] | any(contains("git-approval-guard"))' "$gh/.claude/settings.json")"
+}
+par github g_github
 
+g_gate() {
 m="$TMPROOT/gate"; go_bare "$m"
 apply "$m" --with approval-gate,privacy,research-ref --without skills >/dev/null
 assert_eq "approval gate registered" "true" "$(jq -r '[.hooks.PreToolUse[].hooks[].command] | any(endswith("git-approval-guard.sh"))' "$m/.claude/settings.json")"
@@ -206,7 +270,10 @@ assert_eq "privacy patterns manual step is listed" "manual" "$(step_action "$(pl
 assert_contains "patterns step names the strict switch" "$(plan "$m" --with privacy | jq -r '.steps[] | select(.id == "privacy:patterns") | .reason')" "PRIVACY_REQUIRE_PATTERNS=1"
 decision="$(jq -nc --arg c 'git push' '{tool_name:"Bash",tool_input:{command:$c}}' | (cd "$m" && repo/guard/adapters/claude/git-approval-guard.sh) | jq -r '.hookSpecificOutput.permissionDecision')"
 assert_eq "installed approval gate asks on push" "ask" "$decision"
+}
+par gate g_gate
 
+g_chain() {
 q="$TMPROOT/privacy-chain"; go_bare "$q"
 mkdir -p "$q/scripts"; cp "$SCRIPTS/../../check-privacy.sh" "$SCRIPTS/../../lib-privacy.sh" "$q/scripts/"; commit_all "$q" privacy
 apply "$q" --without skills >/dev/null
@@ -219,7 +286,10 @@ mkdir -p "$qh/scripts"; cp "$SCRIPTS/../../check-privacy.sh" "$SCRIPTS/../../lib
 apply "$qh" --without skills >/dev/null
 assert_contains "husky chains the privacy gate" "$(cat "$qh/.husky/pre-commit")" "scripts/check-privacy.sh"
 assert_contains "husky checks the commit message" "$(cat "$qh/.husky/commit-msg")" "check-privacy.sh --message"
+}
+par chain g_chain
 
+g_link() {
 n="$TMPROOT/nopython-skills"; go_bare "$n"
 out="$("$BOOTSTRAP" "$n" --apply --yes --skills-from "$TMPROOT/no-such-clone" 2>/dev/null)"
 assert_eq "missing clone is a manual skills step" "manual" "$(step_action "$out" skills)"
@@ -232,4 +302,7 @@ all_out="$("$LINK" "$n" --skills-from "$clone" --skills all 2>/dev/null)"
 assert_eq "all links every skill with a SKILL.md" "6" "$(jq -r '[.links[] | select(.status != "skipped")] | length' <<<"$all_out")"
 "$LINK" "$n" --skills-from "$TMPROOT/nowhere" >/dev/null 2>&1; assert_rc "link-skills without a clone" 3 $?
 "$LINK" >/dev/null 2>&1; assert_rc "link-skills usage" 2 $?
+}
+par link g_link
+
 finish

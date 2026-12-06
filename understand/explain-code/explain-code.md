@@ -1,3 +1,8 @@
+---
+name: explain-code
+description: Animated HTML for a hard bug or code path. Use when a race, rollback, cache clobber, or ordering bug must be seen.
+---
+
 Build a self-contained animated HTML that explains a hard-to-hold-in-head bug or code path to a non-engineer. Output = before/after simulation, not diagram or prose wall.
 
 - Use for bugs that must be *seen*: race, rollback, cache clobber, ordering bug.
