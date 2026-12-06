@@ -21,7 +21,7 @@
 4.611	development/chains/plan-implement-review/scripts/tests/pir-args.test.sh
 2.959	development/chains/plan-implement-review/scripts/tests/pir-state.test.sh
 2.014	development/chains/plan-implement-review/scripts/tests/pr-find.test.sh
-16.951	development/chains/plan-implement-review/scripts/tests/regression-gate.test.sh
+2.278	development/chains/plan-implement-review/scripts/tests/regression-gate.test.sh
 10.684	development/chains/plan-implement-review/scripts/tests/run-implementer.test.sh
 1.760	development/chains/plan-implement-review/scripts/tests/stack-discover.test.sh
 0.352	development/chains/plan-implement-review/scripts/tests/tracker-comment.test.sh
