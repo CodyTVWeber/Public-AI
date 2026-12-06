@@ -30,6 +30,7 @@ for pair in "pi:plan,implement" "plan-implement:plan,implement" "implement-revie
   "pirv:plan,implement,review,verify" "plan-implement-review:plan,implement,review" \
   "irw:implement,review,verify,watch" "implement-review-watch:implement,review,verify,watch" \
   "pirw:plan,implement,review,verify,watch" "pirvw:plan,implement,review,verify,watch" \
+  "pirvwdm:plan,implement,review,verify,watch,deploy,monitor" \
   "plan-implement-review-watch:plan,implement,review,verify,watch"; do
   run "x phases=${pair%%:*}"
   eq "alias ${pair%%:*}" "$(jq -r '.phases | join(",")' <<<"$out")" "${pair#*:}"
