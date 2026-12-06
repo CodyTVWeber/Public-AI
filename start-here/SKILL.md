@@ -8,7 +8,7 @@ argument-hint: "[task]"
 
 Front door: root [README](../README.md). Read it first. This skill routes.
 
-Say `/apirvwdm` and the idea. The letters spell one full turn of the flywheel: Align, Plan, Implement, Review, Verify, Watch, Deploy, Monitor. An idea comes in, the stages make the change, results come out, and those results feed the next turn. `/apirvw` stops at Watch.
+Say `/apirvwdm` and the idea. The letters spell one full turn of the flywheel: Align, Plan, Implement, Review, Verify, Watch, Deploy, Monitor. An idea comes in, the stages make the change, results come out, and those results feed the next turn. `/apirvw` stops at Watch. An agreed change, including a small one, runs at least [plan through monitor](../shared/change-pipeline.md) (`/pirvwdm`).
 
 Three zones. Upstream: `/discover`, `/intake` (triage), `/align`, `/ticket`; ends at a card in Ready. Kanban: `/plan` (pulls the top Ready card under the board's WIP limit) through `/deploy`. Bridge: `/monitor`; results feed `discover` and `intake`.
 
@@ -21,8 +21,8 @@ Then run one skill.
 | Repo has no guardrails | `setup-repo` |
 | Outcome is fuzzy, or what to build is open | `discover` (`discover quick` when new to it) |
 | Notes, complaints, bugs, or a `monitor` report to turn into cards | `intake` — triage, then `ticket` |
-| Task is vague or large | `align` — agree the work with the human first |
-| Task is agreed | `write-plan`, then `implement` |
+| Task is vague or large | `align`, then `apirvwdm` |
+| Task is agreed | `pirvwdm` |
 | Diff needs a verdict | `review` |
 | PR is open | `watch` |
 | PR is merged | `deploy`, then `monitor` |
