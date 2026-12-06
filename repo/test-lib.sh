@@ -51,9 +51,22 @@ finish() {
   [ "$FAIL" -eq 0 ]
 }
 
+test_jobs() { echo "${TEST_JOBS:-$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4)}"; }
+
+throttle() {
+  local n
+  n="$(test_jobs)"
+  while [ "$(jobs -rp | wc -l)" -ge "$n" ]; do sleep 0.05; done
+}
+
 par() {
   mkdir -p "$TMPROOT/.par"
-  ( PASS=0; FAIL=0; "$2"; printf '%d %d\n' "$PASS" "$FAIL" > "$TMPROOT/.par/$1.count" ) 2> "$TMPROOT/.par/$1.err" &
+  throttle
+  if [ "$(test_jobs)" -le 1 ]; then
+    ( PASS=0; FAIL=0; "$2"; printf '%d %d\n' "$PASS" "$FAIL" > "$TMPROOT/.par/$1.count" ) 2> "$TMPROOT/.par/$1.err"
+  else
+    ( PASS=0; FAIL=0; "$2"; printf '%d %d\n' "$PASS" "$FAIL" > "$TMPROOT/.par/$1.count" ) 2> "$TMPROOT/.par/$1.err" &
+  fi
 }
 
 par_wait() {
@@ -71,7 +84,12 @@ par_wait() {
 bg() {
   local k="$1"; shift
   mkdir -p "$TMPROOT/bg"
-  ( "$@" > "$TMPROOT/bg/$k" 2>/dev/null; echo $? > "$TMPROOT/bg/$k.rc" ) &
+  throttle
+  if [ "$(test_jobs)" -le 1 ]; then
+    ( "$@" > "$TMPROOT/bg/$k" 2>/dev/null; echo $? > "$TMPROOT/bg/$k.rc" )
+  else
+    ( "$@" > "$TMPROOT/bg/$k" 2>/dev/null; echo $? > "$TMPROOT/bg/$k.rc" ) &
+  fi
 }
 bg_wait() { wait; }
 bg_out() { cat "$TMPROOT/bg/$1"; }
