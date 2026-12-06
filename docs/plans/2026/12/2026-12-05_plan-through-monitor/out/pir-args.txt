@@ -1,0 +1,7 @@
+> phases=pirvwdm
+< plan,implement,review,verify,watch,deploy,monitor
+PASS pirvwdm includes monitor
+> default phases
+< plan,implement,review,verify,watch
+PASS named chain still stops at watch
+ALL PASS

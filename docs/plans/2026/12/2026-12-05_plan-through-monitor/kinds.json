@@ -1,0 +1,4 @@
+{
+  "kinds": ["script"],
+  "reason": "The change is a phase alias. One command shows the phases it selects."
+}
