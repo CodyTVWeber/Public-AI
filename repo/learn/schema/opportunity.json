@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "learn opportunity",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "source", "source_id", "kind", "turn", "role", "excerpt", "fingerprint"],
+  "properties": {
+    "id": { "type": "string", "minLength": 1 },
+    "source": { "enum": ["live", "chat-transcript", "cursor-cloud", "cursor-pr", "grok-bot"] },
+    "source_id": { "type": "string", "minLength": 1 },
+    "kind": {
+      "enum": [
+        "correction", "frustration", "disagreement", "rework", "preference", "denied", "error", "hook"
+      ]
+    },
+    "turn": { "type": "integer", "minimum": 1 },
+    "role": { "type": "string", "minLength": 1 },
+    "excerpt": { "type": "string", "minLength": 1 },
+    "fingerprint": { "type": "string", "minLength": 1 },
+    "occurred_at": { "type": "string" },
+    "raw_ref": { "type": "string" }
+  }
+}
