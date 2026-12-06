@@ -5,7 +5,7 @@ Inherits [business-capability-structure](business-capability-structure.md): spok
 | Domain | Nodes |
 |---|---|
 | `development` | `plan` · `build` · `review` · `ship` · `shared` · `chains` · `intake` (each holds skills) |
-| `repo` | repo guardrails, risk tier and merge policy, session learnings |
+| `repo` | repo guardrails, risk tier and merge policy; `learn`: lookback adapters → harvest → skill |
 | `understand` | explain, search, track what exists |
 | `writing` | outbound text, recorded speech |
 | `life` | personal planning, household |

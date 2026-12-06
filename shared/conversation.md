@@ -4,6 +4,7 @@ Every human-visible message: chat, voice, email, tickets, comments, forge thread
 
 | Topic | Rule |
 |---|---|
+| Mid-conversation correction or frustration | [frustration-fix-agent.md](frustration-fix-agent.md) (harvest, learn, lookback) |
 | Illustrative phrasing | [conversation/examples.md](conversation/examples.md) |
 | Reply shape and density | [density.md](density.md) |
 | Walk-through on request | [conversation/teaching-mode.md](conversation/teaching-mode.md) |

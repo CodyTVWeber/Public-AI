@@ -5,7 +5,7 @@ import { readFileOrStdin } from '../../../shared/read-file-or-stdin.mjs';
 
 const HELP = `Usage: harvest.mjs [FILE]   (JSONL transcript; stdin when FILE is omitted)
 Prints one JSON line per candidate signal: {turn, role, kind, excerpt}.
-Kinds: denied, error, hook, correction, preference, frustration.
+Kinds: denied, error, hook, correction, disagreement, rework, preference, frustration.
 Exit: 0 ok (zero or more hits), 2 usage`;
 
 const EXCERPT_MAX = 240;
@@ -19,6 +19,8 @@ const TOOL_KINDS = [
 
 const USER_KINDS = [
   ['correction', /^(no\b|nope|wrong|that's not|not what|actually\b|instead\b|stop\b|undo|revert)/i],
+  ['disagreement', /\b(i disagree|you misunderstood|not what i meant)\b/i],
+  ['rework', /\b(do it again|start over|try again)\b/i],
   ['frustration', /\b(again|still|every time|keep (doing|missing)|why did you|work harder|come on)\b/i],
   ['preference', /\b(always|never|from now on|prefer|don't ever|going forward)\b/i],
 ];

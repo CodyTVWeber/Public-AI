@@ -61,3 +61,15 @@ test('clips long excerpts', () => {
 test('unknown flag exits 2', () => {
   assert.equal(run([], ['--bogus']).status, 2);
 });
+
+test('flags disagreement and rework on user turns', () => {
+  const split = run([user('I disagree with that split.')]);
+  const again = run([user('Do it again.')]);
+  assert.deepEqual(split.hits.map((hit) => hit.kind), ['disagreement']);
+  assert.deepEqual(again.hits.map((hit) => hit.kind), ['rework', 'frustration']);
+});
+
+test('thanks-only turn stays quiet', () => {
+  const { hits } = run([user('Thanks, that works.')]);
+  assert.deepEqual(hits, []);
+});

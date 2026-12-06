@@ -1,0 +1,4 @@
+{
+  "kinds": ["script"],
+  "reason": "CLI observables for harvest kinds, opportunity problems, aggregate threshold, lookback fixtures and unknown source"
+}

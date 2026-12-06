@@ -44,6 +44,15 @@ Seam: [codebase-design](../engineering/codebase-design/SKILL.md), [tdd](../engin
 
 Misleading names: a boundary test that calls a private collaborator is on the wrong seam. A seam test that sweeps input edges belongs with unit tests.
 
+## Opportunity
+
+| Scope | Means |
+|---|---|
+| Learn (`repo/learn`) | One JSON record wrapping a harvest hit plus source fields (correction, frustration, disagreement, rework, and related kinds) |
+| Discover (`development/plan/discover`) | A customer need on the opportunity solution tree |
+
+Misleading names: **opportunity** for a discover-tree node when the payload is a learn record, or the reverse.
+
 ## Recreate
 
 | Scope | Means |
