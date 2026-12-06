@@ -40,6 +40,7 @@ Counts are the whole suite. A case earns its place by failing for a reason no ot
 ## Failing tests
 
 - Any failing test found during work is fixed in the same session, in its own commit, whether or not this change caused it. Never ask whether to; never skip, delete, or weaken it. Report it
+- A test that needs a toolchain or network skips with a named reason (`SKIP <name>: <why>`, `skip_unless_cli` in `repo/test-lib.sh`) when it is absent. It never reads the host's private registry config; a real failure still fails
 
 ## Review
 

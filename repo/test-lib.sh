@@ -9,6 +9,26 @@ assert_eq() { [ "$2" = "$3" ] && ok || bad "$1" "expected '$2', got '$3'"; }
 assert_contains() { case "$2" in *"$3"*) ok ;; *) bad "$1" "missing '$3' in: ${2:0:300}" ;; esac; }
 assert_not_contains() { case "$2" in *"$3"*) bad "$1" "unexpected '$3' in: ${2:0:300}" ;; *) ok ;; esac; }
 
+skip_unless_cli() {
+  local eco="$1" cli="$2"
+  command -v "$cli" >/dev/null 2>&1 && return 0
+  SKIP_REASON="SKIP $eco: $cli not installed"
+  return 1
+}
+
+skip_unless_host() {
+  local eco="$1" host="$2"
+  nc -z -w 3 "$host" 443 >/dev/null 2>&1 && return 0
+  SKIP_REASON="SKIP $eco: network unreachable ($host)"
+  return 1
+}
+
+report_skip() {
+  [ -n "${SKIP_REASON:-}" ] || return 1
+  printf '%s\n' "$SKIP_REASON"
+  SKIP_REASON=""
+}
+
 new_tmp() {
   TMPROOT="$(mktemp -d)"
   trap 'rm -rf "$TMPROOT"' EXIT

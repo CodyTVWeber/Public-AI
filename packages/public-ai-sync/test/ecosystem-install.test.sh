@@ -19,13 +19,19 @@ DOTNET_ROOT="$TMPROOT/dotnet-tools"
 CARGO_HOME="$TMPROOT/cargo-home"
 GOPATH="$TMPROOT/gopath"
 export GEM_HOME GEM_SPEC_CACHE="$TMPROOT/gem-spec" PATH="$GEM_HOME/bin:$DOTNET_ROOT:$CARGO_HOME/bin:$GOPATH/bin:$PATH"
-mkdir -p "$MAVEN_LOCAL"
+MAVEN_SETTINGS="$TMPROOT/maven-settings.xml"
+HOST_HOME="$TMPROOT/home"
+SKIP_REASON=""
+mkdir -p "$MAVEN_LOCAL" "$HOST_HOME"
+printf '<settings/>\n' >"$MAVEN_SETTINGS"
 
 require_cli() {
-  local name="$1"
-  command -v "$name" >/dev/null 2>&1 && return 0
-  printf 'public-ai-install: missing %s\n' "$name" >&2
-  return 1
+  skip_unless_cli "${2:-$1}" "$1"
+}
+
+net_fail() {
+  skip_unless_host "$2" "$3" || return 1
+  door_fail "$1"
 }
 
 door_fail() {
@@ -58,7 +64,10 @@ assert_critical_sync() {
 }
 
 with_door_env() {
-  PUBLIC_AI_DIR="$repo_root" PUBLIC_AI_SYNC_SOURCE="$fixture" "$@"
+  HOME="$HOST_HOME" PIP_CONFIG_FILE=/dev/null PIP_INDEX_URL=https://pypi.org/simple PIP_EXTRA_INDEX_URL= \
+    GRADLE_USER_HOME="$TMPROOT/gradle-home" NUGET_PACKAGES="$TMPROOT/nuget" DOTNET_CLI_HOME="$HOST_HOME" \
+    GEMRC=/dev/null GOPATH="$GOPATH" GOMODCACHE="$TMPROOT/gomod" \
+    PUBLIC_AI_DIR="$repo_root" PUBLIC_AI_SYNC_SOURCE="$fixture" "$@"
 }
 
 run_bash_door() {
@@ -75,7 +84,7 @@ run_python_door() {
   rm -rf "$PY_VENV"
   python3 -m venv "$PY_VENV" >/dev/null 2>&1 || { door_fail "python venv failed"; return 1; }
   with_door_env "$PY_VENV/bin/pip" install -q -e "$pkg" >/dev/null 2>&1 \
-    || { door_fail "python install failed"; return 1; }
+    || { net_fail "python install failed" python pypi.org; return 1; }
   with_door_env "$PY_VENV/bin/public-ai-install" "$repo" >/dev/null 2>&1
 }
 
@@ -102,9 +111,9 @@ run_maven_door() {
   pom="$(maven_pom)"
   require_cli mvn || return 1
   [ -f "$pom" ] || { door_fail "maven package missing"; return 1; }
-  with_door_env mvn -q -f "$pom" -Dmaven.repo.local="$MAVEN_LOCAL" install >/dev/null 2>&1 \
-    || { door_fail "maven install failed"; return 1; }
-  with_door_env mvn -q -f "$pom" -Dmaven.repo.local="$MAVEN_LOCAL" \
+  with_door_env mvn -q -s "$MAVEN_SETTINGS" -f "$pom" -Dmaven.repo.local="$MAVEN_LOCAL" install >/dev/null 2>&1 \
+    || { net_fail "maven install failed" maven repo.maven.apache.org; return 1; }
+  with_door_env mvn -q -s "$MAVEN_SETTINGS" -f "$pom" -Dmaven.repo.local="$MAVEN_LOCAL" \
     -DpublicAiConsumerDir="$repo" exec:exec >/dev/null 2>&1 || { door_fail "maven exec failed"; return 1; }
 }
 
@@ -125,10 +134,10 @@ gradle_coords_block() {
 run_gradle_door() {
   local repo="$1" pom
   pom="$(maven_pom)"
-  require_cli gradle || return 1
+  require_cli gradle gradle || return 1
   [ -f "$pom" ] || { door_fail "maven package missing for gradle"; return 1; }
-  with_door_env mvn -q -f "$pom" -Dmaven.repo.local="$MAVEN_LOCAL" install >/dev/null 2>&1 \
-    || { door_fail "maven local install for gradle failed"; return 1; }
+  with_door_env mvn -q -s "$MAVEN_SETTINGS" -f "$pom" -Dmaven.repo.local="$MAVEN_LOCAL" install >/dev/null 2>&1 \
+    || { net_fail "maven local install for gradle failed" gradle repo.maven.apache.org; return 1; }
   gradle_coords_block "$pom" >"$repo/build.gradle"
   with_door_env gradle -q --no-daemon -p "$repo" installPublicAi >/dev/null 2>&1 \
     || { door_fail "gradle installPublicAi failed"; return 1; }
@@ -186,7 +195,7 @@ test_door_happy() {
   repo="$TMPROOT/happy-$name"
   scratch_repo "$repo"
   if ! "$runner" "$repo"; then
-    bad "$name happy install"
+    report_skip || bad "$name happy install"
     return 1
   fi
   assert_happy_sync "$repo" "$name"
@@ -200,7 +209,7 @@ test_door_critical() {
   printf '%s\n' "$rules_marker" >"$repo/rules/kept.md"
   kept="$(cat "$repo/rules/kept.md")"
   if ! "$runner" "$repo"; then
-    bad "$name critical install"
+    report_skip || bad "$name critical install"
     return 1
   fi
   assert_critical_sync "$repo" "$name" "$kept"
@@ -242,7 +251,7 @@ assert_release_workflow() {
 
 run_consumer_test() {
   local rc=0
-  require_cli npm || return 1
+  require_cli npm || { report_skip; return 0; }
   bash "$consumer_test" >/dev/null 2>&1 || rc=$?
   assert_rc "public-ai-sync consumer" 0 "$rc"
 }

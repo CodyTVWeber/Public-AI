@@ -11,3 +11,4 @@ check-clean-code.test.sh
 bootstrap-local.test.sh
 bootstrap-skills.test.sh
 bootstrap-upgrade.test.sh
+ecosystem-install.test.sh
