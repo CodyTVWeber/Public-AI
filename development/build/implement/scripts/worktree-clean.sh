@@ -31,11 +31,6 @@ skipped="[]"
 had_manifest=0
 registered=""
 
-usage_fail() {
-  usage >&2
-  exit 2
-}
-
 parse_args() {
   while [ $# -gt 0 ]; do
     case "$1" in

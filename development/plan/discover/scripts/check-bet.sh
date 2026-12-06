@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)/../../../shared/scripts/doc-flags.sh"
 
 usage() {
   cat <<'USAGE'
@@ -25,12 +26,12 @@ FULL_MIN_SOLUTIONS=3
 PASS_WHEN_COLUMN=6
 
 check_structure() {
-  grep -q '{{' "$file" && errors+=("placeholder: fill-in left")
+  flag_fill_in
   local heading
   for heading in "${HEADINGS[@]}"; do
     grep -qx "## $heading" "$file" || errors+=("heading: missing ## $heading")
   done
-  [ -n "$(line_value Metric)" ] || errors+=("metric: Metric: is empty")
+  [ -n "$(md_line "$file" Metric)" ] || errors+=("metric: Metric: is empty")
 }
 
 check_tree() {
@@ -40,21 +41,17 @@ check_tree() {
   [ "$(count_rows S)" -ge "$need" ] || errors+=("solutions: need at least $need S-n rows")
   [ "$(count_rows A)" -ge 1 ] || errors+=("test: no A-n row")
   while IFS= read -r row; do
-    pass="$(awk -F'|' -v n="$((PASS_WHEN_COLUMN + 1))" '{gsub(/^ +| +$/, "", $n); print $n}' <<<"$row")"
+    pass="$(md_cell "$((PASS_WHEN_COLUMN + 1))" <<<"$row")"
     [ -n "$pass" ] || errors+=("test: $(cut -d'|' -f2 <<<"$row" | tr -d ' ') has no Pass when")
   done < <(rows A)
 }
 
 check_bet() {
-  [ -n "$(line_value Bet)" ] || errors+=("bet: Bet: is empty")
-  [ -n "$(line_value 'Kill if')" ] || errors+=("bet: Kill if: is empty")
+  [ -n "$(md_line "$file" Bet)" ] || errors+=("bet: Bet: is empty")
+  [ -n "$(md_line "$file" "Kill if")" ] || errors+=("bet: Kill if: is empty")
   section_lines "Draft cards" | grep -q '^- ' || errors+=("cards: no draft card")
-  local who
-  who="$(line_value 'Confirmed by')"
-  [ -n "$who" ] && [ "$who" != "none" ] || errors+=("confirmed: Confirmed by: names nobody")
+  flag_unconfirmed
 }
-
-line_value() { sed -n "s/^$1:[[:space:]]*//p" "$file" | head -n 1; }
 
 section_lines() { awk -v h="## $1" '$0==h{f=1;next} /^## /{f=0} f&&NF' "$file"; }
 
@@ -70,7 +67,7 @@ file="$1"
 [ -f "$file" ] || { echo "check-bet: no file $file" >&2; exit 2; }
 
 errors=()
-mode="$(line_value Mode)"
+mode="$(md_line "$file" Mode)"
 case "$mode" in
   full|quick-a|quick-b|quick-c) ;;
   *) errors+=("mode: Mode: must be full, quick-a, quick-b, or quick-c") ;;

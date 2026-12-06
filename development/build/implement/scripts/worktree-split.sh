@@ -23,11 +23,6 @@ base="" topic="" csv="" root="" mode=worktree
 created=" "
 root_made=0
 
-usage_fail() {
-  usage >&2
-  exit 2
-}
-
 parse_args() {
   while [ $# -gt 0 ]; do
     case "$1" in

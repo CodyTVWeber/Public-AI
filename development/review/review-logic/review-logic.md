@@ -12,7 +12,7 @@ One stage of [review](../review/review.md). Findings: format per [review](../rev
 
 - Each acceptance criterion → code that satisfies it
 - Control flow, conditions, off-by-one, ordering, state transitions, return values correct
-- Names match behavior. One definition per business rule; no duplicated predicates
+- Names match behavior. One definition per business rule ([clean-code](../../../shared/clean-code.md))
 - Changed signatures, defaults, shared helpers: every caller still holds
 - Remove dead code, unreachable branches, leftovers from earlier approaches
 
