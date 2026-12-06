@@ -16,11 +16,11 @@ apply() { apply_from_clone "$@"; }
 
 a="$TMPROOT/default"; go_bare "$a"
 apply "$a" >/dev/null
-assert_eq "default set is the 6 core and 15 support skills" "$(sorted "$CORE")" "$(linked "$a")"
+assert_eq "default set is the core and support skills" "$(sorted "$CORE")" "$(linked "$a")"
 
 b="$TMPROOT/aliases"; go_bare "$b"
 apply "$b" --skills core+aliases >/dev/null
-assert_eq "core+aliases adds the 18 aliases" "$(sorted "$CORE $ALIASES")" "$(linked "$b")"
+assert_eq "core+aliases adds the aliases" "$(sorted "$CORE $ALIASES")" "$(linked "$b")"
 
 c="$TMPROOT/all"; go_bare "$c"
 apply "$c" --skills all >/dev/null

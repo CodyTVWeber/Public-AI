@@ -52,7 +52,7 @@ function approvalFlag(parts) {
 
 function skillsFlag(clone) {
   if (clone) {
-    return { flag: "--skills core", reason: "PUBLIC_AI_DIR names a clone: 6 core and 15 support skills are symlinked; --skills core+aliases adds the one-line aliases" };
+    return { flag: "--skills core", reason: "PUBLIC_AI_DIR names a clone: the core and support skills are symlinked; --skills core+aliases adds the one-line aliases" };
   }
   return { flag: "--skills none", reason: "no skills source: " + SOURCE_HINT + " to link the core and support skills" };
 }
