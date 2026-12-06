@@ -28,6 +28,7 @@ Default: one worker per role the plan names (`feature`; plus `atdd` / `script` w
 2. Run the pre-spawn check in [pick-model](../../../shared/pick-model.md#before-every-spawn). Spawn a background agent per role with that tier and effort set explicitly. Prompt: this file, `role=…`, plan path, branch, owned paths. Pre-authorize feature-branch git when the parent run allows
 3. Wait. Resume the same worker for fix rounds, same model as launch. Never fill the gap yourself
 4. Slices come from the plan's **Slices** ([write-plan §1c](../../plan/write-plan/write-plan.md#1c-slices)). Run them in `Depends on` order, one commit- or MR-sized unit each; disjoint independent ones may run parallel (§Parallel slices). You merge; workers do not
+5. Stack of PRs: one worker per PR for conflicts, verify, and watch. Brief: "you are the one worker for this PR; do the whole job; do not ask for a further split". Resume it per PR ([stack of PRs](../../chains/plan-implement-review-watch/plan-implement-review-watch.md#stack-of-prs))
 
 Host cannot spawn → `development/chains/plan-implement-review/scripts/run-implementer.sh`. Still not inline.
 

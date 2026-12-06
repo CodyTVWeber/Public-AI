@@ -26,7 +26,7 @@ eq "max_rounds" "$(field .max_rounds)" 2
 eq "task" "$(field .task)" '"add a retry to the client"'
 
 for pair in "pi:plan,implement" "plan-implement:plan,implement" "implement-review:implement,review" \
-  "rw:review,verify,watch" "review-watch:review,verify,watch" "pir:plan,implement,review" \
+  "vw:verify,watch" "rw:review,verify,watch" "review-watch:review,verify,watch" "pir:plan,implement,review" \
   "pirv:plan,implement,review,verify" "plan-implement-review:plan,implement,review" \
   "irw:implement,review,verify,watch" "implement-review-watch:implement,review,verify,watch" \
   "pirw:plan,implement,review,verify,watch" "pirvw:plan,implement,review,verify,watch" \

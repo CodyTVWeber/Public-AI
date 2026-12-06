@@ -35,6 +35,7 @@ Orchestrator drives one turn of the flywheel. Each stage is its own skill. Stage
 | plan → implement → review → verify | `pirv` | — |
 | align → plan → implement → review | `apir` | — |
 | align → plan → implement → review → verify | `apirv` | — |
+| verify → watch | `vw` | — |
 | implement → review → verify → watch | `irw` | `implement-review-watch` |
 | plan → implement → review → verify → watch | `pirw`, `pirvw` | `plan-implement-review-watch` |
 | plan → implement → review → verify → watch → deploy → monitor | `pirvwdm` | — |
@@ -159,6 +160,13 @@ Run `monitor` with `window=` (default `1h`, always ends) and `cadence=` (default
 - Read-only: observe and report, never act.
 - `degraded` → stop, give evidence + recommended action, ask human.
 - Final report line: monitor verdict · window · signals ok/warn/fail/unknown.
+
+## Stack of PRs
+
+- One worker per PR. It owns conflicts, verify, and watch end to end; the lead resumes it per PR, never a fresh worker per step
+- Brief line: "you are the one worker for this PR; do the whole job; do not ask for a further split"
+- `vw` on a PR = verify, then watch, same worker. Watch ends at merged; the lead then hands that worker the next PR in the stack
+- Parent squash-merged → worker runs `stack-after-squash.sh` first ([F](#f-watch))
 
 ## Rules
 

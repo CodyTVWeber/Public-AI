@@ -29,3 +29,4 @@ Every watch, deploy, and monitor loop has an end time: [loop-limits](../../share
 | [plan-implement-review-watch](plan-implement-review-watch/SKILL.md) | Run the chain as separate skills |
 | [review-watch](review-watch/SKILL.md) | Review, then watch the PR |
 | [rw](rw/SKILL.md) | Review, then watch the PR |
+| [vw](vw/SKILL.md) | Verify, then watch the PR |
