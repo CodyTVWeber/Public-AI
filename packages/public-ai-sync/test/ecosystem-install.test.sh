@@ -21,6 +21,8 @@ GOPATH="$TMPROOT/gopath"
 export GEM_HOME GEM_SPEC_CACHE="$TMPROOT/gem-spec" PATH="$GEM_HOME/bin:$DOTNET_ROOT:$CARGO_HOME/bin:$GOPATH/bin:$PATH"
 MAVEN_SETTINGS="$TMPROOT/maven-settings.xml"
 HOST_HOME="$TMPROOT/home"
+RUSTUP_HOME="${RUSTUP_HOME:-$HOME/.rustup}"
+export RUSTUP_HOME
 SKIP_REASON=""
 mkdir -p "$MAVEN_LOCAL" "$HOST_HOME"
 printf '<settings/>\n' >"$MAVEN_SETTINGS"
