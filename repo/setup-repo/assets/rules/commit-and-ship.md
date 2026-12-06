@@ -4,6 +4,7 @@ Default unless the user says otherwise: finished work is committed, pushed, and 
 
 | Step | Rule |
 |---|---|
+| Branch start | Merge `origin/<default>` into the branch before making changes |
 | Commit | Every green logical change, one concern per commit |
 | Push | Right after the commit; `risk: none` repo: always, no batching, no asking |
 | MR/PR | Open or update one per branch |

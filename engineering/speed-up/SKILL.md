@@ -37,6 +37,7 @@ Measure, classify, fix the biggest unit, re-measure, lock. Never tune a guess.
    | Local dev loop | [dev-loop](references/dev-loop.md) |
    | API, network calls | [network](references/network.md) |
    | Batch, debounce, cache by latency, cost, freshness | [batching](references/batching.md) |
+   | Real speed can't or needn't improve: perceived wait | [perceived-wait](references/perceived-wait.md) |
 
    - Fix the broken unit
    - Sleep → readiness poll, fake clock, or tunable interval
