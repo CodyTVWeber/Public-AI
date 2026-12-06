@@ -46,6 +46,33 @@ new_repo() {
 }
 
 finish() {
+  par_wait
   printf '%s: %d passed, %d failed\n' "$(basename "$0")" "$PASS" "$FAIL"
   [ "$FAIL" -eq 0 ]
 }
+
+par() {
+  mkdir -p "$TMPROOT/.par"
+  ( PASS=0; FAIL=0; "$2"; printf '%d %d\n' "$PASS" "$FAIL" > "$TMPROOT/.par/$1.count" ) 2> "$TMPROOT/.par/$1.err" &
+}
+
+par_wait() {
+  local f p q
+  wait
+  [ -d "$TMPROOT/.par" ] || return 0
+  for f in "$TMPROOT"/.par/*.count; do
+    read -r p q < "$f"
+    PASS=$((PASS + p)); FAIL=$((FAIL + q))
+  done
+  for f in "$TMPROOT"/.par/*.err; do cat "$f" >&2; done
+  rm -rf "$TMPROOT/.par"
+}
+
+bg() {
+  local k="$1"; shift
+  mkdir -p "$TMPROOT/bg"
+  ( "$@" > "$TMPROOT/bg/$k" 2>/dev/null; echo $? > "$TMPROOT/bg/$k.rc" ) &
+}
+bg_wait() { wait; }
+bg_out() { cat "$TMPROOT/bg/$1"; }
+bg_rc() { cat "$TMPROOT/bg/$1.rc"; }

@@ -14,32 +14,48 @@ linked() { (cd "$1/.ai/skills" 2>/dev/null && ls | tr '\n' ' ' | sed 's/ $//'); 
 sorted() { printf '%s\n' $1 | sort | tr '\n' ' ' | sed 's/ $//'; }
 apply() { apply_from_clone "$@"; }
 
+g_default() {
 a="$TMPROOT/default"; go_bare "$a"
 apply "$a" >/dev/null
 assert_eq "default set is the core and support skills" "$(sorted "$CORE")" "$(linked "$a")"
+}
+par default g_default
 
+g_aliases() {
 b="$TMPROOT/aliases"; go_bare "$b"
 apply "$b" --skills core+aliases >/dev/null
 assert_eq "core+aliases adds the aliases" "$(sorted "$CORE $ALIASES")" "$(linked "$b")"
+}
+par aliases g_aliases
 
+g_all() {
 c="$TMPROOT/all"; go_bare "$c"
 apply "$c" --skills all >/dev/null
 assert_eq "all links every skill with a SKILL.md" "$(sorted "$CORE $ALIASES check-work setup-repo")" "$(linked "$c")"
+}
+par all g_all
 
+g_none() {
 d="$TMPROOT/none"; go_bare "$d"
 json="$(apply "$d" --skills none)"
 assert_eq "none has no skills step" "" "$(step_action "$json" skills)"
 [ -d "$d/.ai/skills" ] || [ -d "$d/.claude/skills" ] && bad "none links nothing" || ok
+}
+par none g_none
 
+g_list() {
 e="$TMPROOT/list"; go_bare "$e"
 apply "$e" --skills review,check-work >/dev/null
 assert_eq "explicit list links exactly those" "check-work review" "$(linked "$e")"
 "$BOOTSTRAP" "$e" --skills 'Bad Name' >/dev/null 2>&1; assert_rc "invalid set is usage" 2 $?
+}
+par list g_list
 
 ASSISTANT="email-style outline-output presentation process-recording calendar-facts event-prep payments weekend-list inbox-triage"
 ASSISTANT_RULES="conversation/teaching-mode.md conversation/external-system-writes.md density.md frustration-fix-agent.md"
 pa="$TMPROOT/pa-clone"; mkdir -p "$pa"; pa="$(cd "$pa" && pwd -P)"
 fake_clone "$pa" $CORE $ASSISTANT check-work
+g_assistant() {
 s="$TMPROOT/assistant"; go_bare "$s"
 "$BOOTSTRAP" "$s" --apply --yes --skills-from "$pa" --skills assistant >/dev/null 2>&1
 assert_eq "assistant links exactly its 9 skills" "$(sorted "$ASSISTANT")" "$(linked "$s")"
@@ -50,7 +66,10 @@ json="$("$BOOTSTRAP" "$s" --plan --skills-from "$pa" --skills assistant --withou
 assert_eq "assistant without rules is a manual step" "manual" "$(step_action "$json" skills:assistant-rules)"
 json="$("$BOOTSTRAP" "$s" --plan --skills-from "$pa" --skills assistant 2>/dev/null)"
 assert_eq "assistant with rules adds no rules step" "" "$(step_action "$json" skills:assistant-rules)"
+}
+par assistant g_assistant
 
+g_excl() {
 x="$TMPROOT/excludes"; go_bare "$x"
 mkdir -p "$x/.claude/skills/team-skill"; printf 'x\n' > "$x/.claude/skills/team-skill/SKILL.md"
 apply "$x" >/dev/null
@@ -69,7 +88,10 @@ printf '# mine\n.claude/skills/\n' >> "$x/.git/info/exclude"
 apply "$x" >/dev/null
 assert_not_contains "legacy directory entry is dropped" "$(grep -x '.claude/skills/' "$x/.git/info/exclude")" ".claude/skills/"
 assert_contains "user lines kept" "$(cat "$x/.git/info/exclude")" "# mine"
+}
+par excl g_excl
 
+g_nosource() {
 n="$TMPROOT/nosource"; go_bare "$n"
 fakehome="$TMPROOT/fakehome"; legacy="$fakehome/code/Public-AI"
 mkdir -p "$legacy"; cp -R "$clone/development" "$legacy/development"
@@ -87,7 +109,10 @@ assert_eq "detect recommends no skills without a source" "--skills none" "$(jq -
 det="$(HOME="$fakehome" PUBLIC_AI_DIR="$clone" "$DETECT" "$n" 2>/dev/null)"
 assert_eq "detect recommends core with a source" "--skills core" "$(jq -r '.recommend.flags[] | select(.flag | startswith("--skills")) | .flag' <<<"$det")"
 assert_contains "recommendation names the aliases opt-in" "$(jq -r '.recommend.flags[] | select(.flag | startswith("--skills")) | .reason' <<<"$det")" "core+aliases"
+}
+par nosource g_nosource
 
+g_nested() {
 nest="$TMPROOT/nested"; mkdir -p "$nest"; nest="$(cd "$nest" && pwd -P)"
 fake_clone "$nest" flat
 mkdir -p "$nest/development/grp/sub/alpha" "$nest/development/grp/beta" "$nest/development/grp/assets/decoy"
@@ -101,7 +126,10 @@ assert_eq "nested link targets the skill dir" "$nest/development/grp/sub/alpha" 
 h="$TMPROOT/nested-list"; go_bare "$h"
 "$BOOTSTRAP" "$h" --apply --yes --skills-from "$nest" --skills beta,alpha >/dev/null 2>&1
 assert_eq "named nested skills link by name" "alpha beta" "$(linked "$h")"
+}
+par nested g_nested
 
+g_rename() {
 ren="$TMPROOT/ren-clone"; mkdir -p "$ren"; ren="$(cd "$ren" && pwd -P)"
 fake_clone "$ren" $CORE
 mkdir -p "$ren/development/understand/scout" "$ren/development/plan/discover"
@@ -124,4 +152,7 @@ r2="$TMPROOT/rename-all"; seed_scouts "$r2"
 "$BOOTSTRAP" "$r2" --apply --yes --upgrade --skills-from "$ren" --skills all >/dev/null 2>&1
 assert_eq "upgrade repoints discover at the new skill" "$ren/development/plan/discover" "$(readlink "$r2/.ai/skills/discover")"
 assert_eq "upgrade also links scout" "$ren/development/understand/scout" "$(readlink "$r2/.ai/skills/scout")"
+}
+par rename g_rename
+
 finish
