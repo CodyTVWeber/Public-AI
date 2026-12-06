@@ -23,3 +23,23 @@ test('fixtures prints opportunities and grok-bot access', () => {
 test('unknown source exits 2', () => {
   assert.equal(run(['--source', 'missing']).status, 2);
 });
+
+test('unknown cadence exits 2', () => {
+  assert.equal(run(['--fixtures', '--cadence', 'monthly']).status, 2);
+});
+
+test('report markdown uses Retro findings title', () => {
+  const result = run(['--fixtures', '--report', '--as-of', '2026-01-20T00:00:00.000Z', '--window', '30d']);
+  assert.equal(result.status, 0);
+  assert.match(result.stdout, /^# Retro findings: /);
+  assert.match(result.stdout, /Local: /);
+  assert.match(result.stdout, /Public-AI: /);
+});
+
+test('json report ship is issue-or-draft by default', () => {
+  const result = run(['--fixtures', '--as-of', '2026-01-20T00:00:00.000Z', '--window', '30d']);
+  assert.equal(result.status, 0);
+  const out = JSON.parse(result.stdout);
+  assert.equal(out.report.ship, 'issue-or-draft');
+  assert.ok(out.report.title.startsWith('Retro findings:'));
+});

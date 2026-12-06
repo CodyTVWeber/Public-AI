@@ -1,43 +1,40 @@
 ---
 name: learn
-description: Turn correction, frustration, disagreement, and rework signals into durable public AI artifacts. Consumes opportunity JSONL from any source, live harvest, or lookback stdout.
-argument-hint: "[opportunity JSONL | transcript path]"
+description: Turn correction, frustration, disagreement, and rework signals into durable public AI artifacts. Consumes opportunity JSONL from any source, live harvest, or scheduled lookback findings.
+argument-hint: "[opportunity JSONL | transcript path | lookback JSON]"
 ---
 
 # Learn
 
-Input: opportunity JSONL (one record per line), lookback stdout JSON, or a live transcript when no file is given. No transcript path → run `scripts/harvest.mjs` on the host transcript or last user turn; wrap hits with `scripts/lib/opportunity.mjs`. Periodic scans: `scripts/lookback.mjs` ([pipeline.md](references/pipeline.md)).
+Input: opportunity JSONL, lookback JSON (`report`), or a live transcript. No file → `scripts/harvest.mjs` on the host transcript; wrap with `scripts/lib/opportunity.mjs`. Scheduled scan: `scripts/lookback.mjs` ([pipeline.md](references/pipeline.md)). Prompts: [cursor-automation.md](references/cursor-automation.md), [grok-bot-routine.md](references/grok-bot-routine.md).
 
 ## 1. Prioritize
 
-- Clusters with non-null `proposal` first (`public-ai-files` targets)
-- Then standalone opportunity records by kind: correction, disagreement, frustration, rework
+- Lookback `report.findings` first, then clusters with a `proposal`, then other opportunities
 - Add hits harvest cannot see (tool gaps, workarounds)
 
-## 2. Frame each learning
+## 2. Frame
 
-| Field | Content |
-|---|---|
-| Root cause | One line ([chase-root-cause](../../shared/chase-root-cause.md)) |
-| Evidence | `excerpt`, `source_id`, `turn` |
-| Scope | This repo · all repos · this user · this org |
+Root cause ([chase-root-cause](../../shared/chase-root-cause.md)); evidence = excerpt, `source_id`, `turn`; scope = this repo · all repos · this user · this org.
 
-## 3. Pick the artifact ([muscles-and-skeleton](../../shared/muscles-and-skeleton.md))
+## 3. Safety (default complex)
 
-| Learning type | Artifact | Where |
-|---|---|---|
-| Mechanical miss | Script, lint, or hook (+ test) | Owning script |
-| Always-on behavior | Rule | `shared/` or private rules |
-| Procedure gap | Skill edit | Owning skill |
-| Repo fact | `AGENTS.md` line | That repo |
-| Private fact only | Host memory after ask | Host memory |
+| Tier | When | Ship |
+| --- | --- | --- |
+| `safe` | One existing rule or AGENTS.md line; wording only; no skill, script, hook, schema, harvest, adapter, or test change | PR; auto-merge when checks are green |
+| `complex` | Skill, script, hook, schema, new file, multi-file, hook/error kinds, or unsure | GitHub issue or draft PR; human shapes |
 
-Edit existing owners before new files. Examples: [examples.md](references/examples.md).
+Script: `scripts/lib/safety.mjs`. Unsure → `complex`. `report.ship` is `safe-pr` only when every finding is `safe`; else `issue-or-draft`.
 
-## 4. Privacy ([PRIVACY.md](../PRIVACY.md))
+## 4. Destinations (every finding)
 
-Generic → public artifact. Employer- or person-specific → private rules or work-repo `AGENTS.md`. Never commit real transcripts in this repo.
+| Path | Do |
+| --- | --- |
+| Local | Install in the consuming repo or user setup (`AGENTS.md`, `.ai/rules`) |
+| Public-AI | Issue (complex) or PR (safe; draft if complex) so every consuming AI benefits |
 
-## 5. Apply and report
+Offer both in the issue/PR body. Artifact table: [examples.md](references/examples.md). Edit owners before adding files.
 
-Read-back table unless `yolo` / low-risk. One commit per change; run repo checks. Report: paths, commits, skips, human steps (≤ 8 lines).
+## 5. Privacy · apply
+
+Generic → public artifact. Person- or employer-specific → private. Never commit real transcripts. One commit per change; run repo checks. Report ≤ 8 lines.

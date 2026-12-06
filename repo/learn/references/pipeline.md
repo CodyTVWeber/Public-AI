@@ -1,6 +1,6 @@
 # Learn retro pipeline
 
-Harvest detects correction, frustration, disagreement, and rework on exported or live transcripts. Adapters turn dumps into envelopes; `opportunity.mjs` wraps harvest hits; `aggregate.mjs` clusters by fingerprint; `lookback.mjs` wires adapters for scheduled scans.
+Harvest detects correction, frustration, disagreement, and rework. Adapters turn dumps into envelopes; `opportunity.mjs` wraps hits; `aggregate.mjs` clusters by fingerprint; `lookback.mjs` scans on a cadence and prints a findings report.
 
 ## Architecture
 
@@ -8,12 +8,12 @@ Harvest detects correction, frustration, disagreement, and rework on exported or
 | --- | --- | --- |
 | `harvest.mjs` | Local Node | JSONL in, hits out |
 | `opportunity.mjs` | Local Node | Hit plus envelope to opportunity record |
-| `aggregate.mjs` | Local Node | Opportunity JSONL to clusters and proposals |
-| `lookback.mjs` | Local CLI | Adapters, harvest, opportunity, aggregate |
+| `aggregate.mjs` | Local Node | Opportunity JSONL to clusters |
+| `lookback.mjs` | Local CLI or scheduled job | Adapters, harvest, aggregate, findings report |
 | Adapters | Same CLI | Read `--dir` or bundled fixtures |
-| `learn` skill | Consuming AI | Reads opportunity JSONL or lookback stdout |
-| Cursor Automation | Cursor cloud, human-enabled | Cron prompt: export sessions, run lookback, load `learn` on proposals |
-| Grok Bot routine | Bot host, human-enabled | Same prompt against the grok-bot adapter |
+| `learn` skill | Consuming AI | Live harvest, lookback JSON, or `report` markdown |
+| Cursor Automation | Cursor cloud, human-enabled | Prompt: [cursor-automation.md](cursor-automation.md) |
+| Grok Bot routine | Bot host, human-enabled | Prompt: [grok-bot-routine.md](grok-bot-routine.md) |
 
 State lives under `$PUBLIC_AI_LEARN_STATE` (default XDG state). Transcripts and dumps stay out of the git tree.
 
@@ -22,15 +22,11 @@ State lives under `$PUBLIC_AI_LEARN_STATE` (default XDG state). Transcripts and 
 | Piece | Cadence | Owner |
 | --- | --- | --- |
 | Mid-conversation harvest | Each user turn that matches harvest kinds | Consuming AI, always-on rule |
-| `lookback.mjs` | On demand | Human or scheduled job |
-| Cursor Automation | Daily `15 6 * * *` (06:15 UTC) | Human enables; prompt below |
-| Grok Bot routine | Daily at the same clock once access is confirmed | Stub until export format is confirmed |
+| `lookback.mjs` | `--cadence daily` (window `1d`) or `weekly` (`7d`); `PUBLIC_AI_LEARN_CADENCE` | Human or scheduled job |
+| Cursor Automation | Daily `15 6 * * *` (06:15 UTC); weekly `15 6 * * 1` | Human pastes [cursor-automation.md](cursor-automation.md) |
+| Grok Bot routine | Same clocks | Human pastes [grok-bot-routine.md](grok-bot-routine.md) |
 | PR comment scan | With lookback via `cursor-pr` | Same job as lookback |
-| Proposal PR | Cluster `count >= --min` (default 3) | `learn` skill after lookback |
-
-### Cursor Automation prompt
-
-Export recent cloud session dumps into a directory. Run `node repo/learn/scripts/lookback.mjs --dir <export-dir> --source cursor-cloud --source cursor-pr --min 3`. For each cluster with a non-null `proposal`, load `repo/learn/SKILL.md` and open a public AI files PR.
+| Findings | Title `Retro findings: <start> to <end>` | Issue or PR per `report.ship` |
 
 ## Data sources
 
@@ -42,4 +38,4 @@ Export recent cloud session dumps into a directory. Run `node repo/learn/scripts
 | Cursor / GitHub PR comments | `adapters/cursor-pr.mjs` | `gh api` dump or `--dir` of review-comment JSON | yes when `gh` is authenticated | fixtures |
 | Grok Bot sessions | `adapters/grok-bot.mjs` | Export path unconfirmed | no | fixtures |
 
-Opportunity shape: [opportunity.md](opportunity.md).
+Opportunity shape: [opportunity.md](opportunity.md). Safety: [SKILL.md](../SKILL.md).
