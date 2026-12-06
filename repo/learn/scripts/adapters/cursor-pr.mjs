@@ -1,7 +1,6 @@
-import { readdirSync, readFileSync } from 'node:fs';
-import { join, basename } from 'node:path';
+import { basename } from 'node:path';
 import { pickRoot } from '../lib/adapter-root.mjs';
-import { parseJson } from '../../../../shared/parse-json.mjs';
+import { jsonDumps } from '../lib/json-dir.mjs';
 
 export const name = 'cursor-pr';
 
@@ -16,23 +15,20 @@ export function access() {
 }
 
 export function load({ dir, fixturesDir }) {
-  const root = pickRoot(dir, fixturesDir);
-  if (!root) return [];
-  return readdirSync(root)
-    .filter((entry) => entry.endsWith('.json'))
-    .map((entry) => {
-      const path = join(root, entry);
-      return envelope({ path, entry, rows: parseJson(readFileSync(path, 'utf8')) });
-    });
+  const rows = [];
+  for (const file of jsonDumps(pickRoot(dir, fixturesDir))) {
+    rows.push(envelope(file));
+  }
+  return rows;
 }
 
-function envelope(job) {
-  const list = Array.isArray(job.rows) ? job.rows : [];
+function envelope(file) {
+  const list = Array.isArray(file.dump) ? file.dump : [];
   return {
     source: name,
-    source_id: basename(job.entry, '.json'),
+    source_id: basename(file.entry, '.json'),
     occurred_at: list[0]?.created_at ?? '',
-    raw_ref: job.path,
+    raw_ref: file.path,
     access: { ...META },
     messages: list.map(commentLine).join('\n'),
   };

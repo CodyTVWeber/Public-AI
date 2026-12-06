@@ -12,12 +12,12 @@ function run(args) {
 }
 
 test('fixtures prints opportunities and grok-bot access', () => {
-  const result = run(['--fixtures', '--source', 'grok-bot', '--source', 'chat-transcript']);
+  const result = run(['--fixtures']);
   assert.equal(result.status, 0);
   const out = JSON.parse(result.stdout);
   assert.ok(out.opportunities.length >= 1);
   const grok = out.access.find((row) => row.source === 'grok-bot');
-  assert.equal(grok?.confirmed, false);
+  assert.equal(grok && grok.confirmed, false);
 });
 
 test('unknown source exits 2', () => {

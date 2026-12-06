@@ -1,7 +1,6 @@
-import { readdirSync, readFileSync } from 'node:fs';
-import { join, basename } from 'node:path';
+import { basename } from 'node:path';
 import { pickRoot } from '../lib/adapter-root.mjs';
-import { parseJson } from '../../../../shared/parse-json.mjs';
+import { isObject, jsonDumps } from '../lib/json-dir.mjs';
 
 export const name = 'cursor-cloud';
 
@@ -16,14 +15,19 @@ export function access() {
 }
 
 export function load({ dir, fixturesDir }) {
-  const root = pickRoot(dir, fixturesDir);
-  if (!root) return [];
-  return readdirSync(root)
-    .filter((entry) => entry.endsWith('.json'))
-    .map((entry) => envelope(join(root, entry), parseJson(readFileSync(join(root, entry), 'utf8'))));
+  const rows = [];
+  for (const file of jsonDumps(pickRoot(dir, fixturesDir))) {
+    const item = envelope(file.path, file.dump);
+    if (item) rows.push(item);
+  }
+  return rows;
 }
 
 function envelope(path, dump) {
+  return isObject(dump) ? record(path, dump) : null;
+}
+
+function record(path, dump) {
   return {
     source: name,
     source_id: String(dump.id ?? basename(path, '.json')),

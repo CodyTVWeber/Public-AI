@@ -2,7 +2,7 @@
 
 Date: 2026-12-06
 **Branch:** `cursor/retro-pipeline-68f1`
-**Status:** planned
+**Status:** implemented
 
 ## Context
 
