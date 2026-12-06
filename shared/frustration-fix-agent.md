@@ -7,6 +7,9 @@ Frustration, or a demand to work harder with no specific defect, means the agent
 | Signal | Looks like |
 |---|---|
 | Frustration | Repeated correction, exasperation, annoyance at the same miss |
+| Correction | "No", "wrong", "instead", "undo" at the start of a user turn |
+| Disagreement | "I disagree", "you misunderstood", "not what I meant" |
+| Rework | "Do it again", "start over", "try again", back-and-forth on the same miss |
 | Vague harder | "Work harder", "do a better job", "be more thorough" — no concrete defect, file, or next step |
 | Partial fix | "You only change some of the values", "the same mistake everywhere" |
 
@@ -43,6 +46,7 @@ A named defect still gets fixed. Frustration beside it still fires this rule.
 
 ## Do
 
+- On correction, disagreement, frustration, or rework: run [`harvest.mjs`](../repo/learn/scripts/harvest.mjs); hits become opportunity records; load [`learn`](../repo/learn/SKILL.md). Do not wait for session end. Periodic lookback is [`lookback.mjs`](../repo/learn/scripts/lookback.mjs), not a substitute for the live turn
 - Say the miss is likely the agent's setup. Name the levers and the cleanup the words point at
 - Several plausible → list each avenue. Offer to make the ones the agent can make. Model and effort: propose them; the harness applies them
 - A specific defect in the same message: fix that too, then the copies and the structure that made it repeat
