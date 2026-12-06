@@ -34,6 +34,7 @@ while [ $# -gt 0 ]; do
 done
 case "$jobs" in ''|*[!0-9]*|0) usage >&2; exit 2 ;; esac
 
+export TEST_JOBS=1
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 slow_list="$root/repo/slow.list"
 work="$(mktemp -d "${TMPDIR:-/tmp}/run-all.XXXXXX")"

@@ -31,10 +31,21 @@ pobox="P.O. B""ox 1234"
 street="123 Maple ""Street"
 zip=", TX 7""5001"
 
+iso() {
+  cp -R "$TMPROOT/repo" "$TMPROOT/repo-$1"
+  repo="$TMPROOT/repo-$1"
+  msg="$TMPROOT/msg-$1"
+  export XDG_CONFIG_HOME="$TMPROOT/xdg-$1"
+  pfile="$repo/.git/info/privacy-patterns"
+  ufile="$XDG_CONFIG_HOME/public-ai/privacy-patterns"
+}
+
 run() { (cd "$repo" && scripts/check-privacy.sh "$@" 2>&1); }
 stage() { printf '%s\n' "$2" > "$repo/$1"; git -C "$repo" add -- "$1"; }
 reset() { git -C "$repo" reset -q; git -C "$repo" clean -fdq -- . ':!scripts' ':!.privacyallow'; : > "$repo/.privacyallow"; }
 
+g_base() {
+iso base
 out="$(run)"; assert_rc "empty index passes" 0 $?
 
 stage a.txt "plain generic text"
@@ -129,8 +140,11 @@ assert_rc "paths: ticket in name blocked" 1 $rc
 assert_contains "paths: reports name" "$out" "$ticket-notes.txt"
 out="$(run --content)"; assert_rc "content mode ignores names" 0 $?
 reset
+}
+par base g_base
 
-msg="$TMPROOT/msg"
+g_msg() {
+iso msg
 printf 'fix: tidy parser\n\n# a comment line with %s\nbody line\n' "$ticket" > "$msg"
 out="$(run --message "$msg")"; assert_rc "message: comment lines ignored" 0 $?
 printf 'fix: tidy parser for %s\n' "$ticket" > "$msg"
@@ -152,8 +166,11 @@ out="$(cd "$repo" && PRIVACY_EMPLOYER_PATTERN='acmecorp' scripts/check-privacy.s
 assert_rc "employer pattern via env" 1 $rc
 assert_contains "employer label" "$out" "employer name"
 reset
+}
+par msg g_msg
 
-pfile="$repo/.git/info/privacy-patterns"
+g_pfile() {
+iso pfile
 mkdir -p "$repo/.git/info"
 stage a.txt "plain text"
 out="$(run --content)"; assert_contains "missing patterns file warns" "$out" "no local patterns file"
@@ -206,8 +223,11 @@ printf 'risk: none\n' > "$repo/.mr-size"
 out="$(run --content)"; assert_rc "risk none: file present passes" 0 $?
 rm -f "$pfile" "$repo/.mr-size"
 reset
+}
+par pfile g_pfile
 
-ufile="$XDG_CONFIG_HOME/public-ai/privacy-patterns"
+g_ufile() {
+iso ufile
 mkdir -p "$XDG_CONFIG_HOME/public-ai"
 rm -f "$pfile" "$ufile"
 stage a.txt "joined zorb""cocorp and quxl""abs today"
@@ -251,7 +271,11 @@ assert_rc "invalid user-level pattern blocks" 1 $rc
 assert_contains "invalid user-level pattern names its file" "$out" "invalid regex in $ufile"
 rm -f "$ufile" "$pfile"
 reset
+}
+par ufile g_ufile
 
+g_alt() {
+iso alt
 alt="$TMPROOT/alt-patterns"
 printf 'zorb''co[a-z]*\n' > "$alt"
 stage a.txt "joined zorb""cocorp today"
@@ -267,7 +291,11 @@ printf 'zorb''co[a-z]*\n' > "$home2/.config/public-ai/privacy-patterns"
 stage a.txt "joined zorb""cocorp today"
 out="$(cd "$repo" && unset XDG_CONFIG_HOME && HOME="$home2" scripts/check-privacy.sh --strict --content 2>&1)"; assert_rc "HOME fallback path blocks a match" 1 $?
 reset
+}
+par alt g_alt
 
+g_pins() {
+iso pins
 stage a.txt "uses actions/checkout@v""9 here"
 out="$(run --content)"; assert_contains "action pin label" "$out" "action version pin"
 reset
@@ -291,7 +319,11 @@ reset
 stage a.txt "tool:1"".2"
 out="$(run --content)"; assert_contains "unitless tool:x.y still blocked" "$out" "image-tag style pin"
 reset
+}
+par pins g_pins
 
+g_bump() {
+iso bump
 grep 'bump public-ai-sync' "$here/../.privacyallow" > "$repo/.privacyallow"
 printf '%s\n' "chore: bump public-ai-sync 0.0"".35" > "$msg"
 out="$(run --message "$msg")"; assert_rc "own-package bump message passes" 0 $?
@@ -302,7 +334,11 @@ out="$(run --message "$msg")"; assert_rc "other package bump blocked" 1 $?
 printf '%s\n' "chore: bump public-ai-sync 0.0"".35 and react 18"".2.0" > "$msg"
 out="$(run --message "$msg")"; assert_rc "own bump allow is anchored" 1 $?
 reset
+}
+par bump g_bump
 
+g_allowfile() {
+iso allowfile
 mkdir -p "$repo/tests"
 fixture="tests/fix.txt"
 allow_fix="file $fixture # fake data for the scanner test"
@@ -388,5 +424,7 @@ assert_rc "non-strict: new regex entry passes with a notice" 0 $rc
 assert_contains "non-strict regex notice" "$out" "NOTICE"
 rm -f "$pfile"
 reset
+}
+par allowfile g_allowfile
 
 finish
