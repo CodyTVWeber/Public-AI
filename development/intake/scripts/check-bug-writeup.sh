@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)/../../shared/scripts/md-fields.sh"
 
 HEADINGS=(
   "Issue description"
@@ -136,7 +137,7 @@ Exit: 0 clean, 1 violations, 2 usage or missing file
 USAGE
 }
 
-heading_line() { prose | grep -n -xF "## $1" | head -n 1 | cut -d: -f1; }
+heading_line() { md_prose "$FILE" | grep -n -xF "## $1" | head -n 1 | cut -d: -f1; }
 
 filled() {
   local body
@@ -147,10 +148,8 @@ filled() {
 recreate_value() { section_body Recreate | sed '/^[[:space:]]*$/d' | head -n 1; }
 
 section_body() {
-  prose | awk -v h="## $1" '$0==h{f=1;next} /^## /{f=0} f{print}'
+  md_prose "$FILE" | awk -v h="## $1" '$0==h{f=1;next} /^## /{f=0} f{print}'
 }
-
-prose() { awk '/^```/{f=!f; print ""; next} f{print ""; next} {print}' "$FILE"; }
 
 v() { printf '%s\t%s\n' "$1" "$2"; }
 

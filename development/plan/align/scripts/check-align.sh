@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)/../../../shared/scripts/md-fields.sh"
 
 usage() {
   cat <<'USAGE'
@@ -41,11 +42,7 @@ ABSENT="required file is absent"
 
 v() { printf '%s\t%s\t%s\t%s\n' "$1" "$2" "$3" "$4"; }
 
-prose() { awk '/^```/{f=!f; print ""; next} f{print ""; next} {print}' "$1"; }
-
-section() { prose "$1" | awk -v h="## $2" '$0==h{f=1;next} /^## /{f=0} f&&NF{print NR "\t" $0}'; }
-
-cell() { awk -F'|' -v n="$2" '{gsub(/^ +| +$/, "", $n); print $n}' <<<"$1"; }
+section() { md_prose "$1" | awk -v h="## $2" '$0==h{f=1;next} /^## /{f=0} f&&NF{print NR "\t" $0}'; }
 
 table_rows() { grep -E '^\|' "$1" | grep -vE '^\|[ -]*---|^\| *(Term|Source) ' || true; }
 
@@ -53,7 +50,7 @@ check_headings() {
   local file="$1" h
   shift
   for h in "$@"; do
-    prose "$DIR/$file" | grep -qxF "## $h" || v missing-heading "$file" 0 "## $h"
+    md_prose "$DIR/$file" | grep -qxF "## $h" || v missing-heading "$file" 0 "## $h"
   done
 }
 
@@ -115,7 +112,7 @@ check_questions() {
 check_design() {
   local row authority
   while IFS= read -r row; do
-    authority="$(cell "$row" 3)"
+    authority="$(md_cell 3 <<<"$row")"
     [[ "$authority" == *"{{"* || "$authority" =~ ^(exact|partial|reference)$ ]] ||
       v design-authority spec.md 0 "authority '$authority' is not exact, partial or reference"
   done < <(section "$DIR/spec.md" "Design sources" | cut -f2- | grep -E '^\|' | grep -vE '^\|[ -]*---|^\| *Source ' || true)
@@ -148,13 +145,13 @@ check_outcome() {
 }
 
 glossary_terms() {
-  table_rows "$DIR/glossary.md" | while IFS= read -r row; do cell "$row" 2; done | tr '[:upper:]' '[:lower:]'
+  table_rows "$DIR/glossary.md" | while IFS= read -r row; do md_cell 2 <<<"$row"; done | tr '[:upper:]' '[:lower:]'
 }
 
 check_terms() {
   local terms ref n
   terms="$(glossary_terms)"
-  prose "$DIR/spec.md" | grep -noE '\[\[[^]]+\]\]' | while IFS=: read -r n ref; do
+  md_prose "$DIR/spec.md" | grep -noE '\[\[[^]]+\]\]' | while IFS=: read -r n ref; do
     ref="$(tr '[:upper:]' '[:lower:]' <<<"${ref#\[\[}")"
     ref="${ref%\]\]}"
     grep -qxF -- "$ref" <<<"$terms" || v unknown-term spec.md "$n" "[[${ref}]] is not in glossary.md"
@@ -162,7 +159,7 @@ check_terms() {
 }
 
 link_targets() {
-  prose "$1" | grep -noE '\]\([^)]+\)' | sed -E 's/^([0-9]+):\]\((.*)\)$/\1\t\2/' || true
+  md_prose "$1" | grep -noE '\]\([^)]+\)' | sed -E 's/^([0-9]+):\]\((.*)\)$/\1\t\2/' || true
 }
 
 check_links() {

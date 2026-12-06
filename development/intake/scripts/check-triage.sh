@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)/../../shared/scripts/doc-flags.sh"
 
 usage() {
   cat <<'USAGE'
@@ -19,23 +20,22 @@ USAGE
 }
 
 check_doc() {
-  grep -q '{{' "$file" && errors+=("placeholder: fill-in left")
-  [ -n "$(line_value Source)" ] || errors+=("source: Source: is empty")
+  flag_fill_in
+  [ -n "$(md_line "$file" Source)" ] || errors+=("source: Source: is empty")
   [ "$(rows | grep -c . || true)" -ge 1 ] || errors+=("cards: no C-n row")
-  local dupes who
-  dupes="$(rows | cell 2 | sort | uniq -d | tr '\n' ' ')"
+  local dupes
+  dupes="$(rows | md_cell 2 | sort | uniq -d | tr '\n' ' ')"
   [ -z "$dupes" ] || errors+=("cards: repeated id $dupes")
-  who="$(line_value 'Confirmed by')"
-  [ -n "$who" ] && [ "$who" != "none" ] || errors+=("confirmed: Confirmed by: names nobody")
+  flag_unconfirmed
 }
 
 check_cards() {
   local row id
   while IFS= read -r row; do
-    id="$(cell 2 <<<"$row")"
-    [[ "$(cell 4 <<<"$row")" =~ ^(bug|feature|chore|security|debt)$ ]] || errors+=("class: $id class is not bug, feature, chore, security, or debt")
-    [[ "$(cell 6 <<<"$row")" =~ ^(high|medium|low)$ && "$(cell 7 <<<"$row")" =~ ^(high|medium|low)$ ]] || errors+=("level: $id impact and urgency are high, medium, or low")
-    [[ "$(cell 8 <<<"$row")" =~ ^(s|m|l)$ ]] || errors+=("level: $id effort is s, m, or l")
+    id="$(md_cell 2 <<<"$row")"
+    [[ "$(md_cell 4 <<<"$row")" =~ ^(bug|feature|chore|security|debt)$ ]] || errors+=("class: $id class is not bug, feature, chore, security, or debt")
+    [[ "$(md_cell 6 <<<"$row")" =~ ^(high|medium|low)$ && "$(md_cell 7 <<<"$row")" =~ ^(high|medium|low)$ ]] || errors+=("level: $id impact and urgency are high, medium, or low")
+    [[ "$(md_cell 8 <<<"$row")" =~ ^(s|m|l)$ ]] || errors+=("level: $id effort is s, m, or l")
     check_dup_rank "$id" "$row"
   done < <(rows)
   check_rank_sequence
@@ -43,8 +43,8 @@ check_cards() {
 
 check_dup_rank() {
   local dup rank
-  dup="$(cell 5 <<<"$2")"
-  rank="$(cell 9 <<<"$2")"
+  dup="$(md_cell 5 <<<"$2")"
+  rank="$(md_cell 9 <<<"$2")"
   if [ "$dup" != "none" ]; then
     [ "$rank" = "-" ] || errors+=("rank: $1 duplicates $dup; rank is -")
   else
@@ -54,16 +54,12 @@ check_dup_rank() {
 
 check_rank_sequence() {
   local ranks expected
-  ranks="$(rows | cell 9 | grep -E '^[0-9]+$' | sort -n | tr '\n' ' ' || true)"
+  ranks="$(rows | md_cell 9 | grep -E '^[0-9]+$' | sort -n | tr '\n' ' ' || true)"
   expected="$(seq 1 "$(wc -w <<<"$ranks")" | tr '\n' ' ')"
   [ "$(wc -w <<<"$ranks")" -eq 0 ] || [ "$ranks" = "$expected" ] || errors+=("rank: ranks are not 1..n ($ranks)")
 }
 
-line_value() { sed -n "s/^$1:[[:space:]]*//p" "$file" | head -n 1; }
-
 rows() { grep -E '^\| C-[0-9]+ ' "$file" || true; }
-
-cell() { awk -F'|' -v n="$1" '{gsub(/^ +| +$/, "", $n); print $n}'; }
 
 case "${1:-}" in
   -h|--help) usage; exit 0 ;;
