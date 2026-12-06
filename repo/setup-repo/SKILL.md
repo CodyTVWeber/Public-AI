@@ -34,7 +34,7 @@ Run from this skill's directory. `<t>` = target (argument, else current repo; mu
 2. **Summarize** ≤8 lines: forge + CI, stacks, hook system, conflicts, legacy debt, recommended profile + flags with reasons
 3. **Ask** only what `recommend.questions[]` lists (profile, ci, approval-gate), via AskUserQuestion when available. None listed → take recommended flags
    - Ask again when the team has not agreed to guardrails: `--profile local` installs without touching tracked files (hooks in `.claude/settings.local.json` and `.git/hooks`, note in `.git/info/local-guardrails.md`, paths in `.git/info/exclude`)
-   - Skills: default `--skills core` (the core skills plus the support skills they call; list in [CATALOG](../../CATALOG.md)). `core+aliases`, `assistant` ([bundle](../../CATALOG.md#bundles)), `all`, `none`, or a comma list are opt-in. Source: `--skills-from PATH` or `$PUBLIC_AI_DIR`; neither set → `manual` step
+   - Skills: default `--skills core` (includes `apirvwdm`, the line a change runs, plus the support skills they call; list in [CATALOG](../../CATALOG.md)). `core+aliases`, `assistant` ([bundle](../../CATALOG.md#bundles)), `all`, `none`, or a comma list are opt-in. Source: `--skills-from PATH` or `$PUBLIC_AI_DIR`; neither set → `manual` step
 4. **Plan.** `scripts/bootstrap.sh <t> --plan [--profile P|--local] [--with a,b] [--without a,b] [--hooks-via V] [--skills SET] [--skills-from PATH]`. Digest ≤10 lines: counts per action, every `manual` step with reason, notes
 5. **Apply.** `scripts/bootstrap.sh <t> --apply --yes` with the same flags. Never commit for the user
 6. **Verify.** `scripts/verify-repo.sh <t>`. Failed check → fix cause, re-apply, verify again
