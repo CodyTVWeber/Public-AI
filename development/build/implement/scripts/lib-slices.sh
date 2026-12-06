@@ -1,8 +1,10 @@
 SLICE_NAME_RE='^[a-z0-9]+(-[a-z0-9]+)*$'
 
-die() {
-  printf '%s\n' "$2" >&2
-  exit "$1"
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)/../../../shared/scripts/die.sh"
+
+usage_fail() {
+  usage >&2
+  exit 2
 }
 
 need_tools() {

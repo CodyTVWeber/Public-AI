@@ -1,7 +1,4 @@
-die() {
-  printf '%s\n' "$2" >&2
-  exit "$1"
-}
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)/../../../shared/scripts/die.sh"
 
 need() {
   command -v "$1" >/dev/null 2>&1 || die 3 "missing tool: $1"
