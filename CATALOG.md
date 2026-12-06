@@ -9,12 +9,12 @@ Every skill in this pack, one class. Classes come from `repo/setup-repo/assets/s
 | `apir` | aliases | Align through review |
 | `apirvw` | aliases | Align through watch |
 | `apirvwdm` | core | Align through monitor. Default when asked to make a change |
-| `apirw` | aliases | Align through watch |
+| `apirw` | aliases | Align, plan, implement, review, watch |
 | `atpir` | aliases | Align, ticket, plan, implement, review |
 | `atpirvw` | aliases | Align, ticket, through watch |
 | `atpirvwdm` | aliases | Align, ticket, through monitor |
-| `atpirw` | aliases | Align, ticket, through watch |
-| `atpirwdm` | aliases | Align, ticket, through monitor |
+| `atpirw` | aliases | Align, ticket, plan, implement, review, watch |
+| `atpirwdm` | aliases | Align, ticket, plan, implement, review, watch, deploy, monitor |
 | `calendar-facts` | other | Calendar events that carry their own facts |
 | `check-work` | other | A verification pass over a diff |
 | `code-review` | aliases | Strict maintainability review |
@@ -47,9 +47,9 @@ Every skill in this pack, one class. Classes come from `repo/setup-repo/assets/s
 | `payments` | other | Estimated, agreed, and receipted amounts |
 | `pi` | aliases | Plan, then implement |
 | `pir` | aliases | Plan, implement, review |
-| `pirvw` | aliases | Plan through watch |
+| `pirvw` | aliases | Plan, implement, review, verify, watch |
 | `pirvwdm` | aliases | Plan through monitor. A named shorter chain |
-| `pirw` | aliases | Plan through watch |
+| `pirw` | aliases | Plan, implement, review, watch |
 | `plan` | aliases | write-plan |
 | `plan-implement` | aliases | Plan, then implement |
 | `plan-implement-review` | support | Capped plan, implement, review loop |

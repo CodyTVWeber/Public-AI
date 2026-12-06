@@ -1,9 +1,9 @@
 ---
 name: apirvwdm
-description: Default when asked to make a change. Runs align, plan, implement, review, verify, watch, deploy, monitor (plan-implement-review-watch with those phases). Also when the user says "apirvwdm" or /apirvwdm. A named shorter chain runs instead.
-argument-hint: "<task> [ticket=X] [no-plan] [fix-comments=simple|yes|no] [window=1h] [cadence=10m] [max-time=8h]"
+description: Default when asked to make a change. Chain align, plan, implement, review, verify, watch, deploy, and monitor. A named shorter chain runs instead. Use when the user says "apirvwdm" or /apirvwdm.
+argument-hint: "<task>"
 ---
 
 # apirvwdm
 
-Default line for a change. Load `plan-implement-review-watch` with `phases=align,plan,implement,review,verify,watch,deploy,monitor` + user args. Follow unchanged. A named shorter chain runs instead. End times: [loop-limits](../../../shared/loop-limits.md).
+Chain [align](../../plan/align/SKILL.md), [plan](../../plan/plan/SKILL.md), [implement](../../build/implement/SKILL.md), [review](../../review/review/SKILL.md), [verify](../../build/verify/SKILL.md), [watch](../../ship/watch/SKILL.md), [deploy](../../ship/deploy/SKILL.md), and [monitor](../../ship/monitor/SKILL.md). Run each in that order. Follow each unchanged. A named shorter chain runs instead.

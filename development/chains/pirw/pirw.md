@@ -1,9 +1,9 @@
 ---
 name: pirw
-description: Shorthand for plan → implement → review → verify → watch (plan-implement-review-watch with phases=plan,implement,review,verify,watch). Use when the user says "pirw" or /pirw.
-argument-hint: "<task> [ticket=X] [no-plan] [fix-comments=simple|yes|no] [max-time=8h]"
+description: Chain plan, implement, review, and watch. Use when the user says "pirw" or /pirw.
+argument-hint: "<task>"
 ---
 
 # pirw
 
-Alias. Load `plan-implement-review-watch` with `phases=plan,implement,review,verify,watch` + user args. Follow unchanged. End times: [loop-limits](../../../shared/loop-limits.md).
+Chain [plan](../../plan/plan/SKILL.md), [implement](../../build/implement/SKILL.md), [review](../../review/review/SKILL.md), and [watch](../../ship/watch/SKILL.md). Run each in that order. Follow each unchanged.

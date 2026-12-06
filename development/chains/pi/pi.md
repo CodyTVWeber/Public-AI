@@ -1,9 +1,9 @@
 ---
 name: pi
-description: Shorthand for plan → implement (plan-implement-review-watch with phases=plan,implement). Use when the user says "pi" or /pi.
-argument-hint: "<task> [ticket=X] [no-plan] [fix-comments=simple|yes|no]"
+description: Chain plan and implement. Use when the user says "pi" or /pi.
+argument-hint: "<task>"
 ---
 
 # pi
 
-Alias. Load `plan-implement-review-watch` with `phases=plan,implement` + user args. Follow it unchanged.
+Chain [plan](../../plan/plan/SKILL.md) and [implement](../../build/implement/SKILL.md). Run each in that order. Follow each unchanged.

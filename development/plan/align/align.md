@@ -1,6 +1,6 @@
 ---
 name: align
-description: Short two-way conversation to agree the work, then write spec, ADRs, glossary, alignment brief, and an architecture delta before planning. Use for "align on", /align, a large or vague task, a UI task with a design, or phase A0 of the plan-implement-review chain (apirw).
+description: Short two-way conversation to agree the work, then write spec, ADRs, glossary, alignment brief, and an architecture delta before planning. Use for "align on", /align, a large or vague task, a UI task with a design, or the first skill of a chain that starts with align.
 argument-hint: "<task, ticket key or URL, or path to a document> [topic=<slug>]"
 ---
 
@@ -59,4 +59,4 @@ Each prints JSON, has `--help`. Exit 0 ok, 1 check failed, 2 usage, 3 preconditi
 
 - [`ticket`](../ticket/ticket.md) creates the tracker ticket after `Aligned: yes` when none exists; writes `Ticket:` into `alignment.md`
 - [`write-plan`](../write-plan/write-plan.md) runs this skill when `suggest_align` and reads `spec.md`
-- [`plan-implement-review-watch`](../../chains/plan-implement-review-watch/plan-implement-review-watch.md) runs it as phase A0 (`apirw`), then phase A1 `ticket` (`atpirw`)
+- [`plan-implement-review-watch`](../../chains/plan-implement-review-watch/plan-implement-review-watch.md) runs it as phase A0 when `phases=` includes align. A chain whose name starts with `a` runs this skill first. Ticket runs only when that chain names `t`

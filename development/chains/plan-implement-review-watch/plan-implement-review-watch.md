@@ -1,6 +1,6 @@
 ---
 name: plan-implement-review-watch
-description: Run the full chain [align → [ticket →]] plan → implement → review → verify → watch [→ deploy → monitor] as separate skills, with a capped fix loop, a distinct verify stage after review, a pre-merge watch (which may start during verify), a post-merge deploy watch, and a post-deploy monitor. Use for "plan implement review watch", /plan-implement-review-watch, /pirw or /pirvw, /pirvwdm for plan through monitor, /apir to start with align and stop after review, /apirw or /apirvw to start with align, /atpirw or /atpirvwdm to add the ticket phase after align, or /apirvwdm for the whole line through monitor.
+description: Orchestrate optional align and ticket, then plan, implement, review, verify, and watch, with optional deploy and monitor, including a capped fix loop. Use for /plan-implement-review-watch and for phases= on this skill. A letter chain is its own skill.
 argument-hint: "<task> [phases=align,ticket,plan,implement,review,verify,watch,deploy,monitor] [ticket=X] [no-plan] [implementer=<tier or profile id>] [fix-comments=simple|yes|no] [max-rounds=3] [window=1h] [cadence=10m] [max-time=8h]"
 ---
 
@@ -24,7 +24,7 @@ Orchestrator drives one turn of the flywheel. Each stage is its own skill. Stage
 
 ## Phases and aliases
 
-`phases=` picks a contiguous run of the nine skills; `ticket` is optional between `align` and `plan`. Named by itself, this skill runs plan through watch (PIRVW). A change that names no shorter span runs plan through monitor, `pirvwdm` ([change-pipeline](../../../shared/change-pipeline.md)). `align` and `ticket` when that rule says so. `pir-args` inserts `verify` after `review` only when the run includes watch and lacks verify. Aliases only set it:
+`phases=` picks a contiguous run of the nine skills; `ticket` is optional between `align` and `plan`. Named by itself, this skill runs plan through watch (PIRVW). A change that names no shorter span runs plan through monitor, `pirvwdm` ([change-pipeline](../../../shared/change-pipeline.md)). `align` and `ticket` when that rule says so. Letter-chain skills run the skills their names spell and do not load this skill. The rows below are `phases=` tokens for this skill. `pir-args` inserts `verify` after `review` when that `phases=` run includes watch and lacks verify.
 
 | Phases | Short | Long |
 |---|---|---|

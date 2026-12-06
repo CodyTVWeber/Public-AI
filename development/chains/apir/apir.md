@@ -1,9 +1,9 @@
 ---
 name: apir
-description: Shorthand for align → plan → implement → review (plan-implement-review-watch with phases=align,plan,implement,review). Use when the user says "apir" or /apir.
-argument-hint: "<task> [ticket=X] [no-plan] [fix-comments=simple|yes|no]"
+description: Chain align, plan, implement, and review. Use when the user says "apir" or /apir.
+argument-hint: "<task>"
 ---
 
 # apir
 
-Alias. Load `plan-implement-review-watch` with `phases=align,plan,implement,review` + user args. Follow unchanged.
+Chain [align](../../plan/align/SKILL.md), [plan](../../plan/plan/SKILL.md), [implement](../../build/implement/SKILL.md), and [review](../../review/review/SKILL.md). Run each in that order. Follow each unchanged.

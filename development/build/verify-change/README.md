@@ -11,9 +11,9 @@ Plan and align name the top of the testing pyramid
 Symlink or copy this directory to the agent's skills folder, then ask it to verify the change
 or to open the pull request. Alias: `/verify`. The description template is `assets/pr-body.md`.
 
-Phase of the plan-implement-review chain: inserted after review when the run includes
-watch and lacks verify (`/pirw`, `/pirvw`, `/rw`, …). `/pir` and `/apir` do not insert.
-`/verify`, `apirv`, `pirv`, and watch-range aliases include verify. Not a review stage.
+Phase when a letter chain names `verify`, or when plan-implement-review-watch
+reaches this stage. There, `pir-args` inserts it after review when `phases=`
+includes watch and lacks verify. Not a review stage.
 
 ## What the reviewer gets
 
