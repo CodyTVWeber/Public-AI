@@ -3,6 +3,8 @@
 
 Installed by `setup-repo` from a Public-AI clone. Rules: `.ai/rules/` (linked from `.claude/rules` for Claude Code). Enforcing scripts: `scripts/clean-code/`.
 
+A request to make a change runs align, plan, implement, review, verify, watch, deploy, monitor (`apirvwdm`). A named shorter chain runs instead.
+
 ### Installed
 
 {{INSTALLED}}

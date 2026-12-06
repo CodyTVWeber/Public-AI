@@ -8,7 +8,7 @@ Every skill in this pack, one class. Classes come from `repo/setup-repo/assets/s
 | `align` | core | Two-way context conversation before planning |
 | `apir` | aliases | Align through review |
 | `apirvw` | aliases | Align through watch |
-| `apirvwdm` | aliases | Align through monitor |
+| `apirvwdm` | core | Align through monitor. Default when asked to make a change |
 | `apirw` | aliases | Align through watch |
 | `atpir` | aliases | Align, ticket, plan, implement, review |
 | `atpirvw` | aliases | Align, ticket, through watch |
@@ -48,7 +48,7 @@ Every skill in this pack, one class. Classes come from `repo/setup-repo/assets/s
 | `pi` | aliases | Plan, then implement |
 | `pir` | aliases | Plan, implement, review |
 | `pirvw` | aliases | Plan through watch |
-| `pirvwdm` | aliases | Plan through monitor. Floor for an agreed change |
+| `pirvwdm` | aliases | Plan through monitor. A named shorter chain |
 | `pirw` | aliases | Plan through watch |
 | `plan` | aliases | write-plan |
 | `plan-implement` | aliases | Plan, then implement |
