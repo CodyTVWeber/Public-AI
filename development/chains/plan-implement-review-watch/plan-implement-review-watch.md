@@ -175,7 +175,7 @@ Run `monitor` with `window=` (default `1h`, always ends) and `cadence=` (default
 - Remote branch rewritten under you → never overwrite (see `implement` §1).
 - External posts carry attribution prefix.
 - Side request mid-run → answer it, then `pir-state.sh pending`; non-empty → resume the next phase that turn. Never send the final report or end on an offer while `pending` is non-empty.
-- Report ≤ 8 lines per tick. Details live in PR/MR description.
+- Report ≤ 8 lines per tick. Details live in PR/MR description. Last line is the state line ([density](../../../shared/density.md#replies-human-reader-slow))
 
 ## Final report
 
