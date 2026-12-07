@@ -17,4 +17,6 @@ Writer `atdd` → automated ATDD at the top of the pyramid. Writer `script` → 
 
 Caps (enforced by `scripts/check-pyramid.sh`): 4 system tests, 8 api tests, 6 scripts. Skip line when there is no runtime behavior: `No runtime change: pyramid skipped.`
 
-Verify runs the rows. It does not invent them.
+Triage: for each candidate check, would a deployed system or API test own this lasting behavior? Yes → an `atdd` row here (within caps); no → the Try it script (`<plan-dir>/try-it.sh`, one per dated plan: a one-off record that this plan was implemented, not reused by later MRs).
+
+Verify runs the rows. It does not invent them. A Try it check that duplicates a system or API row moves to that row: resume the atdd implementer.

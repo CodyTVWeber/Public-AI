@@ -8,7 +8,6 @@ NEEDS_ENV=""
 BUILD_CMD="make build"
 START_CMD="make run"
 BASE="http://localhost:3000"
-SYSTEM_TESTS_CMD='mvn -q -pl system-tests verify -Dit.test=ItemsIT -Dbase.url="$BASE"'
 HEALTH="$BASE/health"
 READY_TIMEOUT=90
 
@@ -58,12 +57,6 @@ check() {
   if [ "$code" = "$want" ] && [[ "$resp" == *"$frag"* ]]; then echo "PASS $name"; else echo "FAIL $name (status $code, want $want; body must contain $frag)"; fails=$((fails + 1)); fi
 }
 
-run_system_tests() {
-  echo "--- system tests covering this change"
-  echo "> $SYSTEM_TESTS_CMD"
-  if (cd "$dir" && eval "$SYSTEM_TESTS_CMD"); then echo "PASS system tests"; else echo "FAIL system tests"; fails=$((fails + 1)); fi
-}
-
 git clone -q "$REPO_URL" "$dir" && git -C "$dir" checkout -q "$REF" || { echo "FAIL clone/checkout $REF"; exit 1; }
 echo "at $(git -C "$dir" rev-parse --short HEAD)"
 (cd "$dir" && eval "$BUILD_CMD") || { echo "FAIL build"; exit 1; }
@@ -73,7 +66,6 @@ wait_ready
 
 BODY='{"id":"demo-1","name":"demo"}' check "new endpoint creates an item" "POST $BASE/items" '201 "id":"demo-1"'
 check "new item reads back" "GET $BASE/items/demo-1" '200 "name":"demo"'
-run_system_tests
 
 [ "$fails" -eq 0 ] && echo "ALL PASS" || echo "$fails FAIL"
 [ "$fails" -eq 0 ]
