@@ -122,6 +122,7 @@ When phases include `verify`: run [`verify-change`](../../build/verify-change/ve
 Completion: pyramid rows pass, scripts ran, the platter on the PR. The reviewer's job is looking at that and saying yes.
 
 If only the description is thin: stay in V and fill it. Do not burn a round.
+Small tweak after V passed → [verify-change](../../build/verify-change/verify-change.md) tweak rule, not a re-run.
 
 If the product is wrong (proof shows a failure, or a runtime change with no evidence): count those as blocking `k`. Then `verdict.sh --phase verify --round <vr> --max <vm> --blocking <k>` (`vr` / `vm` = `pir-state.sh get verify_round` / `get max_verify_rounds`, default max 3):
 

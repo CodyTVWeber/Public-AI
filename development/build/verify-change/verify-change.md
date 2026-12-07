@@ -137,6 +137,8 @@ By-eye checks live in [`review-proof`](../../review/review-proof/review-proof.md
 
 Runs when a letter chain names `verify`, or when `plan-implement-review-watch` reaches this stage. There, `pir-args` inserts `verify` after `review` when `phases=` includes watch and lacks verify. Product wrong → orchestrator may run up to 3 more implement → review → verify cycles (`inc-verify-round`, separate from the original 3). Thin description stays here; missing recipe → resume the script or atdd implementer. `pi` / `implement-only`: implement still proves. Standalone: `/verify` or `phases=verify`.
 
+Small tweak after verify passed (style, copy, or size; ≤ ~20 lines; no logic or data change): never re-run verify. Check only the touched thing (one measurement or screenshot per affected width) plus the touched tests; replace only the affected image and add one body line. Batch tweaks; a full re-run only when logic, data, or a flow changes.
+
 ## Scripts
 
 | Script | Use |
