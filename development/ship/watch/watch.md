@@ -57,7 +57,7 @@ Scripted loop (`watch-loop.sh`) over one PR/MR or a stack, pre-merge only: the w
 - Merge, approve, mark ready, force-push, or push a target merge-in without being asked
 - Resolve a hard or decision thread, a thread with a question awaiting the human, or any thread without a pushed fix and reply (simple-fixed threads: [comment-triage](references/comment-triage.md)); never re-resolve a thread a human reopened without a new fix
 - Post externally without an attribution prefix (e.g. `🤖 _Posted by <AI assistant> (AI) on behalf of @<user>_`)
-- Re-title with a second `Draft:` prefix (`--draft` already adds it)
+- Re-title with a second `Draft:` prefix (`--draft` already adds it): create with a plain title, and fail on `Draft: Draft:` at create time, not only on re-title
 
 ## Report
 
