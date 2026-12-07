@@ -29,7 +29,7 @@ Docs-only: one row, **no behavior change**, no media.
 
 ## Try it
 
-One paste block bootstraps the committed script (`assets/try-it.sh`): throwaway system and API tests of this change, run for real, each check printing the full request and response (or observed output). Then the repo's system and API tests that cover the change, scoped to them, with full output. Never unit runners or an unscoped suite. Clones, builds, runs, checks, tears down. Inline checks only for a deployed URL. Numbered steps only for what a script cannot do.
+One paste block bootstraps the plan-folder script (`assets/try-it.sh`): proof this plan was implemented, one-off checks of this MR only, run for real, each check printing the full request and response (or observed output). Lasting behavior belongs to deployed system and API tests, not here. Never unit runners or whole suites. Clones, builds, runs, checks, tears down. Inline checks only for a deployed URL. Numbered steps only for what a script cannot do.
 
 1. Paste into a terminal: expect each check's request and response, every check `PASS`, exit 0 (`--keep` leaves the app up and prints the URL)
 

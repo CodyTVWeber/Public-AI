@@ -12,7 +12,7 @@ Checks the plan sibling folder: kinds.json, evidence.md, no binaries, each file
 Empty kinds[] (no product evidence) is valid and needs no script.
 try-it.sh (the Try it script a reviewer runs) must start with #! and have --help, --keep,
 git clone, a trap ... EXIT teardown, and a readiness wait (assets/try-it.sh is the skeleton).
-It tests the change: its own checks, plus the system and API tests that cover the diff. Fails on a
+It holds one-off checks of this MR only; lasting behavior is an atdd row. Fails on a
 unit runner (vitest, jest, pnpm/npm/yarn [run] test) and on an unscoped mvn test|verify, gradle test,
 go test, or pytest. Scoped = -Dtest=, -Dit.test=, --tests, -run, -k, or a test path.
 Stdout: {"ok","missing":[],"kinds":[],"files":[]}. Exit: 0 ok, 1 missing, 2 usage.
