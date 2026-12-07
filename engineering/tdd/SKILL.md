@@ -6,7 +6,7 @@ argument-hint: "[plan path or behavior]"
 
 # Test first
 
-A seam is the public boundary a test calls. Tests live at seams.
+Tests live at a [seam](../codebase-design/SKILL.md).
 
 ## Before the loop
 
@@ -24,16 +24,16 @@ One slice: one failing test, the least code that passes, repeat.
 | One slice | No second test until this one passes |
 | Independent expected value | A literal, a worked example, or the spec. Not a copy of the implementation |
 | Public only | Call the seam. Do not assert a private function |
-| No test-only production code | Never add an export, flag, or hook only a test calls. Test helpers and fixtures live in the test tree |
+| No test-only production code | [clean-code](../../shared/clean-code.md) |
 
 Name the test per [test-names](../../shared/test-names.md): group = the seam, case = the slice.
 
-Shape, coverage, and cost: [tests](../../shared/tests.md). Slow suite: [speed-up](../speed-up/references/tests.md). A unit test does not boot the application.
+Shape, coverage, and cost: [tests](../../shared/tests.md). Slow suite: [speed-up](../speed-up/references/tests.md).
 
 A rename that breaks a seam test means the test was on the wrong boundary.
 
 ## Where tests go
 
-This pack: Bash under `repo/run-all.sh` scope or `**/scripts/tests/`, Node `node --test` for `.test.mjs`. The host repo's runner wins when one exists.
+This pack: Bash under `repo/run-all.sh` scope or `**/scripts/tests/`. JavaScript tests: [scripting-languages](../../shared/scripting-languages.md). The host repo's runner wins when one exists.
 
 Load [codebase-design](../codebase-design/SKILL.md) when the seam itself is the question.

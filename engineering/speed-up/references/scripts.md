@@ -1,6 +1,6 @@
 # Scripts
 
-Symptom → technique → verify. Verify always: same outputs, re-timed on an idle machine.
+Symptom → technique → verify. Verify always: same outputs, re-timed as in [speed-up](../SKILL.md).
 
 | Symptom | Technique | Verify |
 |---|---|---|

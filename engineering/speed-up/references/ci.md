@@ -3,7 +3,7 @@
 | Symptom | Technique | Verify |
 |---|---|---|
 | Stages run in sequence with no dependency | Run at once; declare real dependencies only | Wall time = longest chain |
-| Dependencies reinstalled every run | Cache keyed on the lockfile hash | Cache hit rate; install time |
+| Dependencies reinstalled every run | [builds](builds.md) | Cache hit rate; install time |
 | Full run on a docs-only change | Path filters; skip unchanged paths | Docs-only skips heavy jobs; code change still runs them |
 | One slow job sets wall time | Shard, balanced on past timings | Longest shard within 10% of mean |
 | Image or artifact rebuilt each run | Reuse by content hash; pull prebuilt | Build step skipped on unchanged input |
