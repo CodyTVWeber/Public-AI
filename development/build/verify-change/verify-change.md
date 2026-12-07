@@ -93,6 +93,8 @@ Fill `assets/pr-body.md` and [platter](references/platter.md). The body makes sa
 
 Open or update the description only through `scripts/post-description.sh <body-file> <scope.json> <n> [--evidence-dir <dir>]`: it runs `check-pr-body.sh`, `proof-check.sh`, and `check-evidence-dir.sh`, then the forge update (`glab` or `gh`), and posts nothing when a gate fails (exit 1). Never chain the gates and the update with `;` or separate calls: a failing body would post anyway. `--dry-run` stops before the forge call
 
+Every body edit (docs-only MRs, follow-ups after a push, helper agents) goes through `post-description.sh`; never a bare `glab mr update --description` or `gh pr edit --body`. Docs-only bodies use the light path (`kinds: []`)
+
 Title edits keep the draft marker (GitLab `Draft: ` prefix): dropping it marks the MR ready. Never change draft state
 Match proof to the kinds picked. A still image does not cover a click, type, motion, or sequence. A backend or database change a person reaches through the product also uses that screen's video.
 

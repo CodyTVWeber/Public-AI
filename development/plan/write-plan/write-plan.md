@@ -138,7 +138,7 @@ Cut the work into conceptual slices here, before code. [`implement`](../../build
 2. Commit **only** the plan file(s), never the align dir. `git status` first. Do not sweep unrelated dirt
 3. Push with `-u`
 4. **PR: check before create. Never open a second PR for the same work.** `development/chains/plan-implement-review/scripts/pr-find.sh <branch> <topic-token>` (token = kebab topic slug or task id; read-only). Act on `action`:
-   - `reuse` → push to `head_pr`; optionally refresh title/body (`gh pr edit` / `glab mr update`)
+   - `reuse` → push to `head_pr`; optionally refresh body via `development/build/verify-change/scripts/post-description.sh` (never bare `glab mr update --description` / `gh pr edit --body`) and title via `--title`
    - `conflict` (exit 1) → same-topic PR on another head (`topic_prs`): check out that head and land the plan there, or stop and report. Never create
    - `create` → open a **draft** PR/MR against the default branch (`gh pr create --draft` / `glab mr create --draft`). Short title; body = plan summary + Verification rows from §1b
    - One PR per head branch, per plan file, per task. Prefer **one** PR that later holds plan + implementation (not plan-only + fix)
