@@ -53,8 +53,27 @@ merge_default() {
 resolve_unmerged() {
   local f
   while IFS= read -r f; do
-    ! same_at "$f" || keep_child_side "$f"
+    ! same_at "$f" || resolve_squashed "$f"
   done < <(git diff --name-only --diff-filter=U)
+}
+
+resolve_squashed() {
+  local f=$1 base tmp
+  base=$(git merge-base HEAD "$parent" 2>/dev/null || true)
+  if [ -z "$base" ] || ! git cat-file -e "$base:$f" 2>/dev/null \
+    || ! git cat-file -e "HEAD:$f" 2>/dev/null || ! git cat-file -e "$target:$f" 2>/dev/null; then
+    keep_child_side "$f"
+    return 0
+  fi
+  tmp=$(mktemp -d)
+  git show "$base:$f" >"$tmp/base"
+  git show "HEAD:$f" >"$tmp/ours"
+  git show "$target:$f" >"$tmp/theirs"
+  if git merge-file -p "$tmp/ours" "$tmp/base" "$tmp/theirs" >"$tmp/out"; then
+    cat "$tmp/out" >"$f"
+    git add -- "$f"
+  fi
+  rm -rf "$tmp"
 }
 
 same_at() {
@@ -134,8 +153,10 @@ Run on a stacked child branch after its parent PR/MR was squash-merged. Merges t
               when it is a forge ref (use it when the parent branch was deleted after merge)
 --default     default branch name (default: the remote HEAD, else main)
 --remote      remote name (default: origin)
-Plain merge. A conflicted file whose default version equals the parent head's keeps the child side (default holds only the
-squashed parent there; mode keep-child when the whole diff is empty). Any other conflict stops for judgment: keep both sides by hand.
+Plain merge. A conflicted file whose default version equals the parent head's is resolved per hunk by a 3-way merge: base =
+the file at the child's last merged parent commit, ours = the child, theirs = the default. Child-only lines stay; parent
+changes made after the child last merged it come from the default (mode keep-child when the whole diff is empty). A real overlap,
+and any other conflict, stops for judgment: keep both sides by hand.
 Files the child deleted that the merge re-adds are deleted again. Sanity: files changed vs the default (three-dot)
 must all belong to the child.
 stdout: {mode: keep-child|keep-both, default, parent, redeleted[], files[], extra[], conflicts[]}
