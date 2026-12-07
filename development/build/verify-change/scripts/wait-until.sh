@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -uo pipefail
 
+die() { echo "wait-until: $*" >&2; usage >&2; exit 2; }
+
 usage() {
   cat <<'EOT'
 Usage: wait-until.sh [--port N]... [--file PATH]... [--log PATH --match ERE]... [--exit-file PATH] [--timeout S] [--interval S]
@@ -13,8 +15,6 @@ Replaces fixed `sleep N`: returns the moment the condition holds.
 Exit: 0 all hold, 1 timeout (prints waited-for and last log lines), 2 usage, else the code read from --exit-file.
 EOT
 }
-
-die() { echo "wait-until: $*" >&2; usage >&2; exit 2; }
 
 ports=(); files=(); logs=(); matches=(); exitfile=""
 timeout=300; interval=1; lastlog=""
