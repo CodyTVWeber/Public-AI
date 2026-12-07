@@ -43,7 +43,8 @@ Phase after [`deploy`](../deploy/deploy.md). `deploy` ends when change is live i
 1. Read Monitoring plan (`plan=`, else plan doc's section) and acceptance criteria from align spec. Signals table columns: signal · kind · criteria · source · query or command · baseline · threshold rule · cadence · failure means · action or owner.
    - No Monitoring plan → build one from diff and plan with [`monitoring-plan.md`](assets/templates/monitoring-plan.md). Get human's yes before window starts.
 2. `scripts/check-plan.sh <plan>` → fix `violations[]` until exit 0.
-3. Discover sources in this session. Mark each signal `available` or `manual` (see Signal map). `manual` signals reported, never silently skipped.
+3. Find the live URL before asking the human: RUM or analytics view URLs, routes and links in the diff, pages that embed the widget. Ask only when none turn up.
+   Discover sources in this session. Mark each signal `available` or `manual` (see Signal map). `manual` signals reported, never silently skipped.
 4. Baseline: pre-deploy values from `baseline=`, or same queries run against pre-deploy period. None → capture at tick 0, mark baseline `weak`. Write with `scripts/log-entry.sh <log> baseline`.
 5. Plan ticks: `scripts/window.sh --duration <window> --cadence <cadence> --start <deploy time>` (add `--forever-confirmed` only when both `forever` statements are recorded). Self-paced: schedule each wake-up with harness scheduling or loop facility. Never busy-poll.
 6. Each tick: collect every due signal into CURRENT JSON → `scripts/compare.sh baseline.json current.json rules.json` → `scripts/log-entry.sh <log> tick` with compare output. Tick ≤ 8 lines in chat; quiet tick = one line.
