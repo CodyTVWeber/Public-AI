@@ -24,9 +24,10 @@ extra_gitlab() {
   [ "$desc" != "$head" ] || desc=""
   stat=$(forge_cli glab api --paginate "projects/:id/repository/commits/$sha/statuses?per_page=100") || die 3 "glab failed for statuses"
   user=$(forge_cli glab api user) || die 3 "glab failed for user"
-  jq -nc --argjson mr "$mr" --slurpfile disc <(printf '%s' "$disc") --argjson appr "$appr" --slurpfile commits <(printf '%s' "$commits") \
-    --slurpfile stat <(printf '%s' "$stat") --argjson user "$user" --argjson resolved_by_us "$ours" --arg re "$BOT_RE" --arg ours "$OURS_RE" --arg dh "$(hash_text "$desc")" '
+  jq -nc --slurpfile mrf <(printf '%s' "$mr") --slurpfile disc <(printf '%s' "$disc") --slurpfile apprf <(printf '%s' "$appr") --slurpfile commits <(printf '%s' "$commits") \
+    --slurpfile stat <(printf '%s' "$stat") --slurpfile userf <(printf '%s' "$user") --argjson resolved_by_us "$ours" --arg re "$BOT_RE" --arg ours "$OURS_RE" --arg dh "$(hash_text "$desc")" '
     '"$OURS_JQ"'
+    $mrf[0] as $mr | $apprf[0] as $appr | $userf[0] as $user |
     def norm: map(if type == "array" then . else [.] end) | add // [];
     ($disc | norm) as $D | ($commits | norm) as $C | ($stat | norm) as $S
     | {me: ($user.username // ""), resolved_by_us: $resolved_by_us, title: $mr.title, description: ($mr.description // ""), desc_hash: $dh,
@@ -65,8 +66,9 @@ extra_github() {
   disc=$(forge_cli gh api graphql -f query="$gq" -F owner="$owner" -F name="$repo" -F number="$n" |
     jq -c '.data.repository.pullRequest.reviewThreads.nodes // []') || die 3 "gh failed for review threads"
   user=$(forge_cli gh api user) || die 3 "gh failed for user"
-  jq -nc --argjson pr "$pr" --argjson disc "$disc" --argjson user "$user" --argjson resolved_by_us "$ours" --arg re "$BOT_RE" --arg ours "$OURS_RE" --arg dh "$(hash_text "$(printf '%s' "$pr" | jq -r '.body // ""')")" '
+  jq -nc --slurpfile prf <(printf '%s' "$pr") --slurpfile discf <(printf '%s' "$disc") --slurpfile userf <(printf '%s' "$user") --argjson resolved_by_us "$ours" --arg re "$BOT_RE" --arg ours "$OURS_RE" --arg dh "$(hash_text "$(printf '%s' "$pr" | jq -r '.body // ""')")" '
     '"$OURS_JQ"'
+    $prf[0] as $pr | $discf[0] as $disc | $userf[0] as $user |
     {me: ($user.login // ""), resolved_by_us: $resolved_by_us, title: $pr.title, description: ($pr.body // ""), desc_hash: $dh,
      labels: [($pr.labels // [])[].name], draft: ($pr.isDraft // false), target: $pr.baseRefName,
      merge_status: ($pr.mergeStateStatus // null),

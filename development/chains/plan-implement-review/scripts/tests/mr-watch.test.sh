@@ -225,6 +225,18 @@ check "resolve needs a sha" 2 "$rc"
 run "$mw" reopen abc d1
 check "reopen needs a number" 2 "$rc"
 
+head -c 1200000 /dev/zero | tr '\0' 'x' >"$tmp/big.txt"
+big=$(<"$tmp/big.txt")
+rm -rf "$PIR_WATCH_DIR"
+jq --rawfile d "$tmp/big.txt" '.description = "WID-9 " + $d' "$stubs/mr.json" >"$stubs/t.tmp" && mv "$stubs/t.tmp" "$stubs/mr.json"
+tick
+jcheck "huge gitlab description ticks" '[.first, .snapshot.title, .snapshot.ticket_keys]' '[true,"WID-1 Widget",["WID-1","WID-9"]]'
+check "huge gitlab description hash" "$(printf '%s' "WID-9 $big" | cksum | cut -d' ' -f1)" "$(printf '%s' "$out" | jq -r .snapshot.desc_hash)"
+tick
+jcheck "huge gitlab description quiet tick" .changes '[]'
+base_mr
+rm -rf "$PIR_WATCH_DIR"
+
 touch "$stubs/cli.fail"
 run "$mw"
 check "cli failure exit" 3 "$rc"
@@ -308,5 +320,11 @@ jcheck "github resolved thread reported" '[.actions, [.changes[].kind]]' '[["rep
 set_resolved false
 tick
 jcheck "github reopened thread triages" '[.actions, [.changes[].kind]]' '[["triage_comments"],["thread_reopened"]]'
+
+rm -rf "$PIR_WATCH_DIR"
+jq --rawfile d "$tmp/big.txt" '.body = "WID-9 " + $d' "$stubs/gh_view.json" >"$stubs/t.tmp" && mv "$stubs/t.tmp" "$stubs/gh_view.json"
+tick
+jcheck "huge github body ticks" '[.first, .snapshot.title, .snapshot.ticket_keys]' '[true,"WID-5 Gadget",["WID-5","WID-9"]]'
+check "huge github body hash" "$(printf '%s' "WID-9 $big" | cksum | cut -d' ' -f1)" "$(printf '%s' "$out" | jq -r .snapshot.desc_hash)"
 
 finish
