@@ -11,7 +11,7 @@ Tier and effort per job: [pick-model](../../../../shared/pick-model.md). Tier â†
 |---|---|
 | Host background subagent the orchestrator stays connected to and can resume | `scripts/run-implementer.sh` when the host has no agent API |
 
-Persist `subagent_id` (agent) and/or `session_id` (script) with `scripts/pir-state.sh set` (state: `/tmp/pir-<topic>/state.json`). Feature role uses `subagent_id` / `session_id`; ATDD and script roles use `atdd_*` and `script_*`. `run-implementer.sh` is the feature role only.
+Persist `subagent_id` (agent) and/or `session_id` (script) with `scripts/pir-state.sh set` (state: `/tmp/pir-<topic>/state.json`). Feature role uses `subagent_id` / `session_id`; ATDD, script, and before roles use `atdd_*`, `script_*`, and `before_*` ([implement](../../../build/implement/implement.md) Spawn step 5). `run-implementer.sh` is the feature role only.
 
 ## Host adapters
 

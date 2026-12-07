@@ -28,12 +28,11 @@ Who may merge: merge policy (`repo/ai-risk/rules/merge-policy.md`). Proof does n
 
 Time goes to builds, captures, app starts, and idle sleeps, not gates. Never idle.
 
-1. First tool call, before reading references: start the "after" build and the "before" base clone and build as host background runs
+1. First tool call, before reading references: start the "after" build as a host background run. "Before": `scripts/before-fresh.sh /tmp/pir-<topic>/evidence/before/before.json <base-ref>` exit 0 → reuse that folder (implement's `before` worker captured it); exit 1 → clone the base and build it as a background run too
 2. While they build, one call (`&` then `wait`, or background): steps 1 to 3 below
 3. Wait with `scripts/wait-until.sh` (`--port`, `--log` with `--match`, `--exit-file`); never a fixed `sleep N`
 4. Start before and after apps on separate ports; capture both at once
-5. While any long job runs: draft the PR body, upload ready evidence
-6. Batch independent probes (`ls`, `grep`, `cat`) into one call
+5. While any long job runs, draft the PR body and upload ready evidence; batch independent probes (`ls`, `grep`, `cat`) into one call
 
 ## Assemble, do not author
 
@@ -102,7 +101,7 @@ Match proof to the kinds picked. A still image does not cover a click, type, mot
 - Media stays out of git. Attach to the PR so the forge hosts it. GitLab: `development/build/implement/scripts/upload-evidence.mjs` is the only upload path (`glab api .../uploads -F file=@` returned HTTP 400)
 - Run `development/build/implement/scripts/evidence-check.sh <files> --before <b> --after <a>` first. Exit 1 = failed capture
 - Open every image and play every video. Blank frame, error page, or login wall = capture again
-- Before = checkout of the base branch, built on its own. Not this branch
+- Before = base checkout built on its own, never this branch; reuse implement's early capture when `before-fresh.sh` says so
 - Fake or local data only. No production rows, secrets, or real personal data
 - Text that fits the plan-folder cap may be copied next to the plan so the plan still points at what passed
 - App cannot run here: say so in the PR and still leave Try it
@@ -146,6 +145,7 @@ Runs when a letter chain names `verify`, or when `plan-implement-review-watch` r
 | `scripts/check-pr-body.sh <body>` | Headers, tier, review guide, Try it A/B, placeholders |
 | `scripts/post-description.sh <body> <scope.json> <n>` | Runs the body, proof, and evidence gates, then updates the description; no post on a failed gate |
 | `scripts/plan-dir.sh <plan.md>` | Sibling folder path |
+| `scripts/before-fresh.sh <before.json> <base-ref>` | Reuse (0) or recapture (1) early before evidence; JSON out |
 | `scripts/wait-until.sh --port N / --file P / --log P --match RE / --exit-file P` | Block until ready or the job ends; exit 0 at once, 1 timeout with log tail; replaces `sleep N` |
 | `scripts/check-evidence-dir.sh <dir>` | Recipe gate: kinds, scripts, size, no binaries |
 | `../implement/scripts/proof-check.sh` | Body vs picked kinds |

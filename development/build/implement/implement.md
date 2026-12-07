@@ -19,6 +19,7 @@ Lead hands off here ([delegate-work](../../../shared/delegate-work.md)). Workers
 |---|---|
 | Orchestrator (`/implement`, PIR implement phase, prompt has no `role=`) | Spawn. Brief. Resume. Merge slices. Report. No product edits |
 | Worker (prompt has `role=feature`, `atdd`, or `script`) | Skip Spawn. Run §0 onward |
+| Worker (`role=before`) | Capture only, per Spawn step 5. No product edits, no commits |
 
 ## Spawn
 
@@ -28,7 +29,11 @@ Default: one worker per role the plan names (`feature`; plus `atdd` / `script` w
 2. Run the pre-spawn check in [pick-model](../../../shared/pick-model.md#before-every-spawn). Spawn a background agent per role with that tier and effort set explicitly. Prompt: this file, `role=…`, plan path, branch, owned paths. Pre-authorize feature-branch git when the parent run allows
 3. Wait. Resume the same worker for fix rounds, same model as launch. Never fill the gap yourself
 4. Slices come from the plan's **Slices** ([write-plan §1c](../../plan/write-plan/write-plan.md#1c-slices)). Run them in `Depends on` order, one commit- or MR-sized unit each; disjoint independent ones may run parallel (§Parallel slices). You merge; workers do not
-5. Stack of PRs: one worker per PR for conflicts, verify, and watch. Brief: "you are the one worker for this PR; do the whole job; do not ask for a further split". Resume it per PR ([stack of PRs](../../chains/plan-implement-review-watch/plan-implement-review-watch.md#stack-of-prs))
+5. **Before worker.** After git start, once the plan's kinds and observables are known, spawn one more parallel background worker, `role=before` (`fast` tier unless captures need judgment). It needs only the base commit, so it runs beside the feature worker. Skip when `kinds` is empty or the diff has no runtime behavior. It:
+   - records `base_sha` (`git merge-base origin/<default> HEAD`) and clones it into `/tmp/pir-<topic>/before/`; builds; starts on its own port
+   - captures the plan's observables (screens, videos, curl or log output) into `/tmp/pir-<topic>/evidence/before/`
+   - writes `before.json` `{base_sha, captured_at, files[]}` there; stops its servers
+6. Stack of PRs: one worker per PR for conflicts, verify, and watch. Brief: "you are the one worker for this PR; do the whole job; do not ask for a further split". Resume it per PR ([stack of PRs](../../chains/plan-implement-review-watch/plan-implement-review-watch.md#stack-of-prs))
 
 Host cannot spawn → `development/chains/plan-implement-review/scripts/run-implementer.sh`. Still not inline.
 
@@ -103,7 +108,7 @@ Pyramid rows are observables, not internals ([pyramid](../verify-change/referenc
 6. **Prove it for reviewer.** If this PIR run's phases include `verify`, skip capture and skip writing the plan-folder recipe; atdd/script implementers and the verify phase own that. Otherwise follow [`verify-change`](../verify-change/verify-change.md).
    - No runtime behavior (docs, comments, rename, formatting): **no behavior change** line; no screenshots or scripts.
    - Screen look → before/after images. Behavior (click, type, motion, sequence) → short video. Backend → curl or http block (+ HTTP file when the call sends a body or headers), response, trace or log. Database → read-only query + result. Edge function → plan-folder script prints HTTP status, body fragment, and `pass` or `fail`. Runtime change → [platter](../verify-change/references/platter.md) (Where, Diagram, Proof, Try it as a clone-and-run block for `try-it.sh`; images and/or video for UI).
-   - Before = base branch built from fresh clone in `/tmp/pir-<topic>/before/` (never feature branch). After = branch tip.
+   - Before = the `before` worker's `/tmp/pir-<topic>/evidence/before/` (Spawn step 5); [`before-fresh.sh`](../verify-change/scripts/before-fresh.sh) says reuse or recapture, and recapture is a fresh base clone, never the feature branch. After = branch tip.
    - Captures → `/tmp/pir-<topic>/evidence/`, never in repo. Open every file: blank, error, or identical before/after frames = failed capture.
    - Attach on PR/MR. GitLab: `development/build/implement/scripts/upload-evidence.mjs`. Comments carry prefix `🤖 _Posted by <AI assistant> (AI) on behalf of @<user>_`. Orchestrator posts unless run pre-authorized the implementer.
    - App can't run here → say so in PR, still leave Try it. Never skip silently.

@@ -55,6 +55,7 @@ No-risk repo (`.mr-size` `risk: none`, this repo): superset of `risk: low`. Comm
 | `development/build/verify-change/scripts/check-pr-body.sh` | PR body matches `assets/pr-body.md` | `verify-change` skill step |
 | `development/build/verify-change/scripts/plan-dir.sh` | Sibling evidence folder path for a dated plan | `verify-change` skill step |
 | `development/build/verify-change/scripts/check-evidence-dir.sh` | Plan-folder recipe: kinds, scripts, size cap, no binaries; empty kinds = no product evidence | `verify-change` skill step |
+| `development/build/verify-change/scripts/before-fresh.sh` | Early "before" evidence still valid: touched paths unchanged since its `base_sha`; JSON, exit 0 reuse / 1 recapture | `verify-change` Fast path |
 | `development/build/verify-change/scripts/wait-until.sh` | Block until ports, files, log markers, or a job exit-file hold; 0 at once, 1 on timeout with log tail; replaces fixed `sleep N` | `verify-change` Fast path |
 | `development/build/verify-change/scripts/check-pyramid.sh` | Plan or spec Verification section: top-of-pyramid system + api rows, not unit tests | `write-plan`, `align`, `verify-change` |
 | `development/shared/ui/scripts/check-ui-lists.mjs [--root DIR]` | `.ai/ui/branding.json` and `design-systems.json`: schema, unique names, fidelity enum, existing `tokens` path, non-empty arrays ([ui-lists](development/shared/ui/references/ui-lists.md)); JSON out, exit 0/1/2/3 | `ui` skill step 1 |
