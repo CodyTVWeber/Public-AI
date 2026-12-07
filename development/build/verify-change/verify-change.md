@@ -69,7 +69,7 @@ Skip plan-folder scripts; `kinds.json` plus index-only `evidence.md` suffice. Om
 
 ## Plan folder
 
-`scripts/plan-dir.sh <plan.md>` → `{plan, stem, dir}`. `dir` is the sibling folder named like the plan file (no `.md`). Script implementers commit the recipe there during implement. This stage runs it.
+`scripts/plan-dir.sh <plan.md>` → `{plan, stem, dir}`. `dir` is the sibling folder named like the plan file (no `.md`). Repo without a `docs/plans/` convention: plan and `dir` stay in a scratch path, never in the product MR. Script implementers commit the recipe there during implement. This stage runs it.
 
 | File | Holds |
 | --- | --- |
