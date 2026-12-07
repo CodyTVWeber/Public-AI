@@ -26,7 +26,7 @@ Portable agent rules. This file is the source. `CLAUDE.md` and `GEMINI.md` only 
 
 ## Checks
 
-[rules/muscles-and-skeleton.md](../../shared/muscles-and-skeleton.md): scripts, CI, and hooks take compute; AI is glue and judgment. Write skills, rules, and hooks that wrap those scripts. [rules/deterministic-checks.md](../../shared/deterministic-checks.md): a script decides every check it implements. Run it. AI judges only what no script covers. Clean-code floor: [rules/clean-code.md](../../shared/clean-code.md).
+[rules/muscles-and-skeleton.md](../../shared/muscles-and-skeleton.md): scripts, CI, and hooks take compute; AI is glue and judgment. Process changes are merged scripts; routines call them; no hand edits on devices. Write skills, rules, and hooks that wrap those scripts. [rules/deterministic-checks.md](../../shared/deterministic-checks.md): a script decides every check it implements. Run it. AI judges only what no script covers. Clean-code floor: [rules/clean-code.md](../../shared/clean-code.md).
 
 ## Shell hygiene
 
