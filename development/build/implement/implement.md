@@ -125,7 +125,7 @@ Pyramid rows are observables, not internals ([pyramid](../verify-change/referenc
 | Limit | Rule |
 |---|---|
 | Effort | `medium` default. `low` for mechanical plan (renames, docs, config, one file, no logic change). Never raise yourself. Two failed rounds → orchestrator |
-| Wall clock | Time box from the brief (default 15 min). Iterate on the test files the change touches, run directly; full suite once, before the report. Box hit → commit green work, report what is left |
+| Wall clock | Time box from the brief (default 15 min). Iterate on the test files the change touches, run directly; full suite once, before the report. Box hit → commit green work, report what is left. A user's "skip X if it takes too long" is a time-box, not a skip: time-box X, then finish |
 | Context | 200k tokens per agent. Read only plan, files its steps name, test output tails. No whole-repo reads or full logs |
 | Checkpoint | ~150k used, or rest of plan won't fit in 50k: commit green work, write `handoff.md` beside plan (done steps, next step, files touched, open problems), end turn |
 | Next agent | Orchestrator starts fresh agent with plan + `handoff.md`. Never resume this one |
