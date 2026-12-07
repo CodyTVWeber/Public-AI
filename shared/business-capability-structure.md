@@ -12,15 +12,13 @@ One task is not a domain. Do not invent a top-level name a person does not alrea
 
 ## DRY
 
-Occurrence = distinct consumers of the same part (load sites). Similar-looking files are not one part. Do not lift coincidental lookalikes.
+Every change: scan code and docs for the same information, code, or logic. Occurrence = distinct consumers of the same part (load sites). Lookalikes are not one part. 1–2 other hits → decide whether to extract. Share by domain meaning, not technical structure. Domain-driven design: logic, docs, and code follow spoken domain.
 
-| Consumers | Action |
+| Occurrences | Action |
 |---|---|
 | 1 | Leave it. No empty `shared/` |
-| 2 | Guideline: lift into that scope's `shared/` |
-| 3 | Near-hard lift into that scope's `shared/` |
-
-Lift to the nearest common parent of those consumers.
+| 2 | Decide. Business detail that needs one source → extract to nearest common parent `shared/` |
+| 3+ | Extract code, logic, other. Near-hard lift to that `shared/`. Skip reuse that may never happen |
 
 `shared/` uses business-centric names and may nest (`shared/auth/` can hold its own `shared/`). No depth cap. Deep is fine when the domain is large; fewer levels is better.
 
