@@ -12,7 +12,7 @@ Phase after [`deploy`](../deploy/deploy.md). `deploy` ends when change is live i
 
 | Arg | Default | Meaning |
 |---|---|---|
-| `window=` | `1h` | Monitoring duration; `<n>s\|m\|h\|d`. Always ends: `forever` only per [loop-limits](../../../shared/loop-limits.md) |
+| `window=` | `1h` | Size to risk: UI copy or style-only change → one post-deploy look at the live page and a verdict, no windowed run; backend, data, config → keep the window. Duration format: `<n>s\|m\|h\|d`. Always ends: `forever` only per [loop-limits](../../../shared/loop-limits.md) |
 | `cadence=` | `10m` | Time between ticks |
 | `env=` | `prod` | Environment under watch |
 | `plan=` | none | Path to Monitoring plan (section or doc) |

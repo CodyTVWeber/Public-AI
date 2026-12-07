@@ -98,6 +98,7 @@ A run whose phases include `monitor` (`pirvwdm`, `apirvwdm`, `m`, `phases=…,mo
 - Signals derive from acceptance criteria (align spec `AC-n` ids when present). Every criterion maps to a signal
 - Baseline captured **before** deploy: name when and how (query, time range)
 - Each signal names a failure action and an owner
+- Size the window to risk: UI copy or style-only change → one post-deploy look at the live page and a healthy/degraded verdict, no windowed run; backend, data, config changes keep windows
 - Docs-only or test-only change: write `No runtime change: monitoring skipped.`
 
 ## 1b. Verification pyramid
