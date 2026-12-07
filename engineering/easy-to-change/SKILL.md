@@ -13,11 +13,7 @@ The test in [easy-to-change](../../shared/easy-to-change.md). The script decides
 1. Run `code-quality-check.sh` on the diff when the repo has it. A finding stands. Do not re-judge it
 2. Name the reason for the change in one line
 3. List the modules that reason edits. Two modules → move the rule so the next edit is one module
-4. Judge only the gaps:
-   - A 2-hop walk (`order.customer.city`) the script leaves. Ask the neighbor
-   - The same variant list in two switches. One list, or one module per variant
-   - A vendor, clock, storage, or config read in a domain module. One seam ([codebase-design](../codebase-design/SKILL.md))
-   - A flag that makes one function two behaviors. Split, or an enum that names each outcome
+4. Judge only the gaps [easy-to-change](../../shared/easy-to-change.md) leaves to this skill. A flag that is two behaviors: [clean-code](../../shared/clean-code.md)
 
 ## Done
 

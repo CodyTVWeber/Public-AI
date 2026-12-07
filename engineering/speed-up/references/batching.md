@@ -30,7 +30,7 @@ Rule: batch window + debounce delay + cache TTL, summed along one path, stay und
 | Periodic polling | Backoff when quiet, reset on change | start, step, cap | Slow to notice a change after a long quiet | Calls per hour; time to detect a change |
 | Many producers, one sink | Queue plus a single batching consumer | queue bound, batch size | Backpressure; unbounded growth | Queue depth; drain time |
 
-Worked example of polling backoff: the MR watch loop, `next_wait_s` in [watch](../../../development/ship/watch/references/watch-changes.md): start 30 s, step 30 s per quiet tick, capped lower while a pipeline runs than when idle, reset to start on any change.
+Worked example of polling backoff: `next_wait_s` in [watch](../../../development/ship/watch/references/watch-changes.md).
 
 ## By freshness
 

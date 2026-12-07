@@ -23,7 +23,7 @@ Measure, classify, fix the biggest unit, re-measure, lock. Never tune a guess. T
    | Network or cold cache | Downloads, first-run work |
    | Plain compute | CPU bound after the rest is gone |
 
-3. **Fix by class, cheapest first.** Symptom → technique → verify, per area:
+3. **Fix by class, cheapest first.** Walk the class table from the top. The area file owns symptom, technique, and verify:
 
    | Area | File |
    |---|---|
@@ -38,22 +38,10 @@ Measure, classify, fix the biggest unit, re-measure, lock. Never tune a guess. T
    | Local dev loop | [dev-loop](references/dev-loop.md) |
    | API, network calls | [network](references/network.md) |
    | Batch, debounce, cache by latency, cost, freshness | [batching](references/batching.md) |
-   | Real speed can't or needn't improve: perceived wait | [perceived-wait](references/perceived-wait.md) |
+   | Perceived wait | [perceived-wait](references/perceived-wait.md) |
 
-   - Fix the broken unit
-   - Sleep → readiness poll, fake clock, or tunable interval
-   - Spawns → one `jq` program, exported shell functions instead of stub binaries, fewer `git` calls
-   - Setup → build the fixture once, copy it (`cp -R` of a template)
-   - Batch repeated calls ([batching](references/batching.md)); cache by input hash; skip unchanged paths
-   - Parallel for independent units. Bash 3.2 has no `wait -n`: poll `jobs -rp`
-   - Fast tier + slow tier (`--fast` plus a slow list); lazy-load or defer at startup
-4. **Keep behavior identical.** Same assertions and outputs. Count assertions before and after
-   - Test count is rarely the problem. Delete only true duplicates
+4. **Keep behavior identical.** Same assertions and outputs. Count assertions before and after. Test count: [tests](references/tests.md)
 5. **Re-measure.** Report a before/after table per unit plus total
-6. **Lock it in.**
-   - Per-unit baseline file; a check fails on growth past max(%, absolute) margins, normalized by machine factor (median current/baseline) so load and slow hardware pass
-   - New units capped; raise a baseline only in the same diff
-   - Latency budgets for hooks
-   - Worked example: `repo/check-test-time.sh` and `repo/run-all.sh --timings`; budget rule in [tests](../../shared/tests.md#speed)
+6. **Lock it in.** Budget rule: [tests](../../shared/tests.md#speed). Worked example: `repo/check-test-time.sh` and `repo/run-all.sh --timings`
 
 Report: table of unit, before, after, class fixed; total; assertion count before and after; baseline file changed.

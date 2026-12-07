@@ -13,7 +13,7 @@ Suite shape and budget: [tests](../../../shared/tests.md#speed). Test count is r
 | Independent files run serially | Parallel runner; exclusive-resource groups stay serial | Pass count equal; no new flakes over 10 runs |
 | Slow tier slows every edit | `--fast` plus an explicit slow list | Fast tier time; slow tier still runs in CI |
 | Whole suite on a one-file change | `repo/run-all.sh --changed <base>` | Selected tests pass; the bare `repo/run-all.sh` and the test-time gate stay the full suite |
-| Timings flaky | Capture on an idle machine, else per-file min of 3 runs; normalize by machine factor | Same value twice, within noise |
+| Timings flaky | Measure step in [speed-up](../SKILL.md); factor in [tests](../../../shared/tests.md#speed) | Same value twice, within noise |
 | Latency budget (hook, startup) fails under load | Time a fixed trivial workload in the same run; scale the budget by it vs an idle reference | Passes under load; a fake slow unit still fails through the same check |
 | Security or monitoring agents scan each exec | Spawns are the main cost: count and cut them; benchmark job counts instead of assuming more is faster | Spawn count; wall time per `-j` |
 | Runner and files both parallel | Nested parallelism multiplies: cap inner jobs when an outer runner already parallelizes | Process count ≈ outer jobs |
