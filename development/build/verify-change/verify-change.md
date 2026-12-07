@@ -8,26 +8,32 @@ argument-hint: "[PR/MR number or branch] [plan path]"
 
 Own stage after review, before watch. Watch (pre-merge pipeline and threads) may start during verify; marking ready for review or merging still needs verify done. Letters: P, I, R, **V**, W (PIRVW; APIRVW when align is on). Not a review stage. The PR description is the proof.
 
-Plan and align already named the observables ([pyramid](references/pyramid.md)). ATDD and script implementers already wrote the top-of-pyramid tests and the plan-folder recipe. This stage runs that work, adds only extra checks that are still useful, and puts evidence on the PR. It does not write the tests or the recipe.
-
-The reviewer's job is to look at that evidence and say yes.
+Plan and align named the observables ([pyramid](references/pyramid.md)); ATDD and script implementers wrote the top-of-pyramid tests and plan-folder recipe. This stage runs them, adds only still-useful checks, and puts evidence on the PR. The reviewer looks at it and says yes.
 
 ## Completion
 
 Done when all of these hold:
 
-- `check-pyramid.sh <plan>` exits 0 (skip line when there is no runtime behavior)
-- Writer=`atdd` rows pass (the commands or files the plan names)
-- Plan-folder `*.sh` ran; stdout on the PR (omit the folder when kinds is empty)
+- `check-pyramid.sh <plan>` exits 0 (skip line when no runtime behavior); Writer=`atdd` rows pass; plan-folder `*.sh` ran, stdout on the PR (omit the folder when kinds is empty)
 - `repo/run-all.sh --changed <base>` exits 0. When `repo/activate-ai.mjs` reports a full suite, `repo/check-test-time.sh` exits 0 instead; over budget → [speed-up](../../../engineering/speed-up/SKILL.md)
-- Extra manual checks only for gaps those rows do not cover
 - The PR body is the [platter](references/platter.md): **Where**, **Diagram** (runtime only), **Proof** with Claim, Kind, Checked, Result, and **Try it** (one paste block bootstrapping the plan-folder `try-it.sh`; see platter)
-- `check-pr-body.sh`, `proof-check.sh` (with `kinds.json` when present), `check-evidence-dir.sh` when the folder exists, `evidence-check.sh` for media all pass; the description is posted only by `post-description.sh`, which runs those gates first
+- Body, proof, and evidence-dir gates and `evidence-check.sh` for media pass; the description is posted only by `post-description.sh`, which runs the first three
 - Static-analysis gate read from the CI log, not only the pipeline status ([watch](../../ship/watch/watch.md) Quality gate)
-- Docs-only: **no behavior change** line, no invented screenshots or scripts
+- Docs-only: **no behavior change** line only (see No product evidence)
 - Bug: re-run the writeup steps or `repro.sh`; Proof row that expected outcome holds; UI → after screenshot or video on the PR ([bug-repro](../../../shared/bug-repro.md))
 
 Who may merge: merge policy (`repo/ai-risk/rules/merge-policy.md`). Proof does not change it.
+
+## Fast path
+
+Time goes to builds, captures, app starts, and idle sleeps, not gates. Never idle.
+
+1. First tool call, before reading references: start the "after" build and the "before" base clone and build as host background runs
+2. While they build, one call (`&` then `wait`, or background): steps 1 to 3 below
+3. Wait with `scripts/wait-until.sh` (`--port`, `--log` with `--match`, `--exit-file`); never a fixed `sleep N`
+4. Start before and after apps on separate ports; capture both at once
+5. While any long job runs: draft the PR body, upload ready evidence
+6. Batch independent probes (`ls`, `grep`, `cat`) into one call
 
 ## Assemble, do not author
 
@@ -37,9 +43,7 @@ Who may merge: merge policy (`repo/ai-risk/rules/merge-policy.md`). Proof does n
 4. Capture extra UI or video only when a plan observable has no passing test or script
 5. Fill `assets/pr-body.md` from that evidence
 
-Missing tests or scripts → not this stage's job to write them. Send a verify-round to the matching implementer. Fill `kinds.json` only so the PR can show the miss.
-
-Standalone `/verify` with no prior atdd/script implementers: run what exists; still do not invent a pyramid the plan never named.
+Missing tests or scripts → not this stage's job to write them. Send a verify-round to the matching implementer. Fill `kinds.json` only so the PR can show the miss. Standalone `/verify` with no prior implementers: run what exists; invent no pyramid.
 
 ## Kinds
 
@@ -52,22 +56,17 @@ Timing is the pull request, before merge. The predicate is `development/shared/s
 | Type | Sub-skill |
 | --- | --- |
 | UI | [`verify-ui`](../verify-ui/verify-ui.md) (proof plus a UI issue pass on rendered screens) |
-| Database | [`verify-database`](../verify-database/verify-database.md) |
+| Database | [`verify-database`](../verify-database/verify-database.md) (a diff that adds or replaces a database object; lines in [database](references/database.md)) |
 | Backend | no sub-skill; `status: noted`. Kinds `curl` and `log` still apply |
 | Client | no sub-skill; `status: noted`. Kinds `log` and `video` still apply |
 | Edge | no sub-skill; `status: noted`. Local evidence `script` and `diagram` |
-
-## Database
-
-A diff that adds or replaces a database object loads [`verify-database`](../verify-database/verify-database.md). Procedure lines stay in [database](references/database.md).
 
 ## No product evidence
 
 Docs, comments, rules text, renames, formatting, or any diff with no runtime behavior: skip line in **Verification**, `kinds: []` and a `reason`. Do not invent screenshots, videos, curls, queries, or scripts.
 
-On the PR: Build, Review guide, and a **no behavior change** line. The Proof table may be one row that says that. No Try it script.
-
-Skip plan-folder scripts. `kinds.json` plus `evidence.md` (index only) are enough if the folder exists. Omit the folder when there is no recipe to keep.
+On the PR: Build, Review guide, and a **no behavior change** line (Proof may be that one row). No Try it script.
+Skip plan-folder scripts; `kinds.json` plus index-only `evidence.md` suffice. Omit the folder when no recipe exists.
 
 ## Plan folder
 
@@ -96,8 +95,7 @@ Fill `assets/pr-body.md` and [platter](references/platter.md). The body makes sa
 Open or update the description only through `scripts/post-description.sh <body-file> <scope.json> <n> [--evidence-dir <dir>]`: it runs `check-pr-body.sh`, `proof-check.sh`, and `check-evidence-dir.sh`, then the forge update (`glab` or `gh`), and posts nothing when a gate fails (exit 1). Never chain the gates and the update with `;` or separate calls: a failing body would post anyway. `--dry-run` stops before the forge call
 
 Title edits keep the draft marker (GitLab `Draft: ` prefix): dropping it marks the MR ready. Never change draft state
-
-Match proof to the solution. Use the kinds already picked. A still image does not cover a click, type, motion, or sequence. A backend or database change a person reaches through the product also uses that screen's video.
+Match proof to the kinds picked. A still image does not cover a click, type, motion, or sequence. A backend or database change a person reaches through the product also uses that screen's video.
 
 ## Capture
 
@@ -112,7 +110,8 @@ Match proof to the solution. Use the kinds already picked. A still image does no
 ## Running the app
 
 - Start each server as a host background run (Bash tool `run_in_background`) of the plain start command: no `exec`, no `cd dir &&` prefix, no redirect (the permission checker denies that form). Set the directory by tool argument or the script's `--dir`; the log by the app's own log flag
-- A port range per PR (for example 10 ports from a base unique to the PR). Port taken → pick the next free one; never kill its holder ([avoid-approval-commands](../../../shared/avoid-approval-commands.md))
+- A port range per PR (for example 10 ports from a base unique to the PR; before and after each get their own). Port taken → pick the next free one; never kill its holder ([avoid-approval-commands](../../../shared/avoid-approval-commands.md))
+- Ready = `wait-until.sh --port <p>` (or `--log <f> --match <ready line>`), not a sleep or a hand-rolled poll
 - Stop only the servers you started, by the host background-task stop
 - Before the final report, list orphan servers still listening in the range (pid, port) and stop yours
 
@@ -122,7 +121,7 @@ A service the proof needs is down (off-hours test environments): retry once. Sti
 
 ## Not ready
 
-`development/build/implement/scripts/proof-check.sh <body-file> <scope.json>` (put `kinds` from `kinds.json` into scope when present). Exit 1 lists `missing[]`. Then `check-evidence-dir.sh` and `check-pyramid.sh`. Then:
+`post-description.sh` already runs `check-pr-body.sh`, `proof-check.sh` (`kinds` from `kinds.json` in scope), and `check-evidence-dir.sh`; exit 1 lists `missing[]`. Also fails:
 
 - A claim with no proof row
 - Still image standing in for a behavior
@@ -137,7 +136,7 @@ By-eye checks live in [`review-proof`](../../review/review-proof/review-proof.md
 
 ## Chain
 
-Runs when a letter chain names `verify`, or when `plan-implement-review-watch` reaches this stage. There, `pir-args` inserts `verify` after `review` when `phases=` includes watch and lacks verify. Product wrong → orchestrator may run up to 3 more implement → review → verify cycles (`inc-verify-round`, separate from the original 3). Thin description stays in this phase. Missing recipe → resume the script or atdd implementer. `pi` / `implement-only`: implement still proves. Standalone: `/verify` or `phases=verify`. Review-only stays review.
+Runs when a letter chain names `verify`, or when `plan-implement-review-watch` reaches this stage. There, `pir-args` inserts `verify` after `review` when `phases=` includes watch and lacks verify. Product wrong → orchestrator may run up to 3 more implement → review → verify cycles (`inc-verify-round`, separate from the original 3). Thin description stays here; missing recipe → resume the script or atdd implementer. `pi` / `implement-only`: implement still proves. Standalone: `/verify` or `phases=verify`.
 
 ## Scripts
 
@@ -147,6 +146,7 @@ Runs when a letter chain names `verify`, or when `plan-implement-review-watch` r
 | `scripts/check-pr-body.sh <body>` | Headers, tier, review guide, Try it A/B, placeholders |
 | `scripts/post-description.sh <body> <scope.json> <n>` | Runs the body, proof, and evidence gates, then updates the description; no post on a failed gate |
 | `scripts/plan-dir.sh <plan.md>` | Sibling folder path |
+| `scripts/wait-until.sh --port N / --file P / --log P --match RE / --exit-file P` | Block until ready or the job ends; exit 0 at once, 1 timeout with log tail; replaces `sleep N` |
 | `scripts/check-evidence-dir.sh <dir>` | Recipe gate: kinds, scripts, size, no binaries |
 | `../implement/scripts/proof-check.sh` | Body vs picked kinds |
 | `../implement/scripts/evidence-check.sh` | Media files on disk |
