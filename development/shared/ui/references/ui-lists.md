@@ -16,7 +16,7 @@ Each file is a non-empty JSON array of entries.
 | `name` | both | Unique within its file |
 | `source` | both | Figma URL, brand guide, tokens file path, or package name |
 | `fidelity` | both | `exact`, `partial`, or `reference`, per [figma-fidelity](figma-fidelity.md) |
-| `notes` | both | String; may be empty. Design-system entries record typography rules, e.g. `"Emphasis uses the semibold weight token; never bold"` ([review-ui](../../../review/review-ui/review-ui.md)) |
+| `notes` | both | String; usually empty. Leave rules to the linked docs and the review skills; fill only what no source holds |
 | `tokens` | branding | Repo-relative path that exists, or an object with any of `color`, `type`, `spacing`, `radius`, `motion`, `imagery`, `voice`. `{}` defers to the skill's own defaults |
 | `package` | design-systems | Package name; `""` for none |
 | `docs` | design-systems | Docs URL or path; `""` for none |

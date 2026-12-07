@@ -28,6 +28,7 @@ Rules, skills, hooks, lint, entry files, prompts, templates: instruction and enf
 - Budget: skill body ≤ ~60 lines; rule ≤ ~40; one screen preferred
 - Not minified: keep headings, line breaks, real words; readable cold in one pass
 - Scripts own the detail (`--help`); the file names the script and when ([muscles-and-skeleton](muscles-and-skeleton.md))
+- Systems over notes: point to the source (list, decision tree, script, doc link) so the AI finds the answer itself. Add a specific value, note, or comment only when no system can lead there
 
 ## Replies (human reader, slow)
 
