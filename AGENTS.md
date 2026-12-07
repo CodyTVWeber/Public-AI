@@ -85,6 +85,7 @@ The gate covers commit-like and push-like commands per the guard row. Not caught
 - Doc format: AI-only plan docs may be Markdown; human-facing docs keep the repo's existing format ([doc-format](shared/doc-format.md))
 - Floors: [clean-code](shared/clean-code.md), [easy-to-change](shared/easy-to-change.md), [small-mrs](shared/small-mrs.md), [research-latest-main](shared/research-latest-main.md), [glossary-overloaded-terms](shared/glossary-overloaded-terms.md), [delegate-work](shared/delegate-work.md)
 - A request to make a change runs align through monitor (`apirvwdm`): [change-pipeline](shared/change-pipeline.md). A named shorter chain runs instead. Hand off via [delegate-work](shared/delegate-work.md)
+- Train the AI like an intern when the user trains, names a step, or gives a workflow recording: [intern-train](shared/intern-train.md)
 - Thinking, AI files, replies: fewest tokens that pick the action: [density](shared/density.md); outlines: words grow with depth ([outline-hierarchy](shared/outline-hierarchy.md))
 - Queryable facts (PR/MR ids, counts, status, versions) stay at their source; markdown claims live in one file, others link: [source-of-truth](shared/source-of-truth.md)
 - Scripts, CI, hooks = skeleton; AI = muscles (glue and judgment): [muscles-and-skeleton](shared/muscles-and-skeleton.md)
@@ -98,7 +99,7 @@ The gate covers commit-like and push-like commands per the guard row. Not caught
 - Slow script, test, startup, pipeline, build, deploy, query, hook, or call: [speed-up](engineering/speed-up/SKILL.md)
 - Tests: suite shape, branch coverage, boundary values, speed: [tests](shared/tests.md). Group by the thing under test; short case names: [test-names](shared/test-names.md)
 - Bug tasks: reproduce, record the writeup and Evidence, read that before a fix, re-run at verify: [bug-repro](shared/bug-repro.md)
-- Verify every change on every system this agent can reach. Run tests and builds. Published artifacts: each registry serves that version. Deploys: the live system. Report evidence, not "done"
+- Verify every change on every system this agent can reach. Verification is the first local check after the edit, and the first post-deploy check ([intern-train](shared/intern-train.md)). Run tests and builds. Published artifacts: each registry serves that version. Deploys: the live system. Report evidence, not "done"
 - Scripts are Bash or JavaScript: [scripting-languages](shared/scripting-languages.md)
 - Commit, push, open MR by default; merge in low-risk repos: [commit-and-ship](shared/commit-and-ship.md)
 - Work is worship: excellent, honest, serving, humble, diligent, kind: [work-as-unto-the-lord](shared/work-as-unto-the-lord.md)

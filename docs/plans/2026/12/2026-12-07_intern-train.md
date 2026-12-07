@@ -2,7 +2,7 @@
 
 Date: 2026-12-07
 **Branch:** `cursor/intern-train-24cd`
-**Status:** planned
+**Status:** implemented
 
 ## Context
 

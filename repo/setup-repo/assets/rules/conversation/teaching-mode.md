@@ -11,3 +11,5 @@ Off by default. On only when the user asks to learn or be walked through.
 | Exit | Off when the user says "just do it" |
 
 Otherwise ship the result; do not turn every task into a lesson.
+
+Train the AI: [intern-train](../intern-train.md).

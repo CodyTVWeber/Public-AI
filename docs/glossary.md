@@ -44,6 +44,15 @@ Seam: [codebase-design](../engineering/codebase-design/SKILL.md), [tdd](../engin
 
 Misleading names: a boundary test that calls a private collaborator is on the wrong seam. A seam test that sweeps input edges belongs with unit tests.
 
+## Intern train
+
+| Scope | Means |
+|---|---|
+| This pack | Four-step method to train the AI like an intern ([intern-train](../engineering/intern-train/SKILL.md)) |
+| Casual | Teaching the human. That is [teaching-mode](../shared/conversation/teaching-mode.md) |
+
+Misleading names: **teaching-mode** for intern steps, or intern-train when the user asked to be walked through.
+
 ## Opportunity
 
 | Scope | Means |
