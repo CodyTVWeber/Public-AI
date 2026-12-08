@@ -100,6 +100,7 @@ glab() {
     *pipelines/*/jobs*) stub_show "$STUBS/jobs.json" ;;
     *jobs/*/trace*) stub_show "$STUBS/trace.txt" ;;
     *merge_requests/[0-9]*) stub_show "$STUBS/$(mr_file "$*")" ;;
+    *merge_requests\?state=merged*) stub_show "$STUBS/mr_merged.json" ;;
     *merge_requests\?*) stub_show "$STUBS/mr_list.json" ;;
     *)
       echo "unexpected: $*" >&2
@@ -124,6 +125,7 @@ gh() {
     return 1
   fi
   case "$*" in
+    "pr list --state merged"*) stub_show "$STUBS/gh_merged.json" ;;
     "pr list"*) stub_show "$STUBS/gh_list.json" ;;
     "pr view"*) stub_show "$STUBS/gh_view.json" ;;
     "api graphql"*) stub_show "$STUBS/gh_graphql.json" ;;

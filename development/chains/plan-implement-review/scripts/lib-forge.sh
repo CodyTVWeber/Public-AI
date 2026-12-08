@@ -111,6 +111,16 @@ forge_list_open() {
   fi
 }
 
+forge_merged_for_branch() {
+  if [ "$FORGE" = gitlab ]; then
+    forge_cli glab api "projects/:id/merge_requests?state=merged&source_branch=$1&per_page=1" |
+      jq -c 'if type == "array" then . else [.] end | .[0] // empty | {number: .iid, sha: .sha, base: .target_branch}'
+  else
+    forge_cli gh pr list --state merged --head "$1" --limit 1 --json number,headRefOid,baseRefName |
+      jq -c '.[0] // empty | {number: .number, sha: .headRefOid, base: .baseRefName}'
+  fi
+}
+
 forge_number_for_branch() {
   if [ "$FORGE" = gitlab ]; then
     forge_cli glab api --paginate "projects/:id/merge_requests?state=opened&per_page=100" |

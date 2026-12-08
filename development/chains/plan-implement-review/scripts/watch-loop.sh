@@ -15,6 +15,7 @@ new PRs/MRs join; a number watches that one. It never exits on a change.
 stdout, one JSON line per event:
   {event: "change", number, first, done, actions[], changes[], next_wait_s}   actions non-empty, or the PR/MR is done
   {event: "wait", next_wait_s, warning?}                                     --once: sleep this long, run again; warning: a tick was skipped (transient forge error)
+  {event: "advance", from, to}                                               --stack-from root merged: now watching the open MR above it (matched by base branch, or by the merged head being its ancestor)
   {event: "end", reason: "all_done" | "max_time" | "once"}
   {event: "error", message}                                                  then exit non-zero
 --max-time: <n>[s|m|h|d] or seconds (default 8h); the loop always ends. --once: one pass, no sleeping, for hosts that
@@ -143,7 +144,12 @@ resolve_numbers() {
     remember "$NUMBER"
     return 0
   fi
-  if found=$("$here/stack-discover.sh" "$STACK_FROM" 2>&1); then
+  found=$("$here/stack-discover.sh" "$STACK_FROM" 2>&1) || advance_root "$found" || true
+  if [ -n "${ADVANCED:-}" ]; then
+    ADVANCED=""
+    found=$("$here/stack-discover.sh" "$STACK_FROM" 2>&1) || true
+  fi
+  if jq -e .stack >/dev/null 2>&1 <<<"$found"; then
     while IFS= read -r n; do remember "$n"; done < <(jq -r '.stack[].number' <<<"$found")
   else
     if [ -z "$KNOWN" ]; then
@@ -151,6 +157,25 @@ resolve_numbers() {
       skip_tick "stack-discover.sh skipped" "$found"
     fi
   fi
+}
+
+advance_root() {
+  local merged sha base cand n b
+  [ -z "$KNOWN" ] || return 1
+  case "$1" in *"no open PR/MR for"*) ;; *) return 1 ;; esac
+  merged=$(forge_merged_for_branch "$STACK_FROM" 2>/dev/null) || return 1
+  [ -n "$merged" ] || return 1
+  sha=$(jq -r .sha <<<"$merged")
+  git fetch -q origin 2>/dev/null || true
+  while IFS=$'\t' read -r n b base; do
+    [ -n "$n" ] || continue
+    if [ "$base" = "$STACK_FROM" ] || git merge-base --is-ancestor "$sha" "origin/$b" 2>/dev/null; then
+      jq -nc --argjson f "$(jq .number <<<"$merged")" --argjson t "$n" '{event: "advance", from: $f, to: $t}'
+      STACK_FROM=$b ADVANCED=1
+      return 0
+    fi
+  done < <(forge_list_open | jq -r 'sort_by(.number) | .[] | [.number, .branch, .base] | @tsv')
+  return 1
 }
 
 remember() {

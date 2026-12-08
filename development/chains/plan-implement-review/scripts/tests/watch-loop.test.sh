@@ -190,6 +190,27 @@ check "forge_cli keeps the failing exit code" 1 "$rc"
 check "forge_cli passes stderr through" "read: connection reset by peer" "$err"
 rm -f "$stubs/cli.down"
 
+cd "$tmp/work"
+git checkout -q -b r1 main
+echo s1 >r1.txt; git add r1.txt; git commit -q -m s1
+s1sha=$(git rev-parse HEAD)
+git checkout -q -b r2
+echo s2 >r2.txt; git add r2.txt; git commit -q -m s2
+git push -q origin r1 r2
+cat >"$stubs/mr_list.json" <<'JSON'
+[{"iid": 20, "web_url": "u20", "source_branch": "r2", "title": "Two", "target_branch": "main"}]
+JSON
+jq -nc --arg s "$s1sha" '[{iid: 10, sha: $s, target_branch: "main"}]' >"$stubs/mr_merged.json"
+write_mr opened
+rm -rf "$PIR_WATCH_DIR"
+run "$wl" --stack-from r1 --once --reset
+check "merged root advances to the child" 0 "$rc"
+check "advance event names both MRs" '{"event":"advance","from":10,"to":20}' "$(events '.[0]')"
+check "child is then watched" '[20]' "$(events '[.[] | select(.event == "change") | .number]')"
+echo '[]' >"$stubs/mr_merged.json"
+run "$wl" --stack-from r1 --once --reset
+check "root with no merged MR still errors" 3 "$rc"
+
 cd "$tmp"
 run "$wl" 7 --once
 check "outside a repo exits 3" 3 "$rc"
