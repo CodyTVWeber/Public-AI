@@ -11,7 +11,6 @@ Each command below needs a manual approval prompt (read-only or not), so the use
 | `kill` / `pkill` / `killall` | Host background-task stop · timeouts / one-shot flags / test runners · project stop scripts · pick a free port instead of killing its holder |
 | `nohup` | Long job: the host's `run_in_background` on the Bash call (no `&`, no `nohup`) · short job: run in the foreground with `timeout` set on the call · redirect output yourself (`cmd > /tmp/x.log 2>&1`) when a log is needed |
 | `env` / `printenv` | Inline vars: `VAR=val cmd` · multiple: `export A=x B=y && cmd` in the same call · read a var: `echo "$NAME"` · check set: `[ -n "$NAME" ] && echo set` (never dump the environment: leaks secrets) |
-| `source` / `. file` | A wrapper script that exports, then `exec "$@"`: `run-env.sh <cmd>` · one approval covers every rerun. Batch a repeated multi-step check into one script file instead of one Bash call per step |
 | `snap` (also as a name) | Never name a shell function, alias, script, or variable used as a command `snap`: the checker reads it as the package manager. Use a full word: `snapshot_mr`, `mr-snapshot.sh` |
 
 ## Names that shadow commands
