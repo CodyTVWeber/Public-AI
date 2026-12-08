@@ -21,7 +21,7 @@ Route is logging. Look for a log line that the named job on the screen finished.
 
 Visit the PROD screens and compare them with what verify proved. Procedure: [live-look](references/live-look.md).
 
-1. URLs from the plan's Monitoring plan or the deploy proof. None → find the deployed (PROD) URLs: README and repo docs first (deploy, environments, links), then RUM or analytics view URLs, routes and links in the diff, pages that embed the widget. No confident match or several candidates → ask the user for the deployed URLs; never guess a URL or probe sibling paths. Public pages, or a read-only session someone provided (`--storage-state`). Never log in, bypass auth, or submit a form
+1. URLs from the plan's Monitoring plan or the deploy proof. None → find the deployed URLs (PROD included): README and repo docs first (deploy, environments, links), then RUM or analytics view URLs, routes and links in the diff, pages that embed the widget. No confident match or several candidates → ask the user for the deployed URLs; never guess a URL or probe sibling paths. Public pages, or a read-only session someone provided (`--storage-state`). Never log in, bypass auth, or submit a form
 2. `development/shared/ui/scripts/ui-capture.mjs <url>... --out <dir>` at the verify viewports and schemes. Exit 4 → signal `manual`, install hint in the log
 3. `ui-diff.mjs <verify png> <prod png>`: `exact` frames use the threshold verdict; `partial` and `reference` get AI judgment on the pair
 4. Console errors, failed requests, and broken assets come from `report.json`
