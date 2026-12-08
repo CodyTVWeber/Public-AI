@@ -1,7 +1,7 @@
 <Project>
   <PropertyGroup>
     <PackageId>PublicAiInstall</PackageId>
-    <Version>0.0.125</Version>
+    <Version>0.0.126</Version>
     <Authors>CodyTVWeber</Authors>
     <Description>Download the public AI pack</Description>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
