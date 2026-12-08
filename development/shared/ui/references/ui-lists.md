@@ -1,6 +1,6 @@
 # UI lists
 
-Each repo declares two ordered precedence lists in `.ai/ui/`. The first entry wins a conflict; lower entries only fill gaps.
+Each repo declares two ordered precedence lists in `.ai/ui/`. Branding sets the look; the design system implements it. The first entry wins a conflict; lower entries only fill gaps.
 
 | File | Answers | Typical order |
 |---|---|---|
@@ -26,7 +26,7 @@ Each file is a non-empty JSON array of entries.
 
 ## Resolve
 
-1. For each need, walk `branding.json` for the look and `design-systems.json` for the build, top down
+1. For each need, take the look from `branding.json`, then build it with `design-systems.json`, each top down. A design system that already implements the brand is used as-is
 2. Take the first entry that answers. Never invent a value an entry answers; a lower entry never overrides a higher one
 3. Record the entry that supplied it: `source: <name>` in the skill's output or notes
 4. No lists: use the skill's defaults and say `source: generic default (no .ai/ui lists)` once
