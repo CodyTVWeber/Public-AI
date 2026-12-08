@@ -110,6 +110,5 @@ All print JSON on stdout and take `-h`.
 - Act on a finding. Recommend, then ask.
 - Treat missing value, failed query, or unreachable source as healthy.
 - Read prod secret or personal data into log. Record counts, rates, signature names.
-- Submit forms, enter fields, or click Next/Submit in PROD: it creates real records or leads. Probes only load pages and assert on what renders.
 - Extend window or cadence without human saying so.
 - Run without an end time. Absent or unconfirmed `forever` → `1h`

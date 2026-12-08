@@ -27,7 +27,7 @@ Visit the PROD screens and compare them with what verify proved. Procedure: [liv
 4. Console errors, failed requests, and broken assets come from `report.json`
 5. Signals into the tick's CURRENT JSON; `compare.sh` decides the verdict. A regression becomes an intake signal through `monitor`'s final report
 
-Never change anything: no deploy, flag, cache purge, or form submit. No field entry or Next/Submit clicks in PROD (real records or leads): load pages and assert on what renders.
+Never change anything: no deploy, flag, cache purge, or form submit.
 
 ## Cross-layer
 
