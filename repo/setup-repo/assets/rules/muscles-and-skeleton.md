@@ -12,6 +12,18 @@ Deterministic systems are the **skeleton**: scripts, linters, CI jobs, git hooks
 
 Never spend tokens on work a script can finish in milliseconds. Work that can be a script becomes a script before the next similar task.
 
+## Process
+
+A process change is merged scripts (and the unit, timer, or config files those scripts install). Device copies are deploy outputs, not sources.
+
+| Lives | Does not |
+|---|---|
+| Merged script in git | A hand edit on a device |
+| Merged unit the deploy script copies | A unit that exists only on the box |
+| Skill that names the script | A routine prompt that is the process |
+
+Routines call scripts. They do not hold the steps.
+
 ## Wrap scripts
 
 AI still writes skills, rules, and hooks. Each names a script or CI job for heavy analysis; the AI layer adds judgment on top.
@@ -42,4 +54,4 @@ Pattern: artifact → script → findings → AI judges only gaps ([deterministi
 3. Poke findings: false positive, miss, or threshold noise → fix the script, not the one case
 4. Repeat until the skeleton covers the mechanical part; AI keeps only judgment
 
-Don't: re-derive a count the script printed · eyeball lint a script already ran · grow a skill with analysis the script should own
+Don't: re-derive a count the script printed · eyeball lint a script already ran · grow a skill with analysis the script should own · ssh in and edit a unit · encode a schedule or filter only in a bot prompt · leave the only copy of a process on a device
