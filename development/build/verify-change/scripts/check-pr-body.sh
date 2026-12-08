@@ -95,6 +95,17 @@ check_proof_fences() {
   done <<<"$kinds"
 }
 
+check_proof_passing() {
+  has_header "Proof" || return 0
+  section Proof | awk '
+    /^```/ { fence = !fence; next }
+    fence && /(^|[^A-Za-z])FAIL([^A-Za-z]|$)/ && $0 !~ /(^|[^0-9])0 FAIL/ { bad = 1 }
+    fence && tolower($0) ~ /(^|[^a-z])exit(ed)?( code| status)?[ :=]+[1-9]/ { bad = 1 }
+    END { exit !bad }
+  ' && missing+=("Proof: posted output shows a failing run (FAIL line, N FAIL, or non-zero exit); re-run until it passes, never post a failing run")
+  return 0
+}
+
 proof_needs_fence() {
   local kind="$1"
   case "$kind" in script|curl|query|log) return 0 ;; *) return 1 ;; esac
@@ -247,6 +258,7 @@ check_review_guide
 check_build
 check_proof_header
 check_proof_fences
+check_proof_passing
 check_try_it
 check_rollback
 check_placeholders
