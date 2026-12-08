@@ -37,6 +37,7 @@ Every skill in this pack, one class. Classes come from `repo/setup-repo/assets/s
 | `intake-bugs` | experimental | Turn a bug form into an intake signal; intake writes the bug writeup |
 | `intake-ci` | experimental | Turn a failed check into an intake signal |
 | `intake-logs` | experimental | Turn a matching error log into an intake signal |
+| `intern-train` | support | Train the AI like an intern in four steps |
 | `ir` | aliases | Implement, then review |
 | `irw` | aliases | Implement, review, then watch the PR |
 | `learn` | other | Opportunity records from harvest and lookback into public AI file edits |
