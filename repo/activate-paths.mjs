@@ -15,6 +15,7 @@ const DB_PATH = /\.(?:sql|prisma)$|(?:^|\/)(?:migrations?|db\/migrate|flyway|liq
 const SECURITY_PATH = /auth|login|session|oauth|crypto|secur|permission|rbac|jwt|credential|secret/;
 const CATALOG_PATH = /(?:^|\/)skill\.md$|(?:^|\/)catalog\.md$|skills-manifest\.json$/;
 const ASSET_MARK = "/setup-repo/assets/";
+const ASSET_TESTS_MARK = "/setup-repo/assets/scripts/tests/";
 const MODULE_MARK = "/node_modules/";
 
 export function classesFor(file) {
@@ -94,7 +95,8 @@ export function dependentBasenames(changed) {
 }
 
 export function suiteTest(file) {
-  return !file.includes(ASSET_MARK) && !file.includes(MODULE_MARK);
+  if (file.includes(MODULE_MARK)) return false;
+  return !file.includes(ASSET_MARK) || file.includes(ASSET_TESTS_MARK);
 }
 
 export function isCodePath(file) {
