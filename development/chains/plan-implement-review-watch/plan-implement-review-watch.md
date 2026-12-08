@@ -18,7 +18,7 @@ Orchestrator drives one turn of the flywheel. Each stage is its own skill. Stage
 | D Fix | `implement` again | Same implementer, resumed with `review-roundN.md` |
 | E Gate | `development/chains/plan-implement-review/scripts/regression-gate.sh` (`review` §4) | Orchestrator |
 | V Verify | `verify-change` (alias `verify`) | Orchestrator |
-| F Watch | `watch` | Orchestrator, self-paced. Pre-merge only: PR pipeline and review threads; ends at merged or closed |
+| F Watch | `watch` | Orchestrator, self-paced. Pre-merge only: PR pipeline and review threads; ends at merged or closed (a stack advances to the next MR: [watch §Stack](../../ship/watch/watch.md#stack)) |
 | G Deploy | `deploy` | Orchestrator, self-paced, read-only. Post-merge: merge → default-branch pipeline → release/deploy to PROD |
 | H Monitor | `monitor` | Orchestrator, self-paced, read-only, starts after `deploy` proves the change is live in PROD |
 
@@ -167,7 +167,7 @@ Run `monitor` with `window=` (default `1h`, always ends) and `cadence=` (default
 - One worker per PR owns conflicts and verify; the lead resumes it per PR, never a fresh worker per step
 - Brief line: "you are the one worker for this PR; do the whole job; do not ask for a further split"
 - Verify bottom-up. The moment MR k verifies, start watch on it as a separate background task, while MRs above it still verify; never wait for the whole stack
-- One watch worker per verified MR, started by the lead or the MR's verify worker. Each watch ends at merged
+- One watch worker per verified MR, started by the lead or the MR's verify worker. Merged MR k → `deploy`, and the same watch advances to k+1 ([watch §Stack](../../ship/watch/watch.md#stack)); the watch ends at the top MR merged or closed. A single MR ends at merged
 - Parent squash-merged → worker runs `stack-after-squash.sh` first ([F](#f-watch))
 
 ## Rules

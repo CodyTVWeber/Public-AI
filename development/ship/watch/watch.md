@@ -50,7 +50,11 @@ Scripted loop (`watch-loop.sh`) over one PR/MR or a stack, pre-merge only: the w
 
 ## Stop when
 
-`done: true` (merged or closed: hand a merged PR to `deploy`, claim nothing about deploy; or pipeline green with zero unresolved human threads → report "ready for review"), user says stop, `max-time` reached (report state and what is pending, never reschedule), or budget spent. A wakeup that fires after stop: one read-only check, end, do not reschedule.
+`done: true` (merged or closed: hand a merged PR to `deploy`, claim nothing about deploy; in a stack, same tick move to the next open MR: [Stack](#stack); or pipeline green with zero unresolved human threads → report "ready for review"), user says stop, `max-time` reached (report state and what is pending, never reschedule), or budget spent. A wakeup that fires after stop: one read-only check, end, do not reschedule.
+
+## Stack
+
+With `--stack-from`, `watch-loop.sh` keeps polling the open MRs after one merges. When MR k merges: hand k to `deploy` (when the run's phases include it) and, same tick, advance to k+1: merge the latest target into it (never rebase; squash-merged parent → `stack-after-squash.sh`, see [chain §F](../../chains/plan-implement-review-watch/plan-implement-review-watch.md#f-watch)), plain push, keep watching. Stop when the top MR merges or closes, or `max-time` hits. A single MR ends at merged. Still never merge, approve, or mark ready.
 
 ## Never
 
