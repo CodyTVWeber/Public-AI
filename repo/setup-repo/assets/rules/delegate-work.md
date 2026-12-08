@@ -21,4 +21,21 @@ A request to make a change runs align through monitor (`apirvwdm`). A named shor
 - Several independent tasks → one worker each, in parallel; never queue them on one worker
 - New scope while a worker runs → a new parallel worker, or the next brief; never grow a running worker's job
 - Worker report = lead's input: verify key claims against the source; never paste raw dumps into replies or docs
-- Brief each worker with: goal, scope, constraints, report shape, time box (default 15 min wall clock)
+- Brief each worker with: goal, scope, constraints, report shape. A brief may name a box and an overrun log path
+
+## Time box
+
+A box is instrumentation: it flags slow or bad parts of the system. Never a reason to stop early or cut scope.
+
+| Tier | Expected wall time |
+|---|---|
+| `fast` | 5 min |
+| `standard` | 10 min |
+| `smart` | 15 min |
+
+- Box hit: never stop, never cut scope. Append `<UTC> · <step> · <minutes> · <cause>` to `/tmp/pir-<topic>/overruns.md` (or the brief's log path), then keep going
+- A step over ~5 min logs its own line
+- Cause: a short free word for where the time went, e.g. slow tool, full suite, wait, retry, missing doc, permission prompt, env setup
+- Worker report: overrun count and top cause
+- Lead: at run end, harvest `overruns.md` into the run log or `learn`. Each repeated cause is a candidate fix: script, doc, or allow-list
+- Only hard stop: the context checkpoint ([context-window](context-window.md))
