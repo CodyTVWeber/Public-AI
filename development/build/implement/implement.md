@@ -134,7 +134,7 @@ Pyramid rows are observables, not internals ([pyramid](../verify-change/referenc
 | Limit | Rule |
 |---|---|
 | Effort | `medium` default. `low` for mechanical plan (renames, docs, config, one file, no logic change). Never raise yourself. Two failed rounds → orchestrator |
-| Wall clock | Box by tier, never a stop: [Time box](../../../shared/delegate-work.md#time-box). Iterate on the test files the change touches, run directly; full suite once, before the report. Stack: full suite once on the top branch; each lower branch and each merge-up runs only the tests its own or conflict-resolved files touch (CI and the top-branch run cover the rest) Box hit → log the overrun, keep going |
+| Wall clock | Box by tier, never a stop: [Time box](../../../shared/delegate-work.md#time-box). Iterate on the test files the change touches, run directly; full suite once, before the report. Stack: full suite once on the top branch; each lower branch and each merge-up runs only the tests its own or conflict-resolved files touch (CI and the top-branch run cover the rest). A repo coverage gate (JaCoCo) is per branch: when a test moves to another branch, re-run the gate on the branch that lost it before the report, in a clean clone state (`mvn clean`) Box hit → log the overrun, keep going |
 | Context | 200k tokens per agent. Read only plan, files its steps name, test output tails. No whole-repo reads or full logs |
 | Checkpoint | ~150k used, or rest of plan won't fit in 50k: commit green work, write `handoff.md` beside plan (done steps, next step, files touched, open problems), end turn |
 | Next agent | Orchestrator starts fresh agent with plan + `handoff.md`. Never resume this one |
