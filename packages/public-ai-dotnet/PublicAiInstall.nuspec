@@ -2,7 +2,7 @@
 <package xmlns="http://schemas.microsoft.com/packaging/2013/05/nuspec.xsd">
   <metadata>
     <id>PublicAiInstall</id>
-    <version>0.0.129</version>
+    <version>0.0.130</version>
     <authors>CodyTVWeber</authors>
     <description>Download the public AI pack</description>
     <license type="expression">MIT</license>
