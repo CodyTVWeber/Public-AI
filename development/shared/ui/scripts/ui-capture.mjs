@@ -9,12 +9,12 @@ import { failed, said } from "./lib/console.mjs";
 import { pageScript, probeClipped, probeImages, probeLayoutShift, probeOverflow, probeText } from "./lib/probes.mjs";
 
 const USAGE = `Usage: ui-capture.mjs URL... --out DIR [--viewport WxH|${Object.keys(PRESETS).join("|")}]... [--scheme light|dark|both]
-                     [--browser ${BROWSERS.join("|")}] [--channel chrome|msedge] [--storage-state FILE] [--mask SELECTOR]... [--full-page]
+                     [--browser ${BROWSERS.join("|")}] [--channel chrome|msedge] [--storage-state FILE] [--mask SELECTOR]... [--wait-for SELECTOR] [--full-page]
                      [--settle MS] [--timeout MS] [-h|--help]
 Renders each URL at each viewport and color scheme in a headless browser (Playwright, resolved from the
 cwd project, then this script). Writes DIR/<slug>-<W>x<H>-<scheme>.png and DIR/report.json.
 Default viewports: mobile and desktop. --channel uses an installed Chrome or Edge instead of a downloaded build. --storage-state is a read-only session file someone provided.
---mask hides dynamic regions (dates, ads) in the screenshot.
+--mask hides dynamic regions (dates, ads) in the screenshot. --wait-for SELECTOR waits for that element before the shot (a map, a chart, async content); absent in time → navigation error, no image.
 Checks per capture: navigation status, console errors, failed requests, broken images, horizontal overflow,
 clipped text, cumulative layout shift, text contrast on solid backgrounds, axe-core when the project has it.
 Findings: {severity: bug|suggestion, check, where, detail}. Contrast on images or gradients counts as unknown.
@@ -64,7 +64,7 @@ async function captureOne(browser, target) {
   const context = await browser.newContext({ viewport, colorScheme: scheme, storageState: args.storageState || undefined });
   const page = await context.newPage();
   const seen = listen(page);
-  const navigation = await visit(page, { url, timeout: args.timeoutMs });
+  const navigation = await visit(page, { url, timeout: args.timeoutMs, waitFor: args.waitFor });
   const file = path.join(args.out, shotName({ url, viewport, scheme }));
   const facts = navigation.error ? {} : await inspect(page, { ...target, file });
   await context.close();
@@ -98,9 +98,10 @@ function listen(page) {
   return seen;
 }
 
-async function visit(page, { url, timeout }) {
+async function visit(page, { url, timeout, waitFor }) {
   try {
     const response = await page.goto(url, { waitUntil: "load", timeout });
+    if (waitFor) await page.waitForSelector(waitFor, { state: "visible", timeout });
     return { url, status: response ? response.status() : null };
   } catch (err) {
     return { url, error: err.message.split("\n")[0] };
