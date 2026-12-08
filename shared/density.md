@@ -28,6 +28,7 @@ Rules, skills, hooks, lint, entry files, prompts, templates: instruction and enf
 - Budget: skill body ≤ ~60 lines; rule ≤ ~40; one screen preferred
 - Not minified: keep headings, line breaks, real words; readable cold in one pass
 - Scripts own the detail (`--help`); the file names the script and when ([muscles-and-skeleton](muscles-and-skeleton.md))
+- Tier-fit: write each step for its cheapest tier, `fast` steps end with an exit, label `min-tier` ([pick-model](pick-model.md#writing-ai-files-per-tier))
 - Systems over notes: point to the source (list, decision tree, script, doc link) so the AI finds the answer itself. Add a specific value, note, or comment only when no system can lead there
 - Steps over defaults: start from the AI's default behavior; add a step only where a cold reader of this one file would take the wrong path. Run the cut test as that reader: a rule another skill already holds still belongs here when this file's readers may never load that skill
 

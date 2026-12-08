@@ -2,6 +2,7 @@
 name: implement
 description: Spawn workers to implement from a plan, ticket, or fix list. Does not write product code. Use for "implement the plan", "build this", /implement, or the implement phase of plan-implement-review.
 argument-hint: "[plan path or ticket]"
+min-tier: {orchestrator: standard, feature: fast, script: fast, before: fast, atdd: standard}
 ---
 
 # Implement
