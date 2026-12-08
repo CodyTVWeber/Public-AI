@@ -142,7 +142,7 @@ Behind base or conflicts: `development/chains/plan-implement-review/scripts/inte
 
 Interim note first (URL, gate result, evidence summary). Then run `watch <n>` with `fix-comments` (default `simple`: auto-fix simple review comments and resolve their threads after the reply; hard ones are asked on their thread, [Hard flow](../../ship/watch/references/comment-triage.md#hard-flow)) and `max-time`. Final report held until last phase run stops or hands off.
 
-**Overlap with V.** Order stays verify → watch, but watch may start while verify is still running: pre-merge pipeline and threads are independent of proof. Only watch tasks overlap. Marking ready for review or merging still needs V done (`done` from `verdict.sh --phase verify`); `watch` itself never merges or marks ready. Verify pushes during overlap are ordinary pushes the watch tick sees. Run is not complete until both stop.
+**Overlap with V.** Order stays verify → watch, but watch may start while verify is still running: pre-merge pipeline and threads are independent of proof. Only watch tasks overlap; in a stack, MR k's watch overlaps MRs above it ([stack](#stack-of-prs)). Marking ready for review or merging still needs V done (`done` from `verdict.sh --phase verify`); `watch` itself never merges or marks ready. Verify pushes during overlap are ordinary pushes the watch tick sees. Run is not complete until both stop.
 
 ## G. Deploy
 
@@ -164,9 +164,10 @@ Run `monitor` with `window=` (default `1h`, always ends) and `cadence=` (default
 
 ## Stack of PRs
 
-- One worker per PR. It owns conflicts, verify, and watch end to end; the lead resumes it per PR, never a fresh worker per step
+- One worker per PR owns conflicts and verify; the lead resumes it per PR, never a fresh worker per step
 - Brief line: "you are the one worker for this PR; do the whole job; do not ask for a further split"
-- `vw` on a PR = verify, then watch, same worker. Watch ends at merged; the lead then hands that worker the next PR in the stack
+- Verify bottom-up. The moment MR k verifies, start watch on it as a separate background task, while MRs above it still verify; never wait for the whole stack
+- One watch worker per verified MR, started by the lead or the MR's verify worker. Each watch ends at merged
 - Parent squash-merged → worker runs `stack-after-squash.sh` first ([F](#f-watch))
 
 ## Rules

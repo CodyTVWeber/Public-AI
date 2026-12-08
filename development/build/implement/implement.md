@@ -35,7 +35,7 @@ Default: one worker per role the plan names (`feature`; plus `atdd` / `script` w
    - records `base_sha` (`git merge-base origin/<default> HEAD`) and clones it into `/tmp/pir-<topic>/before/`; builds; starts on its own port
    - captures the plan's observables (screens, videos, curl or log output) into `/tmp/pir-<topic>/evidence/before/`
    - writes `before.json` `{base_sha, captured_at, files[]}` there; stops its servers
-6. Stack of PRs: one worker per PR for conflicts, verify, and watch. Brief: "you are the one worker for this PR; do the whole job; do not ask for a further split". Resume it per PR ([stack of PRs](../../chains/plan-implement-review-watch/plan-implement-review-watch.md#stack-of-prs))
+6. Stack of PRs: one worker per PR for conflicts and verify; watch starts per MR once it verifies. Brief: "you are the one worker for this PR; do the whole job; do not ask for a further split". Resume it per PR ([stack of PRs](../../chains/plan-implement-review-watch/plan-implement-review-watch.md#stack-of-prs))
 
 Host cannot spawn → `development/chains/plan-implement-review/scripts/run-implementer.sh`. Still not inline.
 
