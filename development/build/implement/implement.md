@@ -27,8 +27,9 @@ Lead hands off here ([delegate-work](../../../shared/delegate-work.md)). Workers
 Default: one worker per role the plan names (`feature`; plus `atdd` / `script` when those rows exist). This skill spawns the implementer and the fixer, not the planner or the reviewer. Tier and effort: [pick-model](../../../shared/pick-model.md); host slugs: [adapters](../../chains/plan-implement-review/references/implementers.md#host-adapters).
 
 1. Resolve inputs (§0) enough to brief: plan path, branch, roles
-2. Run the pre-spawn check in [pick-model](../../../shared/pick-model.md#before-every-spawn). Spawn a background agent per role with that tier and effort set explicitly. Prompt: this file, `role=…`, plan path, branch, owned paths. Pre-authorize feature-branch git when the parent run allows
+2. Run the pre-spawn check in [pick-model](../../../shared/pick-model.md#before-every-spawn). Spawn a background agent per role with that tier and effort set explicitly. Prompt: this file, `role=…`, plan path, branch, owned paths, and `/tmp/pir-<topic>/bin/run-env.sh` (see [Env](#env)). Pre-authorize feature-branch git when the parent run allows
 3. Wait. Resume the same worker for fix rounds, same model as launch. Never fill the gap yourself
+   - Heartbeat: the brief names `/tmp/pir-<topic>/progress/<role>.log`; the worker appends `<UTC> <slice> <state>` per commit and per check. Lead reads its tail; never polls transcripts or git
 4. Slices come from the plan's **Slices** ([write-plan §1c](../../plan/write-plan/write-plan.md#1c-slices)). Run them in `Depends on` order, one commit- or MR-sized unit each; disjoint independent ones may run parallel (§Parallel slices). You merge; workers do not
 5. **Before worker.** After git start, once the plan's kinds and observables are known, spawn one more parallel background worker, `role=before` (`fast` tier unless captures need judgment). It needs only the base commit, so it runs beside the feature worker. Skip when `kinds` is empty or the diff has no runtime behavior. It:
    - records `base_sha` (`git merge-base origin/<default> HEAD`) and clones it into `/tmp/pir-<topic>/before/`; builds; starts on its own port
@@ -97,6 +98,7 @@ Pyramid rows are observables, not internals ([pyramid](../verify-change/referenc
    - Write to the repo's clean-code and other floors while editing (AGENTS.md guardrails, the repo rules dir). Analyzer, lint, docs lint, and git hooks fail the change on a miss. Fix the code; never disable the check.
    - Behavior change: load `tdd` when that skill is installed. Seams come from the plan. Skill absent → tests cover the public boundary the plan names, failing test first. Shape, coverage, and cost: [tests](../../../shared/tests.md). A unit test does not boot the application.
 3. Run project checks until green, e.g. `npm run lint && npm run test` (or equivalent). Never disable tests/lint.
+   - Before adding scope to a slice, run `check-mr-size.sh`; add only what fits under the hard limit, else move it to the next slice or report it. Never build, measure, then reset ([small-mrs](../../../shared/small-mrs.md#how-to-keep-it-small))
 4. **Commits: approval + format**
    - `AGENTS.md` / `docs/rules/git-workflow.md` require approval → **propose message + diff, wait for explicit yes** before `git commit`. Skip only if user/PIR session pre-authorized implementer git writes for this run.
    - Format when `docs/rules/git-workflow.md` exists: `<branch-name>: 1. <change> 2. …` (numbered). Otherwise complete-sentence messages.
@@ -105,6 +107,7 @@ Pyramid rows are observables, not internals ([pyramid](../verify-change/referenc
    - Batch checkpoints locally. Don't push after every commit.
    - Push only when user/orchestrator asks, or at clear end milestone if pre-authorized.
    - Before pushing a fix round: `development/chains/plan-implement-review/scripts/integrate-plan.sh origin/<base>` (strategy order: `--strategy`, `PIR_INTEGRATE`, `.ai/integrate`, user `public-ai/integrate`, default merge). Merge strategy: run its `command`; rebase: ask first. Stacked branch: merge the parent into the child. Stack: `integrate-plan.sh` reads it from the forge via `stack-discover.sh` (pass `--stack b1,b2,...` only to override); plans only the bottom N (default 3); the rest come back as `deferred`, left alone (deep stacks burn tokens; the parent merges up when the lower MRs land)
+   - Stack fix round: gather every finding first, fix bottom-up, merge each parent into its child once after all fixes land on the parent. A late fix to a lower branch re-merges every child and re-conflicts shared files
    - Local commits serve recovery. "Implemented" needs no remote update until push requested.
 6. **Prove it for reviewer.** If this PIR run's phases include `verify`, skip capture and skip writing the plan-folder recipe; atdd/script implementers and the verify phase own that. Otherwise follow [`verify-change`](../verify-change/verify-change.md).
    - No runtime behavior (docs, comments, rename, formatting): **no behavior change** line; no screenshots or scripts.
@@ -121,12 +124,17 @@ Pyramid rows are observables, not internals ([pyramid](../verify-change/referenc
    3. Cherry-pick your commits.
    4. Recheck, push as fast-forward.
 
+## Env
+
+- Lead or the first worker to hit an env failure (tool version, `JAVA_HOME`, region, shell quirk) writes `/tmp/pir-<topic>/bin/run-env.sh`: exports the fixes, then `exec "$@"`. Every worker and gate runs commands as `run-env.sh <cmd>`; never `. file` or `source` inline (prompts, [avoid-approval-commands](../../../shared/avoid-approval-commands.md))
+- Repo-specific prerequisites (toolchain manager, env vars, shell) belong in the repo's `CLAUDE.md` or `AGENTS.md`; report the exact line when missing
+
 ## Budget
 
 | Limit | Rule |
 |---|---|
 | Effort | `medium` default. `low` for mechanical plan (renames, docs, config, one file, no logic change). Never raise yourself. Two failed rounds → orchestrator |
-| Wall clock | Box by tier, never a stop: [Time box](../../../shared/delegate-work.md#time-box). Iterate on the test files the change touches, run directly; full suite once, before the report. Box hit → log the overrun, keep going |
+| Wall clock | Box by tier, never a stop: [Time box](../../../shared/delegate-work.md#time-box). Iterate on the test files the change touches, run directly; full suite once, before the report. Stack: full suite once on the top branch; each lower branch and each merge-up runs only the tests its own or conflict-resolved files touch (CI and the top-branch run cover the rest) Box hit → log the overrun, keep going |
 | Context | 200k tokens per agent. Read only plan, files its steps name, test output tails. No whole-repo reads or full logs |
 | Checkpoint | ~150k used, or rest of plan won't fit in 50k: commit green work, write `handoff.md` beside plan (done steps, next step, files touched, open problems), end turn |
 | Next agent | Orchestrator starts fresh agent with plan + `handoff.md`. Never resume this one |
