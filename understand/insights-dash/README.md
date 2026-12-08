@@ -68,6 +68,8 @@ Edit `growth-rules.md` directly to:
 | `detail-commit-cadence.html` | Why commits matter, fix steps, copyable prompts |
 | `detail-test-first.html` | TDD habit building, pattern examples, copyable prompts |
 | `detail-tooling.html` | Tool adoption framework, scoring approach, getting-started steps |
+| [`shared/detail.css`](shared/detail.css) | Layout the three detail pages share |
+| [`shared/copy-code.js`](shared/copy-code.js) | Copy button the three detail pages share |
 
 ## Example
 
