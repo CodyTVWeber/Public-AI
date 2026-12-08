@@ -75,7 +75,7 @@ scan_tests() {
   for tree in development repo understand writing life engineering experimental start-here shared packages/public-ai-sync; do
     [ -d "$root/$tree" ] || continue
     find "$root/$tree" -type f \( -name '*.test.sh' -o -name '*.test.mjs' \) \
-      -not -path '*/setup-repo/assets/*' \
+      -not \( -path '*/setup-repo/assets/*' -not -path '*/setup-repo/assets/scripts/tests/*' \) \
       -not -path '*/node_modules/*' \
       -print0 2>/dev/null
   done
