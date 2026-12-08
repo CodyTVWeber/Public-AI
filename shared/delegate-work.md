@@ -17,7 +17,7 @@ A request to make a change runs align through monitor (`apirvwdm`). A named shor
 - Lead may load `write-plan` / `plan`, or spawn a plan-builder. Then the rest of that run, not `implement` alone
 - Before every spawn: the pre-spawn check in [pick-model](pick-model.md#before-every-spawn)
 - One long-lived worker per stream: resume it; never a fresh one per step
-- Parallel workers only when scopes are disjoint and independent
+- Parallel workers only when scopes are disjoint and independent: files, ports, and shared caches. Builds that write a shared cache (`mvn install` into `~/.m2`) run one at a time; use `package` or `verify`, or a per-worker `-Dmaven.repo.local`
 - Several independent tasks → one worker each, in parallel; never queue them on one worker
 - New scope while a worker runs → a new parallel worker, or the next brief; never grow a running worker's job
 - Worker report = lead's input: verify key claims against the source; never paste raw dumps into replies or docs
