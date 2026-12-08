@@ -36,7 +36,8 @@ A box is instrumentation: it flags slow or bad parts of the system. Never a reas
 - Box hit: never stop, never cut scope. Append `<UTC> · <step> · <minutes> · <cause>` to `/tmp/pir-<topic>/overruns.md` (or the brief's log path), then keep going
 - A step over ~5 min logs its own line
 - Cause: a short free word for where the time went, e.g. slow tool, full suite, wait, retry, missing doc, permission prompt, env setup
-- Worker report: lists each overrun line
-- Lead: a report with ≥1 overrun → start `learn` on those lines at once, as a background agent (`standard`, `high`) given the lines, the transcript path when known, and the run log. Never wait on it; never block the next phase
-- `learn` treats each cause as a root-cause candidate: script, doc, allow-list, or skill step
+- Worker: at box hit, also send the line to the lead at once (host message, e.g. SendMessage to `main`; no messaging → log only). Never wait for the final report. The report lists each overrun line
+- Lead: on an overrun line, start `learn` at once as a background agent (`standard`, `high`) given the line, the transcript path when known, and the run log. Never wait on it; never block the next phase
+- `learn` treats each cause as a root-cause candidate (script, doc, allow-list, or skill step) and returns (1) a system fix, committed as usual, and (2) a live correction for the running worker, "stop X, do Y" or "none"
+- Lead relays the correction to that worker at once. It changes method, not scope, so it is allowed under "never grow a running worker's job". The worker applies it at its next step and says so in the report
 - Only hard stop: the context checkpoint ([context-window](context-window.md))
