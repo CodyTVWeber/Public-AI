@@ -95,6 +95,8 @@ Open or update the description only through `scripts/post-description.sh <body-f
 
 Every body edit (docs-only MRs, follow-ups after a push, helper agents) goes through `post-description.sh`; never a bare `glab mr update --description` or `gh pr edit --body`. Docs-only bodies use the light path (`kinds: []`)
 
+User-approved gate deviation: still post one MR at a time with a literal iid in the command; never a loop or a variable that may be empty (`glab mr update` with no iid blanks the description). Read the body back after posting
+
 Title edits keep the draft marker (GitLab `Draft: ` prefix): dropping it marks the MR ready. Never change draft state
 Match proof to the kinds picked. A still image does not cover a click, type, motion, or sequence. A backend or database change a person reaches through the product also uses that screen's video.
 
