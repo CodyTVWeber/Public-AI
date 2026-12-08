@@ -138,7 +138,7 @@ If the product is wrong (proof shows a failure, or a runtime change with no evid
 
 Pre-merge only: PR pipeline and review threads. Stops at merged or closed; never claims a deploy.
 
-Behind base or conflicts: `development/chains/plan-implement-review/scripts/integrate-plan.sh origin/<base>`; run its `command` only when strategy is merge or the user said so; rebase always asks first. Stacked branch: merge the parent into the child. Parent squash-merged: `stack-after-squash.sh --parent-ref <parent PR head ref>` (merge, never rebase; where the default holds only the squashed parent, a per-hunk 3-way merge keeps the child's own lines and takes parent fixes made after the child merged it; re-deletes the child's deletions; fails when files beyond the child's differ from the default). Stack: `integrate-plan.sh` reads it from the forge via `stack-discover.sh` (pass `--stack b1,b2,...` only to override); plans only the bottom N (default 3); the rest come back as `deferred`, left alone (deep stacks burn tokens; the parent merges up when the lower MRs land).
+Behind base or conflicts: `development/chains/plan-implement-review/scripts/integrate-plan.sh origin/<base>`; always merge: run its merge `command` (merge commit, never rebase, never force-push) without asking, re-run the regression gate, then plain push the branch; real conflicts: implementer resolves the obvious (target's side for removed code, keep both for independent edits), asks on design calls. Stacked branch: merge the parent into the child. Parent squash-merged: `stack-after-squash.sh --parent-ref <parent PR head ref>` (merge, never rebase; where the default holds only the squashed parent, a per-hunk 3-way merge keeps the child's own lines and takes parent fixes made after the child merged it; re-deletes the child's deletions; fails when files beyond the child's differ from the default). Stack: `integrate-plan.sh` reads it from the forge via `stack-discover.sh` (pass `--stack b1,b2,...` only to override); plans only the bottom N (default 3); the rest come back as `deferred`, left alone (deep stacks burn tokens; the parent merges up when the lower MRs land).
 
 Interim note first (URL, gate result, evidence summary). Then run `watch <n>` with `fix-comments` (default `simple`: auto-fix simple review comments and resolve their threads after the reply; hard ones are asked on their thread, [Hard flow](../../ship/watch/references/comment-triage.md#hard-flow)) and `max-time`. Final report held until last phase run stops or hands off.
 
@@ -172,7 +172,7 @@ Run `monitor` with `window=` (default `1h`, always ends) and `cadence=` (default
 ## Rules
 
 - Max 3 implement rounds, enforced by `inc-round`. No automatic 4th. Verify may start up to 3 more implement → review cycles (`inc-verify-round`). Watch has own 2 fix rounds.
-- Never force-push, merge, approve, or mark ready without being asked.
+- Never force-push, merge the PR/MR, approve, or mark ready without being asked. Watch always merges the latest target into the branch and pushes it.
 - Remote branch rewritten under you → never overwrite (see `implement` §1).
 - External posts carry attribution prefix.
 - Side request mid-run → answer it, then `pir-state.sh pending`; non-empty → resume the next phase that turn. Never send the final report or end on an offer while `pending` is non-empty.
