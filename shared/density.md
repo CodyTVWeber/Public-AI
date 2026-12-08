@@ -29,6 +29,7 @@ Rules, skills, hooks, lint, entry files, prompts, templates: instruction and enf
 - Not minified: keep headings, line breaks, real words; readable cold in one pass
 - Scripts own the detail (`--help`); the file names the script and when ([muscles-and-skeleton](muscles-and-skeleton.md))
 - Systems over notes: point to the source (list, decision tree, script, doc link) so the AI finds the answer itself. Add a specific value, note, or comment only when no system can lead there
+- Steps over defaults: start from the AI's default behavior; add a step only where a cold reader of this one file would take the wrong path. Run the cut test as that reader: a rule another skill already holds still belongs here when this file's readers may never load that skill
 
 ## Replies (human reader, slow)
 
