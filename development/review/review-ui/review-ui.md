@@ -15,6 +15,7 @@ One stage of [review](../review/review.md). Findings: format per [review](../rev
 - Empty, loading, error, long-text, narrow-screen states exist
 - UI diff and the plan has no **Design** section ([ui-design](../../plan/ui-design/ui-design.md)) = suggestion
 - Copy and tokens from the plan's design system, not literals. A path-scoped design-system rule present: each hard rule it bans in the diff = bug
+- Typography: weights and styles come from the design system's docs and tokens named in the UI lists; flag any value not from them
 - Making bar for the same diff: [ui-interaction](../../shared/ui-interaction/ui-interaction.md) and [ui-craft](../../shared/ui-craft/ui-craft.md). A miss is a suggestion unless it blocks the job or fails a check above
 - Interactions that move or animate have a video in the description (the verify phase puts it there)
 

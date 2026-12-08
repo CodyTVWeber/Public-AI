@@ -69,10 +69,10 @@ DIFF_JQ='
      actions: [$order[] | select(. as $a | $changes | any(.action == $a))], snapshot: $c}'
 
 snapshot_json() {
-  jq -c --argjson x "$2" "$SNAPSHOT_JQ" <<<"$1"
+  jq -c --slurpfile xf <(printf '%s' "$2") "\$xf[0] as \$x | $SNAPSHOT_JQ" <<<"$1"
 }
 
 diff_json() {
-  jq -nc --argjson prev "$1" --argjson cur "$2" --arg me_email "$3" --argjson pw "${PREV_WAIT:-0}" --argjson wp "$(wait_params)" \
-    "$WAIT_JQ $DIFF_JQ | . + {next_wait_s: next_wait(\$pw; \$wp)}"
+  jq -nc --slurpfile prevf <(printf '%s' "$1") --slurpfile curf <(printf '%s' "$2") --arg me_email "$3" --argjson pw "${PREV_WAIT:-0}" --argjson wp "$(wait_params)" \
+    "\$prevf[0] as \$prev | \$curf[0] as \$cur | $WAIT_JQ $DIFF_JQ | . + {next_wait_s: next_wait(\$pw; \$wp)}"
 }

@@ -204,7 +204,7 @@ Report: changed files, slice test/lint result, anything outside your paths you n
 
 Re-run `development/chains/plan-implement-review/scripts/pr-find.sh "$(git branch --show-current)" <topic-token>` (state may have changed since §1). Act on `action`:
 
-- `reuse` → push there. Refresh title/body when plan-only became code (`gh pr edit` / `glab mr update`).
+- `reuse` → push there. Refresh body via `development/build/verify-change/scripts/post-description.sh` (never bare `glab mr update --description` / `gh pr edit --body`); title via `gh pr edit --title` / `glab mr update --title`. Refresh when plan-only became code.
 - `conflict` (exit 1) → wrong head for same topic. Implement on that head. Do NOT create.
 - `create` → if `AGENTS.md` / git-workflow require approval, propose title/body and wait. Then `gh pr create --base <default>` / `glab mr create`.
 

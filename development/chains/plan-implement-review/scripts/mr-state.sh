@@ -79,7 +79,8 @@ if [ "$FORGE" = gitlab ]; then
     jobs=$(forge_cli glab api --paginate "projects/:id/pipelines/$pid/jobs?per_page=100") || die 3 "glab failed for pipeline $pid"
   fi
   disc=$(forge_cli glab api --paginate "projects/:id/merge_requests/$n/discussions?per_page=100") || die 3 "glab failed for discussions"
-  base=$(jq -nc --argjson mr "$mr" --slurpfile jobs <(printf '%s' "$jobs") --slurpfile disc <(printf '%s' "$disc") --arg re "$bot_re" '
+  base=$(jq -nc --slurpfile mrf <(printf '%s' "$mr") --slurpfile jobs <(printf '%s' "$jobs") --slurpfile disc <(printf '%s' "$disc") --arg re "$bot_re" '
+    $mrf[0] as $mr |
     def norm: map(if type == "array" then . else [.] end) | add // [];
     ($jobs | norm) as $jobs | ($disc | norm) as $disc
     | ($mr.head_pipeline // $mr.pipeline // null) as $p
@@ -117,7 +118,8 @@ else
   case "$behind" in
     "" | *[!0-9]*) behind=null ;;
   esac
-  base=$(jq -nc --argjson pr "$pr" --argjson disc "$disc" --argjson behind "$behind" --arg re "$bot_re" '
+  base=$(jq -nc --slurpfile prf <(printf '%s' "$pr") --slurpfile discf <(printf '%s' "$disc") --argjson behind "$behind" --arg re "$bot_re" '
+    $prf[0] as $pr | $discf[0] as $disc |
     ($pr.statusCheckRollup // []) as $checks
     | ($checks | map(select(
         (.conclusion // "" | IN("FAILURE", "TIMED_OUT", "STARTUP_FAILURE", "ACTION_REQUIRED", "CANCELLED"))

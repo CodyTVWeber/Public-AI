@@ -28,6 +28,8 @@ Rules, skills, hooks, lint, entry files, prompts, templates: instruction and enf
 - Budget: skill body ≤ ~60 lines; rule ≤ ~40; one screen preferred
 - Not minified: keep headings, line breaks, real words; readable cold in one pass
 - Scripts own the detail (`--help`); the file names the script and when ([muscles-and-skeleton](muscles-and-skeleton.md))
+- Systems over notes: point to the source (list, decision tree, script, doc link) so the AI finds the answer itself. Add a specific value, note, or comment only when no system can lead there
+- Steps over defaults: start from the AI's default behavior; add a step only where a cold reader of this one file would take the wrong path. Run the cut test as that reader: a rule another skill already holds still belongs here when this file's readers may never load that skill
 
 ## Replies (human reader, slow)
 
@@ -45,4 +47,5 @@ Structure to minimize reading, not only words. Complete result, no restating wha
 - Lead each bullet with the conclusion; bold only the load-bearing phrase, never section headers
 - Never: restate a linked doc, ticket, or plan; verification narratives or evidence dumps in an MR; narrate intent or recap finished work unless asked; re-explain a correction beyond one line; closing offers; prose intro
 - Brief for updates; thorough for new or complex work = more structure, not more prose. Examples only if the concept fails without one
+- End every turn with one state line, first word fixed: `Working:` (who, what, next check) · `Waiting:` (external thing, e.g. pipeline or reviewer, and when you check next) · `Your move:` (the action, with its link). Never end a turn with work still running and no state line. `Your move:` with a URL (MR, ticket, draft) → also open it for the human that turn (`open <url>` on macOS, `xdg-open` on Linux; skip when headless)
 - Self-check: over cap, or a paragraph a table would carry? Cut it

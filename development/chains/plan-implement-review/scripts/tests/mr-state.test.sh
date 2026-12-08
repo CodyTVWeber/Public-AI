@@ -69,6 +69,11 @@ mv "$stubs/d.tmp" "$stubs/discussions.json"
 run "$ms" 7
 jcheck "green no human threads" .next '"done"'
 jcheck "human_unresolved empty" .threads.human_unresolved '[]'
+head -c 1200000 /dev/zero | tr '\0' 'x' >"$tmp/big.txt"
+jq --rawfile d "$tmp/big.txt" '.description = $d' "$stubs/mr.json" >"$stubs/v.tmp"
+mv "$stubs/v.tmp" "$stubs/mr.json"
+run "$ms" 7
+jcheck "gitlab huge description" '[.number, .next]' '[7,"done"]'
 
 setmr '{"id":55,"status":"success"}' 3
 run "$ms" 7
@@ -147,6 +152,11 @@ mv "$stubs/v.tmp" "$stubs/gh_view.json"
 run "$ms" 12
 jcheck "github running pipeline" .pipeline.status '"running"'
 no_mutations "github read-only"
+
+jq --rawfile d "$tmp/big.txt" '.body = $d' "$stubs/gh_view.json" >"$stubs/v.tmp"
+mv "$stubs/v.tmp" "$stubs/gh_view.json"
+run "$ms" 12
+jcheck "github huge body" '[.number, .pipeline.status]' '[12,"running"]'
 
 run "$ms" abc
 check "bad number exit" 2 "$rc"

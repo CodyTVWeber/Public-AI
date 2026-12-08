@@ -9,7 +9,7 @@ Inherits [business-capability-structure](business-capability-structure.md): spok
 | `understand` | explain, search, track what exists |
 | `writing` | outbound text, recorded speech |
 | `life` | personal planning, household |
-| `engineering` | design and debugging method |
+| `engineering` | design and debugging method; `intern-train`: four intern steps |
 | `experimental` | in development; not linked by `--skills all` |
 
 - `plan` holds `align` → `ticket` → `write-plan`; `ticket` runs only when no ticket exists

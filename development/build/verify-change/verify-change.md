@@ -93,6 +93,8 @@ Fill `assets/pr-body.md` and [platter](references/platter.md). The body makes sa
 
 Open or update the description only through `scripts/post-description.sh <body-file> <scope.json> <n> [--evidence-dir <dir>]`: it runs `check-pr-body.sh`, `proof-check.sh`, and `check-evidence-dir.sh`, then the forge update (`glab` or `gh`), and posts nothing when a gate fails (exit 1). Never chain the gates and the update with `;` or separate calls: a failing body would post anyway. `--dry-run` stops before the forge call
 
+Every body edit (docs-only MRs, follow-ups after a push, helper agents) goes through `post-description.sh`; never a bare `glab mr update --description` or `gh pr edit --body`. Docs-only bodies use the light path (`kinds: []`)
+
 Title edits keep the draft marker (GitLab `Draft: ` prefix): dropping it marks the MR ready. Never change draft state
 Match proof to the kinds picked. A still image does not cover a click, type, motion, or sequence. A backend or database change a person reaches through the product also uses that screen's video.
 
@@ -136,6 +138,8 @@ By-eye checks live in [`review-proof`](../../review/review-proof/review-proof.md
 ## Chain
 
 Runs when a letter chain names `verify`, or when `plan-implement-review-watch` reaches this stage. There, `pir-args` inserts `verify` after `review` when `phases=` includes watch and lacks verify. Product wrong → orchestrator may run up to 3 more implement → review → verify cycles (`inc-verify-round`, separate from the original 3). Thin description stays here; missing recipe → resume the script or atdd implementer. `pi` / `implement-only`: implement still proves. Standalone: `/verify` or `phases=verify`.
+
+Small tweak after verify passed (style, copy, or size; ≤ ~20 lines; no logic or data change): never re-run verify. Check only the touched thing (one measurement or screenshot per affected width) plus the touched tests; replace only the affected image and add one body line. Batch tweaks; a full re-run only when logic, data, or a flow changes.
 
 ## Scripts
 
