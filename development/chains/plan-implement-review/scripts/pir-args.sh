@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+defaults="$here/plan-implement-review_defaults.sh"
+
 usage() {
   cat >&2 <<'USAGE'
 Usage: pir-args.sh [--default PHASES] "<argstring>"
   Parses a plan-implement-review argument string into JSON on stdout:
-  {phases[],ticket,plan_builder,no_plan,implementer,fix_comments,max_rounds,window,cadence,max_time,forever_requested,task}
+  {phases[],ticket,plan_builder,no_plan,implementer,fix_comments,max_rounds,max_rounds_explicit,criteria_count,window,cadence,max_time,forever_requested,task}
 Tokens:
   phases=<list|alias>   comma list of align,ticket,plan,implement,review,verify,watch,deploy,monitor
                         (contiguous, in order; ticket optional between align and plan)
@@ -16,6 +19,8 @@ Tokens:
                         Order is verify then watch; watch may start while verify runs
                         (orchestrator overlap, not a phase-order change). Merge waits for verify
   ticket=X implementer=X plan-builder=X fix-comments=simple|yes|no max-rounds=N
+  criteria-count=N  item count of the incoming criteria list; sets max_rounds from
+                    plan-implement-review_defaults.sh unless max-rounds= is set
   window=<n>s|m|h|d cadence=<n>s|m|h|d   monitor phase window and tick spacing (null when absent)
   max-time=<n>s|m|h|d   end time of the watch and deploy loops (null when absent; defaults in rules/loop-limits.md)
   forever               window=forever or max-time=forever parses, sets forever_requested true. Honored
@@ -138,7 +143,9 @@ plan_builder="self"
 no_plan=false
 implementer=""
 fix_comments=simple
-max_rounds=3
+max_rounds=""
+max_rounds_explicit=false
+criteria_count=""
 window=""
 cadence=""
 max_time=""
@@ -160,7 +167,11 @@ for tok in ${toks[@]+"${toks[@]}"}; do
       esac ;;
     max-rounds=*)
       max_rounds="${tok#max-rounds=}"
+      max_rounds_explicit=true
       [[ "$max_rounds" =~ ^[1-9][0-9]*$ ]] || die "bad max-rounds: $max_rounds" ;;
+    criteria-count=*)
+      criteria_count="${tok#criteria-count=}"
+      [[ "$criteria_count" =~ ^[0-9]+$ ]] || die "bad criteria-count: $criteria_count" ;;
     window=*) window="${tok#window=}"; valid_limit window "$window" ;;
     max-time=*) max_time="${tok#max-time=}"; valid_limit max-time "$max_time" ;;
     cadence=*) cadence="${tok#cadence=}"; valid_duration cadence "$cadence" ;;
@@ -184,6 +195,13 @@ if [[ -n "$max_time" && ",$phases," != *,watch,* && ",$phases," != *,deploy,* ]]
 fi
 forever_requested=false
 [[ "$window" == forever || "$max_time" == forever ]] && forever_requested=true
+if [[ "$max_rounds_explicit" != true ]]; then
+  if [[ -n "$criteria_count" ]]; then
+    max_rounds="$("$defaults" --max-rounds --count "$criteria_count")"
+  else
+    max_rounds="$("$defaults" --max-rounds)"
+  fi
+fi
 
 jq -n \
   --arg phases "$phases" \
@@ -193,6 +211,8 @@ jq -n \
   --arg implementer "$implementer" \
   --arg fix_comments "$fix_comments" \
   --argjson max_rounds "$max_rounds" \
+  --argjson max_rounds_explicit "$max_rounds_explicit" \
+  --arg criteria_count "$criteria_count" \
   --arg window "$window" \
   --arg cadence "$cadence" \
   --arg max_time "$max_time" \
@@ -206,6 +226,8 @@ jq -n \
     implementer: (if $implementer == "" then null else $implementer end),
     fix_comments: $fix_comments,
     max_rounds: $max_rounds,
+    max_rounds_explicit: $max_rounds_explicit,
+    criteria_count: (if $criteria_count == "" then null else ($criteria_count | tonumber) end),
     window: (if $window == "" then null else $window end),
     cadence: (if $cadence == "" then null else $cadence end),
     max_time: (if $max_time == "" then null else $max_time end),

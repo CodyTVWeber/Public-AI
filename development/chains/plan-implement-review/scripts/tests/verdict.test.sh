@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -uo pipefail
 S="$(cd "$(dirname "$0")/.." && pwd)/verdict.sh"
+D="$(cd "$(dirname "$0")/.." && pwd)/plan-implement-review_defaults.sh"
 pass=0
 fail=0
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/eq.sh"
@@ -25,6 +26,11 @@ eq "verify mid fail -> fix" "$(next --phase verify --round 2 --max 3 --blocking 
 eq "verify rounds spent -> hand_off" "$(next --phase verify --round 3 --max 3 --blocking 1)" hand_off
 eq "verify pass -> done" "$(next --phase verify --round 0 --max 3 --blocking 0)" done
 eq "verify pass after extra rounds -> done" "$(next --phase verify --round 3 --max 3 --blocking 0)" done
+eq "omit max uses default" "$(next --round 1 --blocking 0)" gate
+eq "count below stays default cap" "$(next --round "$("$D" --max-rounds)" --blocking 1 --count 6)" hand_off
+eq "count at large still fix at default cap" "$(next --round "$("$D" --max-rounds)" --blocking 1 --count 7)" fix
+eq "count at large hand_off at large cap" "$(next --round "$("$D" --max-rounds --count 7)" --blocking 1 --count 7)" hand_off
+eq "explicit max beats count" "$(next --round 1 --max 1 --blocking 1 --count 9)" hand_off
 eq "reason present" "$("$S" --round 1 --max 3 --blocking 1 | jq -r '.reason | length > 0')" true
 eq "single-line json" "$("$S" --round 1 --max 3 --blocking 0 | wc -l | tr -d ' ')" 1
 
