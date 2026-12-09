@@ -30,7 +30,12 @@ done
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 FILL="$HERE/scripts/morning-brief_fill-unit.mjs"
 
-fail() { echo "check: $1" >&2; exit 1; }
+fail() {
+  local r="${1:-}"
+  [[ -n "${r// }" ]] || r="unknown"
+  echo "check: $r" >&2
+  exit 1
+}
 
 [[ -f "$pin" ]] || fail "pin file missing"
 [[ -f "$rest" ]] || fail "rest-day JSON missing"
@@ -38,10 +43,11 @@ fail() { echo "check: $1" >&2; exit 1; }
 [[ -f "$config" ]] || fail "config missing"
 
 read_sha() {
-  local raw
+  local raw sha
   raw="$(tr -d '[:space:]' < "$1")"
   if [[ "$raw" == \{* ]]; then
-    jq -r '.sha // empty' "$1"
+    sha="$(jq -r '.sha // empty' "$1" 2>/dev/null)" || fail "pin JSON is invalid"
+    printf '%s\n' "$sha"
   else
     printf '%s\n' "$raw"
   fi
@@ -56,7 +62,7 @@ work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 git -C "$repo" archive "$sha" | tar -x -C "$work" || fail "cannot read pin SHA tree"
 
-if ! diff -rq --exclude local_rules.json --exclude caches --exclude logs --exclude venv --exclude node_modules --exclude engine "$work" "$deploy" >/dev/null; then
+if ! diff -rq --exclude local_rules.json --exclude caches --exclude logs --exclude venv --exclude node_modules --exclude engine --exclude calendar.json --exclude '*.pdf' "$work" "$deploy" >/dev/null; then
   fail "deploy dir differs from pin tree"
 fi
 
@@ -72,7 +78,12 @@ if [[ -n "$sysdir" ]]; then
   shopt -s nullglob
   for src in "$sysdir"/*.service "$sysdir"/*.timer; do
     filled="$(mktemp)"
-    node "$FILL" "$src" "$filled" "$config"
+    fill_err="$(mktemp)"
+    if ! node "$FILL" "$src" "$filled" "$config" >"$fill_err" 2>&1; then
+      rm -f "$filled" "$fill_err"
+      fail "cannot fill unit $(basename "$src")"
+    fi
+    rm -f "$fill_err"
     dest="$xdg/$(basename "$src")"
     [[ -f "$dest" ]] || { rm -f "$filled"; fail "installed unit missing: $(basename "$src")"; }
     cmp -s "$filled" "$dest" || { rm -f "$filled"; fail "installed unit differs: $(basename "$src")"; }

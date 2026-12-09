@@ -29,7 +29,7 @@ done
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 FILL="$HERE/scripts/morning-brief_fill-unit.mjs"
-EXCLUDES=(--exclude local_rules.json --exclude caches --exclude logs --exclude venv --exclude node_modules --exclude engine)
+EXCLUDES=(--exclude local_rules.json --exclude caches --exclude logs --exclude venv --exclude node_modules --exclude engine --exclude calendar.json --exclude '*.pdf')
 
 read_sha() {
   local raw
@@ -44,11 +44,8 @@ read_sha() {
 sync_tree() {
   local src="$1" dest="$2"
   mkdir -p "$dest"
-  if command -v rsync >/dev/null 2>&1; then
-    rsync -a --delete "${EXCLUDES[@]}" "$src/" "$dest/"
-  else
-    tar -C "$src" --exclude=local_rules.json --exclude=caches --exclude=logs --exclude=venv --exclude=node_modules --exclude=engine -cf - . | tar -C "$dest" -xf -
-  fi
+  command -v rsync >/dev/null 2>&1 || { echo "deploy: rsync is required" >&2; exit 1; }
+  rsync -a --delete "${EXCLUDES[@]}" "$src/" "$dest/"
 }
 
 sha="$(read_sha "$pin")"

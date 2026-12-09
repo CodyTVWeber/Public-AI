@@ -27,7 +27,7 @@ ac3() {
   rc=$?
   set -e
   rm -rf "$dir"
-  if [[ "$rc" -eq 1 && "$out" == check:* ]]; then
+  if [[ "$rc" -eq 1 && "$out" =~ ^check:\ [^[:space:]] ]]; then
     pass "AC-3 check.sh reports drift"
   else
     fail "AC-3 want exit 1 and check: reason, got rc=$rc out=$out"
@@ -84,6 +84,10 @@ json_hits() {
   local f="$1" n=0
   grep -Eqi '"lat"|latitude|"lon"|longitude' "$f" && n=$((n + 1))
   grep -Eqi 'gmail\.com|@[a-z0-9.-]+\.(com|org)' "$f" && n=$((n + 1))
+  if [[ "$f" == */examples/* ]]; then
+    grep -Eq '"printer"' "$f" && ! grep -Eq '"printer": "example-printer"' "$f" && n=$((n + 1))
+    grep -Eq '"identity"' "$f" && ! grep -Eq '"identity": "Your Name"' "$f" && n=$((n + 1))
+  fi
   printf '%s\n' "$n"
 }
 

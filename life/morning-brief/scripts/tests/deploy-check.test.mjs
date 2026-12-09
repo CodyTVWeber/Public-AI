@@ -121,7 +121,55 @@ describe("check.sh", () => {
     const r = spawnSync("bash", [CHECK, "--pin", pin, "--repo", repo, "--deploy", deployDir, "--config", config, "--rest-day", rest], { encoding: "utf8", env });
     try {
       assert.equal(r.status, 1);
-      assert.match(r.stderr, /^check: /);
+      assert.match(r.stderr, /^check: \S/);
+      assert.equal(r.stderr.includes("at "), false);
+    } finally {
+      rmSync(dir, { recursive: true });
+    }
+  });
+
+  test("runtime calendar.json and pdf do not fail check or get deleted", () => {
+    const dir = mkdtempSync(join(tmpdir(), "chk-"));
+    const repo = join(dir, "repo");
+    mkdirSync(repo);
+    const sha = makeRepo(repo);
+    writeFileSync(join(dir, "pin"), `${sha}\n`);
+    const { bin } = spyBin(dir);
+    const xdg = join(dir, "xdg");
+    const env = { ...process.env, PATH: `${bin}:${process.env.PATH}`, XDG_CONFIG_HOME: xdg };
+    const deployDir = join(dir, "deploy");
+    const config = cfg(dir);
+    const pin = join(dir, "pin");
+    const rest = join(repo, "rest-day.json");
+    spawnSync("bash", [DEPLOY, "--pin", pin, "--repo", repo, "--deploy", deployDir, "--config", config], { encoding: "utf8", env });
+    writeFileSync(join(deployDir, "calendar.json"), '{"title":"runtime"}\n');
+    writeFileSync(join(deployDir, "out.pdf"), "%PDF\n");
+    const ok = spawnSync("bash", [CHECK, "--pin", pin, "--repo", repo, "--deploy", deployDir, "--config", config, "--rest-day", rest], { encoding: "utf8", env });
+    spawnSync("bash", [DEPLOY, "--pin", pin, "--repo", repo, "--deploy", deployDir, "--config", config], { encoding: "utf8", env });
+    try {
+      assert.equal(ok.status, 0, ok.stderr);
+      assert.equal(ok.stdout.trim(), "OK");
+      assert.equal(readFileSync(join(deployDir, "calendar.json"), "utf8"), '{"title":"runtime"}\n');
+      assert.equal(readFileSync(join(deployDir, "out.pdf"), "utf8"), "%PDF\n");
+    } finally {
+      rmSync(dir, { recursive: true });
+    }
+  });
+
+  test("invalid pin JSON prints check: without a stack", () => {
+    const dir = mkdtempSync(join(tmpdir(), "chk-"));
+    const repo = join(dir, "repo");
+    mkdirSync(repo);
+    makeRepo(repo);
+    writeFileSync(join(dir, "pin"), "{not json\n");
+    const { bin } = spyBin(dir);
+    const env = { ...process.env, PATH: `${bin}:${process.env.PATH}`, XDG_CONFIG_HOME: join(dir, "xdg") };
+    mkdirSync(join(dir, "deploy"));
+    const r = spawnSync("bash", [CHECK, "--pin", join(dir, "pin"), "--repo", repo, "--deploy", join(dir, "deploy"), "--config", cfg(dir), "--rest-day", join(repo, "rest-day.json")], { encoding: "utf8", env });
+    try {
+      assert.equal(r.status, 1);
+      assert.match(r.stderr, /^check: \S/);
+      assert.equal(r.stderr.includes("jq"), false);
     } finally {
       rmSync(dir, { recursive: true });
     }
