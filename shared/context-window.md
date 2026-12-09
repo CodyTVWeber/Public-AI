@@ -7,6 +7,7 @@ Working context cap: 200000 tokens (200k). Checkpoint at ~150k. A user message, 
 | Under ~150k | Continue. Drop stale tool output as you go |
 | ~150k, or the rest of the work won't fit in the remaining 50k | Checkpoint: commit green work, write handoff or state (done, next step, files touched, open problems), then continue or end the turn ([implement §Budget](../development/build/implement/implement.md)) |
 | At or over the cap | Autocompact before the next large read, write, or tool call |
+| At or past ~150k, before spawning a worker | Checkpoint first (commit green work, write state), then spawn; never after the handoff |
 | Host reports no token count | Estimate. Checkpoint and compact at the same marks anyway |
 
 - Cap is the working maximum, including when the model window is larger
