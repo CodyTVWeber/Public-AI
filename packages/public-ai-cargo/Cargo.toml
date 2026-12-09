@@ -1,6 +1,6 @@
 [package]
 name = "public-ai-install"
-version = "0.0.139"
+version = "0.0.140"
 edition = "2021"
 license = "MIT"
 description = "Download the public AI pack"
