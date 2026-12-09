@@ -110,14 +110,33 @@ def _footer(job):
     if not text:
         return job["im"]
     im = job["im"]
-    size = max(FOOTER_MIN, int(im.width * FOOTER_RATIO))
+    Image, ImageDraw = _pillow()[:2]
+    font = _footer_font({"spec": job["spec"], "text": text, "width": im.width})
+    size = font.size
     pad = int(size * FOOTER_PAD)
-    Image, ImageDraw, ImageFont = _pillow()
     out = Image.new("RGB", (im.width, im.height + size + pad * 2), WHITE)
     out.paste(im, (0, 0))
-    font = ImageFont.truetype(_lib().font_path(job["spec"], "italic"), size)
     ImageDraw.Draw(out).text((im.width // 2, im.height + pad + size // 2), text, font=font, fill=FOOTER_FILL, anchor="mm")
     return out
+
+
+def _footer_font(job):
+    ImageFont = _pillow()[2]
+    path = _lib().font_path(job["spec"], "italic")
+    size = max(FOOTER_MIN, int(job["width"] * FOOTER_RATIO))
+    font = ImageFont.truetype(path, size)
+    limit = job["width"] - FOOTER_INSET
+    while size > 1 and _text_width(font, job["text"]) > limit:
+        size -= 1
+        font = ImageFont.truetype(path, size)
+    return font
+
+
+def _text_width(font, text):
+    if hasattr(font, "getlength"):
+        return font.getlength(text)
+    box = font.getbbox(text)
+    return box[2] - box[0]
 
 
 def _shift_box(box, origin):
@@ -174,6 +193,7 @@ BADGE_NUDGE = 0.06
 FOOTER_MIN = 16
 FOOTER_RATIO = 0.026
 FOOTER_PAD = 0.6
+FOOTER_INSET = 8
 
 if __name__ == "__main__":
     sys.exit(main(sys.argv[1:]))

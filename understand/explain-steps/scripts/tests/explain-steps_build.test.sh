@@ -116,6 +116,17 @@ PY
 assert_contains "content pixel kept" "$keep" "(1, 2, 3)"
 assert_contains "padded wider" "$keep" "True"
 
+fit="$("$PY" - "$TMPROOT/step-2-computer.png" <<'PY'
+from PIL import Image
+import sys
+im = Image.open(sys.argv[1])
+w, h = im.size
+xs = [x for y in range(max(0, h - 24), h) for x in range(w) if im.getpixel((x, y)) != (255, 255, 255)]
+print(bool(xs) and min(xs) >= 4 and max(xs) <= w - 5)
+PY
+)"
+assert_contains "attribution fits width" "$fit" "True"
+
 "$PY" "$pdf" "$TMPROOT/spec.json" --out "$TMPROOT/guide.pdf" >/dev/null
 assert_rc "pdf spec" 0 $?
 [ -f "$TMPROOT/guide.pdf" ] && ok || bad "wrote pdf"
