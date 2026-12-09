@@ -12,11 +12,7 @@ Install: link this folder into your agent's skills dir ([vendor paths](../../rep
 
 ## Config
 
-Optional JSON at `~/.config/ai-skills/email-style.json` (or `$AI_SKILLS_EMAIL_CONFIG`, or `--config PATH`):
-
-```json
-{"greeting": "Hi", "closings": ["Thanks,"], "signature": "Sender Name", "phone": "x0000"}
-```
+[email-style.md](email-style.md#config). Nothing personal in this repo.
 
 ## Files
 

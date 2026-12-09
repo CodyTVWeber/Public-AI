@@ -29,11 +29,13 @@ All live in [template.html](../template.html). Copy the block, fill the `[bracke
 - Light is the default; `dark`, `hero`, `section` are dark and re-map `--ink`, `--accent`, `--panel`, `--line` ([theme](theme.md))
 - Footer and progress bar follow the active slide's tone automatically
 
-## Layout limits (1600x900)
+## Layout limits
+
+Canvas is the default window of [shot.sh](../scripts/shot.sh).
 
 | Part | Limit |
 |---|---|
-| Headline | ≤ 8 words (`deck-lint.mjs` enforces) |
+| Headline | Word cap in [deck-lint.mjs](../scripts/deck-lint.mjs) |
 | Flow strip | ≤ 5 boxes, ≤ 3 words each, or it wraps |
 | Table | ≤ 8 rows |
 | Grid | ≤ 6 cards. Cards + flow + data strip on one slide is the max |

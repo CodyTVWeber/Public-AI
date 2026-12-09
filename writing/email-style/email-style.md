@@ -62,11 +62,11 @@ Sender Name
 | Do | Avoid |
 |---|---|
 | Warm but business; talk like a person | Legal memo, cold AI, gushing |
-| Greeting + name, straight to purpose | Small talk by default, "hope you're well" |
-| Contractions, plain words | "pursuant", "aforementioned", "leverage", "ensure alignment" |
-| Tag sources lightly: "your Tuesday email", "on the call", "the renewal quote", "your text" | Re-teaching facts reader knows |
+| Greeting + name, straight to purpose | Small talk by default |
+| Contractions, plain words | Corporate and legal filler ([style-guide](references/style-guide.md)) |
+| Tag sources lightly ([style-guide](references/style-guide.md)) | Re-teaching facts the reader knows |
 | Assume recipient shares sender's time zone; omit labels | Time-zone labels on times |
-| Plain close, offer a call | "Please don't hesitate", "as outlined above", stacked softeners |
+| Plain close, offer a call | Stock closes and stacked softeners ([style-guide](references/style-guide.md)) |
 
 ## Content Rules
 

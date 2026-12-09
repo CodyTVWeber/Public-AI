@@ -1,20 +1,6 @@
 # Email style guide
 
-## Structure
-
-1. Header: `**To:**`, `**Cc:**` (omit if none), `**Subject:**`
-2. Greeting with recipient's first name
-3. Purpose: one short sentence, or straight to `1.`
-4. Nested outline, 1-4 layers
-5. Scope: decisions still open or just resolved. Undisputed items stay out.
-6. Close: 1-2 lines, plain, offer a call if useful. Closing and signature per user config.
-
-## "More Outline"
-
-| Means | Does not mean |
-|---|---|
-| Deeper nesting | Longer email or more flat bullets |
-| Hierarchy: decision, terms, caveats | Repeating settled scope for completeness |
+Structure, layers, and what "more outline" means: [email-style](../email-style.md).
 
 ## Source Tags
 

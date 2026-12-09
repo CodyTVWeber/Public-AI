@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { parseArgs } from "node:util";
 import { exitUsage as usage } from "../../../shared/exit-usage.mjs";
+import { parseJson } from "../../../shared/parse-json.mjs";
 import { splitLines } from "../../../shared/split-lines.mjs";
 import { lint } from "./draft-lint-rules.mjs";
 const STRING = "string";
@@ -25,7 +26,7 @@ const DEFAULT_CONFIG_PATH = `${homedir()}/.config/ai-skills/email-style.json`;
 
 function loadConfig(path) {
   try {
-    const data = JSON.parse(readFileSync(path || process.env.AI_SKILLS_EMAIL_CONFIG || DEFAULT_CONFIG_PATH, "utf8"));
+    const data = parseJson(readFileSync(path || process.env.AI_SKILLS_EMAIL_CONFIG || DEFAULT_CONFIG_PATH, "utf8"));
     return data && typeof data === "object" && !Array.isArray(data) ? data : null;
   } catch {
     return null;
