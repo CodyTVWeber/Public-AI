@@ -1,5 +1,7 @@
 {
   "identity": "Your Name",
   "place": "City ST",
-  "printer": "example-printer"
+  "printer": "example-printer",
+  "print": { "options": ["sides=two-sided-long-edge", "fit-to-page"] },
+  "todos": { "adapter": "./fixtures/todos-adapter.mjs" }
 }

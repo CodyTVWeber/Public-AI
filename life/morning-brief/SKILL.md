@@ -16,36 +16,102 @@ One printable daily sheet. Pack scripts own the run: rest-day filter, ICS writer
 - An ICS or CalDAV export that should become `calendar.json`
 - A pin-and-overlay install of this pack on a Linux user session
 
-## Config keys
+## Config schema
 
-Consumer overlay (not this pack) holds identity, coordinates, printer, weekday set, and keyword lists.
+`config-resolve.mjs` is the only mapper. `brief.mjs`, `print.mjs`, `weather.mjs`, and `todos.mjs` read the resolved object. Flat keys and nested `identity.*` keys are aliases of that object. When both a flat key and an identity alias are set, the flat key wins. `identity` as a string is a display name and is not walked for nested keys.
+
+Resolved object:
+
+| Field | Shape |
+|---|---|
+| printer | CUPS/`lp` destination string; empty when missing |
+| lp_options | string list; each item is one `lp -o` value. Empty keeps `-d <printer>` only |
+| coords | `{lat, lon}` numbers, or `null` when missing or not finite |
+| todos_adapter | filesystem path to the to-do adapter; empty when missing |
+
+Input keys that fill those fields (first non-empty list or name wins):
+
+| Resolved | Flat | Nested identity |
+|---|---|---|
+| printer | `printer` string, or `printer.name` when `printer` is an object | `identity.printer` string, or `identity.printer.name` |
+| lp_options | `print.options`, `lp_options`, `printer.lp_options` | `identity.printer.lp_options` |
+| coords | `coords.lat` and `coords.lon` | `identity.wx_lat` and `identity.wx_lon` |
+| todos_adapter | `todos.adapter`, `adapter` | `identity.todos_adapter` |
+
+Other overlay keys:
 
 | Key | Shape |
 |---|---|
 | rest-day | `{weekdays:[0-6], allow_areas, allow_tags, override_tags, allow_keywords, deny_keywords}`. Empty allow lists apply no extra filter |
 | hide_title_patterns | string list. Empty hides nothing |
-| printer | CUPS/`lp` destination |
-| coords | weather adapter; missing writes "Weather unavailable: missing coordinates" and still writes a PDF |
 | calendar | path to `calendar.json` from `calendar-write.mjs` |
 
-Fictional overlay example: `Your Name`, `City ST`, printer `example-printer`.
+Missing coords writes "Weather unavailable: missing coordinates" and still writes a PDF.
+
+Fictional overlay: `Your Name`, `City ST`, printer `example-printer`, coords `0, 0`. Nested form:
+
+```json
+{
+  "identity": {
+    "printer": "example-printer",
+    "wx_lat": 0,
+    "wx_lon": 0
+  },
+  "print": { "options": ["sides=two-sided-long-edge", "fit-to-page"] }
+}
+```
+
+Flat form: [`examples/config.json`](examples/config.json).
+
+## To-do adapter
+
+`--source adapter` loads a consumer ESM module through `import()`. Live adapters and secrets stay out of this pack. Example module: [`fixtures/todos-adapter.mjs`](fixtures/todos-adapter.mjs).
+
+Path, first non-empty wins:
+
+1. `--adapter FILE` (filesystem path, resolved from the process cwd)
+2. resolved `todos_adapter` (`todos.adapter`, `adapter`, or `identity.todos_adapter`)
+
+Missing path: stderr `todos: missing adapter path`, exit 1.
+
+| Piece | Contract |
+|---|---|
+| Format | ESM (`.mjs` or any path `import()` can load as a file URL) |
+| Export | `listOpenTodos` |
+| Signature | `listOpenTodos(ctx) → Todo[] \| Promise<Todo[]>` |
+| `ctx` | `{ config, date }`. `config` is the consumer JSON object (empty object when omitted). `date` is the CLI `--date` (`YYYY-MM-DD`) or omitted |
+| `Todo` | `{ id, text, notes, tags, completed, area? }`. `tags` is a string list. `notes` is a string. `completed` is a boolean. `area` is an optional rest-day matcher |
+
+The pack does not drop `completed: true` items; the adapter returns the list the rest-day filter sees.
+
+Error behavior (CLI stderr, exit 1; inner messages and stacks stay off stderr):
+
+| Case | Message |
+|---|---|
+| Path missing | `todos: missing adapter path` |
+| `import()` fails | `todos: adapter failed to load` |
+| `listOpenTodos` is not a function | `todos: adapter must export listOpenTodos` |
+| Adapter throws | `todos: adapter failed` |
+| Return value is not an array | `todos: adapter must return an array` |
 
 ## Commands
 
 ```text
 node calendar-write.mjs --ics FILE --out calendar.json
 node brief.mjs --source fixture --no-print --out FILE [--date YYYY-MM-DD] [--rest-day FILE]
+node brief.mjs --source adapter --adapter FILE --no-print --out FILE [--date YYYY-MM-DD]
+node brief.mjs --source adapter --config FILE --no-print --out FILE
 ./deploy.sh --pin FILE --repo DIR --deploy DIR --config FILE
 ./check.sh --pin FILE --repo DIR --deploy DIR --config FILE --rest-day FILE
 ```
 
-`--source fixture` is the test seam. `--source adapter` expects a consumer to-do adapter `{id,text,notes,tags,completed}`. Live adapters and secrets stay out of this pack.
+`--source fixture` is the test seam. `--source adapter` uses the contract above.
 
 `calendar-write.mjs` reads ICS text only. It sets `recurring: true` when `RRULE` or `RECURRENCE-ID` is present and omits `recurring` otherwise. It does not expand RRULE.
 
 `hide-recurring.mjs` drops a timed event when a pattern matches as a whole word at the end of the title (case-insensitive) and `recurring` is not `false`. All-day events stay. Omitting `--hide` hides nothing. The brief CLI calls this module after it loads `calendar.json`.
 
-Print is CUPS/`lp` from config. Absent printer without `--no-print` exits nonzero. Tests use `--no-print`.
+Print is CUPS/`lp` `-d <printer>` plus one `-o` per `lp_options` entry. Absent printer without `--no-print` exits nonzero. Tests use `--no-print`.
 
 ## Deploy and check
 

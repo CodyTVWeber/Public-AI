@@ -1,10 +1,12 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { resolveConfig } from "./config-resolve.mjs";
 
 export async function loadWeather(ctx) {
   if (ctx.source === "fixture") return readFixture(ctx.pack);
-  if (!validCoords(ctx.config?.coords)) return missingCoords();
-  return liveWeather(ctx.config.coords, ctx.fetch);
+  const coords = resolveConfig(ctx.config).coords;
+  if (!coords) return missingCoords();
+  return liveWeather(coords, ctx.fetch);
 }
 
 function readFixture(pack) {
@@ -34,13 +36,6 @@ function weatherUrl(coords) {
   const lat = encodeURIComponent(coords.lat);
   const lon = encodeURIComponent(coords.lon);
   return `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m&temperature_unit=fahrenheit`;
-}
-
-function validCoords(coords) {
-  if (!coords) return false;
-  const lat = Number(coords.lat);
-  const lon = Number(coords.lon);
-  return Number.isFinite(lat) && Number.isFinite(lon);
 }
 
 function missingCoords() {

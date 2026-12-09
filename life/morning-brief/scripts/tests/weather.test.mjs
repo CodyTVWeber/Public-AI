@@ -31,6 +31,17 @@ describe("loadWeather", () => {
     assert.equal(w.summary, MISSING);
   });
 
+  test("identity wx_lat/wx_lon request the forecast", async () => {
+    const fetch = okFetch({ current: { temperature_2m: 54 } });
+    const w = await loadWeather({
+      source: "adapter",
+      config: { identity: { wx_lat: 0, wx_lon: 0 } },
+      fetch,
+    });
+    assert.match(fetch.last.url, /latitude=0/);
+    assert.equal(w.summary, "54 F");
+  });
+
   test("invalid lat/lon keep the coordinates note", async () => {
     const w = await loadWeather({ source: "adapter", config: { coords: { lat: "x", lon: 1 } }, fetch: okFetch({}) });
     assert.equal(w.summary, MISSING);

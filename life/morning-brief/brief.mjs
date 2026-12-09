@@ -4,6 +4,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { exitUsage as usage } from "../../shared/exit-usage.mjs";
+import { resolveConfig } from "./config-resolve.mjs";
 import { hideRecurring, loadHideConfig } from "./hide-recurring.mjs";
 import { printPdf } from "./print.mjs";
 import { renderBrief } from "./render.mjs";
@@ -11,10 +12,10 @@ import { filterTodos, loadRestDay } from "./rest-day.mjs";
 import { loadTodos } from "./todos.mjs";
 import { loadWeather } from "./weather.mjs";
 
-const DESCRIPTION = `Usage: brief.mjs --out FILE [--date YYYY-MM-DD] [--no-print] [--rest-day FILE] [--source fixture|adapter]
+const DESCRIPTION = `Usage: brief.mjs --out FILE [--date YYYY-MM-DD] [--no-print] [--rest-day FILE] [--source fixture|adapter] [--adapter FILE]
 Write a morning brief PDF from to-dos, weather, and calendar.json.
 Fixture source is the test seam. Print uses CUPS/lp from config.printer.
-Exit: 0 ok, 1 print error, 2 usage.`;
+Exit: 0 ok, 1 print or adapter error, 2 usage.`;
 
 const PACK = dirname(fileURLToPath(import.meta.url));
 
@@ -27,14 +28,14 @@ async function main() {
   if (!values.out) usage("--out is required");
   const source = values.source ?? "fixture";
   const date = values.date ?? isoToday();
-  const config = loadConfig(values.config);
+  const config = resolveConfig(loadConfig(values.config));
   const model = await buildModel({ source, date, values, config });
   renderBrief(values.out, model);
-  if (!values["no-print"]) printPdf(values.out, config.printer);
+  if (!values["no-print"]) printPdf(values.out, config);
 }
 
 async function buildModel(job) {
-  const todos = loadTodos(job.source, PACK);
+  const todos = await readTodos(job);
   if (!todos) usage("--source must be fixture or adapter");
   const restPath = job.values[REST_DAY];
   const profile = restPath ? loadRestDay(restPath) : null;
@@ -94,6 +95,29 @@ function loadConfig(path) {
   }
 }
 
+async function readTodos(job) {
+  try {
+    return await loadTodos(todoJob(job));
+  } catch (err) {
+    failTodos(err);
+  }
+}
+
+function todoJob(job) {
+  return {
+    source: job.source,
+    pack: PACK,
+    adapter: job.values.adapter,
+    config: job.config,
+    date: job.date,
+  };
+}
+
+function failTodos(err) {
+  process.stderr.write(`${err.message}\n`);
+  process.exit(1);
+}
+
 function failConfig() {
   process.stderr.write("brief: config is not JSON\n");
   process.exit(1);
@@ -115,6 +139,7 @@ function readArgv() {
       "no-print": { type: "boolean" },
       [REST_DAY]: strFlag(),
       source: strFlag(),
+      adapter: strFlag(),
       config: strFlag(),
       calendar: strFlag(),
       hide: strFlag(),
