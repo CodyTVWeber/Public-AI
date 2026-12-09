@@ -38,6 +38,10 @@ Time goes to builds, captures, app starts, and idle sleeps, not gates. Never idl
 
 User says verify is taking too long: cut to the steps still needed and keep going. Never stop or discard the running worker. A conditional ("if it takes too long") is not a skip.
 
+## Lead hand-off
+
+Lead hands verify to a worker with a one-line brief (plan path, branch, MR number, kinds). Lead does not read this skill or tell the worker to read it first; the worker's first tool call is the "after" build (Fast path).
+
 ## Assemble, do not author
 
 1. `scripts/check-pyramid.sh <plan.md>`
