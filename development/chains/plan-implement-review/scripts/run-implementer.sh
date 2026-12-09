@@ -51,7 +51,9 @@ init_state() {
   [[ ! -f "$state_dir/state.json" ]] || return 0
   local topic
   topic="$(basename "$state_dir")"
-  "$state" init --topic "${topic#pir-}" --state-root "$state_dir" --max-rounds "${PIR_MAX_ROUNDS:-3}" >/dev/null
+  local cap
+  cap="${PIR_MAX_ROUNDS:-$("$here/plan-implement-review_defaults.sh" --max-rounds)}"
+  "$state" init --topic "${topic#pir-}" --state-root "$state_dir" --max-rounds "$cap" >/dev/null
 }
 
 count_round() {

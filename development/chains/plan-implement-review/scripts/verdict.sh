@@ -1,13 +1,18 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+defaults="$here/plan-implement-review_defaults.sh"
+
 usage() {
   cat >&2 <<'USAGE'
-Usage: verdict.sh --round N --max M --blocking K [--regression passed|failed|skipped|pending] [--phase review|gate|verify]
+Usage: verdict.sh --round N --blocking K [--max M] [--count N] [--regression passed|failed|skipped|pending] [--phase review|gate|verify]
   Pure routing function; prints {"next": ..., "reason": ...} on stdout.
   --round N        implement attempts used so far (0 = implementer not finished yet).
                    Phase verify: extra implement/review rounds already used (0 = none yet)
-  --max M          max implement attempts. Phase verify: max extra rounds (default 3)
+  --max M          max implement attempts. Phase verify: max extra rounds.
+                   Omitted: plan-implement-review_defaults.sh (--count when given)
+  --count N        criteria-list size; used only when --max is omitted
   --blocking K     blocking findings from the review. Phase verify: product-wrong findings
   --regression S   gate result (phase gate only; pending = still running)
   --phase P        review (default): just reviewed. gate: regression gate just ran.
@@ -27,6 +32,7 @@ die() { echo "verdict: $*" >&2; usage; exit 2; }
 
 round=""
 max=""
+count=""
 blocking=""
 regression="pending"
 phase="review"
@@ -35,6 +41,7 @@ while [[ $# -gt 0 ]]; do
     -h|--help) usage; exit 0 ;;
     --round) [[ $# -ge 2 ]] || die "--round needs a value"; round="$2"; shift 2 ;;
     --max) [[ $# -ge 2 ]] || die "--max needs a value"; max="$2"; shift 2 ;;
+    --count) [[ $# -ge 2 ]] || die "--count needs a value"; count="$2"; shift 2 ;;
     --blocking) [[ $# -ge 2 ]] || die "--blocking needs a value"; blocking="$2"; shift 2 ;;
     --regression) [[ $# -ge 2 ]] || die "--regression needs a value"; regression="$2"; shift 2 ;;
     --phase) [[ $# -ge 2 ]] || die "--phase needs a value"; phase="$2"; shift 2 ;;
@@ -43,6 +50,14 @@ while [[ $# -gt 0 ]]; do
 done
 
 [[ "$round" =~ ^[0-9]+$ ]] || die "--round must be a non-negative integer"
+if [[ -z "$max" ]]; then
+  if [[ -n "$count" ]]; then
+    [[ "$count" =~ ^[0-9]+$ ]] || die "--count must be a non-negative integer"
+    max="$("$defaults" --max-rounds --count "$count")"
+  else
+    max="$("$defaults" --max-rounds)"
+  fi
+fi
 [[ "$max" =~ ^[1-9][0-9]*$ ]] || die "--max must be a positive integer"
 [[ "$blocking" =~ ^[0-9]+$ ]] || die "--blocking must be a non-negative integer"
 case "$regression" in passed|failed|skipped|pending) ;; *) die "bad --regression: $regression" ;; esac

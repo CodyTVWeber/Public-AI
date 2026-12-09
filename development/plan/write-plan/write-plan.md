@@ -86,6 +86,7 @@ Before writing any plan file, leave the current feature branch and start clean. 
   - Design (UI work): design system, Design source of truth, prototypes
   - Bug (bug task: link the writeup; [bug-repro](../../../shared/bug-repro.md); never paste the seven sections)
   - Monitoring plan (monitored runs; §1a)
+  - Criteria (when a list exists; §1d)
   - Verification (top-of-pyramid: system + api only; §1b)
   - Out of scope
 - Grep or confirm every file, symbol, table, or route named. Unsure → say so in the plan. Never invent paths
@@ -134,6 +135,18 @@ Cut the work into conceptual slices here, before code. [`implement`](../../build
 - Each slice = one commit- or MR-sized unit. Order safest first ([Stacks](../../../shared/small-mrs.md#stacks-one-ticket-safest-first)); `Depends on` fixes the order
 - Small work: one row
 
+## 1d. Criteria
+
+Work that arrives with a list of criteria (contract terms, RFP requirements, client asks, acceptance criteria): a **Criteria** table. Rule: [criteria-list](../../../shared/criteria-list.md). `development/plan/write-plan/scripts/write-plan_check-criteria.sh <plan>` exits 0.
+
+| Column | Content |
+| --- | --- |
+| Id | `AC-n` from align, or `C-n` |
+| Criterion | The item, one row each |
+| Change | Slice or step that fulfills it |
+
+Skip line (exact): `No criteria list: table skipped.` Every incoming item is a row. Align `AC-n` ids reuse those ids.
+
 ## 2. Commit, push, PR
 
 1. Confirm still on the plan branch from §0 (base = `origin/main`, only plan commits). If an **open PR already exists for this topic/plan**, prefer that PR's **head branch** (checkout + push there) over a brand-new branch
@@ -152,7 +165,8 @@ Plan builder inside `/plan-implement-review`:
 
 1. Run this skill fully (fresh main → file + draft PR)
 2. Write `/tmp/pir-<topic>/state.json`: `plan_path`, `plan_branch`, `plan_pr`, `topic`
-3. Hand off to implement. Do not implement unless user said plan-only is false (full loop)
+3. `write-plan_check-criteria.sh` → count and `max_rounds`. PIR sets state from that unless `max-rounds=` was explicit
+4. Hand off to implement. Do not implement unless user said plan-only is false (full loop)
 
 `plan-builder=self`: orchestrator agent runs these steps itself. `plan-builder=<profile-id>`: spawn that profile with this file as instructions + user task.
 
@@ -173,6 +187,7 @@ Plan builder inside `/plan-implement-review`:
 - Monitored run with no Monitoring plan, or baseline first captured after the deploy
 - Leaving agreed architecture facts only in the uncommitted align dir
 - Planning a bug with no writeup link, or pasting the seven sections into the plan
+- Criteria list with no Criteria table, or a table that drops an item
 
 ## Related
 

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -uo pipefail
 S="$(cd "$(dirname "$0")/.." && pwd)/pir-args.sh"
+D="$(cd "$(dirname "$0")/.." && pwd)/plan-implement-review_defaults.sh"
 pass=0
 fail=0
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/eq.sh"
@@ -10,7 +11,9 @@ field() { jq -c "$1" <<<"$out"; }
 run ""
 eq "empty rc" "$rc" 0
 eq "default phases" "$(field .phases)" '["plan","implement","review","verify","watch"]'
-eq "default max" "$(field .max_rounds)" 3
+eq "default max" "$(field .max_rounds)" "$("$D" --max-rounds)"
+eq "default explicit false" "$(field .max_rounds_explicit)" false
+eq "default criteria_count" "$(field .criteria_count)" null
 eq "default ticket" "$(field .ticket)" null
 eq "default task" "$(field .task)" '""'
 eq "default fix_comments" "$(field .fix_comments)" '"simple"'
@@ -23,7 +26,21 @@ eq "no_plan" "$(field .no_plan)" true
 eq "implementer" "$(field .implementer)" '"cheap-model"'
 eq "fix_comments" "$(field .fix_comments)" '"yes"'
 eq "max_rounds" "$(field .max_rounds)" 2
+eq "max explicit" "$(field .max_rounds_explicit)" true
 eq "task" "$(field .task)" '"add a retry to the client"'
+
+run "x criteria-count=6"
+eq "count 6 max" "$(field .max_rounds)" "$("$D" --max-rounds --count 6)"
+eq "count 6 large off" "$(field .max_rounds_explicit)" false
+eq "count 6 value" "$(field .criteria_count)" 6
+run "x criteria-count=7"
+eq "count 7 max" "$(field .max_rounds)" "$("$D" --max-rounds --count 7)"
+eq "count 7 value" "$(field .criteria_count)" 7
+run "x criteria-count=9 max-rounds=2"
+eq "explicit beats count" "$(field .max_rounds)" 2
+eq "explicit with count" "$(field .max_rounds_explicit)" true
+run "x criteria-count=abc"
+eq "bad count rc" "$rc" 2
 
 for pair in "pi:plan,implement" "plan-implement:plan,implement" "implement-review:implement,review" \
   "vw:verify,watch" "rw:review,watch" "review-watch:review,watch" "pir:plan,implement,review" \

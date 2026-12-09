@@ -10,7 +10,7 @@ One stage of [review](../review/review.md). Findings: format per [review](../rev
 
 ## Check
 
-- Each acceptance criterion → code that satisfies it
+- Each acceptance criterion → code that satisfies it. Criteria table ([criteria-list](../../../shared/criteria-list.md)): the cited Change is in the diff and fulfills the item. Unmet = bug
 - Control flow, conditions, off-by-one, ordering, state transitions, return values correct
 - Names match behavior. One definition per business rule ([clean-code](../../../shared/clean-code.md))
 - Changed signatures, defaults, shared helpers: every caller still holds

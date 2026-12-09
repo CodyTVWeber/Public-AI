@@ -1,6 +1,6 @@
 # plan-implement-review
 
-Intended flow: plan, then implement, then review. The skill file is that pointer. These scripts are helpers the station skills call (`implement`, `review`, `watch`, `verify-change`).
+Intended flow: plan, then implement, then review. The skill file is that pointer. These scripts are helpers the station skills call (`implement`, `review`, `watch`, `verify-change`). Round caps: `scripts/plan-implement-review_defaults.sh` ([criteria-list](../../../shared/criteria-list.md)).
 
 ## Install
 
@@ -10,6 +10,7 @@ Install: link this folder into your agent's skills dir ([vendor paths](../../../
 
 - `/plan-implement-review`
 - `phases=` any subset or order of align, ticket, plan, implement, review, verify, watch, deploy, monitor
+- `criteria-count=N` / `max-rounds=N`: `pir-args.sh` (defaults script; explicit `max-rounds=` wins)
 
 ## Files
 
@@ -19,6 +20,7 @@ Install: link this folder into your agent's skills dir ([vendor paths](../../../
 | `references/implementers.md` | Tiers, host adapters, script profiles, selection, resume |
 | `references/implementer-profiles.psv` | Script profile data: CLI templates, model, effort per profile id and tier |
 | `references/tracker-comments.md` | Shared tracker progress-comment format (Plan / Implement rN / Review rN) |
+| `scripts/plan-implement-review_defaults.sh` | Round caps and large-criteria threshold (only source) |
 | `scripts/run-implementer.sh` | CLI **fallback** launch/resume (tier or profile id) |
 | `scripts/lib-profiles.sh` | Profile and CLI-template resolution for `run-implementer.sh` |
 | `scripts/lib-forge.sh` | Shared helpers sourced by the forge scripts below |

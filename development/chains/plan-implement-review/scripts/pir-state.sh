@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+defaults="$here/plan-implement-review_defaults.sh"
+
 usage() {
   cat >&2 <<'USAGE'
 Usage: pir-state.sh <cmd> [--topic T] [--state-root DIR] [args]
@@ -21,7 +24,7 @@ Keys: topic plan_path plan_branch plan_pr feat_branch implement_pr implementer_i
       phases started_phases: comma lists of align|ticket|plan|implement|review|verify|watch|deploy|monitor
       (phases = the run's phases from pir-args; started_phases grows via start)
       forever_original forever_confirmed: yes|no, default no; both yes = unbounded loops allowed (status forever_ok)
-      max_verify_rounds defaults to 3 (extra implement/review cycles after verify fails)
+      max_verify_rounds from plan-implement-review_defaults.sh (extra implement/review cycles after verify fails)
 State root defaults to /tmp/pir-<topic>; state file is <root>/state.json.
 --topic is required for init and for any command without --state-root.
 Exit: 0 ok, 2 usage, 3 precondition (missing state, exists, rounds exhausted)
@@ -70,7 +73,7 @@ esac
 
 topic=""
 root=""
-max_rounds=3
+max_rounds=""
 force=false
 rest=()
 while [[ $# -gt 0 ]]; do
@@ -99,7 +102,9 @@ bump_round() {
   require_state
   acquire_lock
   n="$(jq -r --arg k "$key" '.[$k] // 0' "$file")"
-  max="$(jq -r --arg k "$maxkey" '.[$k] // 3' "$file")"
+  fb="$("$defaults" --max-rounds)"
+  [[ "$maxkey" == max_verify_rounds ]] && fb="$("$defaults" --verify-rounds)"
+  max="$(jq -r --arg k "$maxkey" --argjson d "$fb" '.[$k] // $d' "$file")"
   if (( n >= max )); then
     echo "pir-state: $key exhausted ($n/$max); hand off, no extra round" >&2
     exit 3
@@ -133,19 +138,21 @@ write_state() {
 case "$cmd" in
   init)
     [[ -n "$topic" ]] || die "init needs --topic"
+    [[ -n "$max_rounds" ]] || max_rounds="$("$defaults" --max-rounds)"
     [[ "$max_rounds" =~ ^[1-9][0-9]*$ ]] || die "bad --max-rounds: $max_rounds"
     mkdir -p "$root"
     acquire_lock
     if [[ -f "$file" && "$force" != true ]]; then
       die "state exists: $file (use get, or --force to reset)" 3
     fi
-    write_state "$(jq -n --arg topic "$topic" --argjson max "$max_rounds" '{
+    write_state "$(jq -n --arg topic "$topic" --argjson max "$max_rounds" \
+      --argjson vmax "$("$defaults" --verify-rounds)" '{
       topic: $topic, plan_path: null, plan_branch: null, plan_pr: null,
       feat_branch: null, implement_pr: null, implementer_id: null,
       session_id: null, subagent_id: null, reasoning_effort: null,
       atdd_implementer_id: null, atdd_session_id: null, atdd_subagent_id: null,
       script_implementer_id: null, script_session_id: null, script_subagent_id: null,
-      round: 0, max_rounds: $max, verify_round: 0, max_verify_rounds: 3,
+      round: 0, max_rounds: $max, verify_round: 0, max_verify_rounds: $vmax,
       regression_command: null, regression_status: "pending",
       phases: null, started_phases: null,
       forever_original: "no", forever_confirmed: "no"
