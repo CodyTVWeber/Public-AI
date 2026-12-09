@@ -2,17 +2,17 @@
 
 Date: 2026-12-07
 **Branch:** `cursor/morning-brief-calendar-28bd`
-**Status:** planned
+**Status:** implementing
 
 ## Context
 
-Align skipped: `assess.sh` size small, vagueness low, `suggest_align` false. The owner named the seam, the privacy split, deploy/check, pin, and cutover constraint. Remaining owner decisions sit at the end.
+Align skipped: `assess.sh` size small, vagueness low, `suggest_align` false. The owner named the seam, the privacy split, deploy/check, pin, and cutover constraint. Owner locked Owner decisions 1–19 as the listed defaults (`Do the plan`). Skip scores in this change (decision 4).
 
-Read from: `origin/main` `05b5e46fbe1e138ed842618bed383a18083b9872`. Private consumer read for structure only; none of its household content is copied here.
+Read from: `origin/main` after merge into this branch. Private consumer read for structure only; none of its household content is copied here.
 
 Lead: project AI per repo. This pack owns the generic tool. The consumer repo (separate agent) owns config, pin, and device deploy.
 
-The morning-brief plan and the process floor in [muscles-and-skeleton](../../../../shared/muscles-and-skeleton.md) are on `main`. This change adds two slices only: ICS/CalDAV writer and hide-recurring filter. No tool code until the owner OKs these slices.
+The process floor in [muscles-and-skeleton](../../../../shared/muscles-and-skeleton.md) is on `main`. This change implements the pack slices except scores and except consumer-repo work.
 
 The calendar adapter reads a file. A consumer routine prompt writes that file. Pack scripts replace that prompt: an ICS/CalDAV writer, then a config-driven hide filter before render.
 
@@ -111,7 +111,7 @@ Pack never starts a service. The existing user timer stays enabled. Cutover is a
 
 ## Slices
 
-Later PRs, after owner OK. This PR does not implement them.
+This change implements the pack slices below except scores. Consumer steps stay out of this repo.
 
 | Name | Concept | Est. size | Depends on | Owned paths |
 | --- | --- | --- | --- | --- |
@@ -131,7 +131,7 @@ Safest first: rest-day, then cal-write, then hide-recurring (pure, empty config 
 ### This PR
 
 1. Process floor is on `main`. Do not re-land it.
-2. Add cal-write and hide-recurring to this plan. No `life/morning-brief/` code.
+2. Implement rest-day, cal-write, hide-recurring, cli-pdf, layout, deploy-check, and skill. Skip scores. Skip consumer-repo steps.
 
 ### rest-day
 
@@ -245,7 +245,7 @@ Rollback: restore the previous unit file from the deploy backup suffix; `daemon-
 
 ## Out of scope
 
-- Tool code in this PR
+- Scores / placement engine (decision 4; later slice)
 - Consumer-repo edits (other agent)
 - Hand edits on the device
 - Household names, rest-day lists, schedule, printer, coords, layout preferences, calendar or to-do data in this pack
@@ -257,7 +257,7 @@ Rollback: restore the previous unit file from the deploy backup suffix; `daemon-
 
 ## Owner decisions
 
-Confirm or replace each default before implement.
+Locked as the listed defaults.
 
 | # | Question | Default in this plan | Alternative |
 | --- | --- | --- | --- |
