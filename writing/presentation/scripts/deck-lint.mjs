@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
-import { splitSlides, stripMarkup } from "./deck-parse.mjs";
+import { finding, parseSlide, splitSlides } from "./deck-parse.mjs";
 
 const MAX_HEADLINE_WORDS = 8;
+const PAGE_SLIDE = { number: 0 };
 const PLACEHOLDER = /\{\{[A-Z][A-Z0-9_]*\}\}|\[[^\]\d\[][^\]\[]*\]/;
 const NAV_REQUIRED = ["keydown", "requestFullscreen", "location.hash", "dataset.notes"];
 
@@ -24,14 +25,14 @@ function main(args) {
 
 export function lintDeck(html) {
   const slides = splitSlides(html);
-  if (slides.length === 0) return [{ slide: 0, rule: "no-slides", text: "no section.slide found" }];
+  if (slides.length === 0) return [finding(PAGE_SLIDE, "no-slides", "no section.slide found")];
   const perSlide = slides.flatMap((slide, index) => slideFindings(slide, index + 1));
   return [...perSlide, ...pageFindings(html)];
 }
 
 function pageFindings(html) {
   const found = [];
-  const add = (rule, text) => found.push({ slide: 0, rule, text });
+  const add = (rule, text) => found.push(finding(PAGE_SLIDE, rule, text));
   const scripts = (html.match(/<script[\s>]/g) || []).length;
   const closes = (html.match(/<\/script\s*>/g) || []).length;
   if (scripts !== closes) add("script-balance", `${scripts} open, ${closes} close`);
@@ -42,25 +43,19 @@ function pageFindings(html) {
   return found;
 }
 
-function slideFindings(slide, number) {
+function slideFindings(html, number) {
+  const slide = parseSlide(html, number);
   const found = [];
-  const add = (rule, text) => found.push({ slide: number, rule, text });
-  const placeholder = slide.match(PLACEHOLDER);
+  const add = (rule, text) => found.push(finding(slide, rule, text));
+  const placeholder = html.match(PLACEHOLDER);
   if (placeholder) add("placeholder", placeholder[0]);
-  const words = headlineWords(slide);
+  const words = slide.headline ? slide.headline.split(" ").length : 0;
   if (words > MAX_HEADLINE_WORDS) add("headline-long", `${words} words`);
-  if (!/data-notes="[^"]+"/.test(slide)) add("notes-missing", "no data-notes");
-  const hasData = /<table|class="datum"/.test(slide);
-  const sourced = /class="src"|data-notes="[^"]*(source|illustrative)/i.test(slide);
+  if (!/data-notes="[^"]+"/.test(html)) add("notes-missing", "no data-notes");
+  const hasData = /<table|class="datum"/.test(html);
+  const sourced = /class="src"|data-notes="[^"]*(source|illustrative)/i.test(html);
   if (hasData && !sourced) add("data-source", "data without source line or notes");
   return found;
-}
-
-function headlineWords(slide) {
-  const heading = slide.match(/<h[12][^>]*>([\s\S]*?)<\/h[12]>/);
-  if (!heading) return 0;
-  const text = stripMarkup(heading[1].replace(/<small[\s\S]*?<\/small>/g, ""));
-  return text ? text.split(" ").length : 0;
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) process.exit(main(process.argv.slice(2)));
