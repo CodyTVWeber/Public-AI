@@ -10,6 +10,7 @@ Fewest tokens that still pick the correct action. Accuracy does not excuse lengt
 - Cut test: delete a line; if no decision changes, keep it deleted. Shorter words; never pad to a count, never cut real information to hit one
 - Imperatives ("Run X", "Never Y"); why only when it changes a decision
 - Symbols fine (`→ · ≤ ≥ ✓ ✗`); abbreviate only if standard (`PR`, `CI`); never `snap` for snapshot (names, output, prose; `*.snap` files exempt; as a command name it prompts: [avoid-approval-commands](avoid-approval-commands.md)); no ASCII art, banners, emoji
+- UI marks (circles, boxes, badges): `go` green (next/good), `warn` orange (caution), `issue` red (problem). Default `go`
 
 ## Thinking (model only)
 

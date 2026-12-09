@@ -27,6 +27,7 @@ Every skill in this pack, one class. Classes come from `repo/setup-repo/assets/s
 | `email-style` | other | Plain, scannable outbound email |
 | `event-prep` | other | Work backward from an event start |
 | `explain-code` | other | Animated HTML for a hard bug or path |
+| `explain-steps` | other | Illustrated step-by-step explainer PDF for a non-technical person |
 | `feedback` | other | Peer-feedback review plus anonymous reply draft |
 | `implement` | core | Build the plan and open the PR |
 | `implement-review` | aliases | Implement, then review |
@@ -113,6 +114,7 @@ A bundle cuts across domains and classes; its members keep their own class. Memb
 | Kind | Members |
 | --- | --- |
 | Skills, writing | [email-style](writing/email-style/SKILL.md) · [feedback](writing/feedback/SKILL.md) · [outline-output](writing/outline-output/SKILL.md) · [presentation](writing/presentation/SKILL.md) · [process-recording](writing/process-recording/SKILL.md) |
+| Skills, understand | [explain-steps](understand/explain-steps/SKILL.md) |
 | Skills, life | [calendar-facts](life/calendar-facts/SKILL.md) · [event-prep](life/event-prep/SKILL.md) · [payments](life/payments/SKILL.md) · [weekend-list](life/weekend-list/SKILL.md) · [inbox-triage](life/inbox-triage/SKILL.md) · [morning-brief](life/morning-brief/SKILL.md) |
 | Rules (installed by the `rules` feature) | [teaching-mode](../rules/conversation/teaching-mode.md) · [external-system-writes](../rules/conversation/external-system-writes.md) · [density](../rules/density.md) · [outline-hierarchy](../rules/outline-hierarchy.md) · [frustration-fix-agent](../rules/frustration-fix-agent.md) |
 | Hooks | None |
