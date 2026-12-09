@@ -194,6 +194,11 @@ out="$("$tool" "$TMPROOT/mermonly.md")"; rc=$?
 assert_rc "mermaid fence is not stdout" 1 $rc
 assert_contains "mermaid is not stdout" "$(printf '%s' "$out" | jq -r '.missing | join(" ")')" "stdout fence"
 
+awk '/^## Proof/{p=1} /^## Try it/{p=0} p && /^```/ && !d {print; print "FAIL: 1 check"; print "1 FAIL"; d=1; next} 1' "$body" > "$TMPROOT/failproof.md"
+out="$("$tool" "$TMPROOT/failproof.md")"; rc=$?
+assert_rc "Proof output with FAIL fails" 1 $rc
+assert_contains "failing proof message" "$(printf '%s' "$out" | jq -r '.missing | join(" ")')" "failing run"
+
 try_body() {
   REPL="$1" awk '/^## Try it$/{print; print ""; print ENVIRON["REPL"]; print ""; skip=1; next} /^## /{skip=0} !skip' "$body" > "$TMPROOT/try.md"
   "$tool" "$TMPROOT/try.md"

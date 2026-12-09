@@ -18,7 +18,7 @@ Orchestrator drives one turn of the flywheel. Each stage is its own skill. Stage
 | D Fix | `implement` again | Same implementer, resumed with `review-roundN.md` |
 | E Gate | `development/chains/plan-implement-review/scripts/regression-gate.sh` (`review` §4) | Orchestrator |
 | V Verify | `verify-change` (alias `verify`) | Orchestrator |
-| F Watch | `watch` | Orchestrator, self-paced. Pre-merge only: PR pipeline and review threads; ends at merged or closed |
+| F Watch | `watch` | Orchestrator, self-paced. Pre-merge only: PR pipeline and review threads; ends at merged or closed (a stack advances to the next MR: [watch §Stack](../../ship/watch/watch.md#stack)) |
 | G Deploy | `deploy` | Orchestrator, self-paced, read-only. Post-merge: merge → default-branch pipeline → release/deploy to PROD |
 | H Monitor | `monitor` | Orchestrator, self-paced, read-only, starts after `deploy` proves the change is live in PROD |
 
@@ -138,11 +138,11 @@ If the product is wrong (proof shows a failure, or a runtime change with no evid
 
 Pre-merge only: PR pipeline and review threads. Stops at merged or closed; never claims a deploy.
 
-Behind base or conflicts: `development/chains/plan-implement-review/scripts/integrate-plan.sh origin/<base>`; run its `command` only when strategy is merge or the user said so; rebase always asks first. Stacked branch: merge the parent into the child. Parent squash-merged: `stack-after-squash.sh --parent-ref <parent PR head ref>` (merge, never rebase; where the default holds only the squashed parent, a per-hunk 3-way merge keeps the child's own lines and takes parent fixes made after the child merged it; re-deletes the child's deletions; fails when files beyond the child's differ from the default). Stack: `integrate-plan.sh` reads it from the forge via `stack-discover.sh` (pass `--stack b1,b2,...` only to override); plans only the bottom N (default 3); the rest come back as `deferred`, left alone (deep stacks burn tokens; the parent merges up when the lower MRs land).
+Behind base or conflicts: `development/chains/plan-implement-review/scripts/integrate-plan.sh origin/<base>`; always merge: run its merge `command` (merge commit, never rebase, never force-push) without asking, re-run the regression gate, then plain push the branch; real conflicts: implementer resolves the obvious (target's side for removed code, keep both for independent edits), asks on design calls. Stacked branch: merge the parent into the child. Parent squash-merged: `stack-after-squash.sh --parent-ref <parent PR head ref>` (merge, never rebase; where the default holds only the squashed parent, a per-hunk 3-way merge keeps the child's own lines and takes parent fixes made after the child merged it; re-deletes the child's deletions; fails when files beyond the child's differ from the default). Stack: `integrate-plan.sh` reads it from the forge via `stack-discover.sh` (pass `--stack b1,b2,...` only to override); plans only the bottom N (default 3); the rest come back as `deferred`, left alone (deep stacks burn tokens; the parent merges up when the lower MRs land).
 
 Interim note first (URL, gate result, evidence summary). Then run `watch <n>` with `fix-comments` (default `simple`: auto-fix simple review comments and resolve their threads after the reply; hard ones are asked on their thread, [Hard flow](../../ship/watch/references/comment-triage.md#hard-flow)) and `max-time`. Final report held until last phase run stops or hands off.
 
-**Overlap with V.** Order stays verify → watch, but watch may start while verify is still running: pre-merge pipeline and threads are independent of proof. Only watch tasks overlap. Marking ready for review or merging still needs V done (`done` from `verdict.sh --phase verify`); `watch` itself never merges or marks ready. Verify pushes during overlap are ordinary pushes the watch tick sees. Run is not complete until both stop.
+**Overlap with V.** Order stays verify → watch, but watch may start while verify is still running: pre-merge pipeline and threads are independent of proof. Only watch tasks overlap; in a stack, MR k's watch overlaps MRs above it ([stack](#stack-of-prs)). Marking ready for review or merging still needs V done (`done` from `verdict.sh --phase verify`); `watch` itself never merges or marks ready. Verify pushes during overlap are ordinary pushes the watch tick sees. Run is not complete until both stop.
 
 ## G. Deploy
 
@@ -164,15 +164,16 @@ Run `monitor` with `window=` (default `1h`, always ends) and `cadence=` (default
 
 ## Stack of PRs
 
-- One worker per PR. It owns conflicts, verify, and watch end to end; the lead resumes it per PR, never a fresh worker per step
+- One worker per PR owns conflicts and verify; the lead resumes it per PR, never a fresh worker per step
 - Brief line: "you are the one worker for this PR; do the whole job; do not ask for a further split"
-- `vw` on a PR = verify, then watch, same worker. Watch ends at merged; the lead then hands that worker the next PR in the stack
+- Verify bottom-up. The moment MR k verifies, start watch on it as a separate background task, while MRs above it still verify; never wait for the whole stack
+- One watch worker per verified MR, started by the lead or the MR's verify worker. Merged MR k → `deploy`, and the same watch advances to k+1 ([watch §Stack](../../ship/watch/watch.md#stack)); the watch ends at the top MR merged or closed. A single MR ends at merged
 - Parent squash-merged → worker runs `stack-after-squash.sh` first ([F](#f-watch))
 
 ## Rules
 
 - Max 3 implement rounds, enforced by `inc-round`. No automatic 4th. Verify may start up to 3 more implement → review cycles (`inc-verify-round`). Watch has own 2 fix rounds.
-- Never force-push, merge, approve, or mark ready without being asked.
+- Never force-push, merge the PR/MR, approve, or mark ready without being asked. Watch always merges the latest target into the branch and pushes it.
 - Remote branch rewritten under you → never overwrite (see `implement` §1).
 - External posts carry attribution prefix.
 - Side request mid-run → answer it, then `pir-state.sh pending`; non-empty → resume the next phase that turn. Never send the final report or end on an offer while `pending` is non-empty.

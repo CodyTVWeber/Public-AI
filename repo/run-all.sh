@@ -16,6 +16,7 @@ Runs every *.test.sh (bash) and *.test.mjs (node --test) under pack domain trees
              Each file's output prints when it ends; failures end with a FAIL line
   --timings FILE
              write <seconds><TAB><file relative to repo> per test file, sorted by file
+  A BASE equal to HEAD falls back to HEAD~1 with a warning
 Exit: 0 all passed, 1 at least one failed, 2 usage, 3 when --changed cannot read the diff
 EOF2
 }
@@ -49,6 +50,10 @@ root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 slow_list="$root/repo/slow.list"
 activated=""
 if [ -n "$changed_base" ]; then
+  if [ "$(git -C "$root" rev-parse "$changed_base" 2>/dev/null)" = "$(git -C "$root" rev-parse HEAD 2>/dev/null)" ]; then
+    echo "run-all: WARNING base $changed_base equals HEAD (already pushed?); diffing HEAD~1 instead" >&2
+    changed_base="HEAD~1"
+  fi
   activated="$(node "$root/repo/activate-ai.mjs" --print tests --root "$root" "$changed_base")" || exit $?
   activated_mode="$(printf '%s\n' "$activated" | head -n 1)"
 fi
@@ -75,7 +80,7 @@ scan_tests() {
   for tree in development repo understand writing life engineering experimental start-here shared packages/public-ai-sync; do
     [ -d "$root/$tree" ] || continue
     find "$root/$tree" -type f \( -name '*.test.sh' -o -name '*.test.mjs' \) \
-      -not -path '*/setup-repo/assets/*' \
+      -not \( -path '*/setup-repo/assets/*' -not -path '*/setup-repo/assets/scripts/tests/*' \) \
       -not -path '*/node_modules/*' \
       -print0 2>/dev/null
   done
@@ -128,4 +133,5 @@ failed="$(cat "$work"/*.done 2>/dev/null | grep -cvx 0)"
 scope="full"
 [ -n "$changed_base" ] && [ "$activated_mode" != full ] && scope="activated"
 echo "run-all: $count test files, $failed failed, $skipped skipped ($scope)"
+[ "$scope" = activated ] && [ "$count" -eq 0 ] && echo "run-all: no test file maps to the changed paths (docs-only or untested); nothing was checked"
 [ "$failed" -eq 0 ]

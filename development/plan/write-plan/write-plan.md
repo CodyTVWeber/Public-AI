@@ -74,6 +74,7 @@ Before writing any plan file, leave the current feature branch and start clean. 
 
 - Location: `docs/plans/<YYYY>/<MM>/` (create month folder if missing). No `docs/plans/` → match the repo's existing convention; do not invent a third pattern
 - Filename: `YYYY-MM-DD_kebab-case-topic.md` (real current date)
+- No `docs/plans/` convention in the repo → never commit the plan doc or its sibling folder into the product MR; keep them in a scratch path. The product MR holds only product files
 - Verify may add a sibling folder named like the plan file (no `.md`) for scripts and a short evidence index. Omit it when the change has no product evidence
 - Mirror the structure of existing files in that folder. Floor:
   - Header: title, **Date**, **Branch**, **Status**
@@ -98,6 +99,7 @@ A run whose phases include `monitor` (`pirvwdm`, `apirvwdm`, `m`, `phases=…,mo
 - Signals derive from acceptance criteria (align spec `AC-n` ids when present). Every criterion maps to a signal
 - Baseline captured **before** deploy: name when and how (query, time range)
 - Each signal names a failure action and an owner
+- Size the window to risk: UI copy or style-only change → one post-deploy look at the live page and a healthy/degraded verdict, no windowed run; backend, data, config changes keep windows
 - Docs-only or test-only change: write `No runtime change: monitoring skipped.`
 
 ## 1b. Verification pyramid
@@ -140,7 +142,7 @@ Cut the work into conceptual slices here, before code. [`implement`](../../build
 4. **PR: check before create. Never open a second PR for the same work.** `development/chains/plan-implement-review/scripts/pr-find.sh <branch> <topic-token>` (token = kebab topic slug or task id; read-only). Act on `action`:
    - `reuse` → push to `head_pr`; optionally refresh body via `development/build/verify-change/scripts/post-description.sh` (never bare `glab mr update --description` / `gh pr edit --body`) and title via `--title`
    - `conflict` (exit 1) → same-topic PR on another head (`topic_prs`): check out that head and land the plan there, or stop and report. Never create
-   - `create` → open a **draft** PR/MR against the default branch (`gh pr create --draft` / `glab mr create --draft`). Short title; body = plan summary + Verification rows from §1b
+   - `create` → open a **draft** PR/MR against the default branch (`gh pr create --draft` / `glab mr create --draft`). Plain title (`--draft` adds the `Draft:` prefix; fail on `Draft: Draft:` at create); body = plan summary + Verification rows from §1b
    - One PR per head branch, per plan file, per task. Prefer **one** PR that later holds plan + implementation (not plan-only + fix)
 5. Report the PR URL as the final output (and to parent skill state if inside plan-implement-review). Tracker task origin → post the Plan comment (see Tracker comments)
 

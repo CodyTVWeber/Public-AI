@@ -6,7 +6,7 @@ argument-hint: "<pr-or-mr number | branch> [max-time=8h]"
 
 # Watch a PR/MR pipeline
 
-Scheduled variant of [`watch`](../watch/watch.md). **Policy from `watch`**: never merge, approve, mark ready, or force-push; never push (fix commit or target merge-in) without user confirmation unless the run pre-authorized pushes. This file adds only scheduling and fix scope.
+Scheduled variant of [`watch`](../watch/watch.md). **Policy from `watch`**: never merge the PR/MR, approve, mark ready, or force-push; never push a fix commit without user confirmation unless the run pre-authorized pushes; always merge the latest target into the branch and push it. This file adds only scheduling and fix scope.
 
 `$ARGUMENTS` = PR/MR number or branch name. Scripts: `development/chains/plan-implement-review/scripts/` (repo-root-relative). Each run is cheap; ends with ≤1 report line.
 
@@ -28,10 +28,10 @@ Scheduled variant of [`watch`](../watch/watch.md). **Policy from `watch`**: neve
 | `wait` | One-line status, end run |
 | `fix_ci` | `ci-failure-tail.sh <n>`. In scope (below) → fix, commit, push per policy, keep watching. Else report once, keep watching |
 | `reply_threads` | Report author and `file:line`. Fix only if asked |
-| `rebase_needed` | `git fetch origin <target>`, `branch-behind.sh origin/<target>`. Conflicts → "behind with conflicts: needs manual merge". Else report "behind N"; merge the target in only with confirmation (rules below). Keep watching |
+| `rebase_needed` | `git fetch origin <target>`, `branch-behind.sh origin/<target>`. Conflicts → "behind with conflicts: needs manual merge". Else merge the target in without asking (rules below). Keep watching |
 | `done` (green, no human threads) | Run quality gate check if the repo has one (static-analysis service with a PR gate: fix new in-scope issues, report the rest; none configured → skip silently). Then delete job, stop |
 
-## Merge-in rules (target into branch, after confirmation)
+## Merge-in rules (target into branch, no confirmation)
 
 - Always merge, never rebase: rebase rewrites history and breaks stacked branches
 - Only when all hold: `conflicts` false; branch author not a bot owning its branch (e.g. dependency updater: report "behind" instead); clean local clone; fewer than 3 merges by this watch; user did not say "no merge"

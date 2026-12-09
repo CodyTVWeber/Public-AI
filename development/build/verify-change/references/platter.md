@@ -28,7 +28,9 @@ d=$(mktemp -d) && git clone -q --branch feat/slug https://forge.example/org/repo
 
 **A inline**: only when nothing needs building or running (a deployed TEST URL). At most 15 lines, URL and test id at the top, no secrets, no `<id>` placeholders, each check prints `PASS` or `FAIL`.
 
-`check-pr-body.sh` enforces B or A whenever Proof has a script, curl, query, log, or build row, and fails a localhost URL with no B bootstrap. `check-evidence-dir.sh` requires `try-it.sh` to have `--help`, `--keep`, `git clone`, a `trap ... EXIT`, and a readiness wait, and fails it on a unit runner (`vitest`, `jest`, `pnpm`/`npm`/`yarn [run] test`) or an unscoped `mvn ... test|verify`, `gradle test`, `go test`, or `pytest`. Scoped means `-Dtest=`, `-Dit.test=`, `--tests`, `-run`, `-k`, or a test path; a scoped one-off is fine only when no pyramid row already covers it. Docs-only and screen-only bodies are exempt.
+try-it.sh checks: wait for the thing checked (the page or element), not only a health URL. A write guard allows telemetry (analytics) and flags only writes to the system under test. Every plan AC observable that Try it owns has a check line named by its AC id; a missing one is a gap, not a pass.
+
+`check-pr-body.sh` enforces B or A whenever Proof has a script, curl, query, log, or build row, and fails a localhost URL with no B bootstrap. `check-evidence-dir.sh` requires `try-it.sh` to have `--help`, `--keep`, `git clone`, a `trap ... EXIT`, and a readiness wait, and fails it on a unit runner (`vitest`, `jest`, `pnpm`/`npm`/`yarn [run] test`) or an unscoped `mvn ... test|verify`, `gradle test`, `go test`, or `pytest`. Scoped means `-Dtest=`, `-Dit.test=`, `--tests`, `-run`, `-k`, or a test path; a scoped one-off is fine only when no pyramid row already covers it. `check-pr-body.sh` also fails Proof output with a `FAIL` line, `N FAIL` (N above 0), or non-zero exit. In a stacked MR, `try-it.sh` asserts only this MR's state, never a removal or change a later MR in the stack makes. Docs-only and screen-only bodies are exempt.
 
 **Checked** is the command, script, or action that ran. **Result** is pass or fail plus the output the reviewer can see.
 

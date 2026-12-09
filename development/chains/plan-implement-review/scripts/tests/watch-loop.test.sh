@@ -103,6 +103,59 @@ check "max-time reason" '"max_time"' "$(events '.[-1].reason')"
 check "change after the first keeps the loop running" '[10,20,10,20]' "$(events '[.[] | select(.event == "change") | .number]')"
 check "the new thread arrived as a later event" '"d2"' "$(events '[.[] | select(.event == "change")][2].changes[0].detail | map(select(.new)) | .[0].id')"
 
+set_pipeline() {
+  local n
+  for n in 7 10 20; do
+    jq --arg st "$1" '.head_pipeline.status = $st' "$stubs/mr-$n.json" >"$stubs/t.tmp" && mv "$stubs/t.tmp" "$stubs/mr-$n.json"
+  done
+}
+write_mr opened
+write_threads
+set_pipeline success
+rm -rf "$PIR_WATCH_DIR"
+run "$wl" 7 --exit-on pipeline-terminal --min 1 --max-running 1 --max-idle 1
+check "terminal on first pass exit" 0 "$rc"
+check "terminal on first pass exits on that pass" '"exit"' "$(events '.[-1].event')"
+check "exit event body" '{"event":"exit","reason":"pipeline_terminal","number":7,"pipeline":"success"}' "$(events '.[-1]')"
+
+set_pipeline failed
+rm -rf "$PIR_WATCH_DIR"
+run "$wl" 7 --exit-on pipeline-terminal
+check "failed is terminal" '"failed"' "$(events '.[-1].pipeline')"
+
+set_pipeline running
+rm -rf "$PIR_WATCH_DIR"
+log="$tmp/term.log"
+"$wl" 7 --exit-on pipeline-terminal --min 1 --max-running 1 --max-idle 1 --max-time 20 >"$log" &
+loop_pid=$!
+sleep 2.5
+check "running pipeline emits no exit while running" 0 "$(grep -c '"event":"exit"' "$log" || true)"
+set_pipeline success
+loop_rc=0
+wait "$loop_pid" || loop_rc=$?
+out=$(cat "$log")
+check "running then success exit" 0 "$loop_rc"
+check "running then success ends with exit event" '{"event":"exit","reason":"pipeline_terminal","number":7,"pipeline":"success"}' "$(events '.[-1]')"
+
+set_pipeline running
+rm -rf "$PIR_WATCH_DIR"
+run "$wl" 7 --exit-on pipeline-terminal --min 1 --max-running 1 --max-idle 1 --max-time 2
+check "running throughout ends at max-time" '"max_time"' "$(events '.[-1].reason')"
+check "running throughout emits no exit event" '0' "$(events '[.[] | select(.event == "exit")] | length')"
+
+set_pipeline success
+rm -rf "$PIR_WATCH_DIR"
+run "$wl" 7 --once
+check "flag absent: once ignores a terminal pipeline" '["wait","end"]' "$(events '[.[].event]')"
+run "$wl" 7 --once --exit-on pipeline-terminal --reset
+check "flag with once exits on terminal" '["exit"]' "$(events '[.[].event]')"
+run "$wl" 7 --exit-on bogus
+check "unknown exit-on value exit" 2 "$rc"
+run "$wl" 7 --exit-on
+check "exit-on without value exit" 2 "$rc"
+write_mr opened
+write_threads "$(thread d1 "$(note 1)")"
+
 run "$wl" --stack-from s2 --max-time 0
 check "bad max-time exit" 2 "$rc"
 run "$wl" --max-time 5
@@ -189,6 +242,27 @@ check "forge_cli gives up after 4 attempts" 4 "$(grep -c approvals "$stubs/calls
 check "forge_cli keeps the failing exit code" 1 "$rc"
 check "forge_cli passes stderr through" "read: connection reset by peer" "$err"
 rm -f "$stubs/cli.down"
+
+cd "$tmp/work"
+git checkout -q -b r1 main
+echo s1 >r1.txt; git add r1.txt; git commit -q -m s1
+s1sha=$(git rev-parse HEAD)
+git checkout -q -b r2
+echo s2 >r2.txt; git add r2.txt; git commit -q -m s2
+git push -q origin r1 r2
+cat >"$stubs/mr_list.json" <<'JSON'
+[{"iid": 20, "web_url": "u20", "source_branch": "r2", "title": "Two", "target_branch": "main"}]
+JSON
+jq -nc --arg s "$s1sha" '[{iid: 10, sha: $s, target_branch: "main"}]' >"$stubs/mr_merged.json"
+write_mr opened
+rm -rf "$PIR_WATCH_DIR"
+run "$wl" --stack-from r1 --once --reset
+check "merged root advances to the child" 0 "$rc"
+check "advance event names both MRs" '{"event":"advance","from":10,"to":20}' "$(events '.[0]')"
+check "child is then watched" '[20]' "$(events '[.[] | select(.event == "change") | .number]')"
+echo '[]' >"$stubs/mr_merged.json"
+run "$wl" --stack-from r1 --once --reset
+check "root with no merged MR still errors" 3 "$rc"
 
 cd "$tmp"
 run "$wl" 7 --once

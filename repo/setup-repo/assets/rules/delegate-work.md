@@ -17,8 +17,27 @@ A request to make a change runs align through monitor (`apirvwdm`). A named shor
 - Lead may load `write-plan` / `plan`, or spawn a plan-builder. Then the rest of that run, not `implement` alone
 - Before every spawn: the pre-spawn check in [pick-model](pick-model.md#before-every-spawn)
 - One long-lived worker per stream: resume it; never a fresh one per step
-- Parallel workers only when scopes are disjoint and independent
+- Parallel workers only when scopes are disjoint and independent: files, ports, and shared caches. Builds that write a shared cache (`mvn install` into `~/.m2`) run one at a time; use `package` or `verify`, or a per-worker `-Dmaven.repo.local`
 - Several independent tasks → one worker each, in parallel; never queue them on one worker
 - New scope while a worker runs → a new parallel worker, or the next brief; never grow a running worker's job
 - Worker report = lead's input: verify key claims against the source; never paste raw dumps into replies or docs
-- Brief each worker with: goal, scope, constraints, report shape, time box (default 15 min wall clock)
+- Brief each worker with: goal, scope, constraints, report shape. A brief may name a box and an overrun log path
+
+## Time box
+
+A box is instrumentation: it flags slow or bad parts of the system. Never a reason to stop early or cut scope.
+
+| Tier | Expected wall time |
+|---|---|
+| `fast` | 5 min |
+| `standard` | 10 min |
+| `smart` | 15 min |
+
+- Box hit: never stop, never cut scope. Append `<UTC> · <step> · <minutes> · <cause>` to `/tmp/pir-<topic>/overruns.md` (or the brief's log path), then keep going
+- A step over ~5 min logs its own line
+- Cause: a short free word for where the time went, e.g. slow tool, full suite, wait, retry, missing doc, permission prompt, env setup
+- Worker: at box hit, also send the line to the lead at once (host message, e.g. SendMessage to `main`; no messaging → log only). Never wait for the final report. The report lists each overrun line
+- Lead: on an overrun line, start `learn` at once as a background agent (`standard`, `high`) given the line, the transcript path when known, and the run log. Never wait on it; never block the next phase
+- `learn` treats each cause as a root-cause candidate (script, doc, allow-list, or skill step) and returns (1) a system fix, committed as usual, and (2) a live correction for the running worker, "stop X, do Y" or "none"
+- Lead relays the correction to that worker at once. It changes method, not scope, so it is allowed under "never grow a running worker's job". The worker applies it at its next step and says so in the report
+- Only hard stop: the context checkpoint ([context-window](context-window.md))

@@ -31,8 +31,16 @@ Time goes to builds, captures, app starts, and idle sleeps, not gates. Never idl
 1. First tool call, before reading references: start the "after" build as a host background run. "Before": `scripts/before-fresh.sh /tmp/pir-<topic>/evidence/before/before.json <base-ref>` exit 0 → reuse that folder (implement's `before` worker captured it); exit 1 → clone the base and build it as a background run too
 2. While they build, one call (`&` then `wait`, or background): steps 1 to 3 below
 3. Wait with `scripts/wait-until.sh` (`--port`, `--log` with `--match`, `--exit-file`); never a fixed `sleep N`
-4. Start before and after apps on separate ports; capture both at once
+4. Start before and after apps on separate ports; capture both at once: `scripts/verify-change_capture-before-after.sh --topic T --base-ref R --build C --start 'C {port}' --path P` does steps 1, 3, and 4 in one call (reuses fresh early before)
 5. While any long job runs, draft the PR body and upload ready evidence; batch independent probes (`ls`, `grep`, `cat`) into one call
+
+## Too slow
+
+User says verify is taking too long: cut to the steps still needed and keep going. Never stop or discard the running worker. A conditional ("if it takes too long") is not a skip.
+
+## Lead hand-off
+
+Lead hands verify to a worker with a one-line brief (plan path, branch, MR number, kinds). Lead does not read this skill or tell the worker to read it first; the worker's first tool call is the "after" build (Fast path).
 
 ## Assemble, do not author
 
@@ -60,6 +68,10 @@ Timing is the pull request, before merge. The predicate is `development/shared/s
 | Client | no sub-skill; `status: noted`. Kinds `log` and `video` still apply |
 | Edge | no sub-skill; `status: noted`. Local evidence `script` and `diagram` |
 
+## Copy-only UI
+
+UI change that only adds, removes, or rewords static copy (no new behavior, no new data flow): proof is a built-bundle grep plus one "after" screenshot; no before build: `scripts/verify-change_capture-before-after.sh --copy-only --grep TEXT ...`. Write no plan-folder scripts, no `try-it.sh`, no kinds or evidence files; commit nothing beyond product files. Any recipe lives in `/tmp` or the MR body only.
+
 ## No product evidence
 
 Docs, comments, rules text, renames, formatting, or any diff with no runtime behavior: skip line in **Verification**, `kinds: []` and a `reason`. Do not invent screenshots, videos, curls, queries, or scripts.
@@ -69,7 +81,7 @@ Skip plan-folder scripts; `kinds.json` plus index-only `evidence.md` suffice. Om
 
 ## Plan folder
 
-`scripts/plan-dir.sh <plan.md>` → `{plan, stem, dir}`. `dir` is the sibling folder named like the plan file (no `.md`). Script implementers commit the recipe there during implement. This stage runs it.
+`scripts/plan-dir.sh <plan.md>` → `{plan, stem, dir}`. `dir` is the sibling folder named like the plan file (no `.md`). Repo without a `docs/plans/` convention: plan and `dir` stay in a scratch path, never in the product MR. Script implementers commit the recipe there during implement. This stage runs it.
 
 | File | Holds |
 | --- | --- |
@@ -94,6 +106,8 @@ Fill `assets/pr-body.md` and [platter](references/platter.md). The body makes sa
 Open or update the description only through `scripts/post-description.sh <body-file> <scope.json> <n> [--evidence-dir <dir>]`: it runs `check-pr-body.sh`, `proof-check.sh`, and `check-evidence-dir.sh`, then the forge update (`glab` or `gh`), and posts nothing when a gate fails (exit 1). Never chain the gates and the update with `;` or separate calls: a failing body would post anyway. `--dry-run` stops before the forge call
 
 Every body edit (docs-only MRs, follow-ups after a push, helper agents) goes through `post-description.sh`; never a bare `glab mr update --description` or `gh pr edit --body`. Docs-only bodies use the light path (`kinds: []`)
+
+User-approved gate deviation: still post one MR at a time with a literal iid in the command; never a loop or a variable that may be empty (`glab mr update` with no iid blanks the description). Read the body back after posting
 
 Title edits keep the draft marker (GitLab `Draft: ` prefix): dropping it marks the MR ready. Never change draft state
 Match proof to the kinds picked. A still image does not cover a click, type, motion, or sequence. A backend or database change a person reaches through the product also uses that screen's video.
@@ -149,6 +163,7 @@ Small tweak after verify passed (style, copy, or size; ≤ ~20 lines; no logic o
 | `scripts/check-pr-body.sh <body>` | Headers, tier, review guide, Try it A/B, placeholders |
 | `scripts/post-description.sh <body> <scope.json> <n>` | Runs the body, proof, and evidence gates, then updates the description; no post on a failed gate |
 | `scripts/plan-dir.sh <plan.md>` | Sibling folder path |
+| `scripts/verify-change_capture-before-after.sh --topic T --build C --start C --base-ref R [--copy-only --grep T]` | Parallel base and after builds, own free ports, ui-capture both, evidence-check; JSON `{before, after, check, ports}`; exit 0/1/2/3 |
 | `scripts/before-fresh.sh <before.json> <base-ref>` | Reuse (0) or recapture (1) early before evidence; JSON out |
 | `scripts/wait-until.sh --port N / --file P / --log P --match RE / --exit-file P` | Block until ready or the job ends; exit 0 at once, 1 timeout with log tail; replaces `sleep N` |
 | `scripts/check-evidence-dir.sh <dir>` | Recipe gate: kinds, scripts, size, no binaries |

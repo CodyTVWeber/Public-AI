@@ -31,6 +31,11 @@ test("defaults: mobile and desktop, light, chromium", () => {
   assert.deepEqual([args.schemes, args.browser, args.mask, args.fullPage], [["light"], "chromium", [], false]);
 });
 
+test("wait-for parses", () => {
+  assert.equal(parse("--wait-for", ".map").waitFor, ".map");
+  assert.equal(parse().waitFor, null);
+});
+
 test("viewports, schemes, masks, and session parse", () => {
   const args = parse("--viewport", "800x600", "--viewport", "tablet", "--scheme", "both", "--mask", ".clock", "--storage-state", "s.json", "--full-page");
   assert.deepEqual(args.viewports.map((v) => v.width), [800, 820]);

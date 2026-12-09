@@ -6,6 +6,8 @@ Name a generic tier and effort. [model-ids](model-ids.md) maps each tier to a pr
 
 Every agent or subagent spawn, background or foreground, and every resume that switches task: weigh the factors, classify the job with the tree, then set tier and effort explicitly. Never inherit the parent's or the previous worker's model by default.
 
+Spawning a skill role: `shared/check-min-tier.sh --skill <name> --tier <tier> [--role R]`; exit 1 → raise the tier.
+
 Expensive tier on mechanical work wastes cost; cheap tier on hard reasoning costs extra rounds.
 
 ## Factors
@@ -44,3 +46,10 @@ Effort: `low` · `medium` · `high` · `xhigh` · `max`. Always set it: Claude C
 | Read-only search, exploration; external tool or MCP call | `fast` | low |
 
 Plan → implement → review: one long-lived `standard` agent (`smart` with a stated reason) plans and reviews, resumed so it keeps the plan; a separate `fast` agent implements and fixes ([implementers](../development/chains/plan-implement-review/references/implementers.md)), never the planner.
+
+## Writing AI files per tier
+
+- Write each step for the cheapest tier the tree above assigns it; tier names only (`fast`, `standard`, `smart`), never model names
+- Mechanical detail lives in scripts (`--help`) or the spawn brief, not in longer shared prose
+- Every explicit step for `fast` ends with an exit: "if <condition> fails, stop and report"
+- Frontmatter `min-tier`: lowest tier that must succeed following the file, a floor not a target; one value, or per role `min-tier: {orchestrator: standard, worker: fast}`. Checked by `shared/check-min-tier.sh`

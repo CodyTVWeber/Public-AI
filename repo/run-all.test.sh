@@ -64,3 +64,27 @@ assert_rc "parallel failure fails the run" 1 $rc
 assert_contains "parallel failure is named" "$out" "FAIL"
 assert_contains "parallel failure counted" "$out" "1 failed"
 finish
+g="$TMPROOT/g"
+mkdir -p "$g/repo" "$g/repo/setup-repo/assets/scripts/tests" "$g/docs"
+cp "$here"/run-all.sh "$here"/activate-*.mjs "$here"/activate-ai.map "$here/test-lib.sh" "$g/repo/"
+rm -f "$g"/repo/activate-*.test.mjs
+printf '#!/usr/bin/env bash\necho ran-asset\n' > "$g/repo/setup-repo/assets/scripts/tool.sh"
+printf '#!/usr/bin/env bash\necho ran-asset-test\n' > "$g/repo/setup-repo/assets/scripts/tests/tool.test.sh"
+printf 'a\n' > "$g/docs/a.md"
+git -C "$g" init -q -b main
+git -C "$g" add -A
+git -C "$g" -c user.email=t@t -c user.name=t commit -q -m base
+printf '#!/usr/bin/env bash\necho changed\n' > "$g/repo/setup-repo/assets/scripts/tool.sh"
+git -C "$g" -c user.email=t@t -c user.name=t commit -q -am script
+out="$(node "$g/repo/activate-ai.mjs" HEAD~1 --root "$g" --print tests)"
+assert_contains "changed script selects its asset test" "$out" "repo/setup-repo/assets/scripts/tests/tool.test.sh"
+printf '#!/usr/bin/env bash\necho changed2\n' > "$g/repo/setup-repo/assets/scripts/tests/tool.test.sh"
+git -C "$g" -c user.email=t@t -c user.name=t commit -q -am test
+out="$(node "$g/repo/activate-ai.mjs" HEAD~1 --root "$g" --print tests)"
+assert_contains "changed test selects itself" "$out" "repo/setup-repo/assets/scripts/tests/tool.test.sh"
+printf 'b\n' > "$g/docs/a.md"
+git -C "$g" -c user.email=t@t -c user.name=t commit -q -am docs
+out="$("$g/repo/run-all.sh" --changed HEAD 2>&1)"
+assert_contains "base equal to HEAD warns" "$out" "WARNING base HEAD equals HEAD"
+assert_contains "docs-only run says nothing was checked" "$out" "nothing was checked"
+assert_contains "docs-only run selects 0" "$out" "0 test files"

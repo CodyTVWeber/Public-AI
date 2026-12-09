@@ -41,6 +41,7 @@ Write inside these budgets while editing. pre-push and MR creation fail when any
 - Stack dependent MRs; each targets the one below; merges flow upward (merge, don't rebase shared branches). Scope and order: [Stacks](#stacks-one-ticket-safest-first)
 - Hide unfinished work behind a flag instead of a long-lived branch
 - Open a draft early. Large unfinished branch = signal to cut the next slice now
+- Measure before building: run the size check, add only what fits under the hard limit; extra scope goes to the next slice. A built-then-reset change costs the full build and test run
 - Tests and the code they cover ship together, same MR, even if it grows slightly
 - One logical change per commit, message says why. Reviewers go commit by commit. Moves and renames get own commit
 - Review own diff before asking. Comment inline on any hunk whose reason isn't obvious

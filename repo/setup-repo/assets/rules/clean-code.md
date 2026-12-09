@@ -13,6 +13,10 @@ Project rules may extend this; this is the floor.
 6. Public/entry points on top, private helpers below; callers above callees. Definitions sit below their usages: a companion object, constants, and test helper functions go at the bottom of the class or file. A helper or extension with one caller is private and sits beside that caller, never in a separate public file
 7. Non-trivial try/catch and log-and-throw branches live in named functions
 8. Magic numbers → named constants (numbers, not UI copy: item 16)
+   - Constants are `UPPER_SNAKE_CASE`: `MAX_RETRIES`, not `maxRetries`
+   - One block per file, at the bottom (item 6), never a declaration above each use; shared across files → one constants module
+   - Bad: `const TIMEOUT_MS = 500;` above `fetchA`, `const RETRY_LIMIT = 3;` above `fetchB`. Good: both in one block below the functions
+   - Generated output (codegen) is exempt: fix the generator, never hand-edit the output
 9. No parameter mutation: compute and return; caller assigns. If mutation is the point, name says so
 10. Enum over boolean when outcome has a name
 11. One definition per business rule; never duplicate a predicate or allow-list
