@@ -63,6 +63,15 @@ jcheck "same-username reply is not a new thread" '.changes[0].detail[0].new' fal
 tweakf discussions.json '.[0].notes += [{"id": 11, "system": false, "resolvable": true, "resolved": false, "author": {"username": "me"}, "body": "🤖 _Posted by Claude (AI) on behalf of @me_\n\nfixed"}]'
 tick
 jcheck "prefixed reply after the human note waits again" '[.actions, .snapshot.threads[0].waiting]' '[[],true]'
+tweakf discussions.json '.[0].notes += [{"id": 13, "system": false, "resolvable": true, "resolved": false, "author": {"username": "me"}, "body": "🤖 _Posted by Claude (AI) on behalf of @james-truitt1_\n\nteammate AI"}]'
+tick
+jcheck "another user's AI note is a human action" '[.actions, .snapshot.threads[0].waiting]' '[["triage_comments"],false]'
+tweakf discussions.json '.[0].notes += [{"id": 14, "system": false, "resolvable": true, "resolved": false, "author": {"username": "me"}, "body": "🤖 _Posted by Claude (AI)_\n\nno clause"}]'
+tick
+jcheck "prefix without on-behalf clause stays ours" '[.actions, .snapshot.threads[0].waiting]' '[[],true]'
+tweakf discussions.json '.[0].notes += [{"id": 15, "system": false, "resolvable": true, "resolved": false, "author": {"username": "me"}, "body": "🤖 _Posted by Claude (AI) on behalf of @ME_\n\ncase"}]'
+tick
+jcheck "handle match ignores case" '[.actions, .snapshot.threads[0].waiting]' '[[],true]'
 tweakf discussions.json '. + [{"id": "dh", "notes": [{"id": 12, "system": false, "resolvable": true, "resolved": false, "author": {"username": "me"}, "position": {"new_path": "h.kt", "new_line": 1}, "body": "new thread by the MR author, no prefix"}]}]'
 tick
 jcheck "new thread by the MR author triages without reset" '[.actions, (.changes[0].detail | map(.id))]' '[["triage_comments"],["dh"]]'

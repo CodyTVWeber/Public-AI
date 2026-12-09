@@ -1,6 +1,6 @@
 BOT_RE='(^|[-_.\[])bot($|[-_.0-9\]])|^(dependabot|renovate)'
 OURS_RE='^[[:space:]]*🤖[[:space:]]+_Posted by [^\n]*\(AI\)'
-OURS_JQ='def ours($b): (($b // "") | test($ours; "")); def human($u): (($u // "") | test($re; "i") | not);'
+OURS_JQ='def nm: ascii_downcase | gsub("\\."; "-"); def ours($b): (($b // "") as $t | ($t | test($ours; "")) and ((($t | capture("^[^\\n]*on behalf of @(?<u>[A-Za-z0-9_.-]+)") | .u | gsub("[_.]+$"; "")) // null) as $u | ($u == null) or ($u | nm) == ($me | nm))); def human($u): (($u // "") | test($re; "i") | not);'
 
 extra_json() {
   if [ "$FORGE" = gitlab ]; then extra_gitlab "$1" "$2"; else extra_github "$1" "$2"; fi
@@ -13,7 +13,7 @@ hash_text() {
 }
 
 extra_gitlab() {
-  local n=$1 ours=$2 mr disc appr commits sha stat user head desc
+  local n=$1 ours=$2 me mr disc appr commits sha stat user head desc
   mr=$(forge_cli glab api "projects/:id/merge_requests/$n") || die 3 "glab failed for MR $n"
   disc=$(forge_cli glab api --paginate "projects/:id/merge_requests/$n/discussions?per_page=100") || die 3 "glab failed for discussions"
   appr=$(forge_cli glab api "projects/:id/merge_requests/$n/approvals") || die 3 "glab failed for approvals"
@@ -24,8 +24,9 @@ extra_gitlab() {
   [ "$desc" != "$head" ] || desc=""
   stat=$(forge_cli glab api --paginate "projects/:id/repository/commits/$sha/statuses?per_page=100") || die 3 "glab failed for statuses"
   user=$(forge_cli glab api user) || die 3 "glab failed for user"
+  me=$(jq -r '.username // ""' <<<"$user")
   jq -nc --slurpfile mrf <(printf '%s' "$mr") --slurpfile disc <(printf '%s' "$disc") --slurpfile apprf <(printf '%s' "$appr") --slurpfile commits <(printf '%s' "$commits") \
-    --slurpfile stat <(printf '%s' "$stat") --slurpfile userf <(printf '%s' "$user") --argjson resolved_by_us "$ours" --arg re "$BOT_RE" --arg ours "$OURS_RE" --arg dh "$(hash_text "$desc")" '
+    --slurpfile stat <(printf '%s' "$stat") --slurpfile userf <(printf '%s' "$user") --argjson resolved_by_us "$ours" --arg re "$BOT_RE" --arg ours "$OURS_RE" --arg me "$me" --arg dh "$(hash_text "$desc")" '
     '"$OURS_JQ"'
     $mrf[0] as $mr | $apprf[0] as $appr | $userf[0] as $user |
     def norm: map(if type == "array" then . else [.] end) | add // [];
@@ -57,7 +58,7 @@ extra_gitlab() {
 }
 
 extra_github() {
-  local n=$1 ours=$2 pr gq disc user owner repo
+  local n=$1 ours=$2 me pr gq disc user owner repo
   owner=${PROJECT%%/*}
   repo=${PROJECT#*/}
   pr=$(forge_cli gh pr view "$n" --json title,body,labels,isDraft,baseRefName,reviewRequests,latestReviews,commits,comments,mergeStateStatus,statusCheckRollup) ||
@@ -66,7 +67,8 @@ extra_github() {
   disc=$(forge_cli gh api graphql -f query="$gq" -F owner="$owner" -F name="$repo" -F number="$n" |
     jq -c '.data.repository.pullRequest.reviewThreads.nodes // []') || die 3 "gh failed for review threads"
   user=$(forge_cli gh api user) || die 3 "gh failed for user"
-  jq -nc --slurpfile prf <(printf '%s' "$pr") --slurpfile discf <(printf '%s' "$disc") --slurpfile userf <(printf '%s' "$user") --argjson resolved_by_us "$ours" --arg re "$BOT_RE" --arg ours "$OURS_RE" --arg dh "$(hash_text "$(printf '%s' "$pr" | jq -r '.body // ""')")" '
+  me=$(jq -r '.login // ""' <<<"$user")
+  jq -nc --slurpfile prf <(printf '%s' "$pr") --slurpfile discf <(printf '%s' "$disc") --slurpfile userf <(printf '%s' "$user") --argjson resolved_by_us "$ours" --arg re "$BOT_RE" --arg ours "$OURS_RE" --arg me "$me" --arg dh "$(hash_text "$(printf '%s' "$pr" | jq -r '.body // ""')")" '
     '"$OURS_JQ"'
     $prf[0] as $pr | $discf[0] as $disc | $userf[0] as $user |
     {me: ($user.login // ""), resolved_by_us: $resolved_by_us, title: $pr.title, description: ($pr.body // ""), desc_hash: $dh,

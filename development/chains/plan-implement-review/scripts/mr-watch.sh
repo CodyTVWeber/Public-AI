@@ -28,7 +28,7 @@ actions, ordered, each a reaction class:
   integrate        conflicts or behind target (new or worse); commits pushed by someone else
   replan           title, description, ticket key, or target branch changed
   report_only      state, pipeline success, labels, draft, reviewers, approvals changed
-Ours = last note body starts with `🤖 _Posted by <agent> (AI)`; the author name never makes a note ours (agents post with the human's token). Ours = waiting on a human: kept in snapshot.threads (waiting: true), never an action. Every tick re-reads all unresolved threads; the first tick reports every open one.
+Ours = last note body starts with `🤖 _Posted by <agent> (AI)` and its `on behalf of @<user>` (if any) names the forge user (case-insensitive, `.` = `-`); another user's AI note is a human note; no clause stays ours. The author name never makes a note ours (agents post with the human's token). Ours = waiting on a human: kept in snapshot.threads (waiting: true), never an action. Every tick re-reads all unresolved threads; the first tick reports every open one.
 Metadata (title, labels, ...) is baseline on the first tick. Empty actions: sleep. done: merged or closed.
 Commits are foreign when the author email differs from git user.email. General notes are always hard: report them.
   thread_reopened  (triage_comments) a thread we or anyone resolved is unresolved again; never re-resolve without a new fix
