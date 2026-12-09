@@ -1,6 +1,6 @@
 ---
 name: implement
-description: Spawn workers to implement from a plan, ticket, or fix list. Does not write product code. Use for "implement the plan", "build this", /implement, or the implement phase of plan-implement-review.
+description: Spawn workers to implement from a plan, ticket, or fix list. Does not write product code. Use for "implement the plan", "build this", /implement, or when a chain names implement.
 argument-hint: "[plan path or ticket]"
 min-tier: {orchestrator: standard, feature: fast, script: fast, before: fast, atdd: standard}
 ---
@@ -8,6 +8,8 @@ min-tier: {orchestrator: standard, feature: fast, script: fast, before: fast, at
 # Implement
 
 Spawn workers. Do not write the product.
+
+Runs alone from a plan, ticket, or fix list. A chain may place it in any order. This skill does not plan or review.
 
 Lead hands off here ([delegate-work](../../../shared/delegate-work.md)). Workers edit, test, commit, push, **ensure PR exists** (create only if none).
 
@@ -35,7 +37,7 @@ Default: one worker per role the plan names (`feature`; plus `atdd` / `script` w
    - records `base_sha` (`git merge-base origin/<default> HEAD`) and clones it into `/tmp/pir-<topic>/before/`; builds; starts on its own port
    - captures the plan's observables (screens, videos, curl or log output) into `/tmp/pir-<topic>/evidence/before/`
    - writes `before.json` `{base_sha, captured_at, files[]}` there; stops its servers
-6. Stack of PRs: one worker per PR for conflicts and verify; watch starts per MR once it verifies. Brief: "you are the one worker for this PR; do the whole job; do not ask for a further split". Resume it per PR ([stack of PRs](../../chains/plan-implement-review-watch/plan-implement-review-watch.md#stack-of-prs))
+6. Stack of PRs: one worker per PR for conflicts and verify; watch starts per MR once it verifies. Brief: "you are the one worker for this PR; do the whole job; do not ask for a further split". Resume that same worker for the PR.
 
 Host cannot spawn → `development/chains/plan-implement-review/scripts/run-implementer.sh`. Still not inline.
 
@@ -44,7 +46,7 @@ Tiny lead writes stay in [delegate-work](../../../shared/delegate-work.md). They
 ## When to use
 
 - "implement the plan", "build this", `/implement`
-- Phase B of **plan-implement-review** (orchestrator loads this skill; it spawns)
+- A chain that names implement runs this skill. A fix round resumes the same worker
 - After `/write-plan` / `/plan`, when code is next
 
 Not for: investigation with no code change; plan-only docs (`/write-plan`).

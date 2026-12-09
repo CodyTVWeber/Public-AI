@@ -1,39 +1,6 @@
 # plan-implement-review
 
-AI-agnostic **plan → implement → review** stretch of the flywheel (round caps: `scripts/plan-implement-review_defaults.sh`).
-
-Works from any agent that can:
-
-1. Write/edit plan markdown and ensure a PR exists (create only if none for that branch)
-2. **Spawn a cheap/fast implementer as a background agent** the orchestrator stays connected to
-3. Review the implement branch/PR
-4. **Resume the same implementer agent** with review feedback (context preserved)
-5. After approve: **system regression** (`npm run test:system:regression` or project PIR gate) before reporting done
-
-When the work came from a **tracker task**, post one short progress comment per plan / implement-round / review milestone. Canonical format: [references/tracker-comments.md](references/tracker-comments.md). Sibling [write-plan](../../plan/write-plan/), [implement](../../build/implement/), and [code-review](../../review/code-review/) reference that file.
-
-## “Spawn” means connected background agent
-
-Not a detached `nohup` process. Prefer the host's background-subagent primitive ([host adapters](references/implementers.md#host-adapters)). `scripts/run-implementer.sh` is the fallback for hosts without subagents.
-
-Always keep **`subagent_id` and/or `session_id`** in `/tmp/pir-<topic>/state.json`.
-
-## Roles
-
-| Role | Default | Purpose |
-|------|---------|---------|
-| **Orchestrator** | The AI that invoked the skill (stronger / high effort) | Runs the loop, reviews, feeds findings |
-| **Plan builder** | Same as orchestrator unless overridden | Sibling [write-plan](../../plan/write-plan/) |
-| **Implementer** | **Cheap/fast background agent** | Codes from plan; commits + pushes |
-
-### Tiers
-
-| Role | Tier |
-|---|---|
-| Orchestrator, planner, reviewer | `smart`, one long-lived agent |
-| Implementer, fixer | `fast` (`low` effort for mechanical plans) |
-
-Choice and effort: [pick-model](../../../shared/pick-model.md). Tier to model id: [model-ids](../../../shared/model-ids.md). Spawn call and CLI profile: [references/implementers.md](references/implementers.md).
+Intended flow: plan, then implement, then review. The skill file is that pointer. These scripts are helpers the station skills call (`implement`, `review`, `watch`, `verify-change`). Round caps: `scripts/plan-implement-review_defaults.sh` ([criteria-list](../../../shared/criteria-list.md)).
 
 ## Install
 
@@ -42,15 +9,8 @@ Install: link this folder into your agent's skills dir ([vendor paths](../../../
 ## Invoke
 
 - `/plan-implement-review`
-- “Write a plan, implement with a background cheap agent, review up to the round cap”
-- “Plan loop with implementer fast-low”
-
-Optional args:
-
-- `implementer=fast|fast-low|standard|smart|<profile id>`
-- `plan-builder=self|…`
-- `max-rounds=N` (default and large-list cap: `scripts/plan-implement-review_defaults.sh`)
-- `plan-only` / `implement-only` / `review-only`
+- `phases=` any subset or order of align, ticket, plan, implement, review, verify, watch, deploy, monitor
+- `criteria-count=N` / `max-rounds=N`: `pir-args.sh` (defaults script; explicit `max-rounds=` wins)
 
 ## Files
 

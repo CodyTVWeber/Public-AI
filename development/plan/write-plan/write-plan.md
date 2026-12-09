@@ -1,6 +1,6 @@
 ---
 name: write-plan
-description: Write one durable plan markdown doc, then commit/push/ensure a PR exists. Use when the user asks to "make a plan", "write a plan doc", or /write-plan, before multi-step work that should leave a durable record, or as the plan-builder phase of plan-implement-review.
+description: Write one durable plan markdown doc, then commit/push/ensure a PR exists. Use when the user asks to "make a plan", "write a plan doc", or /write-plan, before multi-step work that should leave a durable record, or when a chain names plan.
 argument-hint: "[topic or task to plan] [align=<path>]"
 ---
 
@@ -14,7 +14,7 @@ AI-agnostic: any agent that can edit files and run git, `gh` or `glab`. Helpers:
 
 - User asks to "make a plan", "write a plan doc", `/write-plan`, `/plan`
 - Before multi-step work that should leave a durable record
-- Phase A of **plan-implement-review** (plan builder role)
+- A chain that names plan runs this skill and adds no steps
 - [delegate-work](../../../shared/delegate-work.md) hands a plan here when it is more than a tiny note
 
 Not for one-off bug fixes or already-finished work. After the plan exists, hand off with [`implement`](../../build/implement/implement.md) (that skill spawns; it does not write).

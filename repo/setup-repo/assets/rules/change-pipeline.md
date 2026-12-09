@@ -12,4 +12,4 @@ A request to make a change runs align through monitor. A shorter span runs only 
 - A read, a review, or a memory note is not a change ([delegate-work](delegate-work.md))
 - Code, tests, hooks, and rules are a change, however small
 - A method skill (`speed-up`, `tdd`, `easy-to-change`) works inside the run. It does not replace the run
-- Stages and loops: [plan-implement-review-watch](../development/chains/plan-implement-review-watch/SKILL.md)
+- Each station is its own skill. A chain names an intended flow and adds no steps. Any subset or order of those skills is valid.

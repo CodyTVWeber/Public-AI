@@ -1,12 +1,12 @@
 ---
 name: monitor
-description: After a change is deployed to PROD, watch it for a set window and verify it works, shows no related error regressions, leaves the data correct, and every other checkable system looks right. Strictly read-only; reports a verdict and asks before any action. Use for "monitor the deploy", "watch prod after release", /monitor, or the last phase of plan-implement-review-watch.
+description: After a change is deployed to PROD, watch it for a set window and verify it works, shows no related error regressions, leaves the data correct, and every other checkable system looks right. Strictly read-only; reports a verdict and asks before any action. Use for "monitor the deploy", "watch prod after release", /monitor, or when a chain names monitor.
 argument-hint: "[window=1h] [cadence=10m] [env=prod] [plan=<path>] [baseline=<path>]"
 ---
 
 # Monitor
 
-Phase after [`deploy`](../deploy/deploy.md). `deploy` ends when change is live in PROD, with proof. `monitor` starts there, runs for set window. Self-paced, read-only, one orchestrator.
+Runs alone once PROD proof exists. A chain may place it in any order. [`deploy`](../deploy/deploy.md) is the usual source of that proof. Self-paced, read-only.
 
 ## Args
 

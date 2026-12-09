@@ -11,13 +11,9 @@ Usage: pir-args.sh [--default PHASES] "<argstring>"
   {phases[],ticket,plan_builder,no_plan,implementer,fix_comments,max_rounds,max_rounds_explicit,criteria_count,window,cadence,max_time,forever_requested,task}
 Tokens:
   phases=<list|alias>   comma list of align,ticket,plan,implement,review,verify,watch,deploy,monitor
-                        (contiguous, in order; ticket optional between align and plan)
-                        or an alias. verify is inserted after
-                        review when the list includes watch and lacks verify.
-                        apirv and pirv list verify themselves. Ranges that end at
-                        review do not insert
-                        Order is verify then watch; watch may start while verify runs
-                        (orchestrator overlap, not a phase-order change). Merge waits for verify
+                        in any order, with any subset, or an alias.
+                        A named alias is exactly the skills that name spells.
+                        verify is included only when the name or list says verify.
   ticket=X implementer=X plan-builder=X fix-comments=simple|yes|no max-rounds=N
   criteria-count=N  item count of the incoming criteria list; sets max_rounds from
                     plan-implement-review_defaults.sh unless max-rounds= is set
@@ -37,36 +33,65 @@ Exit: 0 ok, 2 usage / unknown phase / bad value
 USAGE
 }
 
-die() { echo "pir-args: $*" >&2; exit 2; }
-
 ALL="plan,implement,review,verify,watch"
 
 alias_phases() {
+  local hit
+  hit="$(align_alias "$1")"
+  [[ -n "$hit" ]] && { echo "$hit"; return; }
+  hit="$(plan_alias "$1")"
+  [[ -n "$hit" ]] && { echo "$hit"; return; }
+  echo "$1"
+}
+
+align_alias() {
   case "$1" in
     a) echo "align" ;;
     t) echo "ticket" ;;
-    atpir) echo "align,ticket,plan,implement,review" ;;
-    atpirw|atpirvw) echo "align,ticket,$ALL" ;;
-    atpirwdm|atpirvwdm) echo "align,ticket,$ALL,deploy,monitor" ;;
-    ap|align-plan) echo "align,plan" ;;
-    apir|align-plan-implement-review) echo "align,plan,implement,review" ;;
-    apirv) echo "align,plan,implement,review,verify" ;;
-    apirw|apirvw|align-plan-implement-review-watch) echo "align,$ALL" ;;
     d) echo "deploy" ;;
     m) echo "monitor" ;;
-    apirvwdm|align-plan-implement-review-watch-deploy-monitor) echo "align,$ALL,deploy,monitor" ;;
+    ap|align-plan) echo "align,plan" ;;
+    atpir) echo "align,ticket,plan,implement,review" ;;
+    atpirw) echo "align,ticket,plan,implement,review,watch" ;;
+    atpirvw) echo "align,ticket,$ALL" ;;
+    atpirwdm) echo "align,ticket,plan,implement,review,watch,deploy,monitor" ;;
+    atpirvwdm) echo "align,ticket,$ALL,deploy,monitor" ;;
+    apir|align-plan-implement-review) echo "align,plan,implement,review" ;;
+    apirv) echo "align,plan,implement,review,verify" ;;
+    apirw|align-plan-implement-review-watch) echo "align,plan,implement,review,watch" ;;
+    apirvw) echo "align,$ALL" ;;
+    apirvwdm) echo "align,$ALL,deploy,monitor" ;;
+    align-plan-implement-review-watch-deploy-monitor) echo "align,plan,implement,review,watch,deploy,monitor" ;;
+  esac
+}
+
+plan_alias() {
+  case "$1" in
     pi|plan-implement) echo "plan,implement" ;;
     ir|implement-review) echo "implement,review" ;;
     rw|review-watch) echo "review,watch" ;;
     pir|plan-implement-review) echo "plan,implement,review" ;;
     pirv) echo "plan,implement,review,verify" ;;
     irw|implement-review-watch) echo "implement,review,watch" ;;
-    pirw|pirvw|plan-implement-review-watch) echo "$ALL" ;;
+    pirw|plan-implement-review-watch) echo "plan,implement,review,watch" ;;
+    pirvw) echo "$ALL" ;;
     pirvwdm) echo "$ALL,deploy,monitor" ;;
     verify) echo "verify" ;;
     vw) echo "verify,watch" ;;
-    *) echo "$1" ;;
   esac
+}
+
+validate_phases() {
+  local list="$1" p seen=","
+  [[ -n "$list" ]] || die "empty phases"
+  local IFS=,
+  for p in $list; do
+    phase_index "$p" >/dev/null || die "unknown phase: $p"
+    case "$seen" in
+      *,"$p",*) die "duplicate phase: $p" ;;
+    esac
+    seen="$seen$p,"
+  done
 }
 
 phase_index() {
@@ -84,46 +109,10 @@ phase_index() {
   esac
 }
 
-insert_verify() {
-  local list="$1" out="" p
-  needs_verify "$list" || { echo "$list"; return 0; }
-  local IFS=,
-  for p in $list; do
-    out="${out:+$out,}$p"
-    [[ "$p" == review ]] && out="$out,verify"
-  done
-  echo "$out"
-}
-
-needs_verify() {
-  case ",$1," in
-    *,verify,*) return 1 ;;
-  esac
-  case ",$1," in
-    *,review,*) ;;
-    *) return 1 ;;
-  esac
-  case ",$1," in
-    *,watch,*) return 0 ;;
-  esac
-  return 1
-}
-
-validate_phases() {
-  local list="$1" prev=-1 idx p
-  [[ -n "$list" ]] || die "empty phases"
-  local IFS=,
-  for p in $list; do
-    idx="$(phase_index "$p")" || die "unknown phase: $p"
-    if (( prev >= 0 && idx != prev + 1 && ! (prev == 0 && idx == 2) )); then
-      die "phases must be contiguous and in order: $list"
-    fi
-    prev=$idx
-  done
-}
-
 valid_duration() { [[ "$2" =~ ^[1-9][0-9]*[smhd]$ ]] || die "bad $1: $2"; }
 valid_limit() { [[ "$2" == forever ]] || valid_duration "$1" "$2"; }
+
+die() { echo "pir-args: $*" >&2; exit 2; }
 
 default_phases="$ALL"
 while [[ $# -gt 0 ]]; do
@@ -185,7 +174,6 @@ for tok in ${toks[@]+"${toks[@]}"}; do
 done
 
 [[ -n "$phases" ]] || phases="$(alias_phases "$default_phases")"
-phases="$(insert_verify "$phases")"
 validate_phases "$phases"
 if [[ ( -n "$window" || -n "$cadence" ) && ",$phases," != *,monitor,* ]]; then
   die "window= and cadence= need the monitor phase"

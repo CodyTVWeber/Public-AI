@@ -1,6 +1,6 @@
 ---
 name: ticket
-description: Create a tracker ticket from the align docs when none exists yet, after `Aligned: yes` and before write-plan. Works with Jira, GitLab, GitHub, Linear, or no tracker. Use for "create a ticket", /ticket, or the ticket step of the plan-implement-review chain (A1).
+description: Create a tracker ticket from the align docs when none exists yet, after `Aligned: yes` and before write-plan. Works with Jira, GitLab, GitHub, Linear, or no tracker. Use for "create a ticket", /ticket, or when a chain names ticket.
 argument-hint: "[topic dir] [ticket=<key or URL>]"
 ---
 
@@ -54,4 +54,4 @@ Each prints JSON, has `--help`. Exit 0 ok, 1 check failed, 2 usage, 3 preconditi
 
 - [`align`](../align/align.md) hands off here when no ticket exists
 - [`write-plan`](../write-plan/write-plan.md) reads `Ticket:` from `alignment.md`
-- [`plan-implement-review-watch`](../../chains/plan-implement-review-watch/plan-implement-review-watch.md) runs it as phase A1
+- Runs alone. A chain that names ticket runs this skill and adds no steps

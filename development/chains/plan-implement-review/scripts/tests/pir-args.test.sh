@@ -43,12 +43,12 @@ run "x criteria-count=abc"
 eq "bad count rc" "$rc" 2
 
 for pair in "pi:plan,implement" "plan-implement:plan,implement" "implement-review:implement,review" \
-  "vw:verify,watch" "rw:review,verify,watch" "review-watch:review,verify,watch" "pir:plan,implement,review" \
+  "vw:verify,watch" "rw:review,watch" "review-watch:review,watch" "pir:plan,implement,review" \
   "pirv:plan,implement,review,verify" "plan-implement-review:plan,implement,review" \
-  "irw:implement,review,verify,watch" "implement-review-watch:implement,review,verify,watch" \
-  "pirw:plan,implement,review,verify,watch" "pirvw:plan,implement,review,verify,watch" \
+  "irw:implement,review,watch" "implement-review-watch:implement,review,watch" \
+  "pirw:plan,implement,review,watch" "pirvw:plan,implement,review,verify,watch" \
   "pirvwdm:plan,implement,review,verify,watch,deploy,monitor" \
-  "plan-implement-review-watch:plan,implement,review,verify,watch"; do
+  "plan-implement-review-watch:plan,implement,review,watch"; do
   run "x phases=${pair%%:*}"
   eq "alias ${pair%%:*}" "$(jq -r '.phases | join(",")' <<<"$out")" "${pair#*:}"
 done
@@ -56,38 +56,38 @@ done
 for pair in "a:align" "ap:align,plan" "align-plan:align,plan" "apir:align,plan,implement,review" \
   "apirv:align,plan,implement,review,verify" \
   "align-plan-implement-review:align,plan,implement,review" \
-  "apirw:align,plan,implement,review,verify,watch" \
+  "apirw:align,plan,implement,review,watch" \
   "apirvw:align,plan,implement,review,verify,watch" \
-  "align-plan-implement-review-watch:align,plan,implement,review,verify,watch" "align,plan,implement:align,plan,implement"; do
+  "align-plan-implement-review-watch:align,plan,implement,review,watch" "align,plan,implement:align,plan,implement"; do
   run "x phases=${pair%%:*}"
   eq "align alias ${pair%%:*}" "$(jq -r '.phases | join(",")' <<<"$out")" "${pair#*:}"
 done
 run "tidy the template gallery phases=a"
 eq "align-only task" "$(field .task)" '"tidy the template gallery"'
 run "x phases=align,implement"
-eq "align skip plan rc" "$rc" 2
+eq "align skip plan" "$(field .phases)" '["align","implement"]'
 run "x phases=plan,align"
-eq "align after plan rc" "$rc" 2
+eq "align after plan" "$(field .phases)" '["plan","align"]'
 run "x phases=watch,align"
-eq "align after watch rc" "$rc" 2
+eq "align after watch" "$(field .phases)" '["watch","align"]'
 run ""
 eq "default stays without align" "$(field .phases)" '["plan","implement","review","verify","watch"]'
 
 for pair in "t:ticket" "atpir:align,ticket,plan,implement,review" \
-  "atpirw:align,ticket,plan,implement,review,verify,watch" \
+  "atpirw:align,ticket,plan,implement,review,watch" \
   "atpirvw:align,ticket,plan,implement,review,verify,watch" \
-  "atpirwdm:align,ticket,plan,implement,review,verify,watch,deploy,monitor" \
+  "atpirwdm:align,ticket,plan,implement,review,watch,deploy,monitor" \
   "atpirvwdm:align,ticket,plan,implement,review,verify,watch,deploy,monitor" \
   "ticket,plan:ticket,plan" "align,ticket:align,ticket" "align,ticket,plan:align,ticket,plan"; do
   run "x phases=${pair%%:*}"
   eq "ticket alias ${pair%%:*}" "$(jq -r '.phases | join(",")' <<<"$out")" "${pair#*:}"
 done
 run "x phases=ticket,implement"
-eq "ticket skips plan rc" "$rc" 2
+eq "ticket skips plan" "$(field .phases)" '["ticket","implement"]'
 run "x phases=plan,ticket"
-eq "ticket after plan rc" "$rc" 2
+eq "ticket after plan" "$(field .phases)" '["plan","ticket"]'
 run "x phases=apirw ticket=tkt_7"
-eq "apirw keeps ticket phase out" "$(jq -r '.phases | join(",")' <<<"$out")" "align,plan,implement,review,verify,watch"
+eq "apirw keeps ticket phase out" "$(jq -r '.phases | join(",")' <<<"$out")" "align,plan,implement,review,watch"
 
 run "x phases=m"
 eq "monitor alone rc" "$rc" 0
@@ -99,24 +99,24 @@ eq "deploy long" "$(field .phases)" '["deploy"]'
 run "x phases=monitor"
 eq "monitor long" "$(field .phases)" '["monitor"]'
 for pair in "apirvwdm:align,plan,implement,review,verify,watch,deploy,monitor" \
-  "align-plan-implement-review-watch-deploy-monitor:align,plan,implement,review,verify,watch,deploy,monitor" \
+  "align-plan-implement-review-watch-deploy-monitor:align,plan,implement,review,watch,deploy,monitor" \
   "deploy,monitor:deploy,monitor" "watch,deploy,monitor:watch,deploy,monitor" \
-  "review,watch,deploy,monitor:review,verify,watch,deploy,monitor"; do
+  "review,watch,deploy,monitor:review,watch,deploy,monitor"; do
   run "x phases=${pair%%:*}"
   eq "monitor alias ${pair%%:*}" "$(jq -r '.phases | join(",")' <<<"$out")" "${pair#*:}"
 done
 run "x phases=plan,monitor"
-eq "monitor skips phases rc" "$rc" 2
+eq "monitor skips phases" "$(field .phases)" '["plan","monitor"]'
 run "x phases=review,monitor"
-eq "monitor skips watch rc" "$rc" 2
+eq "monitor skips watch" "$(field .phases)" '["review","monitor"]'
 run "x phases=watch,monitor"
-eq "monitor skips deploy rc" "$rc" 2
+eq "monitor skips deploy" "$(field .phases)" '["watch","monitor"]'
 run "x phases=monitor,deploy"
-eq "deploy after monitor rc" "$rc" 2
+eq "deploy after monitor" "$(field .phases)" '["monitor","deploy"]'
 run "x phases=review,deploy"
-eq "deploy skips watch rc" "$rc" 2
+eq "deploy skips watch" "$(field .phases)" '["review","deploy"]'
 run "x phases=monitor,watch"
-eq "monitor first order rc" "$rc" 2
+eq "monitor first" "$(field .phases)" '["monitor","watch"]'
 run "x phases=apirwm"
 eq "retired alias rc" "$rc" 2
 run "x"
@@ -186,7 +186,7 @@ eq "no insert at review" "$(field .phases)" '["plan","implement","review"]'
 run "x phases=plan,implement,review,verify"
 eq "no double insert" "$(field .phases)" '["plan","implement","review","verify"]'
 run "x phases=plan,implement,verify,review"
-eq "verify before review rc" "$rc" 2
+eq "verify before review" "$(field .phases)" '["plan","implement","verify","review"]'
 run "x fix-comments=no"
 eq "fix-comments no" "$(field .fix_comments)" '"no"'
 run "x fix-comments=simple"
@@ -196,10 +196,12 @@ eq "fix-comments false alias" "$(field .fix_comments)" '"no"'
 
 run "x phases=bogus"
 eq "unknown phase rc" "$rc" 2
+run "x phases=plan,plan"
+eq "duplicate phase rc" "$rc" 2
 run "x phases=plan,review"
-eq "gap rc" "$rc" 2
+eq "gap" "$(field .phases)" '["plan","review"]'
 run "x phases=review,implement"
-eq "order rc" "$rc" 2
+eq "any order" "$(field .phases)" '["review","implement"]'
 run "x max-rounds=0"
 eq "bad max rc" "$rc" 2
 run "x max-rounds=abc"
@@ -210,7 +212,7 @@ eq "bad fix rc" "$rc" 2
 out="$("$S" --default plan,implement,review "task only" 2>/dev/null)"
 eq "default flag" "$(field .phases)" '["plan","implement","review"]'
 out="$("$S" --default plan,implement,review "x phases=rw" 2>/dev/null)"
-eq "explicit beats default" "$(field .phases)" '["review","verify","watch"]'
+eq "explicit beats default" "$(field .phases)" '["review","watch"]'
 
 "$S" a b >/dev/null 2>&1
 eq "two args rc" "$?" 2
