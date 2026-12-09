@@ -44,6 +44,15 @@ Seam: [codebase-design](../engineering/codebase-design/SKILL.md), [tdd](../engin
 
 Misleading names: a boundary test that calls a private collaborator is on the wrong seam. A seam test that sweeps input edges belongs with unit tests.
 
+## Explainer
+
+| Scope | Means |
+|---|---|
+| This pack, `explain-code` | Animated HTML of a bug or code path |
+| This pack, `explain-steps` | Illustrated step PDF for a non-technical person |
+
+Misleading names: **explainer** for a talk deck ([presentation](../writing/presentation/SKILL.md)) or for `explain-code` when the ask is a how-to PDF.
+
 ## Intern train
 
 | Scope | Means |
