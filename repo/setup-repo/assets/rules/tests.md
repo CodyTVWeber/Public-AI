@@ -24,6 +24,7 @@ Counts are the whole suite. A case earns its place by failing for a reason no ot
 - Every branch the diff adds or edits has a case, or the plan says why that branch cannot fire
 - Boundary values of each input that selects a branch: empty or zero, one, at the edge, one past the edge, one invalid. One value from the open middle. Do not sweep the range
 - Boundary values sit in unit tests. A boundary that is the contract sits in integration. Deployed tests do not tour edges
+- Never add a test that asserts removed code, a removed route, flag, or config stays gone (404, absent, undefined). The build and the remaining tests prove a deletion
 - A boundary value is an input at the edge of a decision. A seam is the public surface the test calls ([codebase-design](../engineering/codebase-design/SKILL.md))
 
 ## Speed
