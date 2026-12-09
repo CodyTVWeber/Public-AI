@@ -1,0 +1,123 @@
+#!/usr/bin/env node
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
+import { exitUsage as usage } from "../../shared/exit-usage.mjs";
+import { hideRecurring, loadHideConfig } from "./hide-recurring.mjs";
+import { printPdf } from "./print.mjs";
+import { renderBrief } from "./render.mjs";
+import { filterTodos, loadRestDay } from "./rest-day.mjs";
+import { loadTodos } from "./todos.mjs";
+import { loadWeather } from "./weather.mjs";
+
+const DESCRIPTION = `Usage: brief.mjs --out FILE [--date YYYY-MM-DD] [--no-print] [--rest-day FILE] [--source fixture|adapter]
+Write a morning brief PDF from to-dos, weather, and calendar.json.
+Fixture source is the test seam. Print uses CUPS/lp from config.printer.
+Exit: 0 ok, 1 print error, 2 usage.`;
+
+const PACK = dirname(fileURLToPath(import.meta.url));
+
+async function main() {
+  const values = flags();
+  if (values.help) {
+    console.log(DESCRIPTION);
+    return;
+  }
+  if (!values.out) usage("--out is required");
+  const source = values.source ?? "fixture";
+  const date = values.date ?? isoToday();
+  const config = loadConfig(values.config);
+  const model = await buildModel({ source, date, values, config });
+  renderBrief(values.out, model);
+  if (!values["no-print"]) printPdf(values.out, config.printer);
+}
+
+async function buildModel(job) {
+  const todos = loadTodos(job.source, PACK);
+  if (!todos) usage("--source must be fixture or adapter");
+  const restPath = job.values[REST_DAY];
+  const profile = restPath ? loadRestDay(restPath) : null;
+  const shown = filterTodos(todos, { profile, weekday: weekdayOf(job.date) });
+  const events = visibleEvents(job.date, job.values);
+  const weather = await loadWeather({ source: job.source, pack: PACK, config: job.config });
+  return { date: job.date, weather, events, todos: shown };
+}
+
+function visibleEvents(date, values) {
+  const calendar = loadCalendar(values.calendar ?? join(PACK, "fixtures/calendar.json"));
+  const hide = loadHideConfig(values.hide ?? join(PACK, "fixtures/hide-recurring.json"));
+  return hideRecurring(eventsOn(calendar, date), hide);
+}
+
+function loadCalendar(path) {
+  try {
+    return JSON.parse(readFileSync(path, "utf8"));
+  } catch {
+    return { title: "calendar", days: [] };
+  }
+}
+
+function eventsOn(calendar, iso) {
+  const key = monthDay(iso);
+  return calendar.days?.find((d) => d.date === key)?.events ?? [];
+}
+
+function monthDay(iso) {
+  const [, m, d] = iso.split("-");
+  return `${Number(m)}/${Number(d)}`;
+}
+
+function weekdayOf(iso) {
+  const [y, m, d] = iso.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+}
+
+function isoToday() {
+  const n = new Date();
+  const m = String(n.getMonth() + 1).padStart(2, "0");
+  const d = String(n.getDate()).padStart(2, "0");
+  return `${n.getFullYear()}-${m}-${d}`;
+}
+
+function loadConfig(path) {
+  if (!path) return {};
+  try {
+    return JSON.parse(readFileSync(path, "utf8"));
+  } catch {
+    return {};
+  }
+}
+
+function flags() {
+  try {
+    return readArgv();
+  } catch (e) {
+    usage(`${DESCRIPTION}\n${e.message}`);
+  }
+}
+
+function readArgv() {
+  return parseArgs({
+    options: {
+      date: strFlag(),
+      out: strFlag(),
+      "no-print": { type: "boolean" },
+      [REST_DAY]: strFlag(),
+      source: strFlag(),
+      config: strFlag(),
+      calendar: strFlag(),
+      hide: strFlag(),
+      help: { type: "boolean", short: "h" },
+    },
+  }).values;
+}
+
+function strFlag() {
+  return { type: STR };
+}
+
+const REST_DAY = "rest-day";
+const STR = "string";
+const running = fileURLToPath(import.meta.url) === process.argv[1];
+if (running) main();

@@ -1,0 +1,19 @@
+{
+  "title": "calendar",
+  "days": [
+    {
+      "date": "12/9",
+      "events": [
+        {"title": "Team standup", "time": "15:00", "place": "Room A", "allday": false, "canceled": false, "recurring": true},
+        {"title": "One-off planning", "time": "18:00", "place": "Desk", "allday": false, "canceled": false},
+        {"title": "Team standup", "time": "", "place": "", "allday": true, "canceled": false, "recurring": true}
+      ]
+    },
+    {
+      "date": "12/10",
+      "events": [
+        {"title": "Weekly review", "time": "", "place": "", "allday": true, "canceled": false, "recurring": true}
+      ]
+    }
+  ]
+}

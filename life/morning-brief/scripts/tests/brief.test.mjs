@@ -1,0 +1,78 @@
+import { describe, test } from "node:test";
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const BRIEF = join(HERE, "../../brief.mjs");
+const EMPTY = join(HERE, "../../fixtures/rest-day-empty.json");
+const FILLED = join(HERE, "../../fixtures/rest-day-filled.json");
+
+function run(args, env = {}) {
+  return spawnSync(process.execPath, [BRIEF, ...args], { encoding: "utf8", env: { ...process.env, ...env } });
+}
+
+describe("brief.mjs", () => {
+  test("fixture source writes a PDF with --no-print", () => {
+    const dir = mkdtempSync(join(tmpdir(), "brief-"));
+    const out = join(dir, "out.pdf");
+    try {
+      const r = run(["--source", "fixture", "--no-print", "--out", out, "--date", "2026-12-06"]);
+      assert.equal(r.status, 0, r.stderr);
+      assert.equal(existsSync(out), true);
+      const body = readFileSync(out, "latin1");
+      assert.match(body, /%PDF-1.4/);
+      assert.match(body, /Water the garden/);
+    } finally {
+      rmSync(dir, { recursive: true });
+    }
+  });
+
+  test("absent printer without --no-print is nonzero", () => {
+    const dir = mkdtempSync(join(tmpdir(), "brief-"));
+    const out = join(dir, "out.pdf");
+    try {
+      const r = run(["--source", "fixture", "--out", out, "--date", "2026-12-06"]);
+      assert.notEqual(r.status, 0);
+    } finally {
+      rmSync(dir, { recursive: true });
+    }
+  });
+
+  test("empty rest-day profile matches no profile", () => {
+    const dir = mkdtempSync(join(tmpdir(), "brief-"));
+    const a = join(dir, "a.pdf");
+    const b = join(dir, "b.pdf");
+    try {
+      const none = run(["--source", "fixture", "--no-print", "--out", a, "--date", "2026-12-06"]);
+      const empty = run(["--source", "fixture", "--no-print", "--out", b, "--date", "2026-12-06", "--rest-day", EMPTY]);
+      assert.equal(none.status, 0, none.stderr);
+      assert.equal(empty.status, 0, empty.stderr);
+      const left = readFileSync(a, "latin1");
+      const right = readFileSync(b, "latin1");
+      assert.match(left, /Water the garden/);
+      assert.match(left, /Send invoice/);
+      assert.match(right, /Water the garden/);
+      assert.match(right, /Send invoice/);
+    } finally {
+      rmSync(dir, { recursive: true });
+    }
+  });
+
+  test("filled rest-day keeps garden and drops invoice", () => {
+    const dir = mkdtempSync(join(tmpdir(), "brief-"));
+    const out = join(dir, "out.pdf");
+    try {
+      const r = run(["--source", "fixture", "--no-print", "--out", out, "--date", "2026-12-06", "--rest-day", FILLED]);
+      assert.equal(r.status, 0, r.stderr);
+      const body = readFileSync(out, "latin1");
+      assert.match(body, /Water the garden/);
+      assert.doesNotMatch(body, /Send invoice/);
+    } finally {
+      rmSync(dir, { recursive: true });
+    }
+  });
+});

@@ -1,0 +1,49 @@
+import { writePdf, countPdfPages, PDF_PAGE } from "./pdf.mjs";
+
+export { countPdfPages };
+
+export function renderBrief(path, model) {
+  writePdf(path, paginate(sheetLines(model)));
+}
+
+function sheetLines(model) {
+  return [
+    `Morning brief ${model.date}`,
+    weatherLine(model.weather),
+    "Calendar",
+    ...eventLines(model.events),
+    "To-dos",
+    ...todoLines(model.todos),
+  ];
+}
+
+function weatherLine(weather) {
+  return weather?.summary ?? "Weather unavailable: missing coordinates";
+}
+
+function eventLines(events) {
+  if (!events?.length) return ["(none)"];
+  return events.map(formatEvent);
+}
+
+function formatEvent(event) {
+  const time = event.allday ? "all day" : event.time || "";
+  const place = event.place ? ` ${event.place}` : "";
+  return `${time} ${event.title}${place}`.trim();
+}
+
+function todoLines(todos) {
+  if (!todos?.length) return ["(none)"];
+  return todos.map((todo) => `- ${todo.text}`);
+}
+
+function paginate(lines) {
+  const cap = linesPerPage();
+  const pages = [];
+  for (let i = 0; i < lines.length; i += cap) pages.push(lines.slice(i, i + cap));
+  return pages.length ? pages : [[""]];
+}
+
+function linesPerPage() {
+  return Math.floor((PDF_PAGE.PAGE_H - 2 * PDF_PAGE.MARGIN) / PDF_PAGE.LINE_H);
+}
