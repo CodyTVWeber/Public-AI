@@ -6,7 +6,7 @@ here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 
 usage() {
   cat <<'USAGE'
-usage: watch-loop.sh <number | --stack-from <branch>> [--max-time T] [--once] [--reset] [--min S] [--max-running S] [--max-idle S] [--step S]
+usage: watch-loop.sh <number | --stack-from <branch>> [--max-time T] [--once] [--reset] [--exit-on pipeline-terminal] [--min S] [--max-running S] [--max-idle S] [--step S]
        [--draft-min S] [--draft-max-running S] [--draft-max-idle S] [--draft-step S]
 The whole watch loop in one process; agents never write one. Run it from the repo clone, in the background.
 Each pass runs mr-watch.sh per PR/MR (first pass per PR/MR with --reset, so open threads and notes are reported),
@@ -20,11 +20,14 @@ stdout, one JSON line per event:
   {event: "error", message}                                                  then exit non-zero
 --max-time: <n>[s|m|h|d] or seconds (default 8h); the loop always ends. --once: one pass, no sleeping, for hosts that
 can only wake on process exit; it keeps the snapshot between calls, so pass --reset on the first call of a (re)start.
+--exit-on pipeline-terminal: after a pass, if any watched PR/MR pipeline is success, failed, canceled, or skipped (already so on the first pass
+too), emit {event: "exit", reason: "pipeline_terminal", number, pipeline} and exit 0, so a host that wakes on process exit sees the end.
+Running, pending, manual, and none keep looping. Default off: without it the loop never exits on a change. Restart without it to keep watching threads.
 --reset: first pass per PR/MR starts over (default in loop mode, off with --once). --min, --max-running, --max-idle, --step, and --draft-*: passed to mr-watch.sh.
 Transient forge errors (connection reset or refused, timeout, TLS, 5xx, 429) are retried 3 times inside each forge call
 (5, 15, 45 s; PIR_RETRY_SLEEPS overrides). A call still failing skips that tick: a wait event with a warning, and the loop
 goes on. After PIR_WATCH_MAX_FAILS (default 3) consecutive skipped passes it ends with an error and exit 1.
-exit: 0 ended (all done, max-time, once), 1 forge unreachable for N passes, 2 usage, 3 precondition (not a repo, no CLI, not authenticated, nothing found)
+exit: 0 ended (all done, max-time, once, pipeline-terminal), 1 forge unreachable for N passes, 2 usage, 3 precondition (not a repo, no CLI, not authenticated, nothing found)
 USAGE
 }
 
@@ -50,12 +53,13 @@ streak_set() {
 }
 
 parse_args() {
-  NUMBER="" STACK_FROM="" MAX_TIME=28800 ONCE=0 RESET_FIRST=""
+  NUMBER="" STACK_FROM="" MAX_TIME=28800 ONCE=0 RESET_FIRST="" EXIT_ON=""
   while [ "$#" -gt 0 ]; do
     case "$1" in
       -h | --help) usage; exit 0 ;;
       --once) ONCE=1 ;;
       --reset) RESET_FIRST=1 ;;
+      --exit-on) need_value "$@"; [ "$2" = pipeline-terminal ] || { usage >&2; exit 2; }; EXIT_ON=$2; shift ;;
       --stack-from) need_value "$@"; STACK_FROM=$2; shift ;;
       --max-time) need_value "$@"; MAX_TIME=$(to_seconds "$2"); shift ;;
       --min) need_value "$@"; check_seconds --min "$2"; WAIT_MIN=$2; shift ;;
@@ -96,6 +100,7 @@ loop() {
   local remaining pause
   while true; do
     pass
+    exit_if_terminal
     [ "$ONCE" -eq 0 ] || { emit_wait; end_loop once; return 0; }
     [ -z "$WARNING" ] || emit_wait
     [ "$ACTIVE" -gt 0 ] || { end_loop all_done; return 0; }
@@ -107,9 +112,24 @@ loop() {
   done
 }
 
+exit_if_terminal() {
+  [ -z "$EXIT_ON" ] || [ -z "$TERMINAL_N" ] || {
+    jq -nc --argjson n "$TERMINAL_N" --arg p "$TERMINAL_STATE" '{event: "exit", reason: "pipeline_terminal", number: $n, pipeline: $p}'
+    exit 0
+  }
+  return 0
+}
+
+note_terminal() {
+  local st
+  [ -n "$EXIT_ON" ] && [ -z "$TERMINAL_N" ] || return 0
+  st=$(jq -r '.snapshot.pipeline.status // empty' <<<"$2")
+  case "$st" in success | failed | canceled | skipped) TERMINAL_N=$1 TERMINAL_STATE=$st ;; esac
+}
+
 pass() {
   local n
-  WAIT="" ACTIVE=0 SKIPPED=0 WARNING=""
+  WAIT="" ACTIVE=0 SKIPPED=0 WARNING="" TERMINAL_N="" TERMINAL_STATE=""
   resolve_numbers
   while IFS= read -r n; do
     [ -n "$n" ] || continue
@@ -202,6 +222,7 @@ tick_one() {
   jq -e . >/dev/null 2>&1 <<<"$out" || fail 3 "mr-watch.sh $n returned non-JSON: $out"
   STARTED="$STARTED$n "
   emit_change "$n" "$out"
+  note_terminal "$n" "$out"
   settle "$n" "$out"
 }
 

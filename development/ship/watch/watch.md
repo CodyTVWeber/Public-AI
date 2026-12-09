@@ -13,6 +13,7 @@ Scripted loop (`watch-loop.sh`) over one PR/MR or a stack, pre-merge only: the w
 - Start `development/chains/plan-implement-review/scripts/watch-loop.sh <n | --stack-from <branch>> --max-time <T>` once, in the background, from the repo clone (the forge CLI needs it). It runs `mr-watch.sh` per PR/MR (the whole stack when given `--stack-from`, re-discovered each pass), sleeps `next_wait_s`, and never exits on a change. Never write a loop, snapshot script, or interval yourself; never watch a hand-picked PR/MR list
 - Read its stdout: one JSON line per event. `change` (`number`, `actions`, `changes`, `done`) → act per class below; kinds and details: [watch-changes](references/watch-changes.md). `end` → stop (below). `wait` with `warning` → a tick was skipped after a transient forge error (connection reset, timeout, 5xx, 429; retried 3 times first); keep going, note it. `error` or non-zero exit (3 = not a repo, CLI missing, or unauthenticated; 1 = forge unreachable for 3 consecutive passes) → report, never count as quiet
 - Host wakes only on process exit: run `watch-loop.sh ... --once` per tick (first call also `--reset`), emit `wait` → sleep `next_wait_s`, run again
+- Wake the host at pipeline end: run the loop with `--exit-on pipeline-terminal` (emits `exit` with the pipeline state); restart without it to keep watching threads. Never hand-poll with `sleep`
 - A loop that ended unexpectedly (crash, killed, host restart) is restarted the same turn, with `--reset`: its first pass reports every open actionable thread and general note (unresolved, last note not ours, not a bot). Gaps between runs are expected; reviewers comment while no watch runs, and this covers them
 - Per-PR/MR single tick, read-only: `mr-watch.sh <n>` (snapshots pipeline, head sha and who pushed, threads and who spoke last, general notes, title, description, ticket keys, target, labels, draft, reviewers, approvals, conflicts, behind target, Sonar gate; diffs against the last tick). Helpers: `ci-failure-tail.sh <n> [job]`, `triage-comments.sh <n>`, `mr-state.sh <n>`
 
@@ -50,7 +51,7 @@ Scripted loop (`watch-loop.sh`) over one PR/MR or a stack, pre-merge only: the w
 
 ## Stop when
 
-`done: true` (merged or closed: hand a merged PR to `deploy`, claim nothing about deploy; in a stack, same tick move to the next open MR: [Stack](#stack); or pipeline green with zero unresolved human threads → report "ready for review"), user says stop, `max-time` reached (report state and what is pending, never reschedule), or budget spent. A wakeup that fires after stop: one read-only check, end, do not reschedule.
+`done: true` (merged or closed: hand a merged PR to `deploy` with no question asked, claim nothing about deploy; in a stack, same tick move to the next open MR: [Stack](#stack); or pipeline green with zero unresolved human threads → report "ready for review"), user says stop, `max-time` reached (report state and what is pending, never reschedule), or budget spent. A wakeup that fires after stop: one read-only check, end, do not reschedule.
 
 ## Stack
 
@@ -61,7 +62,7 @@ With `--stack-from`, `watch-loop.sh` keeps polling the open MRs after one merges
 - Merge the PR/MR, approve, mark ready, or force-push without being asked (merging the target into the branch is not asked: always do it)
 - Resolve a hard or decision thread, a thread with a question awaiting the human, or any thread without a pushed fix and reply (simple-fixed threads: [comment-triage](references/comment-triage.md)); never re-resolve a thread a human reopened without a new fix
 - Post externally without an attribution prefix (e.g. `🤖 _Posted by <AI assistant> (AI) on behalf of @<user>_`)
-- Re-title with a second `Draft:` prefix (`--draft` already adds it)
+- Re-title with a second `Draft:` prefix (`--draft` already adds it): create with a plain title, and fail on `Draft: Draft:` at create time, not only on re-title
 
 ## Report
 
