@@ -17,7 +17,7 @@ Inherits [business-capability-structure](business-capability-structure.md): spok
 - Edges: sub-intakes → `intake`; `intake` → `align`, `plan`, or `ticket` (triage path); `chains` → `plan`, `build`, `review`, `ship`; `review`, `ship` → `build/verify-change` (proof); `development` → pack `shared/` and domain-local rules beside the skill or check that loads them
 - Bundles (manifest `bundles`, e.g. `assistant`) cut across domains; members stay in their domain folder ([CATALOG](../CATALOG.md#bundles))
 - Skill name = directory name = frontmatter `name`. The parent path is not part of the name
-- File names start with the skill word: [file-naming](file-naming.md)
+- File names start with the full skill name: [file-naming](file-naming.md)
 - Each group folder has a `README.md`: one line per child; `start-here` stays at the top (router, not a domain)
 - `development/shared/success`: shared predicate; callers are `build/verify-change` and `ship/monitor`
 - `development/shared/{ui,ui-craft,ui-interaction}`: UI bars; callers are `plan/ui-design`, `build/implement`, and `review/review-ui`. `plan/ui-design` owns design decisions; `discover` and `align` call it, `write-plan` and `implement` fall back to `ui-design quick`
