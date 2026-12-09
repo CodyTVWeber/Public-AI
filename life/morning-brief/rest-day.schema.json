@@ -1,0 +1,15 @@
+{
+  "type": "object",
+  "required": ["weekdays"],
+  "properties": {
+    "weekdays": {
+      "type": "array",
+      "items": { "type": "integer", "minimum": 0, "maximum": 6 }
+    },
+    "allow_areas": { "type": "array", "items": { "type": "string" } },
+    "allow_tags": { "type": "array", "items": { "type": "string" } },
+    "override_tags": { "type": "array", "items": { "type": "string" } },
+    "allow_keywords": { "type": "array", "items": { "type": "string" } },
+    "deny_keywords": { "type": "array", "items": { "type": "string" } }
+  }
+}
