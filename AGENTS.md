@@ -15,7 +15,8 @@ No-risk repo (`.mr-size` `risk: none`, this repo): superset of `risk: low`. Comm
 
 ### Privacy backstop
 
-- Run once per clone: `repo/install-hooks.sh`
+- Run once per clone: `repo/install-hooks.sh`; Claude `SessionStart` warns when it is missing
+- CI backstop: `.github/workflows/privacy.yml` runs `repo/check-privacy.sh --range` on every push to main and pull request; set secret `PRIVACY_PATTERNS` (one regex per line) so employer and hostname checks run there
 - `repo/check-privacy.sh` fails commit on: internal hostnames/repo slugs, ticket ids, work email, account ids, version pins, secrets, binaries
 - Commit messages: `<type>: <desc>`; in this repo never add a tracker key (`KEY-n` shape) to a subject or body, whatever the branch or other-repo habit says; `commit-msg` blocks it
 - Employer names and hostnames: user-level `${XDG_CONFIG_HOME:-$HOME/.config}/public-ai/privacy-patterns` (`PUBLIC_AI_PRIVACY_PATTERNS` adds a file, never replaces), shared by all clones; one extended regex per line
@@ -36,6 +37,7 @@ No-risk repo (`.mr-size` `risk: none`, this repo): superset of `risk: low`. Comm
 |---|---|---|
 | `repo/guard/git-approval-guard.sh` | Low-risk repo (`.mr-size` `risk: low` or `none`, command stays in repo): allows commit, push, merge, forge writes; denies force/delete push. Elsewhere asks before commit-like (`commit`, `merge`, `cherry-pick`, `revert`, `am`, `rebase -x`, `commit-tree`, `update-ref`) and push-like (`push`, `send-pack`) commands in any spelling (`-C`, `env`, `sh -c`, chained, aliases defined in same command), naming the gate. Asks on forge writes (`gh`/`glab` pr or mr create and merge, api writes), runtime-built command words, unknown git subcommands. Denies `--no-verify`, `-n` on commit, `core.hooksPath` writes, `CLEAN_CODE_SKIP`/`SKIP`/`HUSKY=0`. Parses via `git-scan.sh`. Not caught: scripts, Makefiles, package scripts running git inside; encoded text like `base64 -d \| sh`; plain `rebase` and `pull` | `repo/guard/adapters/claude/git-approval-guard.sh` (Claude `PreToolUse` Bash) |
 | `repo/guard/research-ref.sh` | Fetches default branch; reports `{ref, sha, behind, ahead, fetched}`. Hook speaks up only when local is behind | `repo/guard/adapters/claude/research-ref.sh` (Claude `SessionStart`) |
+| `repo/guard/hooks-installed.sh [DIR]` | `commit-msg` hook is the one `repo/install-hooks.sh` writes; else one line telling the agent to run it. Speaks up only when missing or foreign | `repo/guard/adapters/claude/hooks-installed.sh` (Claude `SessionStart`) |
 | `understand/explain-code/lint-explainer.sh` | Explainer HTML: leftover `{{TOKEN}}`, `getElementById` with no matching `id=`, unbalanced `<script>` | `understand/explain-code/adapters/claude/lint-explainer.sh` (Claude `PostToolUse` Write, Edit) |
 | `shared/lint-docs.sh [BASE]` | Docs rule: time-relative wording in added lines of Current docs; PR/MR id beside a status word in a plan-doc table row ([shared/source-of-truth.md](shared/source-of-truth.md)); edits, deletes, or bad headers on Historical docs (`YYYY-MM-DD-*.md`, `doc-<n>.md`, a `YYYY-MM-DD` folder; `docs/plans/` stays Current) ([shared/docs-current-or-dated.md](shared/docs-current-or-dated.md)) | `shared/lint/adapters/claude/lint-docs.sh` (Claude `PostToolUse` Write, Edit; `.md` only) |
 | `repo/setup-repo/scripts/check-copies.sh` | Every pair in `repo/setup-repo/scripts/copies.list` (`shared/*.md` and `lint-docs.sh` into `repo/setup-repo/assets/`) stays byte-identical. `--fix` copies canonical over copy | Run before commit |

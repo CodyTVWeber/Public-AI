@@ -1,0 +1,40 @@
+name: privacy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+      - name: Privacy check on the pushed commits
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.event.after }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PATTERNS: ${{ secrets.PRIVACY_PATTERNS }}
+        run: |
+          if [ "$EVENT" = pull_request ]; then
+            range="$BASE_SHA..$HEAD_SHA"
+          elif [ -n "${BEFORE//0/}" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            range="$BEFORE..$AFTER"
+          elif git rev-parse -q --verify "$AFTER^" >/dev/null; then
+            range="$AFTER^..$AFTER"
+          else
+            range="$AFTER"
+          fi
+          patterns="$RUNNER_TEMP/privacy-patterns"
+          printf '# CI patterns from the PRIVACY_PATTERNS secret; empty when unset\n%s\n' "$PATTERNS" > "$patterns"
+          [ -n "$PATTERNS" ] || echo "::warning::PRIVACY_PATTERNS secret unset: employer and hostname checks are generic only"
+          echo "privacy range: $range"
+          PUBLIC_AI_PRIVACY_PATTERNS="$patterns" repo/check-privacy.sh --range "$range"
