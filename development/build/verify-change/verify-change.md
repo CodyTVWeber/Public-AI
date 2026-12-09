@@ -31,7 +31,7 @@ Time goes to builds, captures, app starts, and idle sleeps, not gates. Never idl
 1. First tool call, before reading references: start the "after" build as a host background run. "Before": `scripts/before-fresh.sh /tmp/pir-<topic>/evidence/before/before.json <base-ref>` exit 0 → reuse that folder (implement's `before` worker captured it); exit 1 → clone the base and build it as a background run too
 2. While they build, one call (`&` then `wait`, or background): steps 1 to 3 below
 3. Wait with `scripts/wait-until.sh` (`--port`, `--log` with `--match`, `--exit-file`); never a fixed `sleep N`
-4. Start before and after apps on separate ports; capture both at once
+4. Start before and after apps on separate ports; capture both at once: `scripts/verify-capture-before-after.sh --topic T --base-ref R --build C --start 'C {port}' --path P` does steps 1, 3, and 4 in one call (reuses fresh early before)
 5. While any long job runs, draft the PR body and upload ready evidence; batch independent probes (`ls`, `grep`, `cat`) into one call
 
 ## Too slow
@@ -70,7 +70,7 @@ Timing is the pull request, before merge. The predicate is `development/shared/s
 
 ## Copy-only UI
 
-UI change that only adds, removes, or rewords static copy (no new behavior, no new data flow): proof is a built-bundle grep plus one "after" screenshot; no before build. Write no plan-folder scripts, no `try-it.sh`, no kinds or evidence files; commit nothing beyond product files. Any recipe lives in `/tmp` or the MR body only.
+UI change that only adds, removes, or rewords static copy (no new behavior, no new data flow): proof is a built-bundle grep plus one "after" screenshot; no before build: `scripts/verify-capture-before-after.sh --copy-only --grep TEXT ...`. Write no plan-folder scripts, no `try-it.sh`, no kinds or evidence files; commit nothing beyond product files. Any recipe lives in `/tmp` or the MR body only.
 
 ## No product evidence
 
@@ -157,6 +157,7 @@ Runs when a letter chain names `verify`, or when `plan-implement-review-watch` r
 | `scripts/check-pr-body.sh <body>` | Headers, tier, review guide, Try it A/B, placeholders |
 | `scripts/post-description.sh <body> <scope.json> <n>` | Runs the body, proof, and evidence gates, then updates the description; no post on a failed gate |
 | `scripts/plan-dir.sh <plan.md>` | Sibling folder path |
+| `scripts/verify-capture-before-after.sh --topic T --build C --start C --base-ref R [--copy-only --grep T]` | Parallel base and after builds, own free ports, ui-capture both, evidence-check; JSON `{before, after, check, ports}`; exit 0/1/2/3 |
 | `scripts/before-fresh.sh <before.json> <base-ref>` | Reuse (0) or recapture (1) early before evidence; JSON out |
 | `scripts/wait-until.sh --port N / --file P / --log P --match RE / --exit-file P` | Block until ready or the job ends; exit 0 at once, 1 timeout with log tail; replaces `sleep N` |
 | `scripts/check-evidence-dir.sh <dir>` | Recipe gate: kinds, scripts, size, no binaries |
