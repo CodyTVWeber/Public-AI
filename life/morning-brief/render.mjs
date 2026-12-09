@@ -1,6 +1,4 @@
-import { writePdf, countPdfPages, PDF_PAGE } from "./pdf.mjs";
-
-export { countPdfPages };
+import { writePdf, PDF_PAGE } from "./pdf.mjs";
 
 export function renderBrief(path, model) {
   writePdf(path, paginate(sheetLines(model)));

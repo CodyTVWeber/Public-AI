@@ -3,6 +3,6 @@
   "allow_areas": [],
   "allow_tags": [],
   "override_tags": [],
-  "allow_keywords": ["garden"],
+  "allow_keywords": ["garden", "invoice"],
   "deny_keywords": ["invoice"]
 }

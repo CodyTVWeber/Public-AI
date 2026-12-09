@@ -4,10 +4,6 @@ export function writePdf(path, pages) {
   writeFileSync(path, buildPdf(pages), "latin1");
 }
 
-export function countPdfPages(data) {
-  return (String(data).match(/\/Type\s*\/Page(?![\w])/g) || []).length;
-}
-
 function buildPdf(pages) {
   const objs = new Map();
   const kids = pages.map((_, i) => `${PAGE_OBJ + i * PAIR} 0 R`).join(" ");

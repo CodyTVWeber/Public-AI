@@ -3,7 +3,11 @@ import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { countPdfPages, renderBrief } from "../../render.mjs";
+import { renderBrief } from "../../render.mjs";
+
+function pageCount(data) {
+  return (String(data).match(/\/Type\s*\/Page(?![\w])/g) || []).length;
+}
 
 function sheet(todos) {
   const dir = mkdtempSync(join(tmpdir(), "mb-"));
@@ -22,7 +26,7 @@ function sheet(todos) {
 describe("renderBrief", () => {
   test("fixture list fits one US Letter page", () => {
     const buf = sheet([{ id: "g", text: "Water the garden", notes: "", tags: [], completed: false }]);
-    assert.equal(countPdfPages(buf), 1);
+    assert.equal(pageCount(buf), 1);
     assert.match(buf, /\/MediaBox \[0 0 612 792\]/);
     assert.match(buf, /Water the garden/);
     assert.doesNotMatch(buf, /overdue|hire-out|placement|score/i);
@@ -36,7 +40,7 @@ describe("renderBrief", () => {
       tags: [],
       completed: false,
     }));
-    assert.ok(countPdfPages(sheet(todos)) > 1);
+    assert.ok(pageCount(sheet(todos)) > 1);
   });
 
   test("header includes weather and today's calendar", () => {

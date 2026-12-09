@@ -60,7 +60,7 @@ describe("filterTodos", () => {
   });
 
   test("deny keyword drops a match", () => {
-    const filled = profile({ allow_keywords: ["garden", "laundry"], deny_keywords: ["invoice"] });
+    const filled = profile({ allow_keywords: ["garden", "invoice"], deny_keywords: ["invoice"] });
     assert.deepEqual(filterTodos([garden, invoice], { profile: filled, weekday: 0 }).map((t) => t.id), ["g"]);
   });
 
@@ -78,6 +78,12 @@ describe("filterTodos", () => {
     const gardener = { id: "x", text: "Call the gardener", notes: "", tags: [], area: "", completed: false };
     const filled = profile({ allow_keywords: ["garden"] });
     assert.deepEqual(filterTodos([garden, gardener], { profile: filled, weekday: 0 }).map((t) => t.id), ["g"]);
+  });
+
+  test("allow tags keep a tagged todo and drop others", () => {
+    const tagged = { ...invoice, id: "t", text: "Fold laundry", tags: ["admin"] };
+    const filled = profile({ allow_tags: ["admin"] });
+    assert.deepEqual(filterTodos([garden, tagged], { profile: filled, weekday: 0 }).map((t) => t.id), ["t"]);
   });
 
   test("allow area restricts when set", () => {
