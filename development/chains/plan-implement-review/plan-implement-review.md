@@ -1,14 +1,14 @@
 ---
 name: plan-implement-review
 description: Run a capped plan → implement → review loop across one or more repos. Use when the user says "plan implement review", "plan loop", or /plan-implement-review, for non-trivial work needing a durable plan doc plus implementation, or when the user wants a stronger model to plan/review while a cheaper model implements.
-argument-hint: "[ticket or task] [optional: plan-builder=, implementer=, max-rounds=]"
+argument-hint: "[ticket or task] [optional: plan-builder=, implementer=, max-rounds=, criteria-count=]"
 ---
 
 # Plan → Implement → Review Loop (AI-agnostic)
 
 Need final PR/MR watch and UI screenshot evidence → [plan-implement-review-watch](../plan-implement-review-watch/).
 
-Capped loop: **plan → cheap/fast implementer (background agent) → review → resume implementer with fixes → system regression**. Max **3** implement attempts, each followed by review. Approve → stop early, but **always** run the final regression gate before reporting done. Verify runs when parsed phases include it: it may start up to **3** more implement → review cycles, after the gate.
+Capped loop: **plan → cheap/fast implementer (background agent) → review → resume implementer with fixes → system regression**. Implement attempts from `scripts/plan-implement-review_defaults.sh` (large criteria list uses the large cap: [criteria-list](../../../shared/criteria-list.md)). Approve → stop early, but **always** run the final regression gate before reporting done. Verify runs when parsed phases include it: extra implement → review cycles after the gate, same defaults script (`--verify-rounds`).
 
 Provider-agnostic. Prefer **connected background agents** over detached shell processes.
 
@@ -62,13 +62,13 @@ Choice, effort, and escalation: [pick-model](../../../shared/pick-model.md). Spa
 
 ## Configuration (parse from user message)
 
-`development/chains/plan-implement-review/scripts/pir-args.sh --default plan,implement,review "<args>"` → JSON `{phases, ticket, plan_builder, no_plan, implementer, fix_comments, max_rounds, window, cadence, max_time, forever_requested, task}`. Exit 2 (unknown phase, gap in phases, bad value) → ask once.
+`development/chains/plan-implement-review/scripts/pir-args.sh --default plan,implement,review "<args>"` → JSON `{phases, ticket, plan_builder, no_plan, implementer, fix_comments, max_rounds, max_rounds_explicit, criteria_count, window, cadence, max_time, forever_requested, task}`. Exit 2 (unknown phase, gap in phases, bad value) → ask once. Round caps: `scripts/plan-implement-review_defaults.sh`.
 
 | Key | Default | Notes |
 |-----|---------|-------|
 | `implementer` | `fast` | tier or profile id ([implementers](references/implementers.md)) |
 | `plan-builder` | `self` | `self` = orchestrator; or profile id |
-| `max-rounds` | `3` | Implement attempts (not review count alone) |
+| `max-rounds` | `plan-implement-review_defaults.sh` | Implement attempts. `criteria-count=N` raises the cap when the list is large. Explicit `max-rounds=` wins |
 | `phases=` · `plan-only` / `implement-only` / `review-only` / `verify-only` | `plan,implement,review` | Contiguous run of `align`, `ticket` (optional), `plan`, `implement`, `review`, `verify`, `watch`, `deploy`, `monitor` (+ loop keys below). Aliases (`apir`, `apirw`, `apirvw`, `apirvwdm`, `atpir`, `atpirw`, `atpirvwdm`, `pi`, `ir`, `pir`, `pirvw`, …) in [plan-implement-review-watch](../plan-implement-review-watch/) |
 | `max-time=` | null → skill default | `<n>s\|m\|h\|d` or `forever`; needs `watch` or `deploy` phase. End times and `forever` twice: [loop-limits](../../../shared/loop-limits.md) |
 | `window=` · `cadence=` | null → monitor defaults | `<n>s\|m\|h\|d`; `window=forever` as `max-time`; needs `monitor` phase |
@@ -126,7 +126,7 @@ State: `development/chains/plan-implement-review/scripts/pir-state.sh init --top
 Background agents **finish a turn**, but context is kept when you **resume the same agent**.
 
 1. Round 1 launch → capture `subagent_id` and/or `session_id`.
-2. Rounds 2–3 → **resume same agent** with review feedback (by `subagent_id`, or `run-implementer.sh resume <session_id>`).
+2. Later rounds → **resume same agent** with review feedback (by `subagent_id`, or `run-implementer.sh resume <session_id>`).
 3. Resume **must** use same model + effort as launch; a model switch can fail ([adapters](references/implementers.md#host-adapters)).
 
 Resume fails → re-launch with full plan path + all prior review notes (degraded; warn user). Details per profile: `references/implementers.md`.
@@ -150,7 +150,7 @@ Skip if `implement-only`, or plan exists and user says use it.
 
 1. `plan-builder=self` (default): orchestrator runs write-plan fully. Orchestrator runs on the `smart` tier.
 2. `plan-builder=<tier or profile id>`: spawn that as background agent with `write-plan.md` + user task. Wait for draft plan PR URL. A spawned planner uses the `smart` tier, never `fast`, and stays alive to review.
-3. Success: `pir-state.sh set plan_path=… plan_branch=… plan_pr=…`.
+3. Success: `pir-state.sh set plan_path=… plan_branch=… plan_pr=…`. `write-plan_check-criteria.sh <plan>` → count and `max_rounds`. If `max_rounds_explicit` is false, `pir-state.sh set max_rounds=<that>`.
 4. Respect project red lines: migrations immutable, no force-push through conflicts, approval before risky deploys.
 
 ### Research ownership: planner, not orchestrator
@@ -176,7 +176,7 @@ When the plan **Verification** table has rows, spawn **three** background agents
 
 CLI fallback `run-implementer.sh` is the feature role only. ATDD and script roles are connected background agents.
 
-Before every **feature** attempt (launch or resume): `development/chains/plan-implement-review/scripts/pir-state.sh inc-round --topic <topic>`. Exit 3 = rounds spent → hand off. Never a 4th attempt. `run-implementer.sh` does this itself.
+Before every **feature** attempt (launch or resume): `development/chains/plan-implement-review/scripts/pir-state.sh inc-round --topic <topic>`. Exit 3 = rounds spent → hand off. Cap is `max_rounds`. `run-implementer.sh` does this itself.
 
 ### Preferred: background agent (connected)
 
@@ -189,7 +189,7 @@ Before every **feature** attempt (launch or resume): `development/chains/plan-im
    - Permissions allowing code edit + git (not read-only).
 3. Save returned **`subagent_id`** (`pir-state.sh set subagent_id=<id> implementer_id=<tier>`).
 4. Wait via host wait tool. Don't abandon agent.
-5. **Rounds 2–3:** resume the same subagent by `subagent_id` with review feedback file contents. Same model and effort as launch.
+5. **Later rounds:** resume the same subagent by `subagent_id` with review feedback file contents. Same model and effort as launch.
 6. On failure: surface agent output. Don't pretend green.
 7. Consolidate plan-only vs implement PR per **implement** §1.
 
@@ -221,7 +221,7 @@ Review does not own proof. Verify runs when parsed phases include it. Docs-only 
 2. Prefer project review skill. Else structured findings:
    - Severity: bug | suggestion | nit
    - File:line, description, fix suggestion
-3. Count blocking findings (bug severity) `k`. Then `development/chains/plan-implement-review/scripts/verdict.sh --round <r> --max <m> --blocking <k>` → `{next, reason}` (`r`, `m` = `pir-state.sh get round` / `get max_rounds`):
+3. Count blocking findings (bug severity) `k`, including `review_check-criteria.sh <plan> <findings>` (exit 1 → each missing or unmet Id is a bug). Then `development/chains/plan-implement-review/scripts/verdict.sh --round <r> --max <m> --blocking <k>` → `{next, reason}` (`r`, `m` = `pir-state.sh get round` / `get max_rounds`; `--max` omitted reads `plan-implement-review_defaults.sh`):
 
 | next | Do |
 |---|---|
@@ -277,11 +277,11 @@ Run on **implement branch** tip. Never substitute unit tests alone when full reg
 
 ## Phase V: Verify
 
-Own stage after review and the gate, before watch. Run only when verify is in the parsed phases. Run [`verify-change`](../../build/verify-change/verify-change.md). Completion: the platter on the PR (Where, Diagram, Proof, Try it). The reviewer's job is looking at that and saying yes. Thin description → stay here and fill it. Product wrong → `verdict.sh --phase verify --round <verify_round> --max <max_verify_rounds> --blocking <k>`. `fix` → `inc-verify-round` (exit 3 = extra rounds spent → hand off), resume implementer, Phase C then E then V. Up to 3 extra implement → review cycles, separate from `max_rounds`. CLI fallback: `PIR_VERIFY_ROUND=1`.
+Own stage after review and the gate, before watch. Run only when verify is in the parsed phases. Run [`verify-change`](../../build/verify-change/verify-change.md). Completion: the platter on the PR (Where, Diagram, Proof, Try it). The reviewer's job is looking at that and saying yes. Thin description → stay here and fill it. Product wrong → `verdict.sh --phase verify --round <verify_round> --max <max_verify_rounds> --blocking <k>`. `fix` → `inc-verify-round` (exit 3 = extra rounds spent → hand off), resume implementer, Phase C then E then V. Extra implement → review cycles from `plan-implement-review_defaults.sh --verify-rounds`, separate from `max_rounds`. CLI fallback: `PIR_VERIFY_ROUND=1`.
 
 ## Round budget
 
-Attempt 1 = first code. 2–3 = fix passes. Stop on approve **+ Phase E** (+ Phase V when verify is in the run), or when 3 attempts are reviewed. No automatic 4th implement on the original pool: `inc-round` exits 3 at `round == max_rounds`. Verify may start up to 3 more: `inc-verify-round` exits 3 at `verify_round == max_verify_rounds`.
+Attempt 1 = first code. Later rounds = fix passes. Stop on approve **+ Phase E** (+ Phase V when verify is in the run), or when `max_rounds` attempts are reviewed. No extra implement on the original pool: `inc-round` exits 3 at `round == max_rounds`. Verify may start more: `inc-verify-round` exits 3 at `verify_round == max_verify_rounds`. Caps: `plan-implement-review_defaults.sh`.
 
 ## Safety
 

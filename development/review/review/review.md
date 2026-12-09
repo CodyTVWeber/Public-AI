@@ -37,7 +37,7 @@ Read-only. Never edit code; findings go back to the implementer. Host CLI: `gh` 
 
 ## 2. Run
 
-Run each active stage skill in table order. Any `bug` from any stage → verdict `fix required`. Do not run [`review-proof`](../review-proof/review-proof.md) or `/verify`; those belong to the verify station.
+Run each active stage skill in table order. Any `bug` from any stage → verdict `fix required`. Criteria list: `development/review/review/scripts/review_check-criteria.sh <plan> <findings>` ([criteria-list](../../../shared/criteria-list.md)). Exit 1 → each missing or unmet Id is a bug; add those to blocking `k` for `verdict.sh`. Do not run [`review-proof`](../review-proof/review-proof.md) or `/verify`; those belong to the verify station.
 
 ## 3. Verdict
 
@@ -58,4 +58,4 @@ Before the gate: `development/chains/plan-implement-review/scripts/integrate-pla
 
 ## Output
 
-Verdict · stages run · findings table (stage column) · regression status. ≤15 lines unless findings need more.
+Verdict · stages run · findings table (stage column) · criteria rows (Id, Result, Evidence) · regression status. ≤15 lines unless findings need more.

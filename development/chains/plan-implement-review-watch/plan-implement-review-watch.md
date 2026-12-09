@@ -1,7 +1,7 @@
 ---
 name: plan-implement-review-watch
 description: Orchestrate optional align and ticket, then plan, implement, review, verify, and watch, with optional deploy and monitor, including a capped fix loop. Use for /plan-implement-review-watch and for phases= on this skill. A letter chain is its own skill.
-argument-hint: "<task> [phases=align,ticket,plan,implement,review,verify,watch,deploy,monitor] [ticket=X] [no-plan] [implementer=<tier or profile id>] [fix-comments=simple|yes|no] [max-rounds=3] [window=1h] [cadence=10m] [max-time=8h]"
+argument-hint: "<task> [phases=align,ticket,plan,implement,review,verify,watch,deploy,monitor] [ticket=X] [no-plan] [implementer=<tier or profile id>] [fix-comments=simple|yes|no] [max-rounds=N] [criteria-count=N] [window=1h] [cadence=10m] [max-time=8h]"
 ---
 
 # Plan → Implement → Review → Verify → Watch

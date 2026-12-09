@@ -1,6 +1,6 @@
 # plan-implement-review
 
-AI-agnostic **plan → implement → review** stretch of the flywheel (max 3 implement/review rounds).
+AI-agnostic **plan → implement → review** stretch of the flywheel (round caps: `scripts/plan-implement-review_defaults.sh`).
 
 Works from any agent that can:
 
@@ -42,14 +42,14 @@ Install: link this folder into your agent's skills dir ([vendor paths](../../../
 ## Invoke
 
 - `/plan-implement-review`
-- “Write a plan, implement with a background cheap agent, review up to 3 times”
+- “Write a plan, implement with a background cheap agent, review up to the round cap”
 - “Plan loop with implementer fast-low”
 
 Optional args:
 
 - `implementer=fast|fast-low|standard|smart|<profile id>`
 - `plan-builder=self|…`
-- `max-rounds=3`
+- `max-rounds=N` (default and large-list cap: `scripts/plan-implement-review_defaults.sh`)
 - `plan-only` / `implement-only` / `review-only`
 
 ## Files
@@ -60,6 +60,7 @@ Optional args:
 | `references/implementers.md` | Tiers, host adapters, script profiles, selection, resume |
 | `references/implementer-profiles.psv` | Script profile data: CLI templates, model, effort per profile id and tier |
 | `references/tracker-comments.md` | Shared tracker progress-comment format (Plan / Implement rN / Review rN) |
+| `scripts/plan-implement-review_defaults.sh` | Round caps and large-criteria threshold (only source) |
 | `scripts/run-implementer.sh` | CLI **fallback** launch/resume (tier or profile id) |
 | `scripts/lib-profiles.sh` | Profile and CLI-template resolution for `run-implementer.sh` |
 | `scripts/lib-forge.sh` | Shared helpers sourced by the forge scripts below |
