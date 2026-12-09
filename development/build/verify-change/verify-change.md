@@ -60,6 +60,10 @@ Timing is the pull request, before merge. The predicate is `development/shared/s
 | Client | no sub-skill; `status: noted`. Kinds `log` and `video` still apply |
 | Edge | no sub-skill; `status: noted`. Local evidence `script` and `diagram` |
 
+## Copy-only UI
+
+UI change that only adds, removes, or rewords static copy (no new behavior, no new data flow): proof is a built-bundle grep plus one "after" screenshot; no before build. Write no plan-folder scripts, no `try-it.sh`, no kinds or evidence files; commit nothing beyond product files. Any recipe lives in `/tmp` or the MR body only.
+
 ## No product evidence
 
 Docs, comments, rules text, renames, formatting, or any diff with no runtime behavior: skip line in **Verification**, `kinds: []` and a `reason`. Do not invent screenshots, videos, curls, queries, or scripts.
