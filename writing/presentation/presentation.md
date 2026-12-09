@@ -12,14 +12,14 @@ Single-file HTML deck from [template.html](template.html). Pure CSS and SVG, no 
 
 | # | Rule | How |
 |---|---|---|
-| 1 | **Few words** | One idea per slide. Headline ≤ 8 words. Card text ≤ 1 line. Rest → `data-notes` |
+| 1 | **Few words** | One idea per slide. Headline: the deck-lint word cap ([components](references/components.md)). Card text ≤ 1 line. Rest → `data-notes` |
 | 2 | **Problem → proof → solution** | Slides 2, 3, 4. Proof is data, on a `dark` slide |
 | 3 | **High level before detail** | Overview or timeline pair (today → goal) right after the solution |
 | 4 | **Sections** | Big topic shift = `section` divider, then its detail slides |
-| 5 | **Data proves the point** | Every measurable claim gets a table or data strip plus a source line. No data → `.placeholder` or "illustrative". Never invent numbers |
-| 6 | **Delegated numbers are leads** | Any number from a subagent, tool, or model: re-derive before it goes on a slide ([data](references/data.md)) |
-| 7 | **One focal point, one accent** | Color carries meaning: accent = goal, warm = today or human, bad = risk |
-| 8 | **Audience gain** | Each slide changes what the viewer does, decides, or knows. Maintainer hygiene or internals → cut or reframe as viewer gain |
+| 5 | **Data proves the point** | Measurable claims: [data](references/data.md). Never invent numbers |
+| 6 | **Delegated numbers are leads** | Re-derive before the slide: [data](references/data.md) |
+| 7 | **One focal point, one accent** | Color meaning: [theme](references/theme.md) |
+| 8 | **Audience gain** | Who gains, and what they do after: [critic](references/critic.md) |
 
 ## Story skeleton
 
@@ -40,7 +40,7 @@ Single-file HTML deck from [template.html](template.html). Pure CSS and SVG, no 
 3. **Build** from [components](references/components.md). Rebrand via [theme](references/theme.md), `.ai/ui/branding.json` first
 4. **Data** per [data](references/data.md). Save query script and aggregated results (no personal names) in `<dir>/data/`
 5. **Critique.**
-   - `bash scripts/shot.sh -o <shots-dir> <deck>.html`: PNG per slide at 1600x900. Read each; fix overflow, wrapped flows, crowded tables
+   - `bash scripts/shot.sh -o <shots-dir> <deck>.html`: PNG per slide at the script's default size. Read each; fix overflow, wrapped flows, crowded tables
    - `node scripts/deck-critic.mjs <deck>.html`: duplicates, multi-step headlines, undrawn loops, non-outcome proof, thin sections, story order, maintainer terms. Heuristic; wrong finding → `data-critic-ok="rule"` on that slide
    - Spawn a fresh read-only agent with [critic](references/critic.md), deck + PNGs. It returns one row per slide (keep, merge, cut, split, redraw, needs-evidence, reframe) and never edits
    - Apply cut → merge → split → redraw; rebuild; rerun until no unexplained finding
@@ -49,12 +49,11 @@ Single-file HTML deck from [template.html](template.html). Pure CSS and SVG, no 
 
 ## Don'ts
 
-- Paragraphs on slides; one point on two slides; maintainer-view slides
-- Numbers from memory, vendor blogs, or unverified delegated output
-- Counts across teams or systems without a size or definition caveat
+- Paragraphs on slides; one point on two slides; maintainer-view slides ([critic](references/critic.md))
+- Numbers from memory or an unverified source ([data](references/data.md))
 
 ## Self-check
 
-- [ ] Every number has a source line or "illustrative"; proof = outcomes with window and denominator
-- [ ] Every slide: who gains, what the viewer does after
+- [ ] Every number follows [data](references/data.md)
+- [ ] Every slide: who gains, what the viewer does after ([critic](references/critic.md))
 - [ ] Critic table applied; `deck-lint.mjs` exits 0; every PNG read, none overflows

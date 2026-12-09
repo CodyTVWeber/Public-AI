@@ -9,33 +9,21 @@ Applies to all agent output: chat replies, drafts, PR descriptions. Extends [ema
 
 ## Shape
 
-- Nested outline, 1–4 layers
-- Layer 1: `1. **Label.**`. Layers 2–4: indented bullets. Layer 4 rare.
-- "More outline" = deeper nesting, not more bullets or words
-- Labels shortest up top, specifics in leaves: [outline-hierarchy](../../shared/outline-hierarchy.md)
-- One idea per line. Distinctions → sub-bullets, never dense paragraph
+Outline form: [email-style](../email-style/) Shape. Label length: [outline-hierarchy](../../shared/outline-hierarchy.md).
 
 ## Word economy
 
-- ≤ 2 short sentences before `1.`
-- Only what is in play: delta, no rehash
-- No essay openers. No lead-in restating its heading
-- Contractions, plain words. Shorter word wins
+Opening length and delta: [email-style](../email-style/). Fewer words: [density](../../shared/density.md).
+
+- No lead-in that restates its heading
 
 ## Voice
 
-- Warm but business
-- No legal memo, cold AI, gushing, coach voice, hype, emoji, or stacked softeners
-- Messages sent on someone's behalf follow [email-style](../email-style/) greeting, closing, config
+[email-style](../email-style/) voice, plus no coach voice and no hype. Messages sent on someone's behalf follow that skill's greeting, closing, and config.
 
 ## Rejected
 
-| Pattern | Fix |
-|---|---|
-| Walls of flat bullets | Nest by hierarchy |
-| Paragraphs, word blobs | Label and nest |
-| Lectures with no ask | State the ask or cut |
-| "as outlined above", "please don't hesitate" | Delete |
+Banned phrases, emoji, time-zone labels, flat bullets, and lectures with no ask: [style-guide](../email-style/references/style-guide.md). A paragraph becomes a label and nested points.
 
 ## Handoffs between agents
 
@@ -47,6 +35,5 @@ Applies to all agent output: chat replies, drafts, PR descriptions. Extends [ema
 
 ## Self-check
 
-- [ ] Scannable in 30 seconds?
-- [ ] Would a person say it out loud?
+- [ ] [email-style](../email-style/) self-check, for any draft a person will read
 - [ ] Written drafts: `node writing/email-style/scripts/draft-lint.mjs FILE --profile output` exit 0. Exit 1 → fix listed lines.
