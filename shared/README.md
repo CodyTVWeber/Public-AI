@@ -23,6 +23,7 @@ Canonical, repo-independent rules. Copy into any project's `.ai/rules/`, or boot
 | [../repo/guard/research-latest-main.md](../repo/guard/research-latest-main.md) | Research from the fetched default branch. | `repo/guard/research-ref.sh` |
 | [glossary-overloaded-terms.md](glossary-overloaded-terms.md) | One glossary entry per term with two meanings; list misleading code names. | review, plan check |
 | [scripting-languages.md](scripting-languages.md) | Scripts are Bash or JavaScript; deps pinned and locked. | `shared/check-languages.sh` (git `pre-commit`) |
+| [script-naming.md](script-naming.md) | Script name = `<skill>-<specifics>`; shared scripts take the owning domain's name. | review |
 | [db-outcome-tests.md](db-outcome-tests.md) | Database tests query after every migration; not one migration file quote. | `shared/check-db-outcome.sh` (git `pre-commit`, CI) |
 | [test-names.md](test-names.md) | Group tests by the thing under test; short case names that never repeat the group. | review (`review-tests`) |
 | [tests.md](tests.md) | Suite shape, branch coverage, boundary values, and speed. | review (`review-tests`); plan case words in `check-pyramid.sh` |
