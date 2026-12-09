@@ -78,7 +78,7 @@ def _rect(job):
     box = _shift_box(job["mark"]["box"], job["origin"])
     width = int(job["mark"].get("width") or STROKE)
     radius = int(job["mark"].get("radius") or RADIUS)
-    job["draw"].rounded_rectangle(box, radius=radius, outline=RED, width=width)
+    job["draw"].rounded_rectangle(box, radius=radius, outline=_ink(job), width=width)
 
 
 def _circle(job):
@@ -89,7 +89,7 @@ def _circle(job):
     rx = int(mark.get("rx") or mark.get("r") or RADIUS)
     ry = int(mark.get("ry") or rx)
     width = int(mark.get("width") or STROKE)
-    job["draw"].ellipse([cx - rx, cy - ry, cx + rx, cy + ry], outline=RED, width=width)
+    job["draw"].ellipse([cx - rx, cy - ry, cx + rx, cy + ry], outline=_ink(job), width=width)
 
 
 def _badge(job):
@@ -100,7 +100,7 @@ def _badge(job):
     rad = int(badge.get("rad") or BADGE_RAD)
     draw = job["draw"]
     draw.ellipse([cx - rad - RING, cy - rad - RING, cx + rad + RING, cy + rad + RING], fill=WHITE)
-    draw.ellipse([cx - rad, cy - rad, cx + rad, cy + rad], fill=RED)
+    draw.ellipse([cx - rad, cy - rad, cx + rad, cy + rad], fill=_ink(job))
     font = _typeface("bold", int(rad * BADGE_FONT))
     draw.text((cx, cy - rad * BADGE_NUDGE), str(badge.get("n") or 1), font=font, fill=WHITE, anchor="mm")
 
@@ -139,6 +139,10 @@ def _text_width(font, text):
     return box[2] - box[0]
 
 
+def _ink(job):
+    return _lib().mark_rgb(job["mark"])
+
+
 def _shift_box(box, origin):
     ox, oy = origin
     x1, y1, x2, y2 = [int(part) for part in box]
@@ -167,21 +171,20 @@ def _lib():
 
 
 USAGE = """Usage: explain-steps_annotate.py SPEC.json|SPEC.yaml
-Read a step spec. Crop, pad, and draw red marks with numbered badges.
+Read a step spec. Crop, pad, and draw marks with numbered badges.
 Marks and crop are source-image pixels. Pad is extra canvas so badges sit outside content.
 Other pixels stay unchanged. Writes each images[].out PNG.
 Exit: 0 ok, 1 missing file or Pillow, 2 usage.
 
 Spec: title, fonts, sources[], steps[].
-  steps[].text
+  steps[].text kind=go|warn|issue
   steps[].images[].src out crop pad role caption attribution
-  steps[].images[].marks[] shape=rect|circle
+  steps[].images[].marks[] shape=rect|circle kind=go|warn|issue (default go)
     rect: box [x1,y1,x2,y2] width radius badge
     circle: cx cy rx ry width badge
     badge: n x y rad
 """
 
-RED = (220, 20, 20)
 WHITE = (255, 255, 255)
 FOOTER_FILL = (90, 90, 90)
 STROKE = 7

@@ -29,6 +29,7 @@ User: ready-for-review PR; do not push `main`; do not merge.
 | Language | Python + Pillow + reportlab, `.languageexempt` `^understand/explain-steps/.*\.py$` | Port to JS (no built-in draw/PDF; a JS dep pin fails privacy) |
 | Tests | Bash `*.test.sh` driving Python; synthetic PNG in tmp | Committed images |
 | Class | `other`, also `assistant` bundle | `core` |
+| Mark colors | `kind` go\|warn\|issue in `MARK_KIND`; one line in [density](../../../../shared/density.md) | Hardcoded red on every mark |
 
 ## Why this approach
 

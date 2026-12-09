@@ -68,14 +68,14 @@ PY
   "steps": [
     {"n": 1, "text": "On your phone, open the app.",
      "images": [{"src": "$DIR/phone.png", "out": "$DIR/s1.png", "role": "phone", "pad": [24, 24, 24, 24],
-       "marks": [{"shape": "rect", "box": [70, 30, 110, 55], "width": 4, "radius": 8,
+       "marks": [{"shape": "rect", "kind": "go", "box": [70, 30, 110, 55], "width": 4, "radius": 8,
          "badge": {"n": 1, "x": 8, "y": 40, "rad": 10}}]}]},
     {"n": 2, "text": "On your computer, click Next.",
      "images": [
        {"src": "$DIR/phone.png", "out": "$DIR/s2p.png", "role": "phone", "pad": [24, 24, 24, 24]},
        {"src": "$DIR/phone.png", "out": "$DIR/s2c.png", "role": "computer", "pad": [20, 20, 20, 20],
          "attribution": "Example screens from Example Vendor's help page",
-         "marks": [{"shape": "circle", "cx": 90, "cy": 40, "rx": 12, "ry": 10, "width": 3,
+         "marks": [{"shape": "circle", "kind": "warn", "cx": 90, "cy": 40, "rx": 12, "ry": 10, "width": 3,
            "badge": {"n": 1, "x": 4, "y": 20, "rad": 8}}]}
      ]}
   ]

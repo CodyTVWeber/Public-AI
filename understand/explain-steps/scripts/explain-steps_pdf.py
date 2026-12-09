@@ -77,7 +77,7 @@ def _header(job):
     pdf.setFillColorRGB(*DARK)
     pdf.setFont("DVB", TITLE_SIZE)
     pdf.drawString(MARGIN, h - TITLE_Y, job["spec"]["title"])
-    pdf.setStrokeColorRGB(*RED)
+    pdf.setStrokeColorRGB(*DARK)
     pdf.setLineWidth(LINE)
     pdf.line(MARGIN, h - RULE_Y, w - MARGIN, h - RULE_Y)
     pdf.setFillColorRGB(*GREY)
@@ -89,7 +89,7 @@ def _step_text(job):
     pdf = job["pdf"]
     w, h = job["page"]
     y = h - STEP_Y
-    pdf.setFillColorRGB(*RED)
+    pdf.setFillColorRGB(*_lib().mark_rgb01({"kind": job["step"].get("kind")}))
     pdf.circle(MARGIN + BADGE, y - BADGE + BADGE_LIFT, BADGE, fill=1, stroke=0)
     pdf.setFillColorRGB(1, 1, 1)
     pdf.setFont("DVB", BADGE_FONT)
@@ -238,7 +238,6 @@ Exit: 0 ok, 1 missing file or reportlab, 2 usage.
 """
 
 MARGIN = 40
-RED = (0.86, 0.08, 0.08)
 DARK = (0.1, 0.1, 0.1)
 GREY = (0.35, 0.35, 0.35)
 TITLE_SIZE = 15

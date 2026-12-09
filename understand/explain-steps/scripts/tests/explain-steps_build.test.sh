@@ -82,7 +82,7 @@ write_spec() {
           "pad": [20, 20, 20, 20],
           "attribution": "Example screens from Example Vendor's help page",
           "marks": [
-            {"shape": "circle", "cx": 90, "cy": 40, "rx": 12, "ry": 10, "width": 3, "badge": {"n": 1, "x": 44, "y": 20, "rad": 8}}
+            {"shape": "circle", "kind": "warn", "cx": 90, "cy": 40, "rx": 12, "ry": 10, "width": 3, "badge": {"n": 1, "x": 44, "y": 20, "rad": 8}}
           ]
         }
       ]
@@ -115,6 +115,33 @@ PY
 )"
 assert_contains "content pixel kept" "$keep" "(1, 2, 3)"
 assert_contains "padded wider" "$keep" "True"
+
+colors="$("$PY" - "$lib" "$TMPROOT/step-1-phone.png" "$TMPROOT/step-2-computer.png" <<'PY'
+import importlib.util, sys
+from PIL import Image
+spec = importlib.util.spec_from_file_location("lib", sys.argv[1])
+mod = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(mod)
+print(mod.mark_rgb({}))
+print(mod.mark_rgb({"kind": "warn"}))
+print(mod.mark_rgb({"kind": "issue"}))
+print("go_drawn=" + str(Image.open(sys.argv[2]).getpixel((24, 58)) == mod.GO_RGB))
+print("warn_drawn=" + str(Image.open(sys.argv[3]).getpixel((24, 24)) == mod.WARN_RGB))
+print("issue_drawn=" + str(Image.open(sys.argv[2]).getpixel((24, 58)) == mod.ISSUE_RGB))
+PY
+)"
+assert_contains "default kind go" "$colors" "(16, 160, 80)"
+assert_contains "warn rgb" "$colors" "(230, 126, 34)"
+assert_contains "issue rgb" "$colors" "(200, 32, 32)"
+assert_contains "go pixels drawn" "$colors" "go_drawn=True"
+assert_contains "warn pixels drawn" "$colors" "warn_drawn=True"
+assert_contains "no issue pixels" "$colors" "issue_drawn=False"
+
+cat > "$TMPROOT/bad-kind.json" <<EOF
+{"title": "x", "steps": [{"text": "x", "images": [{"src": "$TMPROOT/phone.png", "out": "$TMPROOT/bad.png", "marks": [{"shape": "rect", "box": [1, 1, 10, 10], "kind": "purple"}]}]}]}
+EOF
+"$PY" "$annotate" "$TMPROOT/bad-kind.json" >/dev/null 2>&1
+assert_rc "bad kind" 1 $?
 
 fit="$("$PY" - "$TMPROOT/step-2-computer.png" <<'PY'
 from PIL import Image

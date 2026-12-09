@@ -111,12 +111,32 @@ def caption_for(image):
     return ROLE_CAPTION.get(image.get("role") or "", "")
 
 
+def mark_rgb01(mark):
+    return tuple(part / RGB_MAX for part in mark_rgb(mark))
+
+
+def mark_rgb(mark):
+    return MARK_KIND[mark_kind(mark)]
+
+
+def mark_kind(mark):
+    raw = _kind_raw(mark)
+    if raw not in MARK_KIND:
+        fail("mark kind must be go, warn, or issue")
+    return raw
+
+
 def load_py(name):
     path = Path(__file__).with_name(name)
     spec = importlib.util.spec_from_file_location(path.stem.replace("-", "_"), path)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
+
+
+def _kind_raw(mark):
+    value = (mark or {}).get("kind") or DEFAULT_KIND
+    return str(value).strip().lower()
 
 
 def _with_images(step):
@@ -159,6 +179,12 @@ FONT_FILES = {
     "italic": "DejaVuSansMono-Oblique.ttf",
 }
 ROLE_CAPTION = {"phone": "On your phone", "computer": "On your computer"}
+DEFAULT_KIND = "go"
+RGB_MAX = 255.0
+GO_RGB = (16, 160, 80)
+WARN_RGB = (230, 126, 34)
+ISSUE_RGB = (200, 32, 32)
+MARK_KIND = {"go": GO_RGB, "warn": WARN_RGB, "issue": ISSUE_RGB}
 PAD_LEN = 4
 SOURCES_ARITY = 3
 LIB_USAGE = """Usage: explain-steps_lib.py sources SPEC.json|SPEC.yaml DEST

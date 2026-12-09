@@ -21,7 +21,7 @@ Read-only screenshots of the real screens. Cannot reach a screen safely → vend
 
 ## 3. Annotate
 
-`PYTHON=... scripts/explain-steps_annotate.py SPEC`. Pillow: thick red circle or rounded box, numbered red badge. Crop to the region. Pad so badges sit outside the content. Do not change other pixels. Marks and crop are source-image pixels.
+`PYTHON=... scripts/explain-steps_annotate.py SPEC`. Pillow: thick circle or rounded box, numbered badge. Each mark has `kind` (default go). Colors: [density](../../shared/density.md). Crop to the region. Pad so badges sit outside the content. Do not change other pixels. Marks and crop are source-image pixels.
 
 ## 4. PDF
 
