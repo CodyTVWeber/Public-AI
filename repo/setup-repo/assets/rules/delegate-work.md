@@ -21,7 +21,8 @@ A request to make a change runs align through monitor (`apirvwdm`). A named shor
 - Several independent tasks → one worker each, in parallel; never queue them on one worker
 - New scope while a worker runs → a new parallel worker, or the next brief; never grow a running worker's job
 - Worker report = lead's input: verify key claims against the source; never paste raw dumps into replies or docs
-- Brief each worker with: goal, scope, constraints, report shape. A brief may name a box and an overrun log path
+- Brief each worker with: goal, scope, constraints, report shape, box, and overrun log path (no path → an overrun goes unlogged)
+- A brief never mandates a full clean build or suite for a docs, merge-only, or test-deletion step; it names checks by diff kind ([implement §Budget](../development/build/implement/implement.md#budget))
 
 ## Time box
 
