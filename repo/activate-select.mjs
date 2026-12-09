@@ -9,6 +9,7 @@ const REASON_CHANGED = "changed";
 const REASON_IMPACTED = "impacted";
 const REASON_DIRECTORY = "skill directory";
 const MAP_FIELDS = 3;
+const RUNNABLE_TEST = /\.test\.(?:sh|mjs)$/;
 
 export function select(spec) {
   const changed = unique(spec.changed);
@@ -58,7 +59,7 @@ function activateCheckTests(ai, bucket) {
 }
 
 function testsOf(impacted) {
-  return [...impacted].filter((file) => isTestPath(file) && suiteTest(file)).sort();
+  return [...impacted].filter((file) => RUNNABLE_TEST.test(file) && suiteTest(file)).sort();
 }
 
 function reportOf(spec, body) {
