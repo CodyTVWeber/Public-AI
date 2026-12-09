@@ -86,6 +86,7 @@
     "email-style",
     "event-prep",
     "explain-code",
+    "explain-steps",
     "feedback",
     "inbox-triage",
     "insights-dash",
@@ -104,6 +105,7 @@
     "assistant": {
       "skills": [
         "email-style",
+        "explain-steps",
         "feedback",
         "outline-output",
         "presentation",
