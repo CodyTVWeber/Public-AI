@@ -57,7 +57,7 @@ No-risk repo (`.mr-size` `risk: none`, this repo): superset of `risk: low`. Comm
 | `development/build/verify-change/scripts/plan-dir.sh` | Sibling evidence folder path for a dated plan | `verify-change` skill step |
 | `development/build/verify-change/scripts/check-evidence-dir.sh` | Plan-folder recipe: kinds, scripts, size cap, no binaries; empty kinds = no product evidence | `verify-change` skill step |
 | `development/build/verify-change/scripts/before-fresh.sh` | Early "before" evidence still valid: touched paths unchanged since its `base_sha`; JSON, exit 0 reuse / 1 recapture | `verify-change` Fast path |
-| `development/build/verify-change/scripts/verify-capture-before-after.sh` | Before/after screenshot pair in one call: parallel base (fresh clone) and after builds, free ports, capture, `evidence-check.sh`; `--copy-only --grep` for bundle match. JSON; exit 0/1/2/3 | `verify-change` Fast path |
+| `development/build/verify-change/scripts/verify-change_capture-before-after.sh` | Before/after screenshot pair in one call: parallel base (fresh clone) and after builds, free ports, capture, `evidence-check.sh`; `--copy-only --grep` for bundle match. JSON; exit 0/1/2/3 | `verify-change` Fast path |
 | `development/build/verify-change/scripts/wait-until.sh` | Block until ports, files, log markers, or a job exit-file hold; 0 at once, 1 on timeout with log tail; replaces fixed `sleep N` | `verify-change` Fast path |
 | `development/build/verify-change/scripts/check-pyramid.sh` | Plan or spec Verification section: top-of-pyramid system + api rows, not unit tests | `write-plan`, `align`, `verify-change` |
 | `development/shared/ui/scripts/check-ui-lists.mjs [--root DIR]` | `.ai/ui/branding.json` and `design-systems.json`: schema, unique names, fidelity enum, existing `tokens` path, non-empty arrays ([ui-lists](development/shared/ui/references/ui-lists.md)); JSON out, exit 0/1/2/3 | `ui` skill step 1 |
@@ -105,7 +105,7 @@ The gate covers commit-like and push-like commands per the guard row. Not caught
 - Bug tasks: reproduce, record the writeup and Evidence, read that before a fix, re-run at verify: [bug-repro](shared/bug-repro.md)
 - Verify every change on every system this agent can reach. Verification is the first local check after the edit, and the first post-deploy check ([intern-train](shared/intern-train.md)). Run tests and builds. Published artifacts: each registry serves that version. Deploys: the live system. Report evidence, not "done"
 - Scripts are Bash or JavaScript: [scripting-languages](shared/scripting-languages.md)
-- File name `<skill>-<specifics>.<ext>`: [file-naming](shared/file-naming.md)
+- File name `<skill>_<specifics>.<ext>` (full skill name): [file-naming](shared/file-naming.md)
 - Commit, push, open MR by default; merge in low-risk repos: [commit-and-ship](shared/commit-and-ship.md)
 - Work is worship: excellent, honest, serving, humble, diligent, kind: [work-as-unto-the-lord](shared/work-as-unto-the-lord.md)
 - Low-risk or `yolo` repo: act, then report; ask only on a real blocker: [bias-to-action](shared/bias-to-action.md)
