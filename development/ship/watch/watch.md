@@ -1,12 +1,12 @@
 ---
 name: watch
-description: Watch a PR/MR before merge until its pipeline is green and review threads are quiet; fix real failures, report threads, never merge. Ends when merged or closed; deploy is a later phase. Use for "watch the MR/PR", /watch, or the watch phase of plan-implement-review-watch.
+description: Watch a PR/MR before merge until its pipeline is green and review threads are quiet; fix real failures, report threads, never merge. Ends when merged or closed. Use for "watch the MR/PR", /watch, or when a chain names watch.
 argument-hint: "<number> [fix-comments=simple|yes|no] [max-time=8h]"
 ---
 
 # Watch
 
-Scripted loop (`watch-loop.sh`) over one PR/MR or a stack, pre-merge only: the whole PR/MR, not just the pipeline. Never tracks the target-branch pipeline or a deploy ([`deploy`](../deploy/deploy.md) does). Host CLI: `gh` or `glab`. Orchestrator supplies branch and clone path; verify `git branch --show-current` before any git write.
+Scripted loop (`watch-loop.sh`) over one PR/MR or a stack, pre-merge only: the whole PR/MR, not just the pipeline. Never tracks the target-branch pipeline or a deploy ([`deploy`](../deploy/deploy.md) does). Host CLI: `gh` or `glab`. Orchestrator supplies branch and clone path; verify `git branch --show-current` before any git write. Runs alone on one PR. A chain may place it in any order.
 
 ## Run
 
@@ -55,7 +55,7 @@ Scripted loop (`watch-loop.sh`) over one PR/MR or a stack, pre-merge only: the w
 
 ## Stack
 
-With `--stack-from`, `watch-loop.sh` keeps polling the open MRs after one merges. When MR k merges: hand k to `deploy` (when the run's phases include it) and, same tick, advance to k+1: merge the latest target into it (never rebase; squash-merged parent → `stack-after-squash.sh`, see [chain §F](../../chains/plan-implement-review-watch/plan-implement-review-watch.md#f-watch)), plain push, keep watching. Stop when the top MR merges or closes, or `max-time` hits. When the `--stack-from` root itself is merged, the loop emits `{event: advance, from, to}` and continues from the open MR above it (base is the root branch, or the merged head is its ancestor, as after a squash retarget); root closed or no child → error. A single MR ends at merged. Still never merge, approve, or mark ready.
+With `--stack-from`, `watch-loop.sh` keeps polling the open MRs after one merges. When MR k merges: hand k to `deploy` (when the run's phases include it) and, same tick, advance to k+1: merge the latest target into it (never rebase; squash-merged parent → `stack-after-squash.sh`), plain push, keep watching. Stop when the top MR merges or closes, or `max-time` hits. When the `--stack-from` root itself is merged, the loop emits `{event: advance, from, to}` and continues from the open MR above it (base is the root branch, or the merged head is its ancestor, as after a squash retarget); root closed or no child → error. A single MR ends at merged. Still never merge, approve, or mark ready.
 
 ## Never
 

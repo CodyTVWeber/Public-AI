@@ -1,6 +1,6 @@
 ---
 name: verify-change
-description: Assemble proof on the PR from pyramid tests and plan-folder scripts already written. Use when opening or updating a PR/MR, when the user says verify, /verify, /verify-change, or as the verify phase of plan-implement-review-watch (after review, before watch).
+description: Assemble proof on the PR from pyramid tests and plan-folder scripts already written. Use when opening or updating a PR/MR, when the user says verify, /verify, /verify-change, or when a chain names verify.
 argument-hint: "[PR/MR number or branch] [plan path]"
 ---
 
@@ -151,7 +151,7 @@ By-eye checks live in [`review-proof`](../../review/review-proof/review-proof.md
 
 ## Chain
 
-Runs when a letter chain names `verify`, or when `plan-implement-review-watch` reaches this stage. There, `pir-args` inserts `verify` after `review` when `phases=` includes watch and lacks verify. Product wrong → orchestrator may run up to 3 more implement → review → verify cycles (`inc-verify-round`, separate from the original 3). Thin description stays here; missing recipe → resume the script or atdd implementer. `pi` / `implement-only`: implement still proves. Standalone: `/verify` or `phases=verify`.
+Runs alone, or when a chain names verify. A chain that omits verify does not run this skill. A product failure goes back to implement. A thin description stays here; a missing recipe resumes the script or atdd implementer. implement still proves when the run has no verify. Standalone: `/verify` or `phases=verify`.
 
 Small tweak after verify passed (style, copy, or size; ≤ ~20 lines; no logic or data change): never re-run verify. Check only the touched thing (one measurement or screenshot per affected width) plus the touched tests; replace only the affected image and add one body line. Batch tweaks; a full re-run only when logic, data, or a flow changes.
 

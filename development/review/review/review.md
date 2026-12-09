@@ -1,12 +1,14 @@
 ---
 name: review
-description: Read-only multi-stage review of an implement branch or PR/MR against its plan. Runs only the review-* stage skills the diff needs (plan, logic, non-happy-logic, tests, security, data, ui, dependencies, infra, concurrency, code-quality), then the regression gate. This skill does not run /verify or review-proof. /verify is the next station. Use for "review this", /review, or the review phase of plan-implement-review-watch.
+description: Read-only multi-stage review of an implement branch or PR/MR against its plan. Runs only the review-* stage skills the diff needs (plan, logic, non-happy-logic, tests, security, data, ui, dependencies, infra, concurrency, code-quality), then the regression gate. This skill does not run /verify or review-proof. Use for "review this", /review, or when a chain names review.
 argument-hint: "[PR/MR number | branch] [plan path]"
 ---
 
 # Review
 
-Read-only. Never edit code; findings go back to the implementer. Host CLI: `gh` or `glab`, whichever the repo uses. This skill does not run [`/verify`](../../build/verify-change/verify-change.md) or `review-proof`. `/verify` is the next station.
+Read-only. Never edit code; findings go back to the implementer. Host CLI: `gh` or `glab`, whichever the repo uses. This skill does not run [`/verify`](../../build/verify-change/verify-change.md) or `review-proof`. `/verify` is its own skill.
+
+Runs alone on a branch or a plan. A chain may omit implement. This skill does not verify or watch.
 
 ## 1. Pick stages
 
@@ -49,7 +51,7 @@ Run each active stage skill in table order. Any `bug` from any stage → verdict
 
 ## 4. Regression gate (after approve; required)
 
-Before the gate: `development/chains/plan-implement-review/scripts/integrate-plan.sh origin/<base>`; behind base → report `integrate: needed (<strategy>)`. Gate still runs on the tip as is. Stacked branch: merge the parent into the child. Stack: `integrate-plan.sh` reads it from the forge via `stack-discover.sh` (pass `--stack b1,b2,...` only to override); plans only the bottom N (default 3); the rest come back as `deferred`, left alone (deep stacks burn tokens; the parent merges up when the lower MRs land). Strategy order: [Configuration](../../chains/plan-implement-review/plan-implement-review.md#configuration-parse-from-user-message)
+Before the gate: `development/chains/plan-implement-review/scripts/integrate-plan.sh origin/<base>`; behind base → report `integrate: needed (<strategy>)`. Gate still runs on the tip as is. Stacked branch: merge the parent into the child. Stack: `integrate-plan.sh` reads it from the forge via `stack-discover.sh` (pass `--stack b1,b2,...` only to override); plans only the bottom N (default 3); the rest come back as `deferred`, left alone (deep stacks burn tokens; the parent merges up when the lower MRs land). Strategy order: `--strategy`, then `PIR_INTEGRATE`, then repo `.ai/integrate`, then the user integrate file, default merge (`integrate-plan.sh --help`).
 
 1. Command: repo's documented system-regression / end gate. None → `regression: skipped (no script)`; run lint + typecheck + unit tests on branch tip instead
 2. Run on branch tip, clean tree. Fail → `regression: failed`; treat as `fix required` with log tail

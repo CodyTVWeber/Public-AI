@@ -1,12 +1,12 @@
 ---
 name: deploy
-description: After a PR/MR is merged, observe merge → default-branch pipeline → release/deploy to PROD until the change is live; hand deployed-to-PROD proof to monitor. Strictly read-only; on failure reports with log tail and asks. Use for "watch the deploy", "is it in prod yet", /deploy, or the deploy phase of plan-implement-review-watch.
+description: After a PR/MR is merged, observe merge → default-branch pipeline → release/deploy to PROD until the change is live; hand deployed-to-PROD proof to monitor. Strictly read-only; on failure reports with log tail and asks. Use for "watch the deploy", "is it in prod yet", /deploy, or when a chain names deploy.
 argument-hint: "<number> [env=prod] [max-time=2h]"
 ---
 
 # Deploy
 
-Phase after [`watch`](../watch/watch.md), before [`monitor`](../monitor/monitor.md). `watch` ends at merged or closed; `deploy` starts at merged and ends at live in PROD. Self-paced, read-only, one orchestrator. Host CLI: `gh` or `glab`.
+Runs alone on a merged PR. A chain may place it in any order. Input is a merged PR; proof of PROD goes to [`monitor`](../monitor/monitor.md) when that skill runs. Self-paced, read-only. Host CLI: `gh` or `glab`.
 
 ## Each tick (read-only)
 

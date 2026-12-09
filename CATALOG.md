@@ -53,8 +53,8 @@ Every skill in this pack, one class. Classes come from `repo/setup-repo/assets/s
 | `pirw` | aliases | Plan, implement, review, watch |
 | `plan` | aliases | write-plan |
 | `plan-implement` | aliases | Plan, then implement |
-| `plan-implement-review` | support | Capped plan, implement, review loop |
-| `plan-implement-review-watch` | core | Run the chain as separate skills |
+| `plan-implement-review` | support | Intended flow: plan, implement, review |
+| `plan-implement-review-watch` | core | Intended flow: plan, implement, review, watch |
 | `presentation` | other | Polished HTML decks: problem, proof, solution |
 | `process-recording` | other | Transcribe a recording and extract actions |
 | `review` | core | Read-only multi-stage review of a branch |
