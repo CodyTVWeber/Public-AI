@@ -104,6 +104,7 @@ The gate covers commit-like and push-like commands per the guard row. Not caught
 - Bug tasks: reproduce, record the writeup and Evidence, read that before a fix, re-run at verify: [bug-repro](shared/bug-repro.md)
 - Verify every change on every system this agent can reach. Verification is the first local check after the edit, and the first post-deploy check ([intern-train](shared/intern-train.md)). Run tests and builds. Published artifacts: each registry serves that version. Deploys: the live system. Report evidence, not "done"
 - Scripts are Bash or JavaScript: [scripting-languages](shared/scripting-languages.md)
+- Script name `<skill>-<specifics>`: [script-naming](shared/script-naming.md)
 - Commit, push, open MR by default; merge in low-risk repos: [commit-and-ship](shared/commit-and-ship.md)
 - Work is worship: excellent, honest, serving, humble, diligent, kind: [work-as-unto-the-lord](shared/work-as-unto-the-lord.md)
 - Low-risk or `yolo` repo: act, then report; ask only on a real blocker: [bias-to-action](shared/bias-to-action.md)
