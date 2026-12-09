@@ -4,7 +4,7 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$here/../../../../../repo/test-lib.sh"
 new_tmp
 
-tool="$here/../verify-capture-before-after.sh"
+tool="$here/../verify-change_capture-before-after.sh"
 r="$TMPROOT/repo"
 new_repo "$r"
 g() { git -C "$r" "$@"; }

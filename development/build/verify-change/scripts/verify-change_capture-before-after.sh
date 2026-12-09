@@ -6,8 +6,8 @@ evidence_check="$here/../../implement/scripts/evidence-check.sh"
 
 usage() {
   cat <<'EOT'
-Usage: verify-capture-before-after.sh --topic T --build CMD --start CMD --base-ref REF [--path URLPATH] [--out DIR]
-       verify-capture-before-after.sh --topic T --build CMD --start CMD --copy-only [--grep TEXT] [--path URLPATH] [--out DIR]
+Usage: verify-change_capture-before-after.sh --topic T --build CMD --start CMD --base-ref REF [--path URLPATH] [--out DIR]
+       verify-change_capture-before-after.sh --topic T --build CMD --start CMD --copy-only [--grep TEXT] [--path URLPATH] [--out DIR]
 Captures the before/after screenshot pair for a UI change: build, serve, capture, check. One call, no serial retries.
 Run it from the feature checkout (the project that resolves Playwright). Nothing app-specific is built in.
   --topic T          name for the default out dir
@@ -33,7 +33,7 @@ topic=""; base_ref=""; build=""; start=""; urlpath="/"; out=""; copy_only=0; gre
 timeout=900; port_start=4100; capture_cmd=""
 work=""; pgids=(); ports_used=(); reused=0
 
-die() { echo "verify-capture-before-after: $1" >&2; exit "${2:-2}"; }
+die() { echo "verify-change_capture-before-after: $1" >&2; exit "${2:-2}"; }
 need() { [ $# -ge 2 ] || die "$1 needs a value"; }
 
 parse_args() {
@@ -115,7 +115,7 @@ build_tree() {
 await_build() {
   local name="$1"
   "$here/wait-until.sh" --exit-file "$work/$name-build.exit" --timeout "$timeout" >"$work/wait.log" 2>&1 && return 0
-  echo "verify-capture-before-after: $name build failed; tail of $work/$name-build.log:" >&2
+  echo "verify-change_capture-before-after: $name build failed; tail of $work/$name-build.log:" >&2
   tail -n 15 "$work/$name-build.log" >&2
   return 1
 }
@@ -125,7 +125,7 @@ start_server() {
   run_bg "$dir" "${start//\{port\}/$port}" "$work/$name-start.log"
   pgids+=("$last_pgid")
   "$here/wait-until.sh" --port "$port" --timeout "$timeout" >"$work/wait.log" 2>&1 && return 0
-  echo "verify-capture-before-after: $name server not ready on $port; tail of $work/$name-start.log:" >&2
+  echo "verify-change_capture-before-after: $name server not ready on $port; tail of $work/$name-start.log:" >&2
   tail -n 15 "$work/$name-start.log" >&2
   return 1
 }
@@ -171,7 +171,7 @@ find_bundle() {
 bundle_match_json() {
   local dir present=false
   dir="$(find_bundle)"
-  [ -d "$dir" ] || { echo "verify-capture-before-after: bundle dir not found: $dir" >&2; return 1; }
+  [ -d "$dir" ] || { echo "verify-change_capture-before-after: bundle dir not found: $dir" >&2; return 1; }
   grep -rqF -- "$grep_text" "$dir" 2>/dev/null && present=true
   jq -nc --arg t "$grep_text" --arg d "$dir" --argjson p "$present" '{text:$t,present:$p,dir:$d}'
 }
