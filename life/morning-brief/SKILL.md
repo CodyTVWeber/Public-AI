@@ -28,7 +28,7 @@ Consumer overlay (not this pack) holds identity, coordinates, printer, weekday s
 | coords | weather adapter; missing writes "Weather unavailable: missing coordinates" and still writes a PDF |
 | calendar | path to `calendar.json` from `calendar-write.mjs` |
 
-Fictional overlay example: `Your Name`, `City ST`, printer `example-printer` (RFC 5737 documentation address).
+Fictional overlay example: `Your Name`, `City ST`, printer `example-printer`.
 
 ## Commands
 
@@ -43,7 +43,7 @@ node brief.mjs --source fixture --no-print --out FILE [--date YYYY-MM-DD] [--res
 
 `calendar-write.mjs` reads ICS text only. It sets `recurring: true` when `RRULE` or `RECURRENCE-ID` is present and omits `recurring` otherwise. It does not expand RRULE.
 
-`hide-recurring.mjs` drops a timed event whose title matches a pattern (word-boundary, case-insensitive) when `recurring` is not `false`. All-day events stay. The brief CLI calls this module after it loads `calendar.json`.
+`hide-recurring.mjs` drops a timed event when a pattern matches as a whole word at the end of the title (case-insensitive) and `recurring` is not `false`. All-day events stay. Omitting `--hide` hides nothing. The brief CLI calls this module after it loads `calendar.json`.
 
 Print is CUPS/`lp` from config. Absent printer without `--no-print` exits nonzero. Tests use `--no-print`.
 

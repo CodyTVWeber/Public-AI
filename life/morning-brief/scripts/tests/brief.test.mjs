@@ -1,7 +1,7 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -57,6 +57,59 @@ describe("brief.mjs", () => {
       assert.match(left, /Send invoice/);
       assert.match(right, /Water the garden/);
       assert.match(right, /Send invoice/);
+    } finally {
+      rmSync(dir, { recursive: true });
+    }
+  });
+
+  test("omitting --hide hides nothing", () => {
+    const dir = mkdtempSync(join(tmpdir(), "brief-"));
+    const out = join(dir, "out.pdf");
+    try {
+      const r = run(["--source", "fixture", "--no-print", "--out", out, "--date", "2026-12-09"]);
+      assert.equal(r.status, 0, r.stderr);
+      assert.match(readFileSync(out, "latin1"), /15:00 Team standup/);
+    } finally {
+      rmSync(dir, { recursive: true });
+    }
+  });
+
+  test("bad config JSON exits 1 without the file body", () => {
+    const dir = mkdtempSync(join(tmpdir(), "brief-"));
+    const cfg = join(dir, "cfg.json");
+    const out = join(dir, "out.pdf");
+    writeFileSync(cfg, "{not json SECRET_BODY");
+    try {
+      const r = run(["--source", "fixture", "--no-print", "--out", out, "--config", cfg]);
+      assert.equal(r.status, 1);
+      assert.match(r.stderr, /brief: config is not JSON/);
+      assert.equal(r.stderr.includes("SECRET_BODY"), false);
+    } finally {
+      rmSync(dir, { recursive: true });
+    }
+  });
+
+  test("missing config file still writes a PDF", () => {
+    const dir = mkdtempSync(join(tmpdir(), "brief-"));
+    const out = join(dir, "out.pdf");
+    try {
+      const r = run(["--source", "fixture", "--no-print", "--out", out, "--date", "2026-12-06", "--config", join(dir, "missing.json")]);
+      assert.equal(r.status, 0, r.stderr);
+      assert.equal(existsSync(out), true);
+    } finally {
+      rmSync(dir, { recursive: true });
+    }
+  });
+
+  test("missing calendar.json notes unavailable and still writes", () => {
+    const dir = mkdtempSync(join(tmpdir(), "brief-"));
+    const out = join(dir, "out.pdf");
+    try {
+      const r = run(["--source", "fixture", "--no-print", "--out", out, "--date", "2026-12-06", "--calendar", join(dir, "no-cal.json")]);
+      assert.equal(r.status, 0, r.stderr);
+      const body = readFileSync(out, "latin1");
+      assert.match(body, /Calendar unavailable/);
+      assert.match(body, /%PDF-1.4/);
     } finally {
       rmSync(dir, { recursive: true });
     }

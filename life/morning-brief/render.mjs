@@ -11,7 +11,7 @@ function sheetLines(model) {
     `Morning brief ${model.date}`,
     weatherLine(model.weather),
     "Calendar",
-    ...eventLines(model.events),
+    ...eventLines(model),
     "To-dos",
     ...todoLines(model.todos),
   ];
@@ -21,9 +21,10 @@ function weatherLine(weather) {
   return weather?.summary ?? "Weather unavailable: missing coordinates";
 }
 
-function eventLines(events) {
-  if (!events?.length) return ["(none)"];
-  return events.map(formatEvent);
+function eventLines(model) {
+  if (model.calendarMissing) return ["Calendar unavailable"];
+  if (!model.events?.length) return ["(none)"];
+  return model.events.map(formatEvent);
 }
 
 function formatEvent(event) {

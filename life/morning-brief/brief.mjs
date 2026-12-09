@@ -39,22 +39,25 @@ async function buildModel(job) {
   const restPath = job.values[REST_DAY];
   const profile = restPath ? loadRestDay(restPath) : null;
   const shown = filterTodos(todos, { profile, weekday: weekdayOf(job.date) });
-  const events = visibleEvents(job.date, job.values);
+  const cal = visibleEvents(job.date, job.values);
   const weather = await loadWeather({ source: job.source, pack: PACK, config: job.config });
-  return { date: job.date, weather, events, todos: shown };
+  return { date: job.date, weather, events: cal.events, calendarMissing: cal.calendarMissing, todos: shown };
 }
 
 function visibleEvents(date, values) {
   const calendar = loadCalendar(values.calendar ?? join(PACK, "fixtures/calendar.json"));
-  const hide = loadHideConfig(values.hide ?? join(PACK, "fixtures/hide-recurring.json"));
-  return hideRecurring(eventsOn(calendar, date), hide);
+  const hide = values.hide ? loadHideConfig(values.hide) : { hide_title_patterns: [] };
+  return {
+    events: hideRecurring(eventsOn(calendar, date), hide),
+    calendarMissing: Boolean(calendar.missing),
+  };
 }
 
 function loadCalendar(path) {
   try {
     return JSON.parse(readFileSync(path, "utf8"));
   } catch {
-    return { title: "calendar", days: [] };
+    return { title: "calendar", days: [], missing: true };
   }
 }
 
@@ -84,9 +87,16 @@ function loadConfig(path) {
   if (!path) return {};
   try {
     return JSON.parse(readFileSync(path, "utf8"));
-  } catch {
-    return {};
+  } catch (err) {
+    if (err.code === "ENOENT") return {};
+    if (err instanceof SyntaxError) failConfig();
+    failConfig();
   }
+}
+
+function failConfig() {
+  process.stderr.write("brief: config is not JSON\n");
+  process.exit(1);
 }
 
 function flags() {

@@ -47,6 +47,11 @@ describe("hideRecurring", () => {
     assert.deepEqual(hideRecurring([event], loadHideConfig(FIXTURE)), [event]);
   });
 
+  test("pattern STANDUP hides timed recurring Team standup", () => {
+    const kept = hideRecurring([standup({ recurring: true })], { hide_title_patterns: ["STANDUP"] });
+    assert.equal(kept.length, 0);
+  });
+
   test("omitted recurring is a hide candidate", () => {
     const kept = hideRecurring([standup({})], loadHideConfig(FIXTURE));
     assert.equal(kept.length, 0);
