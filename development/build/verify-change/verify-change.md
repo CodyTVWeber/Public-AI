@@ -34,6 +34,10 @@ Time goes to builds, captures, app starts, and idle sleeps, not gates. Never idl
 4. Start before and after apps on separate ports; capture both at once
 5. While any long job runs, draft the PR body and upload ready evidence; batch independent probes (`ls`, `grep`, `cat`) into one call
 
+## Too slow
+
+User says verify is taking too long: cut to the steps still needed and keep going. Never stop or discard the running worker. A conditional ("if it takes too long") is not a skip.
+
 ## Assemble, do not author
 
 1. `scripts/check-pyramid.sh <plan.md>`
