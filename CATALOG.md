@@ -44,6 +44,7 @@ Every skill in this pack, one class. Classes come from `repo/setup-repo/assets/s
 | `monitor` | support | Watch a deployed change for a set window |
 | `monitor-database` | support | Post-deploy database signals as read-only checks, via the shared success predicate |
 | `monitor-ui` | support | Post-deploy UI signals from logs and a live look at PROD screens, via the shared success predicate |
+| `morning-brief` | other | A printable daily sheet from to-dos, weather, and calendar |
 | `outline-output` | other | Dense outline form for agent output |
 | `payments` | other | Estimated, agreed, and receipted amounts |
 | `pi` | aliases | Plan, then implement |
@@ -112,6 +113,6 @@ A bundle cuts across domains and classes; its members keep their own class. Memb
 | Kind | Members |
 | --- | --- |
 | Skills, writing | [email-style](writing/email-style/SKILL.md) · [feedback](writing/feedback/SKILL.md) · [outline-output](writing/outline-output/SKILL.md) · [presentation](writing/presentation/SKILL.md) · [process-recording](writing/process-recording/SKILL.md) |
-| Skills, life | [calendar-facts](life/calendar-facts/SKILL.md) · [event-prep](life/event-prep/SKILL.md) · [payments](life/payments/SKILL.md) · [weekend-list](life/weekend-list/SKILL.md) · [inbox-triage](life/inbox-triage/SKILL.md) |
+| Skills, life | [calendar-facts](life/calendar-facts/SKILL.md) · [event-prep](life/event-prep/SKILL.md) · [payments](life/payments/SKILL.md) · [weekend-list](life/weekend-list/SKILL.md) · [inbox-triage](life/inbox-triage/SKILL.md) · [morning-brief](life/morning-brief/SKILL.md) |
 | Rules (installed by the `rules` feature) | [teaching-mode](../rules/conversation/teaching-mode.md) · [external-system-writes](../rules/conversation/external-system-writes.md) · [density](../rules/density.md) · [outline-hierarchy](../rules/outline-hierarchy.md) · [frustration-fix-agent](../rules/frustration-fix-agent.md) |
 | Hooks | None |
