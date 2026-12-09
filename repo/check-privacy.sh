@@ -24,6 +24,8 @@ Local patterns: the user-level file ${XDG_CONFIG_HOME:-$HOME/.config}/public-ai/
 Binaries: files git reports as binary, and png jpg jpeg gif webp pdf zip gz ico mov mp4 docx xlsx,
      block unless the path is a line of .privacyallow-binaries. Review them by hand first.
 CSS values (font-size:1.6rem, line-height:1.25) are not image-tag pins.
+Messages: commit messages also block any `[A-Z][A-Z0-9]+-[0-9]+` key (digits allowed in the project part);
+     known tokens (SHA-256, UTF-8, ISO-8601, RFC-, ...) are stripped first.
 Exempt: .privacyexempt lines `version <path-regex>` or `ticket <path-regex>` skip only the version-pin or
      ticket-id checks for matching paths (vendored tools that pin their own public deps)
 Env: PRIVACY_EMPLOYER_PATTERN  extended regex for the employer-name check (default: EMPLOYER_PATTERN
@@ -67,6 +69,10 @@ BRANCH_LIB="$root/repo/setup-repo/assets/scripts/default-branch.sh"
 ALLOW_FILE=".privacyallow"
 ALLOW_FILE_KEY="file"
 TICKET_RE='\b[A-Z]{2,}-[0-9]+\b'
+MESSAGE_TICKET_RE='\b[A-Z][A-Z0-9]+-[0-9]+\b'
+MESSAGE_TICKET_LABEL='tracker key in commit message: drop the key, Public-AI commits never carry private tracker ids; write "<type>: <desc>"'
+ticket_re="$TICKET_RE"
+ticket_label="ticket id"
 EMAIL_RE='[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}'
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib-privacy.sh"
 failed=0
@@ -151,15 +157,21 @@ build_paths() {
   done
 }
 
-build_message() {
+use_message_ticket_check() {
   TRAILERS=1
+  ticket_re="$MESSAGE_TICKET_RE"
+  ticket_label="$MESSAGE_TICKET_LABEL"
+}
+
+build_message() {
+  use_message_ticket_check
   awk '{ if ($0 ~ /^#/) print ""; else print }' "$msgfile" > "$CONTENT"
   awk '{ print "message:" NR }' "$CONTENT" > "$META"
 }
 
 build_range_messages() {
   local sha
-  TRAILERS=1
+  use_message_ticket_check
   while IFS= read -r sha; do
     git show -s --format=%B "$sha" | awk -v id="${sha:0:7}" -v c="$CONTENT" -v m="$META" '{ print >> c; print "commit " id ":" NR >> m }'
   done < <(git rev-list "${range[@]}")
@@ -224,7 +236,7 @@ identity_checks() {
   check "employer name" "$EMPLOYER_PATTERN" i
   check "local pattern" "$LOCAL_PATTERN" i
   check "generic internal hostname" '[a-z0-9.-]+\.(internal|corp)\b' i
-  CHECK_SKIP="$(or_join "$TICKET_EXEMPT" "$ALLOW_FILES_RE")" CHECK_STRIP="$KNOWN_TOKENS" check "ticket id" "$TICKET_RE" s
+  CHECK_SKIP="$(or_join "$TICKET_EXEMPT" "$ALLOW_FILES_RE")" CHECK_STRIP="$KNOWN_TOKENS" check "$ticket_label" "$ticket_re" s
   check "aws account id" '\b[0-9]{12}\b' i
   check "home directory path" '/(Users|home)/[A-Za-z0-9._-]+/' i
   CHECK_SKIP="$ALLOW_FILES_RE" check "email address" "$EMAIL_RE" i
@@ -264,6 +276,8 @@ scan() {
 section() {
   : > "$CONTENT"; : > "$META"; : > "$ALLOWNUMS"
   TRAILERS=0
+  ticket_re="$TICKET_RE"
+  ticket_label="ticket id"
   "$1"
   scan "$2"
 }

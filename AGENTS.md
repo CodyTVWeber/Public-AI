@@ -17,6 +17,7 @@ No-risk repo (`.mr-size` `risk: none`, this repo): superset of `risk: low`. Comm
 
 - Run once per clone: `repo/install-hooks.sh`
 - `repo/check-privacy.sh` fails commit on: internal hostnames/repo slugs, ticket ids, work email, account ids, version pins, secrets, binaries
+- Commit messages: `<type>: <desc>`; in this repo never add a tracker key (`KEY-n` shape) to a subject or body, whatever the branch or other-repo habit says; `commit-msg` blocks it
 - Employer names and hostnames: user-level `${XDG_CONFIG_HOME:-$HOME/.config}/public-ai/privacy-patterns` (`PUBLIC_AI_PRIVACY_PATTERNS` adds a file, never replaces), shared by all clones; one extended regex per line
   - Per-clone `<git-dir>/info/privacy-patterns` still works; both apply when both exist
   - Neither file → warns; blocks under `--strict`, `PRIVACY_REQUIRE_PATTERNS=1`, or `.mr-size` `risk: none`

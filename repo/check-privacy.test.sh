@@ -156,6 +156,16 @@ out="$(run --message "$msg")"; assert_rc "message: trailer email tolerated" 0 $?
 printf 'fix: mail %s\n' "$mail" > "$msg"
 out="$(run --message "$msg")"; assert_rc "message: body email blocked" 1 $?
 out="$(run --message "$TMPROOT/missing")"; assert_rc "message: missing file" 3 $?
+printf 'fix: tidy parser [A""B2-34]\n' | sed 's/""//' > "$msg"
+out="$(run --message "$msg")"; rc=$?
+assert_rc "message: key with digit in project part blocked" 1 $rc
+assert_contains "message: reason names the fix" "$out" "never carry private tracker ids"
+printf 'fix: tidy\n\nbody mentions A""B2-34\n' | sed 's/""//' > "$msg"
+out="$(run --message "$msg")"; assert_rc "message: key in body blocked" 1 $?
+printf 'fix: tidy parser\n\nbody with SHA-256, UTF-8, ISO-8601, RFC-2119, and AC-1\n' > "$msg"
+out="$(run --message "$msg")"; assert_rc "message: known tokens allowed" 0 $?
+printf 'fix: tidy parser\n' > "$msg"
+out="$(run --message "$msg")"; assert_rc "message: plain subject allowed" 0 $?
 
 out="$(run --bogus)"; assert_rc "bad flag" 2 $?
 out="$(cd "$TMPROOT" && "$script" 2>&1)"; assert_rc "outside repo" 3 $?
