@@ -125,6 +125,21 @@ describe("select", () => {
     assert.equal(aiHas(report, "shared/clean-code.md"), false);
   });
 
+  test("a changed .md is never selected as a test, even with a tests-like name", () => {
+    const changed = ["shared/tests.md", "development/review/review-tests/review-tests.md", "docs/guide.md"];
+    const report = select({
+      base: "main",
+      changed,
+      tracked: new Set([...changed, ...trackedFor()]),
+      map,
+      copies,
+      skillDirs: [],
+    });
+    assert.equal(report.full, false);
+    assert.equal(report.tests.some((file) => !/\.test\.(sh|mjs)$/.test(file)), false);
+    assert.equal(report.tests.includes("shared/lint-docs.test.sh"), true);
+  });
+
   test("suite machinery turns the whole suite on", () => {
     const report = select({
       base: "main",

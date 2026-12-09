@@ -68,6 +68,7 @@ list_tests() {
   if [ -n "$changed_base" ] && [ "$activated_mode" != full ]; then
     printf '%s\n' "$activated" | tail -n +2 | while IFS= read -r rel; do
       [ -n "$rel" ] || continue
+      case "$rel" in *.test.sh|*.test.mjs) ;; *) continue ;; esac
       [ -f "$root/$rel" ] || continue
       printf '%s\0' "$root/$rel"
     done
