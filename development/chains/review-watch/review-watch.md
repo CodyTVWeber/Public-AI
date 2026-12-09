@@ -1,9 +1,12 @@
 ---
 name: review-watch
-description: Chain review and watch. Use when the user says "review-watch" or /review-watch.
+description: Intended flow: review, then watch. Any subset or order is valid. Use when the user says "review-watch" or /review-watch.
 argument-hint: "<task>"
 ---
 
 # review-watch
 
-Chain [review](../../review/review/SKILL.md) and [watch](../../ship/watch/SKILL.md). Run each in that order. Follow each unchanged.
+Intended flow: review, then watch. Any subset or order of these skills is valid. Follow each skill; this chain adds no steps.
+
+- [review](../../review/review/SKILL.md)
+- [watch](../../ship/watch/SKILL.md)
