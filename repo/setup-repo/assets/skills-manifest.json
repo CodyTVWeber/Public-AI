@@ -91,6 +91,7 @@
     "inbox-triage",
     "insights-dash",
     "learn",
+    "morning-brief",
     "outline-output",
     "payments",
     "presentation",
@@ -114,7 +115,8 @@
         "event-prep",
         "payments",
         "weekend-list",
-        "inbox-triage"
+        "inbox-triage",
+        "morning-brief"
       ],
       "rules": [
         "conversation/teaching-mode.md",

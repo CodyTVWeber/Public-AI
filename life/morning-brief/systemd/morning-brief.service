@@ -1,0 +1,8 @@
+[Unit]
+Description=Morning brief
+
+[Service]
+Type=oneshot
+WorkingDirectory={{WORKING_DIRECTORY}}
+ExecStartPre={{EXEC_START_PRE}}
+ExecStart={{EXEC_START}}

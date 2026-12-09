@@ -1,0 +1,10 @@
+[Unit]
+Description=Morning brief timer
+
+[Timer]
+OnCalendar={{ON_CALENDAR}}
+Persistent=true
+Unit=morning-brief.service
+
+[Install]
+WantedBy=timers.target

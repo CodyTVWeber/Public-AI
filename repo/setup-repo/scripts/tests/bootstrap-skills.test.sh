@@ -51,14 +51,14 @@ assert_eq "explicit list links exactly those" "check-work review" "$(linked "$e"
 }
 par list g_list
 
-ASSISTANT="email-style outline-output presentation process-recording calendar-facts event-prep payments weekend-list inbox-triage"
+ASSISTANT="email-style outline-output presentation process-recording calendar-facts event-prep payments weekend-list inbox-triage morning-brief explain-steps"
 ASSISTANT_RULES="conversation/teaching-mode.md conversation/external-system-writes.md density.md frustration-fix-agent.md"
 pa="$TMPROOT/pa-clone"; mkdir -p "$pa"; pa="$(cd "$pa" && pwd -P)"
 fake_clone "$pa" $CORE $ASSISTANT check-work
 g_assistant() {
 s="$TMPROOT/assistant"; go_bare "$s"
 "$BOOTSTRAP" "$s" --apply --yes --skills-from "$pa" --skills assistant >/dev/null 2>&1
-assert_eq "assistant links exactly its 9 skills" "$(sorted "$ASSISTANT")" "$(linked "$s")"
+assert_eq "assistant links exactly its 11 skills" "$(sorted "$ASSISTANT")" "$(linked "$s")"
 for rule in $ASSISTANT_RULES; do
   [ -f "$s/.claude/rules/$rule" ] && ok || bad "assistant rule installed: $rule"
 done
