@@ -94,22 +94,19 @@ next_free_port() {
   echo "$p"
 }
 
-run_bg() {
-  local dir="$1" cmd="$2" log="$3" exitfile="${4:-}"
-  set -m
-  if [ -n "$exitfile" ]; then
-    ( cd "$dir" && bash -c "$cmd" >"$log" 2>&1; echo $? >"$exitfile.tmp"; mv "$exitfile.tmp" "$exitfile" ) &
-  else
-    ( cd "$dir" && exec bash -c "$cmd" >"$log" 2>&1 ) &
-  fi
-  last_pgid=$!
-  set +m
-}
-
 build_tree() {
   local dir="$1" name="$2"
-  run_bg "$dir" "$build" "$work/$name-build.log" "$work/$name-build.exit"
+  run_build_bg "$dir" "$name"
   pgids+=("$last_pgid")
+}
+
+run_build_bg() {
+  local dir="$1" name="$2"
+  local log="$work/$name-build.log" exitfile="$work/$name-build.exit"
+  set -m
+  ( cd "$dir" && bash -c "$build" >"$log" 2>&1; echo $? >"$exitfile.tmp"; mv "$exitfile.tmp" "$exitfile" ) &
+  last_pgid=$!
+  set +m
 }
 
 await_build() {
@@ -122,7 +119,11 @@ await_build() {
 
 start_server() {
   local dir="$1" name="$2" port="$3"
-  run_bg "$dir" "${start//\{port\}/$port}" "$work/$name-start.log"
+  local cmd="${start//\{port\}/$port}" log="$work/$name-start.log"
+  set -m
+  ( cd "$dir" && exec bash -c "$cmd" >"$log" 2>&1 ) &
+  last_pgid=$!
+  set +m
   pgids+=("$last_pgid")
   "$here/wait-until.sh" --port "$port" --timeout "$timeout" >"$work/wait.log" 2>&1 && return 0
   echo "verify-change_capture-before-after: $name server not ready on $port; tail of $work/$name-start.log:" >&2
