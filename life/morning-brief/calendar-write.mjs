@@ -9,11 +9,6 @@ Parse ICS or CalDAV export text into a calendar.json document.
 Does not expand RRULE series. Recurring is true when RRULE or RECURRENCE-ID is present.
 Exit: 0 ok, 2 usage.`;
 
-export function parseIcs(text) {
-  const events = vevents(unfold(text)).map(eventFromBlock).filter(Boolean);
-  return { title: "calendar", days: groupDays(events) };
-}
-
 function main() {
   const values = flags();
   if (values.help) {
@@ -21,7 +16,30 @@ function main() {
     return;
   }
   if (!values.ics || !values.out) usage("--ics and --out are required");
-  writeFileSync(values.out, `${JSON.stringify(parseIcs(readFileSync(values.ics, "utf8")), null, 2)}\n`);
+  writeOut(values.out, parseIcs(readIcs(values.ics)));
+}
+
+function parseIcs(text) {
+  const events = vevents(unfold(text)).map(eventFromBlock).filter(Boolean);
+  return { title: "calendar", days: groupDays(events) };
+}
+
+function readIcs(path) {
+  try {
+    return readFileSync(path, "utf8");
+  } catch {
+    process.stderr.write("calendar-write: cannot read --ics\n");
+    process.exit(1);
+  }
+}
+
+function writeOut(path, doc) {
+  try {
+    writeFileSync(path, `${JSON.stringify(doc, null, 2)}\n`);
+  } catch {
+    process.stderr.write("calendar-write: cannot write --out\n");
+    process.exit(1);
+  }
 }
 
 function flags() {

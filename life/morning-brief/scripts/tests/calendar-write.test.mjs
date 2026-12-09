@@ -1,11 +1,10 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, writeFileSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { parseIcs } from "../../calendar-write.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SCRIPT = join(HERE, "../../calendar-write.mjs");
@@ -15,14 +14,21 @@ function run(ics, out) {
   return spawnSync(process.execPath, [SCRIPT, "--ics", ics, "--out", out], { encoding: "utf8" });
 }
 
+function writeIcs(dir, body) {
+  const path = join(dir, "in.ics");
+  writeFileSync(path, body);
+  return path;
+}
+
 function byTitle(doc) {
   const events = doc.days.flatMap((d) => d.events.map((e) => ({ date: d.date, ...e })));
   return Object.fromEntries(events.map((e) => [e.title, e]));
 }
 
-describe("parseIcs", () => {
+describe("calendar-write CLI", () => {
   test("unfolds a folded SUMMARY", () => {
-    const ics = [
+    const dir = mkdtempSync(join(tmpdir(), "cw-"));
+    const ics = writeIcs(dir, [
       "BEGIN:VCALENDAR",
       "BEGIN:VEVENT",
       "DTSTART:20261209T200000Z",
@@ -30,34 +36,105 @@ describe("parseIcs", () => {
       "  planning note",
       "END:VEVENT",
       "END:VCALENDAR",
-    ].join("\r\n");
-    const doc = parseIcs(ics);
-    assert.equal(byTitle(doc)["Folded garden planning note"].title, "Folded garden planning note");
+    ].join("\r\n"));
+    const out = join(dir, "calendar.json");
+    try {
+      const r = run(ics, out);
+      assert.equal(r.status, 0, r.stderr);
+      assert.equal(byTitle(JSON.parse(readFileSync(out, "utf8")))["Folded garden planning note"].title, "Folded garden planning note");
+    } finally {
+      rmSync(dir, { recursive: true });
+    }
   });
 
   test("skips empty SUMMARY", () => {
-    const ics = "BEGIN:VCALENDAR\nBEGIN:VEVENT\nDTSTART:20261209T150000Z\nSUMMARY:\nEND:VEVENT\nEND:VCALENDAR\n";
-    assert.equal(parseIcs(ics).days.length, 0);
+    const dir = mkdtempSync(join(tmpdir(), "cw-"));
+    const ics = writeIcs(dir, "BEGIN:VCALENDAR\nBEGIN:VEVENT\nDTSTART:20261209T150000Z\nSUMMARY:\nEND:VEVENT\nEND:VCALENDAR\n");
+    const out = join(dir, "calendar.json");
+    try {
+      const r = run(ics, out);
+      assert.equal(r.status, 0, r.stderr);
+      assert.equal(JSON.parse(readFileSync(out, "utf8")).days.length, 0);
+    } finally {
+      rmSync(dir, { recursive: true });
+    }
   });
 
   test("date keys are M/D", () => {
-    const ics = "BEGIN:VCALENDAR\nBEGIN:VEVENT\nDTSTART:20261209T150000Z\nSUMMARY:One-off planning\nEND:VEVENT\nEND:VCALENDAR\n";
-    assert.equal(parseIcs(ics).days[0].date, "12/9");
+    const dir = mkdtempSync(join(tmpdir(), "cw-"));
+    const ics = writeIcs(dir, "BEGIN:VCALENDAR\nBEGIN:VEVENT\nDTSTART:20261209T150000Z\nSUMMARY:One-off planning\nEND:VEVENT\nEND:VCALENDAR\n");
+    const out = join(dir, "calendar.json");
+    try {
+      const r = run(ics, out);
+      assert.equal(r.status, 0, r.stderr);
+      assert.equal(JSON.parse(readFileSync(out, "utf8")).days[0].date, "12/9");
+    } finally {
+      rmSync(dir, { recursive: true });
+    }
   });
-});
 
-describe("calendar-write CLI", () => {
-  test("sample.ics marks RRULE and RECURRENCE-ID recurring", () => {
+  test("sample.ics whole events and cancelled", () => {
     const dir = mkdtempSync(join(tmpdir(), "cw-"));
     const out = join(dir, "calendar.json");
     try {
       const r = run(SAMPLE, out);
       assert.equal(r.status, 0, r.stderr);
-      const doc = JSON.parse(readFileSync(out, "utf8"));
-      const events = byTitle(doc);
-      assert.equal(events["Team standup"].recurring, true);
-      assert.equal(events["Weekly review"].recurring, true);
+      const events = byTitle(JSON.parse(readFileSync(out, "utf8")));
+      assert.deepEqual(events["Team standup"], {
+        date: "12/9",
+        title: "Team standup",
+        time: "15:00",
+        place: "Room A",
+        allday: false,
+        canceled: false,
+        recurring: true,
+      });
+      assert.deepEqual(events["Weekly review"], {
+        date: "12/10",
+        title: "Weekly review",
+        time: "",
+        place: "",
+        allday: true,
+        canceled: false,
+        recurring: true,
+      });
+      assert.deepEqual(events["One-off planning"], {
+        date: "12/9",
+        title: "One-off planning",
+        time: "18:00",
+        place: "Desk",
+        allday: false,
+        canceled: false,
+      });
       assert.equal("recurring" in events["One-off planning"], false);
+      assert.equal(events["Canceled garden"].canceled, true);
+    } finally {
+      rmSync(dir, { recursive: true });
+    }
+  });
+
+  test("cannot read --ics exits 1 without ICS body", () => {
+    const dir = mkdtempSync(join(tmpdir(), "cw-"));
+    const out = join(dir, "calendar.json");
+    try {
+      const r = run(join(dir, "missing.ics"), out);
+      assert.equal(r.status, 1);
+      assert.match(r.stderr, /^calendar-write: cannot read --ics\n/);
+      assert.equal(r.stderr.includes("BEGIN:VEVENT"), false);
+      assert.equal((r.stderr + r.stdout).includes("Error"), false);
+    } finally {
+      rmSync(dir, { recursive: true });
+    }
+  });
+
+  test("cannot write --out exits 1", () => {
+    const dir = mkdtempSync(join(tmpdir(), "cw-"));
+    const blocked = join(dir, "nope");
+    mkdirSync(blocked);
+    try {
+      const r = run(SAMPLE, blocked);
+      assert.equal(r.status, 1);
+      assert.match(r.stderr, /^calendar-write: cannot write --out\n/);
     } finally {
       rmSync(dir, { recursive: true });
     }
