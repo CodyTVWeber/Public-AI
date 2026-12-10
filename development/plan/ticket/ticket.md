@@ -34,7 +34,8 @@ Turn agreed align docs into one tracker ticket, once. Runs after [`align`](../al
 
 - Creating is an outward-facing write: draft shown, human yes first, every time
 - Posted text starts with the attribution line (`--attribution`, env `TICKET_ATTRIBUTION`; default `🤖 _Posted by <agent> (AI) on behalf of @<user>_`)
-- Body, acceptance, and success criteria are nested outlines: parent short, children carry the detail, words grow with depth ([outline-hierarchy](../../../shared/outline-hierarchy.md)); no prose paragraphs
+- Body (description, technical solution) is a deeply nested outline: parent short, children carry the detail, words grow with depth ([outline-hierarchy](../../../shared/outline-hierarchy.md)); no prose paragraphs
+- Success criteria are the exception: a flat checklist, one level, 5–9 terse checkboxes to tick off before done; detail lives in the body or linked doc
 - Link PRs/MRs; never restate their status or ids in the ticket ([source-of-truth](../../../shared/source-of-truth.md))
 - One ticket per topic. `Ticket:` already filled → never create a second
 - Docs stay uncommitted ([align](../align/align.md)); the ticket body is a copy for the tracker only
