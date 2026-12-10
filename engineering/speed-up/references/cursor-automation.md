@@ -1,6 +1,6 @@
 # Speed automation
 
-Current. Role: one measured speed improvement per PR; never regress. Shared: [cursor-automations](../../../shared/cursor-automations.md) (workers, Ladder, PR, merge classes, never, privacy, naming, model policy).
+Current. Role: one measured speed improvement per PR; never regress. Shared: [automations](../../../shared/automations.md) (workers, Ladder, PR, merge classes, never, privacy, naming, model policy).
 
 Job prompt and this file disagree → this file wins. Unreadable shared file or this file → stop; change nothing.
 

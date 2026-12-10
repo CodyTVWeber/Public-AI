@@ -1,6 +1,6 @@
 # Retro automation
 
-Current. Role: lookback over agent transcripts and PR review comments; file findings so consuming AIs need fewer corrections. Shared: [cursor-automations](../../../shared/cursor-automations.md) (workers, Ladder, PR, merge classes, never, privacy, naming, model policy).
+Current. Role: lookback over agent transcripts and PR review comments; file findings so consuming AIs need fewer corrections. Shared: [automations](../../../shared/automations.md) (workers, Ladder, PR, merge classes, never, privacy, naming, model policy).
 
 Job prompt and this file disagree → this file wins. Unreadable shared file or this file → stop; change nothing. The skill and reference named below win over both.
 

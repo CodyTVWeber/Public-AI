@@ -2,13 +2,13 @@
 
 Current. Single source of rules for every dependency-update Cursor Automation: one automation per repo, and the whole ladder runs inside that one run. Job prompts only name the trigger, the target repo, and the ladder, and point here.
 
-Shared workers, ladder shape, PR storage, notify how: [cursor-automations](../../../../shared/cursor-automations.md). This file wins on the dependency-update job. Unreadable shared file or this file → stop; change nothing.
+Shared workers, ladder shape, PR storage, notify how: [automations](../../../../shared/automations.md). This file wins on the dependency-update job. Unreadable shared file or this file → stop; change nothing.
 
 Storage operations: push the `deps/` branch, open the PR, mark it ready, merge it.
 
 ## Ladder (inside one run) {#ladder}
 
-Tiers, model IDs, fallback, trigger: [cursor-automations](../../../../shared/cursor-automations.md#ladder). Dependency-update specifics:
+Tiers, model IDs, fallback, trigger: [automations](../../../../shared/automations.md#ladder). Dependency-update specifics:
 
 - Tier 1 success: PR `deps: <date> dependency updates`, auto-merged.
 - Tier 2 and 3 return to the parent; the parent re-runs all checks → auto-merge.
@@ -40,7 +40,7 @@ Tiers, model IDs, fallback, trigger: [cursor-automations](../../../../shared/cur
 ### Handoff to a subagent
 
 Include in the subagent prompt:
-- this rules file path: `CodyTVWeber/Public-AI` `development/ship/update-dependencies/references/cursor-automation.md`, shared `shared/cursor-automations.md`, and the target repo;
+- this rules file path: `CodyTVWeber/Public-AI` `development/ship/update-dependencies/references/cursor-automation.md`, shared `shared/automations.md`, and the target repo;
 - branch `deps/YYYY-MM-DD` and PR number;
 - failing checks: command + short output;
 - what each earlier tier tried;
@@ -131,7 +131,7 @@ Holds per repo (plus shared Memory): last run date, last `deps/` PR URL, escalat
 ## Notify Cody
 
 - When: the tier 3 subagent is not going well, a subagent fallback leaves no higher tier, GitHub refuses a merge, or a never-auto-merge exception.
-- Marker: PR stays open, non-draft, body `Escalation: needs Cody`. How: [cursor-automations](../../../../shared/cursor-automations.md).
+- Marker: PR stays open, non-draft, body `Escalation: needs Cody`. How: [automations](../../../../shared/automations.md).
 - The next run leaves a "needs Cody" `deps/` PR alone (Pull request section).
 ## Repos
 

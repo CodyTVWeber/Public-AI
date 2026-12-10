@@ -23,6 +23,6 @@ version ^rules/model-ids\.md:
 version ^skills/repo/setup-repo/assets/rules/model-ids\.md:
 version ^shared/model-ids\.md:
 version ^development/ship/update-dependencies/references/cursor-automation\.md:
-version ^shared/cursor-automations\.md:
-version ^repo/setup-repo/assets/rules/cursor-automations\.md:
+version ^shared/(cursor-)?automations\.md:
+version ^repo/setup-repo/assets/rules/(cursor-)?automations\.md:
 version ^repo/setup-repo/assets/rules/model-ids\.md:

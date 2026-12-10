@@ -1,6 +1,6 @@
 # Health-sweep automation
 
-Current. Role: run the full suite and fix-red checks on the target repo; fix every failure until they exit 0. Shared: [cursor-automations](../../../../shared/cursor-automations.md) (workers, Ladder, PR, merge classes, never, privacy, naming, model policy). Reporting red is not done.
+Current. Role: run the full suite and fix-red checks on the target repo; fix every failure until they exit 0. Shared: [automations](../../../../shared/automations.md) (workers, Ladder, PR, merge classes, never, privacy, naming, model policy). Reporting red is not done.
 
 Job prompt and this file disagree → this file wins. Unreadable shared file or this file → stop; change nothing.
 

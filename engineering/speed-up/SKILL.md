@@ -46,4 +46,4 @@ Measure, classify, fix the biggest unit, re-measure, lock. Never tune a guess. T
 
 Report: table of unit, before, after, class fixed; total; assertion count before and after; baseline file changed.
 
-Automation rules: [cursor-automation](references/cursor-automation.md). Shared: [cursor-automations](../../shared/cursor-automations.md).
+Automation rules: [cursor-automation](references/cursor-automation.md). Shared: [automations](../../shared/automations.md).

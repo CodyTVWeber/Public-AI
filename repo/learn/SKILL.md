@@ -39,4 +39,4 @@ Offer both in the issue/PR body. Artifact table: [examples.md](references/exampl
 
 Generic → public artifact. Person- or employer-specific → private. Never commit real transcripts. One commit per change; run repo checks. Report ≤ 8 lines.
 
-Automation rules (retro): [cursor-automation](references/cursor-automation.md). Shared: [cursor-automations](../../shared/cursor-automations.md).
+Automation rules (retro): [cursor-automation](references/cursor-automation.md). Shared: [automations](../../shared/automations.md).

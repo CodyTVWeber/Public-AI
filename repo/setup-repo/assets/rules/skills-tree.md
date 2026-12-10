@@ -15,7 +15,7 @@ Inherits [business-capability-structure](business-capability-structure.md): spok
 - `plan` holds `align` → `ticket` → `write-plan`; `ticket` runs only when no ticket exists
 - `intake` is the core in this folder. Sub-intakes `intake-logs`, `intake-bugs`, `intake-ci` print a signal. A bug writeup plus Evidence is required ([bug-repro](bug-repro.md)). A full recreate routes to `plan`. A thin issue routes to `align`. Greenfield writes `index.html`, `app.css`, and `app.js` before either route
 - Edges: sub-intakes → `intake`; `intake` → `align`, `plan`, or `ticket` (triage path); `chains` → `plan`, `build`, `review`, `ship`; `review`, `ship` → `build/verify-change` (proof); `development` → pack `shared/` and domain-local rules beside the skill or check that loads them
-- Cursor Automation rules sit with the domain skill that owns the work (`<skill>/references/cursor-automation.md`). No `automations/` folder. Cross-automation workers, ladder shape, PR storage, notify: [cursor-automations](cursor-automations.md); the job file links it and does not restate it
+- Scheduled or triggered agent automation rules sit with the domain skill that owns the work (`<skill>/references/cursor-automation.md`). No `automations/` folder. Cross-automation workers, ladder shape, PR storage, notify: [automations](automations.md); the job file links it and does not restate it
 - Bundles (manifest `bundles`, e.g. `assistant`) cut across domains; members stay in their domain folder ([CATALOG](../CATALOG.md#bundles))
 - Skill name = directory name = frontmatter `name`. The parent path is not part of the name
 - File names start with the full skill name: [file-naming](file-naming.md)

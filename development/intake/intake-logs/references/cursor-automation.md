@@ -1,6 +1,6 @@
 # Fix-from-logs automation
 
-Current. Role: find production log issues since the last run; fix the cause beneath each signature; one signature, one PR. Shared: [cursor-automations](../../../../shared/cursor-automations.md). No Ladder: runs on Grok 4.7 (Fast off) because diagnosis is the work.
+Current. Role: find production log issues since the last run; fix the cause beneath each signature; one signature, one PR. Shared: [automations](../../../../shared/automations.md). No Ladder: runs on Grok 4.7 (Fast off) because diagnosis is the work.
 
 Job prompt and this file disagree → this file wins. Unreadable shared file or this file → stop; change nothing.
 

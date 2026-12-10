@@ -17,7 +17,7 @@ Every skill in this pack, one class. Classes come from `repo/setup-repo/assets/s
 | `atpirwdm` | aliases | Align, ticket, plan, implement, review, watch, deploy, monitor |
 | `calendar-facts` | other | Calendar events that carry their own facts |
 | `check-work` | other | A verification pass over a diff |
-| `clean-code` | other | Scan one area for clean-code misses; Cursor Automation rules |
+| `clean-code` | other | Scan one area for clean-code misses; scheduled or triggered agent automation rules |
 | `code-review` | aliases | Strict maintainability review |
 | `codebase-design` | design | Depth, seam, and interface |
 | `context-reuse` | experimental | Opt-in session memory |
@@ -86,7 +86,7 @@ Every skill in this pack, one class. Classes come from `repo/setup-repo/assets/s
 | `ui-design` | support | Design system, prototypes, and fidelity before a build |
 | `ui-craft` | support | How a screen looks and moves |
 | `ui-interaction` | support | How a person moves through a screen |
-| `update-dependencies` | other | Bump outdated packages on a cadence; Cursor Automation rules |
+| `update-dependencies` | other | Bump outdated packages on a cadence; scheduled or triggered agent automation rules |
 | `verify` | aliases | Prove the change on the pull request |
 | `verify-change` | support | Proof in the PR body |
 | `verify-database` | support | PR proof for a database change, via the shared success predicate |

@@ -1,6 +1,6 @@
 # Clean-code automation
 
-Current. Role: one area per run, scan for clean-code misses, fix the provable ones, report the rest. Shared: [cursor-automations](../../../shared/cursor-automations.md) (workers, Ladder, PR, merge classes, never, privacy, naming, model policy).
+Current. Role: one area per run, scan for clean-code misses, fix the provable ones, report the rest. Shared: [automations](../../../shared/automations.md) (workers, Ladder, PR, merge classes, never, privacy, naming, model policy).
 
 Job prompt and this file disagree → this file wins. Unreadable shared file or this file → stop; change nothing.
 

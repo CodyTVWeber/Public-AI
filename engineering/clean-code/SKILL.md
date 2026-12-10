@@ -5,6 +5,6 @@ description: Scan one area for clean-code misses (repeated facts, hard-to-change
 
 # Clean code
 
-Floor rules: [clean-code](../../shared/clean-code.md). Automation rules: [cursor-automation](references/cursor-automation.md). Shared workers, ladder shape, PR storage, notify: [cursor-automations](../../shared/cursor-automations.md).
+Floor rules: [clean-code](../../shared/clean-code.md). Automation rules: [cursor-automation](references/cursor-automation.md). Shared workers, ladder shape, PR storage, notify: [automations](../../shared/automations.md).
 
 One area per run. Provable fixes ship; judgment fixes open for Cody.

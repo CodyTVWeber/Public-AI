@@ -19,4 +19,4 @@ Admit a JSON object when `conclusion` is `failure` and `name` is a non-empty str
 
 `scripts/intake-ci.mjs [--input FILE]`. No `--input` reads stdin. One object per admitted line.
 
-Automation rules (health sweep): [cursor-automation](references/cursor-automation.md). Shared: [cursor-automations](../../../shared/cursor-automations.md).
+Automation rules (health sweep): [cursor-automation](references/cursor-automation.md). Shared: [automations](../../../shared/automations.md).

@@ -1,12 +1,12 @@
-# Cursor Automations
+# Automations
 
-Current. Shared by every Cursor Automation. Job file: `<skill>/references/cursor-automation.md`, in the domain skill that owns the work. That file links here and does not restate this. Placement: [skills-tree](skills-tree.md).
+Current. Shared by every scheduled or triggered agent automation. Job file: `<skill>/references/cursor-automation.md`, in the domain skill that owns the work. That file links here and does not restate this. Placement: [skills-tree](skills-tree.md).
 
 Job prompt vs the job file → the job file wins. Unreadable job file or this file → stop; change nothing.
 
 ## Workers
 
-The Cursor Automation (the parent) and the subagents it launches do all the work, from spin-up through the run to spin-down, in their own environment, including every check in the gate. GitHub stores the repos, branches, and PRs only. `git` and `gh` are used only for storage operations the job file names.
+The automation (the parent) and the subagents it launches do all the work, from spin-up through the run to spin-down, in their own environment, including every check in the gate. GitHub stores the repos, branches, and PRs only. `git` and `gh` are used only for storage operations the job file names.
 
 ## Ladder
 
@@ -112,7 +112,7 @@ Trigger: `<cron>` UTC = <cadence> <HH:MM> CST
 Role: <one line>
 Model: <model> (Fast off)
 
-Follow CodyTVWeber/Public-AI `<job file path>` and `shared/cursor-automations.md`. If either cannot be read, stop and report; change nothing.
+Follow CodyTVWeber/Public-AI `<job file path>` and `shared/automations.md`. If either cannot be read, stop and report; change nothing.
 ```
 
 - Role for Ladder jobs: `Ladder: Composer 2.5 → Grok 4.5 subagent → Grok 4.7 subagent → notify Cody`.
