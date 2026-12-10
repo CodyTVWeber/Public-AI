@@ -22,6 +22,8 @@ A request to make a change runs align through monitor (`apirvwdm`). A named shor
 - New scope while a worker runs → a new parallel worker, or the next brief; never grow a running worker's job
 - Worker report = lead's input: verify key claims against the source; never paste raw dumps into replies or docs
 - Brief each worker with: goal, scope, constraints, report shape, box, and overrun log path (no path → an overrun goes unlogged)
+- Read-only agent types (`Explore`, `Plan`) have no Write or Edit: never brief them to write a report or overrun log. Brief them to return both inline. Need a file → a write-capable type (`general-purpose`) at `fast`, or the lead writes it
+- MCP search briefs name slim fields and a page limit (e.g. `responseFields`, `maxResults`) so one result fits the tool output
 - A brief never mandates a full clean build or suite for a docs, merge-only, or test-deletion step; it names checks by diff kind ([implement §Budget](../development/build/implement/implement.md#budget))
 
 ## Time box
@@ -36,6 +38,7 @@ A box is instrumentation: it flags slow or bad parts of the system. Never a reas
 
 - Box hit: never stop, never cut scope. Append `<UTC> · <step> · <minutes> · <cause>` to `/tmp/pir-<topic>/overruns.md` (or the brief's log path), then keep going
 - A step over ~5 min logs its own line
+- `<minutes>` comes from the clock (`date +%s` at start and end) or the harness duration; never an estimate. No clock → `Not verified`. Lead: a logged figure far from the harness duration → log the harness figure
 - Cause: a short free word for where the time went, e.g. slow tool, full suite, wait, retry, missing doc, permission prompt, env setup
 - Worker: at box hit, also send the line to the lead at once (host message, e.g. SendMessage to `main`; no messaging → log only). Never wait for the final report. The report lists each overrun line
 - Lead: on an overrun line, start `learn` at once as a background agent (`standard`, `high`) given the line, the transcript path when known, and the run log. Never wait on it; never block the next phase

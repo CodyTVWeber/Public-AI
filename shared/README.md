@@ -47,7 +47,7 @@ Canonical, repo-independent rules. Copy into any project's `.ai/rules/`, or boot
 | [criteria-list.md](criteria-list.md) | Incoming criteria list: scan every source type, map each item, review cites `file:line`; large list raises PIR rounds. | `write-plan_check-criteria.sh`, `review_check-criteria.sh`, `plan-implement-review_defaults.sh` |
 | [work-as-unto-the-lord.md](work-as-unto-the-lord.md) | Work as worship: excellence, honest reports, service, humility, diligence, kindness. No preaching in work output. | agent judgment |
 
-`conversation/` holds [examples.md](conversation/examples.md), [teaching-mode.md](conversation/teaching-mode.md), [external-system-writes.md](conversation/external-system-writes.md) — same enforcement: agent judgment.
+`conversation/` holds [examples.md](conversation/examples.md), [teaching-mode.md](conversation/teaching-mode.md), [external-system-writes.md](conversation/external-system-writes.md), [people.md](conversation/people.md) — same enforcement: agent judgment.
 
 `repo/setup-repo/assets/rules/` mirrors top-level rules and `shared/conversation/` for installation. `repo/setup-repo/scripts/check-copies.sh` fails on drift (pairs listed in `repo/setup-repo/scripts/copies.list`); `--fix` copies here → there.
 - [avoid-approval-commands](avoid-approval-commands.md) — commands and names that prompt; use the alternative

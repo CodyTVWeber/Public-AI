@@ -26,6 +26,7 @@ Per topic dir, default `docs/align/<topic>/`. Working notes only: never committe
 1. **Intake.** Ticket or task text is a ballpark, not the scope. Restate outcome, in, out in ≤ 5 lines. `scripts/assess.sh` → size, vagueness, ui in one line
    - Source, one of: a ticket key or URL (read it via the tracker), a recording ([`process-recording`](../../../writing/process-recording/SKILL.md); transcript is evidence), or files the human points at (read them). None yet → ask which, **end the turn**
    - No outcome named and no `bet.md` → suggest `discover quick` once; never block
+   - People named (voice, transcript, ticket): resolve each against the org directory and chat tool, write the directory name, mention in the ticket ([people](../../../shared/conversation/people.md)). No hit → `Unverified:`, ask
    - Clarifying questions for what the source leaves unknown. No count cap. One decision each, a default + one reason, free text. `AskUserQuestion` when available. Shortest round that unblocks; further rounds are allowed
    - **End the turn.** No docs, no files, no defaults. Host cannot wait → print restatement + questions, stop. Never `Aligned: yes`
 2. **Confirm the work.** Replies update the restatement. Loop until the human confirms. Then `scripts/new-doc.sh alignment <topic>`. `Aligned: no`
@@ -37,6 +38,7 @@ Per topic dir, default `docs/align/<topic>/`. Working notes only: never committe
 
 ## Rules
 
+- Names heard are unverified until resolved: never record a speech-to-text spelling as a person ([people](../../../shared/conversation/people.md))
 - Human names the work; never invent it. Label assumptions `Assumption:`, outside Agreed until confirmed. Answering own questions, filling defaults, or writing spec before the work is confirmed → restart at step 1
 - Two docs disagree → stop, ask, end the turn. Human answer vs a doc → one line under open questions in `alignment.md`; human's answer wins, no question
 - Implementation mechanics that follow from a decision (how, not what) belong in the plan, not align questions
