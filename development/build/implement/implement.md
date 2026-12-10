@@ -57,7 +57,7 @@ Not for: investigation with no code change; plan-only docs (`/write-plan`).
 |---|---|
 | Plan path | User path, open PR plan file, or `docs/plans/YYYY/MM/*` matching topic |
 | Bug writeup | Plan **Bug** link, else align `bug.md`, else intake issue. `development/intake/scripts/check-bug-writeup.sh --ready`. Open every Evidence ref before a product edit. Missing → stop |
-| Asana / ticket | Fetch notes; map to plan or Concrete steps |
+| Asana / ticket | Fetch notes; map to plan or Concrete steps. Not yet in progress → move it before the first product edit ([write-plan](../../plan/write-plan/write-plan.md#pull-first-kanban) step 3) |
 | Feature branch | See §1. Open plan/topic PR → **reuse its head branch**, don't rename. Fresh branch, no open plan PR → plan header `**Branch:**` as-is, or `fix/<topic>` / `feat/<topic>`. Never invent a parallel `fix/` branch that orphans a plan PR |
 | Base | Always `origin/main` (or project default base) |
 
@@ -224,7 +224,7 @@ Re-run `development/chains/plan-implement-review/scripts/pr-find.sh "$(git branc
 
 Rules:
 - One PR per head branch, per task/topic/plan file. Prefer **one PR** with plan doc + implementation.
-- Body: [`verify-change` template](../verify-change/assets/pr-body.md), plus plan link or path.
+- Body: [`verify-change` template](../verify-change/assets/pr-body.md), plus plan link or path (no-commit rule: local path to workers only, never in the body; [write-plan §2](../../plan/write-plan/write-plan.md#2-commit-push-pr)).
 
 ## 4. Done criteria
 

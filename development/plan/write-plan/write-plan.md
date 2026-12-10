@@ -32,6 +32,7 @@ Work from a **tracker task** (e.g. Asana): follow [`../plan-implement-review/ref
    - Exit 1: at the limit. Refuse a new card; name the in-progress cards; stop. Exit 3: no limit on the board; ask the human once, rerun with `--limit N`, reuse it this session
    - Exit 0: no task named → take `next` (top Ready card) as the ticket. A named task or ticket replaces `next`, never the check
 2. Assignee changes only at the pull (Ready → In progress): set it to the puller, overwriting the prior assignee; never re-set a prior owner after. Align, plan, and research write no assignee
+3. Ticket known and WIP check passed (or no board): when work starts, move it to the board's in-progress status. Resolve the target from the tracker's available transitions or board columns; never guess a name (a workflow may have no status called "In Progress"). Already in progress or later → leave it. Assignee untouched. Cannot transition (no permission, no matching status) → one line saying so, continue
 
 ## Align first
 
@@ -75,7 +76,7 @@ Before writing any plan file, leave the current feature branch and start clean. 
 
 - Location: `docs/plans/<YYYY>/<MM>/` (create month folder if missing). No `docs/plans/` → match the repo's existing convention; do not invent a third pattern
 - Filename: `YYYY-MM-DD_kebab-case-topic.md` (real current date)
-- No `docs/plans/` convention in the repo → never commit the plan doc or its sibling folder into the product MR; keep them in a scratch path. The product MR holds only product files
+- No `docs/plans/` convention in the repo, or a no-commit rule (§2) → never commit the plan doc or its sibling folder into the product MR; keep them untracked in a scratch path. The product MR holds only product files
 - Omit a sibling evidence folder when proof is the declared gate or kinds is empty. Plan does not create it; verify does not create it. Script implementers add it only for `script` / `curl` / `query` recipes
 - Mirror the structure of existing files in that folder. Floor:
   - Header: title, **Date**, **Branch**, **Status**
@@ -152,6 +153,9 @@ Sources (Type, Location): `spec`, `rfp`, `message`, `reply`, `approval`. `none` 
 Skip line (exact): `No criteria list: table skipped.` Every incoming item is a row. Align `AC-n` ids reuse those ids.
 
 ## 2. Commit, push, PR
+
+A repo, org, or user rule against committing plan docs wins (look in the repo's `AGENTS.md` or rules dir, the user's global instructions, memory; unsure or none found → steps below). Then: add the plan path to `.git/info/exclude`, run the plan checks on the local path, skip steps 1-3, hand workers and reviewers the local path, never link a repo path to the plan from a PR/MR body or tracker comment. Step 4 opens the PR from the implementation work.
+Any commit while an untracked plan exists: stage by explicit path; never `git add -A` or `git add .`.
 
 1. Confirm still on the plan branch from §0 (base = `origin/main`, only plan commits). If an **open PR already exists for this topic/plan**, prefer that PR's **head branch** (checkout + push there) over a brand-new branch
 2. Commit **only** the plan file(s), never the align dir. `git status` first. Do not sweep unrelated dirt
