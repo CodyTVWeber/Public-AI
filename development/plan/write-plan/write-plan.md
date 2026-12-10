@@ -31,6 +31,7 @@ Work from a **tracker task** (e.g. Asana): follow [`../plan-implement-review/ref
 1. Board exists (tracker not `none`): WIP check before any new card. `development/plan/ticket/scripts/board-read.sh` (Jira, Linear: read the board through the host MCP into its `--help` shape) piped to `board-wip.sh [--wip NAME] [--ready NAME]`
    - Exit 1: at the limit. Refuse a new card; name the in-progress cards; stop. Exit 3: no limit on the board; ask the human once, rerun with `--limit N`, reuse it this session
    - Exit 0: no task named → take `next` (top Ready card) as the ticket. A named task or ticket replaces `next`, never the check
+2. Assignee changes only at the pull (Ready → In progress): set it to the puller, overwriting the prior assignee; never re-set a prior owner after. Align, plan, and research write no assignee
 
 ## Align first
 
