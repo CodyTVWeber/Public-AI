@@ -11,6 +11,8 @@ The PR sections a reviewer follows to say yes.
 
 **B committed script (default for anything that runs an app)**: `<plan-dir>/try-it.sh` (`scripts/plan-dir.sh <plan.md>` gives `dir`), copied from [`assets/try-it.sh`](../assets/try-it.sh). It owns the whole lifecycle from nothing: prerequisites checked up front, clone to a temp dir, checkout the PR branch (`--ref`, default baked in), build, start the app in the background with logs to a file, poll readiness with a timeout, run checks (`PASS` or `FAIL` per check, status code on fail), stop only the app it started (`trap ... EXIT`), exit non-zero on any failure. Flags: `--help`, `--ref`, `--keep` (leave app running; prints the URL to open), `--dir`. Local or test data only. Script implementers write it during implement when the plan's Verification names one.
 
+**B uploaded script**: when the dated plan folder is not committed (a repo or org rule bars dated files), `try-it.sh` is not committed either. Upload it to the MR (`development/build/implement/scripts/upload-evidence.mjs`, `.sh` allowed) and link it in Try it: step 1 download link, step 2 `bash ~/Downloads/try-it.sh` with what to see. Same script contract as B; `check-evidence-dir.sh` does not apply, so run `--help`, `--keep`, and the checks once yourself before posting.
+
 **Triage** each candidate check: would a deployed system or API test own this lasting behavior? Yes → add or extend an `atdd` row in the plan pyramid (within caps) and let the atdd implementer write it. No → Try it.
 
 | try-it.sh does | try-it.sh never |

@@ -14,6 +14,7 @@ const MIME = {
   ".webp": "image/webp",
   ".mp4": "video/mp4",
   ".webm": "video/webm",
+  ".sh": "text/x-shellscript",
 };
 
 const DESCRIPTION = `Usage: upload-evidence.mjs PROJECT_ID FILE... [--host HOST] [--dry-run] [--max-bytes N]
@@ -21,7 +22,7 @@ Upload evidence files to a GitLab project and print {filename: markdown} as JSON
 
 Token: GL_TOKEN (for example GL_TOKEN=$(glab config get token --host <host>)).
 Host: --host, else $GL_HOST, else the host of the origin git remote.
-Types: png jpg jpeg gif webp mp4 webm.
+Types: png jpg jpeg gif webp mp4 webm sh.
 Exit: 0 ok, 2 usage or bad input, 3 missing token or host, 4 upload failure.
 On failure stdout carries {"error": ..., "file": ...}; details go to stderr.`;
 
