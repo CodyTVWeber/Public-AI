@@ -93,6 +93,17 @@ for flag in --check --stop --no-open; do
   assert_contains "interactive $flag" "$(jq -r '.missing | join("|")' <<<"$out")" "needs $flag"
   skeleton
 done
+for n in '--logs' 'tail -f' 'Look for' 'Must be absent'; do
+  sed "s/$n/gone/g" "$ti/try-it.sh" > "$ti/try-it.2"; mv "$ti/try-it.2" "$ti/try-it.sh"
+  out="$("$tool" "$ti" 2>/dev/null)"; rc=$?
+  assert_rc "log evidence without $n fails" 1 $rc
+  assert_contains "log evidence $n" "$(jq -r '.missing | join("|")' <<<"$out")" "needs $n"
+  skeleton
+done
+sed 's/^LOG_EVIDENCE=1/LOG_EVIDENCE=0/; s/--logs/--l/g; s/tail -f/t/g; s/Look for/x/g; s/Must be absent/y/g' "$ti/try-it.sh" > "$ti/try-it.2"; mv "$ti/try-it.2" "$ti/try-it.sh"
+out="$("$tool" "$ti" 2>/dev/null)"; rc=$?
+assert_rc "no log evidence needs no --logs" 0 $rc
+skeleton
 sed 's/MANUAL STEPS/steps/g' "$ti/try-it.sh" > "$ti/try-it.2"; mv "$ti/try-it.2" "$ti/try-it.sh"
 out="$("$tool" "$ti" 2>/dev/null)"; rc=$?
 assert_rc "interactive script without MANUAL STEPS fails" 1 $rc
