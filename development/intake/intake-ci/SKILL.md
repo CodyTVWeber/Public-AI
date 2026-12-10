@@ -18,3 +18,5 @@ Admit a JSON object when `conclusion` is `failure` and `name` is a non-empty str
 `source` is `ci`. `kind` is `bug`. `source_id` is the sha256 of the name and the log tail. `greenfield` is false.
 
 `scripts/intake-ci.mjs [--input FILE]`. No `--input` reads stdin. One object per admitted line.
+
+Automation rules (health sweep): [cursor-automation](references/cursor-automation.md). Shared: [cursor-automations](../../../shared/cursor-automations.md).

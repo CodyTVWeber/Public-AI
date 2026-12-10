@@ -45,3 +45,5 @@ Measure, classify, fix the biggest unit, re-measure, lock. Never tune a guess. T
 6. **Lock it in.** Budget rule: [tests](../../shared/tests.md#speed). Worked example: `repo/check-test-time.sh` and `repo/run-all.sh --timings`
 
 Report: table of unit, before, after, class fixed; total; assertion count before and after; baseline file changed.
+
+Automation rules: [cursor-automation](references/cursor-automation.md). Shared: [cursor-automations](../../shared/cursor-automations.md).
