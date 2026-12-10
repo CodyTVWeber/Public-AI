@@ -6,14 +6,13 @@ Shared workers, ladder shape, PR storage, notify how: [cursor-automations](../..
 
 Storage operations: push the `deps/` branch, open the PR, mark it ready, merge it.
 
-## Ladder (inside one run)
+## Ladder (inside one run) {#ladder}
 
-| Tier | Who | Model | Model ID for the subagent launch | On success | On failure |
-|---|---|---|---|---|---|
-| 1 | The automation itself (parent) | Composer 2.5 (Fast off) | – (automation Model setting) | PR `deps: <date> dependency updates`, auto-merged | not going well → launch tier 2 subagent |
-| 2 | Subagent launched by the parent | Grok 4.5 (Fast off) | `grok-4.5[fast=false]` (unverified) | returns to parent; parent re-runs all checks → auto-merge | not going well → parent launches tier 3 subagent |
-| 3 | Subagent launched by the parent | Grok 4.7 (Fast off) | `grok-4.7[fast=false]` (unverified) | returns to parent; parent re-runs all checks → auto-merge | PR open, non-draft, body `Escalation: needs Cody`; notify Cody in the run report; stop |
+Tiers, model IDs, fallback, trigger: [cursor-automations](../../../../shared/cursor-automations.md#ladder). Dependency-update specifics:
 
+- Tier 1 success: PR `deps: <date> dependency updates`, auto-merged.
+- Tier 2 and 3 return to the parent; the parent re-runs all checks → auto-merge.
+- Tier 3 not going well: PR open, non-draft, body `Escalation: needs Cody`; notify Cody in the run report; stop.
 - Escalation reasons: install failure, build failure, test/check failure, merge conflict with origin/main.
 - A major version is not an escalation reason. Every tier applies majors like patch/minor; all checks green → auto-merge.
 - Subagents commit and push to the same `deps/` branch only; they never open, merge, or close a PR.
@@ -49,7 +48,7 @@ Include in the subagent prompt:
 
 ## Pull request
 
-- Branch `deps/YYYY-MM-DD` (America/Chicago date) from current `origin/main`.
+- Branch `deps/YYYY-MM-DD` (date in the repo's time zone, `docs/automation.md`; default America/Chicago) from current `origin/main`.
 - One open `deps/` PR per repo. Search open PRs for a branch starting `deps/`; if one exists, use it. Never open a second.
 - Open `deps/` PR with `Escalation: needs Cody` in its body: do not redo the failing bump and do not start a new ladder on it; report that it is still waiting on Cody.
 - No updates (nothing outdated): no PR. Daily repos exit silently. Weekly repos: no report needed.
@@ -68,16 +67,36 @@ Include in the subagent prompt:
 
 ## Updates
 
+- One policy for every repo: attempt patch, minor, and major bumps alike. Tests, lint, and clean-code checks gate them. No repo skips majors; a repo's `docs/automation.md` cannot add a skip-majors exception.
 - Existing packages only. Do not add or remove a package. Do not edit the `scripts` section. If a major cannot be applied without adding or removing a package or adding an override/`resolutions` entry, do not apply that major: note it in the PR body and memory for Cody; the rest of the PR follows the normal gate.
 - Patch, minor, and major bumps: batched into the one `deps/` PR.
 - Semver 0.0.x bumps count as patch-level; 0.x → 1.x or a major bump is a major (still auto-merged when all checks are green).
 - Majors: every tier applies them, batched into the one `deps/` PR with patch/minor. Read the changelog/migration notes and make the small code changes the bump needs. All checks green → auto-merge, majors included; the checks are the gate. Checks fail → escalation ladder.
 - Lockfile consistent with its manifest: `npm ci`, `uv sync --locked`, `composer validate` must succeed. Never hand-edit a lockfile.
+- Platform pins that already exist (for example `@rolldown/binding-*`, `lightningcss-*`, `@rollup/rollup-*`) move only to the version the parent package requires. Never add a pin.
+- Never touch cloud-function dependency imports, migrations, workflows, hooks, or database scripts.
 - Version pins in `.github/workflows/` files (`uses:`): report newer versions only; do not change those files.
+
+## Security first (npm repos)
+
+- Run `npm audit` (all severities, production and development) before `npm outdated`. Fix every vulnerable package that a bump of an already-listed package, or a lockfile refresh, can fix; those bumps go in the `deps/` PR.
+- A fix that needs a new package or an `overrides` entry: not in the `deps/` PR. Open a separate PR `Security: <pkg> <advisory>`, body `Needs Cody`, never merged by the job. One PR per advisory; one open → use it. Body: advisory, severity, path in the tree, why a bump cannot fix it, what to test.
+- No fix exists: name the advisory in the report. Never downgrade to dodge it.
+- Other ecosystems: the ecosystem's own audit command, when one exists.
+
+## Resolution by level
+
+| Level | Action |
+|---|---|
+| patch | Bump; lockfile refresh; all checks |
+| minor | Bump; lockfile refresh; all checks |
+| major | Read the changelog and migration notes; make the small code change the bump needs; all checks |
+
+Testing and linting are inside "all checks" (Success gate section).
 
 ## Success gate: "all checks"
 
-- Success = every check in the repo's "All checks" list (Repos section below) passes, run by the Cursor Automation (parent or its subagent) in its own environment: install, lint, type checks, build, tests. The gate never waits on, reads, or depends on any GitHub-side run.
+- Success = every check in the repo's "All checks" list (the repo's `docs/automation.md`, section `deps`) passes, run by the Cursor Automation (parent or its subagent) in its own environment: install, lint, type checks, build, tests, and the repo's clean-code check ([clean-code](../../../../engineering/clean-code/SKILL.md)). The gate never waits on, reads, or depends on any GitHub-side run.
 - Run the list on the PR's head commit, after merging origin/main into the branch if it is behind.
 - Do not weaken, skip, or delete tests or checks to get green. Do not hand-edit generated output.
 
@@ -92,121 +111,30 @@ Include in the subagent prompt:
 - Any check fails → no merge; escalation ladder inside the run (Composer 2.5 → Grok 4.5 subagent → Grok 4.7 subagent → notify Cody).
 - Never auto-merge (even if all checks are green): leave the PR open, non-draft, body `Escalation: needs Cody` plus which exception; notify Cody in the run's own report:
   - the PR changes `.github/workflows/`, any CI config, or git hooks (`.husky/`, hook scripts);
-  - the PR adds or changes a database migration or `supabase/`;
+  - the PR adds or changes a database migration, or touches a database or cloud-function folder;
   - the PR changes a manifest `scripts` section, lockfile is out of step with its manifest, or a lockfile was hand-edited;
   - a thin-test note is not an exception (Thin tests).
 
 ## Thin tests
 
-- Repo marked THIN below: add to the PR body `Needs more tests: <reason from the repo section>`. Never write tests in these jobs.
+- Repo marked THIN: add to the PR body `Needs more tests: <reason from the repo's `docs/automation.md`>`. Never write tests in these jobs.
 - THIN repos still auto-merge when all their checks pass (default, per Cody). The flag is information for Cody, not a merge block.
 
 ## Never
 
-- Push to main directly, force-push, merge with `--admin` or any bypass, merge a PR that is not all-green or hits a never-auto-merge exception, delete a branch, pass `--no-verify` or skip hooks. (Merging an all-green `deps/` PR with `gh pr merge --merge` is allowed: Auto-merge section.)
-- Deploy or change hosting/Pages settings.
-- Edit Historical files (`YYYY-MM-DD-*`).
-
-## Privacy
-
-- Public repo: no private details (people's names, kids' names, employer or client names, emails, phone numbers, addresses, ticket ids, secrets) in PR, commits, or memory.
-- Any repo: no secrets, tokens, credentials, NAS addresses, hostnames, IPs, hours, rates, multipliers, or margin in PR or memory.
+Shared `Never` applies. Also: merge a `deps/` PR that is not all-green or hits a never-auto-merge exception (an all-green `deps/` PR merges with `gh pr merge --merge`: Auto-merge section); change hosting or Pages settings.
 
 ## Memory
 
-Holds per repo: last run date, last `deps/` PR URL, escalation tier reached and what each tier tried, which model each subagent ran on, majors applied or left out and why.
+Holds per repo (plus shared Memory): last run date, last `deps/` PR URL, escalation tier reached and what each tier tried, which model each subagent ran on, majors applied or left out and why.
 
 ## Notify Cody
 
 - When: the tier 3 subagent is not going well, a subagent fallback leaves no higher tier, GitHub refuses a merge, or a never-auto-merge exception.
 - Marker: PR stays open, non-draft, body `Escalation: needs Cody`. How: [cursor-automations](../../../../shared/cursor-automations.md).
 - The next run leaves a "needs Cody" `deps/` PR alone (Pull request section).
-
 ## Repos
 
-| Repo | Cadence | Manifests | Test coverage |
-|---|---|---|---|
-| CodyTVWeber/Wilkes-Workbench | daily | npm root `package.json` + `package-lock.json`: devDependency `public-ai-sync` | THIN: one unit test file (`deliverables/contract-1/package/scan.test.mjs`); other gates are document/contract/package checks |
-| CodyTVWeber/WeberFamily | daily | npm `_System/value-scorer/tools`, `_System/value-scorer/placement` (`yaml`); Public-AI pin `_System/Scripts/habitica-todos/morning-brief/public-ai.sha` | PLENTY |
-| CodyTVWeber/Private-AI | weekly Wed | npm `tools/habitica-todos`; uv `localvoice/pyproject.toml` + `uv.lock` | PLENTY |
-| CodyTVWeber/NothingHiddenMinistryChildTheme | weekly Wed | Composer root `composer.json` + `composer.lock`: `public-ai/installer` | THIN: one PHP test script (`mu-plugins/tests/run.php`) covers security-hardening helpers; child theme and WooCommerce templates untested |
-| CodyTVWeber/tech-learning | weekly Wed | npm `tools/homeschool` (`@playwright/test`); pip `tools/anki/requirements.txt` (`genanki`) | THIN: 2 Playwright spec files (~18 tests) for ~31 HTML pages; tools/anki has no tests |
+Cadence, manifests, bump commands, the "All checks" list, test coverage (THIN or PLENTY), and time zone: the target repo's `docs/automation.md`, section `deps`; missing → stop; change nothing.
 
-### Wilkes-Workbench
-
-- Follow repo `AGENTS.md` and `rules/`.
-- `public-ai-sync` bump: `npm install --save-dev public-ai-sync@<latest 0.0.x>`; then `npm ci` and `npm run public-ai:sync`. Include changed tracked synced files. Do not change the `publicAiSync` config block.
-- All checks (run by the automation in its own environment):
-  1. `npm ci` (lockfile consistent)
-  2. `node docs/assets/check-contracts.js`
-  3. `node docs/assets/check-dry.js`
-  4. `node docs/app/check-catalog.js`
-  5. `node docs/assets/check-data.js`
-  6. `node docs/assets/check-wb-data.js`
-  7. `node deliverables/contract-1/check-c1.mjs`
-  8. `npm run check:md-docs`
-  9. `npm run c1:package:test`
-  10. `npm run c1:package` (links OK, sensitive scan no unexpected hits)
-  11. any other check AGENTS.md names
-- Client-facing output: no hours, rates, multipliers, margin, IPs, hostnames, usernames, secrets.
-
-### WeberFamily
-
-- Follow repo `agents.md`, `AI_INSTRUCTIONS.md`, and rules.
-- The dated family log folder (do not change) (`pptxgenjs`); note outdated packages in memory only.
-- Public-AI pin `public-ai.sha`: moving it forward is a sync update; batch with the other bumps only when the morning-brief pin test passes.
-- Bump with `npm install <pkg>@<ver>` in the manifest's folder.
-- All checks (run by the automation in its own environment):
-  1. each touched npm folder `_System/value-scorer/tools`, `_System/value-scorer/placement`: `npm ci && npm test`
-  2. `_System/Scripts/habitica-todos` tests; if the pin moved, also `engine/test/morning-brief-pin.test.mjs`
-  3. `bash scripts/clean-code/pre-push-gate.sh origin/main` (size gate)
-  4. `bash scripts/clean-code/code-quality-check.sh --changed origin/main`
-  5. `bash scripts/clean-code/lint-docs.sh origin/main`
-  6. any check the repo's agent files name
-- Family repo: no family personal details in PR or memory.
-
-### Private-AI
-
-- Follow repo `AGENTS.md` and rules.
-- npm: `npm outdated` in `tools/habitica-todos`; bump with `npm install <pkg>@<ver>`.
-- Python: `uv lock --upgrade-package <pkg>` in `localvoice`. uv unavailable → find versions with `pip index versions`, report; do not hand-edit `uv.lock`.
-- Do not edit the `requires-python` range.
-- All checks (run by the automation in its own environment):
-  1. `tools/habitica-todos`: `npm ci && npm test`
-  2. `localvoice`: `uv sync --locked`
-  3. `localvoice`: `uv run pytest`
-  4. `localvoice`: `uv run ruff check`
-  5. `bash scripts/check-privacy.sh`
-  6. `bash scripts/clean-code/pre-push-gate.sh origin/main` (size gate)
-  7. `bash scripts/clean-code/code-quality-check.sh --changed origin/main`
-  8. `bash scripts/clean-code/lint-docs.sh origin/main`
-  9. any check AGENTS.md names
-
-### NothingHiddenMinistryChildTheme
-
-- Follow repo `AGENTS.md` (pointer to `docs/agents/AGENTS.md`) and rules.
-- Bump with `composer update public-ai/installer --with-dependencies`, or `composer require --dev public-ai/installer:^<ver>` if the constraint must move. Do not edit composer `scripts`.
-- All checks (run by the automation in its own environment):
-  1. `composer validate`
-  2. `composer install --no-interaction --prefer-dist` (also runs `scripts/public-ai-install.sh`, which expected to put the Public-AI pack's check scripts in the working tree; not verified. A missing script → that check fails → escalation)
-  3. `find child-theme mu-plugins -name '*.php' -print0 | xargs -0 -n1 php -l`
-  4. `php mu-plugins/tests/run.php`
-  5. `repo/setup-repo/assets/scripts/pre-push-gate.sh origin/main` (branch size)
-  6. `repo/setup-repo/assets/scripts/code-quality-check.sh --changed origin/main`
-  7. `shared/lint-docs.sh origin/main`
-  8. `shared/check-db-outcome.sh origin/main`
-  9. any check the agents doc names
-- Never touch PROD.
-
-### tech-learning
-
-- Follow repo `AGENTS.md`.
-- npm: `npm install --save-dev <pkg>@<ver>` in `tools/homeschool`. pip: update the pinned version in `requirements.txt`.
-- All checks (run by the automation in its own environment):
-  1. `pip install -r tools/anki/requirements.txt` then `python3 tools/anki/build_decks.py`
-  2. `python3 tools/homeschool/build_assets.py --check`
-  3. generated files not stale: `git status --porcelain -- . ":(exclude)*.apkg"` is empty; deck note counts = `homeschool/decks/catalog.json`
-  4. `python3 tools/homeschool/check_privacy.py`
-  5. `cd tools/homeschool && npm ci && npx playwright install chromium && npx playwright test`
-  6. any check AGENTS.md names
-- Public repo: privacy section applies.
+THIN means few tests: add the `Needs more tests` line (Thin tests section).
