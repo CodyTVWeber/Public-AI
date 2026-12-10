@@ -37,6 +37,25 @@ sample_pdf() {
   rm -rf "$dir"
 }
 
+styled_pdf() {
+  local py dir out
+  py="${MORNING_BRIEF_PYTHON:-python3}"
+  if ! "$py" -c "from reportlab.pdfgen import canvas" >/dev/null 2>&1; then
+    pass "styled PDF skipped (reportlab missing)"
+    return
+  fi
+  dir="$(mktemp -d)"
+  out="$dir/styled.pdf"
+  if node "$PACK/brief.mjs" --model "$PACK/fixtures/styled-model.json" --no-print --out "$out" \
+    && command -v pdftotext >/dev/null \
+    && styled_labels "$(pdftotext -layout "$out" -)"; then
+    pass "styled PDF contains suggested-time labels"
+  else
+    fail "styled PDF missing suggested-time labels"
+  fi
+  rm -rf "$dir"
+}
+
 sample_lines_in() {
   local line escaped
   while IFS= read -r line || [[ -n "$line" ]]; do
@@ -46,10 +65,17 @@ sample_lines_in() {
   done < "$SAMPLE"
 }
 
+styled_labels() {
+  printf '%s' "$1" | grep -Fq morning && printf '%s' "$1" | grep -Fq midday \
+    && printf '%s' "$1" | grep -Fq afternoon && printf '%s' "$1" | grep -Fq evening \
+    && printf '%s' "$1" | grep -Fq anytime
+}
+
 fail() { echo "FAIL $1"; fails=$((fails + 1)); }
 pass() { echo "PASS $1"; }
 
 skill
 sample_pdf
+styled_pdf
 [[ "$fails" -eq 0 ]] && echo "ALL PASS" || echo "$fails FAIL"
 [[ "$fails" -eq 0 ]]

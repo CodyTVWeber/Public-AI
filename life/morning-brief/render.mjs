@@ -1,12 +1,14 @@
 import { writePdf, PDF_PAGE } from "./pdf.mjs";
 import { renderStyled } from "./styled.mjs";
+import { fillSuggestedTimes } from "./todos.mjs";
 
 export function renderBrief(path, model) {
-  if ((model?.renderer ?? PLAIN) === STYLED) {
-    renderStyled(path, model);
+  const filled = fillSuggestedTimes(model);
+  if ((filled?.renderer ?? PLAIN) === STYLED) {
+    renderStyled(path, filled);
     return;
   }
-  writePdf(path, paginate(sheetLines(model)));
+  writePdf(path, paginate(sheetLines(filled)));
 }
 
 function sheetLines(model) {

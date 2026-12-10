@@ -65,6 +65,12 @@ describe("validateModel", () => {
     assert.equal(validModel(model), true);
   });
 
+  test("todo suggested_time must be an enum value", () => {
+    const model = base();
+    model.todos[0].suggested_time = "noon";
+    assert.deepEqual(validateModel(model), ["todos.0.suggested_time"]);
+  });
+
   test("calendar days must be an array", () => {
     assert.deepEqual(validateModel({ ...base(), calendar: { days: {} } }), ["calendar"]);
   });

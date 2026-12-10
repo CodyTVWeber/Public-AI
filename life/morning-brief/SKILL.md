@@ -95,7 +95,7 @@ The pack does not drop `completed: true` items; the adapter returns the list the
 | `tags` | A tag equals one of the five, case-insensitive |
 | default | `anytime` |
 
-Plain renderer prints `- <suggested_time> <text>`.
+Plain renderer prints `- <suggested_time> <text>`. Styled renderer prints a chip with the same value on each suggested item.
 
 Error behavior (CLI stderr, exit 1; inner messages and stacks stay off stderr):
 
@@ -137,7 +137,7 @@ Styled Python needs reportlab on `MORNING_BRIEF_PYTHON` or `python3`. Fonts: `MO
 | events | today's calendar rows (plain renderer) |
 | calendar.days | seven `{date: M/D, events}` rows (styled strip) |
 | todos[].score, day, day_tag, hire_out, held | styled chips and hired-out / held blocks |
-| todos[].suggested_time | `morning`, `midday`, `afternoon`, `evening`, or `anytime`. The brief fills it |
+| todos[].suggested_time | `morning`, `midday`, `afternoon`, `evening`, or `anytime`. The brief fills it. Both renderers print it |
 | timezone | IANA name |
 | weather_style | `A`, `B`, `C`, or `classic` |
 | sunday | boolean rest-day page |

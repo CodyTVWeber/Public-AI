@@ -9,6 +9,11 @@ export async function loadTodos(ctx) {
   return null;
 }
 
+export function fillSuggestedTimes(model) {
+  if (!Array.isArray(model?.todos)) return model;
+  return { ...model, todos: withSuggestedTimes(model.todos) };
+}
+
 export function withSuggestedTimes(todos) {
   return todos.map((todo) => ({ ...todo, suggested_time: suggestedTime(todo) }));
 }
@@ -80,7 +85,7 @@ function tagTime(todo) {
 
 function namedTime(value) {
   const key = String(value ?? "").trim().toLowerCase();
-  return TIMES.includes(key) ? key : "";
+  return SUGGESTED_TIMES.includes(key) ? key : "";
 }
 
 function hourOf(value) {
@@ -114,7 +119,7 @@ function list(value) {
 const STR = "string";
 const ADAPTER_ERR = "TodosAdapterError";
 const ANYTIME = "anytime";
-const TIMES = ["morning", "midday", "afternoon", "evening", ANYTIME];
+export const SUGGESTED_TIMES = ["morning", "midday", "afternoon", "evening", ANYTIME];
 const MORNING_START = 5;
 const MIDDAY_START = 11;
 const AFTERNOON_START = 14;

@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { loadTodos, suggestedTime, withSuggestedTimes } from "../../todos.mjs";
+import { fillSuggestedTimes, loadTodos, suggestedTime, withSuggestedTimes } from "../../todos.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PACK = join(HERE, "../..");
@@ -160,5 +160,13 @@ describe("withSuggestedTimes", () => {
     const src = item({ tags: ["morning"] });
     assert.deepEqual(withSuggestedTimes([src]), [{ ...src, suggested_time: "morning" }]);
     assert.equal("suggested_time" in src, false);
+  });
+});
+
+describe("fillSuggestedTimes", () => {
+  test("fills todos and leaves a missing list alone", () => {
+    const src = item({ tags: ["morning"] });
+    assert.deepEqual(fillSuggestedTimes({ todos: [src] }).todos, [{ ...src, suggested_time: "morning" }]);
+    assert.deepEqual(fillSuggestedTimes({ date: "2026-12-10" }), { date: "2026-12-10" });
   });
 });
