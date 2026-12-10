@@ -35,6 +35,7 @@ Write inside these budgets while editing. pre-push and MR creation fail when any
 
 - One concern: refactor, behavior change, dependency bump, generated output, and docs are separate MRs
 - Mechanical changes (renames, formatting, moves, regenerated clients) go alone so reviewers can skim
+- Fewest MRs that stay safe: combine related changes into one MR when every check stays under its Warn line, the changes share a risk tier, and one reviewer holds the context (same helper, same files, same flow). Split only when size, risk tier, or context forces it. A stack is the exception, never a default for convenience; a pending parent MR that touches the same lines is a reason to fold the child into it, or to ask
 - Ship preparatory refactor first, then the feature that gets small because of it
 - Slice vertically (thin end-to-end path) or along natural seams: schema vs code using it, backend vs frontend, library vs call sites
 - Cut slices in the plan first, by concept, with rough sizes ([write-plan §1c](../development/plan/write-plan/write-plan.md#1c-slices)); implement runs them in order
