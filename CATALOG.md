@@ -17,6 +17,7 @@ Every skill in this pack, one class. Classes come from `repo/setup-repo/assets/s
 | `atpirwdm` | aliases | Align, ticket, plan, implement, review, watch, deploy, monitor |
 | `calendar-facts` | other | Calendar events that carry their own facts |
 | `check-work` | other | A verification pass over a diff |
+| `clean-code` | other | Scan one area for clean-code misses; Cursor Automation rules |
 | `code-review` | aliases | Strict maintainability review |
 | `codebase-design` | design | Depth, seam, and interface |
 | `context-reuse` | experimental | Opt-in session memory |
