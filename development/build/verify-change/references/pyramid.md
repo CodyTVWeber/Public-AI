@@ -13,10 +13,12 @@ The few rows together cover happy paths, critical paths, and common paths. One r
 
 Observable = what a person or an API caller sees: "user clicks Save and the row appears", "POST /items creates an item".
 
-Writer `atdd` → automated ATDD at the top of the pyramid. Writer `script` → plan-folder recipe. Feature implementer writes product code and unit tests only.
+Writer `atdd` → automated ATDD at the top of the pyramid. Writer `test` → the repo-declared gate (a Vitest-proved client change, `npm run verify`). Writer `script` → plan-folder recipe. Feature implementer writes product code and inner tests only.
 
-Caps (enforced by `scripts/check-pyramid.sh`): 4 system tests, 8 api tests, 6 scripts. Skip line when there is no runtime behavior: `No runtime change: pyramid skipped.`
+The heading is `## Verification`. `## Test layers` is the same section (same columns). One format.
 
-Triage: for each candidate check, would a deployed system or API test own this lasting behavior? Yes → an `atdd` row here (within caps); no → the Try it script (`<plan-dir>/try-it.sh`, one per dated plan: a one-off record that this plan was implemented, not reused by later MRs).
+Caps (enforced by `scripts/check-pyramid.sh`): 4 system tests, 8 api tests, 6 scripts. `test` rows count with `atdd` per layer. Skip line when there is no runtime behavior: `No runtime change: pyramid skipped.`
+
+Triage: for each candidate check, would a deployed system or API test own this lasting behavior? Yes → an `atdd` row here (within caps); a declared test gate owns it → Writer=`test`; else → Try it B (`<plan-dir>/try-it.sh`) or C (clone + gate).
 
 Verify runs the rows. It does not invent them. A Try it check that duplicates a system or API row moves to that row: resume the atdd implementer.

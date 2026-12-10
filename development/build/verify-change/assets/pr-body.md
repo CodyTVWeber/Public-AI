@@ -29,7 +29,7 @@ Docs-only: one row, **no behavior change**, no media.
 
 ## Try it
 
-One paste block bootstraps the plan-folder script (`assets/try-it.sh`): proof this plan was implemented, one-off checks of this MR only, run for real, each check printing the full request and response (or observed output). Lasting behavior belongs to deployed system and API tests, not here. Never unit runners or whole suites. Clones, builds, runs, checks, tears down. Inline checks only for a deployed URL. Numbered steps only for what a script cannot do.
+One paste block: B bootstraps the plan-folder script (`assets/try-it.sh`), C clones and runs the declared gate (`npm run verify`), or A is inline checks of a deployed URL. Lasting behavior belongs to deployed system and API tests, not here. Numbered steps only for what a script cannot do.
 
 1. Paste into a terminal: expect each check's request and response, every check `PASS`, exit 0 (`--keep` leaves the app up and prints the URL)
 

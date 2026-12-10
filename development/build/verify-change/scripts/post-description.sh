@@ -3,25 +3,30 @@ set -euo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 . "$here/../../../chains/plan-implement-review/scripts/lib-forge.sh"
 
-usage() {
-  cat <<'USAGE'
-usage: post-description.sh BODY_FILE SCOPE_JSON NUMBER [--evidence-dir DIR] [--dry-run]
-Runs the verify gates, then updates the PR/MR description. A failing gate posts nothing.
-Gates: check-pr-body.sh BODY_FILE; proof-check.sh BODY_FILE SCOPE_JSON; check-evidence-dir.sh DIR (when --evidence-dir).
-Posts with glab (`glab mr update NUMBER --description`) or gh (`gh pr edit NUMBER --body-file`), forge from PIR_FORGE or
-the origin url. Title and draft state are never touched. --dry-run runs the gates and stops before the forge call.
-stdout: {posted, gates: [{name, ok}]}
-exit: 0 posted (or dry-run passed), 1 a gate failed, 2 usage, 3 precondition (not a repo, CLI missing) or forge update failed
-USAGE
-}
-
 body=""
 scope=""
 number=""
 evidence_dir=""
 dry_run=false
+fallback_file=""
+fallback_path=""
+fallback_inst=""
 gates="[]"
 failed=false
+
+usage() {
+  cat <<'USAGE'
+usage: post-description.sh BODY_FILE SCOPE_JSON NUMBER [--evidence-dir DIR] [--dry-run] [--fallback-file FILE]
+Runs the verify gates, then updates the PR/MR description. A failing gate posts nothing.
+Gates: check-pr-body.sh BODY_FILE; proof-check.sh BODY_FILE SCOPE_JSON; check-evidence-dir.sh DIR (when --evidence-dir).
+Posts with glab (`glab mr update NUMBER --description`) or gh (`gh pr edit NUMBER --body-file`), forge from PIR_FORGE or
+the origin url. Title and draft state are never touched. --dry-run runs the gates and stops before the forge call.
+When the forge CLI cannot write, copies BODY_FILE to --fallback-file (default BODY_FILE.apply.md or
+VERIFY_FALLBACK_FILE), prints apply instructions, stdout includes fallback:{path,instruction}, exit 4.
+stdout: {posted, gates: [{name, ok}], fallback?}
+exit: 0 posted (or dry-run passed), 1 a gate failed, 2 usage, 4 forge write failed and fallback written
+USAGE
+}
 
 main() {
   parse_args "$@"
@@ -43,18 +48,46 @@ run_gate() {
 }
 
 finish() {
-  jq -nc --argjson posted "$1" --argjson gates "$gates" '{posted: $posted, gates: $gates}'
+  if [ -n "$fallback_path" ]; then
+    jq -nc --argjson posted "$1" --argjson gates "$gates" --arg path "$fallback_path" --arg inst "$fallback_inst" \
+      '{posted:$posted, gates:$gates, fallback:{path:$path, instruction:$inst}}'
+  else
+    jq -nc --argjson posted "$1" --argjson gates "$gates" '{posted: $posted, gates: $gates}'
+  fi
   exit "$2"
 }
 
 post() {
-  forge_init
-  forge_need_cli
-  if [ "$FORGE" = gitlab ]; then
-    glab mr update "$number" --description "$(cat "$body")" >&2 || die 3 "glab mr update failed"
-  else
-    gh pr edit "$number" --body-file "$body" >&2 || die 3 "gh pr edit failed"
+  local err rc=0
+  err=$(mktemp)
+  set +e
+  (
+    set -euo pipefail
+    forge_init
+    forge_need_cli
+    if [ "$FORGE" = gitlab ]; then
+      glab mr update "$number" --description "$(cat "$body")" >&2
+    else
+      gh pr edit "$number" --body-file "$body" >&2
+    fi
+  ) 2>"$err"
+  rc=$?
+  set -e
+  if [ "$rc" -eq 0 ]; then
+    rm -f "$err"
+    return 0
   fi
+  write_fallback "$err"
+  rm -f "$err"
+  finish false 4
+}
+
+write_fallback() {
+  fallback_path="$fallback_file"
+  cp "$body" "$fallback_path"
+  fallback_inst="Gates passed. Forge write failed. Body is at ${fallback_path}. Apply it with the host PR tool. Do not call gh pr edit when the CLI cannot write."
+  printf '%s\n' "$fallback_inst" >&2
+  [ ! -s "$1" ] || cat "$1" >&2
 }
 
 parse_args() {
@@ -64,6 +97,7 @@ parse_args() {
       -h | --help) usage; exit 0 ;;
       --dry-run) dry_run=true; shift ;;
       --evidence-dir) [ "$#" -ge 2 ] || die 2 "--evidence-dir needs a value"; evidence_dir=$2; shift 2 ;;
+      --fallback-file) [ "$#" -ge 2 ] || die 2 "--fallback-file needs a value"; fallback_file=$2; shift 2 ;;
       -*) usage >&2; exit 2 ;;
       *) positional+=("$1"); shift ;;
     esac
@@ -73,6 +107,7 @@ parse_args() {
   [ -f "$body" ] || die 2 "no such file: $body"
   [ -f "$scope" ] || die 2 "no such file: $scope"
   case "$number" in "" | *[!0-9]*) die 2 "NUMBER must be digits: $number" ;; esac
+  [ -n "$fallback_file" ] || fallback_file="${VERIFY_FALLBACK_FILE:-$body.apply.md}"
 }
 
 main "$@"

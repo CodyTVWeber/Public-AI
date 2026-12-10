@@ -210,6 +210,24 @@ boot='d=$(mktemp -d) && git clone -q --branch feat/x https://example.test/forge/
 out="$(try_body "$(fence_of "$boot")")"; rc=$?
 assert_rc "B: clone + plan-folder script passes" 0 $rc
 
+out="$(try_body "$(fence_of 'd=$(mktemp -d) && git clone -q --branch feat/math https://example.test/forge/app "$d" && (cd "$d" && npm run verify)')")"; rc=$?
+assert_rc "C: clone + npm run verify passes" 0 $rc
+
+out="$(try_body "$(fence_of 'd=$(mktemp -d) && git clone -q --branch feat/math https://example.test/forge/app "$d" && (cd "$d" && npx vitest run)')")"; rc=$?
+assert_rc "C: clone + npx vitest passes" 0 $rc
+
+out="$(try_body "$(fence_of '(cd app && npm run verify)')")"; rc=$?
+assert_rc "C: test command without clone fails" 1 $rc
+assert_contains "C: names clone" "$(tmiss "$out")" "git clone"
+
+gate_repo="$TMPROOT/gate-repo"
+mkdir -p "$gate_repo/.ai"
+printf '%s\n' '{"gate":"scripts/run-verify.sh"}' > "$gate_repo/.ai/verify.json"
+REPL="$(fence_of 'd=$(mktemp -d) && git clone -q --branch feat/x https://example.test/a.git "$d" && bash "$d/scripts/run-verify.sh"')" \
+  awk '/^## Try it$/{print; print ""; print ENVIRON["REPL"]; print ""; skip=1; next} /^## /{skip=0} !skip' "$body" > "$TMPROOT/try-gate.md"
+out="$("$tool" --repo "$gate_repo" "$TMPROOT/try-gate.md")"; rc=$?
+assert_rc "C: clone + declared gate passes" 0 $rc
+
 out="$(try_body "$(fence_of 'bash docs/plans/2026/12/2026-12-03_x/try-it.sh')")"; rc=$?
 assert_rc "B: script run without clone fails" 1 $rc
 assert_contains "B: names clone" "$(tmiss "$out")" "git clone"

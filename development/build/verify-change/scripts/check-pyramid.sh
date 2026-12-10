@@ -20,12 +20,13 @@ usage() {
   cat <<'USAGE'
 Usage: check-pyramid.sh PLAN.md [-h|--help]
 Validates the Verification section (system and api pyramid rows, not unit tests).
+## Test layers is the same section as ## Verification.
 Columns: Layer, Cases, AC, Observable, Writer.
 Violations:
-  missing-heading, no-table     need ## Verification and a table, or the skip line
+  missing-heading, no-table     need ## Verification (or ## Test layers) and a table, or the skip line
   unit-layer, bad-layer         Layer is not system or api (unit is forbidden)
   bad-cases                     Cases is not happy, critical, and/or common
-  bad-writer                    Writer is not atdd or script
+  bad-writer                    Writer is not atdd, script, or test
   empty-cell, placeholder       Observable or AC empty or still a fill-in
   too-many-system|api|script    over the few-rows cap (4 / 8 / 6)
   uncovered-criterion           an AC-n in the file appears in no AC cell
@@ -81,10 +82,16 @@ criteria_json() {
 
 skipped() { section "$1" | grep -qxF "$SKIP"; }
 
-has_heading() { grep -qxF "## Verification" "$1"; }
+has_heading() {
+  grep -qxF "## Verification" "$1" || grep -qxF "## Test layers" "$1"
+}
 
 section() {
-  awk -v h="## Verification" '$0==h{f=1;next} /^## /{f=0} f' "$1"
+  awk '
+    $0=="## Verification" || $0=="## Test layers" {f=1; next}
+    /^## / {f=0}
+    f
+  ' "$1"
 }
 
 main "$@"

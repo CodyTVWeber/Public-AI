@@ -59,7 +59,7 @@ The miss is hardcoded Public-AI paths and a plan-folder recipe for proof that is
 | --- | --- |
 | spec | none |
 | rfp | none |
-| message | this task |
+| message | docs/plans/2026/12/2026-12-10_verify-app-repos.md |
 | reply | none |
 | approval | none |
 

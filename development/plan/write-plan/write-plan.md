@@ -76,7 +76,7 @@ Before writing any plan file, leave the current feature branch and start clean. 
 - Location: `docs/plans/<YYYY>/<MM>/` (create month folder if missing). No `docs/plans/` → match the repo's existing convention; do not invent a third pattern
 - Filename: `YYYY-MM-DD_kebab-case-topic.md` (real current date)
 - No `docs/plans/` convention in the repo → never commit the plan doc or its sibling folder into the product MR; keep them in a scratch path. The product MR holds only product files
-- Verify may add a sibling folder named like the plan file (no `.md`) for scripts and a short evidence index. Omit it when the change has no product evidence
+- Omit a sibling evidence folder when proof is the declared gate or kinds is empty. Plan does not create it; verify does not create it. Script implementers add it only for `script` / `curl` / `query` recipes
 - Mirror the structure of existing files in that folder. Floor:
   - Header: title, **Date**, **Branch**, **Status**
   - Context
@@ -106,17 +106,17 @@ A run whose phases include `monitor` (`pirvwdm`, `apirvwdm`, `m`, `phases=…,mo
 
 ## 1b. Verification pyramid
 
-Runtime change: a **Verification** section. Contract for ATDD and script implementers. Observables the human agreed in align or in this plan. Implementation under them may change; these tests should not. Unit tests stay out.
+Runtime change: a **Verification** section (`## Test layers` is the same heading). Contract for ATDD, test, and script implementers. Observables the human agreed in align or in this plan. Implementation under them may change; these tests should not. Inner tests stay out of the table except Writer=`test` (declared gate).
 
 `development/build/verify-change/scripts/check-pyramid.sh <plan>` exits 0. Shape: [pyramid](../../build/verify-change/references/pyramid.md).
 
 | Layer | What | Cases | Writer |
 | --- | --- | --- | --- |
-| system | UI, REST, or other in-system observable | happy, critical, and/or common; few | `atdd` |
-| api | Talks to the app; no external services | happy, critical, and/or common; few | `atdd` |
+| system | UI, REST, or other in-system observable | happy, critical, and/or common; few | `atdd` or `test` |
+| api | Talks to the app; no external services | happy, critical, and/or common; few | `atdd` or `test` |
 | (script rows) | Same observables as a shell recipe | happy, critical, and/or common; few | `script` |
 
-Each row: Layer, Cases, AC, Observable, Writer. Observable is what a person or API caller sees ("user clicks Save and the row appears", "POST /items creates an item"). Align spec **Verification** folds in here with the acceptance criteria.
+Each row: Layer, Cases, AC, Observable, Writer. Observable is what a person or API caller sees ("user clicks Save and the row appears", "POST /items creates an item"). Align spec **Verification** folds in here with the acceptance criteria. Writer=`test` means the repo-declared gate ([repo declaration](../../build/verify-change/references/verify-change_repo-declaration.md)).
 
 No runtime: `No runtime change: pyramid skipped.` under **Verification**.
 

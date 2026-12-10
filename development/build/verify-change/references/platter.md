@@ -7,9 +7,11 @@ The PR sections a reviewer follows to say yes.
 | Where | A link to each changed place (`path:line` or a forge permalink) and the screen URL or endpoint |
 | Diagram | One mermaid of the changed hop. The changed node is the one Where links. Omit when the body says no behavior change |
 | Proof | UI: images and/or video of the rendered screen, embedded in the PR body (a screenshot of test output is not UI proof; behavior → video). Edge: the script path and its stdout. Otherwise the query, curl, or test output. Columns: Claim, Kind, Checked, Result |
-| Try it | One paste block that bootstraps `<plan-dir>/try-it.sh`: proof this plan was implemented, committed in the dated plan's sibling folder (one per plan; after merge it is the record, never maintained or reused by a later MR). One-off checks of this MR only (local-only setup, a by-eye screen look, a one-time data migration, checks against this branch's build), run for real, with full output. Lasting behavior goes to deployed system and API tests, not here. Then numbered steps only for what a script cannot do (look at a screen), each with what to see |
+| Try it | One paste block: B bootstraps `<plan-dir>/try-it.sh`; C clones the branch and runs the declared gate or a test command (`npm run verify`, `npx vitest`, `node --test`); A is inline checks of a deployed URL. Lasting behavior goes to deployed system and API tests, not here. Then numbered steps only for what a script cannot do (look at a screen), each with what to see |
 
-**B committed script (default for anything that runs an app)**: `<plan-dir>/try-it.sh` (`scripts/plan-dir.sh <plan.md>` gives `dir`), copied from [`assets/try-it.sh`](../assets/try-it.sh). It owns the whole lifecycle from nothing: prerequisites checked up front, clone to a temp dir, checkout the PR branch (`--ref`, default baked in), build, start the app in the background with logs to a file, poll readiness with a timeout, run checks (`PASS` or `FAIL` per check, status code on fail), stop only the app it started (`trap ... EXIT`), exit non-zero on any failure. Flags: `--help`, `--ref`, `--keep` (leave app running; prints the URL to open), `--dir`. Local or test data only. Script implementers write it during implement when the plan's Verification names one.
+**B committed script (default for anything that runs an app)**: `<plan-dir>/try-it.sh` (`scripts/plan-dir.sh <plan.md>` gives `dir`), copied from [`assets/try-it.sh`](../assets/try-it.sh). It owns the whole lifecycle from nothing: prerequisites checked up front, clone to a temp dir, checkout the PR branch (`--ref`, default baked in), build, start the app in the background with logs to a file, poll readiness with a timeout, run checks (`PASS` or `FAIL` per check, status code on fail), stop only the app it started (`trap ... EXIT`), exit non-zero on any failure. Flags: `--help`, `--ref`, `--keep` (leave app running; prints the URL to open), `--dir`. Local or test data only. Script implementers write it during implement when the plan's Verification names one. Omit the folder when C is the proof.
+
+**C declared gate**: clone the branch, then run `.ai/verify.json` `gate` (or `npm run verify` / `npx vitest` / `node --test`). Proof is that command's exit and stdout. No `try-it.sh`.
 
 **Triage** each candidate check: would a deployed system or API test own this lasting behavior? Yes → add or extend an `atdd` row in the plan pyramid (within caps) and let the atdd implementer write it. No → Try it.
 
@@ -19,18 +21,23 @@ The PR sections a reviewer follows to say yes.
 | 2. Full lifecycle: clone, build, run, check, tear down | Runs the repo's system or API suites (bare or scoped): the deployed pipeline runs those; lasting behavior is an `atdd` row |
 | Checks only what no deployed system or API test should own | Replaces lasting regression tests |
 
-The Try it paste block (at most 15 lines) bootstraps it:
+The Try it paste block (at most 15 lines) bootstraps B or C:
 
 ```sh
 d=$(mktemp -d) && git clone -q --branch feat/slug https://forge.example/org/repo.git "$d" \
   && bash "$d/docs/plans/2026/12/2026-12-03_slug/try-it.sh"
 ```
 
+```sh
+d=$(mktemp -d) && git clone -q --branch feat/math https://forge.example/org/app "$d" \
+  && (cd "$d" && npm run verify)
+```
+
 **A inline**: only when nothing needs building or running (a deployed TEST URL). At most 15 lines, URL and test id at the top, no secrets, no `<id>` placeholders, each check prints `PASS` or `FAIL`.
 
 try-it.sh checks: wait for the thing checked (the page or element), not only a health URL. A write guard allows telemetry (analytics) and flags only writes to the system under test. Every plan AC observable that Try it owns has a check line named by its AC id; a missing one is a gap, not a pass.
 
-`check-pr-body.sh` enforces B or A whenever Proof has a script, curl, query, log, or build row, and fails a localhost URL with no B bootstrap. `check-evidence-dir.sh` requires `try-it.sh` to have `--help`, `--keep`, `git clone`, a `trap ... EXIT`, and a readiness wait, and fails it on a unit runner (`vitest`, `jest`, `pnpm`/`npm`/`yarn [run] test`) or an unscoped `mvn ... test|verify`, `gradle test`, `go test`, or `pytest`. Scoped means `-Dtest=`, `-Dit.test=`, `--tests`, `-run`, `-k`, or a test path; a scoped one-off is fine only when no pyramid row already covers it. `check-pr-body.sh` also fails Proof output with a `FAIL` line, `N FAIL` (N above 0), or non-zero exit. In a stacked MR, `try-it.sh` asserts only this MR's state, never a removal or change a later MR in the stack makes. Docs-only and screen-only bodies are exempt.
+`check-pr-body.sh` enforces B, C, or A whenever Proof has a script, curl, query, log, or build row, and fails a localhost URL with no B or C bootstrap. `check-evidence-dir.sh` requires `try-it.sh` to have `--help`, `--keep`, `git clone`, a `trap ... EXIT`, and a readiness wait, and fails it on a unit runner (`vitest`, `jest`, `pnpm`/`npm`/`yarn [run] test`) or an unscoped `mvn ... test|verify`, `gradle test`, `go test`, or `pytest`. Scoped means `-Dtest=`, `-Dit.test=`, `--tests`, `-run`, `-k`, or a test path; a scoped one-off is fine only when no pyramid row already covers it. `check-pr-body.sh` also fails Proof output with a `FAIL` line, `N FAIL` (N above 0), or non-zero exit. In a stacked MR, `try-it.sh` asserts only this MR's state, never a removal or change a later MR in the stack makes. Docs-only and screen-only bodies are exempt.
 
 **Checked** is the command, script, or action that ran. **Result** is pass or fail plus the output the reviewer can see.
 
