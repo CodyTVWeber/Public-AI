@@ -1,6 +1,11 @@
 import { writePdf, PDF_PAGE } from "./pdf.mjs";
+import { renderStyled } from "./styled.mjs";
 
 export function renderBrief(path, model) {
+  if ((model?.renderer ?? PLAIN) === STYLED) {
+    renderStyled(path, model);
+    return;
+  }
   writePdf(path, paginate(sheetLines(model)));
 }
 
@@ -50,3 +55,6 @@ function paginate(lines) {
 function linesPerPage() {
   return Math.floor((PDF_PAGE.PAGE_H - 2 * PDF_PAGE.MARGIN) / PDF_PAGE.LINE_H);
 }
+
+const PLAIN = "plain";
+const STYLED = "styled";
