@@ -62,12 +62,12 @@ Non-trivial `try`/`catch`, or log-then-throw / log-then-fall-back, lives in a na
 ## Tests
 
 - Assert what happens. No assertion for a scenario the code cannot produce (absence checks fine when guarding real risk, e.g. leaked secrets)
-- No test for a case that never exists (removed feature, retired branch, impossible state): always passes, pins nothing. Removing a feature deletes its tests; no "renders nothing / returns null" test for removed case
+- No test for a case that never exists (removed feature, retired branch, impossible state): always passes, pins nothing. Removing a feature deletes its tests; no "renders nothing / returns null" test for removed case ([delete-replaced](delete-replaced.md))
 - Consolidate: extend existing test's setup before adding a test
 - Short names that state the scenario; group by behavior
 - Whole-object assertions over field-by-field
 - Small factories with defaulted params next to usage; no shared god setup
-- Production code only tests call (function, export, flag, param, branch) is dead: delete it and the tests that only pin it, or move it into the test tree as a helper. Never add a production hook only a test uses; test through an existing seam
+- Production code only tests call (function, export, flag, param, branch) is dead: delete it and the tests that only pin it, or move it into the test tree as a helper. Never add a production hook only a test uses; test through an existing seam ([delete-replaced](delete-replaced.md))
 
 ## Size exceptions
 

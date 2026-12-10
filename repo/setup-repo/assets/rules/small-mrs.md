@@ -39,7 +39,7 @@ Write inside these budgets while editing. pre-push and MR creation fail when any
 - Slice vertically (thin end-to-end path) or along natural seams: schema vs code using it, backend vs frontend, library vs call sites
 - Cut slices in the plan first, by concept, with rough sizes ([write-plan §1c](../development/plan/write-plan/write-plan.md#1c-slices)); implement runs them in order
 - Stack dependent MRs; each targets the one below; merges flow upward (merge, don't rebase shared branches). Scope and order: [Stacks](#stacks-one-ticket-safest-first)
-- Hide unfinished work behind a flag instead of a long-lived branch
+- Hide unfinished work behind a flag instead of a long-lived branch. The flag and the replaced path come out with the contract MR ([delete-replaced](delete-replaced.md))
 - Open a draft early. Large unfinished branch = signal to cut the next slice now
 - Measure before building: run the size check, add only what fits under the hard limit; extra scope goes to the next slice. A built-then-reset change costs the full build and test run
 - Tests and the code they cover ship together, same MR, even if it grows slightly
@@ -67,7 +67,7 @@ Put the most failure-prone work at the end. If something fails in review, CI, or
 | Middle | Behavior added but inert or guarded | Code behind off flag, additive schema changes, endpoints with no callers |
 | Top (merge last) | Hard to undo or user-visible | Flag flips, cutovers, behavior changes, auth, payments or data handling, destructive migrations, deleting the replaced path, infra and deploy config |
 
-- **Expand, migrate, contract:** add the replacement path first, move callers next, remove the replaced path last. Destructive step is always the final MR
+- **Expand, migrate, contract:** add the replacement path first, move callers next, remove the replaced path last. Destructive step is always the final MR. Contract is required; never skip it to keep the replaced path "just in case". Same-change delete when no stack is needed ([delete-replaced](delete-replaced.md))
 - **Activation is its own MR:** keep the switch (flag default, route, config) separate from code it turns on. Riskiest moment = one small, revertable diff
 - **Dependencies fight the order:** if lower MRs need a risky change, cut it as thin as possible, land behind interface or flag, keep rest above or beside it. Don't let a large risky MR sit at bottom
 - **Label each MR** in stack table with risk (low / medium / high) and how to revert
