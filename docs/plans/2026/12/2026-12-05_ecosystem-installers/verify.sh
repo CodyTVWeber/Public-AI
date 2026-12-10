@@ -28,7 +28,7 @@ run_one public-ai-sync-consumer.test.sh "$out/consumer.txt" \
 check_no_registry_publish() {
   local base="origin/main" rel path name
   local -a added=()
-  mapfile -t added < <(git -C "$root" diff --name-only --diff-filter=A "${base}...HEAD" -- .github/workflows 2>/dev/null || true)
+  while IFS= read -r rel; do added+=("$rel"); done < <(git -C "$root" diff --name-only --diff-filter=A "${base}...HEAD" -- .github/workflows 2>/dev/null || true)
   for rel in "${added[@]}"; do
     [[ -z "$rel" ]] && continue
     path="$root/$rel"

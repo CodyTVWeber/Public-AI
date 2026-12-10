@@ -16,7 +16,7 @@ Turn agreed align docs into one tracker ticket, once. Runs after [`align`](../al
 4. **Show and ask.** Print title, labels, body. Ask for an explicit yes. **End the turn**
    - No human this turn (cloud, background host) → print the draft, stop. Never create
    - Edits → redraft from the docs; change docs, not the output
-5. **Create** per the table. Body keeps the attribution first line. Never hardcode org, project key, or host: take them from the human, repo config, or the CLI's own context. Bug: attach Evidence media (screenshot, video) to the ticket; URLs stay in the writeup table ([bug-repro](../../../shared/bug-repro.md))
+5. **Create** per the table. People in the body: resolved names as real tracker mentions, never plain text ([people](../../../shared/conversation/people.md)). Body keeps the attribution first line. Never hardcode org, project key, or host: take them from the human, repo config, or the CLI's own context. Bug: attach Evidence media (screenshot, video) to the ticket; URLs stay in the writeup table ([bug-repro](../../../shared/bug-repro.md))
 6. **Write back.** Add `Ticket: <key or URL>` under `## Status` in `alignment.md`. `write-plan` and `implement` read it for branch names and commit subjects
 7. Report the key or URL
 
@@ -34,6 +34,9 @@ Turn agreed align docs into one tracker ticket, once. Runs after [`align`](../al
 
 - Creating is an outward-facing write: draft shown, human yes first, every time
 - Posted text starts with the attribution line (`--attribution`, env `TICKET_ATTRIBUTION`; default `🤖 _Posted by <agent> (AI) on behalf of @<user>_`)
+- Body (description, technical solution) is a deeply nested outline: parent short, children carry the detail, words grow with depth ([outline-hierarchy](../../../shared/outline-hierarchy.md)); no prose paragraphs
+- Success criteria are the exception: a flat checklist, one level, 5–9 terse checkboxes to tick off before done; detail lives in the body or linked doc
+- Tickets are scope only: never status or progress of the ticket or its items ("Done: first sweep", ticked boxes, "in progress"). Progress lives in the tracker status field and the plan doc ([source-of-truth](../../../shared/source-of-truth.md))
 - Link PRs/MRs; never restate their status or ids in the ticket ([source-of-truth](../../../shared/source-of-truth.md))
 - One ticket per topic. `Ticket:` already filled → never create a second
 - Docs stay uncommitted ([align](../align/align.md)); the ticket body is a copy for the tracker only

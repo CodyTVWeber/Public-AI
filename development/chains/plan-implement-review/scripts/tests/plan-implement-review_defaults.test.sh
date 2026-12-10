@@ -40,5 +40,10 @@ eq "two modes rc" "$?" 2
 "$S" --nope >/dev/null 2>&1
 eq "unknown flag rc" "$?" 2
 
+eq "system bash 3.2 --max-rounds --count 7" "$(/bin/bash "$S" --max-rounds --count 7 2>&1)" 5
+eq "system bash 3.2 json count" "$(/bin/bash "$S" --count 7 2>&1 | jq -r .count)" 7
+/bin/bash "$S" --large-at --verify-rounds >/dev/null 2>&1
+eq "system bash 3.2 two flags rc" "$?" 2
+
 echo "plan-implement-review_defaults.test: pass=$pass fail=$fail"
 [[ $fail -eq 0 ]]
