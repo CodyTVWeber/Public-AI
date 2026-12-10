@@ -24,7 +24,7 @@ analyzer="$here/code-quality-check.sh"
 is_generated_path() {
   local f="$1" base="${1##*/}"
   case "/$f" in
-    */generated/*|*/__generated__/*) return 0 ;;
+    */generated/*|*/__generated__/*|*/vendor/*) return 0 ;;
   esac
   case "$base" in
     *.d.ts|*.generated.*) return 0 ;;
