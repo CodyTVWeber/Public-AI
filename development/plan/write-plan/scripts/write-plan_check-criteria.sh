@@ -3,7 +3,6 @@ set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 defaults="$(cd "$here/../../../chains/plan-implement-review/scripts" && pwd)/plan-implement-review_defaults.sh"
-SKIP="No criteria list: table skipped."
 
 main() {
   case "${1:-}" in -h|--help) usage; exit 0 ;; esac
@@ -19,16 +18,11 @@ main() {
 usage() {
   cat <<'USAGE'
 Usage: write-plan_check-criteria.sh PLAN.md [-h|--help]
-Validates the Criteria table (Id, Criterion, Change) that maps an incoming list to the plan.
+Validates Sources (Type, Location) and Criteria (Id, Criterion, Change, Source).
 Skip line (exact): No criteria list: table skipped.
-Violations:
-  missing-heading     AC-n items and no Criteria section or skip line
-  no-table            heading with no table
-  bad-header          first row is not Id | Criterion | Change (or Planned change)
-  empty-cell          Id, Criterion, or Change blank
-  placeholder         TBD, TODO, ?, xx, fill-in
-  uncovered-criterion an AC-n in the file is missing from Id
-  duplicate-id        the same Id appears twice
+Required source types: spec, rfp, message, reply, approval (`none` when absent).
+Violations: missing-heading, no-table, bad-header, empty-cell, unmapped, no-source,
+  placeholder, missing-source-type, missing-source-file, uncovered-criterion, duplicate-id
 Stdout: {count,large,max_rounds,ids,violations:[{rule,detail}]}
 Exit: 0 clean, 1 violations, 2 usage, 3 file missing
 USAGE
@@ -51,87 +45,141 @@ report_json() {
 }
 
 violations_json() {
-  jq -c '
-    def emptyish: . == "" or test("^(TBD|TODO|\\?|xx|fill-?in)$"; "i");
-    def header_ok:
-      (.[0] | ascii_downcase) == "id"
-      and (.[1] | ascii_downcase) == "criterion"
-      and ((.[2] | ascii_downcase) == "change" or (.[2] | ascii_downcase) == "planned change");
-    def cell_rule:
-      if . == "" then "empty-cell"
-      elif emptyish then "placeholder"
-      else empty end;
-    . as $in
-    | if $in.skip then []
-      elif ($in.has_heading | not) then
-        if ($in.acs | length) > 0 then [{rule:"missing-heading", detail:"AC items with no Criteria section"}]
-        else [] end
-      elif ($in.header | length) == 0 then [{rule:"no-table", detail:"Criteria heading with no table"}]
-      elif ($in.header | header_ok | not) then [{rule:"bad-header", detail:($in.header | join("|"))}]
-      else
-        ($in.rows | map(.id as $id | .[] | select(emptyish) | {rule:(. | cell_rule), detail:$id}))
-        + ($in.acs - ($in.rows | map(.id)) | map({rule:"uncovered-criterion", detail:.}))
-        + ($in.rows | map(.id) | group_by(.) | map(select(length > 1) | {rule:"duplicate-id", detail:.[0]}))
-      end
-  ' <<<"$1"
+  jq -c -f "$here/write-plan_check-criteria.jq" <<<"$1"
 }
 
 input_json() {
-  local skip=false heading=false acs
-  acs="$(acs_json "$1")"
+  local heading=false scan
   has_heading "$1" && heading=true
-  skipped "$1" && [ "$(jq 'length' <<<"$acs")" -eq 0 ] && skip=true
+  scan="$(scan_payload "$1")"
   jq -n \
-    --argjson skip "$skip" \
+    --argjson scan "$scan" \
     --argjson has_heading "$heading" \
     --argjson header "$(header_json "$1")" \
     --argjson rows "$(rows_json "$1")" \
-    --argjson acs "$acs" \
-    '{skip:$skip, has_heading:$has_heading, header:$header, rows:$rows, acs:$acs}'
+    --argjson required "$SOURCE_TYPES_JSON" \
+    '{skip:$scan.skip, has_heading:$has_heading, header:$header, rows:$rows,
+      acs:$scan.acs, sources:$scan.sources, required:$required}'
 }
 
-rows_json() {
-  table_body "$1" | jq -Rs '
+scan_payload() {
+  local acs sources
+  if skipped "$1"; then
+    acs="$(file_ids_json "$1")"
+    [ "$(jq 'length' <<<"$acs")" -ne 0 ] || { echo '{"skip":true,"acs":[],"sources":[]}'; return; }
+  fi
+  sources="$(sources_json "$1")"
+  acs="$(all_ids_json "$1" "$sources")"
+  jq -n --argjson acs "$acs" --argjson sources "$sources" '{skip:false, acs:$acs, sources:$sources}'
+}
+
+all_ids_json() {
+  local plan="$1" sources="$2" dir
+  dir="$(plan_dir "$plan")"
+  {
+    ids_from_file "$plan"
+    jq -r '.[].location' <<<"$sources" | while IFS= read -r loc; do
+      ids_from_loc "$dir" "$loc"
+    done
+  } | sort -u | jq -Rn '[inputs]'
+}
+
+sources_json() {
+  local plan="$1" dir raw
+  dir="$(plan_dir "$plan")"
+  raw="$(body_named "$plan" "type" | pipe_source_rows)"
+  stamp_found "$dir" "$raw"
+}
+
+stamp_found() {
+  local dir="$1" raw="$2" item loc found
+  [ "$(jq 'length' <<<"$raw")" -gt 0 ] || { echo '[]'; return; }
+  jq -c '.[]' <<<"$raw" | while IFS= read -r item; do
+    loc="$(jq -r .location <<<"$item")"
+    found=false
+    loc_exists "$dir" "$loc" && found=true
+    jq -c --argjson found "$found" '. + {found:$found}' <<<"$item"
+  done | jq -s '.'
+}
+
+pipe_source_rows() {
+  jq -Rs '
     split("\n")
     | map(select(length > 0))
     | map(split("|") | map(gsub("^ +| +$"; "")) | .[1:-1])
-    | map(select(length >= 3) | {id: .[0], criterion: .[1], change: .[2]})
+    | map(select(length >= 2) | {type:(.[0]|ascii_downcase), location:.[1]})
+  '
+}
+
+rows_json() {
+  body_named "$1" "id" | jq -Rs '
+    split("\n")
+    | map(select(length > 0))
+    | map(split("|") | map(gsub("^ +| +$"; "")) | .[1:-1])
+    | map(select(length >= 3) | {id:.[0], criterion:.[1], change:.[2], source:(.[3]//"")})
   '
 }
 
 header_json() {
-  header_line "$1" | jq -Rs '
+  header_named "$1" "id" | jq -Rs '
     split("\n") | map(select(length > 0)) | first // ""
     | if . == "" then []
       else split("|") | map(gsub("^ +| +$"; "")) | .[1:-1] end
   '
 }
 
-table_body() {
-  section "$1" | awk '
+header_named() { table_named "$1" "$2" | awk 'NR==1'; }
+
+body_named() {
+  table_named "$1" "$2" | awk 'NR==1{next} $0 !~ /[A-Za-z0-9]/{next} {print}'
+}
+
+table_named() {
+  section "$1" | awk -v want="$2" '
+    function firstcell(line,   a) {
+      split(line, a, "|")
+      gsub(/^ +| +$/, "", a[2])
+      return tolower(a[2])
+    }
     /^\|/ {
-      if (!inside) { inside = 1; next }
-      if (inside && $0 !~ /[A-Za-z0-9]/) next
-      if (inside) print
+      cell = firstcell($0)
+      if (!inside) {
+        if (cell == want) { inside = 1; print }
+        next
+      }
+      if ((cell == "id" || cell == "type") && cell != want) exit
+      print
       next
     }
     inside { exit }
   '
 }
 
-header_line() {
-  section "$1" | awk '
-    /^\|/ { print; exit }
-  '
+file_ids_json() { ids_from_file "$1" | sort -u | jq -Rn '[inputs]'; }
+
+ids_from_loc() {
+  local dir="$1" loc="$2"
+  is_none "$loc" && return 0
+  if [ -f "$loc" ]; then ids_from_file "$loc"
+  elif [ -f "$dir/$loc" ]; then ids_from_file "$dir/$loc"
+  fi
 }
 
-acs_json() {
-  { grep -oE '\- AC-?[0-9]+:' "$1" || true; } \
-    | grep -oE 'AC-?[0-9]+' \
-    | sed -E 's/^AC([0-9]+)$/AC-\1/' \
-    | sort -u \
-    | jq -Rn '[inputs]'
+ids_from_file() {
+  { grep -oE '\- (AC|C)-?[0-9]+:' "$1" || true; } \
+    | grep -oE '(AC|C)-?[0-9]+' \
+    | sed -E 's/^(AC|C)([0-9]+)$/\1-\2/'
 }
+
+loc_exists() {
+  local dir="$1" loc="$2"
+  is_none "$loc" && return 0
+  [ -f "$loc" ] || [ -f "$dir/$loc" ]
+}
+
+is_none() { [ "$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]')" = "$NONE" ]; }
+
+plan_dir() { cd "$(dirname "$1")" && pwd; }
 
 skipped() { section "$1" | grep -qxF "$SKIP"; }
 
@@ -140,5 +188,9 @@ has_heading() { grep -qxF "## Criteria" "$1"; }
 section() {
   awk -v h="## Criteria" '$0==h{f=1;next} /^## /{f=0} f' "$1"
 }
+
+SKIP="No criteria list: table skipped."
+NONE="none"
+SOURCE_TYPES_JSON='["spec","rfp","message","reply","approval"]'
 
 main "$@"

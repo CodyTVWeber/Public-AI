@@ -1,6 +1,6 @@
 # plan-implement-review
 
-Intended flow: plan, then implement, then review. The skill file is that pointer. These scripts are helpers the station skills call (`implement`, `review`, `watch`, `verify-change`). Round caps: `scripts/plan-implement-review_defaults.sh` ([criteria-list](../../../shared/criteria-list.md)).
+Intended flow: plan, then implement, then review. The skill file is that pointer. These scripts are helpers the station skills call (`implement`, `review`, `watch`, `verify-change`). Criteria: scan every source type, map each item, prove each at review. Round caps: `scripts/plan-implement-review_defaults.sh` ([criteria-list](../../../shared/criteria-list.md)).
 
 ## Install
 

@@ -30,7 +30,7 @@ usage() {
   cat <<'USAGE'
 Usage: review_check-criteria.sh PLAN.md FINDINGS.md [-h|--help]
 Each Criteria Id in the plan needs a findings row: Id | Result | Evidence.
-Result is met or unmet. Evidence contains path:line. unmet or missing Id is blocking.
+Result is met or unmet. Evidence contains path:line or a quote. unmet, missing Id, or missing evidence is blocking.
 Plan with no list (count 0 or skip) → {blocking:0, missing:[], unmet:[]}.
 Stdout: {ids, checked, missing, unmet, blocking, violations:[{rule,detail}]}
 Exit: 0 none blocking, 1 blocking, 2 usage, 3 file missing
@@ -39,7 +39,9 @@ USAGE
 
 report_json() {
   jq -n --argjson plan "$1" --argjson findings "$2" '
-    def evidence_ok: test("[[:alnum:]_./-]+[:][0-9]+");
+    def evidence_ok:
+      test("[[:alnum:]_./-]+[:][0-9]+")
+      or test("[\"][^\"]{8,}[\"]");
     ($plan.ids) as $ids
     | if ($ids | length) == 0 then
         {
