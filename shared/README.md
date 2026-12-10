@@ -11,6 +11,7 @@ Canonical, repo-independent rules. Copy into any project's `.ai/rules/`, or boot
 | [clean-code.md](clean-code.md) | Portable floor: size, order, nesting, params, naming. | `code-quality-check.sh` (agent hooks, pre-commit), linters in `repo/setup-repo/assets/lint/` |
 | [delete-replaced.md](delete-replaced.md) | A replacement deletes the replaced path; git history is the rollback. | agent judgment; `setup-repo` copies into `.ai/rules/` |
 | [easy-to-change.md](easy-to-change.md) | One reason to change touches one place. | `code-quality-check.sh` (`train-wreck`, `mutable-global`); `easy-to-change` skill for the rest |
+| [edit-reduce-add.md](edit-reduce-add.md) | Edit, reduce, add — in that order. Adding is last resort. | agent judgment; `setup-repo` copies into `.ai/rules/` |
 | [muscles-and-skeleton.md](muscles-and-skeleton.md) | Scripts, CI, hooks take compute; AI is glue and judgment. Process changes are merged scripts; routines call them; no hand edits on devices. | review, when writing skills / rules / hooks |
 | [deterministic-checks.md](deterministic-checks.md) | Scripts decide mechanical checks. AI judges only the gaps. | the scripts that file names |
 | [avoid-approval-commands.md](avoid-approval-commands.md) | Commands (and names shadowing them, e.g. `snap`) that prompt for approval; alternatives. | always |

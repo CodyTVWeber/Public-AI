@@ -1,6 +1,6 @@
 # Easy to change
 
-Good design is easy to change. One reason to change touches one place. Size, names, and one definition in [clean-code.md](clean-code.md) serve this test.
+Good design is easy to change. One reason to change touches one place. Size, names, and one definition in [clean-code.md](clean-code.md) serve this test. Change order: [edit-reduce-add](edit-reduce-add.md).
 
 **Scope:** added code and every touched or moved line. Same exceptions as clean-code: generated code, type barrels, data tables, migrations, fixtures.
 
