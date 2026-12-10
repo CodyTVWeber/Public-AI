@@ -33,6 +33,7 @@ Work from a **tracker task** (e.g. Asana): follow [`../plan-implement-review/ref
    - Exit 0: no task named → take `next` (top Ready card) as the ticket. A named task or ticket replaces `next`, never the check
 2. Assignee changes only at the pull (Ready → In progress): set it to the puller, overwriting the prior assignee; never re-set a prior owner after. Align, plan, and research write no assignee
 3. Ticket known and WIP check passed (or no board): when work starts, move it to the board's in-progress status. Resolve the target from the tracker's available transitions or board columns; never guess a name (a workflow may have no status called "In Progress"). Already in progress or later → leave it. Assignee untouched. Cannot transition (no permission, no matching status) → one line saying so, continue
+4. Last MR of a stack deployed to PROD (deploy proof in hand, monitor window starting; no monitor in the chain → at deploy proof): move each ticket the stack closes to the next status after in-progress, resolved as in step 3. Lead does it, via the repo's tracker skill; deploy and monitor stay read-only. A non-last MR moves nothing. Several tickets → each one. Already at or past that status → leave it. Cannot transition → one line, continue
 
 ## Align first
 

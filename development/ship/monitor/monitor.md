@@ -20,6 +20,7 @@ Runs alone once PROD proof exists. A chain may place it in any order. [`deploy`]
 
 - Deployed-to-PROD proof required: deploy link, or version/commit visible in health endpoint. Missing → ask once.
 - Never monitor undeployed change as deployed. Window starts when deploy completes.
+- Window start for the last MR of a stack: lead moves each closed ticket ([write-plan](../../plan/write-plan/write-plan.md#pull-first-kanban) step 4) before tick 0. Monitor itself writes no ticket.
 
 ## Hard rules (read-only)
 
