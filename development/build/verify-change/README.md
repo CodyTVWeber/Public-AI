@@ -37,7 +37,8 @@ Pick the rows that prove this solution. Empty kinds is a pick, not a miss.
 setup, a by-eye look, a one-time data migration, checks against this branch's build), run for real, each
 printing the full request and response or observed output. Lasting behavior goes to deployed system and
 API tests (an `atdd` row), not here. Never unit or component runners or a whole suite;
-`check-evidence-dir.sh` fails those. It clones, builds, runs, checks, and tears down.
+`check-evidence-dir.sh` fails those. It clones, builds, runs, and checks; fully automatable proof tears down, a manual step leaves the app
+running, opens the page, and prints MANUAL STEPS with `--check` and `--stop`.
 Numbered steps stay only for what a script cannot do.
 
 The **Review guide** tells the reviewer where to start, where to look hard, what to skim and what
