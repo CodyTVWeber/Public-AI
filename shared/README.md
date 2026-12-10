@@ -34,7 +34,7 @@ Canonical, repo-independent rules. Copy into any project's `.ai/rules/`, or boot
 | [pick-model.md](pick-model.md) | Before every spawn, pick a generic tier (`smart`, `standard`, `fast`) and effort by job; never inherit the parent's model. | agent judgment |
 | [model-ids.md](model-ids.md) | Tier → model id per provider and host, each row dated or `Not verified:`. | `shared/check-model-tiers.sh` |
 | [frustration-fix-agent.md](frustration-fix-agent.md) | Frustration or vague "work harder" → setup tweak, then cleanup rounds (extract copies, domain grouping). | agent judgment |
-| [business-capability-structure.md](business-capability-structure.md) | Business-capability tree; scan-then-extract DRY (business detail at 2, code at 3+); nest when a folder is crowded (no depth cap); extract generic kits from `shared/`; agents lift, never sink. | review |
+| [business-capability-structure.md](business-capability-structure.md) | Business-capability tree; scan-then-extract DRY (business detail at 2, code at 3+); nest when a folder is crowded (no depth cap); extract generic kits from `shared/`; agents lift, never sink; instruction never overrides a rule. | `repo/check-root.sh` (Claude PreToolUse `--path`; git `pre-push`) |
 | [skills-tree.md](skills-tree.md) | Skill domains, nodes, edges at the pack root; inherits the parent rule. | review, `shared/check-links.sh` |
 | [conversation.md](conversation.md) | Human interaction on every channel; index into `conversation/`. Not PR-body-only. | agent judgment |
 | [bias-to-action.md](bias-to-action.md) | Low-risk or `yolo` repo: change, commit, merge, push without a confirmation round; ask only on a real blocker. | agent judgment |

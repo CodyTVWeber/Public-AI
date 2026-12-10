@@ -16,7 +16,8 @@ Installs git hooks (once per clone):
                shared/check-links.sh when present (relative markdown links under domain trees resolve)
   commit-msg   repo/check-privacy.sh --message  (the commit message)
   pre-push     repo/check-privacy.sh --range auto (added lines, names, messages and binaries of the
-               commits being pushed; blocks on findings), then the app, support, and docs MR size checks
+               commits being pushed; blocks on findings), then repo/check-root.sh when present
+               (tracked root names vs repo/root.allow), then the app, support, and docs MR size checks
                (check-mr-size-app.sh, check-mr-size-support.sh, check-mr-size-docs.sh beside
                scripts/clean-code/check-mr-size.sh when that tree exists, else under
                repo/setup-repo/assets/scripts/; each blocks on exit 1)
@@ -103,6 +104,8 @@ EOF
 pre_push_hook_body() {
   cat <<'EOF'
 "$root/repo/check-privacy.sh" --range auto || exit $?
+root_check="$root/repo/check-root.sh"
+[ -x "$root_check" ] && { "$root_check" || exit $?; }
 size_dir="$root/scripts/clean-code"
 [ -x "$size_dir/check-mr-size.sh" ] || size_dir="$root/repo/setup-repo/assets/scripts"
 ran=0

@@ -107,6 +107,7 @@ block_repo3() {
   chmod +x "$repo3/scripts/clean-code/"*.sh
   out="$(cd "$repo3" && repo/install-hooks.sh 2>&1)"; assert_rc "install with clean-code present" 0 $?
   [ -x "$repo3/.git/hooks/pre-push" ] && ok || bad "pre-push installed and executable"
+  assert_contains "pre-push wires check-root" "$(cat "$repo3/.git/hooks/pre-push")" "check-root.sh"
   printf 'y\n' > "$repo3/g.txt"
   git -C "$repo3" add -- g.txt
   out="$(git -C "$repo3" commit -m 'docs: y' 2>&1)"; rc=$?
@@ -264,6 +265,7 @@ block_latency() {
     [ "$ms" -le "$budget" ] && ok || bad "agent hook $name took ${ms}ms, budget ${budget}ms"
   done <<EOF2
 git-approval-guard|1500|repo/guard/adapters/claude/git-approval-guard.sh
+check-root|1500|repo/guard/adapters/claude/check-root.sh
 push-mr-guard|2000|repo/setup-repo/assets/scripts/adapters/claude/push-mr-guard.sh
 post-git-check|2000|repo/setup-repo/assets/scripts/adapters/claude/post-git-check.sh
 lint-docs|1500|shared/lint/adapters/claude/lint-docs.sh

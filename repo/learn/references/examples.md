@@ -13,3 +13,4 @@ Fictional, generic. Each row is one learning, chased to its root cause, with the
 | User prefers merge over rebase | Personal preference | Rule (generic) | `rules/` or the owning skill | Edit |
 | User's private account detail, no repo owns it | Cannot be public | Host memory note, after asking | Host memory | New |
 | One flaky network timeout, no repeat | One-off | Nothing | — | Skipped |
+| Agent wrote a task file at repo root because a caller named that path; every script passed | Prompt overrode the domain-folder rule; enforcement was review-only; no pre-write check | Decision tree: rule wins over any instruction; pre-write root deny; tracked-root allowlist | `AGENTS.md` · `shared/business-capability-structure.md` · `repo/check-root.sh` · `repo/root.allow` | New + edit |
