@@ -77,13 +77,6 @@ check_kind_files() {
   esac
 }
 
-check_try_it_log() {
-  local f="$1" needle
-  for needle in '--logs' 'tail -f' 'app.log' 'Look for' 'Must be absent'; do
-    grep -Fq -- "$needle" "$f" || add "try-it.sh: LOG_EVIDENCE=1 needs $needle in MANUAL STEPS"
-  done
-}
-
 UNIT_RUNNER_RE='(^|[^[:alnum:]_-])(vitest|jest)([^[:alnum:]_-]|$)|(pnpm|npm|yarn)[[:space:]]+(run[[:space:]]+)?test'
 SUITE_RUNNER_RE='(^|[^[:alnum:]_-])pytest([^[:alnum:]_-]|$)|mvn[^|;&]*[[:space:]](test|verify)([^[:alnum:]_-]|$)|go[[:space:]]+test|gradle(w)?[^|;&]*[[:space:]]test([^[:alnum:]_-]|$)'
 SCOPE_RE='-Dtest=|-Dit\.test=|--tests|[[:space:]]-run[[:space:]=]|[[:space:]]-k[[:space:]]|[[:alnum:]_/.-]+\.py|::|_test\.go'
@@ -110,6 +103,13 @@ check_try_it_manual() {
   if grep -Eq '^LOG_EVIDENCE=1' "$f"; then check_try_it_log "$f"; fi
   if grep -Fq 'REPLACE:' "$f"; then add "try-it.sh: MANUAL_STEPS still has a REPLACE: placeholder"; fi
   grep -Fq 'MANUAL STEPS' "$f" || add "try-it.sh: leaves the app running, needs a MANUAL STEPS block"
+}
+
+check_try_it_log() {
+  local f="$1" needle
+  for needle in '--logs' 'tail -f' 'app.log' 'Look for' 'Must be absent'; do
+    grep -Fq -- "$needle" "$f" || add "try-it.sh: LOG_EVIDENCE=1 needs $needle in MANUAL STEPS"
+  done
 }
 
 scan_files() {

@@ -98,13 +98,6 @@ open_target() {
     *) { [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ] && command -v xdg-open >/dev/null; } && xdg-open "$OPEN_URL" ;;
   esac >/dev/null 2>&1 || true
 }
-print_log_steps() {
-  echo "  Log:     $dir/app.log"
-  echo "  Follow:  tail -f $dir/app.log"
-  echo "  Records: bash $0 --logs [-f] --dir $dir   (filter: $LOG_FILTER)"
-  echo "  Look for: $LOG_LOOK_FOR"
-  echo "  Must be absent: $LOG_ABSENT"
-}
 print_manual_steps() {
   local i=0 s
   echo
@@ -115,6 +108,13 @@ print_manual_steps() {
   [ "$LOG_EVIDENCE" -eq 0 ] || print_log_steps
   echo "  Confirm: bash $0 --check --dir $dir"
   echo "  Stop:    bash $0 --stop --dir $dir"
+}
+print_log_steps() {
+  echo "  Log:     $dir/app.log"
+  echo "  Follow:  tail -f $dir/app.log"
+  echo "  Records: bash $0 --logs [-f] --dir $dir   (filter: $LOG_FILTER)"
+  echo "  Look for: $LOG_LOOK_FOR"
+  echo "  Must be absent: $LOG_ABSENT"
 }
 
 case "$mode" in
