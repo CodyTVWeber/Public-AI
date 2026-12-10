@@ -72,6 +72,19 @@ write_plan no "${errors_row/| error |/| mystery |}"
 check
 expect_rule "bad kind" bad-kind
 
+write_plan no "${errors_row/max_ratio 1.5/max_abs 0, rare=GalleryFailureTest}
+| probe | works | AC2 | probe | GET the page | 200 | equals 200 | 5m | page down | on-call decides |"
+check
+assert_rc "rare with proof passes" 0 "$rc"
+
+write_plan no "${errors_row/max_ratio 1.5/max_abs 0, rare}"
+check
+expect_rule "bare rare needs proof" rare-no-proof
+
+write_plan no "${errors_row/max_ratio 1.5/max_abs 0, rare=}"
+check
+expect_rule "empty rare proof" rare-no-proof
+
 dash_row='| err_rate | error | AC-1 | apm | 5xx per minute | prior hour | max_ratio 1.5 | 10m | users see failures | on-call rolls back |'
 dash_plan() {
   printf '# Plan\n\n- AC-1: pages load\n- AC-2: items are saved\n\n## Signals\n\n| Signal | Kind | Criteria | Source | Query or command | Baseline | Threshold rule | Cadence | Failure means | Action or owner |\n|---|---|---|---|---|---|---|---|---|---|\n%s\n' "$1" >"$plan"

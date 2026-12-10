@@ -13,6 +13,7 @@ Failure means, Action or owner. Violations:
   no-table, missing-column, empty-cell, placeholder   table shape and filled cells
   bad-kind                                            Kind not in works|error|data|health|latency|queue|alert|flag|downstream|kpi|probe
   bad-threshold                                       rule does not start with max_ratio|max_abs|min_abs|equals|forbid_new_keys
+  rare-no-proof                                       bare `rare` in a rule; write `rare=<pre-merge test name>`
   uncovered-criterion                                 an AC<n> or AC-<n> id in the plan appears in no Criteria cell
   no-error-signal                                     no signal of kind error
   no-data-signal                                      a `Touches data: yes` line and no signal of kind data

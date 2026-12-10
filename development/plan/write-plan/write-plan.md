@@ -104,6 +104,7 @@ A run whose phases include `monitor` (`pirvwdm`, `apirvwdm`, `m`, `phases=…,mo
 - Baseline captured **before** deploy: name when and how (query, time range)
 - Each signal names a failure action and an owner
 - Size the window to risk: UI copy or style-only change → one post-deploy look at the live page and a healthy/degraded verdict, no windowed run; backend, data, config changes keep windows
+- Rare-path signal (edge-case log, failing third-party call): mark `rare=<pre-merge test>` in the threshold so no events reads healthy ([rare signals](../../ship/monitor/monitor.md#rare-signals))
 - Docs-only or test-only change: write `No runtime change: monitoring skipped.`
 
 ## 1b. Verification pyramid

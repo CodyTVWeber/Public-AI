@@ -19,9 +19,10 @@ Touches data: yes
 | gallery_item_rows | data | AC2 | read-only SQL | `SELECT count(*) FROM gallery_items` | count before deploy | min_abs 1 | 10m | Catalog empty or truncated | Data owner inspects; rollback if confirmed |
 | gallery_item_null_title_rate | data | AC2 | read-only SQL | share of `gallery_items` rows with null title | rate before deploy | max_abs 0.01 | 30m | Bad rows written | Data owner inspects; flag off |
 | gallery_p95_ms | latency | AC1 | APM | p95 latency of gallery endpoint | mean of hour before deploy | max_ratio 1.3 | 10m | Page slower for visitors | Author profiles; keep watching or rollback |
+| gallery_upstream_failure_logs | error | AC2 | log search | count of log lines for failed upstream calls in gallery service | 0 | max_abs 0, rare=UpstreamFailureLogTest | 10m | Failure path logs wrong or leaks data | Author triages; hotfix |
 | render_queue_backlog | queue | AC2 | queue console | messages waiting in render queue | depth before deploy | max_abs 100 | 10m | Jobs not draining | On-call scales or rolls back |
 
-Kinds: works, error, data, health, latency, queue, alert, flag, downstream, kpi, probe. Threshold rules start with `max_ratio`, `max_abs`, `min_abs`, `equals`, `forbid_new_keys`. `allow_noise_abs N` ignores deltas below N.
+Kinds: works, error, data, health, latency, queue, alert, flag, downstream, kpi, probe. Threshold rules start with `max_ratio`, `max_abs`, `min_abs`, `equals`, `forbid_new_keys`. `allow_noise_abs N` ignores deltas below N. `rare=<test>` marks a rare-path signal: no events is quiet, the named pre-merge test is the proof ([rare signals](../../monitor.md#rare-signals)).
 
 ## Window and cadence
 
