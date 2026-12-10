@@ -80,7 +80,7 @@ Missing path: stderr `todos: missing adapter path`, exit 1.
 | Export | `listOpenTodos` |
 | Signature | `listOpenTodos(ctx) → Todo[] \| Promise<Todo[]>` |
 | `ctx` | `{ config, date }`. `config` is the consumer JSON object (empty object when omitted). `date` is the CLI `--date` (`YYYY-MM-DD`) or omitted |
-| `Todo` | `{ id, text, notes, tags, completed, area? }`. `tags` is a string list. `notes` is a string. `completed` is a boolean. `area` is an optional rest-day matcher |
+| `Todo` | `{ id, text, notes, tags, completed, area?, score?, day?, day_tag?, hire_out?, held? }`. `tags` is a string list. `notes` is a string. `completed` is a boolean. `area` is an optional rest-day matcher. Styled-only fields: `score` finite number, `day` `YYYY-MM-DD`, `day_tag` chip text, `hire_out` `{cost?, note?, detail?}` strings, `held` `true` or a reason string. The pack does not map consumer fields onto these; the adapter does |
 
 The pack does not drop `completed: true` items; the adapter returns the list the rest-day filter sees.
 
@@ -101,11 +101,35 @@ node calendar-write.mjs --ics FILE --out calendar.json
 node brief.mjs --source fixture --no-print --out FILE [--date YYYY-MM-DD] [--rest-day FILE]
 node brief.mjs --source adapter --adapter FILE --no-print --out FILE [--date YYYY-MM-DD]
 node brief.mjs --source adapter --config FILE --no-print --out FILE
+node brief.mjs --renderer styled --model FILE --no-print --out FILE
 ./deploy.sh --pin FILE --repo DIR --deploy DIR --config FILE
 ./check.sh --pin FILE --repo DIR --deploy DIR --config FILE --rest-day FILE
 ```
 
 `--source fixture` is the test seam. `--source adapter` uses the contract above.
+
+`--renderer plain` (default) draws Helvetica lines in `pdf.mjs`. `--renderer styled` draws the reportlab layout in `vendor/styled-pdf` through `styled.mjs`. `--model FILE` skips fetch and renders that JSON. When `--renderer` is omitted, a `renderer` field on the file is used.
+
+Styled Python needs reportlab on `MORNING_BRIEF_PYTHON` or `python3`. Fonts: `MORNING_BRIEF_FONT_DIR` (default `vendor/styled-pdf/fonts`). Timezone: `MORNING_BRIEF_TZ` (default UTC). JS port of the draw code: [styled-js.md](styled-js.md).
+
+## Model
+
+`model.mjs` `validateModel` is the contract. Required: `date` (`YYYY-MM-DD`), `weather.summary` string, `todos` list of `{id, text}`. Optional:
+
+| Field | Shape |
+|---|---|
+| renderer | `plain` or `styled` |
+| weather.week | list of `{date}` plus strip fields (`high`, `low`, `day_short`, `name`, `wind`, `wind_dir`, `day_pop`, …) |
+| weather.rain | list of `{date, window, pop?, label?}` |
+| events | today's calendar rows (plain renderer) |
+| calendar.days | seven `{date: M/D, events}` rows (styled strip) |
+| todos[].score, day, day_tag, hire_out, held | styled chips and hired-out / held blocks |
+| timezone | IANA name |
+| weather_style | `A`, `B`, `C`, or `classic` |
+| sunday | boolean rest-day page |
+| source_label | footer text |
+
+Live weather always requests a 7-day daily+hourly Open-Meteo forecast. The plain renderer prints `summary` only.
 
 `calendar-write.mjs` reads ICS text only. It sets `recurring: true` when `RRULE` or `RECURRENCE-ID` is present and omits `recurring` otherwise. It does not expand RRULE.
 
