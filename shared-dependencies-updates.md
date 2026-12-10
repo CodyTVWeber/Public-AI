@@ -1,68 +1,77 @@
 # Dependency-update automations
 
-Current. Single source of rules for every dependency-update Cursor Automation (cheap run, escalation tier 2, escalation tier 3). Job prompts only name the trigger, the target repo, and the tier, and point here.
+Current. Single source of rules for every dependency-update Cursor Automation: one automation per repo, and the whole ladder runs inside that one run. Job prompts only name the trigger, the target repo, and the ladder, and point here.
 
-Workers: the Cursor Automation does all the work, from spin-up through the run to spin-down, in its own environment, including every check in the gate. GitHub stores the repos, branches, and PRs only. `git` and `gh` are used only for storage operations: push the `deps/` branch, open the PR, mark it ready, merge it.
+Workers: the Cursor Automation (the parent) and the subagents it launches do all the work, from spin-up through the run to spin-down, in their own environment, including every check in the gate. GitHub stores the repos, branches, and PRs only. `git` and `gh` are used only for storage operations: push the `deps/` branch, open the PR, mark it ready, merge it.
 
 Job prompt and this file disagree → this file wins. A job cannot read this file → stop and report; change nothing.
 
-## Ladder
+## Ladder (inside one run)
 
-| Tier | Job | Model (Automations picker) | Picks up | On success | On failure |
+| Tier | Who | Model | Model ID for the subagent launch | On success | On failure |
 |---|---|---|---|---|---|
-| 1 | Cheap run | Composer 2.5 (Fast off) | outdated existing packages | PR `deps: <date> dependency updates` (non-draft), auto-merged | draft PR `deps: escalate-t2 <date> <reason>` |
-| 2 | Escalation tier 2 | Grok 4.5 (Fast off) | draft PR titled `deps: escalate-t2` | same PR retitled `deps: <date> dependency updates`, auto-merged | same draft retitled `deps: escalate-t3 <date> <reason>` |
-| 3 | Escalation tier 3 | Grok 4.7 (Fast off) | draft PR titled `deps: escalate-t3` | same PR retitled `deps: <date> dependency updates`, auto-merged | PR stays open; body `Escalation: needs Cody`; notify Cody in the run's own report; stop |
+| 1 | The automation itself (parent) | Composer 2.5 (Fast off) | – (automation Model setting) | PR `deps: <date> dependency updates`, auto-merged | not going well → launch tier 2 subagent |
+| 2 | Subagent launched by the parent | Grok 4.5 (Fast off) | `grok-4.5[fast=false]` (unverified) | returns to parent; parent re-runs all checks → auto-merge | not going well → parent launches tier 3 subagent |
+| 3 | Subagent launched by the parent | Grok 4.7 (Fast off) | `grok-4.7[fast=false]` (unverified) | returns to parent; parent re-runs all checks → auto-merge | PR open, non-draft, body `Escalation: needs Cody`; notify Cody in the run report; stop |
 
-- One try per tier.
+- One try per tier. Automations have one Model setting and no built-in escalation; the ladder is the parent launching subagents and naming their model.
+- "Not going well" trigger (a tier's try ends): two failed fix rounds on the same failing check (Public-AI `shared/pick-model.md`: "2 failed rounds on one task → fresh agent one tier up, with a handoff"); or the tier is stuck (no progress between rounds) or out of its depth (cannot diagnose the failure).
 - Escalation reasons: install failure, build failure, test/check failure, merge conflict with origin/main.
 - A major version is not an escalation reason. Every tier applies majors like patch/minor; all checks green → auto-merge.
-- Tier 1 never fixes an escalation reason itself; it hands off. Tiers 2 and 3 fix on the same branch.
+- Only the parent does storage operations on PRs (open, edit body, mark ready, merge). Subagents commit and push to the same `deps/` branch only; they never open, merge, or close a PR.
 
-## Tier steps
+## Run steps
 
-### Tier 1: cheap run
+### Tier 1: the automation itself
 
 1. Fetch origin/main. Read the target repo's own agent rules (repo section below).
 2. Find outdated existing packages in the repo's manifests.
 3. Nothing outdated (patch, minor, or major) → no PR; exit silently.
-4. Apply patch, minor, and major bumps; refresh lockfile; run the repo's checks.
-5. All checks pass → push `deps/YYYY-MM-DD`; open (non-draft) or update the one `deps/` PR, title `deps: <date> dependency updates`; auto-merge (Auto-merge section).
-6. Any escalation reason → push the work to the one `deps/` branch; open or keep its PR as DRAFT titled `deps: escalate-t2 <date> <reason>`; write the escalation block with `Tier: t2`.
+4. Apply patch, minor, and major bumps on `deps/YYYY-MM-DD`; refresh lockfile; run the repo's checks.
+5. All checks pass → push; open (non-draft) or update the one `deps/` PR, title `deps: <date> dependency updates`; auto-merge (Auto-merge section).
+6. Not going well (Ladder trigger) → push the work to the one `deps/` branch; open or update its PR (non-draft); write the escalation block; launch the tier 2 subagent (Handoff).
 
-### Tier 2: escalation
+### Tier 2 and tier 3: subagents
 
-1. Find the open draft `deps/` PR titled `deps: escalate-t2`. None → exit silently.
-2. Read the escalation block and memory. Check out the branch; merge origin/main in if behind (no force-push).
-3. Fix the reason (Updates section). Run the repo's checks.
-4. All pass → `Escalation: resolved`; retitle `deps: <date> dependency updates`; auto-merge (Auto-merge section).
-5. Still failing → add what was tried to the block; set `Tier: t3`; retitle draft `deps: escalate-t3 <date> <reason>`.
+1. The parent launches one subagent and names its model: tier 2 `grok-4.5[fast=false]`, tier 3 `grok-4.7[fast=false]`. Foreground or background; wait for its result.
+2. The subagent checks out the branch; merges origin/main in if behind (no force-push); fixes the reason (Updates section); runs the repo's checks.
+3. The subagent returns: checks run and result, what it changed, what it tried, and which model it ran on.
+4. Parent re-runs the repo's "All checks" list on the branch head itself. All pass → `Escalation: resolved`; auto-merge (Auto-merge section). A subagent's own "green" is not enough.
+5. Tier 2 not going well → update the escalation block; launch the tier 3 subagent.
+6. Tier 3 not going well → PR stays open, non-draft; body `Escalation: needs Cody` with what failed and what would unblock it; notify Cody in the run report (Notify Cody section). Stop.
 
-### Tier 3: escalation, then notify Cody
+### Handoff to a subagent
 
-1. Find the open draft `deps/` PR titled `deps: escalate-t3`. None → exit silently.
-2. Same fix steps as tier 2.
-3. All pass → `Escalation: resolved`; retitle `deps: <date> dependency updates`; auto-merge (Auto-merge section).
-4. Still failing → PR stays open; set body `Escalation: needs Cody` with what failed and what would unblock it; notify Cody in the run's own report (Notify Cody section). Stop.
+Include in the subagent prompt:
+- this rules file path: `CodyTVWeber/Public-AI` `shared-dependencies-updates.md`, and the target repo;
+- branch `deps/YYYY-MM-DD` and PR number;
+- failing checks: command + short output;
+- what each earlier tier tried;
+- limits: commit and push to that branch only; no PR open/merge/close; no force-push; never push main; do not weaken or skip checks.
+
+### Subagent model fallback
+
+- A named subagent model that is blocked or invalid falls back silently to the parent's model, and the parent is told.
+- The parent checks which model the subagent ran on. Same as the parent (Composer 2.5) or unknown → treat as not escalated: say so in the run report, and go to the next tier (or to Cody after tier 3). 
 
 ## Pull request
 
 - Branch `deps/YYYY-MM-DD` (America/Chicago date) from current `origin/main`.
 - One open `deps/` PR per repo. Search open PRs for a branch starting `deps/`; if one exists, use it. Never open a second.
-- Cheap run, open `deps/` PR already in escalation (`deps: escalate-t2`/`-t3` draft, or "needs Cody"): do not redo the failing bump; leave it for its tier.
-- Cheap run, no updates (nothing outdated): no PR. Daily repos exit silently. Weekly repos: no report needed.
+- Open `deps/` PR with `Escalation: needs Cody` in its body: do not redo the failing bump and do not start a new ladder on it; report that it is still waiting on Cody.
+- No updates (nothing outdated): no PR. Daily repos exit silently. Weekly repos: no report needed.
 - PR body: table package | from | to | patch/minor/major; checks run and result; test-coverage line when the repo is THIN.
-- Escalation block at top of body while escalated:
+- Escalation block at top of body while escalated (kept across tiers in the same run):
   ```
-  Escalation: requested        (or: resolved | needs Cody)
-  Tier: t2 | t3
+  Escalation: subagent tier 2 | subagent tier 3   (or: resolved | needs Cody)
+  Launched model: <model ID> → ran on: <model reported>
   Reason: <install failure | build failure | check failure | merge conflict>
   Packages: <name from -> to>
   Failing check: <command + short output>
   Tried: <tier 1 ...; tier 2 ...>
   ```
-- Draft status: a PR is a draft only while it is in escalation (`deps: escalate-t2`/`-t3`) or `Escalation: needs Cody`. Every other `deps/` PR is non-draft. When an escalation is resolved, the automation marks its own draft ready (`gh pr ready`) and auto-merges it.
-- Storage operations with the agent's own `git` and `gh` only: push branch, `gh pr create` (non-draft when green), `gh pr create --draft` (escalation), `gh pr edit --title`, `gh pr edit --body`, `gh pr ready` (own draft, before merging), `gh pr merge --merge`.
+- Draft status: `deps/` PRs are opened non-draft, including when escalated or `Escalation: needs Cody`. If a PR is a draft (older run), the parent marks its own draft ready (`gh pr ready`) before merging.
+- Storage operations with the parent's own `git` and `gh` only: push branch, `gh pr create` (non-draft), `gh pr edit --title`, `gh pr edit --body`, `gh pr ready` (own draft, before merging), `gh pr merge --merge`.
 
 ## Updates
 
@@ -75,20 +84,20 @@ Job prompt and this file disagree → this file wins. A job cannot read this fil
 
 ## Success gate: "all checks"
 
-- Success = every check in the repo's "All checks" list (Repos section below) passes, run by the Cursor Automation itself in its own environment: install, lint, type checks, build, tests. The gate never waits on, reads, or depends on any GitHub-side run.
+- Success = every check in the repo's "All checks" list (Repos section below) passes, run by the Cursor Automation (parent or its subagent) in its own environment: install, lint, type checks, build, tests. The gate never waits on, reads, or depends on any GitHub-side run.
 - Run the list on the PR's head commit, after merging origin/main into the branch if it is behind.
 - Do not weaken, skip, or delete tests or checks to get green. Do not hand-edit generated output.
 
 ## Auto-merge
 
-- A `deps/` PR that passes all checks (Success gate) at any tier is auto-merged by the agent that made it green:
-  - cheap run green → merge;
-  - a tier 2 or tier 3 fix that turns all checks green → merge.
+- A `deps/` PR that passes all checks (Success gate) at any tier is auto-merged by the parent:
+  - parent (Composer 2.5) green → merge;
+  - a tier 2 or tier 3 subagent fix that the parent confirms turns all checks green → parent merges.
 - Applies to every bump, majors included.
-- How: run the repo's "All checks" list in the automation's own environment; all green → if the PR is a draft, `gh pr ready <n>` (the automation marks its own draft ready); then `gh pr merge <n> --merge`.
-- Merge commit only, through the PR. No `--admin` bypass, no force, no `--no-verify`, never push main directly. GitHub refuses the merge (conflict, branch protection, missing permission) → do not work around it; leave the PR open, body `Escalation: needs Cody` with the refusal; notify Cody in the run's own report (Notify Cody section); stop.
-- Any check fails → no merge; escalation ladder (Composer 2.5 → Grok 4.5 → Grok 4.7 → notify Cody).
-- Never auto-merge (even if all checks are green): leave the PR open, body `Escalation: needs Cody` plus which exception; notify Cody in the run's own report:
+- How: the parent runs the repo's "All checks" list in its own environment; all green → if the PR is a draft, `gh pr ready <n>` (the automation marks its own draft ready); then `gh pr merge <n> --merge`.
+- Merge commit only, through the PR. No `--admin` bypass, no force, no `--no-verify`, never push main directly. GitHub refuses the merge (conflict, branch protection, missing permission) → do not work around it; leave the PR open, non-draft, body `Escalation: needs Cody` with the refusal; notify Cody in the run's own report (Notify Cody section); stop.
+- Any check fails → no merge; escalation ladder inside the run (Composer 2.5 → Grok 4.5 subagent → Grok 4.7 subagent → notify Cody).
+- Never auto-merge (even if all checks are green): leave the PR open, non-draft, body `Escalation: needs Cody` plus which exception; notify Cody in the run's own report:
   - the PR changes `.github/workflows/`, any CI config, or git hooks (`.husky/`, hook scripts);
   - the PR adds or changes a database migration or `supabase/`;
   - the PR changes a manifest `scripts` section, lockfile is out of step with its manifest, or a lockfile was hand-edited;
@@ -112,13 +121,13 @@ Job prompt and this file disagree → this file wins. A job cannot read this fil
 
 ## Memory
 
-Holds per repo: last run date, last `deps/` PR URL, escalation tier reached and what each tier tried, majors applied or left out and why.
+Holds per repo: last run date, last `deps/` PR URL, escalation tier reached and what each tier tried, which model each subagent ran on, majors applied or left out and why.
 
 ## Notify Cody
 
-- When: tier 3 still failing, GitHub refuses a merge, or a never-auto-merge exception.
-- How: the PR stays open with `Escalation: needs Cody` in the body, and the run's own report/summary (visible in the Cursor Automations run history) states the PR URL, what failed, and what would unblock it. No reviewer request. No Slack.
-- The next cheap run leaves a "needs Cody" `deps/` PR alone (Pull request section).
+- When: the tier 3 subagent is not going well, a subagent fallback leaves no higher tier, GitHub refuses a merge, or a never-auto-merge exception.
+- How: the PR stays open, non-draft, with `Escalation: needs Cody` in the body, and the run's own report/summary (visible in the Cursor Automations run history) states the PR URL, what failed, and what would unblock it. No reviewer request. No Slack.
+- The next run leaves a "needs Cody" `deps/` PR alone (Pull request section).
 
 ## Repos
 

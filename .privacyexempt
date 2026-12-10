@@ -22,4 +22,5 @@ ticket ^skills/development/plan/ticket/scripts/tests/
 version ^rules/model-ids\.md:
 version ^skills/repo/setup-repo/assets/rules/model-ids\.md:
 version ^shared/model-ids\.md:
+version ^shared-dependencies-updates\.md:
 version ^repo/setup-repo/assets/rules/model-ids\.md:
