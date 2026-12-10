@@ -137,13 +137,16 @@ Cut the work into conceptual slices here, before code. [`implement`](../../build
 
 ## 1d. Criteria
 
-Work that arrives with a list of criteria (contract terms, RFP requirements, client asks, acceptance criteria): a **Criteria** table. Rule: [criteria-list](../../../shared/criteria-list.md). `development/plan/write-plan/scripts/write-plan_check-criteria.sh <plan>` exits 0.
+Work that arrives with a list of criteria (contract terms, RFP requirements, client asks, acceptance criteria): a **Sources** table and a **Criteria** table. Rule: [criteria-list](../../../shared/criteria-list.md). `development/plan/write-plan/scripts/write-plan_check-criteria.sh <plan>` exits 0. Exit 1 (unmapped Change, missing source type, missing citation) blocks implement.
+
+Sources (Type, Location): `spec`, `rfp`, `message`, `reply`, `approval`. `none` when that type is absent. Expand implied obligations (deploy cadence, payment trigger, acceptance, warranty start) into rows.
 
 | Column | Content |
 | --- | --- |
 | Id | `AC-n` from align, or `C-n` |
 | Criterion | The item, one row each |
-| Change | Slice or step that fulfills it |
+| Change | Slice or step that fulfills it. Blank = unmapped |
+| Source | Location that stated the item |
 
 Skip line (exact): `No criteria list: table skipped.` Every incoming item is a row. Align `AC-n` ids reuse those ids.
 
