@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "public-ai-python"
-version = "0.0.156"
+version = "0.0.157"
 description = "Download the public AI pack"
 license = "MIT"
 authors = [{ name = "CodyTVWeber" }]
