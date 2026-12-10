@@ -95,6 +95,7 @@ The gate covers commit-like and push-like commands per the guard row. Not caught
 - Train the AI like an intern when the user trains, names a step, or gives a workflow recording: [intern-train](shared/intern-train.md)
 - Thinking, AI files, replies: fewest tokens that pick the action: [density](shared/density.md); outlines: words grow with depth ([outline-hierarchy](shared/outline-hierarchy.md))
 - Queryable facts (PR/MR ids, counts, status, versions) stay at their source; markdown claims live in one file, others link: [source-of-truth](shared/source-of-truth.md)
+- Edit, reduce, add — in that order: [edit-reduce-add](shared/edit-reduce-add.md)
 - Scripts, CI, hooks = skeleton; AI = muscles (glue and judgment). Process changes are merged scripts; routines call them; no hand edits on devices: [muscles-and-skeleton](shared/muscles-and-skeleton.md)
 - Context cap 200000 tokens (200k), checkpoint at ~150k; autocompact at the cap unless a user message, skill, or repo rule names another: [context-window](shared/context-window.md)
 - Conversation with humans (chat, voice, email, tickets, comments; not PR-only): [conversation](shared/conversation.md)
