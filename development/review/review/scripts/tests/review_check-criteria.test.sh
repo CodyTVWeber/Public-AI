@@ -7,17 +7,25 @@ new_tmp
 tool="$here/../review_check-criteria.sh"
 plan="$TMPROOT/plan.md"
 findings="$TMPROOT/findings.md"
-header='| Id | Criterion | Change |
-| --- | --- | --- |'
+header='| Id | Criterion | Change | Source |
+| --- | --- | --- | --- |'
+sources='| Type | Location |
+| --- | --- |
+| spec | none |
+| rfp | none |
+| message | none |
+| reply | none |
+| approval | none |'
 rev_header='| Id | Result | Evidence |
 | --- | --- | --- |'
 
 check() { out="$("$tool" "$plan" "$findings" 2>&1)"; rc=$?; }
 
 printf '# Plan\n\n## Criteria\n\n%s
-| AC-1 | maps each item | write-plan.md:80 |
-| AC-2 | review cites evidence | review.md:40 |
-' "$header" >"$plan"
+%s
+| AC-1 | maps each item | write-plan.md:80 | plan |
+| AC-2 | review cites evidence | review.md:40 | plan |
+' "$sources" "$header" >"$plan"
 
 printf '# Review\n\n## Criteria\n\n%s
 | AC-1 | met | write-plan.md:80 |
@@ -27,6 +35,14 @@ check
 assert_rc "all met" 0 "$rc"
 assert_eq "blocking 0" 0 "$(jq -r .blocking <<<"$out")"
 assert_eq "missing none" '[]' "$(jq -c .missing <<<"$out")"
+
+printf '# Review\n\n## Criteria\n\n%s
+| AC-1 | met | "maps each item in the plan" |
+| AC-2 | met | review.md:40 |
+' "$rev_header" >"$findings"
+check
+assert_rc "quote evidence" 0 "$rc"
+assert_eq "quote blocking 0" 0 "$(jq -r .blocking <<<"$out")"
 
 printf '# Review\n\n## Criteria\n\n%s
 | AC-1 | met | write-plan.md:80 |

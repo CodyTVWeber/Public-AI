@@ -13,3 +13,4 @@ Fictional, generic. Each row is one learning, chased to its root cause, with the
 | User prefers merge over rebase | Personal preference | Rule (generic) | `rules/` or the owning skill | Edit |
 | User's private account detail, no repo owns it | Cannot be public | Host memory note, after asking | Host memory | New |
 | One flaky network timeout, no repeat | One-off | Nothing | — | Skipped |
+| Reply email asked per-chunk production deploy, payment after production verification, and warranty at commissioning; draft said the opposite | Scan used the RFP and the plan; reply asks never became criteria | Every ask in any source is a criterion; RFP silence never overrides an explicit ask | `shared/criteria-list.md` | Edit |
