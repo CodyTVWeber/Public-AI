@@ -41,6 +41,7 @@ Canonical, repo-independent rules. Copy into any project's `.ai/rules/`, or boot
 | [automations.md](automations.md) | Shared scheduled or triggered agent automation workers, ladder shape, PR storage, notify. Job file links here. | agent judgment |
 | [conversation.md](conversation.md) | Human interaction on every channel; index into `conversation/`. Not PR-body-only. | agent judgment |
 | [bias-to-action.md](bias-to-action.md) | Low-risk or `yolo` repo: change, commit, merge, push without a confirmation round; ask only on a real blocker. | agent judgment |
+| [memory-hygiene.md](memory-hygiene.md) | Compact or prune agent memory files: read, merge, delete, repoint links, rewrite the index last. | agent judgment |
 | [chase-root-cause.md](chase-root-cause.md) | Follow an issue to the root cause; fix what this agent can; exact human steps for the rest. | agent judgment |
 | [loop-limits.md](loop-limits.md) | Every loop has an end time; `forever` only when said twice. | `pir-args.sh`, `pir-state.sh`, `window.sh` |
 | [criteria-list.md](criteria-list.md) | Incoming criteria list: scan every source type, map each item, review cites `file:line`; large list raises PIR rounds. | `write-plan_check-criteria.sh`, `review_check-criteria.sh`, `plan-implement-review_defaults.sh` |
