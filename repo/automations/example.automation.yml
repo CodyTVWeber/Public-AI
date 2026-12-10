@@ -1,6 +1,6 @@
 version: 1
 timezone: America/Chicago
-owner_ref: repo-owner
+owner_ref: owner-primary
 visibility: private
 production_read: false
 rules:

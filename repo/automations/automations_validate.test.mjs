@@ -7,7 +7,8 @@ import { unsupportedKeywords, validateAgainst } from './automations_check-schema
 import { EXIT, jobNames, loadSchema, resolveConfig, run } from './automations_validate.mjs';
 
 const EXAMPLE = new URL('./example.automation.yml', import.meta.url);
-const HEAD = 'version: 1\ntimezone: America/Chicago\nowner_ref: repo-owner\n';
+const README = new URL('./README.md', import.meta.url);
+const HEAD = 'version: 1\ntimezone: America/Chicago\nowner_ref: owner-primary\n';
 const CHECKS = 'checks:\n  test:\n    run: npm test\n  lint:\n    run: npm run lint\n';
 const DEPS_ON = 'jobs:\n  deps:\n    enabled: true\n    schedule: "0 8 * * *"\n    ecosystems:\n      - ecosystem: npm\n    gate_checks: [test]\n';
 
@@ -43,9 +44,12 @@ describe('schema file', () => {
 });
 
 describe('resolveConfig', () => {
-  it('accepts the example file', () => {
-    const result = resolveConfig(readFileSync(EXAMPLE, 'utf8'));
-    assert.equal(result.errors, undefined);
+  it('accepts the example file and every README yaml block', () => {
+    const blocks = yamlBlocks(readFileSync(README, 'utf8'));
+    assert.ok(blocks.length > 0);
+    for (const text of [readFileSync(EXAMPLE, 'utf8'), ...blocks]) {
+      assert.equal(resolveConfig(text).errors, undefined);
+    }
   });
 
   it('accepts a minimal file with no jobs', () => {
@@ -79,8 +83,9 @@ describe('resolveConfig rejects', () => {
   it('an unknown top-level key', () => assert.match(errorsOf(`${HEAD}jobs: {}\nextra: 1\n`)[0], /unknown key extra/));
   it('an unknown job', () => assert.match(errorsOf(`${HEAD}jobs:\n  nightly:\n    enabled: true\n`)[0], /unknown key nightly/));
   it('a job named like an inherited property', () => assert.match(errorsOf(`${HEAD}jobs:\n  toString:\n    enabled: true\n`)[0], /unknown key toString/));
-  it('an unknown timezone', () => assert.match(errorsOf('version: 1\ntimezone: Mars/Base\nowner_ref: repo-owner\njobs: {}\n')[0], /unknown IANA zone/));
+  it('an unknown timezone', () => assert.match(errorsOf('version: 1\ntimezone: Mars/Base\nowner_ref: owner-primary\njobs: {}\n')[0], /unknown IANA zone/));
   it('a person-like owner_ref', () => assert.match(errorsOf('version: 1\ntimezone: UTC\nowner_ref: not a handle\njobs: {}\n')[0], /owner_ref/));
+  it('a colon in owner_ref', () => assert.match(errorsOf('version: 1\ntimezone: UTC\nowner_ref: owner:primary\njobs: {}\n')[0], /owner_ref/));
   it('a bad cron', () => assert.match(errorsOf(`${HEAD}${CHECKS}${DEPS_ON.replace('0 8 * * *', 'daily')}`)[0], /schedule/));
   it('an enabled job without a schedule', () => assert.match(errorsOf(`${HEAD}jobs:\n  retro:\n    enabled: true\n`)[0], /schedule/));
   it('an enabled deps job without ecosystems', () => {
@@ -102,7 +107,7 @@ describe('resolveConfig rejects', () => {
     const text = `${HEAD}jobs:\n  fix_from_logs:\n    enabled: false\n    complex: ticket\n`;
     assert.match(errorsOf(text)[0], /ticket/);
   });
-  it('a version other than 1', () => assert.match(errorsOf('version: 2\ntimezone: UTC\nowner_ref: repo-owner\njobs: {}\n')[0], /version/));
+  it('a version other than 1', () => assert.match(errorsOf('version: 2\ntimezone: UTC\nowner_ref: owner-primary\njobs: {}\n')[0], /version/));
 });
 
 describe('automations_validate CLI', () => {
@@ -178,3 +183,7 @@ describe('deps ignore levels', () => {
   it('rejects major', () => assert.match(errorsOf(ignore('major'))[0], /levels/));
   it('accepts minor', () => assert.deepEqual(errorsOf(ignore('minor')), []));
 });
+
+function yamlBlocks(markdown) {
+  return [...markdown.matchAll(/```ya?ml\n([\s\S]*?)```/g)].map((match) => match[1]);
+}

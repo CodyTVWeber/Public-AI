@@ -79,6 +79,13 @@ Rules the schema enforces for an enabled job:
 - `owner_ref`, `log_sources[].ref`, and `ticket.target` are opaque handles: lowercase letters, digits, `_`, `-`, starting with a letter, 2–63 characters. A URL, token, or name does not fit the pattern.
 - Credentials, tokens, project ids, and hostnames never go in this file. How a ref reaches a real source or ticket queue is set up outside the repo.
 
+```yaml
+version: 1
+timezone: America/Chicago
+owner_ref: owner-primary
+jobs: {}
+```
+
 ## Adding the file to a repo
 
 1. Copy `example.automation.yml` to `.automation.yml` at the repo root; keep only the jobs the repo runs; set `enabled` per job.
