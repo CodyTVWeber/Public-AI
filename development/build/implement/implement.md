@@ -224,7 +224,7 @@ Re-run `development/chains/plan-implement-review/scripts/pr-find.sh "$(git branc
 
 Rules:
 - One PR per head branch, per task/topic/plan file. Prefer **one PR** with plan doc + implementation.
-- Body: [`verify-change` template](../verify-change/assets/pr-body.md), plus plan link or path.
+- Body: [`verify-change` template](../verify-change/assets/pr-body.md), plus plan link or path (no-commit rule: local path to workers only, never in the body; [write-plan §2](../../plan/write-plan/write-plan.md#2-commit-push-pr)).
 
 ## 4. Done criteria
 
