@@ -32,6 +32,7 @@ Work from a **tracker task** (e.g. Asana): follow [`../plan-implement-review/ref
    - Exit 1: at the limit. Refuse a new card; name the in-progress cards; stop. Exit 3: no limit on the board; ask the human once, rerun with `--limit N`, reuse it this session
    - Exit 0: no task named → take `next` (top Ready card) as the ticket. A named task or ticket replaces `next`, never the check
 2. Assignee changes only at the pull (Ready → In progress): set it to the puller, overwriting the prior assignee; never re-set a prior owner after. Align, plan, and research write no assignee
+3. Ticket known and WIP check passed (or no board): when work starts, move it to the board's in-progress status. Resolve the target from the tracker's available transitions or board columns; never guess a name (a workflow may have no status called "In Progress"). Already in progress or later → leave it. Assignee untouched. Cannot transition (no permission, no matching status) → one line saying so, continue
 
 ## Align first
 
