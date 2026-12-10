@@ -2,9 +2,9 @@
 
 Current. Single source of rules for every dependency-update Cursor Automation: one automation per repo, and the whole ladder runs inside that one run. Job prompts only name the trigger, the target repo, and the ladder, and point here.
 
-Workers: the Cursor Automation (the parent) and the subagents it launches do all the work, from spin-up through the run to spin-down, in their own environment, including every check in the gate. GitHub stores the repos, branches, and PRs only. `git` and `gh` are used only for storage operations: push the `deps/` branch, open the PR, mark it ready, merge it.
+Shared workers, ladder shape, PR storage, notify how: [cursor-automations](../../../../shared/cursor-automations.md). This file wins on the dependency-update job. Unreadable shared file or this file → stop; change nothing.
 
-Job prompt and this file disagree → this file wins. A job cannot read this file → stop and report; change nothing.
+Storage operations: push the `deps/` branch, open the PR, mark it ready, merge it.
 
 ## Ladder (inside one run)
 
@@ -14,11 +14,9 @@ Job prompt and this file disagree → this file wins. A job cannot read this fil
 | 2 | Subagent launched by the parent | Grok 4.5 (Fast off) | `grok-4.5[fast=false]` (unverified) | returns to parent; parent re-runs all checks → auto-merge | not going well → parent launches tier 3 subagent |
 | 3 | Subagent launched by the parent | Grok 4.7 (Fast off) | `grok-4.7[fast=false]` (unverified) | returns to parent; parent re-runs all checks → auto-merge | PR open, non-draft, body `Escalation: needs Cody`; notify Cody in the run report; stop |
 
-- One try per tier. Automations have one Model setting and no built-in escalation; the ladder is the parent launching subagents and naming their model.
-- "Not going well" trigger (a tier's try ends): two failed fix rounds on the same failing check (Public-AI `shared/pick-model.md`: "2 failed rounds on one task → fresh agent one tier up, with a handoff"); or the tier is stuck (no progress between rounds) or out of its depth (cannot diagnose the failure).
 - Escalation reasons: install failure, build failure, test/check failure, merge conflict with origin/main.
 - A major version is not an escalation reason. Every tier applies majors like patch/minor; all checks green → auto-merge.
-- Only the parent does storage operations on PRs (open, edit body, mark ready, merge). Subagents commit and push to the same `deps/` branch only; they never open, merge, or close a PR.
+- Subagents commit and push to the same `deps/` branch only; they never open, merge, or close a PR.
 
 ## Run steps
 
@@ -43,16 +41,11 @@ Job prompt and this file disagree → this file wins. A job cannot read this fil
 ### Handoff to a subagent
 
 Include in the subagent prompt:
-- this rules file path: `CodyTVWeber/Public-AI` `development/ship/update-dependencies/references/cursor-automation.md`, and the target repo;
+- this rules file path: `CodyTVWeber/Public-AI` `development/ship/update-dependencies/references/cursor-automation.md`, shared `shared/cursor-automations.md`, and the target repo;
 - branch `deps/YYYY-MM-DD` and PR number;
 - failing checks: command + short output;
 - what each earlier tier tried;
 - limits: commit and push to that branch only; no PR open/merge/close; no force-push; never push main; do not weaken or skip checks.
-
-### Subagent model fallback
-
-- A named subagent model that is blocked or invalid falls back silently to the parent's model, and the parent is told.
-- The parent checks which model the subagent ran on. Same as the parent (Composer 2.5) or unknown → treat as not escalated: say so in the run report, and go to the next tier (or to Cody after tier 3). 
 
 ## Pull request
 
@@ -126,7 +119,7 @@ Holds per repo: last run date, last `deps/` PR URL, escalation tier reached and 
 ## Notify Cody
 
 - When: the tier 3 subagent is not going well, a subagent fallback leaves no higher tier, GitHub refuses a merge, or a never-auto-merge exception.
-- How: the PR stays open, non-draft, with `Escalation: needs Cody` in the body, and the run's own report/summary (visible in the Cursor Automations run history) states the PR URL, what failed, and what would unblock it. No reviewer request. No Slack.
+- Marker: PR stays open, non-draft, body `Escalation: needs Cody`. How: [cursor-automations](../../../../shared/cursor-automations.md).
 - The next run leaves a "needs Cody" `deps/` PR alone (Pull request section).
 
 ## Repos
