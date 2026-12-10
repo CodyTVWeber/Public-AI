@@ -13,3 +13,12 @@ A request to make a change runs align through monitor. A shorter span runs only 
 - Code, tests, hooks, and rules are a change, however small
 - A method skill (`speed-up`, `tdd`, `easy-to-change`) works inside the run. It does not replace the run
 - Each station is its own skill. A chain names an intended flow and adds no steps. Any subset or order of those skills is valid.
+
+## After `Aligned: yes`
+
+Align is the human's go. The run then does every agreed deliverable (the whole `spec.md` scope, not the first slice) through its remaining phases, and merges per repo policy ([commit-and-ship](commit-and-ship.md)).
+
+- Never end a turn asking go/no-go, "review and mark ready", or "start the next deliverable"; a draft PR or finished slice is a checkpoint, not a hand-back
+- Plan slices cover all agreed deliverables; the run ends when each is done or a stop below holds
+- Stop only for: a real blocker ([bias-to-action](bias-to-action.md#ask-only-on-a-real-blocker)), a required approval the repo or tier demands ([agent-stops](../repo/ai-risk/rules/agent-stops.md)), or an action only a human can do (meeting, access, account)
+- A human-only action stops that thread only; keep the rest running and name it in `Your move:`
