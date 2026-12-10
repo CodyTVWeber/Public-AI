@@ -21,3 +21,5 @@ Default pattern: [pattern.json](pattern.json) (`level` `error`, message contains
 `source` is `logs`. `kind` is `bug`. `source_id` is the sha256 of level, message, and service. `greenfield` is false.
 
 `scripts/intake-log.mjs [--config FILE] [--input FILE] [--out DIR]`. No `--input` reads stdin. With `--out`, also write `signal-<source_id>.json`.
+
+Automation rules (fix from logs): [cursor-automation](references/cursor-automation.md). Shared: [automations](../../../shared/automations.md).
