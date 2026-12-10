@@ -9,6 +9,7 @@ Canonical, repo-independent rules. Copy into any project's `.ai/rules/`, or boot
 | [docs-current-or-dated.md](docs-current-or-dated.md) | Docs are current or historical. | `shared/lint-docs.sh` |
 | [doc-format.md](doc-format.md) | AI-only plans may be Markdown; human-facing docs keep the repo's existing format. | agent judgment |
 | [clean-code.md](clean-code.md) | Portable floor: size, order, nesting, params, naming. | `code-quality-check.sh` (agent hooks, pre-commit), linters in `repo/setup-repo/assets/lint/` |
+| [delete-replaced.md](delete-replaced.md) | A replacement deletes the replaced path; git history is the rollback. | agent judgment; `setup-repo` copies into `.ai/rules/` |
 | [easy-to-change.md](easy-to-change.md) | One reason to change touches one place. | `code-quality-check.sh` (`train-wreck`, `mutable-global`); `easy-to-change` skill for the rest |
 | [muscles-and-skeleton.md](muscles-and-skeleton.md) | Scripts, CI, hooks take compute; AI is glue and judgment. Process changes are merged scripts; routines call them; no hand edits on devices. | review, when writing skills / rules / hooks |
 | [deterministic-checks.md](deterministic-checks.md) | Scripts decide mechanical checks. AI judges only the gaps. | the scripts that file names |
