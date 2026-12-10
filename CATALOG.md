@@ -85,6 +85,7 @@ Every skill in this pack, one class. Classes come from `repo/setup-repo/assets/s
 | `ui-design` | support | Design system, prototypes, and fidelity before a build |
 | `ui-craft` | support | How a screen looks and moves |
 | `ui-interaction` | support | How a person moves through a screen |
+| `update-dependencies` | other | Bump outdated packages on a cadence; Cursor Automation rules |
 | `verify` | aliases | Prove the change on the pull request |
 | `verify-change` | support | Proof in the PR body |
 | `verify-database` | support | PR proof for a database change, via the shared success predicate |
