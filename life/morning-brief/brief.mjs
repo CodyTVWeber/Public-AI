@@ -9,7 +9,7 @@ import { hideRecurring, loadHideConfig } from "./hide-recurring.mjs";
 import { printPdf } from "./print.mjs";
 import { renderBrief } from "./render.mjs";
 import { filterTodos, loadRestDay } from "./rest-day.mjs";
-import { loadTodos } from "./todos.mjs";
+import { loadTodos, withSuggestedTimes } from "./todos.mjs";
 import { loadWeather } from "./weather.mjs";
 
 const DESCRIPTION = `Usage: brief.mjs --out FILE [--date YYYY-MM-DD] [--no-print] [--rest-day FILE] [--source fixture|adapter] [--adapter FILE]
@@ -42,7 +42,13 @@ async function buildModel(job) {
   const shown = filterTodos(todos, { profile, weekday: weekdayOf(job.date) });
   const cal = visibleEvents(job.date, job.values);
   const weather = await loadWeather({ source: job.source, pack: PACK, config: job.config });
-  return { date: job.date, weather, events: cal.events, calendarMissing: cal.calendarMissing, todos: shown };
+  return {
+    date: job.date,
+    weather,
+    events: cal.events,
+    calendarMissing: cal.calendarMissing,
+    todos: withSuggestedTimes(shown),
+  };
 }
 
 function visibleEvents(date, values) {

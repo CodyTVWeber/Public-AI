@@ -33,7 +33,11 @@ function formatEvent(event) {
 
 function todoLines(todos) {
   if (!todos?.length) return ["(none)"];
-  return todos.map((todo) => `- ${todo.text}`);
+  return todos.map(formatTodo);
+}
+
+function formatTodo(todo) {
+  return `- ${todo.suggested_time || "anytime"} ${todo.text}`;
 }
 
 function paginate(lines) {

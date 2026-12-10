@@ -48,4 +48,14 @@ describe("renderBrief", () => {
     assert.match(buf, /City ST 54F clear/);
     assert.match(buf, /One-off planning/);
   });
+
+  test("suggested time sits beside the text", () => {
+    const buf = sheet([{ id: "g", text: "Water the garden", suggested_time: "morning" }]);
+    assert.match(buf, /morning Water the garden/);
+  });
+
+  test("missing suggested time prints anytime", () => {
+    const buf = sheet([{ id: "i", text: "Send invoice" }]);
+    assert.match(buf, /anytime Send invoice/);
+  });
 });
