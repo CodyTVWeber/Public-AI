@@ -72,7 +72,7 @@ Every skill in this pack, one class. Classes come from `repo/setup-repo/assets/s
 | `review-proof` | support | The PR description proves the change |
 | `review-security` | support | Auth, injection, secrets, crypto |
 | `review-tests` | support | Coverage and quality of tests |
-| `review-ui` | support | Design fidelity, accessibility, states |
+| `review-ui` | support | Design fidelity, accessibility, states, era and slop critics |
 | `review-watch` | aliases | Review, then watch the PR |
 | `rw` | aliases | Review, then watch the PR |
 | `scout` | other | Parallel search, then one answer |
