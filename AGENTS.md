@@ -4,7 +4,7 @@
 
 - Agent files (`CLAUDE.md`, `GEMINI.md`, ...) only point here. Never edit them ([agent-source](shared/agent-source.md))
 - Add or change rules here only
-- Terms: [docs/glossary.md](docs/glossary.md) (**AI files** = files that shape and enforce AI behavior)
+- Terms: [docs/glossary.md](docs/glossary.md) (**AI files**; **dead code**; **dangling reference**; **test-only production code**; **zombie dependency**)
 - Experimental, opt-in, not a floor: [context-reuse](experimental/context-reuse/)
 
 ## Personal public repo, external to any employer
@@ -46,6 +46,8 @@ No-risk repo (`.mr-size` `risk: none`, this repo): superset of `risk: low`. Comm
 | `shared/check-model-tiers.sh` | Every provider in [shared/model-ids.md](shared/model-ids.md) has one row per tier of [shared/pick-model.md](shared/pick-model.md); each Verified cell is a date or `Not verified: <reason>` | `shared/check-model-tiers.test.sh` |
 | `shared/check-min-tier.sh [--skill N --tier T [--role R]]` | `min-tier` frontmatter values are tiers or role maps; with flags, exits 1 when the tier is below the skill's floor ([shared/pick-model.md](shared/pick-model.md)) | `shared/check-min-tier.test.sh`; `pick-model` pre-spawn check |
 | `shared/check-skill-catalog.sh` | Every `SKILL.md` name sits in one manifest class and one `CATALOG.md` row; manifest bundles name real skills and `shared/` rule files | git `pre-commit` when the script is executable (`repo/install-hooks.sh`) |
+| `shared/check-links.sh` | Relative markdown links under domain trees resolve | git `pre-commit` (`repo/install-hooks.sh`) |
+| `engineering/dead-code/scripts/dead-code_scan.sh [--root DIR] [--group ID]` | Zero dangling refs and zero dead code: unreachable, unused symbols, dangling refs (`dead-code_dangling-refs.sh`), test-only prod (`dead-code_test-only.sh`, `DEAD (prod-unreachable)` → migrate to test helpers), unused deps. Python unused deps: **deptry** (`pipdeptree` only prints the tree) | `dead-code` skill; review-code-quality; review-dependencies |
 | `repo/activate-ai.mjs <base>` | AI files and tests for `git diff <base>...HEAD`: rules, skills, checks, and paired tests from changed paths plus copies, the owning skill, and one hop of dependents. `full` when suite machinery changed; otherwise the rest of the suite stays off | `repo/run-all.sh --changed`, `review` step 1, `verify-change` |
 | `repo/install-self-skills.mjs [--check]` | One relative symlink per skill under `.agents/skills`, `.claude/skills`, and `.cursor/skills`, including a top-level skill and a skill nested inside a skill | `repo/install-self-skills.test.sh`; run it after adding a skill |
 | `repo/check-test-time.sh [TIMINGS]` | Suite time vs `repo/test-times.tsv`: total over max(5%, 2s), a file over baseline by max(20%, 1s), or a new file over 2s fails; hints a refresh when much faster. No arg runs `repo/run-all.sh --timings`. Refresh: `repo/run-all.sh --timings repo/test-times.tsv` | `watch-mr-pipeline`, `review-tests`; `verify-change` when `activate-ai.mjs` reports `full` |
@@ -91,6 +93,7 @@ The gate covers commit-like and push-like commands per the guard row. Not caught
 - Docs are current or historical: [docs-current-or-dated](shared/docs-current-or-dated.md); historical ids are a date file, `doc-<n>.md`, or a `YYYY-MM-DD` folder; `docs/plans/` stays editable
 - Doc format: AI-only plan docs may be Markdown; human-facing docs keep the repo's existing format ([doc-format](shared/doc-format.md))
 - Floors: [clean-code](shared/clean-code.md), [easy-to-change](shared/easy-to-change.md), [small-mrs](shared/small-mrs.md), [research-latest-main](shared/research-latest-main.md), [glossary-overloaded-terms](shared/glossary-overloaded-terms.md), [delegate-work](shared/delegate-work.md)
+- Zero dangling references and zero dead code: [dead-code](shared/dead-code.md)
 - A replacement deletes the replaced path; git history is the rollback: [delete-replaced](shared/delete-replaced.md)
 - A request to make a change runs align through monitor (`apirvwdm`): [change-pipeline](shared/change-pipeline.md). A named shorter chain runs instead. Hand off via [delegate-work](shared/delegate-work.md)
 - Train the AI like an intern when the user trains, names a step, or gives a workflow recording: [intern-train](shared/intern-train.md)

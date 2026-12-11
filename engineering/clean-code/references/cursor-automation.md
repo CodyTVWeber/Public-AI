@@ -42,7 +42,7 @@ Per repo, from its `docs/automation.md` section `clean-code`: `fix` or `report`.
 | 4 | Restated rule | A pointer file (agent file, rules index, folder agent file) or a rule file repeats a rule another file owns. One fact, one file |
 | 5 | Prose copies queryable fact | An id, count, status, version, or owner typed where a source exists |
 | 6 | Hard to change | One reason to change would edit two modules; a file with two jobs; a grab-bag `utils`, `helpers`, or `common` |
-| 7 | Dead or stale | A file or function with no caller; a doc nothing follows or links; a reference to a file, script, flag, or tool that is missing; a broken link; a tiny rule file that belongs in its topic file |
+| 7 | Dead or stale | Zero dangling references and zero dead code ([dead-code](../../../shared/dead-code.md)): unreachable code, unused symbols, dangling pointers (not orphans), test-only production (`DEAD (prod-unreachable)` → migrate to test helpers), unused deps. Run `dead-code_scan.sh`. A tiny rule file that belongs in its topic file |
 | 8 | Script findings | Errors from the repo's clean-code script over the area; duplicate-string findings |
 
 - Share by business or domain capability, never by technical structure. Lift to the nearest common parent `shared/` at the 3rd consumer (2nd for a business detail, or when the next edit would touch both). One consumer: leave it, remember the path.

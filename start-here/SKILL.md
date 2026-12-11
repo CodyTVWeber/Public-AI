@@ -32,6 +32,7 @@ Then run one skill.
 | Module shape is the question | `codebase-design` |
 | A change is hard, or one reason touches many files | `easy-to-change` |
 | Session had corrections, blocks, or lessons to keep | `learn` |
+| Dead code, unused symbols, dangling refs, unused deps | `dead-code` |
 | User trains the AI, names intern steps, or gives a workflow recording | `intern-train` |
 | Illustrated how-to PDF for a non-technical person | `explain-steps` |
 | User names a chain (`apir`, `pirvw`, `apirvwdm`) | That chain, unchanged |
