@@ -27,6 +27,7 @@ How a person finishes the job. Order of work: [ui](../ui/ui.md). Look and motion
 - **Show the options.** Recognition, not memory. The label stays visible. A placeholder is a hint, not the label
 - **The control sits by the thing it changes**
 - **Chunk** with headings. A rare path stays closed until asked
+- **Narrow first.** Compact header. Secondary controls in an expandable drawer so the canvas and hit targets get the vertical space
 - **A familiar control** for a familiar job. Invent one only when the platform has none
 - Put unavoidable complexity in the system: defaults, computed values, fewer questions. Do not ask for a fact the screen already holds
 - **Accept messy input** when it is unambiguous. Be strict about what is stored and shown
@@ -68,6 +69,7 @@ Also cover long text, a narrow width, and a reason when an action is unavailable
 - **Name, role, and a text alternative** on controls and on images that carry meaning
 - **Contrast:** text at least 4.5 to 1 against its background. Large text, and the boundary or icon that identifies a control, at least 3 to 1. Inactive controls and logos are exempt
 - **Hit area** at least 44 px on a side. 48 when the project follows Material. Space between neighbors so the areas do not overlap
+- `touch-action: manipulation` on controls; `none` on playable pads. Shell: `padding-bottom: env(safe-area-inset-bottom)`; `overscroll-behavior: none`
 - **Reduced motion:** honor the OS setting. The budget is in [ui-craft](../ui-craft/ui-craft.md). Meaning never depends on motion alone
 - Help sits beside the field, only where the job is unfamiliar, and lists the steps
 - Form, focus, ARIA, and copy details (`:focus-visible`, `inputmode`, `role="status"`, toggle labels): [interface-cheatsheet](../ui/references/interface-cheatsheet.md)
