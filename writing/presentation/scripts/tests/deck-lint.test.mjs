@@ -2,7 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { lintDeck } from "../deck-lint.mjs";
 
-const NAV = `<div id="notes"></div><script>
+const NAV = `<div id="notes"></div>
+<button aria-label="Previous slide"></button><button aria-label="Next slide"></button><script>
 document.addEventListener('keydown', () => {});
 document.getElementById('notes'); location.hash; document.documentElement.requestFullscreen(); s.dataset.notes;
 </script>`;
@@ -49,7 +50,22 @@ test("illustrative note counts as a source", () => {
 
 test("missing nav script and ids are flagged", () => {
   const html = `<section class="slide" data-notes="n"><h2>Hi</h2></section><script>document.getElementById('x')</script>`;
-  assert.deepEqual(rules(html).sort(), ["id-missing", "nav-missing", "nav-missing", "nav-missing", "nav-missing"]);
+  assert.deepEqual(rules(html).sort(), ["id-missing", "nav-buttons-missing", "nav-buttons-missing", "nav-missing", "nav-missing", "nav-missing", "nav-missing"]);
+});
+
+test("click listener on document is flagged", () => {
+  const html = deck(slide("<h2>Hi</h2>")).replace("</script>", "document.addEventListener('click', () => {});</script>");
+  assert.deepEqual(rules(html), ["click-advance"]);
+});
+
+test("click listener on a button is allowed", () => {
+  const html = deck(slide("<h2>Hi</h2>")).replace("</script>", "next.addEventListener('click', () => {});</script>");
+  assert.deepEqual(rules(html), []);
+});
+
+test("deck without prev and next buttons is flagged", () => {
+  const html = deck(slide("<h2>Hi</h2>")).replace(/<button[^>]*><\/button>/g, "");
+  assert.deepEqual(rules(html), ["nav-buttons-missing", "nav-buttons-missing"]);
 });
 
 test("deck with no slides is flagged", () => {
