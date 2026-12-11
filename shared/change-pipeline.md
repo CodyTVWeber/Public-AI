@@ -4,7 +4,7 @@ A request to make a change runs align through monitor. A shorter span runs only 
 
 | Work | Run |
 |---|---|
-| A change, including a small one | [apirvwdm](../development/chains/apirvwdm/SKILL.md): align, plan, implement, review, verify, watch, deploy, monitor |
+| A change, including a small one | [apirvwdm](../development/chains/apirvwdm/SKILL.md): align, plan, implement, review, verify, watch, deploy, monitor | (long name: [align-to-monitor](../development/chains/align-to-monitor/SKILL.md))
 | Outcome is still open | [discover](../development/plan/discover/SKILL.md) or [align](../development/plan/align/SKILL.md), then [apirvwdm](../development/chains/apirvwdm/SKILL.md) |
 | Needs a ticket and has none | [atpirvwdm](../development/chains/atpirvwdm/SKILL.md) |
 | User named a shorter chain | That chain. [pirvwdm](../development/chains/pirvwdm/SKILL.md) is plan, implement, review, verify, watch, deploy, monitor |

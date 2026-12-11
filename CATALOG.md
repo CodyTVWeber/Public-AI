@@ -9,6 +9,7 @@ Every skill in this pack, one class. Classes come from `repo/setup-repo/assets/s
 | `apir` | aliases | Align through review |
 | `apirvw` | aliases | Align through watch |
 | `apirvwdm` | core | Align through monitor. Default when asked to make a change |
+| `align-to-monitor` | aliases | Same chain as apirvwdm: align through monitor |
 | `apirw` | aliases | Align, plan, implement, review, watch |
 | `atpir` | aliases | Align, ticket, plan, implement, review |
 | `atpirvw` | aliases | Align, ticket, through watch |
