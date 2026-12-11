@@ -17,4 +17,4 @@ Read-only check of the change. A miss returns to Implement.
 | [review-proof](review-proof/SKILL.md) | The PR description proves the change |
 | [review-security](review-security/SKILL.md) | Auth, injection, secrets, crypto |
 | [review-tests](review-tests/SKILL.md) | Coverage and quality of tests |
-| [review-ui](review-ui/SKILL.md) | Design fidelity, accessibility, states |
+| [review-ui](review-ui/SKILL.md) | Design fidelity, accessibility, states, era and slop critics |

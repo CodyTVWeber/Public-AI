@@ -1,6 +1,6 @@
 ---
 name: verify-ui
-description: PR proof for a UI change plus a UI issue pass on the rendered screens, via the shared success predicate. Use when verify-change dispatches a UI diff before merge.
+description: PR proof for a UI change plus a UI issue pass on the rendered screens, including required era and anti-ai-slop critics, via the shared success predicate. Use when verify-change dispatches a UI diff before merge.
 ---
 
 # Verify UI
@@ -23,7 +23,7 @@ Render the changed screens, run the scripts, then judge what they cannot see. Pr
 
 1. `development/shared/ui/scripts/ui-capture.mjs <url>... --out <dir> --viewport <each plan viewport> --scheme both` from the project under test; `--wait-for <selector>` for async content (map, chart) so the shot is never a loading state. Exit 4 → print its install hint on the PR; skip the pass, never vendor Playwright
 2. Script findings stand as emitted ([deterministic-checks](../../../shared/deterministic-checks.md))
-3. AI judgment on the PNGs against the plan's **Design** section at its fidelity, [ui-interaction](../../shared/ui-interaction/ui-interaction.md), [ui-craft](../../shared/ui-craft/ui-craft.md), the [cheat sheet](../../shared/ui/references/interface-cheatsheet.md), and the design-system rule
+3. AI judgment on the PNGs against the plan's **Design** section at its fidelity, [ui-interaction](../../shared/ui-interaction/ui-interaction.md), [ui-craft](../../shared/ui-craft/ui-craft.md), the [cheat sheet](../../shared/ui/references/interface-cheatsheet.md), and the design-system rule. Required critics: [era](../../shared/ui/references/ui_era-critic.md) and [anti-ai-slop](../../shared/ui/references/ui_anti-ai-slop-critic.md). Skip either = bug
 4. PR gets a **UI issues** list (severity `bug` or `suggestion`). Never fix here. A `bug` → verify-round back to Implement ([verify-change](../verify-change/verify-change.md) Chain)
 
 Keep the PNGs: monitor-ui diffs PROD against them.
