@@ -16,15 +16,9 @@ Three questions, three files. The org picks the answer to the middle one.
 
 PR takes the **highest** tier it touches. Don't restate these files from memory. Don't let a plan, chat, or "ship it" override them.
 
-## Merge policy in one table
+## Merge policy
 
-| Profile | Approval |
-| --- | --- |
-| `conservative` (default) | Another person approves every change, every tier; high tier normally gets a second approval. Agents never merge on their own |
-| `balanced` | Low: a person merges. Medium: second person approves. High: designated owner only |
-| `yolo` | None. Agent merges |
-
-Repo declares it in `docs/rules/ai-merge-policy.md` (`Merge policy: <profile>`). No file, unknown value, or policy agent can't quote → `conservative`.
+Profile and approval table: `rules/merge-policy.md`. Repo declares it in `docs/rules/ai-merge-policy.md` (`Merge policy: <profile>`). No file, unknown value, or policy agent can't quote → `conservative`.
 
 Scripts live in `scripts/` next to this file; `scripts/classify-tier.sh --help` lists path globs. Their output is the lookup. Rule files stay the source of what each tier and profile mean.
 

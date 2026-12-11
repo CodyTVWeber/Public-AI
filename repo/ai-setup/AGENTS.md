@@ -22,7 +22,7 @@ Portable agent rules. This file is the source. `CLAUDE.md` and `GEMINI.md` only 
 
 ## Entry-point files
 
-[rules/agent-source.md](../../shared/agent-source.md): edit this file. `CLAUDE.md`, `GEMINI.md`, and any other vendor file only redirect here. Detailed rules live in `rules/` and load on demand.
+[rules/agent-source.md](../../shared/agent-source.md): edit this file. `CLAUDE.md`, `GEMINI.md`, and any other vendor file only redirect here. Detailed rules live under `shared/` and load on demand.
 
 ## Checks
 

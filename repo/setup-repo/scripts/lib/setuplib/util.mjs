@@ -92,16 +92,6 @@ export function fnmatch(name, pattern) {
   return new RegExp("^" + source + "$", "s").test(name);
 }
 
-export function readJson(file) {
-  const text = readText(file);
-  if (text === null) return null;
-  try {
-    return JSON.parse(text);
-  } catch {
-    return null;
-  }
-}
-
 export function isMain(url) {
   return process.argv[1] !== undefined && url === pathToFileURL(fs.realpathSync(process.argv[1])).href;
 }
