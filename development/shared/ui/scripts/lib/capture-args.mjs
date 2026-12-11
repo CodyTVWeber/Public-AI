@@ -1,4 +1,4 @@
-export const PRESETS = { mobile: [390, 844], tablet: [820, 1180], desktop: [1440, 900] };
+export const PRESETS = { mobile: [390, 844], tablet: [820, 1180], desktop: [1280, 800] };
 export const DEFAULT_VIEWPORTS = ["mobile", "desktop"];
 export const SCHEMES = { light: ["light"], dark: ["dark"], both: ["light", "dark"] };
 export const BROWSERS = ["chromium", "firefox", "webkit"];
