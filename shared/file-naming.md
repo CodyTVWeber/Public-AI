@@ -38,6 +38,7 @@ Fixed by convention or tooling; never renamed.
 | `package.json`, `composer.json`, `.gitignore`, `.github/workflows/*.yml` | Tooling |
 | `.mr-size`, `.func-size`, `.privacyallow`, `.languageexempt`, `.dboutcomeexempt` | Check scripts that read them |
 | `kinds.json` in a plan evidence folder | `verify-change` recipe |
+| `YYYY-MM-DD_slug.requirements.json` next to a dated plan | [strict-requirements](strict-requirements.md) sidecar |
 | `YYYY-MM-DD_slug` docs, plans, and folders | [docs-current-or-dated](docs-current-or-dated.md) |
 | `adr/YYYY-MM-DD-<slug>.md` | `align` ADR format |
 
