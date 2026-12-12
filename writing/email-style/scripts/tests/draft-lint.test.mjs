@@ -9,24 +9,24 @@ import { fileURLToPath } from "node:url";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const LINT = join(HERE, "..", "draft-lint.mjs");
 const PATH_SH = join(HERE, "..", "draft-path.sh");
-const CONFIG = { greeting: "Hi", closings: ["Thanks,"], signature: "Sender Name", phone: "x4455" };
+const CONFIG = {
+  greeting: "Hi",
+  closings: ["God bless,", "Thank you,", "Thank you very much,", "Sincerely,"],
+  signature: "Sender Name",
+  phone: "x4455",
+};
 
 const GOOD = [
   "**To:** Recipient",
-  "**Subject:** License renewal",
+  "**Subject:** License renewal: Seat count",
   "",
   "Hi Recipient,",
   "",
-  "Quick follow-up on the license renewal.",
+  "1. <u>**Seats:**</u> Please put the seat count in writing?",
   "",
-  "1. **Seats**",
-  "   - Please put the seat count in writing",
-  "     - Annual plan only",
+  "2. <u>**Schedule:**</u> Renew the week of the 14th?",
   "",
-  "2. **Schedule**",
-  "   - Renew the week of the 14th",
-  "",
-  "Thanks,",
+  "God bless,",
   "Sender Name",
   "x4455",
   "",
@@ -63,12 +63,12 @@ test("clean", () => {
 
 test("banned discussion variants", () => {
   for (const phrase of ["As briefly discussed", "As discussed in our earlier correspondence", "As discussed in our correspondence"]) {
-    assert.ok(lint(GOOD.replace("Quick", `${phrase}, quick`))[1].has("banned_phrase"));
+    assert.ok(lint(GOOD.replace("Hi Recipient,\n\n", `Hi Recipient,\n\n${phrase}, checking seats.\n\n`))[1].has("banned_phrase"));
   }
 });
 
 test("banned phrase and tz", () => {
-  const [code, rules] = lint(GOOD.replace("Quick follow-up", "Thanks so much. Call at 3pm EST. Quick follow-up"));
+  const [code, rules] = lint(GOOD.replace("Hi Recipient,\n\n", "Hi Recipient,\n\nThanks so much. Call at 3pm EST.\n\n"));
   assert.equal(code, 1);
   assert.ok(rules.has("banned_phrase") && rules.has("tz_label"));
 });
@@ -85,7 +85,7 @@ test("greeting from config", () => {
 });
 
 test("opening length", () => {
-  const text = GOOD.replace("Quick follow-up on the license renewal.", "One. Two. Three.");
+  const text = GOOD.replace("Hi Recipient,\n\n", "Hi Recipient,\n\nOne. Two. Three.\n\n");
   assert.ok(lint(text)[1].has("opening_over_2_sentences"));
 });
 
@@ -94,18 +94,24 @@ test("emoji", () => {
 });
 
 test("fenced lines ignored", () => {
-  const text = GOOD.replace("\nThanks,", "\n```\nhope you're well\n```\nThanks,");
+  const text = GOOD.replace("\nGod bless,", "\n```\nhope you're well\n```\nGod bless,");
   assert.deepEqual(lint(text), [0, new Set()]);
 });
 
 test("headers", () => {
-  assert.ok(lint(GOOD.replace("**Subject:** License renewal\n", ""))[1].has("header_missing:subject"));
+  assert.ok(lint(GOOD.replace("**Subject:** License renewal: Seat count\n", ""))[1].has("header_missing:subject"));
 });
 
 test("closing signature phone", () => {
-  assert.ok(lint(GOOD.replace("Thanks,", "Regards,"))[1].has("closing_missing"));
+  assert.ok(lint(GOOD.replace("God bless,", "Regards,"))[1].has("closing_missing"));
   assert.ok(lint(GOOD.replace("x4455", ""))[1].has("phone_missing"));
   assert.ok(lint(GOOD.replace("Sender Name", "Someone"))[1].has("signature_missing"));
+});
+
+test("sign-off ladder", () => {
+  for (const close of ["Thank you,", "Thank you very much,", "Sincerely,"]) {
+    assert.equal(lint(GOOD.replace("God bless,", close))[0], 0);
+  }
 });
 
 test("skip", () => {
@@ -115,7 +121,7 @@ test("skip", () => {
 test("closing differs per config", () => {
   const path = join(tmp, "other.json");
   writeFileSync(path, JSON.stringify({ closings: ["Regards,"] }));
-  assert.equal(runLint(GOOD.replace("Thanks,", "Regards,"), "--config", path).status, 0);
+  assert.equal(runLint(GOOD.replace("God bless,", "Regards,"), "--config", path).status, 0);
   assert.match(runLint(GOOD, "--config", path).stdout, /closing_missing/);
 });
 
@@ -132,7 +138,7 @@ test("output profile opening length", () => {
 });
 
 test("missing config skips personal checks", () => {
-  const text = GOOD.replace("Thanks,\nSender Name\nx4455\n", "");
+  const text = GOOD.replace("God bless,\nSender Name\nx4455\n", "");
   const r = runLint(text, "--config", join(tmp, "none.json"));
   assert.equal(r.status, 0);
   assert.match(r.stderr, /skipped/);
