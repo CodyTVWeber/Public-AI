@@ -40,6 +40,7 @@ Default: one worker per role the plan names (`feature`; plus `atdd` / `script` w
 6. Stack of PRs: one worker per PR for conflicts and verify; watch starts per MR once it verifies. Brief: "you are the one worker for this PR; do the whole job; do not ask for a further split". Resume that same worker for the PR.
 
 Host cannot spawn → `development/chains/plan-implement-review/scripts/run-implementer.sh`. Still not inline.
+This run is the only agent (cloud, no spawn API, and that script cannot start a worker) → this agent is the worker: skip Spawn, run §0 onward covering every named role.
 
 Tiny lead writes stay in [delegate-work](../../../shared/delegate-work.md). They are not this skill.
 

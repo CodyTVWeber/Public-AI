@@ -2,6 +2,7 @@
 set -uo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$here/../../../../../repo/test-lib.sh"
+skip_unless_cli capture-before-after nc || { report_skip; exit 0; }
 new_tmp
 
 tool="$here/../verify-change_capture-before-after.sh"
