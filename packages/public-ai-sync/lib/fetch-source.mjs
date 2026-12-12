@@ -4,6 +4,7 @@ import { spawnSync } from "node:child_process";
 import { SyncError } from "./errors.mjs";
 import { copyTree, listFiles, materializeSkillFiles, rmIfExists } from "./fs-util.mjs";
 import { projectMissingPath } from "./project.mjs";
+import { SKILL_LINK_ROOTS } from "./vendors.mjs";
 
 const CLONE_DEPTH = "1";
 
@@ -16,12 +17,13 @@ export function materializeSource(job) {
 
 function fillStaging(job) {
   if (isLocalDir(job.cfg.source)) {
-    copyListedPaths({ from: job.cfg.source, to: job.staging, paths: job.cfg.paths });
+    copyListedPaths({ from: job.cfg.source, to: job.staging, paths: job.cfg.paths, vendors: job.cfg.vendors });
   } else {
     rmIfExists(job.gitDir);
     cloneGit({ source: job.cfg.source, ref: job.cfg.ref, dest: job.gitDir });
-    copyListedPaths({ from: job.gitDir, to: job.staging, paths: job.cfg.paths });
+    copyListedPaths({ from: job.gitDir, to: job.staging, paths: job.cfg.paths, vendors: job.cfg.vendors });
   }
+  stripSkillLinkRoots(job.staging);
   materializeSkillFiles(job.staging);
 }
 
@@ -49,7 +51,7 @@ function cloneMessage(result, source) {
 
 function copyListedPaths(spec) {
   mkdirSync(spec.to, { recursive: true });
-  for (const rel of spec.paths) copyOnePath({ from: spec.from, to: spec.to, rel });
+  for (const rel of spec.paths) copyOnePath({ from: spec.from, to: spec.to, rel, vendors: spec.vendors });
 }
 
 function copyOnePath(spec) {
@@ -59,7 +61,11 @@ function copyOnePath(spec) {
     copyTree(src, dest);
     return;
   }
-  projectMissingPath(spec.from, spec.to, spec.rel);
+  projectMissingPath(spec);
+}
+
+function stripSkillLinkRoots(staging) {
+  for (const rel of SKILL_LINK_ROOTS) rmIfExists(join(staging, rel));
 }
 
 function assertNonEmpty(dir) {

@@ -5,7 +5,7 @@ import { GROUPS, PROJECT_DIR } from "./hookspec.mjs";
 import { gitPath, LOCAL_NOTE_RELATIVE } from "./record.mjs";
 import { Repo } from "./repo.mjs";
 import { isExecutable, isFile, run } from "./util.mjs";
-import { CLAUDE_LINK, CLAUDE_RULES, CLAUDE_SKILLS, RULES_DIR, SKILLS_DIR } from "./layout.mjs";
+import { AGENTS_SKILLS, CLAUDE_LINK, CLAUDE_RULES, CLAUDE_SKILLS, CURSOR_SKILLS, RULES_DIR, SKILLS_DIR } from "./layout.mjs";
 import { legacyFindings } from "./legacy.mjs";
 import { CORE_SCRIPTS, fileHas, isLocal, loadManifest, result, settingsFile } from "./verify_common.mjs";
 import { checkDrift, checkLocalClean, driftOf } from "./verify_drift.mjs";
@@ -128,12 +128,20 @@ function isLink(file) {
 function checkSkills(root, manifest) {
   const base = path.join(root, SKILLS_DIR);
   const links = fs.existsSync(base) ? fs.readdirSync(base).sort().map((name) => path.join(base, name)) : [];
-  const dangling = links.filter((link) => isLink(link) && !fs.existsSync(link)).map((link) => path.basename(link));
+  const dangling = [...danglingIn(base), ...danglingIn(path.join(root, AGENTS_SKILLS)), ...danglingIn(path.join(root, CURSOR_SKILLS))];
   if (dangling.length) return result(SKILLS, "fail", "dangling skill links: " + dangling.join(", "));
   if (manifest && manifest.features.includes(SKILLS) && !links.length) {
     return result(SKILLS, "fail", "skills are in the install record but " + SKILLS_DIR + " is empty");
   }
   return result(SKILLS, links.length ? "pass" : "skip", links.length + " skill links resolve");
+}
+
+function danglingIn(dir) {
+  if (!fs.existsSync(dir)) return [];
+  return fs.readdirSync(dir).filter((name) => {
+    const link = path.join(dir, name);
+    return isLink(link) && !fs.existsSync(link);
+  });
 }
 
 function claudeLinkProblems(root, manifest) {

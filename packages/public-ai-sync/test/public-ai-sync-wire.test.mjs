@@ -152,6 +152,7 @@ test("second sync removes a boot link omitted from paths", () => {
     assertIgnored(root, "skills");
     const narrower = loadConfig(baseEnv(root, {
       PUBLIC_AI_SYNC_PATHS: `AGENTS.md,rules,scripts,${CLAUDE_DIR}`,
+      PUBLIC_AI_SYNC_STRICT_PATHS: "1",
     }));
     assert.equal(sync(narrower), 0);
     assert.throws(() => lstatSync(join(root, "skills")), { code: "ENOENT" });
@@ -173,11 +174,14 @@ test("dotted and trailing-slash paths still wire", () => {
     gitInit(root);
     const cfg = loadConfig(baseEnv(root, {
       PUBLIC_AI_SYNC_PATHS: "./rules,shared/,foo/../AGENTS.md,../escape",
+      PUBLIC_AI_SYNC_STRICT_PATHS: "1",
     }));
     assert.deepEqual(cfg.paths, ["rules", "shared", "AGENTS.md"]);
     assert.equal(sync(cfg), 0);
     assert.equal(lstatSync(join(root, "rules")).isSymbolicLink(), true);
     assert.equal(lstatSync(join(root, "shared")).isSymbolicLink(), true);
+    assert.equal(existsSync(join(root, "CLAUDE.md")), false);
+    assert.equal(existsSync(join(root, "GEMINI.md")), false);
     assertIgnored(root, "rules");
     assertIgnored(root, "shared");
   } finally {
@@ -207,11 +211,13 @@ test("second sync drops a custom owned link", () => {
     writeFileSync(join(root, "ai-source", "custom"), "custom-v1\n");
     const withCustom = loadConfig(baseEnv(root, {
       PUBLIC_AI_SYNC_PATHS: "AGENTS.md,custom",
+      PUBLIC_AI_SYNC_STRICT_PATHS: "1",
     }));
     assert.equal(sync(withCustom), 0);
     assert.equal(lstatSync(join(root, "custom")).isSymbolicLink(), true);
     const onlyAgents = loadConfig(baseEnv(root, {
       PUBLIC_AI_SYNC_PATHS: "AGENTS.md",
+      PUBLIC_AI_SYNC_STRICT_PATHS: "1",
     }));
     assert.equal(sync(onlyAgents), 0);
     assert.throws(() => lstatSync(join(root, "custom")), { code: "ENOENT" });
@@ -227,11 +233,13 @@ test("second sync drops a nested custom owned link", () => {
     writeTree(join(root, "ai-source"), { "docs/extra.md": "extra\n" });
     const withDocs = loadConfig(baseEnv(root, {
       PUBLIC_AI_SYNC_PATHS: "AGENTS.md,docs/extra.md",
+      PUBLIC_AI_SYNC_STRICT_PATHS: "1",
     }));
     assert.equal(sync(withDocs), 0);
     assert.equal(lstatSync(join(root, "docs", "extra.md")).isSymbolicLink(), true);
     const onlyAgents = loadConfig(baseEnv(root, {
       PUBLIC_AI_SYNC_PATHS: "AGENTS.md",
+      PUBLIC_AI_SYNC_STRICT_PATHS: "1",
     }));
     assert.equal(sync(onlyAgents), 0);
     assert.throws(() => lstatSync(join(root, "docs", "extra.md")), { code: "ENOENT" });

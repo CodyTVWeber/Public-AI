@@ -9,6 +9,7 @@ import {
 } from "node:fs";
 import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { canonicalRel } from "./config.mjs";
+import { SKILL_LINK_ROOTS } from "./vendors.mjs";
 
 const SKIP_NAMES = new Set(["node_modules", ".git", ".public-ai"]);
 const WIRED_NAME = ".wired";
@@ -78,6 +79,7 @@ function candidateRels(job) {
     ...job.cfg.paths,
     ...rootLinkRels(job.cfg),
     ...mergeOwnedRels(job.cfg),
+    ...skillOwnedRels(job.cfg),
     ...(job.previous || []),
   ];
 }
@@ -109,6 +111,10 @@ function ownedRootRel(cfg, name) {
 
 function mergeOwnedRels(cfg) {
   return cfg.mergeTops.flatMap((top) => ownedRelsUnder(cfg.root, top));
+}
+
+function skillOwnedRels(cfg) {
+  return SKILL_LINK_ROOTS.flatMap((root) => ownedRelsUnder(cfg.root, root));
 }
 
 function ownedRelsUnder(root, top) {

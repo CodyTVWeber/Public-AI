@@ -39,8 +39,8 @@ export function detectAgentFiles(repo) {
     claude_md: { present: repo.has(CLAUDE_MD), pointer_to_agents: Boolean(claudeMd) && isPointer(claudeMd) },
     agents_md: repo.has("AGENTS.md"),
     rules: [...repo.match(".ai/rules/*.md"), ...repo.match(".claude/rules/*.md")].sort(),
-    skills_dir: repo.has(".ai/skills") || repo.has(".claude/skills"),
-    skills_linked: repo.files.filter((name) => name.startsWith(".ai/skills/") || name.startsWith(".claude/skills/")).sort(),
+    skills_dir: repo.has(".ai/skills") || repo.has(".claude/skills") || repo.has(".agents/skills") || repo.has(".cursor/skills"),
+    skills_linked: repo.files.filter((name) => name.startsWith(".ai/skills/") || name.startsWith(".claude/skills/") || name.startsWith(".agents/skills/") || name.startsWith(".cursor/skills/")).sort(),
     comment_rules: docCommentRules(repo, ["AGENTS.md", CLAUDE_MD]),
   };
 }

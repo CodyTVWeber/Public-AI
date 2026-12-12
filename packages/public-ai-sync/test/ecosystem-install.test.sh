@@ -48,13 +48,20 @@ scratch_repo() {
 }
 
 assert_happy_sync() {
-  local repo="$1" label="$2"
+  local repo="$1" label="$2" dir
   assert_eq "$label sample.md" "$sample_fixture" "$(cat "$repo/.public-ai/rules/sample.md")"
   [ -f "$repo/.public-ai/skills/demo/SKILL.md" ] && ok || bad "$label skills missing"
   [ -L "$repo/rules" ] && ok || bad "$label rules not a link"
   [ -L "$repo/skills" ] && ok || bad "$label skills not a link"
   assert_eq "$label rules link" ".public-ai/rules" "$(readlink "$repo/rules")"
   assert_eq "$label skills link" ".public-ai/skills" "$(readlink "$repo/skills")"
+  [ -L "$repo/AGENTS.md" ] && ok || bad "$label AGENTS.md not a link"
+  [ -L "$repo/CLAUDE.md" ] && ok || bad "$label CLAUDE.md not a link"
+  [ -L "$repo/GEMINI.md" ] && ok || bad "$label GEMINI.md not a link"
+  for dir in .agents/skills .claude/skills .cursor/skills; do
+    [ -L "$repo/$dir/demo" ] && ok || bad "$label $dir/demo not a link"
+    [ -f "$repo/$dir/demo/SKILL.md" ] && ok || bad "$label $dir/demo SKILL.md dangles"
+  done
 }
 
 assert_critical_sync() {

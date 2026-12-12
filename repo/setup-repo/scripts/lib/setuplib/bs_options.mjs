@@ -36,7 +36,7 @@ Drift: .ai/guardrails.json (local: .git/info/local-guardrails.json) records the 
   installed file; --upgrade re-applies only files changed upstream and keeps locally modified ones unless --force.
 Features for --with and --without: rules, git-hooks, agent-hooks, post-git-hook, agents-doc, skills, ci, ai-risk,
   pr-template, approval-gate, privacy, research-ref, claude-link (the .claude/rules and .claude/skills links; Claude Code reads
-  those paths, other agents read .ai/rules and .ai/skills), ui-lists (.ai/ui/branding.json and design-systems.json,
+  those paths; .agents/skills and .cursor/skills link whenever skills are on), ui-lists (.ai/ui/branding.json and design-systems.json,
   each with one generic default entry).
 Plan step: {id, action: create|merge|skip|manual, path, reason}. Idempotent: a second --apply changes nothing.
 Existing differing files are kept unless --force. --apply on a dirty working tree needs --yes.

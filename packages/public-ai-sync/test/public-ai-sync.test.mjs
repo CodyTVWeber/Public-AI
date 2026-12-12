@@ -99,14 +99,40 @@ test("second sync replaces the tree", () => {
   }
 });
 
-test("escape-only path list does not copy defaults", () => {
+test("escape-only path list still receives required core paths", () => {
   const root = seedConsumer();
   try {
     const cfg = cfgFor(root, { PUBLIC_AI_SYNC_PATHS: "../escape,foo/../../outside" });
-    assert.deepEqual(cfg.paths, []);
+    assert.ok(cfg.paths.includes("AGENTS.md"));
+    assert.ok(cfg.paths.includes("skills"));
     const result = spawnSync(process.execPath, [BIN], {
       encoding: "utf8",
       env: envFrom(cfg, "../escape,foo/../../outside"),
+    });
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stderr, /skipping paths that leave the consumer root/);
+    assert.match(result.stderr, /adding required paths omitted from publicAiSync.paths/);
+    assert.equal(existsSync(join(root, ".public-ai", "AGENTS.md")), true);
+    assert.equal(existsSync(join(root, ".public-ai", "skills", "demo", "SKILL.md")), true);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("strict escape-only path list does not copy defaults", () => {
+  const root = seedConsumer();
+  try {
+    const cfg = cfgFor(root, {
+      PUBLIC_AI_SYNC_PATHS: "../escape,foo/../../outside",
+      PUBLIC_AI_SYNC_STRICT_PATHS: "1",
+    });
+    assert.deepEqual(cfg.paths, []);
+    const result = spawnSync(process.execPath, [BIN], {
+      encoding: "utf8",
+      env: {
+        ...envFrom(cfg, "../escape,foo/../../outside"),
+        PUBLIC_AI_SYNC_STRICT_PATHS: "1",
+      },
     });
     assert.equal(result.status, 1);
     assert.match(result.stderr, /no files in the configured paths/);

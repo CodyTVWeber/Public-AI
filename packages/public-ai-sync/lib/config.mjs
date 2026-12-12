@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { isAbsolute, join, posix } from "node:path";
 import {
   DEFAULT_NEUTRAL_DIR,
+  corePathsFor,
   defaultPathsFor,
   mergeTopsFor,
   neutralLinkDirs,
@@ -19,20 +20,24 @@ export function loadConfig(env = process.env) {
   const root = consumerRoot(env);
   const pkg = readPkg(join(root, "package.json"));
   const field = objectField(pkg[FIELD]);
-  const source = env.PUBLIC_AI_SYNC_SOURCE || field.source || DEFAULT_SOURCE;
-  const targetRel = canonicalRel(env.PUBLIC_AI_SYNC_TARGET || field.target || DEFAULT_TARGET)
+  return configOf({ env, root, pkg, field, agent: agentConfig(env, field) });
+}
+
+function configOf(parts) {
+  const strict = strictPathsOn(parts.env, parts.field);
+  const targetRel = canonicalRel(parts.env.PUBLIC_AI_SYNC_TARGET || parts.field.target || DEFAULT_TARGET)
     || DEFAULT_TARGET;
-  const agent = agentConfig(env, field);
   return {
-    skip: envFlag(env.PUBLIC_AI_SYNC_SKIP) || skipSelf(root, pkg),
-    skipHooks: envFlag(env.PUBLIC_AI_SYNC_SKIP_HOOKS),
-    root,
-    source: resolveSource(root, source),
-    ref: env.PUBLIC_AI_SYNC_REF || field.ref || DEFAULT_REF,
-    paths: listedPaths(env, field, agent.defaultPaths),
-    ...agent,
+    skip: envFlag(parts.env.PUBLIC_AI_SYNC_SKIP) || skipSelf(parts.root, parts.pkg),
+    skipHooks: envFlag(parts.env.PUBLIC_AI_SYNC_SKIP_HOOKS),
+    strictPaths: strict,
+    root: parts.root,
+    source: resolveSource(parts.root, parts.env.PUBLIC_AI_SYNC_SOURCE || parts.field.source || DEFAULT_SOURCE),
+    ref: parts.env.PUBLIC_AI_SYNC_REF || parts.field.ref || DEFAULT_REF,
+    paths: listedPaths(parts.env, parts.field, parts.agent),
+    ...parts.agent,
     targetRel,
-    target: join(root, targetRel),
+    target: join(parts.root, targetRel),
   };
 }
 
@@ -47,22 +52,71 @@ export function canonicalRel(rel) {
 function agentConfig(env, field) {
   const neutralDir = canonicalRel(env.PUBLIC_AI_SYNC_NEUTRAL_DIR || field.neutralDir || "")
     || DEFAULT_NEUTRAL_DIR;
-  const vendors = resolveVendors(parseVendorRows(env.PUBLIC_AI_SYNC_VENDORS || field.vendors));
+  const vendors = loadVendors(env, field);
   return {
     vendors,
     neutralDir,
+    corePaths: corePathsFor(vendors),
     defaultPaths: defaultPathsFor(vendors, neutralDir),
     mergeTops: mergeTopsFor(vendors, neutralDir),
     neutralLinks: neutralLinkDirs(vendors, neutralDir),
   };
 }
 
-function listedPaths(env, field, defaults) {
+function loadVendors(env, field) {
+  if (vendorsOff(env, field)) return [];
+  return resolveVendors(parseVendorRows(env.PUBLIC_AI_SYNC_VENDORS || field.vendors));
+}
+
+function vendorsOff(env, field) {
+  if (offFlag(env.PUBLIC_AI_SYNC_VENDORS)) return true;
+  return field.vendors === false;
+}
+
+function listedPaths(env, field, agent) {
+  const explicit = explicitRels(env, field);
+  if (explicit === null) return uniqueRels(agent.defaultPaths);
+  warnEscaped(explicit);
+  if (strictPathsOn(env, field)) return uniqueRels(explicit);
+  return mergeRequired(explicit, agent.corePaths);
+}
+
+function explicitRels(env, field) {
   const fromEnv = splitRaw(env.PUBLIC_AI_SYNC_PATHS);
-  if (fromEnv) return uniqueRels(fromEnv);
-  const fromField = arrayPaths(field.paths);
-  if (fromField) return uniqueRels(fromField);
-  return uniqueRels(defaults);
+  if (fromEnv) return fromEnv;
+  return arrayPaths(field.paths);
+}
+
+function mergeRequired(explicit, core) {
+  const merged = uniqueRels([...core, ...explicit]);
+  warnAdded(uniqueRels(explicit), merged);
+  return merged;
+}
+
+function warnAdded(listed, merged) {
+  const added = merged.filter((rel) => !listed.includes(rel));
+  if (!added.length) return;
+  process.stderr.write(
+    `public-ai-sync: adding required paths omitted from publicAiSync.paths: ${added.join(", ")}\n`,
+  );
+}
+
+function warnEscaped(raw) {
+  const skipped = raw.filter((item) => !collapseRel(item));
+  if (!skipped.length) return;
+  process.stderr.write(
+    `public-ai-sync: skipping paths that leave the consumer root: ${skipped.join(", ")}\n`,
+  );
+}
+
+function strictPathsOn(env, field) {
+  return envFlag(env.PUBLIC_AI_SYNC_STRICT_PATHS) || field.strictPaths === true;
+}
+
+function offFlag(value) {
+  if (value == null || value === "") return false;
+  const normalized = String(value).toLowerCase();
+  return normalized === "false" || normalized === "0" || normalized === "no";
 }
 
 function splitRaw(raw) {

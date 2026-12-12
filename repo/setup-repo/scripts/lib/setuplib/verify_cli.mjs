@@ -17,7 +17,7 @@ without it, infers from what exists.
   hook-scripts  every registered $CLAUDE_PROJECT_DIR script exists and is executable
   analyzer      a seeded file with a comment exits 1, then 0 once clean (runs in a temp repo)
   post-git      post-git-check.sh stays silent on a non-git command
-  skills        .ai/skills links resolve
+  skills        .ai/skills, .agents/skills, and .cursor/skills links resolve
   claude-link   .claude/rules and .claude/skills links resolve to .ai when claude-link was installed
   ci            the guardrails job file exists when ci was installed
   agents-doc    the AI guardrails section exists when agents-doc was installed (local: .git/info/local-guardrails.md)

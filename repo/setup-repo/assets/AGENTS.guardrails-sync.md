@@ -11,7 +11,7 @@ A request to make a change runs align, plan, implement, review, verify, watch, d
 - Analyzer, size gate, and git-command scanner: `repo/setup-repo/assets/scripts/`
 - Docs lint: `shared/lint-docs.sh`
 - DB outcome tests: `shared/check-db-outcome.sh`
-- Git hooks: Husky keeps `.husky/` (sync skips `install-hooks.sh` when `.husky/` or `core.hooksPath` is set). Consumer without Husky: `repo/install-hooks.sh` writes privacy, language, skill-catalog, and size hooks
+- Git hooks: Husky keeps `.husky/` (sync writes a marked block in `.husky/pre-commit` and `.husky/pre-push`; skip with `PUBLIC_AI_SYNC_SKIP_HOOKS=1`). Consumer without Husky: `repo/install-hooks.sh` writes privacy, language, skill-catalog, and size hooks
 - Agent hooks follow the vendor settings file (Claude: `.claude/settings.json`) when it is a pack link; a real settings file stays
 - CI: `.github/workflows/ai-guardrails.yml` from `repo/setup-repo/assets/ci/github-ai-guardrails-npm.yml`
 
@@ -34,7 +34,7 @@ A request to make a change runs align, plan, implement, review, verify, watch, d
 
 ### Skills
 
-Pack skills: gitignored `skills/`. Product skills: `.ai/skills/` (real files stay)
+Pack skills: gitignored `skills/`, with per-skill links at `.agents/skills/`, `.claude/skills/`, and `.cursor/skills/`. Product skills: `.ai/skills/` (real files stay)
 
 ### Re-run
 

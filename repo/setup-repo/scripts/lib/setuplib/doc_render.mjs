@@ -48,7 +48,7 @@ function installedBlock(ctx) {
 
 function skillsBlock(ctx) {
   if (!ctx.on("skills")) return "No skills linked.";
-  return "Skills are symlinks `.ai/skills/<name>` (linked from `.claude/skills/<name>` for Claude Code; local, one `.git/info/exclude` entry per link) into a Public-AI clone at "
+  return "Skills are symlinks `.ai/skills/<name>` (linked from `.agents/skills/<name>`, `.cursor/skills/<name>`, and `.claude/skills/<name>` for Claude Code; local, one `.git/info/exclude` entry per link) into a Public-AI clone at "
     + "`$PUBLIC_AI_DIR`; set `" + ctx.options.skills + "`. Relink: `" + PUBLIC_AI_VAR + "link-skills.sh . --skills "
     + ctx.options.skills + "`.";
 }

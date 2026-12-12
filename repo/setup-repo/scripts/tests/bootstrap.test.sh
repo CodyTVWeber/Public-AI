@@ -84,6 +84,8 @@ assert_not_contains "no directory-wide exclude hides team skills" "$(cat "$a/.gi
 assert_contains "links stay local" "$(cat "$a/.git/info/exclude")" ".ai/skills/"
 assert_eq "claude rules link" "../.ai/rules" "$(readlink "$a/.claude/rules")"
 assert_eq "claude skill link goes through .ai" "../../.ai/skills/review" "$(readlink "$a/.claude/skills/review")"
+assert_eq "agents skill link goes through .ai" "../../.ai/skills/review" "$(readlink "$a/.agents/skills/review")"
+assert_eq "cursor skill link goes through .ai" "../../.ai/skills/review" "$(readlink "$a/.cursor/skills/review")"
 assert_contains "record names the link feature" "$(jq -r '.features | join(",")' "$a/.ai/guardrails.json")" "claude-link"
 assert_eq "settings registers the git check" "true" "$(jq -r '[.hooks.PostToolUse[] | select(.matcher == "Bash") | .hooks[].command] | any(endswith("post-git-check.sh"))' "$a/.claude/settings.json")"
 assert_eq "agents section once" "1" "$(grep -c 'ai-guardrails:begin' "$a/AGENTS.md")"
@@ -140,6 +142,7 @@ nl="$TMPROOT/nolink"; go_bare "$nl"
 "$BOOTSTRAP" "$nl" --apply --yes --skills-from "$clone" --without claude-link >/dev/null 2>&1; assert_rc "without claude-link applies" 0 $?
 [ -e "$nl/.claude/rules" ] || [ -e "$nl/.claude/skills" ] && bad "without claude-link writes no .claude links" || ok
 [ -f "$nl/.ai/rules/clean-code.md" ] && [ -L "$nl/.ai/skills/review" ] && ok || bad "without claude-link keeps the neutral install"
+[ -L "$nl/.agents/skills/review" ] && [ -L "$nl/.cursor/skills/review" ] && ok || bad "without claude-link still wires agents and cursor skills"
 }
 par nolink g_nolink
 

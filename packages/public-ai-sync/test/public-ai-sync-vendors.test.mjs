@@ -96,11 +96,38 @@ test("invalid vendor rows are ignored", () => {
   }
 });
 
-test("explicit paths ignore vendor rows", () => {
+test("explicit paths still receive required core and vendor rows", () => {
   const root = seed({ publicAiSync: { vendors: [ACME] } });
   try {
     const cfg = cfgOf(root, { PUBLIC_AI_SYNC_PATHS: "rules,AGENTS.md" });
+    for (const rel of ["rules", "AGENTS.md", "skills", "shared", "repo", "understand", "CLAUDE.md", "GEMINI.md", ".claude", "ACME.md"]) {
+      assert.ok(cfg.paths.includes(rel), rel);
+    }
+  } finally {
+    cleanup(root);
+  }
+});
+
+test("strict paths ignore vendor rows", () => {
+  const root = seed({ publicAiSync: { vendors: [ACME] } });
+  try {
+    const cfg = cfgOf(root, { PUBLIC_AI_SYNC_PATHS: "rules,AGENTS.md", PUBLIC_AI_SYNC_STRICT_PATHS: "1" });
     assert.deepEqual(cfg.paths, ["rules", "AGENTS.md"]);
+  } finally {
+    cleanup(root);
+  }
+});
+
+test("vendors false omits vendor entry files", () => {
+  const root = seed({ publicAiSync: { vendors: false } });
+  try {
+    const cfg = cfgOf(root);
+    assert.equal(cfg.paths.includes("CLAUDE.md"), false);
+    assert.equal(cfg.paths.includes("GEMINI.md"), false);
+    assert.equal(cfg.paths.includes(".claude"), false);
+    assert.ok(cfg.paths.includes("AGENTS.md"));
+    assert.ok(cfg.paths.includes("shared"));
+    assert.ok(cfg.paths.includes("repo"));
   } finally {
     cleanup(root);
   }
@@ -166,7 +193,7 @@ test("the neutral link is dropped when the neutral dir is no longer wired", () =
     writeTree(join(root, "ai-source"), { ".ai/rules/sample.md": "rule\n", "AGENTS.md": "a\n" });
     assert.equal(sync(cfgOf(root, { PUBLIC_AI_SYNC_NEUTRAL_DIR: ".ai" })), 0);
     assert.equal(existsSync(join(root, ".claude")), true);
-    const narrower = cfgOf(root, { PUBLIC_AI_SYNC_PATHS: "AGENTS.md" });
+    const narrower = cfgOf(root, { PUBLIC_AI_SYNC_PATHS: "AGENTS.md", PUBLIC_AI_SYNC_STRICT_PATHS: "1" });
     assert.equal(sync(narrower), 0);
     assert.equal(existsSync(join(root, ".claude")), false);
   } finally {
