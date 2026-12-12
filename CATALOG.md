@@ -9,6 +9,7 @@ Every skill in this pack, one class. Classes come from `repo/setup-repo/assets/s
 | `apir` | aliases | Align through review |
 | `apirvw` | aliases | Align through watch |
 | `apirvwdm` | core | Align through monitor. Default when asked to make a change |
+| `align-to-monitor` | aliases | Same chain as apirvwdm: align through monitor |
 | `apirw` | aliases | Align, plan, implement, review, watch |
 | `atpir` | aliases | Align, ticket, plan, implement, review |
 | `atpirvw` | aliases | Align, ticket, through watch |
@@ -21,6 +22,7 @@ Every skill in this pack, one class. Classes come from `repo/setup-repo/assets/s
 | `code-review` | aliases | Strict maintainability review |
 | `codebase-design` | design | Depth, seam, and interface |
 | `context-reuse` | experimental | Opt-in session memory |
+| `contract-review` | other | A 10-lens review of a fixed-fee engineering contract packet |
 | `deploy` | support | Watch a merged change reach PROD, read-only |
 | `diagnosing-bugs` | design | A gated loop for a bug that will not stay reproduced |
 | `discover` | other | Continuous discovery: outcome, opportunity tree, tests, one bet |
@@ -72,7 +74,7 @@ Every skill in this pack, one class. Classes come from `repo/setup-repo/assets/s
 | `review-proof` | support | The PR description proves the change |
 | `review-security` | support | Auth, injection, secrets, crypto |
 | `review-tests` | support | Coverage and quality of tests |
-| `review-ui` | support | Design fidelity, accessibility, states |
+| `review-ui` | support | Design fidelity, accessibility, states, era and slop critics |
 | `review-watch` | aliases | Review, then watch the PR |
 | `rw` | aliases | Review, then watch the PR |
 | `scout` | other | Parallel search, then one answer |

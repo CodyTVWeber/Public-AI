@@ -5,6 +5,7 @@ Read-only check of the change. A miss returns to Implement.
 | Skill | Does |
 |---|---|
 | [code-review](code-review/SKILL.md) | Strict maintainability review |
+| [contract-review](contract-review/SKILL.md) | Fixed-fee engineering contract packet, 10 lenses |
 | [review](review/SKILL.md) | Read-only multi-stage review of a branch |
 | [review-code-quality](review-code-quality/SKILL.md) | Clean-code floor and docs rules |
 | [review-concurrency](review-concurrency/SKILL.md) | Races, retries, caches, unbounded work |
@@ -17,4 +18,4 @@ Read-only check of the change. A miss returns to Implement.
 | [review-proof](review-proof/SKILL.md) | The PR description proves the change |
 | [review-security](review-security/SKILL.md) | Auth, injection, secrets, crypto |
 | [review-tests](review-tests/SKILL.md) | Coverage and quality of tests |
-| [review-ui](review-ui/SKILL.md) | Design fidelity, accessibility, states |
+| [review-ui](review-ui/SKILL.md) | Design fidelity, accessibility, states, era and slop critics |

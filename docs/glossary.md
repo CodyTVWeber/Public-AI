@@ -71,6 +71,15 @@ Misleading names: **teaching-mode** for intern steps, or intern-train when the u
 
 Misleading names: **opportunity** for a discover-tree node when the payload is a learn record, or the reverse.
 
+## Review
+
+| Scope | Means |
+|---|---|
+| This pack, `review` | Read-only multi-stage check of a code change |
+| This pack, `contract-review` | Read-only 10-lens check of a fixed-fee engineering contract packet |
+
+Misleading names: **review** for a contract packet, or **contract-review** for a code diff.
+
 ## Recreate
 
 | Scope | Means |

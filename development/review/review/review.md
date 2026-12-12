@@ -27,7 +27,7 @@ Runs alone on a branch or a plan. A chain may omit implement. This skill does no
 | [review-tests](../review-tests/review-tests.md) | coverage and quality of tests | code or tests changed |
 | [review-security](../review-security/review-security.md) | authn/authz, injection, secrets, crypto | security paths or risky tokens |
 | [review-data](../review-data/review-data.md) | schema, migrations, queries | schema, model, migration, SQL |
-| [review-ui](../review-ui/review-ui.md) | design fidelity, accessibility, states | UI files |
+| [review-ui](../review-ui/review-ui.md) | design fidelity, accessibility, states, era and slop critics | UI files |
 | [review-dependencies](../review-dependencies/review-dependencies.md) | added or bumped packages | manifest or lockfile |
 | [review-infra](../review-infra/review-infra.md) | CI, containers, IaC, env, flags | config or deploy paths |
 | [review-concurrency](../review-concurrency/review-concurrency.md) | races, retries, caches, unbounded work | locks, async, cache, retry, queries |

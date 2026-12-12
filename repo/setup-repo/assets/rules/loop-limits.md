@@ -12,6 +12,7 @@ Every loop or self-paced skill has an end time. Unbounded only after the user sa
 | `discover quick` voice (mode B) | `max-time=` | `20m` |
 | `intake` triage read-back | `rounds=` | `3` |
 | `check-work`, fix loops | rounds | skill's round cap |
+| `contract-review` | rounds | `5` |
 
 - Format `<n>s|m|h|d`. Clock starts at the skill's first tick. Only the human raises it; the agent never does
 - At the limit: stop, report state and what is still pending, never reschedule. A wakeup after the limit: one read-only check, end

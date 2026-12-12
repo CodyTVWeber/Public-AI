@@ -1,0 +1,111 @@
+{
+  "lenses": [
+    {
+      "id": 1,
+      "name": "scope-deliverables",
+      "title": "Scope/Deliverables",
+      "ask": "Scope closed? Every Deliverable named? Change path exists?",
+      "checks": [
+        {"id": "deliverable-named", "kind": "present", "pattern": "Deliverable"},
+        {"id": "scope-heading", "kind": "present", "pattern": "Scope"},
+        {"id": "unbounded-tbd", "kind": "absent", "pattern": "to be determined"}
+      ]
+    },
+    {
+      "id": 2,
+      "name": "pricing-double-charge",
+      "title": "Pricing/Double-Charge",
+      "ask": "One fee locus? Same fee phrase in two files?",
+      "checks": [
+        {"id": "fixed-fee", "kind": "present", "pattern": "fixed fee"},
+        {"id": "also-billed", "kind": "absent", "pattern": "also billed"},
+        {"id": "fee-phrase-once", "kind": "multi-file", "pattern": "Monthly platform fee"}
+      ]
+    },
+    {
+      "id": 3,
+      "name": "exhibit-precedence",
+      "title": "Exhibit/Precedence",
+      "ask": "Exhibits attached? Signed packet beats cover note and mail?",
+      "checks": [
+        {"id": "precedence", "kind": "present", "pattern": "order of precedence"},
+        {"id": "exhibit", "kind": "present", "pattern": "Exhibit"},
+        {"id": "email-prevails", "kind": "absent", "pattern": "email (shall|will) prevail"}
+      ]
+    },
+    {
+      "id": 4,
+      "name": "cover-note-consistency",
+      "title": "Cover-Note Consistency",
+      "ask": "Cover list matches the ledger? Conditional exhibits marked?",
+      "checks": [
+        {"id": "listed", "kind": "present", "pattern": "Listed"}
+      ]
+    },
+    {
+      "id": 5,
+      "name": "milestones-schedule",
+      "title": "Milestones/Schedule",
+      "ask": "Milestones dated? Business vs calendar days? Holiday/closure rule?",
+      "checks": [
+        {"id": "milestone", "kind": "present", "pattern": "Milestone"},
+        {"id": "business-day", "kind": "present", "pattern": "business day"},
+        {"id": "holiday-or-closure", "kind": "present", "pattern": "holiday|closure"}
+      ]
+    },
+    {
+      "id": 6,
+      "name": "acceptance-criteria",
+      "title": "Acceptance Criteria",
+      "ask": "Written accept/reject, a period, deemed-accept on silence?",
+      "checks": [
+        {"id": "acceptance", "kind": "present", "pattern": "Acceptance"},
+        {"id": "deemed", "kind": "present", "pattern": "deemed accepted"},
+        {"id": "no-period", "kind": "absent", "pattern": "no time limit"}
+      ]
+    },
+    {
+      "id": 7,
+      "name": "ip-confidentiality-security",
+      "title": "IP/Confidentiality/Security",
+      "ask": "Work Product assigned? Confidentiality? Security controls?",
+      "checks": [
+        {"id": "work-product", "kind": "present", "pattern": "Work Product"},
+        {"id": "confidential", "kind": "present", "pattern": "Confidential"},
+        {"id": "security", "kind": "present", "pattern": "security"}
+      ]
+    },
+    {
+      "id": 8,
+      "name": "ai-tool-data",
+      "title": "AI-Tool Disclosure/Data Governance",
+      "ask": "Tools disclosed? Packet data blocked from training?",
+      "checks": [
+        {"id": "ai-tool", "kind": "present", "pattern": "AI tool"},
+        {"id": "train-models", "kind": "absent", "pattern": "train models"}
+      ]
+    },
+    {
+      "id": 9,
+      "name": "liability-warranty-indemnity",
+      "title": "Liability/Warranty/Indemnity",
+      "ask": "Cap, warranty clock on Acceptance, indemnity present?",
+      "checks": [
+        {"id": "liability-cap", "kind": "present", "pattern": "limitation of liability"},
+        {"id": "warrant", "kind": "present", "pattern": "warrant"},
+        {"id": "indemnify", "kind": "present", "pattern": "indemnif"},
+        {"id": "clock-on-signature", "kind": "absent", "pattern": "begins on the Effective Date"}
+      ]
+    },
+    {
+      "id": 10,
+      "name": "termination-final-fee",
+      "title": "Termination/Final-Fee",
+      "ask": "Termination path? Final fee is unpaid accepted work only?",
+      "checks": [
+        {"id": "terminate", "kind": "present", "pattern": "terminat"},
+        {"id": "final-fee", "kind": "present", "pattern": "final fee"}
+      ]
+    }
+  ]
+}

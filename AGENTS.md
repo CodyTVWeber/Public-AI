@@ -6,6 +6,7 @@
 - Add or change rules here only
 - Terms: [docs/glossary.md](docs/glossary.md) (**AI files** = files that shape and enforce AI behavior)
 - Experimental, opt-in, not a floor: [context-reuse](experimental/context-reuse/)
+- Fixed-fee contract packet: [contract-review](development/review/contract-review/)
 
 ## Personal public repo, external to any employer
 
