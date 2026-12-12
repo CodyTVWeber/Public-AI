@@ -5,8 +5,8 @@ usage() {
   cat <<'EOF'
 Usage: merge-policy.sh [file] [-h|--help]
 
-Resolves the repo's merge policy (rules/merge-policy.md). file defaults to
-docs/rules/ai-merge-policy.md under the git top level (or the current directory).
+Resolves the repo's merge policy. file, when omitted, is .ai/verify.json merge_policy
+under the git top level, else docs/rules/ai-merge-policy.md.
 HTML comments and fenced code blocks are ignored. Parses "Merge policy: <profile>" and,
 for balanced only, "Auto-merge low: on".
 Prints JSON: {"profile","auto_merge_low","source"}
@@ -15,6 +15,14 @@ Prints JSON: {"profile","auto_merge_low","source"}
   source    the file path, or "default" when the file is missing or has no valid line
 Exit: 0 always (2 on bad usage)
 EOF
+}
+
+declared_policy() {
+  local root="$1" decl="$1/.ai/verify.json" rel
+  [ -f "$decl" ] || return 0
+  rel=$(jq -r '.merge_policy // empty' "$decl" 2>/dev/null) || return 0
+  [ -n "$rel" ] || return 0
+  printf '%s\n' "$root/$rel"
 }
 
 file=""
@@ -28,7 +36,8 @@ done
 
 if [ -z "$file" ]; then
   root="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
-  file="$root/docs/rules/ai-merge-policy.md"
+  file=$(declared_policy "$root")
+  [ -n "$file" ] || file="$root/docs/rules/ai-merge-policy.md"
 fi
 
 emit() { jq -nc --arg p "$1" --argjson a "$2" --arg s "$3" '{profile:$p,auto_merge_low:$a,source:$s}'; }

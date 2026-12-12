@@ -35,7 +35,14 @@ Scripted loop (`watch-loop.sh`) over one PR/MR or a stack, pre-merge only: the w
 
 ## Quality gate
 
-- Read the static-analysis gate result in the CI log (`ci-failure-tail.sh`), not only the pipeline status: a green pipeline can hide a failed or skipped gate. Verify does the same before ready
+Resolve the repo with `development/build/verify-change/scripts/verify-change_resolve.sh`. `quality_gate` picks the source:
+
+| `ci` | Source |
+| --- | --- |
+| `auto` | CI log (`ci-failure-tail.sh`), not only the pipeline status: a green pipeline can hide a failed or skipped gate. Verify does the same before ready |
+| `local` | stdout of the declared `gate` (and `end_gate`). The only auto workflow may be a guardrail; do not wait on a pipeline that never runs the product suite |
+| `dispatch` | Trigger `ci_workflow` and wait. If the host cannot dispatch, run the declared `gate` and record that CI is manual |
+
 - Duplication fails because experimental code copies production code: reuse the production code through a parameter or seam, production behavior unchanged. Never add a duplication exclusion
 
 ## Comment triage

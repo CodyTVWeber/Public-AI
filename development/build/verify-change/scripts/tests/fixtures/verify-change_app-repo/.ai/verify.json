@@ -1,0 +1,6 @@
+{
+  "gate": "npm run verify",
+  "end_gate": "npm run regression",
+  "merge_policy": "docs/rules/risk-tiers.md",
+  "ci": "local"
+}

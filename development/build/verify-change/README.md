@@ -17,7 +17,7 @@ includes watch and lacks verify. Not a review stage.
 
 ## What the reviewer gets
 
-The [platter](references/platter.md): Where, Diagram, Proof (Claim, Kind, Checked, Result), and Try it (a paste-and-run block or a plan-folder `try-it.sh` the reviewer runs).
+The [platter](references/platter.md): Where, Diagram, Proof (Claim, Kind, Checked, Result), and Try it (B plan-folder `try-it.sh`, C declared gate, or A deployed URL).
 
 | Change | Proof |
 | --- | --- |
@@ -32,15 +32,17 @@ The [platter](references/platter.md): Where, Diagram, Proof (Claim, Kind, Checke
 
 Pick the rows that prove this solution. Empty kinds is a pick, not a miss.
 
-**Try it** is one paste block (at most 15 lines) that clones the branch and runs the plan-folder
-`try-it.sh`: proof this plan was implemented, kept with the plan. One-off checks of this MR only (local-only
+**Try it** is one paste block (at most 15 lines) that clones the branch and runs B (`try-it.sh`) or C
+(the declared gate, e.g. `npm run verify`). B is one-off checks of this MR only (local-only
 setup, a by-eye look, a one-time data migration, checks against this branch's build), run for real, each
 printing the full request and response or observed output. Lasting behavior goes to deployed system and
-API tests (an `atdd` row), not here. Never unit or component runners or a whole suite;
-`check-evidence-dir.sh` fails those. It clones, builds, runs, and checks; fully automatable proof tears down, a manual step leaves the app
+API tests (an `atdd` row), not here. C is the proof when the repo declares a test gate;
+`try-it.sh` still must not invoke a unit runner. `check-evidence-dir.sh` fails those in B. B clones, builds, runs, and checks; fully automatable proof tears down, a manual step leaves the app
 running, opens the page, and prints MANUAL STEPS with `--check` and `--stop`.
 Numbered steps stay only for what a script cannot do.
 
+App repos add [`.ai/verify.json`](references/verify-change_repo-declaration.md). Public-AI omits it.
+
 The **Review guide** tells the reviewer where to start, where to look hard, what to skim and what
-is deliberately missing. Who may merge is the repo's merge policy (`ai-risk`); proof in the
-description does not change it.
+is deliberately missing. Who may merge is `merge-policy.sh` (path from `.ai/verify.json` or
+`docs/rules/ai-merge-policy.md`); proof in the description does not change it.

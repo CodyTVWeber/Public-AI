@@ -91,4 +91,12 @@ out="$(cd "$repo" && "$classify" main)"
 assert_eq "untracked file counted" high "$(field "$out" .tier)"
 out="$(cd "$repo" && "$classify" no-such-ref 2>&1)"; assert_rc "bad base exits 3" 3 $?
 out="$("$classify" --bogus 2>&1)"; assert_rc "bad flag" 2 $?
+
+mkdir -p "$repo/.ai" "$repo/docs/rules"
+printf '%s\n' '{"merge_policy":"docs/rules/risk-tiers.md"}' > "$repo/.ai/verify.json"
+printf 'Merge policy: yolo\n' > "$repo/docs/rules/risk-tiers.md"
+out="$(cd "$repo" && "$policy")"; rc=$?
+assert_rc "declared policy rc" 0 $rc
+assert_eq "declared policy profile" yolo "$(field "$out" .profile)"
+assert_contains "declared policy source" "$(field "$out" .source)" "docs/rules/risk-tiers.md"
 finish

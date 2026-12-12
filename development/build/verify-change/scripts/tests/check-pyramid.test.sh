@@ -87,6 +87,17 @@ expect_rule "AC-2 uncovered" uncovered-criterion
 check
 expect_rule "too many system" too-many-system
 
+printf '# Plan\n\n- AC-1: add returns 5\n\n## Test layers\n\n%s\n| api | happy | AC-1 | add(2, 3) returns 5 | test |\n' "$header" >"$plan"
+check
+assert_rc "Test layers heading and writer test" 0 "$rc"
+assert_eq "Test layers no violations" '{"violations":[]}' "$(jq -c . <<<"$out")"
+
+write_plan "$header
+| system | happy | AC-1 | member sees templates | test |
+$api"
+check
+assert_rc "writer test with system layer" 0 "$rc"
+
 "$tool" >/dev/null 2>&1
 assert_rc "no args" 2 $?
 "$tool" "$TMPROOT/missing.md" >/dev/null 2>&1
