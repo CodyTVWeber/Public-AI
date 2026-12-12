@@ -42,9 +42,7 @@ exit 0 ok, 1 check failed, 2 usage, 3 precondition.
 | `--force` | overwrite differing files (default: keep and report a `manual` step) |
 | `--yes` | apply on a working tree with uncommitted changes |
 
-Skill sets: `core` (default: `write-plan`, `align`, `implement`, `review`, `watch`, `plan-implement-review-watch`, `apirvwdm`, plus the support skills they call: `plan-implement-review`, `verify-change`, `verify-database`, `verify-ui`, `success`, `ticket`, `deploy`, `monitor`, `monitor-database`, `monitor-ui`, the UI skills `ui-design`, `ui`, `ui-craft`, and `ui-interaction`, eleven `review-*` stage skills, and `review-proof` as the verify check, and `speed-up`),
-`core+aliases` (core plus the other one-line aliases `pirw`, `pirvw`, `ir`, `irw`, `rw`, `pi`, `pir`, `review-watch`, `implement-review`,
-`implement-review-watch`, `plan-implement`, `plan`, `verify`, `vw`, `apir`, `apirw`, `apirvw`, `atpir`, `atpirw`, `atpirvw`, `atpirwdm`, `atpirvwdm`, `pirvwdm`, `code-review`), `assistant` (the [Personal assistant bundle](../../CATALOG.md#personal-assistant-assistant): writing and life skills; its rules ride on the `rules` feature, and `--without rules` turns them into a `manual` step), `all` (every skill with a `SKILL.md`), `none`, or a comma list of names.
+Skill sets (`core`, `core+aliases`, `assistant`, `all`, `none`, or a comma list): names and bundles in `assets/skills-manifest.json`; catalog rows in [CATALOG.md](../../CATALOG.md). The `assistant` bundle needs the `rules` feature (`--without rules` turns those rules into a `manual` step).
 Aliases overlap plugin skills of the same name, so they stay opt-in. One `.git/info/exclude` entry per link
 (`.ai/skills/<name>`, and `.claude/skills/<name>` for Claude Code) hides the links and leaves the team's own skills visible; entries of removed links drop on the next run.
 
@@ -162,25 +160,7 @@ Exit: 0 clean (warnings allowed), 1 errors, 2 usage, 3 precondition (not a repo,
 only hook protocol output: exit 2 plus stderr feeds errors back to the agent; warnings go out as
 `additionalContext` (`PostToolUse`) or `systemMessage` (`Stop`).
 
-| Rule | Severity | Fires on |
-|---|---|---|
-| `added-comment` | error | any comment except shebang, SPDX/Copyright, `//go:build`-style directives, and tool directives with a reason after `--`; a Python docstring on a module, class or function is a warning (`docstring`), a free-floating string used as a comment stays an error |
-| `todo-marker`, `banner` | error | TODO/FIXME/XXX in a comment; `STATUS:` or `====` banner lines |
-| `empty-catch` | error | empty `catch` / `except` body (`pass` and `...` count as empty) |
-| `param-count` | error / warn | 4+ params / 3 params (`self`, `cls`, `this` excluded; shell counts the highest `$N`) |
-| `function-length` | error / warn | over the `CC_FUNC_SIZE` error / warn cap (default `b`: 40 / 20) of logic lines (blank and comment lines excluded) |
-| `nesting-depth` | error / warn | 4+ / 3 nested control-flow blocks inside one function |
-| `file-size` | error / warn | 400+ / over 200 lines, only when the change grows the file |
-| `param-mutation` | error / warn | `param.x = …`, `param[i] = …`, `param += …` (JS/TS, Python, Kotlin, Java, C#, Scala); warn for `res`, `req`, `ctx`, `event`, `self`, `this`, `ref.current`; functions named `set*`, `fill*`, `apply*`, `update*`, `init*` and similar are exempt |
-| `bool-flag-param` | warn | boolean parameter named `is*`, `has*`, `should*`, `enable*` |
-| `magic-number` | warn | numeric literal other than -1, 0, 1, 2 outside constants, enum members, default arguments, index or slice brackets, annotations, exit calls |
-| `duplicate-string` | warn | same string of 6+ characters three or more times in a file |
-| `inline-try-catch` | warn | try/catch of 5+ lines inside a function longer than 10 lines |
-| `layer-folder` | warn | added file under a `controller`, `service` or `model` folder |
-| `function-order` | warn | caller below its callee, a private helper above a public function in the same block (test files included), or a Kotlin `companion object` above the functions of its class. Cycles skipped. JS public means `export` on the header; Go an initial capital; Rust `pub`; Python and Ruby a leading `_` that is not a dunder; other brace languages `private` or `protected`. Shell has no public marker |
-| `guard-clause` | warn | one `if` with no `else` holds the whole body of a function of 8 or more logic lines (Python and brace languages) |
-| `repository-naming` | warn | Kotlin or Java `*Repository` class, interface, or object in a file that uses an HTTP or Feign client (`@FeignClient`, `RestTemplate`, `WebClient`, `HttpClient`, `OkHttpClient`, `RestClient`, `feign`/`okhttp3`/`retrofit2` imports); tests skipped |
-| `long-chain` | warn | 4+ calls, or 3+ transform calls (`map`, `filter`, `flatMap`, `distinct`, `sorted`, `any`, ...) in a function with other statements, chained in one expression, on one line or continued on lines that start with `.`; tests and shell are skipped |
+Rule catalog (severity, fires-on text): `repo/setup-repo/assets/scripts/code-quality-check.sh --list-rules` or `assets/scripts/cleancode/catalog.mjs`.
 
 Test paths (`test/`, `tests/`, `spec/`, `fixtures/`, `*.test.*`, `*_test.*`, `test_*`, `*Test.*`) skip
 `file-size`, `function-length`, `magic-number` and `duplicate-string`. Generated paths (`generated/`, `vendor/`,

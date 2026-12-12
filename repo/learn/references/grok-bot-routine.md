@@ -1,6 +1,6 @@
 # Grok Bot routine: learn lookback
 
-Paste into a Grok Bot scheduled routine. Cadence: daily `15 6 * * *` (06:15 UTC). Weekly: `15 6 * * 1` plus `--cadence weekly`.
+Paste into a Grok Bot scheduled routine. Cadence clocks: [pipeline.md](pipeline.md#cadence) (weekly runs add `--cadence weekly`).
 
 ## Prompt
 
