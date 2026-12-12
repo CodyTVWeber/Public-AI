@@ -217,5 +217,13 @@ echo '{"edge_changed":true,"kinds":[]}' >"$tmp/edge-nobehave.json"
 run "$here/proof-check.sh" "$tmp/nobehave.md" "$tmp/edge-nobehave.json"
 check pc-edge-empty-kinds "0" "$code"
 
+sed 's|/uploads/a/before.png|/opt/cursor/artifacts/before.png|' "$tmp/good.md" >"$tmp/local.md"
+run "$here/proof-check.sh" "$tmp/local.md" "$tmp/full.json"
+check pc-media-local "true" "$(jq '.missing | index("proof:media_local") != null' "$tmp/out")"
+
+sed 's|/uploads/a/after.png|https://cursor.com/agents/x/artifacts/after.png|' "$tmp/good.md" >"$tmp/artifact.md"
+run "$here/proof-check.sh" "$tmp/artifact.md" "$tmp/full.json"
+check pc-media-artifact "true" "$(jq '.missing | index("proof:media_artifact") != null' "$tmp/out")"
+
 echo "passed=$pass failed=$fail"
 [ "$fail" -eq 0 ]
