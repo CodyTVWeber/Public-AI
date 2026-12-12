@@ -4,8 +4,8 @@ Menu. Pick the rows that prove this solution. Skip the rest.
 
 | Kind | Use when | On the PR | Next to the plan |
 | --- | --- | --- | --- |
-| `image` | how a screen looks | before and after images | link in `evidence.md` |
-| `video` | click, type, motion, sequence | short video | link |
+| `image` | how a screen looks | before and after `![alt](url)` inline ([inline-media](inline-media.md)) | link in `evidence.md` |
+| `video` | click, type, motion, sequence | short `![alt](url)` video inline | link |
 | `curl` | backend call | curl or http block (no `curl` needed), status, response fragment | script may issue the call; tiny stdout |
 | `query` | database shape or row | read-only SQL and the result; which database | `.sql` and/or a script; tiny result |
 | `log` | trace or correlation | log line | snippet |

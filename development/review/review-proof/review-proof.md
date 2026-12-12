@@ -25,6 +25,7 @@ Judge by eye what scripts can't:
 | Build | The run is red |
 | No product evidence | Diff has runtime behavior, or the "no behavior change" line is a lie |
 | Look of a screen | Image blank or login wall, or before captured on the feature branch |
+| Inline media | Screenshot or video is a local path, a cloud-agent artifact URL, or a bare link instead of `![alt](url)` ([inline-media](../../build/verify-change/references/inline-media.md)) |
 | Behavior | A click, type, motion, or sequence has no short video |
 | Backend, Database | Response, trace, or result doesn't show the change, or database not named |
 | Diagram | Missing on a runtime change |

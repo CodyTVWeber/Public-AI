@@ -30,7 +30,7 @@ Keep the PNGs: monitor-ui diffs PROD against them.
 
 ## Uploads
 
-Images and video: `development/build/implement/scripts/upload-evidence.mjs`, never `glab api .../uploads -F file=@` (HTTP 400). Embed the returned markdown in the PR body ([verify-change](../verify-change/verify-change.md) Capture).
+Images and video: `development/build/verify-change/scripts/verify-change_upload-evidence.mjs`, never `glab api .../uploads -F file=@` (HTTP 400). Paste the returned `![alt](url)` into the PR body so it renders inline ([inline-media](../verify-change/references/inline-media.md)). Local paths and cloud-agent artifact URLs fail `proof-check.sh`.
 
 ## Components not yet wired into a page
 

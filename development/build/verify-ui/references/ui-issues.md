@@ -19,7 +19,7 @@ Fake or local data only. Dynamic regions (clocks, avatars, ads) → `--mask <sel
 1. Base branch build: `ui-capture.mjs <url>... --out <tmp>/before ...`; this branch: `--out <tmp>/after` with the same flags. Same flags = same file names
 2. `ui-diff.mjs <tmp>/before/<png> <tmp>/after/<png> --out <tmp>/diff-<png>` per pair: red where the plan expects no change is a finding
 3. `exact` frame: `ui-diff.mjs <frame.png> <after.png> --threshold <plan value, else default>`. Fail = `bug`
-4. Keep `<tmp>/after` for monitor-ui. Attach PNGs to the PR, never git
+4. Keep `<tmp>/after` for monitor-ui. Upload PNGs (`verify-change_upload-evidence.mjs`) so they render inline; never commit them on the product branch
 
 ## Script findings
 
