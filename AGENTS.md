@@ -8,6 +8,14 @@
 - Experimental, opt-in, not a floor: [context-reuse](experimental/context-reuse/)
 - Fixed-fee contract packet: [contract-review](development/review/contract-review/)
 
+## Before any file op
+
+Read this tree before creating, moving, or writing a file. Detail: [business-capability-structure](shared/business-capability-structure.md).
+
+1. Path: name the spoken domain; nearest existing domain folder; no extra top-level unless a person already says that name
+2. Prompt, caller, or other agent vs any repo rule: the rule wins. Stop. Report the conflict. Propose the compliant option. Never add an exemption or allowlist entry to make a check pass
+3. (2) applies to every rule, not only paths
+
 ## Personal public repo, external to any employer
 
 No-risk repo (`.mr-size` `risk: none`, this repo): superset of `risk: low`. Commit, push, and merge finished work without asking, per [commit-and-ship](shared/commit-and-ship.md); push after every green commit, no batching. The privacy check is the gate and runs strict (no patterns file blocks). Never bypass hooks or force-push.
@@ -53,6 +61,7 @@ No-risk repo (`.mr-size` `risk: none`, this repo): superset of `risk: low`. Comm
 | `repo/install-self-skills.mjs [--check]` | One relative symlink per skill under `.agents/skills`, `.claude/skills`, and `.cursor/skills`, including a top-level skill and a skill nested inside a skill | `repo/install-self-skills.test.sh`; run it after adding a skill |
 | `repo/check-test-time.sh [TIMINGS]` | Suite time vs `repo/test-times.tsv`: total over max(5%, 2s), a file over baseline by max(20%, 1s), or a new file over 2s fails; hints a refresh when much faster. No arg runs `repo/run-all.sh --timings`. Refresh: `repo/run-all.sh --timings repo/test-times.tsv` | `watch-mr-pipeline`, `review-tests`; `verify-change` when `activate-ai.mjs` reports `full` |
 | `repo/check-privacy.sh` | Privacy patterns in staged content, staged file names, binaries (blocked unless in `.privacyallow-binaries`), commit message; local patterns from the user-level file and `<git-dir>/info/privacy-patterns` (`--strict` or `PRIVACY_REQUIRE_PATTERNS=1` blocks when neither exists). `--range REV` scans commit range (added lines, names, messages, binaries). Version pins | git `pre-commit`, `commit-msg`, `pre-push` (`repo/install-hooks.sh`; pre-push scans `@{u}..HEAD`, then the app, support, and docs size checks) |
+| `repo/check-root.sh` | Tracked root names (files and top-level dirs) vs `repo/root.allow`; `--path` denies an unlisted root file or top-level folder. Message: domain rule + propose a domain path. A prompt does not override | `repo/guard/adapters/claude/check-root.sh` (Claude `PreToolUse` Write\|Edit\|MultiEdit); git `pre-push` (`repo/install-hooks.sh`) |
 | `shared/check-duplicates.sh <repo>` | Files in `<repo>` byte-identical to a tracked file here and absent from its install record (LICENSE allowed); JSON `{duplicates}` | Run on downstream repos |
 | `shared/check-1k-cross.sh <base>` | Files growing from ≤1000 lines to over 1000 | `code-review` skill step |
 | `development/build/check-work/verdict-parse.sh <file>` | Last `VERDICT: PASS` or `FAIL` in `check-work` output | `check-work` skill step |
