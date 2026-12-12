@@ -42,7 +42,7 @@ Other overlay keys:
 
 | Key | Shape |
 |---|---|
-| rest-day | `{weekdays:[0-6], allow_areas, allow_tags, override_tags, allow_keywords, deny_keywords}`. Empty allow lists apply no extra filter |
+| rest-day | `{weekdays:[0-6], allow_areas, allow_tags, override_tags, allow_keywords, deny_keywords, exclude_tags}`. Empty allow lists apply no extra filter. `exclude_tags` drops matching items when the profile weekday applies, including when allow lists are empty |
 | hide_title_patterns | string list. Empty hides nothing |
 | calendar | path to `calendar.json` from `calendar-write.mjs` |
 
@@ -115,6 +115,7 @@ node brief.mjs --source fixture --no-print --out FILE [--date YYYY-MM-DD] [--res
 node brief.mjs --source adapter --adapter FILE --no-print --out FILE [--date YYYY-MM-DD]
 node brief.mjs --source adapter --config FILE --no-print --out FILE
 node brief.mjs --renderer styled --model FILE --no-print --out FILE
+node morning-brief_queue.mjs --in FILE --config FILE --out FILE [--date YYYY-MM-DD] [--png] [--json]
 ./deploy.sh --pin FILE --repo DIR --deploy DIR --config FILE
 ./check.sh --pin FILE --repo DIR --deploy DIR --config FILE --rest-day FILE
 ```
@@ -156,6 +157,42 @@ Print is CUPS/`lp` `-d <printer>` plus one `-o` per `lp_options` entry. Absent p
 `deploy.sh` copies the pin SHA tree into the deploy dir (excludes `local_rules.json`, caches, logs, venv, `node_modules`, engine runtime JSON). It fills `systemd/*.service` and `*.timer` placeholders (`WorkingDirectory`, `ExecStart`, `OnCalendar`) from consumer config and copies them into `${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user/` when they differ (backup the previous file). Any unit copy runs `systemctl --user daemon-reload`. It never starts, enables, or restarts a unit. No sudo.
 
 `check.sh` compares the deploy dir and installed units to the pin tree. Missing rest-day JSON or pin, or drift, prints `check: <reason>` on stderr and exits 1. Match prints `OK`.
+
+## Queue view and ledger PDF
+
+Tag-filtered work queue and a one-page navy ledger. `morning-brief_queue.mjs` reads todo JSON and a config JSON, then writes a US Letter PDF. `--png` runs `pdftoppm`.
+
+### Tag filter
+
+`filterByTags(todos, { include_tags, exclude_tags })` is case-insensitive.
+
+- `include_tags` set: keep items that have at least one listed tag. Missing or empty `tags` drop out
+- `exclude_tags` only: drop items that have a listed tag. Missing or empty `tags` stay
+- both: include match, then exclude
+
+`rest-day` `exclude_tags` uses this filter when the profile weekday applies.
+
+### Dedupe
+
+`dedupeTodos` keeps the first item per trimmed `source_id`, else per normalized title (lowercase, trimmed, collapsed space, no punctuation). The kept row takes the earlier `due` and the lower numeric `priority` when a later duplicate has one.
+
+### Urgency
+
+`classifyUrgency(due, today)` → `overdue` / `today` / `week` / `later`. Labels: OVERDUE, TODAY, THIS WK, LATER. `week` is due in 1 through 7 days. Missing due is `later`.
+
+### Sections
+
+Config `{ title, subtitle, footer, include_tags, exclude_tags, sections }`. Each section `{ id, name, source, match_tags, match_area, default, note }`. First match wins. `default: true` is the catch-all. Order follows `sections`. Items sort by urgency then due. Header counts are overdue, today, week, later.
+
+### CLI
+
+```text
+node morning-brief_queue.mjs --in FILE --config FILE --out FILE [--date YYYY-MM-DD] [--png] [--json]
+```
+
+All titles, sources, footer, and items come from JSON. The CLI prints `y`, `clearance`, and `overflow`. `--json` prints the queue and layout.
+
+Fixtures: [`fixtures/morning-brief_queue.json`](fixtures/morning-brief_queue.json), [`fixtures/morning-brief_queue-config.json`](fixtures/morning-brief_queue-config.json).
 
 ## Rest-day page
 

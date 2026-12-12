@@ -90,6 +90,24 @@ describe("filterTodos", () => {
     const filled = profile({ allow_areas: ["yard"] });
     assert.deepEqual(filterTodos(ALL, { profile: filled, weekday: 6 }).map((t) => t.id), ["g"]);
   });
+
+  test("exclude_tags drops matches when allow lists are empty", () => {
+    const tagged = { ...other, tags: ["work"] };
+    const filled = profile({ exclude_tags: ["work"] });
+    assert.deepEqual(filterTodos([garden, tagged], { profile: filled, weekday: 0 }).map((t) => t.id), ["g"]);
+  });
+
+  test("exclude_tags is case-insensitive", () => {
+    const tagged = { ...other, tags: ["WORK"] };
+    const filled = profile({ exclude_tags: ["work"] });
+    assert.deepEqual(filterTodos([tagged], { profile: filled, weekday: 0 }), []);
+  });
+
+  test("weekday outside set ignores exclude_tags", () => {
+    const tagged = { ...other, tags: ["work"] };
+    const filled = profile({ exclude_tags: ["work"] });
+    assert.deepEqual(filterTodos([tagged], { profile: filled, weekday: 3 }), [tagged]);
+  });
 });
 
 describe("rest-day pack defaults", () => {

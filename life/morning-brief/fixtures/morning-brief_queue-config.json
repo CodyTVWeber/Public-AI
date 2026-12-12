@@ -1,0 +1,28 @@
+{
+  "title": "Work queue",
+  "subtitle": "include_tags=work · US Letter ledger",
+  "footer": "Project A · Project B · Operations",
+  "include_tags": ["work"],
+  "sections": [
+    {
+      "id": "alpha",
+      "name": "Project A",
+      "source": "Board A",
+      "match_tags": ["alpha"]
+    },
+    {
+      "id": "beta",
+      "name": "Project B",
+      "source": "Board B",
+      "match_tags": ["beta"]
+    },
+    {
+      "id": "ops",
+      "name": "Operations",
+      "source": "Ops board",
+      "match_area": "operations",
+      "default": true,
+      "note": "Catch-all work"
+    }
+  ]
+}

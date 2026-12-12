@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { filterByTags } from "./morning-brief_queue.mjs";
 
 export function loadRestDay(path) {
   try {
@@ -12,8 +13,14 @@ export function filterTodos(todos, ctx) {
   const profile = ctx?.profile;
   const weekday = ctx?.weekday;
   if (!applies(profile, weekday)) return todos;
-  if (!hasAllowConstraint(profile)) return todos;
-  return todos.filter((todo) => keepTodo(todo, profile));
+  const kept = hasAllowConstraint(profile) ? todos.filter((todo) => keepTodo(todo, profile)) : todos;
+  return dropExcludedTags(kept, profile);
+}
+
+function dropExcludedTags(todos, profile) {
+  const tags = list(profile.exclude_tags);
+  if (tags.length === 0) return todos;
+  return filterByTags(todos, { exclude_tags: tags });
 }
 
 function applies(profile, weekday) {
