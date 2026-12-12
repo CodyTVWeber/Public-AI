@@ -7,7 +7,7 @@ Job prompt and this file disagree → this file wins. Unreadable shared file or 
 ## Sources
 
 - Method: `CodyTVWeber/Public-AI` `engineering/speed-up/SKILL.md`. Cycle: measure, classify the long pole, fix the cheapest class first, re-measure, lock the baseline. Never tune a guess. Read the area file under `engineering/speed-up/references/` that matches the metric from Public-AI; never vendor-copy it into the target repo.
-- Metrics, baseline file, targets, gate command, and baseline refresh command: the target repo's `docs/automation.md` section `speed`; Public-AI's are in the Public-AI section.
+- Metrics, baseline file, targets, gate command, and baseline refresh command: the config's `jobs.speed` (`metrics`, `baseline_file`, `targets_file`, `measure_check`, `gate_checks`, `runs`, `min_gain_pct`, `tie_break`).
 
 ## Run
 
@@ -38,18 +38,16 @@ Job prompt and this file disagree → this file wins. Unreadable shared file or 
 - A `speed/` PR is open → use it; never open another.
 - Auto class: gate green, suite green, metric at least 5% faster (or first-run baseline), no protected path, no frontend bundle change in a repo whose rules hold it. Merge `gh pr merge --merge`. Otherwise Hold.
 - Body: item, class fixed, before and after (median of 3, command used), assertion counts, what changed, other metrics, suite total, baseline file changed.
-- Production reads (edge or query metrics) only where `docs/automation.md` allows them; otherwise skip those metrics and say so.
+- Production reads (edge or query metrics) only when `production_read` is true and the metric has `production: true`; otherwise skip those metrics and say so.
 
 ## Memory
 
 Last value per metric, targets, last PR and its gain, ideas tried and discarded, last suite total, slowest files.
-## Repos
+## Config
 
-Metrics, baseline file, targets, gate command, cadence: the target repo's `docs/automation.md`, section `speed`.
+Job key `speed`, read through [Config](../../../shared/automations.md#config): `schedule`, `mode`, `auto_merge`, `exclusions`, `baseline_file`, `targets_file`, `measure_check`, `runs`, `min_gain_pct`, `metrics`, `tie_break`, `hold_paths`, `gate_checks`; top-level `protected_paths`, `checks`, `production_read`.
 
-## Public-AI
-
-- Metrics: full suite total and per-file time (`repo/test-times.tsv`; refresh `repo/run-all.sh --timings repo/test-times.tsv`); `repo/run-all.sh --fast` wall time; pre-commit and pre-push hook time; clean-code, privacy, and copies check time on a typical change; the 10 slowest test files and checks.
-- Gate: `repo/check-test-time.sh` (total over max(5%, 2s), a file over baseline by max(20%, 1s), a new file over 2s fails). Slow tier list `repo/slow.list`. A new unit's cap may be added in the same diff as the proof.
-- Pre-push: `code-quality-check.sh --range origin/main..HEAD`, `shared/lint-docs.sh origin/main` when a doc changed, `check-copies.sh` when a listed pair changed, `repo/check-test-time.sh`, `repo/run-all.sh`.
-- Production reads: none. Worked example: `shared/tests.md#speed`.
+- Each timing is the median of `runs` (default 3). Keep a change only when the metric gains at least `min_gain_pct` (default 5) or crosses its `target`, and no metric passes its `max_regression`.
+- `better: higher` metrics invert the comparisons. A speed PR touching `hold_paths` is a Hold.
+- `mode: report`: measure and report; change nothing. `auto_merge` false → the PR stays open.
+- Speed gate script: `repo/check-test-time.sh` (total over max(5%, 2s), a file over baseline by max(20%, 1s), a new file over 2s fails). Slow tier list `repo/slow.list`. A new unit's cap may be added in the same diff as the proof. Worked example: `shared/tests.md#speed`.

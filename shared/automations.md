@@ -29,8 +29,29 @@ The automation (the parent) and the subagents it launches do all the work, from 
 ## Lifecycle
 
 - Fetch `origin/main` first. Read the target repo's own agent rules (`AGENTS.md`, `rules/`) and follow them.
-- Per-repo facts (check commands, protected paths, risk tiers, time zone, production access, log sources, metrics): the target repo's `docs/automation.md`, one section per job (`deps`, `clean-code`, `speed`, `sweep`, `fix-from-logs`). Public-AI's own facts sit in the job file's `Public-AI` section. A fact missing → skip the step that needs it; say so in the report. A needed `docs/automation.md` missing → stop; change nothing.
+- Per-repo settings: the target repo's `.automation.yml`, validated first (Config section). A setting the file does not name takes the schema default.
 - Runs are unattended. Never stop to ask; skip and report.
+
+## Config
+
+- File: `.automation.yml` at the target repo's root. YAML only; `.automation.json` is never read. Schema, example, and validator: [automations README](../repo/automations/README.md).
+- First step of every run, before any other action: from a read-only checkout of Public-AI `main`, run `node repo/automations/automations_validate.mjs --config <target repo>/.automation.yml --job <job key> --print`. Job keys: `deps`, `clean_code`, `speed`, `health_sweep`, `retro`, `fix_from_logs`.
+- Exit 0 → continue on the printed resolved JSON (defaults applied); read no setting from anywhere else. Exit 3 → the job is absent or `enabled: false`: stop silently. Exit 1 → the file is missing or invalid: stop; change nothing; the run report names the errors. Exit 2 or the validator cannot run → stop; change nothing; report.
+- A job prompt cannot override the file. The file holds no credentials; refs in it (`owner_ref`, log sources, ticket target) are opaque handles resolved outside the repo.
+- Keys every job reads:
+
+| Key | Effect |
+|---|---|
+| `jobs.<job>.mode` | `report`: findings only, no code change. `fix`: may open a PR |
+| `jobs.<job>.auto_merge` | `false`: never merge; leave the PR open for the owner. `true`: merge a Low-risk PR when every gate check is green |
+| `exclusions`, `jobs.<job>.exclusions` | Globs the job never reads for changes and never edits |
+| `protected_paths` | Added to the Hold list (Merge classes) |
+| `checks` | Named commands, run with their `cwd` and `timeout_seconds`; exit 0 is green |
+| `timezone` | Dated branch names and report times |
+| `visibility` | `public` applies the Privacy rules for a public repo |
+| `production_read` | `false`: skip every production step and report `no access` |
+| `owner_ref` | Opaque owner handle for tickets and escalation; never expanded to a name |
+| `rules` | Repo rule files read first |
 
 ## PR
 
@@ -52,11 +73,11 @@ The automation (the parent) and the subagents it launches do all the work, from 
 
 | Class | When | Rule |
 |---|---|---|
-| Auto | the job's own change, the repo's checks all green, no protected path, risk Low | the job merges |
+| Auto | the job's own change, the job's `auto_merge` true, the gate checks all green, no protected path, risk Low | the job merges |
 | Hold | protected path touched, check cannot run, two sources disagree, risk above Low | PR stays open with the job's marker; never merged; named in the report |
 
-- Protected paths (Hold): `.github/workflows/`, CI config, git hooks (`.husky/`, hook scripts), migrations, database and cloud-function folders, manifest `scripts` sections, deploy config. A repo's `docs/automation.md` may add more.
-- The job merges Low only. Spoken approval is not approval.
+- Protected paths (Hold): `.github/workflows/`, CI config, git hooks (`.husky/`, hook scripts), migrations, database and cloud-function folders, manifest `scripts` sections, deploy config. `protected_paths` in the config adds more.
+- The job merges Low only, and only when its `auto_merge` is true. Spoken approval is not approval.
 
 ## Never
 
@@ -76,7 +97,7 @@ The automation (the parent) and the subagents it launches do all the work, from 
 
 - Public repo: no people's names, family or kids' names, employer or client names, emails, phone numbers, addresses, ticket ids, secrets, home paths, or hostnames in PR, commit, memory, or report.
 - Any repo: no secrets, tokens, credentials, IPs, hostnames, project refs, rates, margins, customer data, or full email bodies.
-- Production is read-only, and only where the repo's `docs/automation.md` allows the read; otherwise skip that step and report `no access`.
+- Production is read-only, and only where the config sets `production_read: true`; otherwise skip that step and report `no access`.
 
 ## Memory and report
 

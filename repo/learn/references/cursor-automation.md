@@ -10,10 +10,10 @@ Read and follow `repo/learn/SKILL.md` and `repo/learn/references/pipeline.md` as
 
 ## Run
 
-1. Export cloud agent transcripts and PR review comments into a dump directory outside the repo. Never commit dumps. A source that cannot be reached → skip it; say so in the report.
-2. Run `node repo/learn/scripts/lookback.mjs --dir "$DUMP" --cadence weekly --format md --min 3`.
+1. Export cloud agent transcripts and PR review comments into a dump directory outside the repo. Never commit dumps. Only the config's `sources` are read. A source that cannot be reached → skip it; say so in the report.
+2. Run `node repo/learn/scripts/lookback.mjs --dir "$DUMP" --cadence <cadence> --format md --min <min_occurrences>` with the config's values (defaults `weekly`, `3`).
 3. Title is `report.title`; body is the markdown output. Every finding lists both destinations: local install, and a Public-AI issue or PR.
-4. `report.ship` is `safe-pr` only when every finding is `safe` → open a PR; merge when green. Otherwise open an issue, or a draft PR when an issue cannot be opened. Unsure means complex. Never merge a complex finding.
+4. `report.ship` is `safe-pr` only when every finding is `safe` and `mode` is `fix` → open a PR; merge when green and `auto_merge` is true. `mode: report` → issues only. Otherwise open an issue, or a draft PR when an issue cannot be opened. Unsure means complex. Never merge a complex finding.
 5. No findings: no PR, no issue.
 6. A previous retro PR is open → finish it first (merge if safe and green, else leave it).
 
@@ -24,6 +24,11 @@ Strict. No secrets, tokens, emails, home paths, employer names, or ticket ids in
 ## Memory
 
 Last window scanned, last issue or PR URL, recurring patterns already filed. Do not refile a pattern; add evidence to the open issue.
+
+## Config
+
+Job key `retro`, read through [Config](../../../shared/automations.md#config): `schedule`, `mode`, `auto_merge`, `exclusions`, `cadence`, `sources`, `min_occurrences`.
+
 ## Sources of input
 
 Export needs: MCP `list-cloud-agents` and `batch-fetch-details` for transcripts, `gh api` for review comments. A missing source → skip it; report. Grok Bot dumps stay off until an export format exists (`adapters/grok-bot.mjs` is unconfirmed).
