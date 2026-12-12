@@ -9,7 +9,10 @@ Canonical, repo-independent rules. Copy into any project's `.ai/rules/`, or boot
 | [docs-current-or-dated.md](docs-current-or-dated.md) | Docs are current or historical. | `shared/lint-docs.sh` |
 | [doc-format.md](doc-format.md) | AI-only plans may be Markdown; human-facing docs keep the repo's existing format. | agent judgment |
 | [clean-code.md](clean-code.md) | Portable floor: size, order, nesting, params, naming. | `code-quality-check.sh` (agent hooks, pre-commit), linters in `repo/setup-repo/assets/lint/` |
+| [dead-code.md](dead-code.md) | Zero dangling references and zero dead code (unreachable, unused symbols, dangling refs, test-only prod, unused deps). | `dead-code` skill scripts; review-code-quality, review-logic, review-dependencies, review-tests |
+| [delete-replaced.md](delete-replaced.md) | A replacement deletes the replaced path; git history is the rollback. | agent judgment; `setup-repo` copies into `.ai/rules/` |
 | [easy-to-change.md](easy-to-change.md) | One reason to change touches one place. | `code-quality-check.sh` (`train-wreck`, `mutable-global`); `easy-to-change` skill for the rest |
+| [edit-reduce-add.md](edit-reduce-add.md) | Edit, reduce, add — in that order. Adding is last resort. | agent judgment; `setup-repo` copies into `.ai/rules/` |
 | [muscles-and-skeleton.md](muscles-and-skeleton.md) | Scripts, CI, hooks take compute; AI is glue and judgment. Process changes are merged scripts; routines call them; no hand edits on devices. | review, when writing skills / rules / hooks |
 | [deterministic-checks.md](deterministic-checks.md) | Scripts decide mechanical checks. AI judges only the gaps. | the scripts that file names |
 | [avoid-approval-commands.md](avoid-approval-commands.md) | Commands (and names shadowing them, e.g. `snap`) that prompt for approval; alternatives. | always |
@@ -36,14 +39,17 @@ Canonical, repo-independent rules. Copy into any project's `.ai/rules/`, or boot
 | [frustration-fix-agent.md](frustration-fix-agent.md) | Frustration or vague "work harder" → setup tweak, then cleanup rounds (extract copies, domain grouping). | agent judgment |
 | [business-capability-structure.md](business-capability-structure.md) | Business-capability tree; scan-then-extract DRY (business detail at 2, code at 3+); nest when a folder is crowded (no depth cap); extract generic kits from `shared/`; agents lift, never sink; instruction never overrides a rule. | `repo/check-root.sh` (Claude PreToolUse `--path`; git `pre-push`) |
 | [skills-tree.md](skills-tree.md) | Skill domains, nodes, edges at the pack root; inherits the parent rule. | review, `shared/check-links.sh` |
+| [automations.md](automations.md) | Shared scheduled or triggered agent automation workers, ladder shape, PR storage, notify. Job file links here. | agent judgment |
 | [conversation.md](conversation.md) | Human interaction on every channel; index into `conversation/`. Not PR-body-only. | agent judgment |
 | [bias-to-action.md](bias-to-action.md) | Low-risk or `yolo` repo: change, commit, merge, push without a confirmation round; ask only on a real blocker. | agent judgment |
+| [memory-hygiene.md](memory-hygiene.md) | Compact or prune agent memory files: read, merge, delete, repoint links, rewrite the index last. | agent judgment |
 | [chase-root-cause.md](chase-root-cause.md) | Follow an issue to the root cause; fix what this agent can; exact human steps for the rest. | agent judgment |
 | [loop-limits.md](loop-limits.md) | Every loop has an end time; `forever` only when said twice. | `pir-args.sh`, `pir-state.sh`, `window.sh` |
-| [criteria-list.md](criteria-list.md) | Incoming criteria list: plan maps each item; review cites `file:line`; large list raises PIR rounds. | `write-plan_check-criteria.sh`, `review_check-criteria.sh`, `plan-implement-review_defaults.sh` |
+| [criteria-list.md](criteria-list.md) | Incoming criteria list: scan every source type, map each item, review cites `file:line`; large list raises PIR rounds. | `write-plan_check-criteria.sh`, `review_check-criteria.sh`, `plan-implement-review_defaults.sh` |
+| [strict-requirements.md](strict-requirements.md) | Numbered requirements: sidecar, one test per id before product code, verify pass/fail with `file:line`. | `verify-change_check-requirements.sh` |
 | [work-as-unto-the-lord.md](work-as-unto-the-lord.md) | Work as worship: excellence, honest reports, service, humility, diligence, kindness. No preaching in work output. | agent judgment |
 
-`conversation/` holds [examples.md](conversation/examples.md), [teaching-mode.md](conversation/teaching-mode.md), [external-system-writes.md](conversation/external-system-writes.md) — same enforcement: agent judgment.
+`conversation/` holds [examples.md](conversation/examples.md), [teaching-mode.md](conversation/teaching-mode.md), [external-system-writes.md](conversation/external-system-writes.md), [people.md](conversation/people.md) — same enforcement: agent judgment.
 
 `repo/setup-repo/assets/rules/` mirrors top-level rules and `shared/conversation/` for installation. `repo/setup-repo/scripts/check-copies.sh` fails on drift (pairs listed in `repo/setup-repo/scripts/copies.list`); `--fix` copies here → there.
 - [avoid-approval-commands](avoid-approval-commands.md) — commands and names that prompt; use the alternative

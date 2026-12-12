@@ -27,7 +27,7 @@ Runs alone on a branch or a plan. A chain may omit implement. This skill does no
 | [review-tests](../review-tests/review-tests.md) | coverage and quality of tests | code or tests changed |
 | [review-security](../review-security/review-security.md) | authn/authz, injection, secrets, crypto | security paths or risky tokens |
 | [review-data](../review-data/review-data.md) | schema, migrations, queries | schema, model, migration, SQL |
-| [review-ui](../review-ui/review-ui.md) | design fidelity, accessibility, states | UI files |
+| [review-ui](../review-ui/review-ui.md) | design fidelity, accessibility, states, era and slop critics | UI files |
 | [review-dependencies](../review-dependencies/review-dependencies.md) | added or bumped packages | manifest or lockfile |
 | [review-infra](../review-infra/review-infra.md) | CI, containers, IaC, env, flags | config or deploy paths |
 | [review-concurrency](../review-concurrency/review-concurrency.md) | races, retries, caches, unbounded work | locks, async, cache, retry, queries |
@@ -39,7 +39,7 @@ Runs alone on a branch or a plan. A chain may omit implement. This skill does no
 
 ## 2. Run
 
-Run each active stage skill in table order. Any `bug` from any stage → verdict `fix required`. Criteria list: `development/review/review/scripts/review_check-criteria.sh <plan> <findings>` ([criteria-list](../../../shared/criteria-list.md)). Exit 1 → each missing or unmet Id is a bug; add those to blocking `k` for `verdict.sh`. Do not run [`review-proof`](../review-proof/review-proof.md) or `/verify`; those belong to the verify station.
+Run each active stage skill in table order. Any `bug` from any stage → verdict `fix required`. Criteria list: `development/review/review/scripts/review_check-criteria.sh <plan> <findings>` ([criteria-list](../../../shared/criteria-list.md)). Exit 1 → each missing or unmet Id, or missing evidence, is a bug; add those to blocking `k` for `verdict.sh`. Numbered sidecar: `development/build/verify-change/scripts/verify-change_check-requirements.sh <plan>` ([strict-requirements](../../../shared/strict-requirements.md)); exit 1 → bug per violation. Do not run [`review-proof`](../review-proof/review-proof.md) or `/verify`; those belong to the verify station.
 
 ## 3. Verdict
 

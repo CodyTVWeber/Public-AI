@@ -28,6 +28,7 @@ All live in [template.html](../template.html). Copy the block, fill the `[bracke
 
 - Light is the default; `dark`, `hero`, `section` are dark and re-map `--ink`, `--accent`, `--panel`, `--line` ([theme](theme.md))
 - Footer and progress bar follow the active slide's tone automatically
+- Footer holds `#prev` and `#next` buttons (`aria-label`, ≥44px, disabled at ends); never bind click on the slide or document
 
 ## Layout limits
 

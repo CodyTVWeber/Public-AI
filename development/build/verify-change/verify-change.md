@@ -15,6 +15,7 @@ Plan and align named the observables ([pyramid](references/pyramid.md)); ATDD an
 Done when all of these hold:
 
 - `check-pyramid.sh <plan>` exits 0 (skip line when no runtime behavior); Writer=`atdd` rows pass; plan-folder `*.sh` ran, stdout on the PR (omit the folder when kinds is empty)
+- Numbered sidecar: `scripts/verify-change_check-requirements.sh <plan> --run` exits 0; each id in the report ([strict-requirements](../../../shared/strict-requirements.md))
 - `repo/run-all.sh --changed <base>` exits 0. When `repo/activate-ai.mjs` reports a full suite, `repo/check-test-time.sh` exits 0 instead; over budget → [speed-up](../../../engineering/speed-up/SKILL.md)
 - The PR body is the [platter](references/platter.md): **Where**, **Diagram** (runtime only), **Proof** with Claim, Kind, Checked, Result, and **Try it** (one paste block bootstrapping the plan-folder `try-it.sh`: one-off proof this plan was implemented; see platter)
 - Body, proof, and evidence-dir gates and `evidence-check.sh` for media pass; the description is posted only by `post-description.sh`, which runs the first three
@@ -45,7 +46,7 @@ Lead hands verify to a worker with a one-line brief (plan path, branch, MR numbe
 ## Assemble, do not author
 
 1. `scripts/check-pyramid.sh <plan.md>`
-2. Run each Writer=`atdd` row; run `repo/run-all.sh --changed <base>`. A full suite from that selector → `repo/check-test-time.sh` instead
+2. Run each Writer=`atdd` row; run `repo/run-all.sh --changed <base>`. A full suite from that selector → `repo/check-test-time.sh` instead. Numbered sidecar: `scripts/verify-change_check-requirements.sh <plan> --run`
 3. Run each plan-folder `*.sh`; copy tiny stdout into `out/`
 4. Capture extra UI or video only when a plan observable has no passing test or script
 5. Fill `assets/pr-body.md` from that evidence
@@ -101,7 +102,7 @@ Fill `assets/pr-body.md` and [platter](references/platter.md). The body makes sa
 2. **Where.** Link each changed place and the screen URL or endpoint
 3. **Diagram.** One mermaid of the changed hop (omit when the diff has no runtime behavior)
 4. **Proof.** Columns Claim, Kind, Checked, Result. UI: images and/or video of the rendered screen, embedded in the body (test-output screenshots don't count; behavior → video). Edge: script path and stdout
-5. **Try it.** Runnable from nothing: one `sh` block (at most 15 lines) that clones the branch to a temp dir and runs `<plan-dir>/try-it.sh` (clone, build, run, check, tear down). Inline A only for a deployed URL ([platter](references/platter.md)). Only checks no deployed system or API test should own; those are `atdd` rows ([pyramid](references/pyramid.md) triage). Numbered steps only for what a script cannot do, each with what to see. Then Risk, Review guide, Build
+5. **Try it.** Runnable from nothing: one `sh` block (at most 15 lines) that clones the branch to a temp dir and runs `<plan-dir>/try-it.sh` (clone, build, run, check; self-cleans, or with a manual step leaves the app up, opens the page, prints MANUAL STEPS, `--check`, and `--stop`). Inline A only for a deployed URL ([platter](references/platter.md)). Plan not committed (repo or org bars dated plan files): upload `try-it.sh` to the MR with `upload-evidence.mjs`, link it, and the block becomes a download link plus `bash ~/Downloads/try-it.sh`; never commit it. Only checks no deployed system or API test should own; those are `atdd` rows ([pyramid](references/pyramid.md) triage). Numbered steps only for what a script cannot do, each with what to see. Then Risk, Review guide, Build
 
 Open or update the description only through `scripts/post-description.sh <body-file> <scope.json> <n> [--evidence-dir <dir>]`: it runs `check-pr-body.sh`, `proof-check.sh`, and `check-evidence-dir.sh`, then the forge update (`glab` or `gh`), and posts nothing when a gate fails (exit 1). Never chain the gates and the update with `;` or separate calls: a failing body would post anyway. `--dry-run` stops before the forge call
 
@@ -145,6 +146,7 @@ A service the proof needs is down (off-hours test environments): retry once. Sti
 - Edge function with no script stdout in Proof
 - Try it over 8 steps, a step with no expected sight, an API/CLI check that is not a clone-and-run bootstrap (or inline A on a deployed URL), or a Try it that assumes a running app
 - Proof showing a failure: fix the product, capture again
+- Requirement test fail: fix the product; never skip, delete, or weaken the test ([strict-requirements](../../../shared/strict-requirements.md))
 - Top-of-pyramid tests or scripts missing, or a Try it check that duplicates a system or API row: resume the atdd or script implementer, not this stage
 
 By-eye checks live in [`review-proof`](../../review/review-proof/review-proof.md). That skill is this phase's check, not a review stage.
@@ -160,6 +162,7 @@ Small tweak after verify passed (style, copy, or size; ≤ ~20 lines; no logic o
 | Script | Use |
 | --- | --- |
 | `scripts/check-pyramid.sh <plan>` | Plan Verification section: layers, cases, caps, AC coverage |
+| `scripts/verify-change_check-requirements.sh <plan> [--pending] [--run]` | Sidecar ids map to tests; `--run` pass/fail per id with `file:line` |
 | `scripts/check-pr-body.sh <body>` | Headers, tier, review guide, Try it A/B, placeholders |
 | `scripts/post-description.sh <body> <scope.json> <n>` | Runs the body, proof, and evidence gates, then updates the description; no post on a failed gate |
 | `scripts/plan-dir.sh <plan.md>` | Sibling folder path |

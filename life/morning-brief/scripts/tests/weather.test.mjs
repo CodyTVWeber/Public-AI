@@ -39,7 +39,12 @@ describe("loadWeather", () => {
       fetch,
     });
     assert.match(fetch.last.url, /latitude=0/);
+    assert.match(fetch.last.url, /daily=/);
+    assert.match(fetch.last.url, /hourly=/);
+    assert.match(fetch.last.url, /forecast_days=7/);
     assert.equal(w.summary, "54 F");
+    assert.deepEqual(w.week, []);
+    assert.deepEqual(w.rain, []);
   });
 
   test("invalid lat/lon keep the coordinates note", async () => {

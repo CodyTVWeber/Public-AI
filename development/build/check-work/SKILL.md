@@ -87,6 +87,7 @@ Skip B only for purely non-code work (general Q&A, ops with no code, data analys
    - Read repo AGENTS.md (root + dirs of changed files) and README for build/test commands. Run:
    - Build (cargo check, npm run build, tsc). Broken = automatic FAIL.
    - Test suite (cargo test, pytest, npm test). Failing = automatic FAIL.
+   - Numbered sidecar: [strict-requirements](../../../shared/strict-requirements.md). `verify-change_check-requirements.sh <plan> --run`. A fail is FAIL. Never skip, delete, or weaken a test.
    - Linters/type-checkers if configured (cargo clippy, eslint, mypy, tsc).
 7. VERIFICATION CHECKS. Write and run own tests/checks:
    - Test scripts exercising new/changed behavior

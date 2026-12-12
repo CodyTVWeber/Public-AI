@@ -8,6 +8,7 @@ Every human-visible message: chat, voice, email, tickets, comments, forge thread
 | Illustrative phrasing | [conversation/examples.md](conversation/examples.md) |
 | Reply shape and density | [density.md](density.md) |
 | Walk-through on request | [conversation/teaching-mode.md](conversation/teaching-mode.md) |
+| People named: resolve, name, mention | [conversation/people.md](conversation/people.md) |
 | External writes others see | [conversation/external-system-writes.md](conversation/external-system-writes.md) |
 
 Related: density [density.md](density.md); frustration signal [frustration-fix-agent.md](frustration-fix-agent.md).

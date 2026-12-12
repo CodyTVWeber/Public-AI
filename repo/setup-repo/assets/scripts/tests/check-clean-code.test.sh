@@ -7,14 +7,14 @@ new_tmp
 checker="$here/../check-clean-code.sh"
 repo="$TMPROOT/repo"
 new_repo "$repo"
-mkdir -p "$repo/src" "$repo/src/test" "$repo/src/generated"
-for f in src/latest.ts src/app.ts src/app.test.ts src/test/helper.ts src/generated/api.ts src/AppTest.kt; do
+mkdir -p "$repo/src" "$repo/src/test" "$repo/src/generated" "$repo/src/vendor"
+for f in src/latest.ts src/app.ts src/app.test.ts src/test/helper.ts src/generated/api.ts src/vendor/draw.py src/AppTest.kt; do
   seq 1 450 | sed 's/^/export const v/; s/$/ = 1;/' > "$repo/$f"
 done
 git -C "$repo" add -- .
 git -C "$repo" commit -q -m base
 
-for f in src/latest.ts src/app.test.ts src/test/helper.ts src/generated/api.ts src/AppTest.kt; do
+for f in src/latest.ts src/app.test.ts src/test/helper.ts src/generated/api.ts src/vendor/draw.py src/AppTest.kt; do
   printf 'export const extra = 2;\n' >> "$repo/$f"
 done
 git -C "$repo" add -- .
@@ -25,6 +25,7 @@ assert_contains "latest.ts checked" "$out" "src/latest.ts"
 assert_not_contains "test suffix skipped" "$out" "app.test.ts"
 assert_not_contains "test dir skipped" "$out" "test/helper.ts"
 assert_not_contains "generated dir skipped" "$out" "generated/api.ts"
+assert_not_contains "vendor dir skipped" "$out" "vendor/draw.py"
 assert_not_contains "Test suffix skipped" "$out" "AppTest.kt"
 
 out="$(cd "$repo" && CLEAN_CODE_SKIP=1 "$checker" 2>&1)"; assert_rc "skip env honoured" 0 $?

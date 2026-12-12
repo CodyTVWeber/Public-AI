@@ -1,4 +1,5 @@
 .agents
+.automation.yml
 .claude
 .cursor
 .dboutcomeexempt
@@ -8,6 +9,7 @@
 .languageexempt
 .mr-size
 .privacyallow
+.privacyallow-binaries
 .privacyexempt
 AGENTS.md
 CATALOG.md

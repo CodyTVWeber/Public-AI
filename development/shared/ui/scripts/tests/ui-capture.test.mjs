@@ -27,7 +27,7 @@ function run(args, cwd) {
 
 test("defaults: mobile and desktop, light, chromium", () => {
   const args = parse();
-  assert.deepEqual(args.viewports.map((v) => [v.name, v.width, v.height]), [["mobile", 390, 844], ["desktop", 1440, 900]]);
+  assert.deepEqual(args.viewports.map((v) => [v.name, v.width, v.height]), [["mobile", 390, 844], ["desktop", 1280, 800]]);
   assert.deepEqual([args.schemes, args.browser, args.mask, args.fullPage], [["light"], "chromium", [], false]);
 });
 

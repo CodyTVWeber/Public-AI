@@ -1,0 +1,63 @@
+version: 1
+timezone: America/Chicago
+owner_ref: repo-owner
+visibility: public
+production_read: false
+rules:
+  - AGENTS.md
+checks:
+  suite:
+    run: repo/run-all.sh
+    timeout_seconds: 1800
+  lint_docs:
+    run: shared/lint-docs.sh origin/main
+  copies:
+    run: repo/setup-repo/scripts/check-copies.sh
+  quality_range:
+    run: repo/setup-repo/assets/scripts/code-quality-check.sh --range origin/main..HEAD
+  quality_all:
+    run: repo/setup-repo/assets/scripts/code-quality-check.sh --all-lines
+  catalog:
+    run: shared/check-skill-catalog.sh
+  model_tiers:
+    run: shared/check-model-tiers.sh
+  test_time:
+    run: repo/check-test-time.sh
+  measure_timings:
+    run: repo/run-all.sh --timings repo/test-times.tsv
+    timeout_seconds: 1800
+jobs:
+  clean_code:
+    enabled: true
+    schedule: "0 9 * * *"
+    mode: fix
+    auto_merge: true
+    scan_check: quality_all
+    copies_list: repo/setup-repo/scripts/copies.list
+    gate_checks: [quality_range, lint_docs, copies, suite]
+  speed:
+    enabled: true
+    schedule: "0 8 * * 0"
+    mode: fix
+    auto_merge: true
+    baseline_file: repo/test-times.tsv
+    measure_check: measure_timings
+    metrics:
+      - name: suite_total
+        unit: seconds
+      - name: suite_fast
+        unit: seconds
+    gate_checks: [quality_range, lint_docs, copies, test_time, suite]
+  health_sweep:
+    enabled: true
+    schedule: "0 7 * * *"
+    mode: fix
+    auto_merge: true
+    suite_check: suite
+    fix_red_checks: [copies, catalog, model_tiers, quality_all]
+  retro:
+    enabled: true
+    schedule: "15 6 * * 1"
+    mode: fix
+    auto_merge: true
+    cadence: weekly

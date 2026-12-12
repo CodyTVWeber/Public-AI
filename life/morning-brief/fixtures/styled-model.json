@@ -1,0 +1,271 @@
+{
+  "date": "2026-12-10",
+  "renderer": "styled",
+  "weather_style": "A",
+  "sunday": false,
+  "timezone": "America/Chicago",
+  "source_label": "synthetic fixture",
+  "weather": {
+    "summary": "46 F Sunny",
+    "source": "synthetic fixture",
+    "week": [
+      {
+        "date": "2026-12-10",
+        "name": "Today",
+        "high": 46,
+        "low": 28,
+        "day_short": "Sunny",
+        "night_short": "Clear",
+        "day_detailed": "Sunny, with a high near 46.",
+        "wind": "5 mph",
+        "wind_dir": "NW",
+        "day_pop": 0,
+        "night_detailed": "Clear, with a low around 28."
+      },
+      {
+        "date": "2026-12-11",
+        "name": "Friday",
+        "high": 52,
+        "low": 36,
+        "day_short": "Partly Cloudy",
+        "night_short": "Mostly Cloudy",
+        "day_detailed": "Partly cloudy, with a high near 52.",
+        "wind": "8 mph",
+        "wind_dir": "S",
+        "day_pop": 10,
+        "night_detailed": "Mostly cloudy."
+      },
+      {
+        "date": "2026-12-12",
+        "name": "Saturday",
+        "high": 55,
+        "low": 41,
+        "day_short": "Chance Rain Showers",
+        "night_short": "Rain Showers Likely",
+        "day_detailed": "A chance of rain showers.",
+        "wind": "10 mph",
+        "wind_dir": "S",
+        "day_pop": 50,
+        "night_detailed": "Rain showers likely.",
+        "gust": 12
+      },
+      {
+        "date": "2026-12-13",
+        "name": "Sunday",
+        "high": 49,
+        "low": 33,
+        "day_short": "Mostly Cloudy",
+        "night_short": "Partly Cloudy",
+        "day_detailed": "Mostly cloudy.",
+        "wind": "12 mph",
+        "wind_dir": "W",
+        "day_pop": 20,
+        "night_detailed": "Partly cloudy."
+      },
+      {
+        "date": "2026-12-14",
+        "name": "Monday",
+        "high": 44,
+        "low": 27,
+        "day_short": "Sunny",
+        "night_short": "Clear",
+        "day_detailed": "Sunny.",
+        "wind": "6 mph",
+        "wind_dir": "N",
+        "day_pop": 0,
+        "night_detailed": "Clear."
+      },
+      {
+        "date": "2026-12-15",
+        "name": "Tuesday",
+        "high": 43,
+        "low": 30,
+        "day_short": "Patchy Fog then Mostly Sunny",
+        "night_short": "Mostly Clear",
+        "day_detailed": "Patchy fog before 9am, then mostly sunny.",
+        "wind": "4 mph",
+        "wind_dir": "NE",
+        "day_pop": 0,
+        "night_detailed": "Mostly clear."
+      },
+      {
+        "date": "2026-12-16",
+        "name": "Wednesday",
+        "high": 50,
+        "low": 38,
+        "day_short": "Slight Chance Rain Showers",
+        "night_short": "Cloudy",
+        "day_detailed": "A slight chance of rain showers.",
+        "wind": "9 mph",
+        "wind_dir": "SE",
+        "day_pop": 30,
+        "night_detailed": "Cloudy.",
+        "gust": 9
+      }
+    ],
+    "rain": [
+      {
+        "date": "2026-12-12",
+        "pop": 60,
+        "label": "Chance Rain Showers / Rain Showers",
+        "window": "1 PM–3 PM"
+      },
+      {
+        "date": "2026-12-16",
+        "pop": 30,
+        "label": "Slight Chance Rain Showers",
+        "window": "4 PM"
+      }
+    ],
+    "alerts": []
+  },
+  "calendar": {
+    "days": [
+      {
+        "date": "12/10",
+        "events": [
+          { "time": "8:00 AM", "title": "Team standup" },
+          { "time": "12:00 PM", "title": "Library book return" },
+          { "time": "6:30 PM", "title": "Gym" }
+        ]
+      },
+      {
+        "date": "12/11",
+        "events": [
+          { "time": "9:30 AM", "title": "Dentist" },
+          { "time": "3:00 PM", "title": "Project review" }
+        ]
+      },
+      {
+        "date": "12/12",
+        "events": [
+          { "allday": true, "title": "Alex birthday" },
+          { "time": "7:00 PM", "title": "Choir practice" }
+        ]
+      },
+      {
+        "date": "12/13",
+        "events": [
+          { "allday": true, "title": "Conference day", "recurring": false }
+        ]
+      },
+      {
+        "date": "12/14",
+        "events": [
+          { "time": "10:00 AM", "title": "Grocery run" },
+          { "time": "5:30 PM", "title": "Book club" }
+        ]
+      },
+      {
+        "date": "12/15",
+        "events": [
+          { "time": "11:00 AM", "title": "Farmers market" }
+        ]
+      },
+      {
+        "date": "12/16",
+        "events": [
+          { "time": "2:00 PM", "title": "Museum visit" }
+        ]
+      }
+    ]
+  },
+  "events": [
+    { "time": "8:00 AM", "title": "Team standup" },
+    { "time": "12:00 PM", "title": "Library book return" },
+    { "time": "6:30 PM", "title": "Gym" }
+  ],
+  "todos": [
+    {
+      "id": "aaaa0001",
+      "text": "Replace kitchen faucet cartridge",
+      "notes": "",
+      "tags": ["area:Home"],
+      "completed": false,
+      "score": 88,
+      "day_tag": "Today",
+      "day": "2026-12-10"
+    },
+    {
+      "id": "aaaa0002",
+      "text": "Draft quarterly status report",
+      "notes": "",
+      "tags": ["area:Work"],
+      "date": "2026-12-10",
+      "completed": false,
+      "score": 81,
+      "day_tag": "Fri",
+      "day": "2026-12-11"
+    },
+    {
+      "id": "aaaa0003",
+      "text": "Renew library cards",
+      "notes": "",
+      "tags": [],
+      "date": "2026-12-14",
+      "completed": false,
+      "score": 64,
+      "day_tag": "Sat",
+      "day": "2026-12-12"
+    },
+    {
+      "id": "aaaa0004",
+      "text": "Organize garage shelves",
+      "notes": "",
+      "tags": [],
+      "completed": false,
+      "score": 55
+    },
+    {
+      "id": "aaaa0005",
+      "text": "Schedule dentist appointment",
+      "notes": "",
+      "tags": [],
+      "completed": false
+    },
+    {
+      "id": "aaaa0006",
+      "text": "Patch drywall in hallway",
+      "notes": "",
+      "tags": ["hire-out"],
+      "completed": false,
+      "score": 47,
+      "day_tag": "Tue",
+      "day": "2026-12-15",
+      "hire_out": {
+        "cost": "$250",
+        "detail": "materials + labor",
+        "note": "Get two quotes before booking"
+      }
+    },
+    {
+      "id": "aaaa0007",
+      "text": "Pressure-wash driveway",
+      "notes": "",
+      "tags": ["hire-out"],
+      "completed": false,
+      "score": 39,
+      "hire_out": {
+        "cost": "$120",
+        "note": "Partial hire, optional"
+      }
+    },
+    {
+      "id": "aaaa0008",
+      "text": "Repaint fence",
+      "notes": "",
+      "tags": ["held"],
+      "completed": false,
+      "score": 42,
+      "held": "waiting on HOA approval"
+    },
+    {
+      "id": "aaaa0009",
+      "text": "Order replacement laptop battery",
+      "notes": "",
+      "tags": ["held"],
+      "completed": false,
+      "held": "waiting on vendor quote"
+    }
+  ]
+}

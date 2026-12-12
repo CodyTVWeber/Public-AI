@@ -29,6 +29,10 @@ def threshold_problems($row):
   if ($row.threshold // "") == "" or (rule_kinds | index($row.threshold | split(" ")[0] | split(",")[0])) then []
   else [violation("bad-threshold"; $row.signal + ": " + $row.threshold)] end;
 
+def rare_problems($row):
+  if ($row.threshold // "") | test("(^|[ ,])rare=?([ ,]|$)") then [violation("rare-no-proof"; $row.signal + ": write rare=<pre-merge test name>")]
+  else [] end;
+
 def criteria_of($rows): [$rows[].criteria // "" | split("[ ,;]+"; null)[] | select(. != "")] | unique;
 
 def coverage_problems($rows):
@@ -44,7 +48,7 @@ def kind_requirements($rows):
 def table_problems:
   parse_rows as $t
   | missing_columns($t.keys)
-  + ([$t.rows[] | cell_problems(.) + kind_problems(.) + threshold_problems(.)] | add // [])
+  + ([$t.rows[] | cell_problems(.) + kind_problems(.) + threshold_problems(.) + rare_problems(.)] | add // [])
   + coverage_problems($t.rows)
   + kind_requirements($t.rows);
 

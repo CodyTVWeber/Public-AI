@@ -4,8 +4,9 @@
 
 - Agent files (`CLAUDE.md`, `GEMINI.md`, ...) only point here. Never edit them ([agent-source](shared/agent-source.md))
 - Add or change rules here only
-- Terms: [docs/glossary.md](docs/glossary.md) (**AI files** = files that shape and enforce AI behavior)
+- Terms: [docs/glossary.md](docs/glossary.md) (**AI files**; **dead code**; **dangling reference**; **test-only production code**; **zombie dependency**)
 - Experimental, opt-in, not a floor: [context-reuse](experimental/context-reuse/)
+- Fixed-fee contract packet: [contract-review](development/review/contract-review/)
 
 ## Before any file op
 
@@ -54,6 +55,8 @@ No-risk repo (`.mr-size` `risk: none`, this repo): superset of `risk: low`. Comm
 | `shared/check-model-tiers.sh` | Every provider in [shared/model-ids.md](shared/model-ids.md) has one row per tier of [shared/pick-model.md](shared/pick-model.md); each Verified cell is a date or `Not verified: <reason>` | `shared/check-model-tiers.test.sh` |
 | `shared/check-min-tier.sh [--skill N --tier T [--role R]]` | `min-tier` frontmatter values are tiers or role maps; with flags, exits 1 when the tier is below the skill's floor ([shared/pick-model.md](shared/pick-model.md)) | `shared/check-min-tier.test.sh`; `pick-model` pre-spawn check |
 | `shared/check-skill-catalog.sh` | Every `SKILL.md` name sits in one manifest class and one `CATALOG.md` row; manifest bundles name real skills and `shared/` rule files | git `pre-commit` when the script is executable (`repo/install-hooks.sh`) |
+| `shared/check-links.sh` | Relative markdown links under domain trees resolve | git `pre-commit` (`repo/install-hooks.sh`) |
+| `engineering/dead-code/scripts/dead-code_scan.sh [--root DIR] [--group ID]` | Zero dangling refs and zero dead code: unreachable, unused symbols, dangling refs (`dead-code_dangling-refs.sh`), test-only prod (`dead-code_test-only.sh`, `DEAD (prod-unreachable)` → migrate to test helpers), unused deps. Python unused deps: **deptry** (`pipdeptree` only prints the tree) | `dead-code` skill; review-code-quality; review-dependencies |
 | `repo/activate-ai.mjs <base>` | AI files and tests for `git diff <base>...HEAD`: rules, skills, checks, and paired tests from changed paths plus copies, the owning skill, and one hop of dependents. `full` when suite machinery changed; otherwise the rest of the suite stays off | `repo/run-all.sh --changed`, `review` step 1, `verify-change` |
 | `repo/install-self-skills.mjs [--check]` | One relative symlink per skill under `.agents/skills`, `.claude/skills`, and `.cursor/skills`, including a top-level skill and a skill nested inside a skill | `repo/install-self-skills.test.sh`; run it after adding a skill |
 | `repo/check-test-time.sh [TIMINGS]` | Suite time vs `repo/test-times.tsv`: total over max(5%, 2s), a file over baseline by max(20%, 1s), or a new file over 2s fails; hints a refresh when much faster. No arg runs `repo/run-all.sh --timings`. Refresh: `repo/run-all.sh --timings repo/test-times.tsv` | `watch-mr-pipeline`, `review-tests`; `verify-change` when `activate-ai.mjs` reports `full` |
@@ -72,6 +75,7 @@ No-risk repo (`.mr-size` `risk: none`, this repo): superset of `risk: low`. Comm
 | `development/build/verify-change/scripts/verify-change_capture-before-after.sh` | Before/after screenshot pair in one call: parallel base (fresh clone) and after builds, free ports, capture, `evidence-check.sh`; `--copy-only --grep` for bundle match. JSON; exit 0/1/2/3 | `verify-change` Fast path |
 | `development/build/verify-change/scripts/wait-until.sh` | Block until ports, files, log markers, or a job exit-file hold; 0 at once, 1 on timeout with log tail; replaces fixed `sleep N` | `verify-change` Fast path |
 | `development/build/verify-change/scripts/check-pyramid.sh` | Plan or spec Verification section: top-of-pyramid system + api rows, not unit tests | `write-plan`, `align`, `verify-change` |
+| `development/build/verify-change/scripts/verify-change_check-requirements.sh` | Plan sidecar ids map to tests; `--run` reports pass/fail per id with `file:line` | `write-plan`, `verify-change`, `check-work` |
 | `development/shared/ui/scripts/check-ui-lists.mjs [--root DIR]` | `.ai/ui/branding.json` and `design-systems.json`: schema, unique names, fidelity enum, existing `tokens` path, non-empty arrays ([ui-lists](development/shared/ui/references/ui-lists.md)); JSON out, exit 0/1/2/3 | `ui` skill step 1 |
 | `development/shared/ui/scripts/ui-capture.mjs URL... --out DIR` | Renders each URL per viewport and color scheme in headless Playwright (resolved from the cwd project; absent → install hint, exit 4): PNGs plus `report.json` findings (`bug`/`suggestion`): navigation, console errors, failed requests, broken images, horizontal overflow, clipped text, layout shift, text contrast, axe-core when present. Exit 0/1/2/3/4 | `verify-ui` UI issue pass, `monitor-ui` live look |
 | `development/shared/ui/scripts/ui-diff.mjs A.png B.png` | Pixel diff with no browser: changed ratio vs `--threshold`, size mismatch fails, `--out` diff PNG. Exit 0 pass, 1 fail, 2 usage, 3 unreadable | `verify-ui` (`exact` frames, before/after), `monitor-ui` (PROD vs verify) |
@@ -100,10 +104,13 @@ The gate covers commit-like and push-like commands per the guard row. Not caught
 - Docs are current or historical: [docs-current-or-dated](shared/docs-current-or-dated.md); historical ids are a date file, `doc-<n>.md`, or a `YYYY-MM-DD` folder; `docs/plans/` stays editable
 - Doc format: AI-only plan docs may be Markdown; human-facing docs keep the repo's existing format ([doc-format](shared/doc-format.md))
 - Floors: [clean-code](shared/clean-code.md), [easy-to-change](shared/easy-to-change.md), [small-mrs](shared/small-mrs.md), [research-latest-main](shared/research-latest-main.md), [glossary-overloaded-terms](shared/glossary-overloaded-terms.md), [delegate-work](shared/delegate-work.md)
+- Zero dangling references and zero dead code: [dead-code](shared/dead-code.md)
+- A replacement deletes the replaced path; git history is the rollback: [delete-replaced](shared/delete-replaced.md)
 - A request to make a change runs align through monitor (`apirvwdm`): [change-pipeline](shared/change-pipeline.md). A named shorter chain runs instead. Hand off via [delegate-work](shared/delegate-work.md)
 - Train the AI like an intern when the user trains, names a step, or gives a workflow recording: [intern-train](shared/intern-train.md)
 - Thinking, AI files, replies: fewest tokens that pick the action: [density](shared/density.md); outlines: words grow with depth ([outline-hierarchy](shared/outline-hierarchy.md))
 - Queryable facts (PR/MR ids, counts, status, versions) stay at their source; markdown claims live in one file, others link: [source-of-truth](shared/source-of-truth.md)
+- Edit, reduce, add — in that order: [edit-reduce-add](shared/edit-reduce-add.md)
 - Scripts, CI, hooks = skeleton; AI = muscles (glue and judgment). Process changes are merged scripts; routines call them; no hand edits on devices: [muscles-and-skeleton](shared/muscles-and-skeleton.md)
 - Context cap 200000 tokens (200k), checkpoint at ~150k; autocompact at the cap unless a user message, skill, or repo rule names another: [context-window](shared/context-window.md)
 - Conversation with humans (chat, voice, email, tickets, comments; not PR-only): [conversation](shared/conversation.md)
@@ -111,7 +118,8 @@ The gate covers commit-like and push-like commands per the guard row. Not caught
 - Mid-conversation correction, disagreement, frustration, or rework: run [`harvest.mjs`](repo/learn/scripts/harvest.mjs) on the transcript or the last user turn. Any hit → load [`learn`](repo/learn/SKILL.md) with those opportunity records. Scheduled lookback: [`lookback.mjs`](repo/learn/scripts/lookback.mjs) (`--cadence daily|weekly`); findings title `Retro findings: <window>`; prompts [`cursor-automation.md`](repo/learn/references/cursor-automation.md), [`grok-bot-routine.md`](repo/learn/references/grok-bot-routine.md). Pipeline: [`pipeline.md`](repo/learn/references/pipeline.md)
 - Chase an issue to the root cause. Fix what this agent can. Exact human steps for the rest: [chase-root-cause](shared/chase-root-cause.md)
 - Every loop has an end time; unbounded only after `forever` twice: [loop-limits](shared/loop-limits.md)
-- Incoming criteria list (contract, RFP, client asks, acceptance criteria): map each item in the plan, review each with `file:line`; large list raises PIR rounds: [criteria-list](shared/criteria-list.md)
+- Incoming criteria list (contract, RFP, client asks, acceptance criteria): scan every source type, map each item, review each with `file:line`; large list raises PIR rounds: [criteria-list](shared/criteria-list.md)
+- Numbered requirements: sidecar next to the plan, one test per id before product code, verify reports each id with `file:line`; never weaken a failing test: [strict-requirements](shared/strict-requirements.md)
 - Business-capability tree: top folders are spoken domains; nested folders inherit that context. Every change: scan code and docs for the same information, code, or logic. Business detail that needs one source → extract at 2nd occurrence; code, logic, other → 3rd+ (skip reuse that may never happen). Share by domain meaning. No depth cap; a crowded folder → group deeper. Growing `shared/` is a smell; extract a generic kit (design system or other) once it has a shape. Agents lift, never sink: [business-capability-structure](shared/business-capability-structure.md)
 - Slow script, test, startup, pipeline, build, deploy, query, hook, or call: [speed-up](engineering/speed-up/SKILL.md)
 - Tests: suite shape, branch coverage, boundary values, speed: [tests](shared/tests.md). Group by the thing under test; short case names: [test-names](shared/test-names.md)

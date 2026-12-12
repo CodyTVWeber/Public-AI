@@ -44,6 +44,24 @@ Seam: [codebase-design](../engineering/codebase-design/SKILL.md), [tdd](../engin
 
 Misleading names: a boundary test that calls a private collaborator is on the wrong seam. A seam test that sweeps input edges belongs with unit tests.
 
+## Dangling reference
+
+| Scope | Means |
+|---|---|
+| This pack | A pointer whose target is missing (import, path, URL, config key, env, doc or agent-file link). Opposite of an orphaned target |
+| Casual | Any stale comment |
+
+Misleading names: **orphan** for a broken pointer. An orphan is a target nothing points at.
+
+## Dead code
+
+| Scope | Means |
+|---|---|
+| This pack | Unreachable statements, unused symbols, test-only production code, and unused dependencies. Floor: zero, with dangling references ([dead-code](../shared/dead-code.md)) |
+| Casual | Only commented-out blocks |
+
+Misleading names: a production function only tests call is dead code from production, not a "test seam".
+
 ## Explainer
 
 | Scope | Means |
@@ -71,6 +89,15 @@ Misleading names: **teaching-mode** for intern steps, or intern-train when the u
 
 Misleading names: **opportunity** for a discover-tree node when the payload is a learn record, or the reverse.
 
+## Review
+
+| Scope | Means |
+|---|---|
+| This pack, `review` | Read-only multi-stage check of a code change |
+| This pack, `contract-review` | Read-only 10-lens check of a fixed-fee engineering contract packet |
+
+Misleading names: **review** for a contract packet, or **contract-review** for a code diff.
+
 ## Recreate
 
 | Scope | Means |
@@ -79,3 +106,19 @@ Misleading names: **opportunity** for a discover-tree node when the payload is a
 | Casual | The steps themselves. Use **Steps to reproduce** |
 
 Misleading names: **repro** as the gate (that is Recreate) or as the writeup (that is the seven sections plus Evidence).
+
+## Test-only production code
+
+| Scope | Means |
+|---|---|
+| This pack | A production function referenced only by tests: **DEAD (prod-unreachable)**. Migrate into the test system as a helper or fixture |
+| Casual | A test double |
+
+Misleading names: **test seam** for a production export only tests call.
+
+## Zombie dependency
+
+| Scope | Means |
+|---|---|
+| This pack | A package in a manifest that nothing imports. Find with deptry (Python; pipdeptree only prints the tree), depcheck or knip (JS/TS), cargo-udeps or cargo-machete (Rust), `go mod tidy` then diff (Go) |
+| Casual | A locked transitive package |

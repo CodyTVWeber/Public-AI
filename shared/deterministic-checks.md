@@ -9,9 +9,11 @@ Split: [muscles-and-skeleton.md](muscles-and-skeleton.md). A script's result is 
 | MR size | `check-mr-size.sh` |
 | Script language | `check-languages.sh` |
 | DB outcome in tests | `check-db-outcome.sh` |
+| Relative markdown links | `check-links.sh` |
+| Dead code and dangling refs | `dead-code_scan.sh`, `dead-code_dangling-refs.sh`, `dead-code_test-only.sh` |
 | Copy drift | `check-copies.sh` |
 | Tracked root names vs allowlist | `repo/check-root.sh` |
-| Criteria table and review evidence | `write-plan_check-criteria.sh`, `review_check-criteria.sh` |
+| Criteria source types, table, and review evidence | `write-plan_check-criteria.sh`, `review_check-criteria.sh` |
 
 - Repo-local `lint-clean-code.sh BASE` runs the comment and banner grep, then the same `code-quality-check.sh` rules
 - Thresholds and skips: `code-quality-check.sh -h`. `CC_SKIP=1` and `CLEAN_CODE_SKIP=1` skip a run and say so; fix the code instead

@@ -12,7 +12,7 @@ Harvest detects correction, frustration, disagreement, and rework. Adapters turn
 | `lookback.mjs` | Local CLI or scheduled job | Adapters, harvest, aggregate, findings report |
 | Adapters | Same CLI | Read `--dir` or bundled fixtures |
 | `learn` skill | Consuming AI | Live harvest, lookback JSON, or `report` markdown |
-| Cursor Automation | Cursor cloud, human-enabled | Prompt: [cursor-automation.md](cursor-automation.md) |
+| Cursor Automation | Cursor cloud, human-enabled | Automation prompt names [cursor-automation.md](cursor-automation.md) |
 | Grok Bot routine | Bot host, human-enabled | Prompt: [grok-bot-routine.md](grok-bot-routine.md) |
 
 State lives under `$PUBLIC_AI_LEARN_STATE` (default XDG state). Transcripts and dumps stay out of the git tree.
@@ -23,7 +23,7 @@ State lives under `$PUBLIC_AI_LEARN_STATE` (default XDG state). Transcripts and 
 | --- | --- | --- |
 | Mid-conversation harvest | Each user turn that matches harvest kinds | Consuming AI, always-on rule |
 | `lookback.mjs` | `--cadence daily` (window `1d`) or `weekly` (`7d`); `PUBLIC_AI_LEARN_CADENCE` | Human or scheduled job |
-| Cursor Automation | Daily `15 6 * * *` (06:15 UTC); weekly `15 6 * * 1` | Human pastes [cursor-automation.md](cursor-automation.md) |
+| Cursor Automation | Daily `15 6 * * *` (06:15 UTC); weekly `15 6 * * 1` | Automation prompt names [cursor-automation.md](cursor-automation.md) |
 | Grok Bot routine | Same clocks | Human pastes [grok-bot-routine.md](grok-bot-routine.md) |
 | PR comment scan | With lookback via `cursor-pr` | Same job as lookback |
 | Findings | Title `Retro findings: <start> to <end>` | Issue or PR per `report.ship` |

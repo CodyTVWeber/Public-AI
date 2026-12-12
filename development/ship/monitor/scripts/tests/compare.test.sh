@@ -59,6 +59,24 @@ assert_contains "names the signature" "$out" "DeadlockError"
 compare '{"sigs":["NotFound"]}' '[{"name":"sigs","kind":"forbid_new_keys"}]'
 assert_eq "subset of baseline ok" ok "$(status_of sigs)"
 
+compare '{"errors":0}' '[{"name":"errors","kind":"max_abs","limit":0,"rare":true}]'
+assert_eq "rare zero is quiet" quiet "$(status_of errors)"
+assert_rc "quiet is healthy" 0 "$rc"
+assert_eq "quiet verdict healthy" healthy "$(jq -r .verdict <<<"$out")"
+compare '{"errors":0}' '[{"name":"errors","kind":"max_abs","limit":0}]'
+assert_eq "zero without rare is ok" ok "$(status_of errors)"
+compare '{"errors":2}' '[{"name":"errors","kind":"max_abs","limit":0,"rare":true}]'
+assert_eq "rare breach still fails" fail "$(status_of errors)"
+compare '{"errors":null}' '[{"name":"errors","kind":"max_abs","limit":0,"rare":true}]'
+assert_eq "rare null is unknown" unknown "$(status_of errors)"
+assert_rc "failed query is never healthy" 3 "$rc"
+compare '{}' '[{"name":"errors","kind":"max_abs","limit":0,"rare":true}]'
+assert_eq "rare missing is unknown" unknown "$(status_of errors)"
+compare '{"sigs":[]}' '[{"name":"sigs","kind":"forbid_new_keys","rare":true}]'
+assert_eq "rare empty signatures quiet" quiet "$(status_of sigs)"
+compare '{"rows":0}' '[{"name":"rows","kind":"min_abs","limit":50,"rare":true}]'
+assert_eq "rare ignored for min_abs" fail "$(status_of rows)"
+
 compare '{}' '[{"name":"errors","kind":"max_ratio","limit":2}]'
 assert_eq "missing current is unknown" unknown "$(status_of errors)"
 assert_rc "unknown exits 3" 3 "$rc"

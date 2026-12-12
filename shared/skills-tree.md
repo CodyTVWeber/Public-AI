@@ -5,16 +5,17 @@ Inherits [business-capability-structure](business-capability-structure.md): spok
 | Domain | Nodes |
 |---|---|
 | `development` | `plan` · `build` · `review` · `ship` · `shared` · `chains` · `intake` (each holds skills) |
-| `repo` | repo guardrails, risk tier and merge policy; `learn`: lookback adapters → harvest → skill |
+| `repo` | repo guardrails, risk tier and merge policy; `learn`: lookback adapters → harvest → skill; `automations`: per-repo automation config schema and validator (not a skill) |
 | `understand` | explain (`explain-code`, `explain-steps`), search, track |
 | `writing` | outbound text, recorded speech |
 | `life` | personal planning, household |
-| `engineering` | design and debugging method; `intern-train`: four intern steps |
+| `engineering` | design and debugging method; `intern-train`: four intern steps; `dead-code`: unreachable, unused, dangling, test-only prod, unused deps |
 | `experimental` | in development; not linked by `--skills all` |
 
 - `plan` holds `align` → `ticket` → `write-plan`; `ticket` runs only when no ticket exists
 - `intake` is the core in this folder. Sub-intakes `intake-logs`, `intake-bugs`, `intake-ci` print a signal. A bug writeup plus Evidence is required ([bug-repro](bug-repro.md)). A full recreate routes to `plan`. A thin issue routes to `align`. Greenfield writes `index.html`, `app.css`, and `app.js` before either route
-- Edges: sub-intakes → `intake`; `intake` → `align`, `plan`, or `ticket` (triage path); `chains` → `plan`, `build`, `review`, `ship`; `review`, `ship` → `build/verify-change` (proof); `development` → pack `shared/` and domain-local rules beside the skill or check that loads them
+- Edges: sub-intakes → `intake`; `intake` → `align`, `plan`, or `ticket` (triage path); `chains` → `plan`, `build`, `review`, `ship`; `review`, `ship` → `build/verify-change` (proof); `review` also holds `contract-review` (fixed-fee packet; not a code stage); `development` → pack `shared/` and domain-local rules beside the skill or check that loads them
+- Scheduled or triggered agent automation rules sit with the domain skill that owns the work (`<skill>/references/cursor-automation.md`). No `automations/` folder. Cross-automation workers, ladder shape, PR storage, notify: [automations](automations.md); the job file links it and does not restate it
 - Bundles (manifest `bundles`, e.g. `assistant`) cut across domains; members stay in their domain folder ([CATALOG](../CATALOG.md#bundles))
 - Skill name = directory name = frontmatter `name`. The parent path is not part of the name
 - File names start with the full skill name: [file-naming](file-naming.md)

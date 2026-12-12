@@ -20,6 +20,7 @@ Runs alone once PROD proof exists. A chain may place it in any order. [`deploy`]
 
 - Deployed-to-PROD proof required: deploy link, or version/commit visible in health endpoint. Missing → ask once.
 - Never monitor undeployed change as deployed. Window starts when deploy completes.
+- Window start for the last MR of a stack: lead moves each closed ticket ([write-plan](../../plan/write-plan/write-plan.md#pull-first-kanban) step 4) before tick 0. Monitor itself writes no ticket.
 
 ## Hard rules (read-only)
 
@@ -34,7 +35,7 @@ Runs alone once PROD proof exists. A chain may place it in any order. [`deploy`]
 
 | Verdict | Meaning |
 |---|---|
-| `healthy` | Every signal ok or warn |
+| `healthy` | Every signal ok, warn, or quiet ([rare signals](#rare-signals)) |
 | `degraded` | Any signal failed its rule |
 | `unknown` | No fail, but a signal has no value, no baseline, or no available source |
 
@@ -50,6 +51,16 @@ Runs alone once PROD proof exists. A chain may place it in any order. [`deploy`]
 6. Each tick: collect every due signal into CURRENT JSON → `scripts/compare.sh baseline.json current.json rules.json` → `scripts/log-entry.sh <log> tick` with compare output. Tick ≤ 8 lines in chat; quiet tick = one line.
 7. Stop at window end (report what is pending, never reschedule), on `degraded`, or when human says stop. Write `scripts/log-entry.sh <log> final`.
 8. Final report ≤ 10 lines: verdict · window · signals table (ok/warn/fail/unknown) · evidence links · recommended action.
+
+## Rare signals
+
+A signal that fires only on a rare path (a failing third-party call, an edge-case log line) may see no events in the window. Zero events then proves nothing, and is expected.
+
+- Plan time: add `rare=<pre-merge test name>` to the Threshold rule; the proof lives in that test, and the plan says so. Only `max_ratio`, `max_abs`, and `forbid_new_keys` rules can be rare. `check-plan.sh` rejects a bare `rare`
+- Rules file: `"rare": true`. The collector records `0` or `[]` when the query ran and matched nothing; a failed query or unreachable source records no value
+- `compare.sh`: recorded zero → `quiet`, which counts as healthy; a breach still fails; no value stays `unknown`
+- Report: verdict `healthy`, plus one line naming each quiet signal, never a concern or a question. Log-only or edge-case change: window stays at the sized default; chat tick and final reports stay one line
+- Never rare: a signal the change must move on the main path
 
 ## Change types
 
@@ -85,7 +96,7 @@ A migration loads [`monitor-database`](../monitor-database/monitor-database.md).
 
 ## Rules file
 
-`compare.sh` reads RULES as JSON array built from plan's threshold column: `{"name","kind","limit"|"value","warn","allow_noise_abs"}`. Kinds: `max_ratio`, `max_abs`, `min_abs`, `equals`, `forbid_new_keys`. `scripts/compare.sh -h` lists semantics.
+`compare.sh` reads RULES as JSON array built from plan's threshold column: `{"name","kind","limit"|"value","warn","allow_noise_abs","rare"}`. Kinds: `max_ratio`, `max_abs`, `min_abs`, `equals`, `forbid_new_keys`. `scripts/compare.sh -h` lists semantics.
 
 ## Monitoring log
 

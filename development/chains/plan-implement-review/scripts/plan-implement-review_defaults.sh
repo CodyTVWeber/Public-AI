@@ -15,23 +15,21 @@ USAGE
 }
 
 main() {
-  local mode="" count=""
-  parse_args mode count "$@"
-  emit "$mode" "$count"
+  MODE="" COUNT=""
+  parse_args "$@"
+  emit "$MODE" "$COUNT"
 }
 
 parse_args() {
-  local -n out_mode="$1" out_count="$2"
-  shift 2
   while [[ $# -gt 0 ]]; do
     case "$1" in
       -h|--help) usage; exit 0 ;;
-      --max-rounds) take_mode out_mode max; shift ;;
-      --large-at) take_mode out_mode large; shift ;;
-      --verify-rounds) take_mode out_mode verify; shift ;;
+      --max-rounds) take_mode max; shift ;;
+      --large-at) take_mode large; shift ;;
+      --verify-rounds) take_mode verify; shift ;;
       --count)
         [[ $# -ge 2 && "$2" =~ ^[0-9]+$ ]] || die "bad --count: ${2:-}"
-        out_count="$2"
+        COUNT="$2"
         shift 2 ;;
       *) die "unknown argument: $1" ;;
     esac
@@ -83,9 +81,8 @@ is_large() {
 }
 
 take_mode() {
-  local -n slot="$1"
-  [[ -z "$slot" ]] || die "one output flag only"
-  slot="$2"
+  [[ -z "$MODE" ]] || die "one output flag only"
+  MODE="$1"
 }
 
 die() { echo "plan-implement-review_defaults: $*" >&2; exit 2; }

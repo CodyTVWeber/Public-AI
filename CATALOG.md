@@ -9,6 +9,7 @@ Every skill in this pack, one class. Classes come from `repo/setup-repo/assets/s
 | `apir` | aliases | Align through review |
 | `apirvw` | aliases | Align through watch |
 | `apirvwdm` | core | Align through monitor. Default when asked to make a change |
+| `align-to-monitor` | aliases | Same chain as apirvwdm: align through monitor |
 | `apirw` | aliases | Align, plan, implement, review, watch |
 | `atpir` | aliases | Align, ticket, plan, implement, review |
 | `atpirvw` | aliases | Align, ticket, through watch |
@@ -17,9 +18,12 @@ Every skill in this pack, one class. Classes come from `repo/setup-repo/assets/s
 | `atpirwdm` | aliases | Align, ticket, plan, implement, review, watch, deploy, monitor |
 | `calendar-facts` | other | Calendar events that carry their own facts |
 | `check-work` | other | A verification pass over a diff |
+| `clean-code` | other | Scan one area for clean-code misses; scheduled or triggered agent automation rules |
 | `code-review` | aliases | Strict maintainability review |
 | `codebase-design` | design | Depth, seam, and interface |
 | `context-reuse` | experimental | Opt-in session memory |
+| `contract-review` | other | A 10-lens review of a fixed-fee engineering contract packet |
+| `dead-code` | support | Audit unreachable code, unused symbols, dangling refs, test-only prod, unused deps |
 | `deploy` | support | Watch a merged change reach PROD, read-only |
 | `diagnosing-bugs` | design | A gated loop for a bug that will not stay reproduced |
 | `discover` | other | Continuous discovery: outcome, opportunity tree, tests, one bet |
@@ -71,7 +75,7 @@ Every skill in this pack, one class. Classes come from `repo/setup-repo/assets/s
 | `review-proof` | support | The PR description proves the change |
 | `review-security` | support | Auth, injection, secrets, crypto |
 | `review-tests` | support | Coverage and quality of tests |
-| `review-ui` | support | Design fidelity, accessibility, states |
+| `review-ui` | support | Design fidelity, accessibility, states, era and slop critics |
 | `review-watch` | aliases | Review, then watch the PR |
 | `rw` | aliases | Review, then watch the PR |
 | `scout` | other | Parallel search, then one answer |
@@ -85,6 +89,7 @@ Every skill in this pack, one class. Classes come from `repo/setup-repo/assets/s
 | `ui-design` | support | Design system, prototypes, and fidelity before a build |
 | `ui-craft` | support | How a screen looks and moves |
 | `ui-interaction` | support | How a person moves through a screen |
+| `update-dependencies` | other | Bump outdated packages on a cadence; scheduled or triggered agent automation rules |
 | `verify` | aliases | Prove the change on the pull request |
 | `verify-change` | support | Proof in the PR body |
 | `verify-database` | support | PR proof for a database change, via the shared success predicate |

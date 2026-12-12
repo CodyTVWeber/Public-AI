@@ -6,7 +6,7 @@ argument-hint: "[topic or path to notes]"
 
 # Presentation
 
-Single-file HTML deck from [template.html](template.html). Pure CSS and SVG, no assets. Keys: `←` `→` navigate · `N` speaker notes · `F` fullscreen · `#n` deep link.
+Single-file HTML deck from [template.html](template.html). Pure CSS and SVG, no assets. Footer Previous/Next buttons or `←` `→` navigate; never click-to-advance on slides. `N` speaker notes · `F` fullscreen · `#n` deep link.
 
 ## Rules
 

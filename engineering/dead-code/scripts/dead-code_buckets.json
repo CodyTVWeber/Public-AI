@@ -1,0 +1,27 @@
+{
+  "floor": "A clean codebase has zero dangling references and zero dead code.",
+  "groups": {
+    "unreachable": {
+      "kind": "dead",
+      "fix": "Delete the unreachable statements or restore a live path."
+    },
+    "unused-symbol": {
+      "kind": "dead",
+      "fix": "Remove the unreferenced import, variable, parameter, function, class, or file."
+    },
+    "dangling-ref": {
+      "kind": "dangling",
+      "fix": "Repoint or delete the pointer. Not an orphaned target."
+    },
+    "test-only-prod": {
+      "kind": "dead",
+      "tag": "DEAD (prod-unreachable)",
+      "fix": "Migrate into the test system as a helper or fixture."
+    },
+    "zombie-dep": {
+      "kind": "dead",
+      "fix": "Remove the unused package from the manifest.",
+      "tools": "Python: deptry (pipdeptree only prints the tree). JS/TS: depcheck, knip. Rust: cargo-udeps, cargo-machete. Go: go mod tidy then diff."
+    }
+  }
+}

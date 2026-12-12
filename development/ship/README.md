@@ -8,5 +8,6 @@ Watch the pull request, the deploy, then the deployed result. That result is the
 | [monitor](monitor/SKILL.md) | Watch a deployed change for a set window |
 | [monitor-database](monitor-database/SKILL.md) | Post-deploy database signals as read-only checks, via the shared success predicate |
 | [monitor-ui](monitor-ui/SKILL.md) | Post-deploy UI signals from logs and a live look at PROD screens, via the shared success predicate |
+| [update-dependencies](update-dependencies/SKILL.md) | Bump outdated packages on a cadence; one `deps/` PR |
 | [watch](watch/SKILL.md) | Watch a PR before merge until the pipeline is green |
 | [watch-mr-pipeline](watch-mr-pipeline/SKILL.md) | Watch a PR pipeline on a schedule |
