@@ -17,6 +17,7 @@ assert_contains "human names the work" "$body" "Human names the work"
 assert_contains "writes after they answer" "$body" "**Write after they answer.**"
 assert_contains "bug writeup" "$body" "bug.md"
 assert_contains "cloud host stops" "$body" "Host cannot wait"
+assert_contains "cloud kickoff" "$body" "Single-agent cloud"
 assert_not_contains "no four-question cap" "$body" "≤ 4 questions"
 
 intake="$(line_of '**Intake.**')"

@@ -43,6 +43,7 @@ Per topic dir, default `docs/align/<topic>/`. Working notes only: never committe
 - Two docs disagree → stop, ask, end the turn. Human answer vs a doc → one line under open questions in `alignment.md`; human's answer wins, no question
 - Implementation mechanics that follow from a decision (how, not what) belong in the plan, not align questions
 - `Aligned: yes` needs explicit yes in this conversation, a named Confirmed by, and no open `(blocking)` question. Chain stops after this phase until then
+- Single-agent cloud run whose kickoff names complete scope: that message is the request. `Confirmed by:` its author. Gaps remain → Host cannot wait still prints questions, stops, never `Aligned: yes`
 - Current docs describe today; decisions go in historical ADRs
 - Keep each round short. Back-and-forth continues until the human confirms. A fixed questionnaire is not the conversation
 
