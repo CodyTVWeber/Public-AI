@@ -29,16 +29,16 @@ Docs-only: one row, **no behavior change**, no media.
 
 ## Try it
 
-One paste block: B bootstraps the plan-folder script (`assets/try-it.sh`), C clones and runs the declared gate (`npm run verify`), or A is inline checks of a deployed URL. Lasting behavior belongs to deployed system and API tests, not here. Numbered steps only for what a script cannot do.
+One paste block: B bootstraps the plan-folder script (`assets/try-it.sh`) for one-off checks of this MR only, run for real, each check printing the full request and response (or observed output). Never unit runners or whole suites in B. Clones, builds, runs, checks; self-cleans unless a manual step needs the app left running. C clones and runs the declared gate (`npm run verify`). A is inline checks of a deployed URL. Lasting behavior belongs to deployed system and API tests, not here. Numbered steps only for what a script cannot do.
 
-1. Paste into a terminal: expect each check's request and response, every check `PASS`, exit 0 (`--keep` leaves the app up and prints the URL)
+1. Paste into a terminal: expect each check's request and response, every check `PASS`, exit 0 (a manual step leaves the app up, opens the page, prints MANUAL STEPS and the `--check` and `--stop` commands)
 
 ```sh
 d=$(mktemp -d) && git clone -q --branch feat/slug https://forge.example/org/repo.git "$d" \
   && bash "$d/docs/plans/2026/12/2026-12-03_slug/try-it.sh"
 ```
 
-2. Open `<screen URL>` (from `--keep`): `<what the reviewer should see>`
+2. Open `<screen URL>` (opened by the script; MANUAL STEPS lists it): `<what the reviewer should see>`
 
 ## Risk
 

@@ -23,6 +23,7 @@ else
   assert_eq "app dry-run ok" true "$(field "$out" .ok)"
   assert_eq "resolve step" true "$(step_ok "$out" resolve)"
   assert_eq "pyramid step" true "$(step_ok "$out" check-pyramid)"
+  assert_eq "requirements step" true "$(step_ok "$out" check-requirements)"
   assert_eq "gate step" true "$(step_ok "$out" gate)"
   assert_eq "end_gate step" true "$(step_ok "$out" end_gate)"
   assert_eq "body step" true "$(step_ok "$out" check-pr-body)"

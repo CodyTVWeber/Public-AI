@@ -52,8 +52,14 @@ def keys_verdict($cur; $base):
 def equals_verdict($rule; $cur):
   if $cur == $rule.value then verdict("ok"; "equals expected") else verdict("fail"; "expected " + ($rule.value | tostring)) end;
 
+def empty_value: . == 0 or . == [] or . == {};
+
+def quiet_rare($rule; $cur):
+  $rule.rare == true and ($cur | empty_value) and (["max_ratio", "max_abs", "forbid_new_keys"] | index($rule.kind));
+
 def evaluate($rule; $cur; $base):
   if $cur == null then verdict("unknown"; "no current value")
+  elif quiet_rare($rule; $cur) then verdict("quiet"; "rare path: no events; proof is the pre-merge tests")
   elif $rule.kind == "forbid_new_keys" then keys_verdict($cur; $base)
   elif $rule.kind == "equals" then equals_verdict($rule; $cur)
   elif ["max_ratio", "max_abs", "min_abs"] | index($rule.kind) then numeric_verdict($rule; $cur; $base)

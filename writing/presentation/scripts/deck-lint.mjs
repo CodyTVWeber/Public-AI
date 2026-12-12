@@ -6,11 +6,12 @@ import { finding, parseSlide, splitSlides } from "./deck-parse.mjs";
 const MAX_HEADLINE_WORDS = 8;
 const PAGE_SLIDE = { number: 0 };
 const PLACEHOLDER = /\{\{[A-Z][A-Z0-9_]*\}\}|\[[^\]\d\[][^\]\[]*\]/;
+const CLICK_ADVANCE = /(?:document|window|body|slide|slides\w*)\s*\.addEventListener\(\s*['"]click['"]/;
 const NAV_REQUIRED = ["keydown", "requestFullscreen", "location.hash", "dataset.notes"];
 
 const USAGE = `Usage: deck-lint.mjs DECK.html
 Prints JSON [{slide, rule, text}]. Rules: placeholder, headline-long, notes-missing,
-data-source, nav-missing, script-balance, id-missing, no-slides.
+data-source, nav-missing, nav-buttons-missing, click-advance, script-balance, id-missing, no-slides.
 Exit: 0 clean, 1 violations, 2 usage`;
 
 function main(args) {
@@ -37,6 +38,10 @@ function pageFindings(html) {
   const closes = (html.match(/<\/script\s*>/g) || []).length;
   if (scripts !== closes) add("script-balance", `${scripts} open, ${closes} close`);
   for (const token of NAV_REQUIRED) if (!html.includes(token)) add("nav-missing", token);
+  for (const label of ["Previous slide", "Next slide"]) {
+    if (!new RegExp(`<button[^>]*aria-label="${label}"`).test(html)) add("nav-buttons-missing", label);
+  }
+  if (CLICK_ADVANCE.test(html)) add("click-advance", "click listener on page or slide");
   for (const [, id] of html.matchAll(/getElementById\(['"]([^'"]+)['"]\)/g)) {
     if (!html.includes(`id="${id}"`)) add("id-missing", id);
   }

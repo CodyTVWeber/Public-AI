@@ -17,6 +17,7 @@ App repos: [repo declaration](references/verify-change_repo-declaration.md) (`.a
 Done when all of these hold:
 
 - `check-pyramid.sh <plan>` exits 0 (skip line when no runtime behavior). `## Test layers` is the same section as `## Verification`. Writer=`atdd` rows pass as tests; Writer=`test` rows pass as the declared gate; plan-folder `*.sh` ran only when that folder exists (omit it when the declared gate is the proof or kinds is empty)
+- Numbered sidecar: `scripts/verify-change_check-requirements.sh <plan> --run` exits 0; each id in the report ([strict-requirements](../../../shared/strict-requirements.md))
 - Declared `gate` exits 0 (`verify-change_resolve.sh`, then run `gate`; Public-AI default `repo/run-all.sh --changed {base}`). When that selector reports a full suite, `repo/check-test-time.sh` exits 0 instead; over budget → [speed-up](../../../engineering/speed-up/SKILL.md). Then `end_gate` when the declaration sets it
 - The PR body is the [platter](references/platter.md): **Where**, **Diagram** (runtime only), **Proof** with Claim, Kind, Checked, Result, and **Try it** (B plan-folder `try-it.sh`, C clone + declared gate or test command, or A deployed URL)
 - Body and proof gates pass; `check-evidence-dir.sh` only when the plan folder exists; `evidence-check.sh` for media; the description is posted only by `post-description.sh` (exit 4 writes a fallback file when the forge CLI cannot write)
@@ -30,7 +31,7 @@ Who may merge: `merge-policy.sh` (path from `.ai/verify.json` `merge_policy`, el
 
 Time goes to gates, builds, captures, app starts, and idle sleeps. Never idle. Evidence follows change type: UI → capture/video; logic → gate stdout; docs → no product evidence.
 
-1. First tool call: `scripts/verify-change_resolve.sh` and `scripts/verify-change_run.sh --plan P --dry-run` (pyramid, gate, end_gate). Assemble steps 1–3
+1. First tool call: `scripts/verify-change_resolve.sh` and `scripts/verify-change_run.sh --plan P --dry-run` (pyramid, requirements, gate, end_gate). Assemble steps 1–3
 2. UI kinds (`image` or `video`) only: start the "after" build; "Before": `scripts/before-fresh.sh /tmp/pir-<topic>/evidence/before/before.json <base-ref>` exit 0 → reuse; exit 1 → clone the base and build it too. `scripts/verify-change_capture-before-after.sh --topic T --base-ref R --build C --start 'C {port}' --path P` does capture in one call. Logic, api-without-UI, and docs skip capture
 3. Wait with `scripts/wait-until.sh` (`--port`, `--log` with `--match`, `--exit-file`); never a fixed `sleep N`
 4. While any long job runs, draft the PR body from gate stdout and upload ready UI evidence; batch independent probes (`ls`, `grep`, `cat`) into one call
@@ -46,7 +47,7 @@ Lead hands verify to a worker with a one-line brief (plan path, branch, MR numbe
 ## Assemble, do not author
 
 1. `scripts/check-pyramid.sh <plan.md>`
-2. Run each Writer=`atdd` row; run the resolved `gate`; run `end_gate` when set. A full suite from a Public-AI selector → `repo/check-test-time.sh` instead
+2. Run each Writer=`atdd` row; run the resolved `gate`; run `end_gate` when set. A full suite from a Public-AI selector → `repo/check-test-time.sh` instead. Numbered sidecar: `scripts/verify-change_check-requirements.sh <plan> --run`
 3. If the plan sibling folder exists, run each `*.sh`; copy tiny stdout into `out/`. If it does not exist, skip. This stage does not create the folder
 4. Capture extra UI or video only when kinds include `image` or `video`, or a plan observable has no passing test, script, or gate
 5. Fill `assets/pr-body.md` from that evidence. Scope `kinds` from `kinds.json` when present, else `build` when Writer=`test`, else `[]` on the skip line
@@ -102,7 +103,7 @@ Fill `assets/pr-body.md` and [platter](references/platter.md). The body makes sa
 2. **Where.** Link each changed place and the screen URL or endpoint
 3. **Diagram.** One mermaid of the changed hop (omit when the diff has no runtime behavior)
 4. **Proof.** Columns Claim, Kind, Checked, Result. UI: images and/or video of the rendered screen, embedded in the body (test-output screenshots don't count; behavior → video). Logic: declared-gate stdout. Edge: script path and stdout
-5. **Try it.** Runnable from nothing: one `sh` block (at most 15 lines). B: clone and bash `<plan-dir>/try-it.sh`. C: clone and run the declared gate or a test command. A: inline checks of a deployed URL ([platter](references/platter.md)). Lasting behavior is an `atdd` row ([pyramid](references/pyramid.md) triage). Numbered steps only for what a script cannot do, each with what to see. Then Risk, Review guide, Build
+5. **Try it.** Runnable from nothing: one `sh` block (at most 15 lines). B: clone and bash `<plan-dir>/try-it.sh` (clone, build, run, check; self-cleans, or with a manual step leaves the app up, opens the page, prints MANUAL STEPS, `--check`, and `--stop`). C: clone and run the declared gate or a test command. A: inline checks of a deployed URL ([platter](references/platter.md)). Plan not committed (repo or org bars dated plan files): upload `try-it.sh` to the MR with `upload-evidence.mjs`, link it, and the block becomes a download link plus `bash ~/Downloads/try-it.sh`; never commit it. Lasting behavior is an `atdd` row ([pyramid](references/pyramid.md) triage). Numbered steps only for what a script cannot do, each with what to see. Then Risk, Review guide, Build
 
 Open or update the description only through `scripts/post-description.sh <body-file> <scope.json> <n> [--evidence-dir <dir>]`: it runs `check-pr-body.sh`, `proof-check.sh`, and `check-evidence-dir.sh` when the folder exists, then the forge update (`glab` or `gh`), and posts nothing when a gate fails (exit 1). Never chain the gates and the update with `;` or separate calls: a failing body would post anyway. `--dry-run` stops before the forge call. Forge write failure: copies the body to `--fallback-file` (or `BODY.apply.md`), prints apply instructions, exit 4. Apply that file with the host PR tool; do not retry `gh pr edit` when the CLI cannot write.
 
@@ -148,6 +149,7 @@ A service the proof needs is down (off-hours test environments): retry once. Sti
 - Edge function with no script stdout in Proof
 - Try it over 8 steps, a step with no expected sight, an API/CLI check that is not a clone-and-run bootstrap (B, C, or inline A on a deployed URL), or a Try it that assumes a running app
 - Proof showing a failure: fix the product, capture again
+- Requirement test fail: fix the product; never skip, delete, or weaken the test ([strict-requirements](../../../shared/strict-requirements.md))
 - Top-of-pyramid tests, gate, or scripts missing, or a Try it check that duplicates a system or API row: resume the atdd or script implementer, not this stage
 
 By-eye checks live in [`review-proof`](../../review/review-proof/review-proof.md). That skill is this phase's check, not a review stage.
@@ -165,6 +167,7 @@ Small tweak after verify passed (style, copy, or size; ≤ ~20 lines; no logic o
 | `scripts/verify-change_resolve.sh [--repo DIR]` | `.ai/verify.json` or Public-AI defaults: gate, end_gate, merge_policy, ci |
 | `scripts/verify-change_run.sh --plan P [--repo DIR] [--dry-run]` | Pyramid, gate, end_gate, optional evidence dir, body; does not invent files |
 | `scripts/check-pyramid.sh <plan>` | Plan Verification (or Test layers): layers, cases, caps, AC coverage |
+| `scripts/verify-change_check-requirements.sh <plan> [--pending] [--run]` | Sidecar ids map to tests; `--run` pass/fail per id with `file:line` |
 | `scripts/check-pr-body.sh <body> [--repo DIR]` | Headers, tier, review guide, Try it A/B/C, placeholders |
 | `scripts/post-description.sh <body> <scope.json> <n>` | Runs the body, proof, and evidence gates, then updates the description; fallback file on forge write failure |
 | `scripts/plan-dir.sh <plan.md>` | Sibling folder path |

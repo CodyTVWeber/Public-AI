@@ -56,7 +56,7 @@ repo/setup-repo/assets/scripts/pre-push-gate.sh || exit $?
 
 ## What install does
 
-1. Copy the default paths into the target folder (atomic replace: staging, then swap)
+1. Copy the default paths into the target folder (atomic replace: staging, then swap). Each `SKILL.md` is a real file: a source symlink is resolved, and a dangling link whose sibling `*.md` holds the body is filled from that sibling. Never a `/tmp` symlink
 2. Create relative symlinks at the consumer root so agent hooks (project-dir-relative commands) resolve. The neutral dir, vendor config dirs, and `scripts/` stay real directories; each child is linked. `AGENTS.md`, vendor entry files, `PRIVACY.md`, `rules`, `skills`, `AI-setup`, `.func-size`, and `.mr-size` link as a whole when those names are free. An existing non-link file is left in place
 3. Gitignore the target and every link this package created
 4. Run `repo/install-hooks.sh` when that script is present **and** the consumer has no `.husky/` directory and no `core.hooksPath`. A consumer that is not a git repo, or that already has a foreign hook plus a `.bak`, does not fail the install

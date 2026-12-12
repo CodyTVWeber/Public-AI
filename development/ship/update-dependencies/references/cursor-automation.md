@@ -21,7 +21,7 @@ Tiers, model IDs, fallback, trigger: [automations](../../../../shared/automation
 
 ### Tier 1: the automation itself
 
-1. Fetch origin/main. Read the target repo's own agent rules (repo section below).
+1. Fetch origin/main. Validate the config (Config section); read the repo's `rules`.
 2. Find outdated existing packages in the repo's manifests.
 3. Nothing outdated (patch, minor, or major) → no PR; exit silently.
 4. Apply patch, minor, and major bumps on `deps/YYYY-MM-DD`; refresh lockfile; run the repo's checks.
@@ -48,11 +48,11 @@ Include in the subagent prompt:
 
 ## Pull request
 
-- Branch `deps/YYYY-MM-DD` (date in the repo's time zone, `docs/automation.md`; default America/Chicago) from current `origin/main`.
+- Branch `deps/YYYY-MM-DD` (date in the config's `timezone`) from current `origin/main`.
 - One open `deps/` PR per repo. Search open PRs for a branch starting `deps/`; if one exists, use it. Never open a second.
 - Open `deps/` PR with `Escalation: needs Cody` in its body: do not redo the failing bump and do not start a new ladder on it; report that it is still waiting on Cody.
 - No updates (nothing outdated): no PR. Daily repos exit silently. Weekly repos: no report needed.
-- PR body: table package | from | to | patch/minor/major; checks run and result; test-coverage line when the repo is THIN.
+- PR body: table package | from | to | patch/minor/major; checks run and result; the thin-tests line when `coverage` is `thin`.
 - Escalation block at top of body while escalated (kept across tiers in the same run):
   ```
   Escalation: subagent tier 2 | subagent tier 3   (or: resolved | needs Cody)
@@ -67,7 +67,9 @@ Include in the subagent prompt:
 
 ## Updates
 
-- One policy for every repo: attempt patch, minor, and major bumps alike. Tests, lint, and clean-code checks gate them. No repo skips majors; a repo's `docs/automation.md` cannot add a skip-majors exception.
+- Policy: attempt patch, minor, and major bumps alike. Tests, lint, and clean-code checks gate them. The config's `levels.patch` and `levels.minor` may be switched off. `levels.major` is fixed true by the schema, so no repo can skip majors. `ignore` may leave out one named package at patch or minor, never a major and never a whole level.
+- `ecosystems` lists where each manifest lives. `ignore` names packages left alone at patch or minor (the listed levels, or both when omitted). Majors are never ignored. `pins` names packages held at a version. Neither is bumped past its entry.
+- `mode: report`: put the outdated table in the run report; change nothing; open no PR.
 - Existing packages only. Do not add or remove a package. Do not edit the `scripts` section. If a major cannot be applied without adding or removing a package or adding an override/`resolutions` entry, do not apply that major: note it in the PR body and memory for Cody; the rest of the PR follows the normal gate.
 - Patch, minor, and major bumps: batched into the one `deps/` PR.
 - Semver 0.0.x bumps count as patch-level; 0.x → 1.x or a major bump is a major (still auto-merged when all checks are green).
@@ -79,7 +81,7 @@ Include in the subagent prompt:
 
 ## Security first (npm repos)
 
-- Run `npm audit` (all severities, production and development) before `npm outdated`. Fix every vulnerable package that a bump of an already-listed package, or a lockfile refresh, can fix; those bumps go in the `deps/` PR.
+- When `security_first` is true: run `npm audit` (all severities, production and development) before `npm outdated`. Fix every vulnerable package that a bump of an already-listed package, or a lockfile refresh, can fix; those bumps go in the `deps/` PR.
 - A fix that needs a new package or an `overrides` entry: not in the `deps/` PR. Open a separate PR `Security: <pkg> <advisory>`, body `Needs Cody`, never merged by the job. One PR per advisory; one open → use it. Body: advisory, severity, path in the tree, why a bump cannot fix it, what to test.
 - No fix exists: name the advisory in the report. Never downgrade to dodge it.
 - Other ecosystems: the ecosystem's own audit command, when one exists.
@@ -96,13 +98,13 @@ Testing and linting are inside "all checks" (Success gate section).
 
 ## Success gate: "all checks"
 
-- Success = every check in the repo's "All checks" list (the repo's `docs/automation.md`, section `deps`) passes, run by the Cursor Automation (parent or its subagent) in its own environment: install, lint, type checks, build, tests, and the repo's clean-code check ([clean-code](../../../../engineering/clean-code/SKILL.md)). The gate never waits on, reads, or depends on any GitHub-side run.
-- Run the list on the PR's head commit, after merging origin/main into the branch if it is behind.
+- Success = every check named in `gate_checks` (resolved from the config's `checks`) exits 0, run by the Cursor Automation (parent or its subagent) in its own environment: install, lint, type checks, build, tests, and the repo's clean-code check ([clean-code](../../../../engineering/clean-code/SKILL.md)). The gate never waits on, reads, or depends on any GitHub-side run.
+- Run the checks in the listed order on the PR's head commit, after merging origin/main into the branch if it is behind.
 - Do not weaken, skip, or delete tests or checks to get green. Do not hand-edit generated output.
 
 ## Auto-merge
 
-- A `deps/` PR that passes all checks (Success gate) at any tier is auto-merged by the parent:
+- A `deps/` PR that passes all checks (Success gate) at any tier is auto-merged by the parent when `auto_merge` is true; `false` → leave it open and ready, say so in the report:
   - parent (Composer 2.5) green → merge;
   - a tier 2 or tier 3 subagent fix that the parent confirms turns all checks green → parent merges.
 - Applies to every bump, majors included.
@@ -117,8 +119,8 @@ Testing and linting are inside "all checks" (Success gate section).
 
 ## Thin tests
 
-- Repo marked THIN: add to the PR body `Needs more tests: <reason from the repo's `docs/automation.md`>`. Never write tests in these jobs.
-- THIN repos still auto-merge when all their checks pass (default, per Cody). The flag is information for Cody, not a merge block.
+- `coverage: thin`: add to the PR body `Needs more tests`. Never write tests in these jobs.
+- Thin repos still auto-merge when `auto_merge` is true and all gate checks pass. The flag is information for the owner, not a merge block.
 
 ## Never
 
@@ -133,8 +135,6 @@ Holds per repo (plus shared Memory): last run date, last `deps/` PR URL, escalat
 - When: the tier 3 subagent is not going well, a subagent fallback leaves no higher tier, GitHub refuses a merge, or a never-auto-merge exception.
 - Marker: PR stays open, non-draft, body `Escalation: needs Cody`. How: [automations](../../../../shared/automations.md).
 - The next run leaves a "needs Cody" `deps/` PR alone (Pull request section).
-## Repos
+## Config
 
-Cadence, manifests, bump commands, the "All checks" list, test coverage (THIN or PLENTY), and time zone: the target repo's `docs/automation.md`, section `deps`; missing → stop; change nothing.
-
-THIN means few tests: add the `Needs more tests` line (Thin tests section).
+Job key `deps`, read through [Config](../../../../shared/automations.md#config): `schedule`, `mode`, `auto_merge`, `exclusions`, `levels`, `ecosystems`, `ignore`, `pins`, `gate_checks`, `security_first`, `coverage`; top-level `timezone`, `protected_paths`, `checks`.

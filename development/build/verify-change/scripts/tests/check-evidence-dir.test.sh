@@ -78,13 +78,45 @@ assert_contains "oversize" "$(jq -r '.missing | join("|")' <<<"$out")" "over 327
 ti="$TMPROOT/ti"
 mkdir -p "$ti"
 cp "$good/kinds.json" "$good/evidence.md" "$ti/"
+skeleton() { sed 's/REPLACE: //g' "$here/../../assets/try-it.sh" > "$ti/try-it.sh"; }
 cp "$here/../../assets/try-it.sh" "$ti/try-it.sh"
 out="$("$tool" "$ti" 2>/dev/null)"; rc=$?
+assert_rc "skeleton with REPLACE placeholder fails" 1 $rc
+assert_contains "placeholder message" "$(jq -r '.missing | join("|")' <<<"$out")" "REPLACE: placeholder"
+skeleton
+out="$("$tool" "$ti" 2>/dev/null)"; rc=$?
 assert_rc "skeleton try-it.sh passes" 0 $rc
+for flag in --check --stop --no-open; do
+  grep -v -e "^    $flag)" "$ti/try-it.sh" | sed "s/$flag/--gone/g" > "$ti/try-it.2"; mv "$ti/try-it.2" "$ti/try-it.sh"
+  out="$("$tool" "$ti" 2>/dev/null)"; rc=$?
+  assert_rc "interactive script without $flag fails" 1 $rc
+  assert_contains "interactive $flag" "$(jq -r '.missing | join("|")' <<<"$out")" "needs $flag"
+  skeleton
+done
+for n in '--logs' 'tail -f' 'Look for' 'Must be absent'; do
+  sed "s/$n/gone/g" "$ti/try-it.sh" > "$ti/try-it.2"; mv "$ti/try-it.2" "$ti/try-it.sh"
+  out="$("$tool" "$ti" 2>/dev/null)"; rc=$?
+  assert_rc "log evidence without $n fails" 1 $rc
+  assert_contains "log evidence $n" "$(jq -r '.missing | join("|")' <<<"$out")" "needs $n"
+  skeleton
+done
+sed 's/^LOG_EVIDENCE=1/LOG_EVIDENCE=0/; s/--logs/--l/g; s/tail -f/t/g; s/Look for/x/g; s/Must be absent/y/g' "$ti/try-it.sh" > "$ti/try-it.2"; mv "$ti/try-it.2" "$ti/try-it.sh"
+out="$("$tool" "$ti" 2>/dev/null)"; rc=$?
+assert_rc "no log evidence needs no --logs" 0 $rc
+skeleton
+sed 's/MANUAL STEPS/steps/g' "$ti/try-it.sh" > "$ti/try-it.2"; mv "$ti/try-it.2" "$ti/try-it.sh"
+out="$("$tool" "$ti" 2>/dev/null)"; rc=$?
+assert_rc "interactive script without MANUAL STEPS fails" 1 $rc
+assert_contains "interactive marker" "$(jq -r '.missing | join("|")' <<<"$out")" "MANUAL STEPS block"
+skeleton
+sed 's/^MANUAL=1/MANUAL=0/' "$ti/try-it.sh" | sed 's/--check/--c/g; s/--stop/--s/g; s/--no-open/--n/g; s/MANUAL STEPS/m/g' > "$ti/try-it.2"; mv "$ti/try-it.2" "$ti/try-it.sh"
+out="$("$tool" "$ti" 2>/dev/null)"; rc=$?
+assert_rc "self-cleaning try-it.sh needs no manual block" 0 $rc
+skeleton
 printf '#!/usr/bin/env bash\n[ "${1:-}" = --help ] && echo usage\necho PASS\n' > "$ti/try-it.sh"
 out="$("$tool" "$ti" 2>/dev/null)"; rc=$?
 assert_rc "try-it.sh without lifecycle fails" 1 $rc
-for m in "needs --keep" "must git clone" "trap ... EXIT" "readiness wait"; do
+for m in "must git clone" "trap ... EXIT" "readiness wait"; do
   assert_contains "try-it lifecycle: $m" "$(jq -r '.missing | join("|")' <<<"$out")" "$m"
 done
 printf 'echo PASS\n' > "$ti/try-it.sh"
@@ -93,25 +125,25 @@ assert_rc "bare try-it.sh fails" 1 $rc
 assert_contains "try-it shebang" "$(jq -r '.missing | join("|")' <<<"$out")" "try-it.sh: needs a #!"
 assert_contains "try-it help" "$(jq -r '.missing | join("|")' <<<"$out")" "try-it.sh: needs --help"
 
-cp "$here/../../assets/try-it.sh" "$ti/try-it.sh"
+skeleton
 printf '(cd "$dir" && mvn -q -pl system-tests verify -Dit.test=ItemsIT)\n' >> "$ti/try-it.sh"
 out="$("$tool" "$ti" 2>/dev/null)"; rc=$?
 assert_rc "try-it.sh with scoped system tests passes" 0 $rc
 for cmd in 'mvn test -Dtest=FooTest' 'pytest tests/system/test_items.py' 'go test -run TestItems ./...' './gradlew test --tests ItemsSystemTest'; do
-  cp "$here/../../assets/try-it.sh" "$ti/try-it.sh"
+  skeleton
   printf '(cd "$dir" && %s)\n' "$cmd" >> "$ti/try-it.sh"
   out="$("$tool" "$ti" 2>/dev/null)"; rc=$?
   assert_rc "try-it.sh scoped $cmd passes" 0 $rc
 done
 for cmd in 'mvn -q clean verify' 'pytest -q' 'go test ./...' './gradlew test'; do
-  cp "$here/../../assets/try-it.sh" "$ti/try-it.sh"
+  skeleton
   printf '(cd "$dir" && %s)\n' "$cmd" >> "$ti/try-it.sh"
   out="$("$tool" "$ti" 2>/dev/null)"; rc=$?
   assert_rc "try-it.sh unscoped $cmd fails" 1 $rc
   assert_contains "unscoped message: $cmd" "$(jq -r '.missing | join("|")' <<<"$out")" "unscoped test suite"
 done
 for cmd in 'pnpm test' 'npx vitest run' 'npm run test' 'npx jest'; do
-  cp "$here/../../assets/try-it.sh" "$ti/try-it.sh"
+  skeleton
   printf '(cd "$dir" && %s)\n' "$cmd" >> "$ti/try-it.sh"
   out="$("$tool" "$ti" 2>/dev/null)"; rc=$?
   assert_rc "try-it.sh unit runner $cmd fails" 1 $rc

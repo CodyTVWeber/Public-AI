@@ -1,8 +1,8 @@
-import { cpSync, existsSync, mkdirSync, statSync } from "node:fs";
+import { existsSync, mkdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { SyncError } from "./errors.mjs";
-import { listFiles, rmIfExists } from "./fs-util.mjs";
+import { copyTree, listFiles, materializeSkillFiles, rmIfExists } from "./fs-util.mjs";
 import { projectMissingPath } from "./project.mjs";
 
 const CLONE_DEPTH = "1";
@@ -17,11 +17,12 @@ export function materializeSource(job) {
 function fillStaging(job) {
   if (isLocalDir(job.cfg.source)) {
     copyListedPaths({ from: job.cfg.source, to: job.staging, paths: job.cfg.paths });
-    return;
+  } else {
+    rmIfExists(job.gitDir);
+    cloneGit({ source: job.cfg.source, ref: job.cfg.ref, dest: job.gitDir });
+    copyListedPaths({ from: job.gitDir, to: job.staging, paths: job.cfg.paths });
   }
-  rmIfExists(job.gitDir);
-  cloneGit({ source: job.cfg.source, ref: job.cfg.ref, dest: job.gitDir });
-  copyListedPaths({ from: job.gitDir, to: job.staging, paths: job.cfg.paths });
+  materializeSkillFiles(job.staging);
 }
 
 function isLocalDir(source) {
@@ -55,7 +56,7 @@ function copyOnePath(spec) {
   const src = join(spec.from, spec.rel);
   const dest = join(spec.to, spec.rel);
   if (existsSync(src)) {
-    cpSync(src, dest, { recursive: true });
+    copyTree(src, dest);
     return;
   }
   projectMissingPath(spec.from, spec.to, spec.rel);

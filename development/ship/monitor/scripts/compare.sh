@@ -9,7 +9,7 @@ Usage: compare.sh BASELINE.json CURRENT.json RULES.json [-h|--help]
 
 BASELINE and CURRENT are flat objects {signal: value}; an error-signature signal holds an array
 (or object) of signatures. RULES is an array of
-  {name, kind, limit|value, warn?, allow_noise_abs?}
+  {name, kind, limit|value, warn?, allow_noise_abs?, rare?}
 Kinds:
   max_ratio        current <= baseline * limit            (warn: softer ratio)
   max_abs          current <= limit                       (warn: softer bound)
@@ -17,9 +17,11 @@ Kinds:
   equals           current == value
   forbid_new_keys  signatures present now and absent in the baseline fail
 allow_noise_abs N  ignores a breach when |current - baseline| < N
+rare true          max_ratio, max_abs, forbid_new_keys only: a recorded 0, [] or {} is quiet (counts as
+                   healthy; no events is expected); a breach still fails; a missing value stays unknown
 A missing current value, a missing baseline a rule needs, or an empty rule list is unknown.
 Stdout: {verdict: healthy|degraded|unknown, signals:[{name,status,value,baseline,rule,reason}]}
-        status is ok|warn|fail|unknown
+        status is ok|warn|quiet|fail|unknown
 Exit: 0 healthy, 1 degraded, 2 usage, 3 unknown
 USAGE
 }

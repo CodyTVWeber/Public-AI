@@ -13,7 +13,7 @@ const USAGE = `Usage: ui-capture.mjs URL... --out DIR [--viewport WxH|${Object.k
                      [--settle MS] [--timeout MS] [-h|--help]
 Renders each URL at each viewport and color scheme in a headless browser (Playwright, resolved from the
 cwd project, then this script). Writes DIR/<slug>-<W>x<H>-<scheme>.png and DIR/report.json.
-Default viewports: mobile and desktop. --channel uses an installed Chrome or Edge instead of a downloaded build. --storage-state is a read-only session file someone provided.
+Default viewports: mobile 390x844 and desktop 1280x800. --channel uses an installed Chrome or Edge instead of a downloaded build. --storage-state is a read-only session file someone provided.
 --mask hides dynamic regions (dates, ads) in the screenshot. --wait-for SELECTOR waits for that element before the shot (a map, a chart, async content); absent in time → navigation error, no image.
 Checks per capture: navigation status, console errors, failed requests, broken images, horizontal overflow,
 clipped text, cumulative layout shift, text contrast on solid backgrounds, axe-core when the project has it.

@@ -1,6 +1,6 @@
 # Small MRs
 
-One reviewable concern per MR. Small changes get faster, more careful reviews, merge with fewer conflicts, and revert cheaply. Industry guidance: ~100-200 changed lines is easy to review well; quality drops past ~400; ~1000 is too large to review.
+One reviewable context per MR; a low-risk MR may bundle several small logical changes ([fewest MRs](#how-to-keep-it-small)). Small changes get faster, more careful reviews, merge with fewer conflicts, and revert cheaply. Industry guidance: ~100-200 changed lines is easy to review well; quality drops past ~400; ~1000 is too large to review.
 
 ## Budgets (changed lines, excluding lockfiles, generated code, snapshots)
 
@@ -33,8 +33,9 @@ Write inside these budgets while editing. pre-push and MR creation fail when any
 
 ## How to keep it small
 
-- One concern: refactor, behavior change, dependency bump, generated output, and docs are separate MRs
+- Medium and high risk: refactor, behavior change, dependency bump, generated output, and docs are separate MRs. Low risk: they may bundle under the fewest-MRs bullet below
 - Mechanical changes (renames, formatting, moves, regenerated clients) go alone so reviewers can skim
+- Fewest MRs: when risk is low, the total easily fits (well under the Warn line, in the ideal or fine app band) and one reviewer holds the context (same helper, files, or flow), bundle several logical changes into one MR. One commit per logical change keeps them separable. Split when risk is medium or high, the total nears Warn, or the contexts differ. A stack is the exception, never a convenience; a pending parent MR touching the same lines means fold the child into it
 - Ship preparatory refactor first, then the feature that gets small because of it
 - Slice vertically (thin end-to-end path) or along natural seams: schema vs code using it, backend vs frontend, library vs call sites
 - Cut slices in the plan first, by concept, with rough sizes ([write-plan §1c](../development/plan/write-plan/write-plan.md#1c-slices)); implement runs them in order

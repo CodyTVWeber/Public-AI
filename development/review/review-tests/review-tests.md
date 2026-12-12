@@ -11,10 +11,11 @@ One stage of [review](../review/review.md). Findings: format per [review](../rev
 ## Check
 
 - Each changed behavior has a test. Code changed with no test files = bug unless plan says why
+- Numbered sidecar: each id has a test whose cited line contains that id ([strict-requirements](../../../shared/strict-requirements.md)). Empty `test` after implement = bug
 - Load `tdd` when that skill is installed. A test on a private collaborator, or an expected value copied from the implementation, is a bug
 - Assert what happens, not that code ran. Whole-object assertions over field-by-field
 - No test for a case that cannot occur (removed feature, impossible state). Removing a feature deletes its tests; a new test that pins a removed route, flag, or config as absent = bug ([tests](../../../shared/tests.md))
-- Production code whose only callers are tests (export, flag, param, branch, test-only hook) = bug: delete it with its tests, or move it into the test tree as a helper ([clean-code](../../../shared/clean-code.md))
+- Production code whose only callers are tests (export, flag, param, branch, test-only hook) = **DEAD (prod-unreachable)**: migrate into the test tree as a helper or fixture ([dead-code](../../../shared/dead-code.md))
 - Unhappy paths named by review-non-happy-logic covered
 - Styling-only change: snapshot diffs are class-string or structure only
 - Tests not grouped by the thing under test, or case names repeating the group name = suggestion ([test-names](../../../shared/test-names.md))

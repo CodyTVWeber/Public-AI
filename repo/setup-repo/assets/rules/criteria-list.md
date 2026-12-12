@@ -14,7 +14,7 @@ Expand each item to checkable obligations, including implied: deploy cadence, pa
 
 ## Plan
 
-[write-plan](../development/plan/write-plan/write-plan.md) §1d: Sources table plus Criteria table (Id, Criterion, Change, Source). `write-plan_check-criteria.sh` exits 0. Empty Change is unmapped and blocks implement. Skip line when there is no list.
+[write-plan](../development/plan/write-plan/write-plan.md) §1d: Sources table plus Criteria table (Id, Criterion, Change, Source). `write-plan_check-criteria.sh` exits 0. Empty Change is unmapped and blocks implement. Skip line when there is no list. Numbered list also: [strict-requirements](strict-requirements.md).
 
 ## Review
 

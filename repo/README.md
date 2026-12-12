@@ -7,3 +7,5 @@ Repo-level guardrails, risk policy, and session learnings.
 | [ai-risk](ai-risk/SKILL.md) | Risk tier and merge policy before a ship |
 | [learn](learn/SKILL.md) | Opportunity records from any source into durable public AI artifacts |
 | [setup-repo](setup-repo/SKILL.md) | Bootstrap guardrails shaped to the repo |
+
+[automations](automations/README.md) holds the per-repo automation config schema and its validator. Not a skill.

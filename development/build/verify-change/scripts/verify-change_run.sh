@@ -4,6 +4,7 @@ set -euo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 resolve="$here/verify-change_resolve.sh"
 pyramid="$here/check-pyramid.sh"
+requirements="$here/verify-change_check-requirements.sh"
 body_check="$here/check-pr-body.sh"
 evidence_check="$here/check-evidence-dir.sh"
 plan_dir_sh="$here/plan-dir.sh"
@@ -25,8 +26,9 @@ usage() {
   cat <<'EOF'
 Usage: verify-change_run.sh --plan PLAN [--repo DIR] [--base REF] [--body FILE]
        [--scope FILE] [--number N] [--dry-run] [--fallback-file FILE]
-Runs verify gates for the repo: pyramid, declared gate, end_gate, evidence dir
-when that folder exists, PR body, then post-description unless --dry-run.
+Runs verify gates for the repo: pyramid, requirements sidecar, declared gate,
+end_gate, evidence dir when that folder exists, PR body, then post-description
+unless --dry-run.
 Does not create a plan folder or kinds.json.
 Stdout JSON: {ok,config,steps:[{name,ok,...}]}
 Exit: 0 all steps ok, 1 a step failed, 2 usage, 4 post fallback (forge write failed)
@@ -39,6 +41,8 @@ main() {
   config=$("$resolve" --repo "$repo") || finish false 1
   add_step resolve true "$(jq -nc --argjson c "$config" '{config:$c}')"
   run_cmd check-pyramid "$pyramid" "$plan"
+  stop_if_failed
+  run_cmd check-requirements "$requirements" "$plan" --run
   stop_if_failed
   run_repo_cmd gate "$(jq -r .gate <<<"$config")"
   stop_if_failed

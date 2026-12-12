@@ -33,9 +33,13 @@ The [platter](references/platter.md): Where, Diagram, Proof (Claim, Kind, Checke
 Pick the rows that prove this solution. Empty kinds is a pick, not a miss.
 
 **Try it** is one paste block (at most 15 lines) that clones the branch and runs B (`try-it.sh`) or C
-(the declared gate, e.g. `npm run verify`). Lasting behavior goes to deployed system and
+(the declared gate, e.g. `npm run verify`). B is one-off checks of this MR only (local-only
+setup, a by-eye look, a one-time data migration, checks against this branch's build), run for real, each
+printing the full request and response or observed output. Lasting behavior goes to deployed system and
 API tests (an `atdd` row), not here. C is the proof when the repo declares a test gate;
-`try-it.sh` still must not invoke a unit runner. Numbered steps stay only for what a script cannot do.
+`try-it.sh` still must not invoke a unit runner. `check-evidence-dir.sh` fails those in B. B clones, builds, runs, and checks; fully automatable proof tears down, a manual step leaves the app
+running, opens the page, and prints MANUAL STEPS with `--check` and `--stop`.
+Numbered steps stay only for what a script cannot do.
 
 App repos add [`.ai/verify.json`](references/verify-change_repo-declaration.md). Public-AI omits it.
 

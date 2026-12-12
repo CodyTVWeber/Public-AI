@@ -19,7 +19,7 @@ The target repo's `AGENTS.md` and rules win on any conflict with them.
 
 ## Mode
 
-Per repo, from its `docs/automation.md` section `clean-code`: `fix` or `report`. Unlisted → `report`.
+From the config's `jobs.clean_code.mode`: `fix` or `report`; default `report`.
 
 | Mode | Behavior |
 |---|---|
@@ -28,7 +28,7 @@ Per repo, from its `docs/automation.md` section `clean-code`: `fix` or `report`.
 
 ## Area rotation
 
-- An area is one top-level folder or one business capability. The repo's `docs/automation.md` section `clean-code` may list areas and the canonical home for rules; unlisted → top-level folders.
+- An area is one top-level folder or one business capability. The config's `areas` lists them and `rules_home` names the canonical home for rules; no `areas` → top-level folders. Paths in `judgment_only` are class B at most.
 - Memory holds areas done and the next area. Take the next undone area; all done → restart with the one tidied longest ago.
 - One area per run. A single-area repo scans its whole tree.
 
@@ -42,7 +42,7 @@ Per repo, from its `docs/automation.md` section `clean-code`: `fix` or `report`.
 | 4 | Restated rule | A pointer file (agent file, rules index, folder agent file) or a rule file repeats a rule another file owns. One fact, one file |
 | 5 | Prose copies queryable fact | An id, count, status, version, or owner typed where a source exists |
 | 6 | Hard to change | One reason to change would edit two modules; a file with two jobs; a grab-bag `utils`, `helpers`, or `common` |
-| 7 | Dead or stale | A file or function with no caller; a doc nothing follows or links; a reference to a file, script, flag, or tool that is missing; a broken link; a tiny rule file that belongs in its topic file |
+| 7 | Dead or stale | Zero dangling references and zero dead code ([dead-code](../../../shared/dead-code.md)): unreachable code, unused symbols, dangling pointers (not orphans), test-only production (`DEAD (prod-unreachable)` → migrate to test helpers), unused deps. Run `dead-code_scan.sh`. A tiny rule file that belongs in its topic file |
 | 8 | Script findings | Errors from the repo's clean-code script over the area; duplicate-string findings |
 
 - Share by business or domain capability, never by technical structure. Lift to the nearest common parent `shared/` at the 3rd consumer (2nd for a business detail, or when the next edit would touch both). One consumer: leave it, remember the path.
@@ -74,14 +74,12 @@ Per repo, from its `docs/automation.md` section `clean-code`: `fix` or `report`.
 ## Memory
 
 Areas done, next area, last PR URL, findings filed, items deferred with paths, ideas tried and discarded.
-## Repos
+## Config
 
-Mode (`fix` or `report`), cadence, areas, protected paths: the target repo's `docs/automation.md`, section `clean-code`; unlisted → `report`. Public-AI runs `fix`.
+Job key `clean_code`, read through [Config](../../../shared/automations.md#config): `schedule`, `mode`, `auto_merge`, `exclusions`, `areas`, `judgment_only`, `thresholds`, `scan_check`, `copies_list`, `rules_home`, `findings_file`, `gate_checks`; top-level `protected_paths`, `checks`.
 
-## Public-AI
-
-- Areas: top-level folders. Install hooks (`repo/install-hooks.sh`) when the clone has none. Repo rules in `AGENTS.md` apply (no comments, never edit agent entry files, frozen dated docs, `docs/plans/` stays current).
-- Copies: list `repo/setup-repo/scripts/copies.list`; fix with `repo/setup-repo/scripts/check-copies.sh --fix`, rerun.
-- Script: `repo/setup-repo/assets/scripts/code-quality-check.sh --all-lines` over tracked `*.sh`, `*.mjs`, `*.js`, `*.md` (check 8).
-- Pre-push: `code-quality-check.sh --range origin/main..HEAD`; `shared/lint-docs.sh origin/main` when a doc changed; `check-copies.sh` when a listed pair changed; `repo/run-all.sh` (never `--fast`).
+- `thresholds` default to the floor in `shared/clean-code.md`: file 200 lines (hard 400), function 20, params 3, nesting 3. A repo script's own limits win when `scan_check` names it.
+- `auto_merge` false → class A fixes open as ready PRs and are not merged.
+- `findings_file` is the report-mode file.
+- Install hooks (`repo/install-hooks.sh`) when the clone has none.
 - A skill, rule, catalog row, install copy, or package entry is the product. Dead-code search also covers `copies.list`, skill manifests, `CATALOG.md`, package entry points, `.github/workflows`.

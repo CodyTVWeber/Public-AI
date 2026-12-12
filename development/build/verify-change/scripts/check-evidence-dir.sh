@@ -10,8 +10,10 @@ Usage: check-evidence-dir.sh DIR [--allow-pending]
 Checks the plan sibling folder: kinds.json, evidence.md, no binaries, each file
 ≤ 32768 bytes. kinds includes script → a .sh; query → a .sql or .sh.
 Empty kinds[] (no product evidence) is valid and needs no script.
-try-it.sh (the Try it script a reviewer runs) must start with #! and have --help, --keep,
-git clone, a trap ... EXIT teardown, and a readiness wait (assets/try-it.sh is the skeleton).
+try-it.sh (the Try it script a reviewer runs) must start with #! and have --help,
+git clone, a trap ... EXIT cleanup, and a readiness wait (assets/try-it.sh is the skeleton).
+When it leaves the app running (MANUAL=1) it also needs --check, --stop, --no-open, an open
+step, and a MANUAL STEPS block (LOG_EVIDENCE=1 also needs --logs, tail -f, the log path, Look for, Must be absent), and fails while a REPLACE: placeholder remains in MANUAL_STEPS.
 It holds one-off checks of this MR only; lasting behavior is an atdd row. Fails on a
 unit runner (vitest, jest, pnpm/npm/yarn [run] test) and on an unscoped mvn test|verify, gradle test,
 go test, or pytest. Scoped = -Dtest=, -Dit.test=, --tests, -run, -k, or a test path.
@@ -84,12 +86,30 @@ check_try_it_script() {
   [ -f "$f" ] || return 0
   head -n1 "$f" | grep -q '^#!' || add "try-it.sh: needs a #! line"
   grep -Eq -- '--help' "$f" || add "try-it.sh: needs --help"
-  grep -Eq -- '--keep' "$f" || add "try-it.sh: needs --keep"
   grep -Eq 'git clone' "$f" || add "try-it.sh: must git clone the branch into a temp dir"
   grep -Eq '^[[:space:]]*trap[^#]*EXIT' "$f" || add "try-it.sh: needs a trap ... EXIT teardown"
   grep -Eq "$UNIT_RUNNER_RE" "$f" && add "try-it.sh: invokes a unit test runner; unit tests belong to CI"
   grep -E "$SUITE_RUNNER_RE" "$f" | grep -Ev -e "$SCOPE_RE" >/dev/null && add "try-it.sh: invokes an unscoped test suite; scope to the change's system or API tests (-Dtest=, -Dit.test=, --tests, -run, -k, or a test path)"
   grep -Eqi 'ready' "$f" || add "try-it.sh: needs a readiness wait (wait_ready)"
+  if grep -Eq '^MANUAL=1' "$f"; then check_try_it_manual "$f"; fi
+}
+
+check_try_it_manual() {
+  local f="$1" flag
+  for flag in --check --stop --no-open; do
+    grep -Eq -- "$flag" "$f" || add "try-it.sh: leaves the app running, needs $flag"
+  done
+  grep -Eq '(^|[^[:alnum:]_])(open|xdg-open)[[:space:]]' "$f" || add "try-it.sh: leaves the app running, needs an open/xdg-open step to the manual test page"
+  if grep -Eq '^LOG_EVIDENCE=1' "$f"; then check_try_it_log "$f"; fi
+  if grep -Fq 'REPLACE:' "$f"; then add "try-it.sh: MANUAL_STEPS still has a REPLACE: placeholder"; fi
+  grep -Fq 'MANUAL STEPS' "$f" || add "try-it.sh: leaves the app running, needs a MANUAL STEPS block"
+}
+
+check_try_it_log() {
+  local f="$1" needle
+  for needle in '--logs' 'tail -f' 'app.log' 'Look for' 'Must be absent'; do
+    grep -Fq -- "$needle" "$f" || add "try-it.sh: LOG_EVIDENCE=1 needs $needle in MANUAL STEPS"
+  done
 }
 
 scan_files() {

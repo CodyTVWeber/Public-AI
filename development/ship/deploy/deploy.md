@@ -36,6 +36,8 @@ One of, tied to the merge commit:
 
 Hand off `{commit, env, proof link or version, deployed_at}` to `monitor`; window starts at `deployed_at`. Proof missing → ask once. Never report an undeployed change as deployed.
 
+Last MR of a stack: the lead moves each ticket on this proof ([write-plan](../../plan/write-plan/write-plan.md#pull-first-kanban) step 4); deploy never writes it.
+
 ## Slow rollout
 
 Build, pull, health-check, or migration time: [speed-up deployments](../../../engineering/speed-up/references/deployments.md). Read-only here: report, never change.
