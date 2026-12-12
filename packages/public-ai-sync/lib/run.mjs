@@ -8,6 +8,7 @@ import { ensureGitignore } from "./gitignore.mjs";
 import { replaceTarget } from "./replace-target.mjs";
 import { rmIfExists } from "./fs-util.mjs";
 import { TOOLS, runTool } from "./tools.mjs";
+import { wireHusky } from "./husky-hooks.mjs";
 import { isRealDir, readWired } from "./prune.mjs";
 import { wireConsumer } from "./wire.mjs";
 
@@ -52,24 +53,24 @@ function fillThenSwap(cfg, work) {
 }
 
 function installGitHooks(cfg) {
+  if (cfg.skipHooks) {
+    process.stderr.write("public-ai-sync: skip git hooks (PUBLIC_AI_SYNC_SKIP_HOOKS)\n");
+    return;
+  }
+  if (isRealDir(join(cfg.root, ".husky"))) {
+    wireHusky(cfg.root);
+    return;
+  }
   const script = join(cfg.root, "repo", "install-hooks.sh");
   if (!existsSync(script)) return;
-  const reason = skipHooksReason(cfg);
-  if (reason) {
-    process.stderr.write(`public-ai-sync: skip git hooks (${reason})\n`);
+  const hooksPath = readHooksPath(cfg.root);
+  if (hooksPath) {
+    process.stderr.write(`public-ai-sync: skip git hooks (core.hooksPath=${hooksPath})\n`);
     return;
   }
   const result = spawnSync("bash", [script], { cwd: cfg.root, encoding: "utf8" });
   if (result.status === 0) return;
   process.stderr.write(`public-ai-sync: git hooks not installed (${exitLabel(result)})\n`);
-}
-
-function skipHooksReason(cfg) {
-  if (cfg.skipHooks) return "PUBLIC_AI_SYNC_SKIP_HOOKS";
-  if (isRealDir(join(cfg.root, ".husky"))) return ".husky present";
-  const hooksPath = readHooksPath(cfg.root);
-  if (hooksPath) return `core.hooksPath=${hooksPath}`;
-  return "";
 }
 
 function readHooksPath(root) {

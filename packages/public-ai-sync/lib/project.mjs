@@ -23,11 +23,11 @@ const PACK_ROOT_SKIP = new Set([
 const SKIP_DIRS = new Set(["node_modules", ASSETS, "references", "scripts", "experimental"]);
 const SKILL_FILE = "SKILL.md";
 
-export function projectMissingPath(from, to, rel) {
-  if (rel === SKILLS) projectSkills(from, join(to, SKILLS));
-  else if (rel === "rules") projectRules(from, join(to, "rules"));
-  else if (rel === AI_SETUP) copyIfExists(join(from, "repo", "ai-setup"), join(to, AI_SETUP));
-  else if (rel === PRIVACY_MD) copyIfExists(join(from, "repo", PRIVACY_MD), join(to, PRIVACY_MD));
+export function projectMissingPath(spec) {
+  if (spec.rel === SKILLS) projectSkills(spec.from, join(spec.to, SKILLS));
+  else if (spec.rel === "rules") projectRules(spec.from, join(spec.to, "rules"));
+  else if (spec.rel === AI_SETUP) copyIfExists(join(spec.from, "repo", "ai-setup"), join(spec.to, AI_SETUP));
+  else if (spec.rel === PRIVACY_MD) copyIfExists(join(spec.from, "repo", PRIVACY_MD), join(spec.to, PRIVACY_MD));
 }
 
 function copyIfExists(src, dest) {
@@ -43,9 +43,8 @@ function projectSkills(from, dest) {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
       if (!entry.isDirectory() || SKIP_DIRS.has(entry.name) || entry.name.startsWith(".")) continue;
       const child = join(dir, entry.name);
-      if (hasSkillFile(child)) {
-        if (!found.has(entry.name)) found.set(entry.name, child);
-      } else walk(child);
+      if (hasSkillFile(child) && !found.has(entry.name)) found.set(entry.name, child);
+      walk(child);
     }
   };
   for (const entry of readdirSync(from, { withFileTypes: true })) {

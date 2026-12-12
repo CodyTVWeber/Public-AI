@@ -39,7 +39,7 @@ g_none() {
 d="$TMPROOT/none"; go_bare "$d"
 json="$(apply "$d" --skills none)"
 assert_eq "none has no skills step" "" "$(step_action "$json" skills)"
-[ -d "$d/.ai/skills" ] || [ -d "$d/.claude/skills" ] && bad "none links nothing" || ok
+[ -d "$d/.ai/skills" ] || [ -d "$d/.claude/skills" ] || [ -d "$d/.agents/skills" ] || [ -d "$d/.cursor/skills" ] && bad "none links nothing" || ok
 }
 par none g_none
 
@@ -76,6 +76,8 @@ apply "$x" >/dev/null
 assert_contains "team skill stays visible to git" "$(git -C "$x" status --porcelain --untracked-files=all)" ".claude/skills/team-skill/SKILL.md"
 assert_not_contains "created links are hidden" "$(git -C "$x" status --porcelain --untracked-files=all)" ".claude/skills/review"
 assert_eq "one entry per link" "$(wc -w <<<"$CORE" | tr -d " ")" "$(grep -c '^\.claude/skills/' "$x/.git/info/exclude")"
+assert_eq "one agents entry per link" "$(wc -w <<<"$CORE" | tr -d " ")" "$(grep -c '^\.agents/skills/' "$x/.git/info/exclude")"
+assert_eq "one cursor entry per link" "$(wc -w <<<"$CORE" | tr -d " ")" "$(grep -c '^\.cursor/skills/' "$x/.git/info/exclude")"
 assert_eq "one neutral entry per link" "$(wc -w <<<"$CORE" | tr -d " ")" "$(grep -c '^\.ai/skills/' "$x/.git/info/exclude")"
 before="$(cat "$x/.git/info/exclude")"
 apply "$x" >/dev/null
@@ -145,7 +147,7 @@ json="$("$BOOTSTRAP" "$r" --plan --skills-from "$ren" 2>/dev/null)"
 assert_eq "old scouts link without --upgrade is manual" "manual" "$(step_action "$json" skills-rename:discover)"
 err="$("$BOOTSTRAP" "$r" --apply --yes --upgrade --skills-from "$ren" 2>&1 >/dev/null)"
 assert_eq "upgrade links scout" "$ren/development/understand/scout" "$(readlink "$r/.ai/skills/scout")"
-[ -L "$r/.ai/skills/discover" ] || [ -L "$r/.claude/skills/discover" ] && bad "upgrade removes the old discover links" || ok
+[ -L "$r/.ai/skills/discover" ] || [ -L "$r/.claude/skills/discover" ] || [ -L "$r/.agents/skills/discover" ] || [ -L "$r/.cursor/skills/discover" ] && bad "upgrade removes the old discover links" || ok
 assert_contains "upgrade prints the re-run notice" "$err" "discover skill (parallel scouts) is now scout"
 assert_not_contains "scout link is hidden" "$(git -C "$r" status --porcelain --untracked-files=all)" ".ai/skills/scout"
 r2="$TMPROOT/rename-all"; seed_scouts "$r2"

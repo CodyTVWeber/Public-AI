@@ -37,7 +37,7 @@ test ! -e .public-ai/skills/demo/SKILL.md
 3. Automated form of the same loop:
 
 ```sh
-bash scripts/tests/public-ai-sync-consumer.test.sh
+bash ../packages/public-ai-sync/test/public-ai-sync-consumer.test.sh
 ```
 
 Automated tests live at the repo root, not in this folder.

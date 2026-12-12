@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { readText, run } from "./util.mjs";
 
-const LEGACY_ENTRIES = { skills: [".claude/skills/"] };
+const LEGACY_ENTRIES = { skills: [".claude/skills/", ".agents/skills/", ".cursor/skills/"] };
 
 function excludeFile(root) {
   const out = run("git", ["-C", root, "rev-parse", "--git-path", "info/exclude"]);

@@ -2,11 +2,12 @@ import {
   mkdirSync,
   readdirSync,
   readFileSync,
-  symlinkSync,
   unlinkSync,
   writeFileSync,
 } from "node:fs";
-import { dirname, join, relative } from "node:path";
+import { join } from "node:path";
+import { injectGuardrails, wireVendorPointers } from "./agents-doc.mjs";
+import { makeLink } from "./link.mjs";
 import { npmScripts } from "./tools.mjs";
 import {
   dropOwnedTree,
@@ -17,12 +18,15 @@ import {
   pruneStaleOwned,
   writeWired,
 } from "./prune.mjs";
+import { wireSkillLinks } from "./skill-wire.mjs";
+import { isSkillLinkRel } from "./vendors.mjs";
 
 const JSON_INDENT = 2;
 
 export function wireConsumer(cfg, previous = []) {
   const wired = cfg.paths.flatMap((rel) => wirePath({ cfg, rel }));
-  const links = [...wired, ...linkNeutralDirs(cfg)];
+  const links = [...wired, ...linkNeutralDirs(cfg), ...wireSkillLinks(cfg), ...wireVendorPointers(cfg)];
+  injectGuardrails(cfg);
   pruneStaleOwned({ cfg, kept: links, previous });
   writeWired(cfg.target, links);
   injectNpmScripts(cfg.root);
@@ -106,14 +110,13 @@ function linkChildren(state) {
     srcDir: state.srcDir,
     targetRoot: state.cfg.target,
   });
-  return readdirSync(state.srcDir).flatMap((name) =>
-    wirePath({ cfg: state.cfg, rel: join(state.rel, name) }),
-  );
+  return readdirSync(state.srcDir).flatMap((name) => childPath(state, name));
 }
 
-function makeLink(dest, src) {
-  mkdirSync(dirname(dest), { recursive: true });
-  symlinkSync(relative(dirname(dest), src), dest);
+function childPath(state, name) {
+  const rel = join(state.rel, name).replaceAll("\\", "/");
+  if (isSkillLinkRel(rel)) return [];
+  return wirePath({ cfg: state.cfg, rel });
 }
 
 function injectNpmScripts(root) {

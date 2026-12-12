@@ -44,7 +44,7 @@ exit 0 ok, 1 check failed, 2 usage, 3 precondition.
 
 Skill sets (`core`, `core+aliases`, `assistant`, `all`, `none`, or a comma list): names and bundles in `assets/skills-manifest.json`; catalog rows in [CATALOG.md](../../CATALOG.md). The `assistant` bundle needs the `rules` feature (`--without rules` turns those rules into a `manual` step).
 Aliases overlap plugin skills of the same name, so they stay opt-in. One `.git/info/exclude` entry per link
-(`.ai/skills/<name>`, and `.claude/skills/<name>` for Claude Code) hides the links and leaves the team's own skills visible; entries of removed links drop on the next run.
+(`.ai/skills/<name>`, `.agents/skills/<name>`, `.cursor/skills/<name>`, and `.claude/skills/<name>` for Claude Code) hides the links and leaves the team's own skills visible; entries of removed links drop on the next run.
 
 Add-ons: `ci` (job file that runs the installed scripts), `ai-risk` (risk tiers, merge policy `conservative`,
 auto-merge off, tier scripts), `pr-template` (the verify-change body as the forge's template plus

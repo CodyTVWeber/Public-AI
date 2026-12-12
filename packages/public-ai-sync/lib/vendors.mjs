@@ -5,6 +5,9 @@ export const DEFAULT_VENDORS = [
   { name: "claude", entry: "CLAUDE.md", dir: ".claude", neutralLink: true, what: "Claude Code redirect and hooks" },
   { name: "gemini", entry: "GEMINI.md", what: "Gemini redirect" },
 ];
+export const CORE_PATHS = ["AGENTS.md", "skills", "shared", "repo", "understand"];
+export const SKILL_LINK_ROOTS = [".agents/skills", ".claude/skills", ".cursor/skills"];
+export const POINTER_BODY = "@AGENTS.md\n";
 const HEAD_PATHS = ["rules", "skills", "AI-setup", "AGENTS.md", "shared", "repo", "understand"];
 const TAIL_PATHS = [".func-size", ".mr-size", "scripts"];
 
@@ -22,10 +25,18 @@ export function parseVendorRows(value) {
 }
 
 export function defaultPathsFor(vendors, neutralDir) {
-  const entries = vendors.map((row) => row.entry);
-  const dirs = vendors.map((row) => row.dir);
-  const all = [...HEAD_PATHS, ...entries, "PRIVACY.md", neutralDir, ...dirs, ...TAIL_PATHS];
-  return [...new Set(all.filter(Boolean))];
+  const extras = vendorPathRels(vendors);
+  const all = [...HEAD_PATHS, ...extras, "PRIVACY.md", neutralDir, ...TAIL_PATHS];
+  return uniqueKeep(all);
+}
+
+export function corePathsFor(vendors) {
+  return uniqueKeep([...CORE_PATHS, ...vendorPathRels(vendors)]);
+}
+
+export function isSkillLinkRel(rel) {
+  const normalized = slashRel(rel);
+  return SKILL_LINK_ROOTS.some((root) => normalized === root || normalized.startsWith(`${root}/`));
 }
 
 export function mergeTopsFor(vendors, neutralDir) {
@@ -37,6 +48,18 @@ export function neutralLinkDirs(vendors, neutralDir) {
   return vendors
     .filter((row) => row.neutralLink && row.dir && row.dir !== neutralDir)
     .map((row) => row.dir);
+}
+
+function vendorPathRels(vendors) {
+  return vendors.flatMap((row) => [row.entry, row.dir]);
+}
+
+function uniqueKeep(items) {
+  return [...new Set(items.filter(Boolean))];
+}
+
+function slashRel(rel) {
+  return String(rel).replaceAll("\\", "/");
 }
 
 function cleanRow(row) {

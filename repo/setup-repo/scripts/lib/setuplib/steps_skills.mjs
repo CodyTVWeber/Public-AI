@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { CLAUDE_LINK, CLAUDE_SKILLS, RULES_DIR, SKILLS_DIR } from "./layout.mjs";
+import { CLAUDE_LINK, RULES_DIR, SKILLS_DIR, VENDOR_SKILL_DIRS, vendorSkillKey } from "./layout.mjs";
 import { renamedSkillLinks } from "./legacy.mjs";
 import { Step } from "./plan_model.mjs";
 import { applyLinks, excludeNeeded, planLinks } from "./skills_link.mjs";
@@ -25,13 +25,13 @@ function linkSteps(ctx) {
   const renamed = renamedSkillLinks(ctx.root);
   const moved = ctx.options.upgrade ? renamed : [];
   const names = [...new Set([...skillNames(ctx.skillDir, source, ctx.options.skills), ...moved.map((entry) => entry.now)])];
-  const options = { force: ctx.options.force, upgrade: ctx.options.upgrade, claude: ctx.on(CLAUDE_LINK), renamed: moved.map((entry) => entry.old) };
+  const options = { force: ctx.options.force, upgrade: ctx.options.upgrade, claude: ctx.on(CLAUDE_LINK), agents: true, cursor: true, renamed: moved.map((entry) => entry.old) };
   const [links, warnings] = planLinks([ctx.root, source], names, options);
-  const changes = links.filter((link) => [CREATE, "replace"].includes(link.status) || [CREATE, "replace"].includes(link.claude));
+  const changes = links.filter(skillChanged);
   const steps = conflictSteps(links);
   const extra = warnings.length ? { warnings } : {};
   if (changes.length || excludeNeeded(ctx.root, links)) {
-    const reason = "symlinks " + changes.length + " skills from the Public-AI clone into .ai/skills (and .claude/skills), one .git/info/exclude entry per link";
+    const reason = "symlinks " + changes.length + " skills from the Public-AI clone into .ai/skills, .agents/skills, .cursor/skills (and .claude/skills when claude-link is on), one .git/info/exclude entry per link";
     steps.unshift(new Step(SKILLS, CREATE, LINK_PATH, reason, { run: () => applyLinks(ctx.root, links), extra }));
   } else steps.unshift(new Step(SKILLS, "skip", LINK_PATH, "skill links already in place", { extra }));
   return [...renameSteps(ctx, { renamed, names }), ...steps];
@@ -45,8 +45,13 @@ function renameSteps(ctx, rename) {
   });
 }
 
+function skillChanged(link) {
+  if ([CREATE, "replace"].includes(link.status)) return true;
+  return VENDOR_SKILL_DIRS.some((dir) => [CREATE, "replace"].includes(link[vendorSkillKey(dir)]));
+}
+
 function removeOldLinks(root, name) {
-  for (const dir of [SKILLS_DIR, CLAUDE_SKILLS]) {
+  for (const dir of [SKILLS_DIR, ...VENDOR_SKILL_DIRS]) {
     const file = path.join(root, dir, name);
     if (lexists(file) && fs.lstatSync(file).isSymbolicLink()) fs.unlinkSync(file);
   }
@@ -54,11 +59,19 @@ function removeOldLinks(root, name) {
 
 function conflictSteps(links) {
   const own = links.filter((link) => link.status === "conflict").map((link) => new Step("skills:" + link.name, MANUAL,
-    LINK_PATH + link.name, "exists and is not the expected link: leave it, or rerun with --force to replace a link"));
-  const claude = links.filter((link) => ["conflict", "legacy"].includes(link.claude)).map((link) => new Step("skills-claude:" + link.name, MANUAL,
-    ".claude/skills/" + link.name, link.claude === "legacy" ? "old link straight to the clone: rerun with --upgrade to point it at .ai/skills"
-      : "exists and is not the expected link: leave it, or rerun with --force to replace a link"));
-  return [...own, ...claude];
+    LINK_PATH + link.name, conflictReason(link.status)));
+  return [...own, ...VENDOR_SKILL_DIRS.flatMap((dir) => vendorConflicts(links, dir))];
+}
+
+function vendorConflicts(links, dir) {
+  const key = vendorSkillKey(dir);
+  return links.filter((link) => ["conflict", "legacy"].includes(link[key])).map((link) => new Step("skills-" + key + ":" + link.name, MANUAL,
+    dir + "/" + link.name, conflictReason(link[key])));
+}
+
+function conflictReason(status) {
+  if (status === "legacy") return "link straight to the clone: rerun with --upgrade to point it at .ai/skills";
+  return "exists and is not the expected link: leave it, or rerun with --force to replace a link";
 }
 
 function bundleRuleSteps(ctx) {

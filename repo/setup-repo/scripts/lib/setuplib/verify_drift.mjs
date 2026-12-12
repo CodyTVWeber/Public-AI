@@ -3,7 +3,7 @@ import path from "node:path";
 import { computeDrift, MISSING } from "./drift.mjs";
 import { runGit } from "./repo.mjs";
 import { sourceRoot } from "./sources.mjs";
-import { CLAUDE_RULES, CLAUDE_SKILLS, SKILLS_DIR } from "./layout.mjs";
+import { CLAUDE_RULES, SKILLS_DIR, VENDOR_SKILL_DIRS } from "./layout.mjs";
 import { isDir } from "./util.mjs";
 import { isLocal, result } from "./verify_common.mjs";
 const LOCAL_CLEAN = "local-clean";
@@ -26,7 +26,7 @@ export function checkDrift(drift, manifest) {
 
 function installedPaths(root, manifest) {
   const paths = new Set([...Object.keys(manifest.files || {}), SETTINGS_LOCAL, CLAUDE_RULES]);
-  for (const dir of [SKILLS_DIR, CLAUDE_SKILLS]) {
+  for (const dir of [SKILLS_DIR, ...VENDOR_SKILL_DIRS]) {
     const base = path.join(root, dir);
     if (!isDir(base)) continue;
     for (const name of fs.readdirSync(base)) {
