@@ -10,7 +10,7 @@ import { loadHideConfig } from "./hide-recurring.mjs";
 import { printPdf } from "./print.mjs";
 import { renderBrief } from "./render.mjs";
 import { filterTodos, loadRestDay } from "./rest-day.mjs";
-import { loadTodos } from "./todos.mjs";
+import { fillSuggestedTimes, loadTodos } from "./todos.mjs";
 import { loadWeather } from "./weather.mjs";
 
 const DESCRIPTION = `Usage: brief.mjs --out FILE [--date YYYY-MM-DD] [--no-print] [--rest-day FILE] [--source fixture|adapter] [--adapter FILE] [--renderer plain|styled] [--model FILE]
@@ -38,10 +38,10 @@ async function main() {
 }
 
 async function loadJob(job) {
-  if (job.values.model) return modelFile(job);
+  if (job.values.model) return fillSuggestedTimes(modelFile(job));
   const source = job.values.source ?? "fixture";
   const date = job.values.date ?? isoToday();
-  return { ...await buildModel({ source, date, values: job.values, config: job.config }), renderer: job.renderer };
+  return fillSuggestedTimes({ ...await buildModel({ source, date, values: job.values, config: job.config }), renderer: job.renderer });
 }
 
 function modelFile(job) {

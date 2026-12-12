@@ -184,7 +184,8 @@
       "completed": false,
       "score": 88,
       "day_tag": "Today",
-      "day": "2026-12-10"
+      "day": "2026-12-10",
+      "suggested_time": "morning"
     },
     {
       "id": "aaaa0002",
@@ -195,7 +196,8 @@
       "completed": false,
       "score": 81,
       "day_tag": "Fri",
-      "day": "2026-12-11"
+      "day": "2026-12-11",
+      "suggested_time": "afternoon"
     },
     {
       "id": "aaaa0003",
@@ -206,7 +208,8 @@
       "completed": false,
       "score": 64,
       "day_tag": "Sat",
-      "day": "2026-12-12"
+      "day": "2026-12-12",
+      "suggested_time": "midday"
     },
     {
       "id": "aaaa0004",
@@ -214,14 +217,16 @@
       "notes": "",
       "tags": [],
       "completed": false,
-      "score": 55
+      "score": 55,
+      "suggested_time": "anytime"
     },
     {
       "id": "aaaa0005",
       "text": "Schedule dentist appointment",
       "notes": "",
       "tags": [],
-      "completed": false
+      "completed": false,
+      "suggested_time": "evening"
     },
     {
       "id": "aaaa0006",

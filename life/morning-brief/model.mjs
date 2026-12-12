@@ -1,3 +1,5 @@
+import { SUGGESTED_TIMES } from "./todos.mjs";
+
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 const STR = "string";
 
@@ -44,6 +46,7 @@ function oneTodo(todo, i) {
   if (todo.day !== undefined && !isoDate(todo.day)) errors.push(`todos.${i}.day`);
   if (todo.held !== undefined && !heldOk(todo.held)) errors.push(`todos.${i}.held`);
   if (todo.hire_out !== undefined && !hireOk(todo.hire_out)) errors.push(`todos.${i}.hire_out`);
+  if (todo.suggested_time !== undefined && !timeOk(todo.suggested_time)) errors.push(`todos.${i}.suggested_time`);
   return errors;
 }
 
@@ -69,6 +72,10 @@ function hireOk(hire) {
 
 function heldOk(value) {
   return value === true || typeof value === STR;
+}
+
+function timeOk(value) {
+  return SUGGESTED_TIMES.includes(value);
 }
 
 function numberOrNull(value) {

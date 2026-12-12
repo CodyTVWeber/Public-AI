@@ -37,6 +37,21 @@ describe("AC-1 system happy", () => {
       rmSync(dir, { recursive: true });
     }
   });
+
+  test("fixture PDF contains sample-brief To-dos lines", () => {
+    const dir = mkdtempSync(join(tmpdir(), "ac1-sample-"));
+    const out = join(dir, "brief.pdf");
+    const sample = readFileSync(join(PACK, "fixtures/sample-brief.txt"), "utf8");
+    const lines = sample.split("\n").map((line) => line.trim()).filter(Boolean);
+    try {
+      const r = node(BRIEF, ["--source", "fixture", "--no-print", "--out", out, "--date", "2026-12-06"]);
+      assert.equal(r.status, 0, r.stderr);
+      const body = readFileSync(out, "latin1");
+      for (const line of lines) assert.match(body, new RegExp(escapeRe(pdfString(line))));
+    } finally {
+      rmSync(dir, { recursive: true });
+    }
+  });
 });
 
 describe("AC-2 system critical", () => {
@@ -159,6 +174,14 @@ describe("AC-4 and AC-5 deploy", () => {
     }
   });
 });
+
+function pdfString(text) {
+  return text.replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
+}
+
+function escapeRe(text) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
 
 function gitInit(dir) {
   spawnSync("git", ["-C", dir, "init", "-q"]);

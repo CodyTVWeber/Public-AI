@@ -819,6 +819,7 @@ class Item:
     day_tag: str | None = None       # target day from the Placement Engine ("Today", "Fri")
     target_day: date | None = None
     todo_priority: str | None = None  # to-do high / medium / low (title or API)
+    suggested_time: str | None = None
 
 
 # One-line, verb-first rewrites come from overlay (title_rules).
@@ -1919,6 +1920,9 @@ class Doc:
             w += self.c.stringWidth(HIRE_CHIP, "AtkinsonBold", 6.2) + 12
         if getattr(item, "day_tag", None):
             w += self.c.stringWidth(item.day_tag, "AtkinsonBold", 6.2) + 11
+        time = getattr(item, "suggested_time", None)
+        if time:
+            w += self.c.stringWidth(time, "AtkinsonBold", 6.2) + 11
         return w
 
     def _text_width(self, item: Item, size: float, col_w: float | None = None) -> float:
@@ -2000,6 +2004,18 @@ class Doc:
             c.setFillColor(Color(0.12, 0.40, 0.50))
             c.setFont("AtkinsonBold", 6.2)
             c.drawString(bx + 3.4, self.y + 1.0, item.day_tag)
+            bx -= 4
+        time = getattr(item, "suggested_time", None)
+        if time and not getattr(self, "sunday", False):
+            tw = self.c.stringWidth(time, "AtkinsonBold", 6.2) + 7
+            bx -= tw
+            c.setFillColor(Color(0.95, 0.91, 0.82))
+            c.setStrokeColor(Color(0.55, 0.38, 0.10))
+            c.setLineWidth(0.5)
+            c.roundRect(bx, self.y - 1.0, tw, 8.6, 2, stroke=1, fill=1)
+            c.setFillColor(Color(0.42, 0.28, 0.08))
+            c.setFont("AtkinsonBold", 6.2)
+            c.drawString(bx + 3.4, self.y + 1.0, time)
             bx -= 4
         if item.due_label:
             c.setFillColor(MUTED)
