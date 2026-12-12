@@ -1,5 +1,5 @@
 2.042	development/build/implement/scripts/tests/slices-check.test.sh
-1.932	development/build/implement/scripts/tests/upload-evidence.test.mjs
+1.932	development/build/verify-change/scripts/tests/verify-change_upload-evidence.test.mjs
 5.765	development/build/implement/scripts/tests/worktree-merge-clean.test.sh
 5.687	development/build/implement/scripts/tests/worktree-split.test.sh
 6.535	development/build/verify-change/scripts/tests/check-evidence-dir.test.sh
