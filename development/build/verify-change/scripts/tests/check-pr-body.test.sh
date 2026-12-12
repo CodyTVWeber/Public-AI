@@ -208,17 +208,17 @@ fence_of() { printf '1. Paste it, expect PASS\n\n```sh\n%s\n```\n' "$1"; }
 boot='d=$(mktemp -d) && git clone -q --branch feat/x https://example.test/forge/app.git "$d" && bash "$d/docs/plans/2026/12/2026-12-03_x/try-it.sh"'
 
 out="$(try_body "$(fence_of "$boot")")"; rc=$?
-assert_rc "B: clone + plan-folder script passes" 0 $rc
+assert_rc "plan-folder script: clone + try-it.sh passes" 0 $rc
 
 out="$(try_body "$(fence_of 'd=$(mktemp -d) && git clone -q --branch feat/math https://example.test/forge/app "$d" && (cd "$d" && npm run verify)')")"; rc=$?
-assert_rc "C: clone + npm run verify passes" 0 $rc
+assert_rc "declared gate: clone + npm run verify passes" 0 $rc
 
 out="$(try_body "$(fence_of 'd=$(mktemp -d) && git clone -q --branch feat/math https://example.test/forge/app "$d" && (cd "$d" && npx vitest run)')")"; rc=$?
-assert_rc "C: clone + npx vitest passes" 0 $rc
+assert_rc "declared gate: clone + npx vitest passes" 0 $rc
 
 out="$(try_body "$(fence_of '(cd app && npm run verify)')")"; rc=$?
-assert_rc "C: test command without clone fails" 1 $rc
-assert_contains "C: names clone" "$(tmiss "$out")" "git clone"
+assert_rc "declared gate: test command without clone fails" 1 $rc
+assert_contains "declared gate: names clone" "$(tmiss "$out")" "git clone"
 
 gate_repo="$TMPROOT/gate-repo"
 mkdir -p "$gate_repo/.ai"
@@ -226,42 +226,42 @@ printf '%s\n' '{"gate":"scripts/run-verify.sh"}' > "$gate_repo/.ai/verify.json"
 REPL="$(fence_of 'd=$(mktemp -d) && git clone -q --branch feat/x https://example.test/a.git "$d" && bash "$d/scripts/run-verify.sh"')" \
   awk '/^## Try it$/{print; print ""; print ENVIRON["REPL"]; print ""; skip=1; next} /^## /{skip=0} !skip' "$body" > "$TMPROOT/try-gate.md"
 out="$("$tool" --repo "$gate_repo" "$TMPROOT/try-gate.md")"; rc=$?
-assert_rc "C: clone + declared gate passes" 0 $rc
+assert_rc "declared gate: clone + verify.json gate passes" 0 $rc
 
 out="$(try_body "$(fence_of 'bash docs/plans/2026/12/2026-12-03_x/try-it.sh')")"; rc=$?
-assert_rc "B: script run without clone fails" 1 $rc
-assert_contains "B: names clone" "$(tmiss "$out")" "git clone"
+assert_rc "plan-folder script: run without clone fails" 1 $rc
+assert_contains "plan-folder script: names clone" "$(tmiss "$out")" "git clone"
 
 out="$(try_body "$(fence_of 'git clone -q --branch x https://example.test/a.git d && bash d/scripts/try-it.sh')")"; rc=$?
-assert_rc "B: script outside a plan folder fails" 1 $rc
+assert_rc "plan-folder script: outside a plan folder fails" 1 $rc
 
 out="$(try_body "$(fence_of 'git clone -q --branch <branch> https://example.test/a.git d && bash d/docs/plans/2026/12/2026-12-03_x/try-it.sh')")"; rc=$?
-assert_rc "B: placeholder in bootstrap fails" 1 $rc
+assert_rc "plan-folder script: placeholder in bootstrap fails" 1 $rc
 
 out="$(try_body "$(fence_of 'curl -s https://test.example.test/items/demo-1 | grep -q demo && echo "PASS get" || echo "FAIL get"')")"; rc=$?
-assert_rc "A: deployed URL check passes" 0 $rc
+assert_rc "live URL: deployed check passes" 0 $rc
 
 out="$(try_body "$(fence_of 'curl -s http://localhost:3000/items/demo-1 | grep -q demo && echo "PASS get" || echo "FAIL get"')")"; rc=$?
-assert_rc "A: localhost URL assumes a running app" 1 $rc
-assert_contains "A: names running app" "$(tmiss "$out")" "assumes a running app"
+assert_rc "live URL: localhost assumes a running app" 1 $rc
+assert_contains "live URL: names running app" "$(tmiss "$out")" "assumes a running app"
 
 out="$(try_body "$(fence_of 'echo "PASS ok" || echo "FAIL ok"')")"; rc=$?
-assert_rc "A: pass/fail block passes" 0 $rc
+assert_rc "live URL: pass/fail block passes" 0 $rc
 
 out="$(try_body "$(fence_of 'ID=<id>; echo "PASS $ID" || echo "FAIL $ID"')")"; rc=$?
-assert_rc "A: <id> placeholder fails" 1 $rc
-assert_contains "A: names placeholder" "$(tmiss "$out")" "placeholder"
+assert_rc "live URL: <id> placeholder fails" 1 $rc
+assert_contains "live URL: names placeholder" "$(tmiss "$out")" "placeholder"
 
 long="$(for i in $(seq 1 16); do echo "echo \"PASS $i\" || echo \"FAIL $i\""; done)"
 out="$(try_body "$(fence_of "$long")")"; rc=$?
-assert_rc "A: 16 lines fails" 1 $rc
-assert_contains "A: names cap" "$(tmiss "$out")" "cap 15"
+assert_rc "live URL: 16 lines fails" 1 $rc
+assert_contains "live URL: names cap" "$(tmiss "$out")" "cap 15"
 short="$(printf '%s\n' "$long" | head -15)"
-out="$(try_body "$(fence_of "$short")")"; assert_rc "A: 15 lines passes" 0 $?
+out="$(try_body "$(fence_of "$short")")"; assert_rc "live URL: 15 lines passes" 0 $?
 
 out="$(try_body "$(fence_of 'curl -s https://test.example.test/export')")"; rc=$?
-assert_rc "A: no pass/fail output fails" 1 $rc
-assert_contains "A: names pass/fail" "$(tmiss "$out")" "pass and fail"
+assert_rc "live URL: no pass/fail output fails" 1 $rc
+assert_contains "live URL: names pass/fail" "$(tmiss "$out")" "pass and fail"
 
 out="$(try_body '1. Run `npm run export` — you should see `attempt 2 ok`
 2. Call the endpoint — you get 200')"; rc=$?

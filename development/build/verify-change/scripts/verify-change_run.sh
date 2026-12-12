@@ -38,7 +38,7 @@ EOF
 main() {
   parse_args "$@"
   [ -n "$repo" ] || repo=$(cd "$(dirname "$plan")" && git rev-parse --show-toplevel 2>/dev/null || pwd)
-  config=$("$resolve" --repo "$repo") || finish false 1
+  config=$("$resolve" --repo "$repo") || finish false "$EXIT_FAIL"
   add_step resolve true "$(jq -nc --argjson c "$config" '{config:$c}')"
   run_cmd check-pyramid "$pyramid" "$plan"
   stop_if_failed
@@ -56,7 +56,7 @@ main() {
 }
 
 stop_if_failed() {
-  [ "$failed" = false ] || finish false 1
+  [ "$failed" = false ] || finish false "$EXIT_FAIL"
 }
 
 run_cmd() {
@@ -68,7 +68,7 @@ run_cmd() {
   rc=$?
   set -e
   extra=$(jq -c --arg o "$out" '. + {output:$o}' <<<"$extra")
-  if [ "$rc" -eq 0 ]; then add_step "$name" true "$extra"; else add_step "$name" false "$extra"; fi
+  if [ "$rc" -eq "$EXIT_OK" ]; then add_step "$name" true "$extra"; else add_step "$name" false "$extra"; fi
 }
 
 run_repo_cmd() {
@@ -94,14 +94,14 @@ run_body() {
 run_post() {
   local args
   if [ "$dry_run" = true ] || [ -z "$body" ] || [ -z "$number" ]; then
-    finish true 0
+    finish true "$EXIT_OK"
   fi
-  [ -n "$scope" ] || { echo "verify-change_run: --scope required to post" >&2; exit 2; }
+  [ -n "$scope" ] || { echo "verify-change_run: --scope required to post" >&2; exit "$EXIT_USAGE"; }
   args=("$post" "$body" "$scope" "$number")
   [ -z "$fallback_file" ] || args+=(--fallback-file "$fallback_file")
   run_cmd post-description "${args[@]}"
   stop_if_failed
-  finish true 0
+  finish true "$EXIT_OK"
 }
 
 add_step() {
@@ -121,21 +121,25 @@ finish() {
 parse_args() {
   while [ $# -gt 0 ]; do
     case "$1" in
-      -h|--help) usage; exit 0 ;;
-      --repo) [ $# -ge 2 ] || { usage >&2; exit 2; }; repo=$2; shift 2 ;;
-      --plan) [ $# -ge 2 ] || { usage >&2; exit 2; }; plan=$2; shift 2 ;;
-      --base) [ $# -ge 2 ] || { usage >&2; exit 2; }; base=$2; shift 2 ;;
-      --body) [ $# -ge 2 ] || { usage >&2; exit 2; }; body=$2; shift 2 ;;
-      --scope) [ $# -ge 2 ] || { usage >&2; exit 2; }; scope=$2; shift 2 ;;
-      --number) [ $# -ge 2 ] || { usage >&2; exit 2; }; number=$2; shift 2 ;;
-      --fallback-file) [ $# -ge 2 ] || { usage >&2; exit 2; }; fallback_file=$2; shift 2 ;;
+      -h|--help) usage; exit "$EXIT_OK" ;;
+      --repo) [ $# -ge 2 ] || { usage >&2; exit "$EXIT_USAGE"; }; repo=$2; shift 2 ;;
+      --plan) [ $# -ge 2 ] || { usage >&2; exit "$EXIT_USAGE"; }; plan=$2; shift 2 ;;
+      --base) [ $# -ge 2 ] || { usage >&2; exit "$EXIT_USAGE"; }; base=$2; shift 2 ;;
+      --body) [ $# -ge 2 ] || { usage >&2; exit "$EXIT_USAGE"; }; body=$2; shift 2 ;;
+      --scope) [ $# -ge 2 ] || { usage >&2; exit "$EXIT_USAGE"; }; scope=$2; shift 2 ;;
+      --number) [ $# -ge 2 ] || { usage >&2; exit "$EXIT_USAGE"; }; number=$2; shift 2 ;;
+      --fallback-file) [ $# -ge 2 ] || { usage >&2; exit "$EXIT_USAGE"; }; fallback_file=$2; shift 2 ;;
       --dry-run) dry_run=true; shift ;;
-      -*) usage >&2; exit 2 ;;
-      *) usage >&2; exit 2 ;;
+      -*) usage >&2; exit "$EXIT_USAGE" ;;
+      *) usage >&2; exit "$EXIT_USAGE" ;;
     esac
   done
-  [ -n "$plan" ] || { usage >&2; exit 2; }
-  [ -f "$plan" ] || { echo "verify-change_run: no such plan: $plan" >&2; exit 2; }
+  [ -n "$plan" ] || { usage >&2; exit "$EXIT_USAGE"; }
+  [ -f "$plan" ] || { echo "verify-change_run: no such plan: $plan" >&2; exit "$EXIT_USAGE"; }
 }
+
+EXIT_OK=0
+EXIT_FAIL=1
+EXIT_USAGE=2
 
 main "$@"

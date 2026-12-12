@@ -45,7 +45,7 @@ input_json() {
     --argjson has_heading "$heading" \
     --argjson rows "$(rows_json "$1")" \
     --argjson criteria "$(criteria_json "$1")" \
-    --argjson caps '{"system":4,"api":8,"script":6}' \
+    --argjson caps "$(jq -nc --argjson system "$CAP_SYSTEM" --argjson api "$CAP_API" --argjson script "$CAP_SCRIPT" '{system:$system,api:$api,script:$script}')" \
     '{skip:$skip,has_heading:$has_heading,rows:$rows,criteria:$criteria,caps:$caps}'
 }
 
@@ -93,5 +93,9 @@ section() {
     f
   ' "$1"
 }
+
+CAP_SYSTEM=4
+CAP_API=8
+CAP_SCRIPT=6
 
 main "$@"

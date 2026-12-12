@@ -33,10 +33,10 @@ main() {
   run_gate check-pr-body "$here/check-pr-body.sh" "$body"
   run_gate proof-check "$here/../../implement/scripts/proof-check.sh" "$body" "$scope"
   [ -z "$evidence_dir" ] || run_gate check-evidence-dir "$here/check-evidence-dir.sh" "$evidence_dir"
-  [ "$failed" = false ] || finish false 1
-  [ "$dry_run" = false ] || finish false 0
+  [ "$failed" = false ] || finish false "$EXIT_GATE_FAIL"
+  [ "$dry_run" = false ] || finish false "$EXIT_OK"
   post
-  finish true 0
+  finish true "$EXIT_OK"
 }
 
 run_gate() {
@@ -79,7 +79,7 @@ post() {
   fi
   write_fallback "$err"
   rm -f "$err"
-  finish false 4
+  finish false "$EXIT_FALLBACK"
 }
 
 write_fallback() {
@@ -94,20 +94,25 @@ parse_args() {
   local positional=()
   while [ "$#" -gt 0 ]; do
     case "$1" in
-      -h | --help) usage; exit 0 ;;
+      -h | --help) usage; exit "$EXIT_OK" ;;
       --dry-run) dry_run=true; shift ;;
-      --evidence-dir) [ "$#" -ge 2 ] || die 2 "--evidence-dir needs a value"; evidence_dir=$2; shift 2 ;;
-      --fallback-file) [ "$#" -ge 2 ] || die 2 "--fallback-file needs a value"; fallback_file=$2; shift 2 ;;
-      -*) usage >&2; exit 2 ;;
+      --evidence-dir) [ "$#" -ge 2 ] || die "$EXIT_USAGE" "--evidence-dir needs a value"; evidence_dir=$2; shift 2 ;;
+      --fallback-file) [ "$#" -ge 2 ] || die "$EXIT_USAGE" "--fallback-file needs a value"; fallback_file=$2; shift 2 ;;
+      -*) usage >&2; exit "$EXIT_USAGE" ;;
       *) positional+=("$1"); shift ;;
     esac
   done
-  [ "${#positional[@]}" -eq 3 ] || { usage >&2; exit 2; }
+  [ "${#positional[@]}" -eq 3 ] || { usage >&2; exit "$EXIT_USAGE"; }
   body=${positional[0]} scope=${positional[1]} number=${positional[2]}
-  [ -f "$body" ] || die 2 "no such file: $body"
-  [ -f "$scope" ] || die 2 "no such file: $scope"
-  case "$number" in "" | *[!0-9]*) die 2 "NUMBER must be digits: $number" ;; esac
+  [ -f "$body" ] || die "$EXIT_USAGE" "no such file: $body"
+  [ -f "$scope" ] || die "$EXIT_USAGE" "no such file: $scope"
+  case "$number" in "" | *[!0-9]*) die "$EXIT_USAGE" "NUMBER must be digits: $number" ;; esac
   [ -n "$fallback_file" ] || fallback_file="${VERIFY_FALLBACK_FILE:-$body.apply.md}"
 }
+
+EXIT_OK=0
+EXIT_GATE_FAIL=1
+EXIT_USAGE=2
+EXIT_FALLBACK=4
 
 main "$@"
