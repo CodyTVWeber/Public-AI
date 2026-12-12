@@ -12,7 +12,8 @@ diagram, script, log, build (curl: a curl or http fenced block). Checks: heading
 and CI link; Proof rows; numbered Try it steps; Review guide labels; tier, merge policy, rollback
 for high tier; counts vs flags or vs kinds[]; leftover template text.
 docs_only or test_only alone needs only Build, Review guide and a "no behavior change" line.
-Whether media is blank or wrong stays a human judgment.
+Image and video embeds must be forge-hosted inline markdown (GitLab /uploads/, GitHub raw/blob/user-attachments/release);
+local paths and cursor.com artifact URLs fail. Whether media is blank or wrong stays a human judgment.
 Stdout: {"ok", "missing": [...], "counts": {...}}. Exit: 0 ok, 1 something missing, 2 usage.
 USAGE
 }

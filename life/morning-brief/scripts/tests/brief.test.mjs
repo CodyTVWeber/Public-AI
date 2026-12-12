@@ -25,7 +25,8 @@ describe("brief.mjs", () => {
       assert.equal(existsSync(out), true);
       const body = readFileSync(out, "latin1");
       assert.match(body, /%PDF-1.4/);
-      assert.match(body, /Water the garden/);
+      assert.match(body, /morning Water the garden/);
+      assert.match(body, /anytime Send invoice/);
     } finally {
       rmSync(dir, { recursive: true });
     }

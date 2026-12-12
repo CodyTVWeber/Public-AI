@@ -17,4 +17,4 @@ Kinds: script
 
 ## Outputs
 
-Tiny stdout lives in `out/`. Images and video stay on the PR. This file only points at them.
+Tiny stdout lives in `out/`. Images and video stay on the PR as inline forge uploads ([inline-media](../references/inline-media.md)). This file only points at them.

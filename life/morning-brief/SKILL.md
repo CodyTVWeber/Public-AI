@@ -80,9 +80,22 @@ Missing path: stderr `todos: missing adapter path`, exit 1.
 | Export | `listOpenTodos` |
 | Signature | `listOpenTodos(ctx) → Todo[] \| Promise<Todo[]>` |
 | `ctx` | `{ config, date }`. `config` is the consumer JSON object (empty object when omitted). `date` is the CLI `--date` (`YYYY-MM-DD`) or omitted |
-| `Todo` | `{ id, text, notes, tags, completed, area?, score?, day?, day_tag?, hire_out?, held? }`. `tags` is a string list. `notes` is a string. `completed` is a boolean. `area` is an optional rest-day matcher. Styled-only fields: `score` finite number, `day` `YYYY-MM-DD`, `day_tag` chip text, `hire_out` `{cost?, note?, detail?}` strings, `held` `true` or a reason string. The pack does not map consumer fields onto these; the adapter does |
+| `Todo` | `{ id, text, notes, tags, completed, area?, suggested_time?, due?, due_time?, score?, day?, day_tag?, hire_out?, held? }`. `tags` is a string list. `notes` is a string. `completed` is a boolean. `area` is an optional rest-day matcher. `suggested_time` is `morning`, `midday`, `afternoon`, `evening`, or `anytime`. The brief fills it (see Suggested time). Styled-only fields: `score` finite number, `day` `YYYY-MM-DD`, `day_tag` chip text, `hire_out` `{cost?, note?, detail?}` strings, `held` `true` or a reason string. The pack does not map consumer fields onto these; the adapter does |
 
 The pack does not drop `completed: true` items; the adapter returns the list the rest-day filter sees.
+
+### Suggested time
+
+`brief.mjs` sets `todos[].suggested_time` after rest-day. Values: `morning`, `midday`, `afternoon`, `evening`, `anytime`. First match wins:
+
+| Source | Rule |
+|---|---|
+| `suggested_time` | Value is one of the five, case-insensitive |
+| `due` or `due_time` | Clock hour from ISO `T HH:MM` or `H:MM` with optional AM/PM. 05–10 morning, 11–13 midday, 14–16 afternoon, 17–21 evening. Date-only and other hours skip |
+| `tags` | A tag equals one of the five, case-insensitive |
+| default | `anytime` |
+
+Plain renderer prints `- <suggested_time> <text>`. Styled renderer prints a chip with the same value on each suggested item.
 
 Error behavior (CLI stderr, exit 1; inner messages and stacks stay off stderr):
 
@@ -124,6 +137,7 @@ Styled Python needs reportlab on `MORNING_BRIEF_PYTHON` or `python3`. Fonts: `MO
 | events | today's calendar rows (plain renderer) |
 | calendar.days | seven `{date: M/D, events}` rows (styled strip) |
 | todos[].score, day, day_tag, hire_out, held | styled chips and hired-out / held blocks |
+| todos[].suggested_time | `morning`, `midday`, `afternoon`, `evening`, or `anytime`. The brief fills it. Both renderers print it |
 | timezone | IANA name |
 | weather_style | `A`, `B`, `C`, or `classic` |
 | sunday | boolean rest-day page |

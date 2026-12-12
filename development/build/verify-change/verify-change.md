@@ -93,7 +93,7 @@ Skip plan-folder scripts; `kinds.json` plus index-only `evidence.md` suffice. Om
 | `evidence.md` | Claims, commands, PR URL, links into the description. Tiny text snippets only |
 | `out/*` | Script and pyramid-test stdout when it fits the size cap |
 
-Never commit images, video, or other binaries. Those go on the PR. `check-evidence-dir.sh <dir>` fails binaries and files over 32KiB. `--allow-pending` before the PR exists. Exit 1 prints `missing[]`. Skip the check when `dir` does not exist.
+Never commit images, video, or other binaries on the product branch. Upload them ([inline-media](references/inline-media.md)). `check-evidence-dir.sh <dir>` fails binaries and files over 32KiB. `--allow-pending` before the PR exists. Exit 1 prints `missing[]`. Skip the check when `dir` does not exist.
 
 ## PR description
 
@@ -102,8 +102,8 @@ Fill `assets/pr-body.md` and [platter](references/platter.md). The body makes sa
 1. **What changed.** Link the task; do not retell it
 2. **Where.** Link each changed place and the screen URL or endpoint
 3. **Diagram.** One mermaid of the changed hop (omit when the diff has no runtime behavior)
-4. **Proof.** Columns Claim, Kind, Checked, Result. UI: images and/or video of the rendered screen, embedded in the body (test-output screenshots don't count; behavior → video). Logic: declared-gate stdout. Edge: script path and stdout
-5. **Try it.** Runnable from nothing: one `sh` block (at most 15 lines). B: clone and bash `<plan-dir>/try-it.sh` (clone, build, run, check; self-cleans, or with a manual step leaves the app up, opens the page, prints MANUAL STEPS, `--check`, and `--stop`). C: clone and run the declared gate or a test command. A: inline checks of a deployed URL ([platter](references/platter.md)). Plan not committed (repo or org bars dated plan files): upload `try-it.sh` to the MR with `upload-evidence.mjs`, link it, and the block becomes a download link plus `bash ~/Downloads/try-it.sh`; never commit it. Lasting behavior is an `atdd` row ([pyramid](references/pyramid.md) triage). Numbered steps only for what a script cannot do, each with what to see. Then Risk, Review guide, Build
+4. **Proof.** Columns Claim, Kind, Checked, Result. UI: images and/or video of the rendered screen, **inline** in the body (`![alt](url)`; test-output screenshots don't count; behavior → video). Logic: declared-gate stdout. Edge: script path and stdout
+5. **Try it.** Runnable from nothing: one `sh` block (at most 15 lines). B: clone and bash `<plan-dir>/try-it.sh` (clone, build, run, check; self-cleans, or with a manual step leaves the app up, opens the page, prints MANUAL STEPS, `--check`, and `--stop`). C: clone and run the declared gate or a test command. A: inline checks of a deployed URL ([platter](references/platter.md)). Plan not committed (repo or org bars dated plan files): upload `try-it.sh` with `scripts/verify-change_upload-evidence.mjs`, link it, and the block becomes a download link plus `bash ~/Downloads/try-it.sh`; never commit it. Lasting behavior is an `atdd` row ([pyramid](references/pyramid.md) triage). Numbered steps only for what a script cannot do, each with what to see. Then Risk, Review guide, Build
 
 Open or update the description only through `scripts/post-description.sh <body-file> <scope.json> <n> [--evidence-dir <dir>]`: it runs `check-pr-body.sh`, `proof-check.sh`, and `check-evidence-dir.sh` when the folder exists, then the forge update (`glab` or `gh`), and posts nothing when a gate fails (exit 1). Never chain the gates and the update with `;` or separate calls: a failing body would post anyway. `--dry-run` stops before the forge call. Forge write failure: copies the body to `--fallback-file` (or `BODY.apply.md`), prints apply instructions, exit 4. Apply that file with the host PR tool; do not retry `gh pr edit` when the CLI cannot write.
 
@@ -118,7 +118,9 @@ Match proof to the kinds picked. A still image does not cover a click, type, mot
 
 Skip this section when kinds are `build`, `log`, `curl`, `query`, or `script` with no UI.
 
-- Media stays out of git. Attach to the PR so the forge hosts it. GitLab: `development/build/implement/scripts/upload-evidence.mjs` is the only upload path (`glab api .../uploads -F file=@` returned HTTP 400)
+- Media stays off the product branch and `main`. Upload so the forge hosts it, then paste the returned markdown so it renders **inline** ([inline-media](references/inline-media.md)). Only path: `scripts/verify-change_upload-evidence.mjs` (GitLab project uploads; GitHub orphan `gh-evidence`). Never `glab api .../uploads -F file=@` (HTTP 400). Never `/opt/cursor/artifacts` or `cursor.com` artifact URLs in the body
+- Images: `![alt](url)`. GitLab video: the same `/uploads/<hash>/<file>` plays in the MR. GitHub video: `![alt](url)` to the hosted `.mp4`/`.webm` (GitHub.com has no player except `user-attachments`; keep a poster screenshot inline)
+- `proof-check.sh` / `verify-change_inline-media.mjs` fail local paths and artifact hosts; `post-description.sh` will not post
 - Run `development/build/implement/scripts/evidence-check.sh <files> --before <b> --after <a>` first. Exit 1 = failed capture
 - Open every image and play every video. Blank frame, error page, or login wall = capture again
 - Before = base checkout built on its own, never this branch; reuse implement's early capture when `before-fresh.sh` says so
@@ -149,6 +151,7 @@ A service the proof needs is down (off-hours test environments): retry once. Sti
 - Edge function with no script stdout in Proof
 - Try it over 8 steps, a step with no expected sight, an API/CLI check that is not a clone-and-run bootstrap (B, C, or inline A on a deployed URL), or a Try it that assumes a running app
 - Proof showing a failure: fix the product, capture again
+- Image or video that is a local path, a cloud-agent artifact URL, or a bare link instead of `![alt](url)`
 - Requirement test fail: fix the product; never skip, delete, or weaken the test ([strict-requirements](../../../shared/strict-requirements.md))
 - Top-of-pyramid tests, gate, or scripts missing, or a Try it check that duplicates a system or API row: resume the atdd or script implementer, not this stage
 
@@ -175,5 +178,7 @@ Small tweak after verify passed (style, copy, or size; ≤ ~20 lines; no logic o
 | `scripts/before-fresh.sh <before.json> <base-ref>` | Reuse (0) or recapture (1) early before evidence; JSON out |
 | `scripts/wait-until.sh --port N / --file P / --log P --match RE / --exit-file P` | Block until ready or the job ends; exit 0 at once, 1 timeout with log tail; replaces `sleep N` |
 | `scripts/check-evidence-dir.sh <dir>` | Recipe gate: kinds, scripts, size, no binaries. Skip when dir is absent |
-| `../implement/scripts/proof-check.sh` | Body vs picked kinds |
+| `scripts/verify-change_upload-evidence.mjs FILE...` | Upload media; JSON `{filename: markdown}` for the body |
+| `scripts/verify-change_inline-media.mjs BODY` | Body embeds are forge-hosted and inline |
+| `../implement/scripts/proof-check.sh` | Body vs picked kinds, including inline media |
 | `../implement/scripts/evidence-check.sh` | Media files on disk |

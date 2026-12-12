@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { loadTodos } from "../../todos.mjs";
+import { fillSuggestedTimes, loadTodos, suggestedTime, withSuggestedTimes } from "../../todos.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PACK = join(HERE, "../..");
@@ -95,5 +95,78 @@ describe("loadTodos", () => {
     } finally {
       rmSync(dir, { recursive: true });
     }
+  });
+});
+
+function item(extra = {}) {
+  return { id: "x", text: "Task", notes: "", tags: [], completed: false, ...extra };
+}
+
+describe("suggestedTime", () => {
+  test("explicit field wins over due and tag", () => {
+    assert.equal(suggestedTime(item({
+      suggested_time: "evening",
+      due: "2026-12-10T08:30:00",
+      tags: ["morning"],
+    })), "evening");
+  });
+
+  test("invalid explicit falls through to due", () => {
+    assert.equal(suggestedTime(item({ suggested_time: "noon", due: "15:00" })), "afternoon");
+  });
+
+  test("due hour wins over tag", () => {
+    assert.equal(suggestedTime(item({ due: "12:00", tags: ["morning"] })), "midday");
+  });
+
+  test("tag wins when due has no hour", () => {
+    assert.equal(suggestedTime(item({ due: "2026-12-10", tags: ["Afternoon"] })), "afternoon");
+  });
+
+  test("default is anytime", () => {
+    assert.equal(suggestedTime(item()), "anytime");
+  });
+
+  test("maps due hour onto the enum", () => {
+    const cases = [
+      ["04:59", "anytime"],
+      ["05:00", "morning"],
+      ["10:59", "morning"],
+      ["11:00", "midday"],
+      ["13:59", "midday"],
+      ["14:00", "afternoon"],
+      ["16:59", "afternoon"],
+      ["17:00", "evening"],
+      ["21:59", "evening"],
+      ["22:00", "anytime"],
+      ["2026-12-10T08:30:00", "morning"],
+      ["8:30 AM", "morning"],
+      ["12:00 PM", "midday"],
+      ["12:00 AM", "anytime"],
+      ["3:15 PM", "afternoon"],
+    ];
+    for (const [due, want] of cases) {
+      assert.equal(suggestedTime(item({ due })), want, due);
+    }
+  });
+
+  test("due_time is a due clock", () => {
+    assert.equal(suggestedTime(item({ due_time: "19:00" })), "evening");
+  });
+});
+
+describe("withSuggestedTimes", () => {
+  test("sets suggested_time on a copy", () => {
+    const src = item({ tags: ["morning"] });
+    assert.deepEqual(withSuggestedTimes([src]), [{ ...src, suggested_time: "morning" }]);
+    assert.equal("suggested_time" in src, false);
+  });
+});
+
+describe("fillSuggestedTimes", () => {
+  test("fills todos and leaves a missing list alone", () => {
+    const src = item({ tags: ["morning"] });
+    assert.deepEqual(fillSuggestedTimes({ todos: [src] }).todos, [{ ...src, suggested_time: "morning" }]);
+    assert.deepEqual(fillSuggestedTimes({ date: "2026-12-10" }), { date: "2026-12-10" });
   });
 });

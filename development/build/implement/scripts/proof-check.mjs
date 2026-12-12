@@ -1,8 +1,7 @@
 #!/usr/bin/env node
 import { readFileSync } from "node:fs";
 import { parseBody, section, splitLines } from "./proof-parse.mjs";
-
-const VIDEO = /\.(mp4|webm|mov)(\)|\?|\s|"|$)/i;
+import { scanInlineMedia } from "../../verify-change/scripts/verify-change_inline-media.mjs";
 const WRITE_SQL = /\b(insert|update|delete|drop|alter|truncate|create|grant)\b/i;
 const REVIEW_LABELS = [
   ["start_file", /start here/i],
@@ -16,17 +15,9 @@ function truthy(v) {
   return Boolean(v);
 }
 
-function matches(re, text) {
-  return [...text.matchAll(re)];
-}
-
 function countMedia(prose) {
-  const mediaMd = matches(/!?\[[^\]]*\]\(([^)\s]+)[^)]*\)/g, prose).map((m) => m[1]);
-  const images = matches(/!\[[^\]]*\]\(([^)\s]+)/g, prose).map((m) => m[1]);
-  return {
-    imgs: matches(/<img\b/gi, prose).length + images.filter((u) => !VIDEO.test(`${u})`)).length,
-    vids: matches(/<video\b/gi, prose).length + mediaMd.filter((u) => VIDEO.test(`${u})`)).length,
-  };
+  const scan = scanInlineMedia(prose);
+  return { imgs: scan.image, vids: scan.video, mediaMissing: scan.missing };
 }
 
 function countBlocks(blocks) {
@@ -142,6 +133,7 @@ function run(body, scope) {
   const counts = { ...countMedia(parsed.prose), ...countBlocks(parsed.blocks) };
   const missing = [];
   const add = (m) => missing.push(m);
+  for (const item of counts.mediaMissing) add(item);
   checkBuild(parsed.sections, add);
   checkReviewGuide(parsed.sections, add);
   checkRisk(parsed, add);

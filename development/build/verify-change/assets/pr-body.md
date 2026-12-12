@@ -17,7 +17,7 @@ flowchart LR
 
 ## Proof
 
-UI: screenshots or a short video here first.
+UI: screenshots or a short video here first, as `![alt](url)` from `scripts/verify-change_upload-evidence.mjs` ([inline-media](../references/inline-media.md)). Never a local path or a cloud-agent artifact URL.
 
 Non-UI: paste the script, query, or command output that proves it.
 

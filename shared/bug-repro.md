@@ -23,7 +23,7 @@ Binaries stay out of git ([privacy](../repo/PRIVACY.md); plan-folder cap in [ver
 | Kind | Lives | Ref in the Evidence table |
 |---|---|---|
 | Script or step list | Issue sibling `docs/intake/<stem>/repro.sh` (or `repro.md` when a script cannot); copy into the plan folder when planning | repo path |
-| Screenshot, video | Tracker ticket attachment when a tracker is used; plan PR attachment once that PR exists | URL |
+| Screenshot, video | Tracker ticket attachment when a tracker is used; else upload (`verify-change_upload-evidence.mjs`) and inline `![alt](url)` on the PR | URL |
 | Log, trace, query excerpt | Text in Actual outcome and What to monitor; optional sibling `.txt` under the evidence size cap | path |
 
 `Recreate: possible` only when a command, click, or query showed the actual outcome and Evidence has a script, screenshot, or video of that. `check-bug-writeup.sh --ready` exits 0.
