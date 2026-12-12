@@ -156,6 +156,7 @@ def item_from_todo(todo, today):
     elif tag:
         it.day_tag = tag
         it.target_day = today if tag == "Today" else None
+    it.suggested_time = suggested_time_of(todo)
     return it
 
 
@@ -262,6 +263,15 @@ def score_of(todo):
     if v is None or v == "":
         return None
     return round(float(v))
+
+
+ANYTIME = "anytime"
+TIMES = ("morning", "midday", "afternoon", "evening", ANYTIME)
+
+
+def suggested_time_of(todo):
+    raw = str(todo.get("suggested_time") or "").strip().lower()
+    return raw if raw in TIMES else ANYTIME
 
 
 def _read_model(path):

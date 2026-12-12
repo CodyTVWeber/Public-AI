@@ -15,7 +15,7 @@ def layer_issue($r):
     else empty end;
 def writer_issue($r):
   ($r.writer | ascii_downcase) as $w
-  | if $w != "atdd" and $w != "script" then {rule: "bad-writer", detail: "writer '\($r.writer)' is not atdd or script"}
+  | if $w != "atdd" and $w != "script" and $w != "test" then {rule: "bad-writer", detail: "writer '\($r.writer)' is not atdd, script, or test"}
     else empty end;
 def cases_issue($r):
   if ($r.cases | words | length) == 0 or ($r.cases | words | any(ok_case | not)) then
@@ -30,10 +30,14 @@ def cell_issue($r):
   else empty end;
 def row_issues($r): layer_issue($r), writer_issue($r), cases_issue($r), cell_issue($r);
 def count(f): [.rows[] | select(f)] | length;
+def top_writer: ((.writer | ascii_downcase) == "atdd") or ((.writer | ascii_downcase) == "test");
+def cap_system: 4;
+def cap_api: 8;
+def cap_script: 6;
 def caps:
-  too_many(count((.layer | ascii_downcase) == "system" and (.writer | ascii_downcase) == "atdd"); "system"; .caps.system // 4),
-  too_many(count((.layer | ascii_downcase) == "api" and (.writer | ascii_downcase) == "atdd"); "api"; .caps.api // 8),
-  too_many(count((.writer | ascii_downcase) == "script"); "script"; .caps.script // 6);
+  too_many(count((.layer | ascii_downcase) == "system" and top_writer); "system"; .caps.system // cap_system),
+  too_many(count((.layer | ascii_downcase) == "api" and top_writer); "api"; .caps.api // cap_api),
+  too_many(count((.writer | ascii_downcase) == "script"); "script"; .caps.script // cap_script);
 def uncovered:
   ([.rows[].ac | ac_ids] | add // [] | unique) as $covered
   | .criteria[]
@@ -42,7 +46,7 @@ def uncovered:
   | {rule: "uncovered-criterion", detail: "\($id) is in no AC cell"};
 
 if .skip then []
-elif (.has_heading | not) then [{rule: "missing-heading", detail: "## Verification"}]
+elif (.has_heading | not) then [{rule: "missing-heading", detail: "## Verification or ## Test layers"}]
 elif (.rows | length) == 0 then [{rule: "no-table", detail: "need a table or the skip line"}]
 else
   . as $in

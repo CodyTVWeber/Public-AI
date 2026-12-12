@@ -6,6 +6,7 @@ Every watch, deploy, and monitor loop has an end time: [loop-limits](../../share
 
 | Skill | Does |
 |---|---|
+| [align-to-monitor](align-to-monitor/SKILL.md) | Align through monitor (long name of apirvwdm) |
 | [apir](apir/SKILL.md) | Align through review |
 | [apirvw](apirvw/SKILL.md) | Align through watch |
 | [apirvwdm](apirvwdm/SKILL.md) | Align through monitor |

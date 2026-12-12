@@ -4,7 +4,7 @@ Assemble proof in the pull request from pyramid tests and plan-folder scripts
 already written. A person or an agent looks at that and says yes without reconstructing
 the behavior from the diff. Own stage after review, before watch (PIRVW / APIRVW). Watch may start while verify runs; merge or ready-for-review still waits for verify done.
 Plan and align name the top of the testing pyramid
-([pyramid](references/pyramid.md)); this stage runs those rows. Binaries stay off git.
+([pyramid](references/pyramid.md)); this stage runs those rows. Binaries stay off the product branch; upload them ([inline-media](references/inline-media.md)).
 
 ## Use as a skill
 
@@ -17,14 +17,14 @@ includes watch and lacks verify. Not a review stage.
 
 ## What the reviewer gets
 
-The [platter](references/platter.md): Where, Diagram, Proof (Claim, Kind, Checked, Result), and Try it (a paste-and-run block or a plan-folder `try-it.sh` the reviewer runs).
+The [platter](references/platter.md): Where, Diagram, Proof (Claim, Kind, Checked, Result), and Try it (B plan-folder `try-it.sh`, C declared gate, or A deployed URL).
 
 | Change | Proof |
 | --- | --- |
 | No runtime behavior (docs, comments, rename, formatting) | Build, and a **no behavior change** line. No screenshots or scripts |
 | Build | The check command, the CI link for that commit, one green line |
-| Screen, look | Before and after images |
-| Screen, behavior | A short video |
+| Screen, look | Before and after images, inline in the body |
+| Screen, behavior | A short video, inline in the body |
 | Backend | Script or command output (status, response fragment) |
 | Database | A read-only query and the result |
 | Pyramid row (system or api) | The test command the plan named, and its passing output |
@@ -32,15 +32,17 @@ The [platter](references/platter.md): Where, Diagram, Proof (Claim, Kind, Checke
 
 Pick the rows that prove this solution. Empty kinds is a pick, not a miss.
 
-**Try it** is one paste block (at most 15 lines) that clones the branch and runs the plan-folder
-`try-it.sh`: proof this plan was implemented, kept with the plan. One-off checks of this MR only (local-only
+**Try it** is one paste block (at most 15 lines) that clones the branch and runs B (`try-it.sh`) or C
+(the declared gate, e.g. `npm run verify`). B is one-off checks of this MR only (local-only
 setup, a by-eye look, a one-time data migration, checks against this branch's build), run for real, each
 printing the full request and response or observed output. Lasting behavior goes to deployed system and
-API tests (an `atdd` row), not here. Never unit or component runners or a whole suite;
-`check-evidence-dir.sh` fails those. It clones, builds, runs, and checks; fully automatable proof tears down, a manual step leaves the app
+API tests (an `atdd` row), not here. C is the proof when the repo declares a test gate;
+`try-it.sh` still must not invoke a unit runner. `check-evidence-dir.sh` fails those in B. B clones, builds, runs, and checks; fully automatable proof tears down, a manual step leaves the app
 running, opens the page, and prints MANUAL STEPS with `--check` and `--stop`.
 Numbered steps stay only for what a script cannot do.
 
+App repos add [`.ai/verify.json`](references/verify-change_repo-declaration.md). Public-AI omits it.
+
 The **Review guide** tells the reviewer where to start, where to look hard, what to skim and what
-is deliberately missing. Who may merge is the repo's merge policy (`ai-risk`); proof in the
-description does not change it.
+is deliberately missing. Who may merge is `merge-policy.sh` (path from `.ai/verify.json` or
+`docs/rules/ai-merge-policy.md`); proof in the description does not change it.

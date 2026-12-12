@@ -1,6 +1,6 @@
 # Delete what a change replaces
 
-By default, the change that replaces something deletes the deprecated, unused, and dead code, configs, files, backups, and docs — in the same change, or as the next PR when the same change cannot.
+By default, the change that replaces something deletes the deprecated, unused, and dead code, configs, files, backups, and docs — in the same change, or as the next PR when the same change cannot. What counts as dead or dangling: [dead-code](dead-code.md).
 
 Do not hoard retired paths. Git history is the rollback.
 

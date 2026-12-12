@@ -70,6 +70,7 @@ describe("brief.mjs --renderer", () => {
       const sent = JSON.parse(readFileSync(join(dir, "stdin.json"), "utf8"));
       assert.equal(sent.date, "2026-12-10");
       assert.equal(sent.todos[0].day_tag, "Today");
+      assert.equal(sent.todos[0].suggested_time, "morning");
     } finally {
       rmSync(dir, { recursive: true });
     }
@@ -92,6 +93,16 @@ describe("brief.mjs --renderer", () => {
       const body = readFileSync(out, "latin1");
       assert.match(body, /%PDF-1/);
       assert.match(body, /Atkinson/);
+      const text = spawnSync("pdftotext", ["-layout", out, "-"], { encoding: "utf8" });
+      if (text.status !== 0) {
+        t.skip("SKIP pdftotext: poppler is missing");
+        return;
+      }
+      assert.match(text.stdout, /morning/);
+      assert.match(text.stdout, /afternoon/);
+      assert.match(text.stdout, /midday/);
+      assert.match(text.stdout, /evening/);
+      assert.match(text.stdout, /anytime/);
     } finally {
       rmSync(dir, { recursive: true });
     }

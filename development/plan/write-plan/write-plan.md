@@ -78,7 +78,7 @@ Before writing any plan file, leave the current feature branch and start clean. 
 - Location: `docs/plans/<YYYY>/<MM>/` (create month folder if missing). No `docs/plans/` → match the repo's existing convention; do not invent a third pattern
 - Filename: `YYYY-MM-DD_kebab-case-topic.md` (real current date)
 - No `docs/plans/` convention in the repo, or a no-commit rule (§2) → never commit the plan doc or its sibling folder into the product MR; keep them untracked in a scratch path. The product MR holds only product files
-- Verify may add a sibling folder named like the plan file (no `.md`) for scripts and a short evidence index. Omit it when the change has no product evidence
+- Omit a sibling evidence folder when proof is the declared gate or kinds is empty. Plan does not create it; verify does not create it. Script implementers add it only for `script` / `curl` / `query` recipes
 - Mirror the structure of existing files in that folder. Floor:
   - Header: title, **Date**, **Branch**, **Status**
   - Context
@@ -109,17 +109,17 @@ A run whose phases include `monitor` (`pirvwdm`, `apirvwdm`, `m`, `phases=…,mo
 
 ## 1b. Verification pyramid
 
-Runtime change: a **Verification** section. Contract for ATDD and script implementers. Observables the human agreed in align or in this plan. Implementation under them may change; these tests should not. Unit tests stay out.
+Runtime change: a **Verification** section (`## Test layers` is the same heading). Contract for ATDD, test, and script implementers. Observables the human agreed in align or in this plan. Implementation under them may change; these tests should not. Inner tests stay out of the table except Writer=`test` (declared gate).
 
 `development/build/verify-change/scripts/check-pyramid.sh <plan>` exits 0. Shape: [pyramid](../../build/verify-change/references/pyramid.md).
 
 | Layer | What | Cases | Writer |
 | --- | --- | --- | --- |
-| system | UI, REST, or other in-system observable | happy, critical, and/or common; few | `atdd` |
-| api | Talks to the app; no external services | happy, critical, and/or common; few | `atdd` |
+| system | UI, REST, or other in-system observable | happy, critical, and/or common; few | `atdd` or `test` |
+| api | Talks to the app; no external services | happy, critical, and/or common; few | `atdd` or `test` |
 | (script rows) | Same observables as a shell recipe | happy, critical, and/or common; few | `script` |
 
-Each row: Layer, Cases, AC, Observable, Writer. Observable is what a person or API caller sees ("user clicks Save and the row appears", "POST /items creates an item"). Align spec **Verification** folds in here with the acceptance criteria.
+Each row: Layer, Cases, AC, Observable, Writer. Observable is what a person or API caller sees ("user clicks Save and the row appears", "POST /items creates an item"). Align spec **Verification** folds in here with the acceptance criteria. Writer=`test` means the repo-declared gate ([repo declaration](../../build/verify-change/references/verify-change_repo-declaration.md)).
 
 No runtime: `No runtime change: pyramid skipped.` under **Verification**.
 
@@ -154,13 +154,15 @@ Sources (Type, Location): `spec`, `rfp`, `message`, `reply`, `approval`. `none` 
 
 Skip line (exact): `No criteria list: table skipped.` Every incoming item is a row. Align `AC-n` ids reuse those ids.
 
+Numbered list: `<plan-stem>.requirements.json` in the same commit ([strict-requirements](../../../shared/strict-requirements.md)). `development/build/verify-change/scripts/verify-change_check-requirements.sh <plan> --pending` exits 0.
+
 ## 2. Commit, push, PR
 
 A repo, org, or user rule against committing plan docs wins (look in the repo's `AGENTS.md` or rules dir, the user's global instructions, memory; unsure or none found → steps below). Then: add the plan path to `.git/info/exclude`, run the plan checks on the local path, skip steps 1-3, hand workers and reviewers the local path, never link a repo path to the plan from a PR/MR body or tracker comment. Step 4 opens the PR from the implementation work.
 Any commit while an untracked plan exists: stage by explicit path; never `git add -A` or `git add .`.
 
 1. Confirm still on the plan branch from §0 (base = `origin/main`, only plan commits). If an **open PR already exists for this topic/plan**, prefer that PR's **head branch** (checkout + push there) over a brand-new branch
-2. Commit **only** the plan file(s), never the align dir. `git status` first. Do not sweep unrelated dirt
+2. Commit **only** the plan file(s) and sidecar, never the align dir. `git status` first. Do not sweep unrelated dirt
 3. Push with `-u`
 4. **PR: check before create. Never open a second PR for the same work.** `development/chains/plan-implement-review/scripts/pr-find.sh <branch> <topic-token>` (token = kebab topic slug or task id; read-only). Act on `action`:
    - `reuse` → push to `head_pr`; optionally refresh body via `development/build/verify-change/scripts/post-description.sh` (never bare `glab mr update --description` / `gh pr edit --body`) and title via `--title`
@@ -198,6 +200,7 @@ Plan builder inside `/plan-implement-review`:
 - Leaving agreed architecture facts only in the uncommitted align dir
 - Planning a bug with no writeup link, or pasting the seven sections into the plan
 - Criteria list with no Criteria table, or a table that drops an item
+- Numbered list with no sidecar
 
 ## Related
 

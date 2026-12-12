@@ -1,6 +1,6 @@
-import { cpSync, existsSync, mkdirSync, renameSync } from "node:fs";
+import { existsSync, mkdirSync, renameSync } from "node:fs";
 import { dirname } from "node:path";
-import { rmIfExists } from "./fs-util.mjs";
+import { copyTree, rmIfExists } from "./fs-util.mjs";
 
 export function replaceTarget(staging, target) {
   const next = `${target}.next`;
@@ -8,7 +8,7 @@ export function replaceTarget(staging, target) {
   rmIfExists(next);
   rmIfExists(prev);
   mkdirSync(dirname(target), { recursive: true });
-  cpSync(staging, next, { recursive: true });
+  copyTree(staging, next);
   if (existsSync(target)) renameSync(target, prev);
   swapNext({ next, prev, target });
   rmIfExists(prev);

@@ -1,6 +1,16 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readlinkSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -20,6 +30,39 @@ test("domain layout projects consumer rules and skills", () => {
     assert.equal(sync(cfgFor(root)), 0);
     assert.equal(readFileSync(join(root, ".public-ai", "skills", "demo", "SKILL.md"), "utf8"), "skill-v1\n");
     assert.equal(readFileSync(join(root, ".public-ai", "rules", "sample.md"), "utf8"), "rule-v1\n");
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("skill md is readable after tmp cleanup when source SKILL.md links a sibling", () => {
+  const root = seedLinkedSkill("demo.md", "skill-body\n");
+  try {
+    assert.equal(sync(cfgFor(root)), 0);
+    assertReadableSkill(join(root, ".public-ai", "skills", "demo", "SKILL.md"), "skill-body\n");
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("skill md keeps tmp-symlink body after that tmp path is deleted", () => {
+  const gone = join(tempDir(), "only.md");
+  writeFileSync(gone, "from-tmp\n");
+  const root = seedLinkedSkill(gone, "sibling\n");
+  try {
+    assert.equal(sync(cfgFor(root)), 0);
+    rmSync(gone);
+    assertReadableSkill(join(root, ".public-ai", "skills", "demo", "SKILL.md"), "from-tmp\n");
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("skill md falls back to the sibling md when the SKILL.md link is already dangling", () => {
+  const root = seedLinkedSkill(join(tempDir(), "missing.md"), "sibling\n");
+  try {
+    assert.equal(sync(cfgFor(root)), 0);
+    assertReadableSkill(join(root, ".public-ai", "skills", "demo", "SKILL.md"), "sibling\n");
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
@@ -166,6 +209,27 @@ function seedDomainConsumer() {
     "repo/setup-repo/assets/skills-manifest.json": "{}\n",
   });
   return root;
+}
+
+function seedLinkedSkill(skillTarget, siblingBody) {
+  const root = tempDir();
+  writeFileSync(join(root, "package.json"), JSON.stringify({ name: "demo-app" }));
+  writeTree(join(root, "ai-source"), {
+    "AGENTS.md": "agents-v1\n",
+    "shared/sample.md": "rule-v1\n",
+    "life/demo/demo.md": siblingBody,
+    "repo/setup-repo/assets/skills-manifest.json": "{}\n",
+  });
+  symlinkSync(skillTarget, join(root, "ai-source", "life", "demo", "SKILL.md"));
+  return root;
+}
+
+function assertReadableSkill(path, body) {
+  assert.equal(readFileSync(path, "utf8"), body);
+  if (!lstatSync(path).isSymbolicLink()) return;
+  const target = readlinkSync(path);
+  assert.equal(target.startsWith("/"), false, target);
+  assert.equal(existsSync(join(dirname(path), target)), true, target);
 }
 
 function seedConsumer() {

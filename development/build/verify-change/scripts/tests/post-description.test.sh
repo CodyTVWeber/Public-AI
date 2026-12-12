@@ -127,6 +127,19 @@ out="$("$tool" "$body" "$TMPROOT/scope-ok.json" 9 2>/dev/null)"; rc=$?
 assert_rc "github post rc" 0 $rc
 assert_contains "gh edit call" "$(calls)" "pr edit 9 --body-file"
 
+printf '#!/usr/bin/env bash\nexit 1\n' >"$TMPROOT/bin/gh"
+chmod +x "$TMPROOT/bin/gh"
+reset_calls
+out="$("$tool" "$body" "$TMPROOT/scope-ok.json" 9 --fallback-file "$TMPROOT/apply.md" 2>"$TMPROOT/err")"; rc=$?
+assert_rc "forge write fallback rc" 4 $rc
+assert_eq "fallback not posted" false "$(jq -r .posted <<<"$out")"
+assert_eq "fallback path" "$TMPROOT/apply.md" "$(jq -r .fallback.path <<<"$out")"
+assert_contains "fallback instruction" "$(jq -r .fallback.instruction <<<"$out")" "Apply it with the host PR tool"
+assert_contains "fallback stderr" "$(cat "$TMPROOT/err")" "Forge write failed"
+[ -f "$TMPROOT/apply.md" ]
+assert_rc "fallback file written" 0 $?
+assert_contains "fallback body" "$(cat "$TMPROOT/apply.md")" "Adds a retry"
+
 "$tool" >/dev/null 2>&1
 assert_rc "no args" 2 $?
 "$tool" "$body" "$TMPROOT/scope-ok.json" x >/dev/null 2>&1

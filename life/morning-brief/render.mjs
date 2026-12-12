@@ -1,12 +1,14 @@
 import { writePdf, PDF_PAGE } from "./pdf.mjs";
 import { renderStyled } from "./styled.mjs";
+import { fillSuggestedTimes } from "./todos.mjs";
 
 export function renderBrief(path, model) {
-  if ((model?.renderer ?? PLAIN) === STYLED) {
-    renderStyled(path, model);
+  const filled = fillSuggestedTimes(model);
+  if ((filled?.renderer ?? PLAIN) === STYLED) {
+    renderStyled(path, filled);
     return;
   }
-  writePdf(path, paginate(sheetLines(model)));
+  writePdf(path, paginate(sheetLines(filled)));
 }
 
 function sheetLines(model) {
@@ -38,7 +40,11 @@ function formatEvent(event) {
 
 function todoLines(todos) {
   if (!todos?.length) return ["(none)"];
-  return todos.map((todo) => `- ${todo.text}`);
+  return todos.map(formatTodo);
+}
+
+function formatTodo(todo) {
+  return `- ${todo.suggested_time || "anytime"} ${todo.text}`;
 }
 
 function paginate(lines) {

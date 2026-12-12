@@ -1,0 +1,9 @@
+{
+  "name": "app-repo-fixture",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "verify": "node --test src/math.test.js",
+    "regression": "node --test src/math.test.js"
+  }
+}

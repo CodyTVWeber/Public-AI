@@ -17,7 +17,7 @@ flowchart LR
 
 ## Proof
 
-UI: screenshots or a short video here first.
+UI: screenshots or a short video here first, as `![alt](url)` from `scripts/verify-change_upload-evidence.mjs` ([inline-media](../references/inline-media.md)). Never a local path or a cloud-agent artifact URL.
 
 Non-UI: paste the script, query, or command output that proves it.
 
@@ -29,7 +29,7 @@ Docs-only: one row, **no behavior change**, no media.
 
 ## Try it
 
-One paste block bootstraps the plan-folder script (`assets/try-it.sh`): proof this plan was implemented, one-off checks of this MR only, run for real, each check printing the full request and response (or observed output). Lasting behavior belongs to deployed system and API tests, not here. Never unit runners or whole suites. Clones, builds, runs, checks; self-cleans unless a manual step needs the app left running. Inline checks only for a deployed URL. Numbered steps only for what a script cannot do.
+One paste block: B bootstraps the plan-folder script (`assets/try-it.sh`) for one-off checks of this MR only, run for real, each check printing the full request and response (or observed output). Never unit runners or whole suites in B. Clones, builds, runs, checks; self-cleans unless a manual step needs the app left running. C clones and runs the declared gate (`npm run verify`). A is inline checks of a deployed URL. Lasting behavior belongs to deployed system and API tests, not here. Numbered steps only for what a script cannot do.
 
 1. Paste into a terminal: expect each check's request and response, every check `PASS`, exit 0 (a manual step leaves the app up, opens the page, prints MANUAL STEPS and the `--check` and `--stop` commands)
 

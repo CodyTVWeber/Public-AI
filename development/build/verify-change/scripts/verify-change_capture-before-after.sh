@@ -23,7 +23,7 @@ Run it from the feature checkout (the project that resolves Playwright). Nothing
   --port-start N     first port to try (default 4100); the next free port is used, a holder is never touched
   --capture-cmd CMD  replaces ui-capture.mjs; {url} and {out} are replaced, CMD must write the PNG to {out}
 Reuse: when OUT/before/before.json exists and before-fresh.sh exits 0 for --base-ref, the base build and capture are skipped.
-Stops only the servers it started and removes its clone. Uploading to the forge stays a separate step (implement/scripts/upload-evidence.mjs).
+Stops only the servers it started and removes its clone. Uploading to the forge stays a separate step (scripts/verify-change_upload-evidence.mjs).
 stdout JSON: {before, after, check, ports} ; --copy-only: {after, check, ports, bundle_match: {text, present, dir}}
 Exit: 0 ok, 1 capture failed, 2 usage, 3 precondition (missing tool, not a git repo, bad ref, no free port)
 EOT

@@ -7,7 +7,7 @@ Rendered-screen check in [verify-ui](../verify-ui.md). [review-ui](../../../revi
 | Input | From | None |
 |---|---|---|
 | URLs | Plan **Where** or PR Where: local dev server or preview build | App cannot run here → say so on the PR; skip the pass |
-| Viewports | Plan **Design** section | Script default: mobile and desktop |
+| Viewports | Plan **Design** section. Always also 390×844 and 1280×800 | Script default: mobile 390×844, desktop 1280×800 |
 | Schemes | `--scheme both` | Dark PNG matches light (`ui-diff.mjs` ratio 0) → one note: no dark theme |
 | Session | Fake test user via `--storage-state` | Public screens only |
 | Reference | **Design source of truth** frames (Figma `get_screenshot` at the same viewport) | Design system decides |
@@ -19,7 +19,7 @@ Fake or local data only. Dynamic regions (clocks, avatars, ads) → `--mask <sel
 1. Base branch build: `ui-capture.mjs <url>... --out <tmp>/before ...`; this branch: `--out <tmp>/after` with the same flags. Same flags = same file names
 2. `ui-diff.mjs <tmp>/before/<png> <tmp>/after/<png> --out <tmp>/diff-<png>` per pair: red where the plan expects no change is a finding
 3. `exact` frame: `ui-diff.mjs <frame.png> <after.png> --threshold <plan value, else default>`. Fail = `bug`
-4. Keep `<tmp>/after` for monitor-ui. Attach PNGs to the PR, never git
+4. Keep `<tmp>/after` for monitor-ui. Upload PNGs (`verify-change_upload-evidence.mjs`) so they render inline; never commit them on the product branch
 
 ## Script findings
 
@@ -33,8 +33,11 @@ Only what no script saw:
 |---|---|
 | Fidelity | `exact`: layout, spacing, type, copy vs frame. `partial`: agreed parts only. `reference`: none |
 | [ui-interaction](../../../shared/ui-interaction/ui-interaction.md) | One job, one primary, states (empty, loading, error, success, long text, narrow), visible focus |
-| [ui-craft](../../../shared/ui-craft/ui-craft.md) | One focal point, one accent, spacing scale, radii, light |
-| [Cheat sheet](../../../shared/ui/references/interface-cheatsheet.md) | Type, color, copy details |
+| [ui-craft](../../../shared/ui-craft/ui-craft.md) | One focal point, one accent, spacing scale, radii, overhead light |
+| [Cheat sheet](../../../shared/ui/references/interface-cheatsheet.md) | Type, color, copy, hero SVG `meet`, button specificity, font CDN |
+| Capture | Open the 390×844 and 1280×800 PNGs |
+| [Era critic](../../../shared/ui/references/ui_era-critic.md) | Primary era, mixed-era drift, clunky flags, 2020s fixes. Skip = bug |
+| [Anti-AI-slop critic](../../../shared/ui/references/ui_anti-ai-slop-critic.md) | Visual tells only; score 0–10 and Low/Med/High. Skip = bug |
 | Design-system rule | Each hard rule it bans |
 | `contrastUnknown` > 0 | Text on images or gradients |
 
@@ -42,11 +45,11 @@ Only what no script saw:
 
 | `bug` | `suggestion` |
 |---|---|
-| Script `bug`; blocks the job; misses a contrast or hit-area floor; breaks a design-system hard rule; departs from an `exact` frame | Everything else |
+| Script `bug`; blocks the job; misses a contrast or hit-area floor; breaks a design-system hard rule; departs from an `exact` frame; skip of a required critic | Everything else (`clunky`, slop `high` = suggestion; slop `med` = nit; `system` listed, not raised) |
 
 ## PR
 
-Under **Proof**: `### UI issues`, table Severity · Check · Where (screen, viewport, scheme, selector) · Detail · Source (`script` or `judgment`). None → `UI issues: none`.
+Under **Proof**: `### UI issues`, table Severity · Check · Where (screen, viewport, scheme, selector) · Detail · Source (`script` or `judgment`). Paste the era and anti-ai-slop critic tables, then map non-`pass` / non-`low` rows into this list (`judgment`). None → `UI issues: none`.
 
 - Never fix in verify
 - Any `bug` → verify-round to Implement with the list ([verify-change](../../verify-change/verify-change.md) Chain); recapture after the fix
