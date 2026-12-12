@@ -16,7 +16,7 @@ A change that deploys also gets a Monitoring plan ([template](../../ship/monitor
 
 Runtime work carries a **Verification** pyramid (system + api observables, not unit tests), checked by `development/build/verify-change/scripts/check-pyramid.sh`. ATDD and script implementers code against those rows; [`verify-change`](../../build/verify-change/) runs them.
 
-An incoming criteria list (contract, RFP, client asks, acceptance criteria) carries a **Sources** table and a **Criteria** table, checked by `scripts/write-plan_check-criteria.sh` ([criteria-list](../../../shared/criteria-list.md)).
+An incoming criteria list (contract, RFP, client asks, acceptance criteria) carries a **Sources** table and a **Criteria** table, checked by `scripts/write-plan_check-criteria.sh` ([criteria-list](../../../shared/criteria-list.md)). Numbered list: sidecar ([strict-requirements](../../../shared/strict-requirements.md)).
 
 Install: link this folder into your agent's skills dir ([vendor paths](../../../repo/ai-setup/README.md#vendor-paths)).
 
