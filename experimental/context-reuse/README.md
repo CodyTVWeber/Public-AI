@@ -1,6 +1,6 @@
 # Context reuse (experimental)
 
-Session memory for agents. Opt-in. Not a `rules/` floor. `setup-repo` does not copy it. `link-skills.sh --skills all` does not link it.
+Opt-in session memory. Protocol and scope: [context-reuse.md](context-reuse.md).
 
 | File | Kind | Role |
 |---|---|---|
