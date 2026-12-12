@@ -23,6 +23,7 @@ Every skill in this pack, one class. Classes come from `repo/setup-repo/assets/s
 | `codebase-design` | design | Depth, seam, and interface |
 | `context-reuse` | experimental | Opt-in session memory |
 | `contract-review` | other | A 10-lens review of a fixed-fee engineering contract packet |
+| `dead-code` | support | Audit unreachable code, unused symbols, dangling refs, test-only prod, unused deps |
 | `deploy` | support | Watch a merged change reach PROD, read-only |
 | `diagnosing-bugs` | design | A gated loop for a bug that will not stay reproduced |
 | `discover` | other | Continuous discovery: outcome, opportunity tree, tests, one bet |
