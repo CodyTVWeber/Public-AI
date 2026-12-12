@@ -1,6 +1,6 @@
 # Email style guide
 
-Structure, layers, and what "more outline" means: [email-style](../email-style.md).
+Structure, layers, subject, sign-off, and what "more outline" means: [email-style](../email-style.md).
 
 ## Source Tags
 
@@ -32,10 +32,10 @@ Also rejected: emoji, time-zone labels, walls of flat bullets, wiki-style lectur
 ## Distinctions as Sub-Bullets
 
 ```markdown
-1. **Coverage.** One lead sentence.
-   - **Layer A (included):** detail
-   - **Layer B (excluded):** detail
-   - **Layer C (easy mix-up):** detail
+1. <u>**Coverage:**</u>
+   - <u>**Included:**</u> detail
+   - <u>**Excluded:**</u> detail
+   - <u>**Mix-up:**</u> detail
 
    Please put both in the order form as separate lines:
    - (a) item
@@ -46,24 +46,13 @@ Also rejected: emoji, time-zone labels, walls of flat bullets, wiki-style lectur
 
 ```markdown
 **To:** Vendor A
-**Subject:** Remaining items before renewal
+**Subject:** Renewal: Two remaining items
 
 Hi Vendor A,
 
-Thanks for the revised quote; we can move forward.
+1. <u>**Seat count:**</u> Renew at the quoted count?
+2. <u>**Support tier:**</u> Keep the pricing-sheet coverage, no add-on?
 
-1. **Seat count**
-   - Renew at the quoted count
-     - Seats stay as listed
-       - No added seats
-       - No price change
-
-2. **Support tier**
-   - Covered as described in the pricing sheet
-     - No separate support add-on needed
-
-We will return the signed order form today.
-
-Thanks,
+God bless,
 Sender Name
 ```
