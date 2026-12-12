@@ -27,7 +27,7 @@ main() {
   decl="$root/$DECL_REL"
   if [ ! -f "$decl" ]; then
     emit "$(default_cfg "$root")"
-    exit 0
+    exit "$EXIT_OK"
   fi
   emit_from_file "$root" "$decl"
 }
@@ -35,15 +35,15 @@ main() {
 parse_args() {
   while [ $# -gt 0 ]; do
     case "$1" in
-      -h|--help) usage; exit 0 ;;
-      --repo) [ $# -ge 2 ] || { usage >&2; exit 2; }; repo=$2; shift 2 ;;
-      -*) usage >&2; exit 2 ;;
-      *) usage >&2; exit 2 ;;
+      -h|--help) usage; exit "$EXIT_OK" ;;
+      --repo) [ $# -ge 2 ] || { usage >&2; exit "$EXIT_USAGE"; }; repo=$2; shift 2 ;;
+      -*) usage >&2; exit "$EXIT_USAGE" ;;
+      *) usage >&2; exit "$EXIT_USAGE" ;;
     esac
   done
   if [ -n "$repo" ] && [ ! -d "$repo" ]; then
     echo "verify-change_resolve: no such directory: $repo" >&2
-    exit 2
+    exit "$EXIT_USAGE"
   fi
 }
 
@@ -95,7 +95,11 @@ emit() {
 
 fail_decl() {
   printf 'verify-change_resolve: %s\n' "$1" >&2
-  exit 1
+  exit "$EXIT_FAIL"
 }
+
+EXIT_OK=0
+EXIT_FAIL=1
+EXIT_USAGE=2
 
 main "$@"

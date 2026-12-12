@@ -15,11 +15,11 @@ Validates a pull request body against assets/pr-body.md:
   - Proof table: Claim, Kind, Checked, Result
   - Try it: numbered step 1, at most 8 numbered steps; a change with script, curl, query, log, or build
     proof also needs one sh|bash|zsh paste block of at most 15 non-blank lines, no <id>-style
-    placeholder: B (git clone, then bash a .sh in a dated plan folder), C (git clone, then the
-    declared gate or a test command: npm/pnpm/yarn verify|test, npx vitest|jest, node --test),
-    or A (inline checks that print pass and fail; no localhost URL, so only for a deployed URL).
-    A localhost URL with no B or C bootstrap fails. No-behavior and screen-only bodies are exempt
-  - --repo DIR reads .ai/verify.json gate for Try it C
+    placeholder: clone then bash a .sh in a dated plan folder; clone then the
+    declared gate or a test command (npm/pnpm/yarn verify|test, npx vitest|jest, node --test);
+    or inline checks of a live URL that print pass and fail (no localhost).
+    A localhost URL with no clone-and-run bootstrap fails. No-behavior and screen-only bodies are exempt
+  - --repo DIR reads .ai/verify.json gate for the declared-gate paste block
   - What changed: at most 8 non-blank lines
   - no leftover `<placeholder>` text or template sample text
 Prints JSON: {"ok","tier","missing":[...],"warnings":[...]}
@@ -96,7 +96,7 @@ check_proof_header() {
   norm="$(printf '%s' "$hdr" | tr '[:upper:]' '[:lower:]' | tr -d ' `')"
   [ "$norm" = "|claim|kind|checked|result|" ] || missing+=("Proof: header must be Claim, Kind, Checked, Result")
   rows="$(section Proof | grep -Ec '^\|' || true)"
-  [ "$rows" -ge 3 ] || missing+=("Proof: at least one table row under the header")
+  [ "$rows" -ge "$PROOF_MIN_TABLE_LINES" ] || missing+=("Proof: at least one table row under the header")
 }
 
 check_proof_fences() {
@@ -138,7 +138,6 @@ proof_has_stdout() {
   '
 }
 
-TRY_A_CAP=15
 RUNNING_APP='localhost|127\.0\.0\.1|0\.0\.0\.0'
 
 try_needs_script() {
@@ -175,12 +174,12 @@ check_try_script() {
   local blocks n ph pf clone run gate good=0 boot=0 bad=() line
   blocks="$(printf '%s\n' "$try" | try_blocks)"
   if [ -z "$blocks" ]; then
-    missing+=("Try it: API/CLI proof needs one paste block: B (git clone the branch to a temp dir, then bash the plan-folder try-it.sh), C (git clone, then the declared gate or a test command), or A (inline checks of a deployed URL, at most $TRY_A_CAP lines, prints pass/fail); prose steps alone are not runnable")
+    missing+=("Try it: API/CLI proof needs one paste block: git clone the branch to a temp dir, then bash the plan-folder try-it.sh; git clone, then the declared gate or a test command; or inline checks of a live URL, at most $TRY_BLOCK_LINE_CAP lines, prints pass/fail; prose steps alone are not runnable")
     return 0
   fi
   while read -r n ph pf clone run gate; do
     line=()
-    [ "$n" -le "$TRY_A_CAP" ] || line+=("Try it: shell block has $n lines (cap $TRY_A_CAP); move the checks into the plan-folder try-it.sh (B) or the declared gate (C)")
+    [ "$n" -le "$TRY_BLOCK_LINE_CAP" ] || line+=("Try it: shell block has $n lines (cap $TRY_BLOCK_LINE_CAP); move the checks into the plan-folder try-it.sh or the declared gate")
     [ "$ph" -eq 0 ] || line+=("Try it: shell block has a placeholder or TODO; use real values")
     if [ "$run" -eq 1 ]; then
       [ "$clone" -eq 1 ] || line+=("Try it: block runs a plan-folder .sh but does not git clone the branch first; bootstrap from nothing")
@@ -202,8 +201,8 @@ check_try_it() {
   try="$(section "Try it")"
   printf '%s\n' "$try" | grep -Eq '^[[:space:]]*1\.[[:space:]]+[^[:space:]]' || missing+=("Try it: numbered step 1.")
   steps="$(printf '%s\n' "$try" | grep -Ec '^[[:space:]]*[0-9]+\.' || true)"
-  if [ "$steps" -gt 8 ]; then
-    missing+=("Try it: at most 8 steps (got $steps)")
+  if [ "$steps" -gt "$TRY_STEP_CAP" ]; then
+    missing+=("Try it: at most $TRY_STEP_CAP steps (got $steps)")
   fi
   no_behavior && return 0
   has_header "Proof" && try_needs_script || return 0
@@ -213,8 +212,8 @@ check_try_it() {
 check_what_changed() {
   has_header "What changed" || return 0
   wc="$(section "What changed" | grep -c '[^[:space:]]' || true)"
-  if [ "$wc" -gt 8 ]; then
-    missing+=("What changed: $wc non-blank lines (limit 8)")
+  if [ "$wc" -gt "$WHAT_CHANGED_LINE_CAP" ]; then
+    missing+=("What changed: $wc non-blank lines (limit $WHAT_CHANGED_LINE_CAP)")
   fi
 }
 
@@ -274,6 +273,11 @@ check_placeholders() {
     missing+=("leftover template sample: example mermaid diagram")
   fi
 }
+
+PROOF_MIN_TABLE_LINES=3
+TRY_BLOCK_LINE_CAP=15
+TRY_STEP_CAP=8
+WHAT_CHANGED_LINE_CAP=8
 
 tier=""
 check_required_headers

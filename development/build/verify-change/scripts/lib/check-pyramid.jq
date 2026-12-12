@@ -31,10 +31,13 @@ def cell_issue($r):
 def row_issues($r): layer_issue($r), writer_issue($r), cases_issue($r), cell_issue($r);
 def count(f): [.rows[] | select(f)] | length;
 def top_writer: ((.writer | ascii_downcase) == "atdd") or ((.writer | ascii_downcase) == "test");
+def cap_system: 4;
+def cap_api: 8;
+def cap_script: 6;
 def caps:
-  too_many(count((.layer | ascii_downcase) == "system" and top_writer); "system"; .caps.system // 4),
-  too_many(count((.layer | ascii_downcase) == "api" and top_writer); "api"; .caps.api // 8),
-  too_many(count((.writer | ascii_downcase) == "script"); "script"; .caps.script // 6);
+  too_many(count((.layer | ascii_downcase) == "system" and top_writer); "system"; .caps.system // cap_system),
+  too_many(count((.layer | ascii_downcase) == "api" and top_writer); "api"; .caps.api // cap_api),
+  too_many(count((.writer | ascii_downcase) == "script"); "script"; .caps.script // cap_script);
 def uncovered:
   ([.rows[].ac | ac_ids] | add // [] | unique) as $covered
   | .criteria[]
