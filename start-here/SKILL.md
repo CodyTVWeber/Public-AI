@@ -34,6 +34,7 @@ Then run one skill.
 | Session had corrections, blocks, or lessons to keep | `learn` |
 | User trains the AI, names intern steps, or gives a workflow recording | `intern-train` |
 | Illustrated how-to PDF for a non-technical person | `explain-steps` |
+| Fixed-fee engineering contract packet | `contract-review` |
 | User names a chain (`apir`, `pirvw`, `apirvwdm`) | That chain, unchanged |
 
 A chain runs the skills its name spells, in order. Each of those skills is the procedure. Default install: manifest `core` (includes `apirvwdm`) plus `support`. Design skills link when named, or with `--skills all`. Full list: [CATALOG.md](../CATALOG.md).
