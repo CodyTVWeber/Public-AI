@@ -1,0 +1,105 @@
+[
+  {
+    "id": "a1",
+    "source_id": "src-100",
+    "text": "Ship Project A milestone",
+    "notes": "",
+    "tags": ["work", "alpha"],
+    "area": "",
+    "completed": false,
+    "due": "2026-12-11",
+    "who": "Alpha"
+  },
+  {
+    "id": "a2",
+    "source_id": "src-100",
+    "text": "Ship Project A milestone (copy)",
+    "notes": "",
+    "tags": ["work"],
+    "area": "",
+    "completed": false,
+    "due": "2026-12-10"
+  },
+  {
+    "id": "b1",
+    "text": "Review Project B draft!",
+    "notes": "",
+    "tags": ["work", "beta"],
+    "area": "",
+    "completed": false,
+    "due": "2026-12-12"
+  },
+  {
+    "id": "b2",
+    "text": "review  project b draft",
+    "notes": "",
+    "tags": ["work", "beta"],
+    "area": "",
+    "completed": false,
+    "due": "2026-12-18"
+  },
+  {
+    "id": "c1",
+    "text": "File operations report",
+    "notes": "",
+    "tags": ["work"],
+    "area": "operations",
+    "completed": false,
+    "due": "2026-12-20"
+  },
+  {
+    "id": "d1",
+    "text": "Draft Project A notes",
+    "notes": "",
+    "tags": ["work", "alpha"],
+    "area": "",
+    "completed": false,
+    "due": "2026-12-13",
+    "who": "Alpha"
+  },
+  {
+    "id": "e1",
+    "text": "Schedule operations review",
+    "notes": "",
+    "tags": ["work"],
+    "area": "operations",
+    "completed": false
+  },
+  {
+    "id": "f1",
+    "text": "Coordinate the quarterly operations drill across Alpha, Beta, and Gamma desks before the window closes",
+    "notes": "",
+    "tags": ["work"],
+    "area": "operations",
+    "completed": false,
+    "due": "2026-12-12"
+  },
+  {
+    "id": "h1",
+    "text": "Walk the park loop",
+    "notes": "",
+    "tags": ["home"],
+    "area": "yard",
+    "completed": false,
+    "due": "2026-12-12"
+  },
+  {
+    "id": "u1",
+    "text": "Untagged errand",
+    "notes": "",
+    "tags": [],
+    "area": "",
+    "completed": false,
+    "due": "2026-12-12"
+  },
+  {
+    "id": "w1",
+    "text": "Prep Gamma workshop",
+    "notes": "",
+    "tags": ["WORK"],
+    "area": "",
+    "completed": false,
+    "due": "2026-12-19",
+    "who": "Gamma"
+  }
+]
