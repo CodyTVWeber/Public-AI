@@ -28,6 +28,7 @@ Project rules may extend this; this is the floor.
 17. One reason, one place ([easy-to-change.md](easy-to-change.md)). Two modules for the same reason is a miss
 18. Ask the neighbor ([easy-to-change.md](easy-to-change.md))
 19. No shared writable cell ([easy-to-change.md](easy-to-change.md))
+20. Zero dangling references and zero dead code ([dead-code.md](dead-code.md))
 
 ## Comments
 
@@ -67,7 +68,7 @@ Non-trivial `try`/`catch`, or log-then-throw / log-then-fall-back, lives in a na
 - Short names that state the scenario; group by behavior
 - Whole-object assertions over field-by-field
 - Small factories with defaulted params next to usage; no shared god setup
-- Production code only tests call (function, export, flag, param, branch) is dead: delete it and the tests that only pin it, or move it into the test tree as a helper. Never add a production hook only a test uses; test through an existing seam ([delete-replaced](delete-replaced.md))
+- Production code only tests call (function, export, flag, param, branch) is **DEAD (prod-unreachable)**: migrate it into the test tree as a helper or fixture. Never keep it as a production seam ([dead-code](dead-code.md), [delete-replaced](delete-replaced.md))
 
 ## Size exceptions
 
@@ -81,6 +82,7 @@ Generated code, type barrels, pure data tables, migrations, large fixtures. No m
 - Item 15 is `repository-naming` (warn) for a Kotlin or Java `*Repository` in a file that uses a Feign or HTTP client; the `fetch` / `find` / `get` verbs stay review judgment
 - Item 18 is `train-wreck` (warn). The hop rule is [easy-to-change.md](easy-to-change.md)
 - Item 19 is `mutable-global` (warn). The cell rule is [easy-to-change.md](easy-to-change.md)
+- Item 20 is `dead-code_scan.sh` plus language tools in [dead-code.md](dead-code.md). AI judges dynamic loads, live URLs, and stale env keys
 - A body that is one `if` with no `else`, once the function reaches 8 logic lines, is `guard-clause` (warn)
 - Judgment stays with review: item 11 (one definition per rule), 12 (names match docs), 14 and 18 below the script threshold, 17 (which reason, which second site). Item 13 is `lint-docs.sh`. Item 17 also loads the `easy-to-change` skill
 - Function length profiles (`CC_FUNC_SIZE` or repo-root `.func-size` line `size: a|b|c`; default `b`). `CC_FUNC_WARN` / `CC_FUNC_ERROR` override the pair

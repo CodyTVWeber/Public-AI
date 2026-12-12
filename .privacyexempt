@@ -26,3 +26,5 @@ version ^development/ship/update-dependencies/references/cursor-automation\.md:
 version ^shared/(cursor-)?automations\.md:
 version ^repo/setup-repo/assets/rules/(cursor-)?automations\.md:
 version ^repo/setup-repo/assets/rules/model-ids\.md:
+version ^repo/automations/automation\.schema\.json:
+version ^repo/automations/example\.automation\.yml:

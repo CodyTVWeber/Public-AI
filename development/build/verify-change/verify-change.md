@@ -15,6 +15,7 @@ Plan and align named the observables ([pyramid](references/pyramid.md)); ATDD an
 Done when all of these hold:
 
 - `check-pyramid.sh <plan>` exits 0 (skip line when no runtime behavior); Writer=`atdd` rows pass; plan-folder `*.sh` ran, stdout on the PR (omit the folder when kinds is empty)
+- Numbered sidecar: `scripts/verify-change_check-requirements.sh <plan> --run` exits 0; each id in the report ([strict-requirements](../../../shared/strict-requirements.md))
 - `repo/run-all.sh --changed <base>` exits 0. When `repo/activate-ai.mjs` reports a full suite, `repo/check-test-time.sh` exits 0 instead; over budget → [speed-up](../../../engineering/speed-up/SKILL.md)
 - The PR body is the [platter](references/platter.md): **Where**, **Diagram** (runtime only), **Proof** with Claim, Kind, Checked, Result, and **Try it** (one paste block bootstrapping the plan-folder `try-it.sh`: one-off proof this plan was implemented; see platter)
 - Body, proof, and evidence-dir gates and `evidence-check.sh` for media pass; the description is posted only by `post-description.sh`, which runs the first three
@@ -45,7 +46,7 @@ Lead hands verify to a worker with a one-line brief (plan path, branch, MR numbe
 ## Assemble, do not author
 
 1. `scripts/check-pyramid.sh <plan.md>`
-2. Run each Writer=`atdd` row; run `repo/run-all.sh --changed <base>`. A full suite from that selector → `repo/check-test-time.sh` instead
+2. Run each Writer=`atdd` row; run `repo/run-all.sh --changed <base>`. A full suite from that selector → `repo/check-test-time.sh` instead. Numbered sidecar: `scripts/verify-change_check-requirements.sh <plan> --run`
 3. Run each plan-folder `*.sh`; copy tiny stdout into `out/`
 4. Capture extra UI or video only when a plan observable has no passing test or script
 5. Fill `assets/pr-body.md` from that evidence
@@ -148,6 +149,7 @@ A service the proof needs is down (off-hours test environments): retry once. Sti
 - Try it over 8 steps, a step with no expected sight, an API/CLI check that is not a clone-and-run bootstrap (or inline A on a deployed URL), or a Try it that assumes a running app
 - Proof showing a failure: fix the product, capture again
 - Image or video that is a local path, a cloud-agent artifact URL, or a bare link instead of `![alt](url)`
+- Requirement test fail: fix the product; never skip, delete, or weaken the test ([strict-requirements](../../../shared/strict-requirements.md))
 - Top-of-pyramid tests or scripts missing, or a Try it check that duplicates a system or API row: resume the atdd or script implementer, not this stage
 
 By-eye checks live in [`review-proof`](../../review/review-proof/review-proof.md). That skill is this phase's check, not a review stage.
@@ -163,6 +165,7 @@ Small tweak after verify passed (style, copy, or size; ≤ ~20 lines; no logic o
 | Script | Use |
 | --- | --- |
 | `scripts/check-pyramid.sh <plan>` | Plan Verification section: layers, cases, caps, AC coverage |
+| `scripts/verify-change_check-requirements.sh <plan> [--pending] [--run]` | Sidecar ids map to tests; `--run` pass/fail per id with `file:line` |
 | `scripts/check-pr-body.sh <body>` | Headers, tier, review guide, Try it A/B, placeholders |
 | `scripts/post-description.sh <body> <scope.json> <n>` | Runs the body, proof, and evidence gates, then updates the description; no post on a failed gate |
 | `scripts/plan-dir.sh <plan.md>` | Sibling folder path |

@@ -1,0 +1,28 @@
+{
+  "requirements": [
+    {
+      "id": "C-1",
+      "text": "Commit each requirement as structured data alongside the plan files, in the same commit",
+      "source": "docs/plans/2026/12/2026-12-11_strict-requirements.md:57",
+      "test": "development/build/verify-change/scripts/tests/verify-change_check-requirements.test.sh:62"
+    },
+    {
+      "id": "C-2",
+      "text": "Write one test per requirement before product code; test names map to requirement ids",
+      "source": "docs/plans/2026/12/2026-12-11_strict-requirements.md:58",
+      "test": "development/build/verify-change/scripts/tests/verify-change_check-requirements.test.sh:81"
+    },
+    {
+      "id": "C-3",
+      "text": "Verify runs the suite and reports pass/fail per requirement with test and requirement file:line",
+      "source": "docs/plans/2026/12/2026-12-11_strict-requirements.md:59",
+      "test": "development/build/verify-change/scripts/tests/verify-change_check-requirements.test.sh:101"
+    },
+    {
+      "id": "C-4",
+      "text": "Report a failing test honestly; never weaken, skip, or delete a test to force a pass",
+      "source": "docs/plans/2026/12/2026-12-11_strict-requirements.md:60",
+      "test": "development/build/verify-change/scripts/tests/verify-change_check-requirements.test.sh:110"
+    }
+  ]
+}

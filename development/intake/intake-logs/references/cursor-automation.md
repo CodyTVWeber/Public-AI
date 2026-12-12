@@ -4,16 +4,19 @@ Current. Role: find production log issues since the last run; fix the cause bene
 
 Job prompt and this file disagree → this file wins. Unreadable shared file or this file → stop; change nothing.
 
-## Needs from the target repo
+## Config
 
-`docs/automation.md` section `fix-from-logs` names: log sources and what each holds and lacks, the read access allowed, the risk-tier file, protected paths, the gate commands, the flow-level test command, and the time zone.
+Job key `fix_from_logs`, read through [Config](../../../../shared/automations.md#config): `schedule`, `mode`, `auto_merge`, `exclusions`, `log_sources`, `simple_fix`, `complex`, `ticket`, `since_hours`, `warn_threshold`, `flow_check`, `gate_checks`; top-level `production_read`, `risk_file`, `protected_paths`, `checks`, `owner_ref`.
 
-- Production logs give a head start: read them first. Access is set up per repo. Missing or not allowed → report `no access`; change nothing. Never stop to ask.
+- `log_sources` are opaque refs with a kind. The ref names a source; how access is granted lives outside the repo. Credentials are never written into the config, a ticket, a PR, memory, or a report.
+- `production_read` false → report `no access`; change nothing.
+
+- Production logs give a head start: read them first. Missing or not allowed → report `no access`; change nothing. Never stop to ask.
 - Production is read-only: no SQL apply, deploy, environment-variable change, or function invoke.
 
 ## Window
 
-- `since` = end time of the last successful run (Memory). Missing → last 24 hours.
+- `since` = end time of the last successful run (Memory). Missing → the last `since_hours` hours (default 24).
 - Qualify only from rows and lines at or after `since`. After a signature qualifies, look further back for counts, first seen, matching stacks, related sync or cron failures, and the commit or PR that touched it. Older-only signatures never open a PR.
 
 ## Signatures
@@ -50,7 +53,7 @@ Method: the `plan-implement-review-watch` chain and its phase skills, from Publi
 ## Complex path
 
 - Draft a potential fix: cause, files, the change in prose or a diff, tests to add, risk. Commit nothing; open no PR.
-- Open one ticket per signature in the repo's ticketing system, assigned to the repo owner. System, target, and assignee: the repo's `docs/automation.md`, section `fix-from-logs`, key `ticket`. Missing → no ticket; list the signature and its draft fix in the run report.
+- Open one ticket per signature in the repo's ticketing system, assigned to `owner_ref`. System and target: `ticket.system`, `ticket.target`. `complex: report`, or no `ticket` → no ticket; list the signature and its draft fix in the run report.
 - Ticket body: signature, in-window and older counts, source, the draft fix, why it is complex. No secrets, no customer data. One open ticket per signature; one exists → add evidence to it.
 - Credentials are never written into a ticket, PR, memory, or report.
 

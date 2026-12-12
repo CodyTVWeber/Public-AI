@@ -19,7 +19,7 @@ A person can finish one job. The screen looks considered.
 1. **Resolve brand and design system.** The plan's **Design** section wins; none → [ui-design](../../plan/ui-design/ui-design.md) `quick` first. Then per [ui-lists](references/ui-lists.md): look from `.ai/ui/branding.json`, build from `.ai/ui/design-systems.json`. First entry that answers wins; note `source: <name>`. Lists present: run `scripts/check-ui-lists.mjs`; exit 1 → fix the list first
 2. **Read the project.** Primitives, tokens, theme. A path-scoped design-system rule present: follow it; existing components before new ones. Repo has a design system and no rule: hand off to [ui-design](../../plan/ui-design/ui-design.md) step 3 ([template](../../plan/ui-design/references/design-system-rule.md)). Name two or three similar pieces and compose from them. The second copy of a block becomes a shared primitive
 3. **[Interaction](../ui-interaction/ui-interaction.md).** Job, primary action, feedback, errors, states, access
-4. **[Craft](../ui-craft/ui-craft.md).** Hierarchy, space, color, motion
+4. **[Craft](../ui-craft/ui-craft.md).** Hierarchy, space, type, color, motion
 5. **Fidelity.** A frame is pixel authority only when the plan marks it `exact` ([figma-fidelity](references/figma-fidelity.md)). `partial` and `reference` do not override the project system
 6. **Proof.** Motion that travels gets a short recording ([verify-change](../../build/verify-change/verify-change.md))
 
@@ -49,6 +49,6 @@ The resolved list entries, then project tokens and components, win when they con
 | Text contrast 4.5 to 1. Large text, and the mark that identifies a control, 3 to 1 | [WCAG contrast](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum), [non-text contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast) |
 | Hit area at least 44 pt, and a press state on every custom control | [Apple HIG, buttons](https://developer.apple.com/design/human-interface-guidelines/buttons) |
 | Hit area at least 48 dp, with space between targets | [Android touch targets](https://support.google.com/accessibility/android/answer/7101858) |
-| Hierarchy, a spacing scale, quiet chrome, few borders, one light | [Refactoring UI](https://www.refactoringui.com/), Wathan and Schoger |
+| Hierarchy, a spacing scale, quiet chrome, few borders, one overhead light | [Refactoring UI](https://www.refactoringui.com/), Wathan and Schoger |
 | Affordance, signifier, mapping, feedback, constraint | Don Norman, The Design of Everyday Things |
 | Concentric radii, named transition properties, tabular numerals, semantic color naming, focus-visible, input types, outcome-named confirm buttons | [interfaces.dev cheat sheet](https://interfaces.dev/magazine/issues/cheat-sheet), detail in [interface-cheatsheet](references/interface-cheatsheet.md) |

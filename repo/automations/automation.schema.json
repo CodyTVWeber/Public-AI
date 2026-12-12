@@ -1,0 +1,948 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "Per-repo automation config (.automation.yml)",
+ "description": "Read from the repo root by every Public-AI automation. Missing or invalid: the automation stops and changes nothing. Cron strings are UTC. Never put credentials, tokens, or project refs here: log sources and ticket targets are opaque refs resolved outside the repo.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "version",
+  "timezone",
+  "owner_ref",
+  "jobs"
+ ],
+ "properties": {
+  "version": {
+   "type": "integer",
+   "const": 1,
+   "description": "Schema version."
+  },
+  "timezone": {
+   "type": "string",
+   "pattern": "^(UTC|[A-Za-z_]+(/[A-Za-z0-9_+-]+)+)$",
+   "description": "IANA zone for dated branch names and report times, for example America/Chicago. Checked against the runtime zone database."
+  },
+  "owner_ref": {
+   "$ref": "#/$defs/ref"
+  },
+  "visibility": {
+   "enum": [
+    "public",
+    "private"
+   ],
+   "default": "public",
+   "description": "public applies the strict privacy rules. Default is the strict one."
+  },
+  "production_read": {
+   "type": "boolean",
+   "default": false,
+   "description": "True only when read-only production access is set up outside the repo. False: every production step is skipped and reported as no access."
+  },
+  "rules": {
+   "type": "array",
+   "items": {
+    "$ref": "#/$defs/rel_path"
+   },
+   "uniqueItems": true,
+   "default": [
+    "AGENTS.md"
+   ],
+   "description": "Repo rule files and folders every run reads first."
+  },
+  "risk_file": {
+   "$ref": "#/$defs/rel_path"
+  },
+  "exclusions": {
+   "$ref": "#/$defs/globs"
+  },
+  "protected_paths": {
+   "$ref": "#/$defs/globs",
+   "description": "Added to the shared protected-path list. A PR touching one is a Hold."
+  },
+  "checks": {
+   "type": "object",
+   "default": {},
+   "propertyNames": {
+    "$ref": "#/$defs/check_name"
+   },
+   "additionalProperties": {
+    "$ref": "#/$defs/check"
+   },
+   "description": "Named commands. Common names: test, lint, typecheck, build. Jobs refer to a check by name in keys ending _check or _checks."
+  },
+  "jobs": {
+   "type": "object",
+   "properties": {
+    "deps": {
+     "type": "object",
+     "properties": {
+      "enabled": {
+       "$ref": "#/$defs/enabled"
+      },
+      "schedule": {
+       "$ref": "#/$defs/cron"
+      },
+      "mode": {
+       "$ref": "#/$defs/mode"
+      },
+      "auto_merge": {
+       "$ref": "#/$defs/auto_merge"
+      },
+      "exclusions": {
+       "$ref": "#/$defs/globs"
+      },
+      "levels": {
+       "type": "object",
+       "properties": {
+        "patch": {
+         "type": "boolean",
+         "default": true
+        },
+        "minor": {
+         "type": "boolean",
+         "default": true
+        },
+        "major": {
+         "type": "boolean",
+         "const": true,
+         "default": true
+        }
+       },
+       "additionalProperties": false,
+       "description": "Bump levels to attempt. patch and minor may be switched off. major is always true: one shared policy, no repo skips majors.",
+       "default": {}
+      },
+      "ecosystems": {
+       "type": "array",
+       "minItems": 1,
+       "maxItems": 20,
+       "items": {
+        "type": "object",
+        "properties": {
+         "ecosystem": {
+          "enum": [
+           "npm",
+           "pip",
+           "uv",
+           "composer",
+           "cargo",
+           "gem",
+           "maven",
+           "dotnet"
+          ]
+         },
+         "path": {
+          "$ref": "#/$defs/rel_path",
+          "default": "."
+         }
+        },
+        "additionalProperties": false,
+        "required": [
+         "ecosystem"
+        ]
+       },
+       "description": "Where each package manifest lives."
+      },
+      "ignore": {
+       "type": "array",
+       "maxItems": 100,
+       "items": {
+        "type": "object",
+        "properties": {
+         "package": {
+          "$ref": "#/$defs/package"
+         },
+         "levels": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+           "enum": [
+            "patch",
+            "minor"
+           ]
+          },
+          "description": "Omitted: every level except major. Major is never ignored: one shared policy."
+         },
+         "reason": {
+          "type": "string",
+          "maxLength": 200
+         }
+        },
+        "additionalProperties": false,
+        "required": [
+         "package"
+        ]
+       },
+       "default": []
+      },
+      "pins": {
+       "type": "array",
+       "maxItems": 100,
+       "items": {
+        "type": "object",
+        "properties": {
+         "package": {
+          "$ref": "#/$defs/package"
+         },
+         "version": {
+          "type": "string",
+          "pattern": "^[0-9]+(\\.[0-9]+){0,2}([-+][0-9A-Za-z.-]+)?$"
+         }
+        },
+        "additionalProperties": false,
+        "required": [
+         "package",
+         "version"
+        ]
+       },
+       "default": [],
+       "description": "Held at this version."
+      },
+      "gate_checks": {
+       "$ref": "#/$defs/check_names"
+      },
+      "security_first": {
+       "type": "boolean",
+       "default": true,
+       "description": "Run the ecosystem audit before the outdated scan."
+      },
+      "coverage": {
+       "enum": [
+        "thin",
+        "plenty"
+       ],
+       "default": "thin",
+       "description": "thin adds the Needs more tests line to the PR body."
+      }
+     },
+     "additionalProperties": false,
+     "required": [
+      "enabled"
+     ],
+     "description": "Dependency updates.",
+     "allOf": [
+      {
+       "if": {
+        "properties": {
+         "enabled": {
+          "const": true
+         }
+        },
+        "required": [
+         "enabled"
+        ]
+       },
+       "then": {
+        "required": [
+         "schedule",
+         "ecosystems",
+         "gate_checks"
+        ]
+       }
+      },
+      {
+       "if": {
+        "properties": {
+         "enabled": {
+          "const": true
+         },
+         "mode": {
+          "const": "fix"
+         }
+        },
+        "required": [
+         "enabled",
+         "mode"
+        ]
+       },
+       "then": {
+        "required": [
+         "gate_checks"
+        ]
+       }
+      }
+     ]
+    },
+    "clean_code": {
+     "type": "object",
+     "properties": {
+      "enabled": {
+       "$ref": "#/$defs/enabled"
+      },
+      "schedule": {
+       "$ref": "#/$defs/cron"
+      },
+      "mode": {
+       "$ref": "#/$defs/mode"
+      },
+      "auto_merge": {
+       "$ref": "#/$defs/auto_merge"
+      },
+      "exclusions": {
+       "$ref": "#/$defs/globs"
+      },
+      "areas": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/rel_path"
+       },
+       "uniqueItems": true,
+       "default": [],
+       "description": "Empty: every top-level folder."
+      },
+      "judgment_only": {
+       "$ref": "#/$defs/globs",
+       "description": "Fixes here are class B at most: open for the owner, never merged."
+      },
+      "thresholds": {
+       "type": "object",
+       "properties": {
+        "file_lines": {
+         "type": "integer",
+         "minimum": 50,
+         "maximum": 2000,
+         "default": 200
+        },
+        "file_lines_hard": {
+         "type": "integer",
+         "minimum": 50,
+         "maximum": 4000,
+         "default": 400
+        },
+        "function_lines": {
+         "type": "integer",
+         "minimum": 5,
+         "maximum": 200,
+         "default": 20
+        },
+        "params": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 10,
+         "default": 3
+        },
+        "nesting": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 6,
+         "default": 3
+        }
+       },
+       "additionalProperties": false,
+       "default": {}
+      },
+      "scan_check": {
+       "$ref": "#/$defs/check_name"
+      },
+      "copies_list": {
+       "$ref": "#/$defs/rel_path"
+      },
+      "rules_home": {
+       "$ref": "#/$defs/rel_path"
+      },
+      "findings_file": {
+       "$ref": "#/$defs/rel_path",
+       "default": "docs/clean-code-findings.md"
+      },
+      "gate_checks": {
+       "$ref": "#/$defs/check_names"
+      }
+     },
+     "additionalProperties": false,
+     "required": [
+      "enabled"
+     ],
+     "description": "Clean-code sweep, one area per run.",
+     "allOf": [
+      {
+       "if": {
+        "properties": {
+         "enabled": {
+          "const": true
+         }
+        },
+        "required": [
+         "enabled"
+        ]
+       },
+       "then": {
+        "required": [
+         "schedule"
+        ]
+       }
+      },
+      {
+       "if": {
+        "properties": {
+         "enabled": {
+          "const": true
+         },
+         "mode": {
+          "const": "fix"
+         }
+        },
+        "required": [
+         "enabled",
+         "mode"
+        ]
+       },
+       "then": {
+        "required": [
+         "gate_checks"
+        ]
+       }
+      }
+     ]
+    },
+    "speed": {
+     "type": "object",
+     "properties": {
+      "enabled": {
+       "$ref": "#/$defs/enabled"
+      },
+      "schedule": {
+       "$ref": "#/$defs/cron"
+      },
+      "mode": {
+       "$ref": "#/$defs/mode"
+      },
+      "auto_merge": {
+       "$ref": "#/$defs/auto_merge"
+      },
+      "exclusions": {
+       "$ref": "#/$defs/globs"
+      },
+      "baseline_file": {
+       "$ref": "#/$defs/rel_path",
+       "default": "perf/baseline.json"
+      },
+      "targets_file": {
+       "$ref": "#/$defs/rel_path"
+      },
+      "measure_check": {
+       "$ref": "#/$defs/check_name"
+      },
+      "runs": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 15,
+       "default": 3,
+       "description": "Timings per metric; the median counts."
+      },
+      "min_gain_pct": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 100,
+       "default": 5
+      },
+      "metrics": {
+       "type": "array",
+       "minItems": 1,
+       "maxItems": 30,
+       "items": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "$ref": "#/$defs/check_name"
+         },
+         "unit": {
+          "enum": [
+           "seconds",
+           "milliseconds",
+           "kilobytes",
+           "megabytes",
+           "percent",
+           "points",
+           "count"
+          ]
+         },
+         "better": {
+          "enum": [
+           "lower",
+           "higher"
+          ],
+          "default": "lower"
+         },
+         "target": {
+          "type": "number",
+          "minimum": 0
+         },
+         "max_regression": {
+          "type": "number",
+          "minimum": 0,
+          "default": 5,
+          "description": "Percent; points when the unit is points."
+         },
+         "production": {
+          "type": "boolean",
+          "default": false,
+          "description": "Needs production_read."
+         }
+        },
+        "additionalProperties": false,
+        "required": [
+         "name",
+         "unit"
+        ]
+       }
+      },
+      "tie_break": {
+       "type": "array",
+       "uniqueItems": true,
+       "items": {
+        "$ref": "#/$defs/check_name"
+       },
+       "default": [],
+       "description": "Metric names, worst first."
+      },
+      "hold_paths": {
+       "$ref": "#/$defs/globs"
+      },
+      "gate_checks": {
+       "$ref": "#/$defs/check_names"
+      }
+     },
+     "additionalProperties": false,
+     "required": [
+      "enabled"
+     ],
+     "description": "Measured speed pass, one gain per PR.",
+     "allOf": [
+      {
+       "if": {
+        "properties": {
+         "enabled": {
+          "const": true
+         }
+        },
+        "required": [
+         "enabled"
+        ]
+       },
+       "then": {
+        "required": [
+         "schedule",
+         "measure_check",
+         "metrics"
+        ]
+       }
+      },
+      {
+       "if": {
+        "properties": {
+         "enabled": {
+          "const": true
+         },
+         "mode": {
+          "const": "fix"
+         }
+        },
+        "required": [
+         "enabled",
+         "mode"
+        ]
+       },
+       "then": {
+        "required": [
+         "gate_checks"
+        ]
+       }
+      }
+     ]
+    },
+    "health_sweep": {
+     "type": "object",
+     "properties": {
+      "enabled": {
+       "$ref": "#/$defs/enabled"
+      },
+      "schedule": {
+       "$ref": "#/$defs/cron"
+      },
+      "mode": {
+       "$ref": "#/$defs/mode"
+      },
+      "auto_merge": {
+       "$ref": "#/$defs/auto_merge"
+      },
+      "exclusions": {
+       "$ref": "#/$defs/globs"
+      },
+      "suite_check": {
+       "$ref": "#/$defs/check_name"
+      },
+      "fix_red_checks": {
+       "$ref": "#/$defs/check_names",
+       "default": []
+      }
+     },
+     "additionalProperties": false,
+     "required": [
+      "enabled"
+     ],
+     "description": "Full suite from red to green.",
+     "allOf": [
+      {
+       "if": {
+        "properties": {
+         "enabled": {
+          "const": true
+         }
+        },
+        "required": [
+         "enabled"
+        ]
+       },
+       "then": {
+        "required": [
+         "schedule",
+         "suite_check"
+        ]
+       }
+      }
+     ]
+    },
+    "retro": {
+     "type": "object",
+     "properties": {
+      "enabled": {
+       "$ref": "#/$defs/enabled"
+      },
+      "schedule": {
+       "$ref": "#/$defs/cron"
+      },
+      "mode": {
+       "$ref": "#/$defs/mode"
+      },
+      "auto_merge": {
+       "$ref": "#/$defs/auto_merge"
+      },
+      "exclusions": {
+       "$ref": "#/$defs/globs"
+      },
+      "cadence": {
+       "enum": [
+        "daily",
+        "weekly"
+       ],
+       "default": "weekly"
+      },
+      "sources": {
+       "type": "array",
+       "uniqueItems": true,
+       "minItems": 1,
+       "items": {
+        "enum": [
+         "transcripts",
+         "review_comments"
+        ]
+       },
+       "default": [
+        "transcripts",
+        "review_comments"
+       ]
+      },
+      "min_occurrences": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 20,
+       "default": 3
+      }
+     },
+     "additionalProperties": false,
+     "required": [
+      "enabled"
+     ],
+     "description": "Retro lookback over agent transcripts and review comments.",
+     "allOf": [
+      {
+       "if": {
+        "properties": {
+         "enabled": {
+          "const": true
+         }
+        },
+        "required": [
+         "enabled"
+        ]
+       },
+       "then": {
+        "required": [
+         "schedule"
+        ]
+       }
+      }
+     ]
+    },
+    "fix_from_logs": {
+     "type": "object",
+     "properties": {
+      "enabled": {
+       "$ref": "#/$defs/enabled"
+      },
+      "schedule": {
+       "$ref": "#/$defs/cron"
+      },
+      "mode": {
+       "$ref": "#/$defs/mode"
+      },
+      "auto_merge": {
+       "$ref": "#/$defs/auto_merge"
+      },
+      "exclusions": {
+       "$ref": "#/$defs/globs"
+      },
+      "log_sources": {
+       "type": "array",
+       "minItems": 1,
+       "maxItems": 20,
+       "items": {
+        "type": "object",
+        "properties": {
+         "ref": {
+          "$ref": "#/$defs/ref"
+         },
+         "kind": {
+          "enum": [
+           "database",
+           "edge_function",
+           "scheduler",
+           "hosting",
+           "application",
+           "other"
+          ]
+         }
+        },
+        "additionalProperties": false,
+        "required": [
+         "ref",
+         "kind"
+        ]
+       },
+       "description": "Opaque refs only. How access is granted lives outside the repo."
+      },
+      "simple_fix": {
+       "enum": [
+        "pr"
+       ],
+       "default": "pr",
+       "description": "A simple issue is fixed directly in a PR."
+      },
+      "complex": {
+       "enum": [
+        "ticket",
+        "report"
+       ],
+       "default": "report",
+       "description": "A complex issue gets a drafted fix and a ticket, or only a line in the run report."
+      },
+      "ticket": {
+       "type": "object",
+       "properties": {
+        "system": {
+         "enum": [
+          "github_issues",
+          "asana",
+          "jira",
+          "linear"
+         ]
+        },
+        "target": {
+         "$ref": "#/$defs/ref"
+        }
+       },
+       "additionalProperties": false,
+       "required": [
+        "system",
+        "target"
+       ],
+       "description": "Where complex issues go. The assignee is owner_ref."
+      },
+      "since_hours": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 168,
+       "default": 24,
+       "description": "Window when no earlier run is on record."
+      },
+      "warn_threshold": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 50,
+       "default": 3,
+       "description": "Warnings in the window that make a signature."
+      },
+      "flow_check": {
+       "$ref": "#/$defs/check_name"
+      },
+      "gate_checks": {
+       "$ref": "#/$defs/check_names"
+      }
+     },
+     "additionalProperties": false,
+     "required": [
+      "enabled"
+     ],
+     "description": "Production log fixes, one signature per change. Needs production_read.",
+     "allOf": [
+      {
+       "if": {
+        "properties": {
+         "enabled": {
+          "const": true
+         }
+        },
+        "required": [
+         "enabled"
+        ]
+       },
+       "then": {
+        "required": [
+         "schedule",
+         "log_sources"
+        ]
+       }
+      },
+      {
+       "if": {
+        "properties": {
+         "enabled": {
+          "const": true
+         },
+         "mode": {
+          "const": "fix"
+         }
+        },
+        "required": [
+         "enabled",
+         "mode"
+        ]
+       },
+       "then": {
+        "required": [
+         "gate_checks"
+        ]
+       }
+      },
+      {
+       "if": {
+        "properties": {
+         "complex": {
+          "const": "ticket"
+         }
+        },
+        "required": [
+         "complex"
+        ]
+       },
+       "then": {
+        "required": [
+         "ticket"
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "additionalProperties": false,
+   "description": "Absent or disabled job: that automation stops and changes nothing."
+  }
+ },
+ "$defs": {
+  "enabled": {
+   "type": "boolean",
+   "default": false,
+   "description": "Conservative: off until set."
+  },
+  "mode": {
+   "enum": [
+    "report",
+    "fix"
+   ],
+   "default": "report",
+   "description": "report: findings only, no code change. fix: may open a PR."
+  },
+  "auto_merge": {
+   "type": "boolean",
+   "default": false,
+   "description": "True: merge a Low-risk PR when every gate check is green. False: leave it open."
+  },
+  "cron": {
+   "type": "string",
+   "pattern": "^[0-9*/,-]+( [0-9*/,-]+){4}$",
+   "description": "Five-field cron, UTC."
+  },
+  "ref": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9_-]{1,62}$",
+   "description": "Opaque handle. Never a person, business, URL, or credential."
+  },
+  "check_name": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9_]{0,39}$"
+  },
+  "check_names": {
+   "type": "array",
+   "minItems": 1,
+   "maxItems": 30,
+   "uniqueItems": true,
+   "items": {
+    "$ref": "#/$defs/check_name"
+   },
+   "description": "Names defined in checks."
+  },
+  "rel_path": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 200,
+   "pattern": "^(?!/)(?!.*\\.\\.)[^\\s*?]+$",
+   "description": "Repo-relative path, no .. and no wildcard."
+  },
+  "glob": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 200,
+   "pattern": "^(?!/)(?!.*\\.\\.)\\S+$",
+   "description": "Repo-relative glob, no leading slash, no .."
+  },
+  "globs": {
+   "type": "array",
+   "maxItems": 200,
+   "uniqueItems": true,
+   "items": {
+    "$ref": "#/$defs/glob"
+   },
+   "default": []
+  },
+  "package": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 214,
+   "pattern": "^[@A-Za-z0-9][@A-Za-z0-9._/*-]*$"
+  },
+  "check": {
+   "type": "object",
+   "properties": {
+    "run": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 500
+    },
+    "cwd": {
+     "$ref": "#/$defs/rel_path",
+     "default": "."
+    },
+    "timeout_seconds": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 7200,
+     "default": 600
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "run"
+   ],
+   "description": "One command, run in cwd; exit 0 is green."
+  }
+ }
+}

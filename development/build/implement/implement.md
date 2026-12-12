@@ -40,6 +40,7 @@ Default: one worker per role the plan names (`feature`; plus `atdd` / `script` w
 6. Stack of PRs: one worker per PR for conflicts and verify; watch starts per MR once it verifies. Brief: "you are the one worker for this PR; do the whole job; do not ask for a further split". Resume that same worker for the PR.
 
 Host cannot spawn → `development/chains/plan-implement-review/scripts/run-implementer.sh`. Still not inline.
+This run is the only agent (cloud, no spawn API, and that script cannot start a worker) → this agent is the worker: skip Spawn, run §0 onward covering every named role.
 
 Tiny lead writes stay in [delegate-work](../../../shared/delegate-work.md). They are not this skill.
 
@@ -98,7 +99,7 @@ Pyramid rows are observables, not internals ([pyramid](../verify-change/referenc
    - A screen loads [ui](../../shared/ui/ui.md): [ui-interaction](../../shared/ui-interaction/ui-interaction.md), then [ui-craft](../../shared/ui-craft/ui-craft.md) and the [cheat sheet](../../shared/ui/references/interface-cheatsheet.md), on top of that fidelity.
 2. Grep/read before editing. Match project `AGENTS.md` / red lines (migrations immutable, no remote DB without approval, etc.).
    - Write to the repo's clean-code and other floors while editing (AGENTS.md guardrails, the repo rules dir). Analyzer, lint, docs lint, and git hooks fail the change on a miss. Fix the code; never disable the check.
-   - Behavior change: load `tdd` when that skill is installed. Seams come from the plan. Skill absent → tests cover the public boundary the plan names, failing test first. Shape, coverage, and cost: [tests](../../../shared/tests.md). A unit test does not boot the application.
+   - Behavior change: load `tdd` when that skill is installed. Seams come from the plan. Skill absent → tests cover the public boundary the plan names, failing test first. Numbered sidecar: tests for every id before product code ([strict-requirements](../../../shared/strict-requirements.md)). Shape, coverage, and cost: [tests](../../../shared/tests.md). A unit test does not boot the application.
 3. Run project checks until green, e.g. `npm run lint && npm run test` (or equivalent). Never disable tests/lint.
    - Before adding scope to a slice, run `check-mr-size.sh`; add only what fits under the hard limit, else move it to the next slice or report it. Never build, measure, then reset ([small-mrs](../../../shared/small-mrs.md#how-to-keep-it-small))
 4. **Commits: approval + format**
@@ -262,6 +263,7 @@ As **worker** (prompt has `role=`):
 - Plan-only PR **and** separate implement PR both left open for same work
 - Silent commit/push/PR when project rules require approval and no session pre-auth
 - Disabling tests/lint to get green
+- Weakening, skipping, or deleting a requirement test to get green
 - Worktrees outside parallel slices, inside repo dir, or left behind after phase; slices with overlapping owned paths; slice agents that push or merge
 - Force-push / remote DB / migration edits against project red lines without explicit approval
 - Skipping tracker comments when work came from a task, posting per command, or editing task beyond a comment

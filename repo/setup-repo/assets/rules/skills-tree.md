@@ -5,11 +5,11 @@ Inherits [business-capability-structure](business-capability-structure.md): spok
 | Domain | Nodes |
 |---|---|
 | `development` | `plan` · `build` · `review` · `ship` · `shared` · `chains` · `intake` (each holds skills) |
-| `repo` | repo guardrails, risk tier and merge policy; `learn`: lookback adapters → harvest → skill |
+| `repo` | repo guardrails, risk tier and merge policy; `learn`: lookback adapters → harvest → skill; `automations`: per-repo automation config schema and validator (not a skill) |
 | `understand` | explain (`explain-code`, `explain-steps`), search, track |
 | `writing` | outbound text, recorded speech |
 | `life` | personal planning, household |
-| `engineering` | design and debugging method; `intern-train`: four intern steps |
+| `engineering` | design and debugging method; `intern-train`: four intern steps; `dead-code`: unreachable, unused, dangling, test-only prod, unused deps |
 | `experimental` | in development; not linked by `--skills all` |
 
 - `plan` holds `align` → `ticket` → `write-plan`; `ticket` runs only when no ticket exists

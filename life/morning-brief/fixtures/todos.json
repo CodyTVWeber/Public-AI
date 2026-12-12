@@ -1,4 +1,4 @@
 [
-  {"id": "g", "text": "Water the garden", "notes": "", "tags": ["home"], "area": "yard", "completed": false},
+  {"id": "g", "text": "Water the garden", "notes": "", "tags": ["home", "morning"], "area": "yard", "completed": false},
   {"id": "i", "text": "Send invoice", "notes": "", "tags": ["admin"], "area": "desk", "completed": false}
 ]

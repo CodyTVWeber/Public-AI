@@ -6,7 +6,7 @@ Screens a person can finish, that look considered. Shared: plan, build, and revi
 |---|---|
 | [ui](ui.md) | Order of work, the screen note, sources |
 | [ui-interaction](../ui-interaction/ui-interaction.md) | Job, action, feedback, errors, states, access |
-| [ui-craft](../ui-craft/ui-craft.md) | Hierarchy, space, color, motion |
+| [ui-craft](../ui-craft/ui-craft.md) | Hierarchy, space, type, color, motion |
 
 [ui-design](../../plan/ui-design/ui-design.md) picks the design system and fidelity upstream. [write-plan](../../plan/write-plan/write-plan.md) names the job and the states. [implement](../../build/implement/implement.md) builds to this bar. [review-ui](../../review/review-ui/review-ui.md) checks the diff.
 
@@ -35,7 +35,7 @@ ln -sfn <path-to-this-repo>/development/shared/ui-craft ~/.agents/skills/ui-craf
 | `../ui-craft/ui-craft.md` | Craft and motion bar |
 | `references/ui-lists.md` | Branding and design-system lists: schema, resolution |
 | `references/figma-fidelity.md` | Design frame check and authority levels |
-| `references/interface-cheatsheet.md` | Surface, motion, type, color, access, copy details |
+| `references/interface-cheatsheet.md` | Surface, motion, type, color, CSS pitfalls, copy details |
 | `references/ui_era-critic.md` | Read-only era critic: 1980s–2020s markers, clunky vs 2020s, grade table |
 | `references/ui_anti-ai-slop-critic.md` | Read-only visual slop critic: tells, 0–10 + band, nudges |
 | `scripts/check-ui-lists.mjs` | Validates `.ai/ui/` lists |

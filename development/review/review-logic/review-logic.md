@@ -14,7 +14,7 @@ One stage of [review](../review/review.md). Findings: format per [review](../rev
 - Control flow, conditions, off-by-one, ordering, state transitions, return values correct
 - Names match behavior. One definition per business rule ([clean-code](../../../shared/clean-code.md))
 - Changed signatures, defaults, shared helpers: every caller still holds
-- Remove dead code, unreachable branches, leftovers from earlier approaches
+- Remove dead code, unreachable branches, leftovers from earlier approaches ([dead-code](../../../shared/dead-code.md))
 
 ## Not here
 
