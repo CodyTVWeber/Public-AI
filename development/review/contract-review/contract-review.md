@@ -40,6 +40,14 @@ Each round runs all 10. `scripts/contract-review_early-exit.sh PASSES.json` stop
 
 FAIL: ledger gap, dangling xref, or any lens `bug`. Else PASS. Report-only.
 
+## 5. Standing obligations
+
+Engagement rules (AI disclosure, confidential material, client-owned repo, US-based team when required, warranty alignment): [contract-client](contract-client.md). Lenses 7–9 still check the packet text.
+
+## 5. Standing obligations
+
+Engagement rules (AI disclosure, confidential material, client-owned repo, US-based team when required, warranty alignment): [contract-client](contract-client.md). Lenses 7–9 still check the packet text.
+
 ## Not here
 
 Code diff → [review](../review/review.md).

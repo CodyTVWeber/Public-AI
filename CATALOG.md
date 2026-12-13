@@ -17,13 +17,21 @@ Every skill in this pack, one class. Classes come from `repo/setup-repo/assets/s
 | `code-review` | aliases | Strict maintainability review |
 | `codebase-design` | design | Depth, seam, and interface |
 | `context-reuse` | experimental | Opt-in session memory |
-| `contract-review` | other | A 10-lens review of a fixed-fee engineering contract packet |
+| `contract-build` | other | One codebase builds the contract site, companion Letter PDFs, skins, and cross-references |
+| `contract-clarify` | other | Record contract decisions and validate them |
+| `contract-dissect` | other | Parse a request into atomic requirement ids |
+| `contract-generate` | other | Build contract documents from variables and templates |
+| `contract-implement` | other | Link each requirement to contract addresses |
+| `contract-plan` | other | Map every requirement id into exactly one chunk |
+| `contract-review` | other | A 10-lens review of a fixed-fee packet, plus standing client and AI-disclosure obligations |
+| `contract-verify` | other | Gate contract coverage: zero orphans, zero dangling references |
 | `dead-code` | support | Audit unreachable code, unused symbols, dangling refs, test-only prod, unused deps |
 | `deploy` | support | Watch a merged change reach PROD, read-only |
 | `diagnosing-bugs` | design | A gated loop for a bug that will not stay reproduced |
 | `discover` | other | Continuous discovery: outcome, opportunity tree, tests, one bet |
 | `easy-to-change` | design | One reason to change, one place |
 | `email-style` | other | Plain, scannable outbound email |
+| `estimate-calibrate` | other | Calibrate a quote from core overlap, anchors, and a low / mid / high band |
 | `event-prep` | other | Work backward from an event start |
 | `explain-code` | other | Animated HTML for a hard bug or path |
 | `explain-steps` | other | Illustrated step-by-step explainer PDF for a non-technical person |

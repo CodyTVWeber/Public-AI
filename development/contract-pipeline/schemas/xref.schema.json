@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "xref.json",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "entries"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "rfp_id",
+          "acceptance",
+          "links"
+        ],
+        "properties": {
+          "rfp_id": {
+            "type": "string"
+          },
+          "rfp_hash": {
+            "type": "string"
+          },
+          "acceptance": {
+            "type": "object",
+            "required": [
+              "criterion"
+            ],
+            "properties": {
+              "criterion": {
+                "type": "string"
+              },
+              "evidence": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          },
+          "waiver": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "required": [
+              "status",
+              "rationale"
+            ],
+            "properties": {
+              "status": {
+                "enum": [
+                  "deferred",
+                  "na"
+                ]
+              },
+              "rationale": {
+                "type": "string"
+              }
+            }
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "doc",
+                "address",
+                "commentary",
+                "status"
+              ],
+              "properties": {
+                "doc": {
+                  "type": "string"
+                },
+                "address": {
+                  "type": "string"
+                },
+                "commentary": {
+                  "type": "string"
+                },
+                "status": {
+                  "enum": [
+                    "covered",
+                    "partial",
+                    "deferred",
+                    "na"
+                  ]
+                }
+              }
+            }
+          },
+          "score": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 10,
+            "description": "Soft-tier (may) score 0..10; ignored for aggregation when the item is unlinked."
+          }
+        }
+      }
+    }
+  }
+}

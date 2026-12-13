@@ -7,6 +7,9 @@
 - Terms: [docs/glossary.md](docs/glossary.md) (**AI files**; **dead code**; **dangling reference**; **test-only production code**; **zombie dependency**)
 - Experimental, opt-in, not a floor: [context-reuse](experimental/context-reuse/)
 - Fixed-fee contract packet: [contract-review](development/review/contract-review/)
+- Client contracting and AI disclosure: [contract-client](development/review/contract-review/contract-client.md)
+- Contract build (one source, HTML, Letter PDFs, skins, cross-references): [contract-build](development/contract-pipeline/)
+- Estimation calibration: [estimate-calibrate](development/estimate-calibrate/)
 
 ## Before any file op
 

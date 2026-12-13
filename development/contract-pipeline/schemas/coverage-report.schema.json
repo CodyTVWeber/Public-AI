@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "coverage-report.json",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "pass",
+    "summary",
+    "by_section",
+    "failures",
+    "soft",
+    "warnings",
+    "soft_notes"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "pass": {
+      "type": "boolean"
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "requirements",
+        "by_status",
+        "links",
+        "address_check",
+        "failures"
+      ]
+    },
+    "by_section": {
+      "type": "object"
+    },
+    "failures": {
+      "type": "object",
+      "required": [
+        "unlinked",
+        "empty_commentary",
+        "dangling_rfp_id",
+        "dangling_address",
+        "stale",
+        "structural"
+      ]
+    },
+    "soft": {
+      "type": "object",
+      "required": [
+        "soft_count",
+        "numerator",
+        "denominator",
+        "ratio",
+        "percentage",
+        "scored_above_zero",
+        "scored_zero",
+        "display",
+        "items"
+      ]
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "soft_notes": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    }
+  }
+}
