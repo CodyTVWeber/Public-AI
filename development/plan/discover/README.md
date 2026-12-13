@@ -1,6 +1,6 @@
 # discover
 
-Continuous discovery, after Continuous Discovery Habits (Teresa Torres): outcome, opportunity solution tree, assumption tests, one chosen bet. Upstream of `align`; its draft cards go through `intake` triage, then `ticket`.
+Continuous discovery, after Continuous Discovery Habits (Teresa Torres): outcome, opportunity solution tree, assumption tests, one chosen bet. Upstream of `align`; its draft cards go through `intake` triage, then `request`, then align.
 
 Use: `/discover [topic=<slug>] <outcome, notes, or path>`
 

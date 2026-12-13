@@ -10,7 +10,7 @@ Tests live at a [seam](../codebase-design/SKILL.md).
 
 ## Before the loop
 
-1. Read the plan's acceptance criteria
+1. Read the request `## Testing Strategy`, then the plan's acceptance criteria. That list is the start. Unit leaves name invariants and boundaries, not a file or function, until a seam exists
 2. List the seams. Each line: boundary, what a failing test catches, what it misses
 3. Plan names seams → use those. Plan is silent → ask once, then use the public boundary the plan describes
 4. Numbered sidecar ([strict-requirements](../../shared/strict-requirements.md)): one failing test per id (id in the name) before product code

@@ -1,16 +1,16 @@
 ---
 name: intake
-description: Front door of the board. Any source in (pasted text, a file, a monitor final report, discover draft cards) → triage (dedupe against the board, classify, rank) → read-back → explicit yes → ticket. A sub-intake signal (error log, bug form, CI failure) becomes a dated issue routed to plan or align. Use for /intake, "triage these", a bug report, complaints, new errors, or any source that should enter the factory.
+description: Front door of the board. Any source in (pasted text, a file, a monitor final report, discover draft cards) → triage (dedupe against the board, classify, rank) → read-back → explicit yes → request. A sub-intake signal (error log, bug form, CI failure) becomes a dated issue routed to plan or align. Use for /intake, "triage these", a bug report, complaints, new errors, or any source that should enter the factory.
 argument-hint: "[sub-intake | triage] [input or path]"
 ---
 
 # Intake
 
-One layer in front of align and `ticket`. Two paths:
+One layer in front of `request` and align. Intakes are messy. `request` cleans them into one actionable request. Two paths:
 
 | Source | Path |
 |---|---|
-| Text, file, `monitor` final report, `discover` cards (a person is here) | **Triage**: [references/triage.md](references/triage.md). Dedupe, classify, rank, read-back, explicit yes, then `ticket` |
+| Text, file, `monitor` final report, `discover` cards (a person is here) | **Triage**: [references/triage.md](references/triage.md). Dedupe, classify, rank, read-back, explicit yes, then `request`, then align |
 | Sub-intake signal (log, bug form, CI) | Signal steps below. Writes one dated issue, recreates it, routes. Does not ask a person |
 
 ## Signal steps

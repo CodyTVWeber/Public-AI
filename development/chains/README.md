@@ -1,6 +1,6 @@
 # Chains
 
-One turn of the flywheel, and shorter ranges over the same stages: align, plan, implement, review, verify, watch, deploy, monitor. Each name is an intended flow. Any subset or order of those skills is valid. The skills hold the steps.
+One turn of the flywheel, and shorter ranges over the same stages: request, align, plan, implement, review, verify, watch, deploy, monitor. Each name is an intended flow. Any subset or order of those skills is valid. The skills hold the steps.
 
 Every watch, deploy, and monitor loop has an end time: [loop-limits](../../shared/loop-limits.md).
 
@@ -11,11 +11,11 @@ Every watch, deploy, and monitor loop has an end time: [loop-limits](../../share
 | [apirvw](apirvw/SKILL.md) | Align through watch |
 | [apirvwdm](apirvwdm/SKILL.md) | Align through monitor |
 | [apirw](apirw/SKILL.md) | Align, plan, implement, review, watch |
-| [atpir](atpir/SKILL.md) | Align, ticket, plan, implement, review |
-| [atpirvw](atpirvw/SKILL.md) | Align, ticket, through watch |
-| [atpirvwdm](atpirvwdm/SKILL.md) | Align, ticket, through monitor |
-| [atpirw](atpirw/SKILL.md) | Align, ticket, plan, implement, review, watch |
-| [atpirwdm](atpirwdm/SKILL.md) | Align, ticket, plan, implement, review, watch, deploy, monitor |
+| [rapir](rapir/SKILL.md) | Request, align, plan, implement, review |
+| [rapirvw](rapirvw/SKILL.md) | Request, align, through watch |
+| [rapirvwdm](rapirvwdm/SKILL.md) | Request, align, through monitor |
+| [rapirw](rapirw/SKILL.md) | Request, align, plan, implement, review, watch |
+| [rapirwdm](rapirwdm/SKILL.md) | Request, align, plan, implement, review, watch, deploy, monitor |
 | [implement-review](implement-review/SKILL.md) | Implement, then review |
 | [implement-review-watch](implement-review-watch/SKILL.md) | Implement, review, then watch the PR |
 | [ir](ir/SKILL.md) | Implement, then review |

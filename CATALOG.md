@@ -8,14 +8,9 @@ Every skill in this pack, one class. Classes come from `repo/setup-repo/assets/s
 | `align` | core | Two-way context conversation before planning |
 | `apir` | aliases | Align through review |
 | `apirvw` | aliases | Align through watch |
-| `apirvwdm` | core | Align through monitor. Default when asked to make a change |
+| `apirvwdm` | core | Align through monitor. Default when a request already exists |
 | `align-to-monitor` | aliases | Same chain as apirvwdm: align through monitor |
 | `apirw` | aliases | Align, plan, implement, review, watch |
-| `atpir` | aliases | Align, ticket, plan, implement, review |
-| `atpirvw` | aliases | Align, ticket, through watch |
-| `atpirvwdm` | aliases | Align, ticket, through monitor |
-| `atpirw` | aliases | Align, ticket, plan, implement, review, watch |
-| `atpirwdm` | aliases | Align, ticket, plan, implement, review, watch, deploy, monitor |
 | `calendar-facts` | other | Calendar events that carry their own facts |
 | `check-work` | other | A verification pass over a diff |
 | `clean-code` | other | Scan one area for clean-code misses; scheduled or triggered agent automation rules |
@@ -38,7 +33,7 @@ Every skill in this pack, one class. Classes come from `repo/setup-repo/assets/s
 | `implement-review-watch` | aliases | Implement, review, then watch the PR |
 | `inbox-triage` | other | Triage flagged email, check sources, build a todo page |
 | `insights-dash` | other | A growth dashboard at a path the user names |
-| `intake` | experimental | Triage any source into ranked cards, yes, then ticket; or a signal into a dated issue with a bug writeup, routed to plan or align |
+| `intake` | experimental | Triage any source into ranked cards, yes, then request; or a signal into a dated issue with a bug writeup, routed to plan or align |
 | `intake-bugs` | experimental | Turn a bug form into an intake signal; intake writes the bug writeup |
 | `intake-ci` | experimental | Turn a failed check into an intake signal |
 | `intake-logs` | experimental | Turn a matching error log into an intake signal |
@@ -63,6 +58,12 @@ Every skill in this pack, one class. Classes come from `repo/setup-repo/assets/s
 | `plan-implement-review-watch` | core | Intended flow: plan, implement, review, watch |
 | `presentation` | other | Polished HTML decks: problem, proof, solution |
 | `process-recording` | other | Transcribe a recording and extract actions |
+| `rapir` | aliases | Request, then align, plan, implement, review |
+| `rapirvw` | aliases | Request, then align, through watch |
+| `rapirvwdm` | aliases | Request, then align, through monitor. Default when no request exists |
+| `rapirw` | aliases | Request, then align, plan, implement, review, watch |
+| `rapirwdm` | aliases | Request, then align, plan, implement, review, watch, deploy, monitor |
+| `request` | support | Clean messy intake into one request before align |
 | `review` | core | Read-only multi-stage review of a branch |
 | `review-code-quality` | support | Clean-code floor and docs rules |
 | `review-concurrency` | support | Races, retries, caches, unbounded work |
@@ -84,7 +85,6 @@ Every skill in this pack, one class. Classes come from `repo/setup-repo/assets/s
 | `success` | support | Whether a UI or database change succeeded |
 | `start-here` | design | Route a task to one skill |
 | `tdd` | design | Failing test first, at a named seam |
-| `ticket` | support | Create a tracker ticket from the align docs |
 | `ui` | support | A screen with one job |
 | `ui-design` | support | Design system, prototypes, and fidelity before a build |
 | `ui-craft` | support | How a screen looks and moves |
@@ -102,11 +102,11 @@ Every skill in this pack, one class. Classes come from `repo/setup-repo/assets/s
 
 ## Stations by zone
 
-Chain letters stay A, T, P, I, R, V, W, D, M. Pull is the first step of `write-plan`, not a station.
+Chain names spell the stages. Pull is the first step of `write-plan`, not a station. Request sits before align; it is not a wheel station.
 
 | Zone | Stations | Ends at |
 | --- | --- | --- |
-| Upstream | [discover](development/plan/discover/SKILL.md) · [intake](development/intake/SKILL.md) (triage) · [align](development/plan/align/SKILL.md) · [ticket](development/plan/ticket/SKILL.md) | A card in Ready: the commitment point |
+| Upstream | [discover](development/plan/discover/SKILL.md) · [intake](development/intake/SKILL.md) (triage) · [request](development/request/SKILL.md) · [align](development/plan/align/SKILL.md) | A request in hand: the commitment point |
 | Kanban | [write-plan](development/plan/write-plan/SKILL.md) · [implement](development/build/implement/SKILL.md) · [review](development/review/review/SKILL.md) · [verify-change](development/build/verify-change/SKILL.md) · [watch](development/ship/watch/SKILL.md) · [deploy](development/ship/deploy/SKILL.md) | PROD, under the board's WIP limit |
 | Bridge | [monitor](development/ship/monitor/SKILL.md), column Validating | Results back to the `discover` outcome and to `intake` |
 

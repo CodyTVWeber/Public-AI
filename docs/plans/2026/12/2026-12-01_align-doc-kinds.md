@@ -101,7 +101,7 @@ Per topic dir, default `docs/align/<topic>/`. Working notes only: never committe
 
 | Doc | Kind | Holds |
 |---|---|---|
-| `alignment.md` | Current | work restated in ≤ 5 lines, agreed, assumptions, open questions, `Aligned: yes\|no`, `Confirmed by:`, `Ticket:` (`none` until [`ticket`](../ticket/ticket.md) fills it) |
+| `alignment.md` | Current | work restated in ≤ 5 lines, agreed, assumptions, open questions, `Aligned: yes\|no`, `Confirmed by:`, `Request:` (`none` until [`request`](../../../../development/request/request.md) fills it) |
 | `spec.md` | Current | goal, users, scope, non-goals, numbered acceptance criteria (`AC-1`…), Verification (top-of-pyramid `system` + `api` observables, not unit tests), constraints, design sources, decisions (links to ADRs), open questions marked `(blocking)` or `(non-blocking)`. Glossary terms marked `[[term]]` |
 | `adr/YYYY-MM-DD-<slug>.md` | Historical | `Date:`, `Status:` proposed, accepted or superseded, `Supersedes:`, Context, Decision, Alternatives, Consequences. Never edited after accept; a later ADR supersedes it ([docs-current-or-dated](../../../../rules/docs-current-or-dated.md)) |
 | `glossary.md` | Current | term, definition, synonyms to avoid, source. Second table: terms the human uses differently than the code |
@@ -118,7 +118,7 @@ Per topic dir, default `docs/align/<topic>/`. Working notes only: never committe
 4. **Ask remaining gaps.** Same round rules as step 1. `ui` true → [figma-fidelity](references/figma-fidelity.md). **End the turn** each round
 5. **Write after they answer.** `scripts/new-doc.sh spec|adr|glossary|architecture <topic> [--slug S]`, then fill. Every `[[term]]` has a glossary row. One ADR per real alternative set. `architecture` only for a fact code cannot hold
 6. **Read back.** ≤ 10 lines. Ask for explicit yes. **End the turn.** Yes → `Aligned: yes` and `Confirmed by:`. Else `Aligned: no`, loop to step 4
-7. **Validate and hand off.** `scripts/check-align.sh <topic dir>` exits 0. Scratch stays uncommitted. No ticket (`find-ticket.sh` exit 1) → [`ticket`](../ticket/ticket.md), then `write-plan`; else `write-plan` with that ticket. It folds scratch into the plan once and commits the architecture delta. Next session asks only what architecture does not answer
+7. **Validate and hand off.** `scripts/check-align.sh <topic dir>` exits 0. Scratch stays uncommitted. No request (`find-request.sh` exit 1) → [`request`](../../../../development/request/request.md), then `write-plan`; else `write-plan` with that request. It folds scratch into the plan once and commits the architecture delta. Next session asks only what architecture does not answer
 
 ## Rules
 

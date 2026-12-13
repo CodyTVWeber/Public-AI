@@ -6,7 +6,7 @@ argument-hint: "[window=1h] [cadence=10m] [env=prod] [plan=<path>] [baseline=<pa
 
 # Monitor
 
-Runs alone once PROD proof exists. A chain may place it in any order. [`deploy`](../deploy/deploy.md) is the usual source of that proof. Self-paced, read-only.
+Runs alone once PROD proof exists. A chain may place it in any order. [`deploy`](../deploy/deploy.md) is the usual source of that proof. Self-paced, read-only. Live checks start from the request `## Testing Strategy` deployed and external leaves, including UI screens and states when the request has them.
 
 ## Args
 
@@ -20,7 +20,7 @@ Runs alone once PROD proof exists. A chain may place it in any order. [`deploy`]
 
 - Deployed-to-PROD proof required: deploy link, or version/commit visible in health endpoint. Missing → ask once.
 - Never monitor undeployed change as deployed. Window starts when deploy completes.
-- Window start for the last MR of a stack: lead moves each closed ticket ([write-plan](../../plan/write-plan/write-plan.md#pull-first-kanban) step 4) before tick 0. Monitor itself writes no ticket.
+- Window start for the last MR of a stack: lead moves each closed request ([write-plan](../../plan/write-plan/write-plan.md#pull-first-kanban) step 4) before tick 0. Monitor itself writes no request.
 
 ## Hard rules (read-only)
 

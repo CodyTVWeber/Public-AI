@@ -1,8 +1,8 @@
 # align
 
-AI-agnostic skill: a recording or files the human points at, then clarifying questions; the ticket is a ballpark; historical ADRs; architecture delta. Writes spec, glossary, alignment brief, and optional architecture notes under `docs/align/<topic>/`, reusing related docs.
+AI-agnostic skill: a recording or files the human points at, then clarifying questions; the request is a ballpark; historical ADRs; architecture delta. Writes spec, glossary, alignment brief, and optional architecture notes under `docs/align/<topic>/`, reusing related docs.
 
-After `Aligned: yes`, [ticket](../ticket/) files a tracker ticket when none exists and writes `Ticket:` into `alignment.md`.
+[request](../../request/) runs first and writes `Request:` into `alignment.md`. This skill starts from that request. No request yet → this skill's first move creates one.
 
 Used alone, or when a chain names align. [write-plan](../write-plan/) runs `scripts/assess.sh` and runs this skill for large, vague work.
 

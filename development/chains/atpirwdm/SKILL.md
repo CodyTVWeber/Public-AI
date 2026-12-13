@@ -1,1 +1,0 @@
-atpirwdm.md

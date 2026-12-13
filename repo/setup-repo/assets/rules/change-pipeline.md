@@ -1,13 +1,28 @@
 # Change pipeline
 
-A request to make a change runs align through monitor. A shorter span runs only when the user names it.
+A request to make a change runs [request](../development/request/SKILL.md), then align through monitor. A shorter span runs only when the user names it. An existing request: align starts from it.
 
 | Work | Run |
 |---|---|
-| A change, including a small one | [apirvwdm](../development/chains/apirvwdm/SKILL.md): align, plan, implement, review, verify, watch, deploy, monitor | (long name: [align-to-monitor](../development/chains/align-to-monitor/SKILL.md))
-| Outcome is still open | [discover](../development/plan/discover/SKILL.md) or [align](../development/plan/align/SKILL.md), then [apirvwdm](../development/chains/apirvwdm/SKILL.md) |
-| Needs a ticket and has none | [atpirvwdm](../development/chains/atpirvwdm/SKILL.md) |
+| A change, including a small one | [rapirvwdm](../development/chains/rapirvwdm/SKILL.md): request, align, plan, implement, review, verify, watch, deploy, monitor. An existing request: [apirvwdm](../development/chains/apirvwdm/SKILL.md) starts at align (long name: [align-to-monitor](../development/chains/align-to-monitor/SKILL.md)) |
+| Outcome is still open | [discover](../development/plan/discover/SKILL.md) or [align](../development/plan/align/SKILL.md). Align's first move is request when none exists, then [rapirvwdm](../development/chains/rapirvwdm/SKILL.md) |
+| No request yet | [rapirvwdm](../development/chains/rapirvwdm/SKILL.md) |
 | User named a shorter chain | That chain. [pirvwdm](../development/chains/pirvwdm/SKILL.md) is plan, implement, review, verify, watch, deploy, monitor |
+
+## Testing strategy
+
+The request `## Testing Strategy` is the starting test input for every later stage. Each stage extends that list.
+
+| Stage | Starts from |
+|---|---|
+| align | the request, then further human alignment. UI screens and states on the request are the UI scope |
+| write-plan | Verification / Test layers, including UI leaves when present |
+| implement | ATDD rows and the TDD loop. Unit leaves stay general until a seam exists |
+| review | the diff against that list. A UI block selects review-ui |
+| verify | proof claims, including UI leaves when present |
+| watch | gates named there |
+| deploy | rollback and ops leaves when present |
+| monitor | deployed and external leaves, including UI screens when present |
 
 - A read, a review, or a memory note is not a change ([delegate-work](delegate-work.md))
 - Code, tests, hooks, and rules are a change, however small

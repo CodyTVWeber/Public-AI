@@ -21,7 +21,7 @@ Keys: topic plan_path plan_branch plan_pr feat_branch implement_pr implementer_i
       script_implementer_id script_session_id script_subagent_id
       round max_rounds verify_round max_verify_rounds regression_command regression_status
       regression_status: pending|passed|failed|skipped; round keys: integers
-      phases started_phases: comma lists of align|ticket|plan|implement|review|verify|watch|deploy|monitor
+      phases started_phases: comma lists of request|align|plan|implement|review|verify|watch|deploy|monitor
       (phases = the run's phases from pir-args; started_phases grows via start)
       forever_original forever_confirmed: yes|no, default no; both yes = unbounded loops allowed (status forever_ok)
       max_verify_rounds from plan-implement-review_defaults.sh (extra implement/review cycles after verify fails)
@@ -34,7 +34,7 @@ USAGE
 die() { echo "pir-state: $1" >&2; exit "${2:-2}"; }
 
 STRING_KEYS="forever_original forever_confirmed topic plan_path plan_branch plan_pr feat_branch implement_pr implementer_id session_id subagent_id reasoning_effort atdd_implementer_id atdd_session_id atdd_subagent_id script_implementer_id script_session_id script_subagent_id regression_command regression_status phases started_phases"
-PHASE_NAMES="align ticket plan implement review verify watch deploy monitor"
+PHASE_NAMES="request align plan implement review verify watch deploy monitor"
 INT_KEYS="round max_rounds verify_round max_verify_rounds"
 
 is_key() {
