@@ -39,4 +39,7 @@ grok-4\.5
 
 # Fake ticket keys the watch test uses to prove ticket-key changes are detected.
 file development/chains/plan-implement-review/scripts/tests/mr-watch.test.sh # fake ticket keys in fixture JSON
+
+# Fake request keys the finder test uses to prove key detection.
+file development/request/scripts/tests/find-request.test.sh # fake request keys in finder fixtures
 file shared/tests/check-db-outcome.test.mjs # fake git user email in test fixture

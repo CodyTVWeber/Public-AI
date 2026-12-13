@@ -11,7 +11,7 @@ Every station from `align` on assumes the work is known. Nothing in the line cov
 | Piece | Path | Role in this plan |
 |---|---|---|
 | [`align`](../../../../skills/development/plan/align/align.md) | `skills/development/plan/align/` | 62 lines, at budget; gets three small hooks |
-| [`ticket`](../../../../skills/development/plan/ticket/ticket.md) | `skills/development/plan/ticket/` | Commitment point; the exit of every funnel |
+| [`request`](../../../../development/request/request.md) | `development/request/` | Commitment point; the exit of every funnel |
 | [`monitor`](../../../../skills/development/ship/monitor/monitor.md) | `skills/development/ship/monitor/` | Last column; feeds the outcome and the error funnel |
 | [`watch`](../../../../skills/development/ship/watch/watch.md), [`deploy`](../../../../skills/development/ship/deploy/deploy.md) | `skills/development/ship/` | Kanban columns, unchanged |
 | [chain](../../../../skills/development/chains/plan-implement-review-watch/plan-implement-review-watch.md) | `skills/development/chains/plan-implement-review-watch/` | Letters stay; zones regroup them |
@@ -132,7 +132,7 @@ Later implementation slices. New paths are proposed; S0, S4, S6, and S7 edit exi
 | S3 | Voice replay check | `skills/development/plan/discover/scripts/voice-replay.sh`, `scripts/tests/`, `assets/sample-session.json` | Exit 1 on a turn > ~12 words, > 1 ask, or a re-asked slot; tests cover each |
 | S4 | `align` hooks | `skills/development/plan/align/align.md`, `assets/templates/alignment.md`, `scripts/check-align.sh` | Ticket input, `Outcome:` line, `discover quick` hint; `align.md` stays ≤ ~62 lines |
 | S5 | Generic `intake` with `triage` step | `skills/development/plan/intake/` (`SKILL.md`, `intake.md`) | Any source text, file, or `monitor` final report in → triage → draft cards → read-back → yes → `ticket` |
-| S6 | Board adapter and WIP check in `plan` | `skills/development/plan/ticket/scripts/board-*.sh`, `skills/development/plan/write-plan/write-plan.md` | Reads column limits per tracker; asks when none; exits 1 at limit; `plan` step 1 takes the top Ready card |
+| S6 | Board adapter and WIP check in `plan` | `development/request/scripts/board-*.sh`, `development/plan/write-plan/write-plan.md` | Reads column limits per tracker; asks when none; exits 1 at limit; `plan` step 1 takes the top Ready card |
 | S7 | Station regroup | `README.md`, `skills/start-here/SKILL.md`, `the-line.svg`, `skills/CATALOG.md` | Upstream, Kanban, and Bridge zones shown; letters unchanged; no `pull` station |
 | S8+ | Specific intakes (optional, later) | `skills/development/plan/intake/references/<source>.md` | One slice per source (prod bugs, complaints, errors, others), only when that source needs handling S5 lacks |
 

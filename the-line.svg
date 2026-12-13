@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 640" role="img" aria-labelledby="wheel-title wheel-desc" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif">
   <title id="wheel-title">Public AI flywheel</title>
-  <desc id="wheel-desc">Three zones. Upstream: discover, intake with triage, Align, and ticket, ending at a card in Ready. Kanban: Plan, Implement, Review, Verify, Watch, and Deploy under the board WIP limit; Plan pulls the top Ready card. Bridge: Monitor and the Validating column. Results feed the next turn. A failing check returns to Implement. Stages do not skip.</desc>
+  <desc id="wheel-desc">Three zones. Upstream: discover, intake with triage, request, and Align, ending at one request. Kanban: Plan, Implement, Review, Verify, Watch, and Deploy under the board WIP limit; Plan pulls the top Ready card. Bridge: Monitor and the Validating column. Results feed the next turn. A failing check returns to Implement. Stages do not skip.</desc>
   <rect width="1000" height="640" fill="#ffffff"/>
   <circle cx="500" cy="300" r="168" fill="#f8fafc" stroke="#0f172a" stroke-width="1.5"/>
   <circle cx="500" cy="300" r="228" fill="none" stroke="#0e7490" stroke-width="3" stroke-dasharray="10 8"/>
@@ -37,7 +37,7 @@
     <text x="339" y="152" text-anchor="middle" fill="#fae8ff" font-size="10.5">/monitor · live</text>
   </g>
   <g font-size="12" fill="#0f172a">
-    <text x="500" y="26" text-anchor="middle"><tspan font-weight="800" fill="#0f766e">UPSTREAM</tspan> · discover · intake (triage) · Align · ticket → Ready</text>
+    <text x="500" y="26" text-anchor="middle"><tspan font-weight="800" fill="#0f766e">UPSTREAM</tspan> · discover · intake (triage) · request · Align → Ready</text>
     <rect x="812" y="236" width="4" height="128" fill="#0369a1"/>
     <text x="826" y="252" font-weight="800" fill="#0369a1">KANBAN</text>
     <text x="826" y="274">Plan through Deploy</text>

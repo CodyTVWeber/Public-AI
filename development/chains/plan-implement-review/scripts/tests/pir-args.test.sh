@@ -14,14 +14,14 @@ eq "default phases" "$(field .phases)" '["plan","implement","review","verify","w
 eq "default max" "$(field .max_rounds)" "$("$D" --max-rounds)"
 eq "default explicit false" "$(field .max_rounds_explicit)" false
 eq "default criteria_count" "$(field .criteria_count)" null
-eq "default ticket" "$(field .ticket)" null
+eq "default request" "$(field .request)" null
 eq "default task" "$(field .task)" '""'
 eq "default fix_comments" "$(field .fix_comments)" '"simple"'
 
-run "add a retry to the client phases=ir ticket=tkt_7 no-plan implementer=cheap-model fix-comments=yes max-rounds=2"
+run "add a retry to the client phases=ir request=tkt_7 no-plan implementer=cheap-model fix-comments=yes max-rounds=2"
 eq "full rc" "$rc" 0
 eq "alias phases" "$(field .phases)" '["implement","review"]'
-eq "ticket" "$(field .ticket)" '"tkt_7"'
+eq "request id" "$(field .request)" '"tkt_7"'
 eq "no_plan" "$(field .no_plan)" true
 eq "implementer" "$(field .implementer)" '"cheap-model"'
 eq "fix_comments" "$(field .fix_comments)" '"yes"'
@@ -73,21 +73,21 @@ eq "align after watch" "$(field .phases)" '["watch","align"]'
 run ""
 eq "default stays without align" "$(field .phases)" '["plan","implement","review","verify","watch"]'
 
-for pair in "t:ticket" "atpir:align,ticket,plan,implement,review" \
-  "atpirw:align,ticket,plan,implement,review,watch" \
-  "atpirvw:align,ticket,plan,implement,review,verify,watch" \
-  "atpirwdm:align,ticket,plan,implement,review,watch,deploy,monitor" \
-  "atpirvwdm:align,ticket,plan,implement,review,verify,watch,deploy,monitor" \
-  "ticket,plan:ticket,plan" "align,ticket:align,ticket" "align,ticket,plan:align,ticket,plan"; do
+for pair in "rapir:request,align,plan,implement,review" \
+  "rapirw:request,align,plan,implement,review,watch" \
+  "rapirvw:request,align,plan,implement,review,verify,watch" \
+  "rapirwdm:request,align,plan,implement,review,watch,deploy,monitor" \
+  "rapirvwdm:request,align,plan,implement,review,verify,watch,deploy,monitor" \
+  "request,plan:request,plan" "align,request:align,request" "align,request,plan:align,request,plan"; do
   run "x phases=${pair%%:*}"
-  eq "ticket alias ${pair%%:*}" "$(jq -r '.phases | join(",")' <<<"$out")" "${pair#*:}"
+  eq "request alias ${pair%%:*}" "$(jq -r '.phases | join(",")' <<<"$out")" "${pair#*:}"
 done
-run "x phases=ticket,implement"
-eq "ticket skips plan" "$(field .phases)" '["ticket","implement"]'
-run "x phases=plan,ticket"
-eq "ticket after plan" "$(field .phases)" '["plan","ticket"]'
-run "x phases=apirw ticket=tkt_7"
-eq "apirw keeps ticket phase out" "$(jq -r '.phases | join(",")' <<<"$out")" "align,plan,implement,review,watch"
+run "x phases=request,implement"
+eq "request skips plan" "$(field .phases)" '["request","implement"]'
+run "x phases=plan,request"
+eq "request after plan" "$(field .phases)" '["plan","request"]'
+run "x phases=apirw request=tkt_7"
+eq "apirw keeps request phase out" "$(jq -r '.phases | join(",")' <<<"$out")" "align,plan,implement,review,watch"
 
 run "x phases=m"
 eq "monitor alone rc" "$rc" 0

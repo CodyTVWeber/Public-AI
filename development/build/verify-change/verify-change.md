@@ -8,7 +8,7 @@ argument-hint: "[PR/MR number or branch] [plan path]"
 
 Own stage after review, before watch. Watch (pre-merge pipeline and threads) may start during verify; marking ready for review or merging still needs verify done. Letters: P, I, R, **V**, W (PIRVW; APIRVW when align is on). Not a review stage. The PR description is the proof.
 
-Plan and align named the observables ([pyramid](references/pyramid.md)); ATDD, test, and script implementers wrote the top-of-pyramid tests, the declared gate, or the plan-folder recipe. This stage runs them, adds only still-useful checks, and puts evidence on the PR. The reviewer looks at it and says yes.
+Proof claims start from the request `## Testing Strategy`, then the plan pyramid ([pyramid](references/pyramid.md)). ATDD, test, and script implementers wrote the top-of-pyramid tests, the declared gate, or the plan-folder recipe. This stage runs them, adds only still-useful checks, and puts evidence on the PR. The reviewer looks at it and says yes. UI leaves on the request (flows, visual / UI-grader, accessibility, responsive and dark mode) are the screens to show.
 
 App repos: [repo declaration](references/verify-change_repo-declaration.md) (`.ai/verify.json`). Missing file → Public-AI defaults.
 

@@ -1,6 +1,6 @@
 # implement
 
-AI-agnostic skill: implement from a plan (or ticket), lint/test, commit, push, and **ensure a PR exists** (create only if none already).
+AI-agnostic skill: implement from a plan (or request), lint/test, commit, push, and **ensure a PR exists** (create only if none already).
 
 Sibling of [write-plan](../../plan/write-plan/). Used alone or as Phase B of [plan-implement-review](../../chains/plan-implement-review/).
 

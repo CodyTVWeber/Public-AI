@@ -6,7 +6,7 @@ argument-hint: "[quick] [topic=<slug>] [outcome, notes, or path]"
 
 # Discover
 
-Find the bet worth a card. Upstream of [`align`](../align/align.md). Ends at a human yes; cards go through [`intake`](../../intake/SKILL.md) triage, then [`ticket`](../ticket/ticket.md).
+Find the bet worth a card. Upstream of [`align`](../align/align.md). Ends at a human yes; cards go through [`intake`](../../intake/SKILL.md) triage, then [`request`](../../request/request.md), then align.
 
 `discover quick` (new to this, or no outcome yet) → [references/quick.md](references/quick.md): recording, two-way voice, or typed. Everything below is the full path.
 
@@ -23,7 +23,7 @@ Find the bet worth a card. Upstream of [`align`](../align/align.md). Ends at a h
 5. **Assumption tests.** Per top solution: desirability, viability, feasibility, usability, ethics. Riskiest first (least evidence, most impact). Smallest test that could fail; `Pass when` written before it runs. Usability on a UI bet → a [ui-design](../ui-design/ui-design.md) prototype. Record each result
 6. **Bet.** One solution, why, the tests behind it, `Kill if`. Draft cards: one per thin slice of the bet
 7. **Read back.** ≤ 10 lines: outcome, target opportunity, bet, kill line, cards. Explicit yes. **End the turn.** Yes → `Confirmed by:`. Else back to the step the reply changes
-8. **Validate and hand off.** `scripts/check-bet.sh docs/align/<topic>/bet.md` exits 0. Cards → `intake` triage → read-back → yes → `ticket`. `align` links `bet.md`; it never copies it
+8. **Validate and hand off.** `scripts/check-bet.sh docs/align/<topic>/bet.md` exits 0. Cards → `intake` triage → read-back → yes → `request`, then `align`. `align` links `bet.md`; it never copies it
 
 ## Rules
 

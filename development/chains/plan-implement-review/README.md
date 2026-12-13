@@ -9,7 +9,7 @@ Install: link this folder into your agent's skills dir ([vendor paths](../../../
 ## Invoke
 
 - `/plan-implement-review`
-- `phases=` any subset or order of align, ticket, plan, implement, review, verify, watch, deploy, monitor
+- `phases=` any subset or order of request, align, plan, implement, review, verify, watch, deploy, monitor
 - `criteria-count=N` / `max-rounds=N`: `pir-args.sh` (defaults script; explicit `max-rounds=` wins)
 
 ## Files

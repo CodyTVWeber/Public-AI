@@ -93,7 +93,7 @@ repo/setup-repo/scripts/bootstrap.sh <repo>
 Say `/apirvwdm` and the idea. The letters are one turn: Align, Plan, Implement, Review, Verify, Watch, Deploy, Monitor. `/apirvw` stops at Watch. Unsure which skill: [`/start-here`](start-here/SKILL.md). Every name: [CATALOG.md](CATALOG.md).
 
 <p align="center">
-  <img src="the-line.svg" alt="Flywheel of eight skills in three zones: Upstream (discover, intake, Align, ticket), Kanban (Plan, Implement, Review, Verify, Watch, Deploy under a WIP limit), and Bridge (Monitor). Results return as the next input. A failing check returns to Implement. Stages do not skip." width="100%" />
+  <img src="the-line.svg" alt="Flywheel of eight skills in three zones: Upstream (discover, intake, request, Align), Kanban (Plan, Implement, Review, Verify, Watch, Deploy under a WIP limit), and Bridge (Monitor). Results return as the next input. A failing check returns to Implement. Stages do not skip." width="100%" />
 </p>
 
 A failing check returns to Implement. Review and Monitor are read-only. Verify puts proof on the pull request. Watch does not merge.

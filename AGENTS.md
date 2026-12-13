@@ -109,7 +109,7 @@ The gate covers commit-like and push-like commands per the guard row. Not caught
 - Floors: [clean-code](shared/clean-code.md), [easy-to-change](shared/easy-to-change.md), [small-mrs](shared/small-mrs.md), [research-latest-main](shared/research-latest-main.md), [glossary-overloaded-terms](shared/glossary-overloaded-terms.md), [delegate-work](shared/delegate-work.md)
 - Zero dangling references and zero dead code: [dead-code](shared/dead-code.md)
 - A replacement deletes the replaced path; git history is the rollback: [delete-replaced](shared/delete-replaced.md)
-- A request to make a change runs align through monitor (`apirvwdm`): [change-pipeline](shared/change-pipeline.md). A named shorter chain runs instead. Hand off via [delegate-work](shared/delegate-work.md)
+- A request to make a change runs request, then align through monitor (`rapirvwdm`): [change-pipeline](shared/change-pipeline.md). An existing request: align starts from it (`apirvwdm`). A named shorter chain runs instead. Hand off via [delegate-work](shared/delegate-work.md)
 - Train the AI like an intern when the user trains, names a step, or gives a workflow recording: [intern-train](shared/intern-train.md)
 - Thinking, AI files, replies: fewest tokens that pick the action: [density](shared/density.md); outlines: words grow with depth ([outline-hierarchy](shared/outline-hierarchy.md))
 - Queryable facts (PR/MR ids, counts, status, versions) stay at their source; markdown claims live in one file, others link: [source-of-truth](shared/source-of-truth.md)

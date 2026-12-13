@@ -4,10 +4,11 @@ One turn of the flywheel: agree the work, make the change, and feed the result f
 
 | Skill | Does |
 |---|---|
-| [plan](plan/README.md) | The idea enters here. Agree the work and write the plan. |
+| [request](request/README.md) | Clean messy intake into one request for a change, before align. |
+| [plan](plan/README.md) | Agree the work and write the plan. |
 | [build](build/README.md) | The change is made here, and the proof is what a person can check. |
 | [review](review/README.md) | Read-only check of the change. A miss returns to Implement. |
 | [ship](ship/README.md) | Watch the pull request, then the deployed result. That result is the next input. |
 | [shared](shared/README.md) | Predicates and UI bars more than one phase uses. |
-| [chains](chains/README.md) | One turn, and shorter ranges, over align, plan, implement, review, verify, watch, deploy, monitor. |
+| [chains](chains/README.md) | One turn, and shorter ranges, over request, align, plan, implement, review, verify, watch, deploy, monitor. |
 | [intake](intake/README.md) | Normalize a signal and route it to plan or align. |

@@ -6,7 +6,7 @@ argument-hint: "<number> [env=prod] [max-time=2h]"
 
 # Deploy
 
-Runs alone on a merged PR. A chain may place it in any order. Input is a merged PR; proof of PROD goes to [`monitor`](../monitor/monitor.md) when that skill runs. Self-paced, read-only. Host CLI: `gh` or `glab`.
+Runs alone on a merged PR. A chain may place it in any order. Input is a merged PR; proof of PROD goes to [`monitor`](../monitor/monitor.md) when that skill runs. Self-paced, read-only. Host CLI: `gh` or `glab`. Rollback and ops leaves in the request `## Testing Strategy` are extra proof to report when present. Deploy stays read-only.
 
 ## Each tick (read-only)
 
@@ -36,7 +36,7 @@ One of, tied to the merge commit:
 
 Hand off `{commit, env, proof link or version, deployed_at}` to `monitor`; window starts at `deployed_at`. Proof missing → ask once. Never report an undeployed change as deployed.
 
-Last MR of a stack: the lead moves each ticket on this proof ([write-plan](../../plan/write-plan/write-plan.md#pull-first-kanban) step 4); deploy never writes it.
+Last MR of a stack: the lead moves each request on this proof ([write-plan](../../plan/write-plan/write-plan.md#pull-first-kanban) step 4); deploy never writes it.
 
 ## Slow rollout
 

@@ -8,13 +8,13 @@ usage() {
   cat >&2 <<'USAGE'
 Usage: pir-args.sh [--default PHASES] "<argstring>"
   Parses a plan-implement-review argument string into JSON on stdout:
-  {phases[],ticket,plan_builder,no_plan,implementer,fix_comments,max_rounds,max_rounds_explicit,criteria_count,window,cadence,max_time,forever_requested,task}
+  {phases[],request,plan_builder,no_plan,implementer,fix_comments,max_rounds,max_rounds_explicit,criteria_count,window,cadence,max_time,forever_requested,task}
 Tokens:
-  phases=<list|alias>   comma list of align,ticket,plan,implement,review,verify,watch,deploy,monitor
+  phases=<list|alias>   comma list of request,align,plan,implement,review,verify,watch,deploy,monitor
                         in any order, with any subset, or an alias.
                         A named alias is exactly the skills that name spells.
                         verify is included only when the name or list says verify.
-  ticket=X implementer=X plan-builder=X fix-comments=simple|yes|no max-rounds=N
+  request=X implementer=X plan-builder=X fix-comments=simple|yes|no max-rounds=N
   criteria-count=N  item count of the incoming criteria list; sets max_rounds from
                     plan-implement-review_defaults.sh unless max-rounds= is set
   window=<n>s|m|h|d cadence=<n>s|m|h|d   monitor phase window and tick spacing (null when absent)
@@ -24,8 +24,8 @@ Tokens:
   no-plan               skip the plan phase (checklist in the implementer prompt)
   plan-only | implement-only | review-only | verify-only   same as phases=plan | implement | review | verify
   anything else         joins the task text
-Aliases: a align | t ticket | ap align-plan | apir | apirv | apirw | apirvw | apirvwdm
-         atpir | atpirw | atpirvw | atpirwdm | atpirvwdm (align, ticket, then the rest)
+Aliases: a align | ap align-plan | apir | apirv | apirw | apirvw | apirvwdm
+         rapir | rapirw | rapirvw | rapirwdm | rapirvwdm (request, align, then the rest)
          d deploy | m monitor | pi plan-implement | ir implement-review | rw review-watch
          pir | pirv | pirw | pirvw | pirvwdm | irw | verify | vw
 --default PHASES  phases when none given (default: plan,implement,review,verify,watch)
@@ -47,15 +47,14 @@ alias_phases() {
 align_alias() {
   case "$1" in
     a) echo "align" ;;
-    t) echo "ticket" ;;
     d) echo "deploy" ;;
     m) echo "monitor" ;;
     ap|align-plan) echo "align,plan" ;;
-    atpir) echo "align,ticket,plan,implement,review" ;;
-    atpirw) echo "align,ticket,plan,implement,review,watch" ;;
-    atpirvw) echo "align,ticket,$ALL" ;;
-    atpirwdm) echo "align,ticket,plan,implement,review,watch,deploy,monitor" ;;
-    atpirvwdm) echo "align,ticket,$ALL,deploy,monitor" ;;
+    rapir) echo "request,align,plan,implement,review" ;;
+    rapirw) echo "request,align,plan,implement,review,watch" ;;
+    rapirvw) echo "request,align,$ALL" ;;
+    rapirwdm) echo "request,align,plan,implement,review,watch,deploy,monitor" ;;
+    rapirvwdm) echo "request,align,$ALL,deploy,monitor" ;;
     apir|align-plan-implement-review) echo "align,plan,implement,review" ;;
     apirv) echo "align,plan,implement,review,verify" ;;
     apirw|align-plan-implement-review-watch) echo "align,plan,implement,review,watch" ;;
@@ -97,7 +96,7 @@ validate_phases() {
 phase_index() {
   case "$1" in
     align) echo 0 ;;
-    ticket) echo 1 ;;
+    request) echo 1 ;;
     plan) echo 2 ;;
     implement) echo 3 ;;
     review) echo 4 ;;
@@ -127,7 +126,7 @@ done
 argstring="${1:-}"
 
 phases=""
-ticket=""
+request_id=""
 plan_builder="self"
 no_plan=false
 implementer=""
@@ -144,7 +143,7 @@ read -r -a toks <<<"$argstring" || true
 for tok in ${toks[@]+"${toks[@]}"}; do
   case "$tok" in
     phases=*) phases="$(alias_phases "${tok#phases=}")" ;;
-    ticket=*) ticket="${tok#ticket=}" ;;
+    request=*) request_id="${tok#request=}" ;;
     plan-builder=*) plan_builder="${tok#plan-builder=}" ;;
     implementer=*) implementer="${tok#implementer=}" ;;
     fix-comments=*)
@@ -193,7 +192,7 @@ fi
 
 jq -n \
   --arg phases "$phases" \
-  --arg ticket "$ticket" \
+  --arg request "$request_id" \
   --arg plan_builder "$plan_builder" \
   --argjson no_plan "$no_plan" \
   --arg implementer "$implementer" \
@@ -208,7 +207,7 @@ jq -n \
   --arg task "$task" \
   '{
     phases: ($phases | split(",")),
-    ticket: (if $ticket == "" then null else $ticket end),
+    request: (if $request == "" then null else $request end),
     plan_builder: $plan_builder,
     no_plan: $no_plan,
     implementer: (if $implementer == "" then null else $implementer end),
