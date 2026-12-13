@@ -62,6 +62,16 @@ Misleading names: **orphan** for a broken pointer. An orphan is a target nothing
 
 Misleading names: a production function only tests call is dead code from production, not a "test seam".
 
+## Estimate
+
+| Scope | Means |
+|---|---|
+| This pack, `estimate-calibrate` | Hour band (low / mid / high) from core overlap and anchors, before a quote |
+| This pack, `outcome-estimate` | Aggregated `fixed_bill_usd` with status `estimated`, from gap grades plus that hour band |
+| This pack, `write-plan` Est. size | Changed lines and files for a slice budget. Not a fee |
+
+Misleading names: **estimate** for a contract price inside `write-plan` or `implement`. That price is assembled only in outcome-billing, before `request`.
+
 ## Explainer
 
 | Scope | Means |
