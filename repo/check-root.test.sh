@@ -10,7 +10,7 @@ adapter="$here/guard/adapters/claude/check-root.sh"
 seed_allow() {
   local dir="$1"
   mkdir -p "$dir/repo"
-  cp "$tool" "$dir/repo/check-root.sh"
+  cp "$tool" "$here/check-root.mjs" "$dir/repo/"
   chmod +x "$dir/repo/check-root.sh"
   printf '%s\n' README.md shared repo > "$dir/repo/root.allow"
 }
@@ -86,7 +86,7 @@ out="$("$adapter" --help)"; assert_rc "adapter help" 0 $?
 wire="$TMPROOT/wire"
 new_repo "$wire"
 mkdir -p "$wire/repo"
-cp "$here/check-privacy.sh" "$here/lib-privacy.sh" "$here/install-hooks.sh" "$tool" "$wire/repo/"
+cp "$here/check-privacy.sh" "$here/lib-privacy.sh" "$here/install-hooks.sh" "$tool" "$here/check-root.mjs" "$wire/repo/"
 chmod +x "$wire/repo/"*.sh
 printf '%s\n' README.md repo > "$wire/repo/root.allow"
 : > "$wire/.privacyallow"

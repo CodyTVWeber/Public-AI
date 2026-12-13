@@ -83,7 +83,7 @@ block_repo10() {
   new_repo "$repo10"
   mkdir -p "$repo10/repo" "$repo10/shared/g"
   cp "$here/check-privacy.sh" "$here/lib-privacy.sh" "$here/install-hooks.sh" "$repo10/repo/"
-  cp "$here/../shared/check-links.sh" "$repo10/shared/"
+  cp "$here/../shared/check-links.sh" "$here/../shared/check-links.mjs" "$repo10/shared/"
   chmod +x "$repo10/shared/check-links.sh"
   : > "$repo10/.privacyallow"
   (cd "$repo10" && repo/install-hooks.sh >/dev/null 2>&1)
