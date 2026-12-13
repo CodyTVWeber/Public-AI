@@ -8,6 +8,7 @@ A request to make a change runs [request](../development/request/SKILL.md), then
 | Outcome is still open | [discover](../development/plan/discover/SKILL.md) or [align](../development/plan/align/SKILL.md). Align's first move is request when none exists, then [rapirvwdm](../development/chains/rapirvwdm/SKILL.md) |
 | No request yet | [rapirvwdm](../development/chains/rapirvwdm/SKILL.md) |
 | User named a shorter chain | That chain. [pirvwdm](../development/chains/pirvwdm/SKILL.md) is plan, implement, review, verify, watch, deploy, monitor |
+| Priced engagement | [outcome-billing](../engineering/outcome-billing/README.md) before `request`. Discovery, gap grades, and the estimator write `fixed_bill_usd` (`estimated`) into contract formation. `request` starts only after that contract is formed. `write-plan` and `implement` do not estimate or assemble that price |
 
 ## Testing strategy
 

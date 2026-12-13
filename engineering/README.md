@@ -12,3 +12,4 @@ Design and debugging method.
 | [intern-train](intern-train/SKILL.md) | Four intern steps to train the AI |
 | [speed-up](speed-up/SKILL.md) | Measure, classify, fix the long pole, lock the gain |
 | [tdd](tdd/SKILL.md) | Failing test first, at a named seam |
+| [outcome-billing](outcome-billing/README.md) | Sequenced price, contract gate, then delivery |

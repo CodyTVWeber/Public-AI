@@ -54,6 +54,16 @@ Every skill in this pack, one class. Classes come from `repo/setup-repo/assets/s
 | `monitor-ui` | support | Post-deploy UI signals from logs and a live look at PROD screens, via the shared success predicate |
 | `morning-brief` | other | A printable daily sheet from to-dos, weather, and calendar |
 | `outline-output` | other | Dense outline form for agent output |
+| `outcome-assemble` | other | Write `fixed_bill_usd` and the two cost lines into the contract. The only cost assembly |
+| `outcome-deliver` | other | Post-contract delivery through rapirvwdm. No re-estimate and no price assembly |
+| `outcome-discover` | other | Discovery AIs for a priced engagement. Domains and gap labels. No price |
+| `outcome-estimate` | other | Aggregate grades and calibrated hours into `fixed_bill_usd` (`estimated`) |
+| `outcome-form` | other | Form the contract from the assembled price through the contract pipeline |
+| `outcome-gate` | other | Open `request` only after the contract is formed and the bill is agreed |
+| `outcome-grade` | other | Deterministic per-domain gap grades from a fixed rubric |
+| `outcome-invoice` | other | Invoice the agreed bill as AI infrastructure and human judgment, kept apart |
+| `outcome-packet` | other | Review the formed packet before the delivery gate |
+| `outcome-settle` | other | Match estimated, agreed, and receipted amounts without reopening the estimate |
 | `payments` | other | Estimated, agreed, and receipted amounts |
 | `pi` | aliases | Plan, then implement |
 | `pir` | aliases | Plan, implement, review |

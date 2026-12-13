@@ -136,6 +136,8 @@ Cut the work into conceptual slices here, before code. [`implement`](../../build
 | Owned paths | Globs when known, else `TBD` |
 
 - Concept picks the cut; the estimate only checks it. Estimate over a warn budget → cut again
+- Contract price `fixed_bill_usd` is assembled before `request` by [outcome-billing](../../../engineering/outcome-billing/README.md). This stage does not estimate it or assemble it. Est. size stays changed lines and files
+- Contract price `fixed_bill_usd` is assembled before `request` by [outcome-billing](../../../engineering/outcome-billing/README.md). This stage does not estimate it or assemble it. Est. size stays changed lines and files
 - Each slice = one commit- or MR-sized unit. Order safest first ([Stacks](../../../shared/small-mrs.md#stacks-one-ticket-safest-first)); `Depends on` fixes the order
 - Small work: one row
 

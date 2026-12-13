@@ -10,6 +10,8 @@
 - Client contracting and AI disclosure: [contract-client](development/review/contract-review/contract-client.md)
 - Contract build (one source, HTML, Letter PDFs, skins, cross-references): [contract-build](development/contract-pipeline/)
 - Estimation calibration: [estimate-calibrate](development/estimate-calibrate/)
+- Outcome billing chain (price, contract gate, then delivery): [outcome-billing](engineering/outcome-billing/)
+- Dual-cost billing (truck and driver, two cost lines, industry references): [dual-cost](engineering/outcome-billing/references/outcome-billing_dual-cost.md)
 
 ## Before any file op
 
