@@ -1,0 +1,49 @@
+REQUEST FOR PROPOSAL (RFP)
+
+Example Widget Tracker
+
+Issued By: Example Org
+Staffing: Domestic Personnel Only
+
+1. OVERVIEW
+
+Example Org is seeking a vendor to deliver a small widget tracking application. The vendor shall
+reuse existing components where suitable.
+
+Award of the first contract does not guarantee award of the second contract.
+
+2. SCOPE
+
+The application shall provide:
+
+    •   Widget catalog with search.
+
+    •   Role-based access control.
+
+    •   Export of widget lists to CSV.
+
+2.1 Reporting
+
+    1. Monthly summary report.
+
+    2. Audit log of changes.
+
+Reports must be available within 5 seconds, subject to appropriate load assumptions.
+
+2.2 Integrations
+
+Extra Notes
+The vendor shall document third-
+party services. Future work may be proposed as optional phases.
+
+3. ACCEPTANCE
+
+Status           Definition
+
+Planned          Not yet built
+
+Done Built and approved
+
+Payment shall be tied to written acceptance. Hourly billing will not be accepted.
+
+No subcontractor may access production data.

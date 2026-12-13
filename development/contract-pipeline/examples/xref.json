@@ -1,0 +1,251 @@
+{
+  "schema_version": 1,
+  "entries": [
+    {
+      "rfp_id": "RFP-S00-001",
+      "rfp_hash": "b24ffc9c",
+      "acceptance": {
+        "criterion": "PASS when documented evidence shows: Staffing: Domestic Personnel Only",
+        "evidence": null
+      },
+      "waiver": null,
+      "links": [
+        {
+          "doc": "A",
+          "address": "§3",
+          "commentary": "Personnel clause limits staffing to domestic personnel.",
+          "status": "covered"
+        }
+      ]
+    },
+    {
+      "rfp_id": "RFP-S01-001",
+      "rfp_hash": "066f20f4",
+      "acceptance": {
+        "criterion": "PASS when documented evidence shows: The vendor shall reuse existing components where suitable.",
+        "evidence": null
+      },
+      "waiver": null,
+      "links": [
+        {
+          "doc": "A",
+          "address": "§1",
+          "commentary": "Reuse of existing components is committed in the overview.",
+          "status": "covered"
+        },
+        {
+          "doc": "B",
+          "address": "§1",
+          "commentary": "Second agreement restates reuse.",
+          "status": "partial"
+        }
+      ]
+    },
+    {
+      "rfp_id": "RFP-S02-001",
+      "rfp_hash": "41a82427",
+      "acceptance": {
+        "criterion": "PASS when documented evidence shows: Widget catalog with search.",
+        "evidence": null
+      },
+      "waiver": null,
+      "links": [
+        {
+          "doc": "A",
+          "address": "§2",
+          "commentary": "Catalog with search is in the core scope.",
+          "status": "covered"
+        }
+      ]
+    },
+    {
+      "rfp_id": "RFP-S02-002",
+      "rfp_hash": "5c5e433d",
+      "acceptance": {
+        "criterion": "PASS when documented evidence shows: Role-based access control.",
+        "evidence": null
+      },
+      "waiver": null,
+      "links": [
+        {
+          "doc": "A",
+          "address": "§2",
+          "commentary": "RBAC is in the core scope.",
+          "status": "covered"
+        },
+        {
+          "doc": "B",
+          "address": "§2",
+          "commentary": "RBAC hardening milestone.",
+          "status": "covered"
+        }
+      ]
+    },
+    {
+      "rfp_id": "RFP-S02-003",
+      "rfp_hash": "8d16fc44",
+      "acceptance": {
+        "criterion": "PASS when documented evidence shows: Export of widget lists to CSV.",
+        "evidence": null
+      },
+      "waiver": null,
+      "links": [
+        {
+          "doc": "B",
+          "address": "§2",
+          "commentary": "CSV export is priced as a milestone.",
+          "status": "covered"
+        }
+      ]
+    },
+    {
+      "rfp_id": "RFP-S02.1-001",
+      "rfp_hash": "57998a3e",
+      "acceptance": {
+        "criterion": "PASS when documented evidence shows: Monthly summary report.",
+        "evidence": null
+      },
+      "waiver": null,
+      "links": [
+        {
+          "doc": "A",
+          "address": "§2",
+          "commentary": "Monthly summary is a core deliverable.",
+          "status": "covered"
+        }
+      ]
+    },
+    {
+      "rfp_id": "RFP-S02.1-002",
+      "rfp_hash": "0e4eee50",
+      "acceptance": {
+        "criterion": "PASS when documented evidence shows: Audit log of changes.",
+        "evidence": null
+      },
+      "waiver": null,
+      "links": [
+        {
+          "doc": "A",
+          "address": "§2",
+          "commentary": "Audit log is a core deliverable.",
+          "status": "covered"
+        }
+      ]
+    },
+    {
+      "rfp_id": "RFP-S02.1-003",
+      "rfp_hash": "a460813b",
+      "acceptance": {
+        "criterion": "PASS when documented evidence shows: Reports must be available within 5 seconds, subject to appropriate load assumptions.",
+        "evidence": null
+      },
+      "waiver": null,
+      "links": [
+        {
+          "doc": "A",
+          "address": "§2",
+          "commentary": "Response-time target stated as an acceptance test.",
+          "status": "partial"
+        }
+      ]
+    },
+    {
+      "rfp_id": "RFP-S02.2-001",
+      "rfp_hash": "d9432f77",
+      "acceptance": {
+        "criterion": "PASS when documented evidence shows: The vendor shall document third-party services.",
+        "evidence": null
+      },
+      "waiver": null,
+      "links": [
+        {
+          "doc": "A",
+          "address": "§4",
+          "commentary": "Third-party services documented in the annex.",
+          "status": "covered"
+        }
+      ]
+    },
+    {
+      "rfp_id": "RFP-S03-001",
+      "rfp_hash": "21ea6956",
+      "acceptance": {
+        "criterion": "PASS when documented evidence shows: Planned: Not yet built",
+        "evidence": null
+      },
+      "waiver": null,
+      "links": [
+        {
+          "doc": "A",
+          "address": "§3",
+          "commentary": "Status vocabulary reproduced.",
+          "status": "covered"
+        }
+      ]
+    },
+    {
+      "rfp_id": "RFP-S03-002",
+      "rfp_hash": "dca49004",
+      "acceptance": {
+        "criterion": "PASS when documented evidence shows: Done Built and approved",
+        "evidence": null
+      },
+      "waiver": null,
+      "links": [
+        {
+          "doc": "A",
+          "address": "§3",
+          "commentary": "Status vocabulary reproduced.",
+          "status": "covered"
+        }
+      ]
+    },
+    {
+      "rfp_id": "RFP-S03-003",
+      "rfp_hash": "096b906a",
+      "acceptance": {
+        "criterion": "PASS when documented evidence shows: Payment shall be tied to written acceptance.",
+        "evidence": null
+      },
+      "waiver": null,
+      "links": [
+        {
+          "doc": "A",
+          "address": "§3",
+          "commentary": "Payment tied to written acceptance.",
+          "status": "covered"
+        }
+      ]
+    },
+    {
+      "rfp_id": "RFP-S03-004",
+      "rfp_hash": "708198f3",
+      "acceptance": {
+        "criterion": "PASS when documented evidence shows: Hourly billing will not be accepted.",
+        "evidence": null
+      },
+      "waiver": null,
+      "links": [
+        {
+          "doc": "A",
+          "address": "§3",
+          "commentary": "No hourly billing; fixed fee only.",
+          "status": "covered"
+        }
+      ]
+    },
+    {
+      "rfp_id": "RFP-S03-005",
+      "rfp_hash": "1be06d8e",
+      "acceptance": {
+        "criterion": "PASS when documented evidence shows: No subcontractor may access production data.",
+        "evidence": null
+      },
+      "waiver": {
+        "status": "na",
+        "rationale": "Production data is out of scope for this agreement."
+      },
+      "links": []
+    }
+  ]
+}

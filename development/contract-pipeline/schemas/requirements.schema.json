@@ -1,0 +1,242 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "requirements.json",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "prefix",
+    "source",
+    "counts",
+    "sections",
+    "requirements",
+    "skipped_prose"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "prefix": {
+      "type": "string"
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "file",
+        "sha256"
+      ],
+      "properties": {
+        "file": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string"
+        },
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "metadata": {
+          "type": "object"
+        }
+      }
+    },
+    "counts": {
+      "type": "object",
+      "required": [
+        "total",
+        "hard",
+        "soft",
+        "by_section",
+        "by_subsection",
+        "by_kind",
+        "skipped_prose"
+      ],
+      "properties": {
+        "total": {
+          "type": "integer"
+        },
+        "hard": {
+          "type": "integer"
+        },
+        "soft": {
+          "type": "integer"
+        },
+        "by_section": {
+          "type": "object"
+        },
+        "by_subsection": {
+          "type": "object"
+        },
+        "by_kind": {
+          "type": "object"
+        },
+        "skipped_prose": {
+          "type": "integer"
+        }
+      }
+    },
+    "sections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "title",
+          "count",
+          "subsections"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "number": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer"
+          },
+          "hard": {
+            "type": "integer"
+          },
+          "soft": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "requirements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "section",
+          "kind",
+          "text",
+          "hash",
+          "line",
+          "tier"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Z]+-S\\d{2}(\\.\\d+)?-\\d{3}$"
+          },
+          "section": {
+            "type": "string"
+          },
+          "citations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "section"
+              ],
+              "properties": {
+                "section": {
+                  "type": "string"
+                },
+                "subsection": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "line": {
+                  "type": "integer"
+                },
+                "text": {
+                  "type": "string"
+                },
+                "merged_id": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "subsection": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kind": {
+            "enum": [
+              "bullet",
+              "numbered",
+              "subitem",
+              "sentence",
+              "table_row",
+              "inherited"
+            ]
+          },
+          "modality": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "obligation",
+              "prohibition",
+              "constraint",
+              "right",
+              "inherited",
+              null,
+              "may"
+            ]
+          },
+          "label": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "text": {
+            "type": "string"
+          },
+          "lead_in": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "heading_path": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "line": {
+            "type": "integer"
+          },
+          "hash": {
+            "type": "string"
+          },
+          "tier": {
+            "enum": [
+              "hard",
+              "soft"
+            ]
+          }
+        }
+      }
+    },
+    "skipped_prose": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "section",
+          "line",
+          "text"
+        ]
+      }
+    }
+  }
+}

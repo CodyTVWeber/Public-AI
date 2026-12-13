@@ -1,0 +1,17 @@
+{
+  "vars": {
+    "vendor": {
+      "name": "Example Vendor LLC",
+      "state": "Exampleland"
+    },
+    "client": "Example Org",
+    "fee": {
+      "total": "1000 units",
+      "term_days": 15
+    },
+    "tools": [
+      "Tool One",
+      "Tool Two"
+    ]
+  }
+}

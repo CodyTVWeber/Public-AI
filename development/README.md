@@ -12,3 +12,5 @@ One turn of the flywheel: agree the work, make the change, and feed the result f
 | [shared](shared/README.md) | Predicates and UI bars more than one phase uses. |
 | [chains](chains/README.md) | One turn, and shorter ranges, over request, align, plan, implement, review, verify, watch, deploy, monitor. |
 | [intake](intake/README.md) | Normalize a signal and route it to plan or align. |
+| [contract-pipeline](contract-pipeline/SKILL.md) | One source builds the contract site, companion PDFs, and cross-references. |
+| [estimate-calibrate](estimate-calibrate/SKILL.md) | Calibrate a quote from core overlap before a price is given. |

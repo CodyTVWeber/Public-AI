@@ -1,0 +1,6 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "variables.json",
+  "description": "Object of values (optionally wrapped in {vars:{...}}). Leaves: string, number, or list of scalars. Referenced as {{key}} / {{group.key}}.",
+  "type": "object"
+}

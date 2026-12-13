@@ -1,0 +1,6 @@
+scale 0.5
+hours-per-item 6
+anchor priced-a 10
+anchor done-b 20 actual 8
+capability search | Search | search, index | finds records
+capability export | Export | export, csv | writes a file
