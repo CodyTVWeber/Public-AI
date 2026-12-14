@@ -7,6 +7,7 @@ const REPLACE = "replace";
 const REMOVE = "remove";
 const SAME = "same";
 const CONFLICT = "conflict";
+const KEPT = "kept";
 
 export function runInstall(opts) {
   const report = buildReport(opts);
@@ -89,16 +90,24 @@ function actionFor(job) {
 }
 
 function unwanted(dest, ctx) {
-  if (!isLink(dest)) return { dest, kind: CONFLICT };
-  if (ctx.keepForeign && !pointsAtPack(dest, ctx.pack)) return null;
+  if (!isLink(dest)) return { dest, kind: ctx.keepForeign ? KEPT : CONFLICT };
+  if (ctx.keepForeign && !pointsAtPack(dest, ctx.pack)) return { dest, kind: KEPT };
   return { dest, kind: REMOVE };
 }
 
 function pointsAtPack(dest, pack) {
-  const abs = path.resolve(path.dirname(dest), fs.readlinkSync(dest));
+  const abs = realParent(path.resolve(path.dirname(dest), fs.readlinkSync(dest)));
   const rel = path.relative(pack, abs);
   if (rel === "") return true;
   return !rel.startsWith("..") && !path.isAbsolute(rel);
+}
+
+function realParent(abs) {
+  try {
+    return path.join(fs.realpathSync(path.dirname(abs)), path.basename(abs));
+  } catch {
+    return abs;
+  }
 }
 
 function linkTarget(linkDir, skillDir) {
@@ -125,7 +134,8 @@ function shape(opts, report) {
     check: opts.check,
     ...counts(report),
     nameConflicts: report.nameConflicts,
-    conflicts: conflictPaths(report),
+    conflicts: pathsOf(report, CONFLICT),
+    keptPaths: pathsOf(report, KEPT),
   };
 }
 
@@ -137,13 +147,13 @@ function exitCode(opts, report) {
 }
 
 function counts(report) {
-  const tally = { create: 0, replace: 0, remove: 0, same: 0, conflict: 0 };
+  const tally = { create: 0, replace: 0, remove: 0, same: 0, conflict: 0, kept: 0 };
   for (const action of report.actions) tally[action.kind] += 1;
   return tally;
 }
 
-function conflictPaths(report) {
-  return report.actions.filter((action) => action.kind === CONFLICT).map((action) => action.dest);
+function pathsOf(report, kind) {
+  return report.actions.filter((action) => action.kind === kind).map((action) => action.dest);
 }
 
 function listed(action) {
