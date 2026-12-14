@@ -1,6 +1,6 @@
 # Global Rules
 
-Portable agent rules. This file is the source. `CLAUDE.md` and `GEMINI.md` only point here ([rules/agent-source.md](../../shared/agent-source.md)). Symlink this file and each redirect into that product's user dir.
+Portable agent rules. This file is the source. `CLAUDE.md` and `GEMINI.md` only point here ([rules/agent-source.md](../../shared/agent-source.md)). `public-ai-user` renders this file into the user dirs.
 
 ## Conversation
 

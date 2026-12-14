@@ -1,6 +1,6 @@
 # public-ai-sync
 
-NPM **dev dependency** that installs this pack's AI environment into a consuming repo: rules, skills, agent entry files, agent hooks, scripts (lint, guard, privacy, git hooks), and code-quality runners. Installed globally, `public-ai-user` links skills and user rule files into the home directory.
+NPM **dev dependency** that installs this pack's AI environment into a consuming repo: rules, skills, agent entry files, agent hooks, scripts (lint, guard, privacy, git hooks), and code-quality runners. Installed globally, `public-ai-user` links skills and installs user rules into the home directory.
 
 ## Install
 
@@ -24,7 +24,14 @@ public-ai-user
 public-ai-user --check
 ```
 
-A global install skips the consumer sync. `public-ai-user` links every skill into `~/.agents/skills`, `~/.claude/skills`, `~/.cursor/skills`, and `~/.grok/skills`. It links `repo/ai-setup/AGENTS.md` and `CLAUDE.md` into `~/.claude`, and `AGENTS.md` and `GEMINI.md` into `~/.gemini`. `--check` prints the plan and writes nothing. A second run refreshes the links. Inside a checkout of this pack, the links point at that checkout. Otherwise the command clones the pack into `~/.public-ai/src` and links that tree. `PUBLIC_AI_DIR` selects a checkout. `--home DIR` selects the directory that receives the links. Detail: [Agent setup](../../repo/ai-setup/README.md).
+A global install skips the consumer sync. `public-ai-user` links every skill into `~/.agents/skills`, `~/.claude/skills`, `~/.cursor/skills`, and `~/.grok/skills`. It writes `repo/ai-setup/AGENTS.md` as the generated file `~/.claude/rules/public-ai.md` (Claude Code loads `~/.claude/rules` at session start) and as `~/.gemini/AGENTS.md`, with the `shared/` links rewritten to absolute paths in the pack. It links `GEMINI.md` into `~/.gemini`. A user `~/.claude/CLAUDE.md` is never touched. `--check` prints the plan and writes nothing. A second run refreshes the links and regenerates the rules files, so rerun it after a pack edit. Inside a checkout of this pack, the links point at that checkout. Otherwise the command clones the pack into `~/.public-ai/src` and links that tree. `PUBLIC_AI_DIR` selects a checkout. `--home DIR` selects the directory that receives the links. Detail: [Agent setup](../../repo/ai-setup/README.md).
+
+- Entries in the home that are not from this pack are reported `kept` and never deleted: your own skill dirs, files, and links to other folders. A dir named like a shipped skill stays a `conflict`: rename it
+- Links into another checkout of this pack, for names this pack does not ship, are removed
+- Global install skips the consumer sync (`npm_config_global`); `PUBLIC_AI_SYNC_SKIP` is not needed
+- Expired company mirror login (for example CodeArtifact): `npm install -g public-ai-sync --registry=https://registry.npmjs.org/`
+- The global bin lives under the active mise or nvm Node version. After switching versions, reinstall
+- Skill precedence: a personal skill in `~/.claude/skills` wins over a project skill of the same name ([skills](https://code.claude.com/docs/en/skills)). Detail: [Repo and user skills](../../repo/ai-setup/README.md#repo-and-user-skills)
 
 ## Wire a consumer
 

@@ -32,7 +32,7 @@ npm install -g public-ai-sync
 public-ai-user
 ```
 
-Links this pack's skills into `~/.agents/skills`, `~/.claude/skills`, `~/.cursor/skills`, and `~/.grok/skills`, and links the user rule files into `~/.claude` and `~/.gemini`. `--check` prints the plan and writes nothing. A global install skips the consumer sync. Detail: [Agent setup](repo/ai-setup/README.md).
+Links this pack's skills into `~/.agents/skills`, `~/.claude/skills`, `~/.cursor/skills`, and `~/.grok/skills`, and installs the user rules as the generated `~/.claude/rules/public-ai.md` and `~/.gemini/AGENTS.md`. A user `~/.claude/CLAUDE.md` and your own skills stay untouched (reported `kept`). `--check` prints the plan and writes nothing. A global install skips the consumer sync. Detail: [Agent setup](repo/ai-setup/README.md).
 
 ### PyPI — `public-ai-python`
 
