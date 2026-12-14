@@ -31,14 +31,6 @@ export function parseReleaseVersion(raw) {
   return version;
 }
 
-export function nextPatch(version) {
-  if (!isSemver(version)) {
-    throw new Error("release-version: not major.minor.patch");
-  }
-  const parts = String(version).split(".");
-  return `${parts[0]}.${parts[1]}.${Number(parts[2]) + 1}`;
-}
-
 export function maxVersion(versions) {
   return versions.reduce((best, next) => (compareSemver(best, next) >= 0 ? best : next));
 }
@@ -49,6 +41,14 @@ export function realReleaseVersions(versions) {
 
 export function isPlaceholder(version) {
   return PLACEHOLDERS.has(String(version));
+}
+
+function nextPatch(version) {
+  if (!isSemver(version)) {
+    throw new Error("release-version: not major.minor.patch");
+  }
+  const parts = String(version).split(".");
+  return `${parts[0]}.${parts[1]}.${Number(parts[2]) + 1}`;
 }
 
 function versionFromTagName(name) {

@@ -17,7 +17,7 @@ import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import { loadConfig } from "../lib/config.mjs";
 import { sync } from "../lib/run.mjs";
-import { nextPatch } from "../../release-version.mjs";
+import { nextSharedVersion } from "../../release-version.mjs";
 import { listFiles } from "../lib/fs-util.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
@@ -185,10 +185,8 @@ test("skip env does not write a target", () => {
   }
 });
 
-test("nextPatch increments the patch", () => {
-  const got = nextPatch("9.9.9");
-  assert.equal(got.split(".")[0], "9");
-  assert.equal(got.split(".")[2], "10");
+test("nextSharedVersion increments the patch", () => {
+  assert.equal(nextSharedVersion(["9.9.9"]), "9.9.10");
 });
 
 test("bump dry-run prints the next shared version", () => {

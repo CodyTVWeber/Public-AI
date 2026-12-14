@@ -14,7 +14,6 @@ import {
   versionFromEnv,
 } from "../../set-release-version.mjs";
 import {
-  nextPatch,
   nextSharedVersion,
   versionsFromTagNames,
 } from "../../release-version.mjs";
@@ -94,7 +93,7 @@ test("overwriteReleaseVersion writes a non-placeholder npm version", () => {
 
 test("nextSharedVersion ignores placeholders and takes the numeric max", () => {
   assert.equal(nextSharedVersion(["0", "0.0.0", "0-local", "0.0.85", "0.0.9"]), "0.0.86");
-  assert.equal(nextPatch("0.0.85"), "0.0.86");
+  assert.equal(nextSharedVersion(["0.0.85"]), "0.0.86");
   assert.throws(() => nextSharedVersion(["0", "0-local"]), /no committed release version/);
 });
 
