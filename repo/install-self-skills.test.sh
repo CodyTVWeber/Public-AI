@@ -91,6 +91,24 @@ assert_rc "real rule file conflicts" 1 "$rc"
 assert_eq "real rule file stays" "user" "$(cat "$home/.claude/CLAUDE.md")"
 node "$tool" --home >/dev/null 2>&1; assert_rc "home without dir exits 2" 2 $?
 
+old="$TMPROOT/old"
+mkdir -p "$old/repo" "$old/development/ticket" "$old/development/write-plan" "$TMPROOT/plain"
+: > "$old/repo/install-self-skills.mjs"
+home2="$TMPROOT/home2"
+mkdir -p "$home2/.claude/skills"
+ln -s "$old/development/ticket" "$home2/.claude/skills/ticket"
+ln -s "$old/development/atpir" "$home2/.claude/skills/atpir"
+ln -s "$old/development/write-plan" "$home2/.claude/skills/write-plan"
+ln -s "$TMPROOT/plain" "$home2/.claude/skills/mine2"
+out="$(node "$tool" --root "$root" --home "$home2" 2>/dev/null)"; rc=$?
+assert_rc "former pack links home install" 0 "$rc"
+assert_eq "former pack links are removed" "2" "$(jq -r '.remove' <<<"$out")"
+[ -e "$home2/.claude/skills/ticket" ] || [ -L "$home2/.claude/skills/ticket" ] && bad "ticket link remains" || ok
+[ -L "$home2/.claude/skills/atpir" ] && bad "dangling former link remains" || ok
+[ -L "$home2/.claude/skills/mine2" ] && ok || bad "non-pack link kept"
+assert_eq "non-pack link listed kept" "mine2" "$(jq -r '.keptPaths | map(split("/")[-1]) | join(" ")' <<<"$out")"
+assert_eq "shipped name moves to this pack" "$(readlink -f "$root/development/plan/write-plan")" "$(readlink -f "$home2/.claude/skills/write-plan")"
+
 skill "$root/development/other/alias-plan"
 printf '%s\n' '---' 'name: write-plan' '---' '# dup' > "$root/development/other/alias-plan/SKILL.md"
 out="$(node "$tool" --check --root "$root" 2>/dev/null)"; rc=$?

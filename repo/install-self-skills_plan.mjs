@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { inFormerPack } from "./install-self-skills_former.mjs";
 import { skillsOf } from "./install-self-skills_names.mjs";
 
 const CREATE = "create";
@@ -91,8 +92,12 @@ function actionFor(job) {
 
 function unwanted(dest, ctx) {
   if (!isLink(dest)) return { dest, kind: ctx.keepForeign ? KEPT : CONFLICT };
-  if (ctx.keepForeign && !pointsAtPack(dest, ctx.pack)) return { dest, kind: KEPT };
+  if (ctx.keepForeign && !ownedByPack(dest, ctx.pack)) return { dest, kind: KEPT };
   return { dest, kind: REMOVE };
+}
+
+function ownedByPack(dest, pack) {
+  return pointsAtPack(dest, pack) || inFormerPack(dest, pack);
 }
 
 function pointsAtPack(dest, pack) {

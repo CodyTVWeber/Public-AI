@@ -12,6 +12,7 @@ const COPIES = [
   "repo/install-self-skills.mjs",
   "repo/install-self-skills_plan.mjs",
   "repo/install-self-skills_names.mjs",
+  "repo/install-self-skills_former.mjs",
   "repo/setup-repo/scripts/lib/setuplib/skills_sets.mjs",
   "repo/setup-repo/scripts/lib/setuplib/util.mjs",
 ];
