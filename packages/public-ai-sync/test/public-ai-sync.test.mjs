@@ -185,6 +185,16 @@ test("skip env does not write a target", () => {
   }
 });
 
+test("global npm install skips the consumer sync", () => {
+  const root = seedConsumer();
+  try {
+    assert.equal(sync(cfgFor(root, { npm_config_global: "true" })), 0);
+    assert.equal(listFiles(join(root, ".public-ai")).length, 0);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test("nextSharedVersion increments the patch", () => {
   assert.equal(nextSharedVersion(["9.9.9"]), "9.9.10");
 });
@@ -271,6 +281,7 @@ function cfgFor(root, extra = {}) {
   return loadConfig({
     ...process.env,
     PUBLIC_AI_SYNC_SKIP: "",
+    npm_config_global: "",
     PUBLIC_AI_SYNC_ROOT: root,
     PUBLIC_AI_SYNC_SOURCE: join(root, "ai-source"),
     PUBLIC_AI_SYNC_TARGET: ".public-ai",
@@ -284,6 +295,7 @@ function envFrom(cfg, paths = cfg.paths.join(",")) {
   return {
     ...process.env,
     PUBLIC_AI_SYNC_SKIP: "",
+    npm_config_global: "",
     PUBLIC_AI_SYNC_ROOT: cfg.root,
     PUBLIC_AI_SYNC_SOURCE: cfg.source,
     PUBLIC_AI_SYNC_TARGET: cfg.targetRel,

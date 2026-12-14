@@ -6,9 +6,13 @@ export class SyncError extends Error {
   }
 }
 
-export function printFail(err) {
+export function printFail(err, prefix = "public-ai-sync") {
   const raw = err && err.message ? err.message : "failed";
-  const line = raw.startsWith("public-ai-sync:") ? raw : `public-ai-sync: ${raw}`;
+  const line = knownPrefix(raw) ? raw : `${prefix}: ${raw}`;
   process.stderr.write(`${line}\n`);
   return err instanceof SyncError ? err.code : 1;
+}
+
+function knownPrefix(raw) {
+  return raw.startsWith("public-ai-sync:") || raw.startsWith("public-ai-user:");
 }

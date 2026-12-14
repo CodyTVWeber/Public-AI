@@ -1,6 +1,6 @@
 # public-ai-sync
 
-NPM **dev dependency** that installs this pack's AI environment into a consuming repo: rules, skills, agent entry files, agent hooks, scripts (lint, guard, privacy, git hooks), and code-quality runners.
+NPM **dev dependency** that installs this pack's AI environment into a consuming repo: rules, skills, agent entry files, agent hooks, scripts (lint, guard, privacy, git hooks), and code-quality runners. Installed globally, `public-ai-user` links skills and user rule files into the home directory.
 
 ## Install
 
@@ -15,6 +15,16 @@ Default source: `https://github.com/CodyTVWeber/Public-AI`
 Default paths: `rules`, `skills`, `AI-setup`, `AGENTS.md`, `shared`, `repo`, `understand`, `PRIVACY.md`, `.func-size`, `.mr-size`, `scripts`, the neutral dir, plus each vendor row's entry file and config dir ([Vendors](#vendors))
 
 Install is not a full consumer setup. Linked files are gitignored. CI, linter ignore lists, and size floors still need the steps in **Wire a consumer**.
+
+## User home
+
+```sh
+npm install -g public-ai-sync
+public-ai-user
+public-ai-user --check
+```
+
+A global install skips the consumer sync. `public-ai-user` links every skill into `~/.agents/skills`, `~/.claude/skills`, `~/.cursor/skills`, and `~/.grok/skills`. It links `repo/ai-setup/AGENTS.md` and `CLAUDE.md` into `~/.claude`, and `AGENTS.md` and `GEMINI.md` into `~/.gemini`. `--check` prints the plan and writes nothing. A second run refreshes the links. Inside a checkout of this pack, the links point at that checkout. Otherwise the command clones the pack into `~/.public-ai/src` and links that tree. `PUBLIC_AI_DIR` selects a checkout. `--home DIR` selects the directory that receives the links. Detail: [Agent setup](../../repo/ai-setup/README.md).
 
 ## Wire a consumer
 
