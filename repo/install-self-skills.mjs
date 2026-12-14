@@ -88,7 +88,8 @@ Link each skill in this pack into the directories agents scan.
   .cursor/skills/<name>    Cursor project skills, including cloud agents
 The link target is the authored skill folder, relative.
 --home DIR links skills under that directory (.agents, .claude, .cursor, .grok)
-and links repo/ai-setup rule files into .claude and .gemini there.
+and installs repo/ai-setup rules there: .claude/rules/public-ai.md and .gemini/AGENTS.md
+are generated files, .gemini/GEMINI.md is a link. A user .claude/CLAUDE.md is never touched.
 Home entries not from this pack are reported kept and left alone.
 --check exits 1 when a link would change and writes nothing.
 Exit: 0 ok, 1 drift or conflict, 2 usage`;

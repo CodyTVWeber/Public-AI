@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readlinkSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readlinkSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -13,6 +13,8 @@ const COPIES = [
   "repo/install-self-skills_plan.mjs",
   "repo/install-self-skills_names.mjs",
   "repo/install-self-skills_former.mjs",
+  "repo/install-self-skills_fs.mjs",
+  "repo/install-self-skills_rules.mjs",
   "repo/setup-repo/scripts/lib/setuplib/skills_sets.mjs",
   "repo/setup-repo/scripts/lib/setuplib/util.mjs",
 ];
@@ -27,10 +29,29 @@ test("checkout links skills and rules into home", () => {
     assert.equal(existsSync(join(home, ".claude/skills/demo")), true);
     assert.equal(existsSync(join(home, ".cursor/skills/demo")), true);
     assert.equal(existsSync(join(home, ".grok/skills/demo")), true);
-    assert.equal(readlinkSync(join(home, ".claude/CLAUDE.md")).endsWith("repo/ai-setup/CLAUDE.md"), true);
+    assert.equal(lstatSync(join(home, ".claude/rules/public-ai.md")).isFile(), true);
+    assert.equal(readFileSync(join(home, ".claude/rules/public-ai.md"), "utf8").startsWith("<!-- public-ai:generated"), true);
+    assert.equal(existsSync(join(home, ".claude/CLAUDE.md")), false);
     assert.equal(readlinkSync(join(home, ".gemini/GEMINI.md")).endsWith("repo/ai-setup/GEMINI.md"), true);
     assert.equal(runUser(["--check", "--home", home], { env: envFor(pack), binDir }), 0);
     assert.equal(runUser(["--nope"], { env: envFor(pack), binDir }), 2);
+  } finally {
+    rmSync(pack, { recursive: true, force: true });
+    rmSync(home, { recursive: true, force: true });
+  }
+});
+
+test("user CLAUDE.md and skills coexist", () => {
+  const pack = fixturePack();
+  const home = tempDir();
+  const binDir = outsideBin();
+  mkdirSync(join(home, ".claude/skills/own"), { recursive: true });
+  writeFileSync(join(home, ".claude/CLAUDE.md"), "user\n");
+  try {
+    assert.equal(runUser(["--home", home], { env: envFor(pack), binDir }), 0);
+    assert.equal(readFileSync(join(home, ".claude/CLAUDE.md"), "utf8"), "user\n");
+    assert.equal(existsSync(join(home, ".claude/skills/own")), true);
+    assert.equal(runUser(["--check", "--home", home], { env: envFor(pack), binDir }), 0);
   } finally {
     rmSync(pack, { recursive: true, force: true });
     rmSync(home, { recursive: true, force: true });

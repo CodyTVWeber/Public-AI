@@ -1,14 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
-import { inFormerPack } from "./install-self-skills_former.mjs";
+import { CONFLICT, CREATE, KEPT, REMOVE, REPLACE, SAME, isDirectory, isLink, lexists, linkTarget } from "./install-self-skills_fs.mjs";
+import { ownedByPack } from "./install-self-skills_former.mjs";
+import { applyRule, ruleActions } from "./install-self-skills_rules.mjs";
 import { skillsOf } from "./install-self-skills_names.mjs";
-
-const CREATE = "create";
-const REPLACE = "replace";
-const REMOVE = "remove";
-const SAME = "same";
-const CONFLICT = "conflict";
-const KEPT = "kept";
 
 export function runInstall(opts) {
   const report = buildReport(opts);
@@ -34,20 +29,6 @@ function linkCtx(opts, byName) {
     keepForeign: Boolean(opts.home),
     roots: opts.home ? HOME_SKILL_ROOTS : LINK_ROOTS,
   };
-}
-
-function ruleActions(opts) {
-  if (!opts.home) return [];
-  return HOME_RULES.flatMap((row) => listed(ruleAction(opts, row)));
-}
-
-function ruleAction(opts, row) {
-  const src = path.join(opts.root, row.src);
-  if (!fs.existsSync(src)) return null;
-  const dest = path.join(opts.home, row.dest);
-  const target = linkTarget(path.dirname(dest), src);
-  if (!lexists(dest)) return { dest, kind: CREATE, target };
-  return actionFor({ dest, target, ctx: { keepForeign: false, pack: opts.root } });
 }
 
 function rootActions(job) {
@@ -96,27 +77,8 @@ function unwanted(dest, ctx) {
   return { dest, kind: REMOVE };
 }
 
-function ownedByPack(dest, pack) {
-  return pointsAtPack(dest, pack) || inFormerPack(dest, pack);
-}
-
-function pointsAtPack(dest, pack) {
-  const abs = realParent(path.resolve(path.dirname(dest), fs.readlinkSync(dest)));
-  const rel = path.relative(pack, abs);
-  if (rel === "") return true;
-  return !rel.startsWith("..") && !path.isAbsolute(rel);
-}
-
-function realParent(abs) {
-  try {
-    return path.join(fs.realpathSync(path.dirname(abs)), path.basename(abs));
-  } catch {
-    return abs;
-  }
-}
-
-function linkTarget(linkDir, skillDir) {
-  return path.relative(linkDir, skillDir).split(path.sep).join("/");
+function blocksDir(dir) {
+  return lexists(dir) && !isDirectory(dir);
 }
 
 function writeReport(report) {
@@ -129,9 +91,7 @@ function apply(action) {
     return;
   }
   if (action.kind !== CREATE && action.kind !== REPLACE) return;
-  fs.mkdirSync(path.dirname(action.dest), { recursive: true });
-  if (action.kind === REPLACE) fs.unlinkSync(action.dest);
-  fs.symlinkSync(action.target, action.dest);
+  applyRule(action);
 }
 
 function shape(opts, report) {
@@ -165,44 +125,5 @@ function listed(action) {
   return action ? [action] : [];
 }
 
-function blocksDir(dir) {
-  return lexists(dir) && !isDirectory(dir);
-}
-
-function isDirectory(dir) {
-  try {
-    return fs.statSync(dir).isDirectory();
-  } catch (err) {
-    return falseOnMissing(err);
-  }
-}
-
-function isLink(file) {
-  try {
-    return fs.lstatSync(file).isSymbolicLink();
-  } catch (err) {
-    return falseOnMissing(err);
-  }
-}
-
-function lexists(file) {
-  try {
-    fs.lstatSync(file);
-    return true;
-  } catch (err) {
-    return falseOnMissing(err);
-  }
-}
-
-function falseOnMissing(_err) {
-  return false;
-}
-
 const LINK_ROOTS = [".agents/skills", ".claude/skills", ".cursor/skills"];
 const HOME_SKILL_ROOTS = [".agents/skills", ".claude/skills", ".cursor/skills", ".grok/skills"];
-const HOME_RULES = [
-  { src: "repo/ai-setup/AGENTS.md", dest: ".claude/AGENTS.md" },
-  { src: "repo/ai-setup/CLAUDE.md", dest: ".claude/CLAUDE.md" },
-  { src: "repo/ai-setup/AGENTS.md", dest: ".gemini/AGENTS.md" },
-  { src: "repo/ai-setup/GEMINI.md", dest: ".gemini/GEMINI.md" },
-];

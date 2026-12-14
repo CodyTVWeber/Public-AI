@@ -167,16 +167,17 @@ const CACHE_REL = join(".public-ai", "src");
 const TEMP_PREFIX = "public-ai-user-";
 const USAGE = `Usage: public-ai-user [--home DIR] [--check]
 
-Link this pack's skills and user rule files into a home directory.
+Link this pack's skills and install its user rules into a home directory.
   ~/.agents/skills/<name>
   ~/.claude/skills/<name>
   ~/.cursor/skills/<name>
   ~/.grok/skills/<name>
-  ~/.claude/AGENTS.md
-  ~/.claude/CLAUDE.md
+  ~/.claude/rules/public-ai.md
   ~/.gemini/AGENTS.md
   ~/.gemini/GEMINI.md
 Inside a checkout, links point at that checkout. Otherwise the pack is cloned
 into <home>/.public-ai/src. PUBLIC_AI_DIR selects a checkout.
+A real file or foreign link in the home is kept, never removed. A user
+~/.claude/CLAUDE.md is never touched.
 --check prints the plan and writes no home links.
 Exit: 0 ok, 1 drift or conflict, 2 usage`;

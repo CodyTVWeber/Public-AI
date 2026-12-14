@@ -54,9 +54,13 @@ home="$TMPROOT/home"
 mkdir -p "$home/.claude/skills" "$home/.agents/skills" "$root/repo/ai-setup"
 ln -s /tmp/not-the-pack "$home/.claude/skills/mine"
 ln -s "$root/development/plan/write-plan" "$home/.agents/skills/retired"
+ln -s "$root/repo/ai-setup/AGENTS.md" "$home/.claude/AGENTS.md"
+printf 'user\n' > "$home/.claude/CLAUDE.md"
 skill "$home/.claude/skills/own-skill"
 printf 'notes\n' > "$home/.claude/skills/notes.md"
-printf '# rules\n' > "$root/repo/ai-setup/AGENTS.md"
+mkdir -p "$root/shared"
+printf '# density\n' > "$root/shared/density.md"
+printf '# rules\n[density](../../shared/density.md)\n' > "$root/repo/ai-setup/AGENTS.md"
 printf '@AGENTS.md\n' > "$root/repo/ai-setup/CLAUDE.md"
 printf '@AGENTS.md\n' > "$root/repo/ai-setup/GEMINI.md"
 out="$(node "$tool" --root "$root" --home "$home" 2>/dev/null)"; rc=$?
@@ -72,10 +76,16 @@ assert_eq "kept paths listed" "mine notes.md own-skill" "$(jq -r '.keptPaths | m
 [ -f "$home/.claude/skills/own-skill/SKILL.md" ] && [ -f "$home/.claude/skills/notes.md" ] && ok || bad "user entries on disk"
 node "$tool" --check --root "$root" --home "$home" >/dev/null 2>&1; assert_rc "home check with kept entries is clean" 0 $?
 [ -e "$home/.agents/skills/retired" ] && bad "stale pack skill remains" || ok
-[ -L "$home/.claude/AGENTS.md" ] && ok || bad "claude rules"
-[ -L "$home/.claude/CLAUDE.md" ] && ok || bad "claude redirect"
-[ -L "$home/.gemini/AGENTS.md" ] && ok || bad "gemini rules"
+rules="$home/.claude/rules/public-ai.md"
+[ -f "$rules" ] && [ ! -L "$rules" ] && ok || bad "claude rules file is real"
+assert_eq "rules file marker" "<!-- public-ai:generated from repo/ai-setup/AGENTS.md -->" "$(head -1 "$rules")"
+assert_eq "rules link resolves" "$root/shared/density.md" "$(grep -o "$root/shared/[a-z.]*" "$rules")"
+[ -e "$root/shared/density.md" ] && ok || bad "rules link target exists"
+assert_eq "user CLAUDE.md untouched" "user" "$(cat "$home/.claude/CLAUDE.md")"
+[ -e "$home/.claude/AGENTS.md" ] || [ -L "$home/.claude/AGENTS.md" ] && bad "legacy claude AGENTS link remains" || ok
+[ -f "$home/.gemini/AGENTS.md" ] && [ ! -L "$home/.gemini/AGENTS.md" ] && ok || bad "gemini rules file"
 [ -L "$home/.gemini/GEMINI.md" ] && ok || bad "gemini redirect"
+node "$tool" --check --root "$root" --home "$home" >/dev/null 2>&1; assert_rc "rules check is clean" 0 $?
 [ -L "$root/.agents/skills/write-plan" ] && ok || bad "pack link stays"
 [ -e "$root/.grok" ] && bad "home roots leaked into the pack" || ok
 skill_file="$root/development/plan/write-plan/SKILL.md"
@@ -84,11 +94,19 @@ rm -f "$home/.grok/skills/start-here"
 out="$(node "$tool" --check --root "$root" --home "$home" 2>/dev/null)"; rc=$?
 assert_rc "home check reports drift" 1 "$rc"
 [ -e "$home/.grok/skills/start-here" ] && bad "check wrote a skill" || ok
-rm -f "$home/.claude/CLAUDE.md"
-printf 'user\n' > "$home/.claude/CLAUDE.md"
+printf 'mine\n' > "$rules"
 out="$(node "$tool" --root "$root" --home "$home" 2>/dev/null)"; rc=$?
-assert_rc "real rule file conflicts" 1 "$rc"
-assert_eq "real rule file stays" "user" "$(cat "$home/.claude/CLAUDE.md")"
+assert_rc "real rules file without marker is kept" 0 "$rc"
+assert_eq "unmarked rules file stays" "mine" "$(cat "$rules")"
+assert_eq "unmarked rules file listed kept" "true" "$(jq -r '.keptPaths | any(endswith("/rules/public-ai.md"))' <<<"$out")"
+printf 'tampered\n' >> "$home/.gemini/AGENTS.md"
+node "$tool" --check --root "$root" --home "$home" >/dev/null 2>&1; assert_rc "stale rendered file is drift" 1 $?
+rm -f "$rules" "$home/.gemini/GEMINI.md"
+printf 'g\n' > "$home/.gemini/GEMINI.md"
+out="$(node "$tool" --root "$root" --home "$home" 2>/dev/null)"; rc=$?
+assert_rc "real GEMINI.md is kept" 0 "$rc"
+assert_eq "real GEMINI.md stays" "g" "$(cat "$home/.gemini/GEMINI.md")"
+[ -f "$rules" ] && ok || bad "rules file recreated"
 node "$tool" --home >/dev/null 2>&1; assert_rc "home without dir exits 2" 2 $?
 
 old="$TMPROOT/old"
@@ -122,5 +140,15 @@ node "$tool" --nope >/dev/null 2>&1; assert_rc "unknown flag exits 2" 2 $?
 out="$(node "$tool" --check --root "$pack" 2>/dev/null)"; rc=$?
 assert_rc "this pack's discovery links match its skills" 0 "$rc"
 assert_eq "pack check is idle" "0" "$(jq -r '.create + .replace + .remove + .conflict' <<<"$out")"
+
+home3="$TMPROOT/home3"
+node "$tool" --root "$pack" --home "$home3" >/dev/null 2>&1
+rendered="$home3/.claude/rules/public-ai.md"
+missing=0
+while IFS= read -r target; do
+  [ -e "$target" ] || missing=$((missing + 1))
+done < <(grep -o '](/[^)]*shared/[^)]*)' "$rendered" | sed 's/^](//; s/)$//')
+assert_eq "every rendered shared link exists" "0" "$missing"
+[ "$(grep -c '](\.\./' "$rendered")" = 0 ] && ok || bad "relative links left in rendered file"
 
 finish
