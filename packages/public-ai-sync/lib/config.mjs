@@ -28,7 +28,7 @@ function configOf(parts) {
   const targetRel = canonicalRel(parts.env.PUBLIC_AI_SYNC_TARGET || parts.field.target || DEFAULT_TARGET)
     || DEFAULT_TARGET;
   return {
-    skip: envFlag(parts.env.PUBLIC_AI_SYNC_SKIP) || skipSelf(parts.root, parts.pkg),
+    skip: envFlag(parts.env.PUBLIC_AI_SYNC_SKIP) || globalNpm(parts.env) || skipSelf(parts.root, parts.pkg),
     skipHooks: envFlag(parts.env.PUBLIC_AI_SYNC_SKIP_HOOKS),
     strictPaths: strict,
     root: parts.root,
@@ -164,6 +164,10 @@ function missingPkg(_err) {
 function objectField(value) {
   if (value && typeof value === "object" && !Array.isArray(value)) return value;
   return {};
+}
+
+function globalNpm(env) {
+  return envFlag(env.npm_config_global);
 }
 
 function envFlag(value) {

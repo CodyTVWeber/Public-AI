@@ -25,6 +25,15 @@ npx public-ai-sync
 
 `postinstall` and `prepare` run the sync. After that, [wire the consumer](packages/public-ai-sync/README.md#wire-a-consumer).
 
+### User home — `public-ai-user`
+
+```sh
+npm install -g public-ai-sync
+public-ai-user
+```
+
+Links this pack's skills into `~/.agents/skills`, `~/.claude/skills`, `~/.cursor/skills`, and `~/.grok/skills`, and links the user rule files into `~/.claude` and `~/.gemini`. `--check` prints the plan and writes nothing. A global install skips the consumer sync. Detail: [Agent setup](repo/ai-setup/README.md).
+
 ### PyPI — `public-ai-python`
 
 ```sh

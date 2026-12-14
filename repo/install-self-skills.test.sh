@@ -50,6 +50,40 @@ out="$(node "$tool" --check --root "$root" 2>/dev/null)"; rc=$?
 assert_rc "check is clean" 0 "$rc"
 assert_eq "check writes nothing" "0" "$(jq -r '.create + .replace + .remove' <<<"$out")"
 
+home="$TMPROOT/home"
+mkdir -p "$home/.claude/skills" "$home/.agents/skills" "$root/repo/ai-setup"
+ln -s /tmp/not-the-pack "$home/.claude/skills/mine"
+ln -s "$root/development/plan/write-plan" "$home/.agents/skills/retired"
+printf '# rules\n' > "$root/repo/ai-setup/AGENTS.md"
+printf '@AGENTS.md\n' > "$root/repo/ai-setup/CLAUDE.md"
+printf '@AGENTS.md\n' > "$root/repo/ai-setup/GEMINI.md"
+out="$(node "$tool" --root "$root" --home "$home" 2>/dev/null)"; rc=$?
+assert_rc "home install" 0 "$rc"
+[ -L "$home/.agents/skills/write-plan" ] && ok || bad "home agents skill"
+[ -L "$home/.claude/skills/intake-bugs" ] && ok || bad "home claude skill"
+[ -L "$home/.cursor/skills/start-here" ] && ok || bad "home cursor skill"
+[ -L "$home/.grok/skills/start-here" ] && ok || bad "home grok skill"
+[ -L "$home/.claude/skills/mine" ] && ok || bad "foreign skill kept"
+[ -e "$home/.agents/skills/retired" ] && bad "stale pack skill remains" || ok
+[ -L "$home/.claude/AGENTS.md" ] && ok || bad "claude rules"
+[ -L "$home/.claude/CLAUDE.md" ] && ok || bad "claude redirect"
+[ -L "$home/.gemini/AGENTS.md" ] && ok || bad "gemini rules"
+[ -L "$home/.gemini/GEMINI.md" ] && ok || bad "gemini redirect"
+[ -L "$root/.agents/skills/write-plan" ] && ok || bad "pack link stays"
+[ -e "$root/.grok" ] && bad "home roots leaked into the pack" || ok
+skill_file="$root/development/plan/write-plan/SKILL.md"
+assert_eq "home skill resolves" "$(readlink -f "$skill_file")" "$(readlink -f "$home/.agents/skills/write-plan/SKILL.md")"
+rm -f "$home/.grok/skills/start-here"
+out="$(node "$tool" --check --root "$root" --home "$home" 2>/dev/null)"; rc=$?
+assert_rc "home check reports drift" 1 "$rc"
+[ -e "$home/.grok/skills/start-here" ] && bad "check wrote a skill" || ok
+rm -f "$home/.claude/CLAUDE.md"
+printf 'user\n' > "$home/.claude/CLAUDE.md"
+out="$(node "$tool" --root "$root" --home "$home" 2>/dev/null)"; rc=$?
+assert_rc "real rule file conflicts" 1 "$rc"
+assert_eq "real rule file stays" "user" "$(cat "$home/.claude/CLAUDE.md")"
+node "$tool" --home >/dev/null 2>&1; assert_rc "home without dir exits 2" 2 $?
+
 skill "$root/development/other/alias-plan"
 printf '%s\n' '---' 'name: write-plan' '---' '# dup' > "$root/development/other/alias-plan/SKILL.md"
 out="$(node "$tool" --check --root "$root" 2>/dev/null)"; rc=$?

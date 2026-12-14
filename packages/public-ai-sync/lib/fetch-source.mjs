@@ -1,12 +1,26 @@
-import { existsSync, mkdirSync, statSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, statSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { SyncError } from "./errors.mjs";
 import { copyTree, listFiles, materializeSkillFiles, rmIfExists } from "./fs-util.mjs";
 import { projectMissingPath } from "./project.mjs";
+import { replaceTarget } from "./replace-target.mjs";
 import { SKILL_LINK_ROOTS } from "./vendors.mjs";
 
 const CLONE_DEPTH = "1";
+const CHECKOUT_PREFIX = "public-ai-sync-";
+
+export function cloneCheckout({ source, ref, dest }) {
+  const parent = mkdtempSync(join(tmpdir(), CHECKOUT_PREFIX));
+  try {
+    const gitDir = join(parent, "git");
+    cloneGit({ source, ref, dest: gitDir });
+    replaceTarget(gitDir, dest);
+  } finally {
+    rmIfExists(parent);
+  }
+}
 
 export function materializeSource(job) {
   rmIfExists(job.staging);

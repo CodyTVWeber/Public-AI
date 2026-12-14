@@ -15,7 +15,8 @@
     "directory": "packages/public-ai-sync"
   },
   "bin": {
-    "public-ai-sync": "./bin/sync.mjs"
+    "public-ai-sync": "./bin/sync.mjs",
+    "public-ai-user": "./bin/user.mjs"
   },
   "files": [
     "bin",
