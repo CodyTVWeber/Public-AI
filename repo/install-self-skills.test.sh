@@ -157,6 +157,15 @@ ln -s "$TMPROOT/theirs.md" "$home4/.gemini/AGENTS.md"
 node "$tool" --root "$pack" --home "$home4" >/dev/null 2>&1; assert_rc "foreign gemini link is kept" 0 $?
 assert_eq "foreign gemini link untouched" "$TMPROOT/theirs.md" "$(readlink "$home4/.gemini/AGENTS.md")"
 
+spaced="$TMPROOT/pack with space"
+mkdir -p "$spaced/repo/ai-setup" "$spaced/shared"
+printf '# d\n' > "$spaced/shared/density.md"
+printf '# rules\n[density](../../shared/density.md)\n' > "$spaced/repo/ai-setup/AGENTS.md"
+node "$tool" --root "$spaced" --home "$TMPROOT/home5" >/dev/null 2>&1
+spaced_link="$(grep -o '](/[^)]*)' "$TMPROOT/home5/.claude/rules/public-ai.md" | sed 's/^](//; s/)$//; s/%20/ /g')"
+[ -e "$spaced_link" ] && ok || bad "rendered link resolves with a space in the pack path"
+grep -q '](/[^)]* [^)]*)' "$TMPROOT/home5/.claude/rules/public-ai.md" && bad "raw space in rendered link" || ok
+
 home3="$TMPROOT/home3"
 node "$tool" --root "$pack" --home "$home3" >/dev/null 2>&1
 rendered="$home3/.claude/rules/public-ai.md"

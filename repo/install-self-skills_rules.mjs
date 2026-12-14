@@ -8,6 +8,7 @@ const MARK = `<!-- public-ai:generated from ${SOURCE} -->`;
 const RENDER = "render";
 const LINK = "link";
 const LEGACY = "legacy";
+const SPACE = " ";
 const RELATIVE_SHARED = "](../../shared/";
 const ROWS = [
   { how: RENDER, src: SOURCE, dest: ".claude/rules/public-ai.md" },
@@ -43,7 +44,7 @@ function rowAction(opts, row) {
 }
 
 function renderText(src, pack) {
-  const body = fs.readFileSync(src, "utf8").replaceAll(RELATIVE_SHARED, `](${pack}/shared/`);
+  const body = fs.readFileSync(src, "utf8").replaceAll(RELATIVE_SHARED, `](${pack.replaceAll(SPACE, "%20")}/shared/`);
   return `${MARK}\n${body}`;
 }
 
