@@ -1,0 +1,46 @@
+{
+  "requirements": [
+    {
+      "id": "AC-1",
+      "text": "User-owned entries report `kept`; run and `--check` exit 0",
+      "source": "docs/plans/2026/12/2026-12-14_user-install-coexist.md:180",
+      "test": ""
+    },
+    {
+      "id": "AC-2",
+      "text": "Links into a former pack checkout for unshipped names are removed; non-pack links stay",
+      "source": "docs/plans/2026/12/2026-12-14_user-install-coexist.md:181",
+      "test": ""
+    },
+    {
+      "id": "AC-3",
+      "text": "Install never touches a real `~/.claude/CLAUDE.md`; rules install as `~/.claude/rules/public-ai.md`",
+      "source": "docs/plans/2026/12/2026-12-14_user-install-coexist.md:182",
+      "test": ""
+    },
+    {
+      "id": "AC-4",
+      "text": "Every `shared/` link in the installed rules file resolves",
+      "source": "docs/plans/2026/12/2026-12-14_user-install-coexist.md:183",
+      "test": ""
+    },
+    {
+      "id": "AC-5",
+      "text": "READMEs document registry fallback, Node reinstall, global-install skip",
+      "source": "docs/plans/2026/12/2026-12-14_user-install-coexist.md:184",
+      "test": ""
+    },
+    {
+      "id": "AC-6",
+      "text": "`repo/ai-setup/README.md` states which skill copy wins",
+      "source": "docs/plans/2026/12/2026-12-14_user-install-coexist.md:185",
+      "test": ""
+    },
+    {
+      "id": "AC-7",
+      "text": "Each behavior has a test; new `public-ai-sync` published",
+      "source": "docs/plans/2026/12/2026-12-14_user-install-coexist.md:186",
+      "test": ""
+    }
+  ]
+}
