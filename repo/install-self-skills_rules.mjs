@@ -38,7 +38,7 @@ function rowAction(opts, row) {
   if (row.how === LEGACY) return legacyAction(dest, opts.root);
   const src = path.join(opts.root, row.src);
   if (!fs.existsSync(src)) return null;
-  if (row.how === RENDER) return renderAction(dest, renderText(src, opts.root));
+  if (row.how === RENDER) return renderAction({ dest, text: renderText(src, opts.root), pack: opts.root });
   return linkAction({ dest, src, pack: opts.root });
 }
 
@@ -47,9 +47,9 @@ function renderText(src, pack) {
   return `${MARK}\n${body}`;
 }
 
-function renderAction(dest, text) {
+function renderAction({ dest, text, pack }) {
   if (!lexists(dest)) return { dest, kind: CREATE, text };
-  if (isLink(dest)) return { dest, kind: REPLACE, text };
+  if (isLink(dest)) return ownedByPack(dest, pack) ? { dest, kind: REPLACE, text } : { dest, kind: KEPT };
   if (!isMarked(dest)) return { dest, kind: KEPT };
   const kind = fs.readFileSync(dest, "utf8") === text ? SAME : REPLACE;
   return { dest, kind, text };

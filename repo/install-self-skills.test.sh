@@ -141,6 +141,22 @@ out="$(node "$tool" --check --root "$pack" 2>/dev/null)"; rc=$?
 assert_rc "this pack's discovery links match its skills" 0 "$rc"
 assert_eq "pack check is idle" "0" "$(jq -r '.create + .replace + .remove + .conflict' <<<"$out")"
 
+home4="$TMPROOT/home4"
+mkdir -p "$home4/.claude/rules" "$home4/.gemini"
+printf 'theirs\n' > "$TMPROOT/theirs.md"
+ln -s "$TMPROOT/theirs.md" "$home4/.claude/rules/public-ai.md"
+ln -s "$pack/repo/ai-setup/AGENTS.md" "$home4/.gemini/AGENTS.md"
+out="$(node "$tool" --root "$pack" --home "$home4" 2>/dev/null)"; rc=$?
+assert_rc "foreign rules link is kept" 0 "$rc"
+assert_eq "foreign rules link untouched" "$TMPROOT/theirs.md" "$(readlink "$home4/.claude/rules/public-ai.md")"
+assert_eq "foreign rules link listed kept" "true" "$(jq -r '.keptPaths | any(endswith("/rules/public-ai.md"))' <<<"$out")"
+[ -L "$home4/.gemini/AGENTS.md" ] && bad "pack-owned rules link not replaced" || ok
+[ -f "$home4/.gemini/AGENTS.md" ] && ok || bad "pack-owned rules link becomes a file"
+rm -f "$home4/.gemini/AGENTS.md"
+ln -s "$TMPROOT/theirs.md" "$home4/.gemini/AGENTS.md"
+node "$tool" --root "$pack" --home "$home4" >/dev/null 2>&1; assert_rc "foreign gemini link is kept" 0 $?
+assert_eq "foreign gemini link untouched" "$TMPROOT/theirs.md" "$(readlink "$home4/.gemini/AGENTS.md")"
+
 home3="$TMPROOT/home3"
 node "$tool" --root "$pack" --home "$home3" >/dev/null 2>&1
 rendered="$home3/.claude/rules/public-ai.md"
