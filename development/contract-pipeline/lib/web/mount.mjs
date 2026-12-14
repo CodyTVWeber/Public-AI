@@ -8,8 +8,9 @@ const strip = (s) => s.replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/
 const first = (html, re) => strip(html.match(re)?.[1] ?? "");
 
 function entryOf(dir) {
-  const found = ENTRIES.find((name) => existsSync(join(dir, name)));
-  return found ?? readdirSync(dir).find((name) => name.endsWith(".html")) ?? null;
+  const names = readdirSync(dir);
+  const found = ENTRIES.find((name) => names.includes(name));
+  return found ?? names.find((name) => name.endsWith(".html")) ?? null;
 }
 
 function countFiles(dir, test) {
