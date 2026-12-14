@@ -63,8 +63,7 @@ def font_path(spec, kind):
     chosen = ((spec.get("fonts") or {}).get(kind) or "").strip()
     if chosen and Path(chosen).is_file():
         return chosen
-    name = FONT_FILES[kind]
-    for folder in (os.environ.get("EXPLAIN_STEPS_FONT_DIR") or "", DEJAVU_DIR):
+    for folder, name in _font_candidates(kind):
         hit = _font_in(folder, name)
         if hit:
             return hit
@@ -165,6 +164,14 @@ def _source_line(row):
     return head or "source"
 
 
+def _font_candidates(kind):
+    chosen = os.environ.get("EXPLAIN_STEPS_FONT_DIR") or ""
+    pairs = [(chosen, FONT_FILES[kind])]
+    pairs.append((DEJAVU_DIR, FONT_FILES[kind]))
+    pairs.append((MACOS_FONT_DIR, MACOS_FONT_FILES[kind]))
+    return pairs
+
+
 def _font_in(folder, name):
     if not folder:
         return None
@@ -177,6 +184,12 @@ FONT_FILES = {
     "regular": "DejaVuSans.ttf",
     "bold": "DejaVuSans-Bold.ttf",
     "italic": "DejaVuSansMono-Oblique.ttf",
+}
+MACOS_FONT_DIR = "/System/Library/Fonts/Supplemental"
+MACOS_FONT_FILES = {
+    "regular": "Arial.ttf",
+    "bold": "Arial Bold.ttf",
+    "italic": "Arial Italic.ttf",
 }
 ROLE_CAPTION = {"phone": "On your phone", "computer": "On your computer"}
 DEFAULT_KIND = "go"
