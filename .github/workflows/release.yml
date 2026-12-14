@@ -28,7 +28,7 @@ on:
       - "!packages/public-ai-dotnet/PublicAiInstall.csproj"
       - "!packages/public-ai-dotnet/PublicAiInstall.nuspec"
       - "!packages/public-ai-maven/pom.xml"
-      - ".github/workflows/release.yml"
+      - "!packages/public-ai-sync/test/**"
     tags:
       - "v*"
   workflow_dispatch:
@@ -112,6 +112,7 @@ jobs:
 
   pypi:
     needs: version
+    if: ${{ always() && !cancelled() && needs.version.result == 'success' }}
     runs-on: ubuntu-latest
     environment: pypi
     permissions:
@@ -143,6 +144,7 @@ jobs:
 
   npm:
     needs: version
+    if: ${{ always() && !cancelled() && needs.version.result == 'success' }}
     runs-on: ubuntu-latest
     environment: npm
     permissions:
@@ -177,6 +179,7 @@ jobs:
 
   crates-io:
     needs: version
+    if: ${{ always() && !cancelled() && needs.version.result == 'success' }}
     runs-on: ubuntu-latest
     environment: crates-io
     permissions:
@@ -210,6 +213,7 @@ jobs:
 
   rubygems:
     needs: version
+    if: ${{ always() && !cancelled() && needs.version.result == 'success' }}
     runs-on: ubuntu-latest
     environment: rubygems
     permissions:
@@ -245,6 +249,7 @@ jobs:
 
   nuget:
     needs: version
+    if: ${{ always() && !cancelled() && needs.version.result == 'success' }}
     runs-on: windows-latest
     environment: nuget
     permissions:
@@ -281,6 +286,7 @@ jobs:
 
   maven-central:
     needs: version
+    if: ${{ always() && !cancelled() && needs.version.result == 'success' }}
     runs-on: ubuntu-latest
     environment: maven-central
     permissions:

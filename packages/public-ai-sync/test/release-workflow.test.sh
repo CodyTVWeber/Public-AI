@@ -32,9 +32,13 @@ assert_contains "summary job" "$jobs" "summary"
 
 need_version="$(grep -c 'needs: version' "$wf")"
 assert_eq "six registry jobs need version" "6" "$need_version"
+registry_if="$(grep -c "always() && !cancelled() && needs.version.result == 'success'" "$wf")"
+assert_eq "six registry jobs run after skipped bump" "6" "$registry_if"
 assert_contains "version needs bump" "$(cat "$wf")" "needs: bump"
 assert_contains "summary needs registries" "$(cat "$wf")" "needs: [version, pypi, npm, crates-io, rubygems, nuget, maven-central]"
 assert_contains "summary always runs" "$(cat "$wf")" "if: \${{ always() && needs.version.result == 'success' }}"
+assert_not_contains "workflow file not a pack path trigger" "$(cat "$wf")" '".github/workflows/release.yml"'
+assert_contains "sync tests excluded from pack paths" "$(cat "$wf")" '"!packages/public-ai-sync/test/**"'
 assert_contains "pypi oidc" "$(cat "$wf")" "id-token: write"
 assert_contains "maven secrets" "$(cat "$wf")" "MAVEN_CENTRAL_USERNAME"
 assert_contains "cargo token fallback" "$(cat "$wf")" "CARGO_REGISTRY_TOKEN"
