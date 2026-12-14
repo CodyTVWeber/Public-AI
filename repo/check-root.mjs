@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync, statSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { existsSync, readFileSync, realpathSync, statSync } from "node:fs";
+import { basename, dirname, join } from "node:path";
 
 function main() {
   const args = parseArgs(process.argv.slice(2));
@@ -99,7 +99,7 @@ function trimSpace(text) {
 }
 
 function checkPath(root, spec) {
-  const rel = repoRelative(root, spec.file);
+  const rel = repoRelative(root, canonical(spec.file));
   if (!rel || rel === ".") return EXIT_OK;
   if (listed(topOf(rel), spec.allowed)) return EXIT_OK;
   return EXIT_UNLISTED;
@@ -139,6 +139,13 @@ function gitLines(root) {
   const result = spawnSync("git", ["-C", root, "ls-files"], { encoding: "utf8" });
   if (result.status !== 0) return [];
   return result.stdout.split("\n").filter(Boolean);
+}
+
+function canonical(file) {
+  if (!file.startsWith("/")) return file;
+  const parent = dirname(file);
+  if (existsSync(parent)) return join(realpathSync(parent), basename(file));
+  return join(canonical(parent), basename(file));
 }
 
 function repoRelative(root, file) {
