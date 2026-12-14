@@ -39,7 +39,7 @@ Write inside these budgets while editing. pre-push and MR creation fail when any
 - Ship preparatory refactor first, then the feature that gets small because of it
 - Slice vertically (thin end-to-end path) or along natural seams: schema vs code using it, backend vs frontend, library vs call sites
 - Cut slices in the plan first, by concept, with rough sizes ([write-plan §1c](../development/plan/write-plan/write-plan.md#1c-slices)); implement runs them in order
-- Stack dependent MRs; each targets the one below; merges flow upward (merge, don't rebase shared branches). Scope and order: [Stacks](#stacks-one-ticket-safest-first)
+- Stack dependent MRs; each branches from the head of the MR below and targets that branch, never the default branch; merges flow upward (merge, don't rebase shared branches). Cloud agents: `starting_ref` = that branch. Scope and order: [Stacks](#stacks-one-ticket-safest-first)
 - Hide unfinished work behind a flag instead of a long-lived branch. The flag and the replaced path come out with the contract MR ([delete-replaced](delete-replaced.md))
 - Open a draft early. Large unfinished branch = signal to cut the next slice now
 - Measure before building: run the size check, add only what fits under the hard limit; extra scope goes to the next slice. A built-then-reset change costs the full build and test run
@@ -49,14 +49,14 @@ Write inside these budgets while editing. pre-push and MR creation fail when any
 
 ## Stacks: one ticket, safest first
 
-A stack merges bottom to top. Integrate (merge the parent into the child) only the bottom 3 per pass, configurable; defer the rest: deep stacks burn tokens, and the parent merges up when the lower MRs land. `integrate-plan.sh` plans it; the stack comes from the forge (`stack-discover.sh`), never a list in the MR.
+A stack merges bottom to top. Integrate (merge the parent into the child) only the bottom 3 per pass, configurable; defer the rest: deep stacks burn tokens, and the parent merges up when the lower MRs land. `integrate-plan.sh` plans it; the forge base branch is the source of truth (`stack-discover.sh`). The MR description may name a parent MR as context only; never list the stack.
 
-**Scope: one ticket, never across**
+**Scope: one ticket per stack**
 
-- A stack is the MRs of a single ticket; every MR in it carries that ticket
-- Different tickets → separate MRs, each targeting the default branch. Never base one ticket's branch on another's
-- Ticket B needs ticket A's change → block B on A (issue-tracker link), start B after A merges
-- Why: a cross-ticket stack ties one ticket's release, revert, and review to another's; a stalled lower MR blocks unrelated work
+- A stack is the MRs of a single ticket; every MR in it carries that ticket. Never mix tickets in one stack
+- Dependent ticket: own stack, branched from the head of the parent ticket's top MR; first MR targets that branch so the diff is the dependent ticket only. Merge the dependent stack only when the parent stack is fully merged; retarget the bottom MR to the default branch
+- Independent tickets → separate MRs targeting the default branch
+- Why: mixing tickets in one stack ties one ticket's release, revert, and review to another's; a stalled lower MR blocks unrelated work. Dependent tickets use the rule above
 
 **Order: safest first, riskiest last**
 
