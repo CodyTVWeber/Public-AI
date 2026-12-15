@@ -52,3 +52,7 @@ Full rule: [rules/delegate-work.md](../../shared/delegate-work.md).
 ## Business capability
 
 Group folders by spoken business domain; lift a shared part, never sink it: [rules/business-capability-structure.md](../../shared/business-capability-structure.md).
+
+## Knowledge model
+
+Knowledge spanning several artifacts: one model, every view generated, every mention a link with back-links, scripts check refs and builds: [rules/knowledge-model.md](../../shared/knowledge-model.md).

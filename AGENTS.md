@@ -9,6 +9,7 @@
 - Fixed-fee contract packet: [contract-review](development/review/contract-review/)
 - Client contracting and AI disclosure: [contract-client](development/review/contract-review/contract-client.md)
 - Contract build (one source, HTML, Letter PDFs, skins, cross-references): [contract-build](development/contract-pipeline/)
+- Knowledge across several artifacts (one model, many click-through views): [knowledge-model](shared/knowledge-model.md)
 - Estimation calibration: [estimate-calibrate](development/estimate-calibrate/)
 - Outcome billing chain (price, contract gate, then delivery): [outcome-billing](engineering/outcome-billing/)
 - Dual-cost billing (truck and driver, two cost lines, industry references): [dual-cost](engineering/outcome-billing/references/outcome-billing_dual-cost.md)
