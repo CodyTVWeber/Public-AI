@@ -2,7 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { labelledLayout } from "../flow-diagram_labels.mjs";
+import { labelledLayout, placeLabels } from "../flow-diagram_labels.mjs";
+import { layoutFlow } from "../flow-diagram_layout.mjs";
 import { distanceToEdge, labelViolations } from "./label-checks.mjs";
 
 const specOf = (relative) => JSON.parse(readFileSync(fileURLToPath(new URL(relative, import.meta.url)), "utf8"));
@@ -34,4 +35,13 @@ test("badge sits next to its label, never beyond it", () => {
     assert.ok(block.tagY >= block.y - block.halfHeight - 0.01);
     assert.ok(block.tagY + 16 <= block.y + block.halfHeight + 0.01);
   }
+});
+
+test("a tight fan-out grows the layout until nothing collides", () => {
+  const flow = flowOf(fixture, "tight-fan-out");
+  const compact = layoutFlow(flow);
+  assert.ok(placeLabels(compact).clashes > 0, "fixture must be tight at the default spacing");
+  const grown = labelledLayout(flow);
+  assert.equal(grown.clashes, 0);
+  assert.ok(grown.height > compact.height || grown.width > compact.width);
 });

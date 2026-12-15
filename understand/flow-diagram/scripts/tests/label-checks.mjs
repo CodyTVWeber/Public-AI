@@ -4,7 +4,7 @@ import { nodeBounds } from "../flow-diagram_bounds.mjs";
 
 export function labelViolations(flow) {
   const laid = labelledLayout(flow);
-  const found = [];
+  const found = laid.clashes > 0 ? [`${flow.id}: ${laid.clashes} unresolved label clashes`] : [];
   for (const edge of laid.edges) {
     const block = laid.blocks.get(edge);
     const name = `${flow.id} step ${edge.step}`;

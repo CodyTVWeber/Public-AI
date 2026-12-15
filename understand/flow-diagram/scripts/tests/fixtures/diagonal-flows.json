@@ -204,6 +204,60 @@
           "label": "save order"
         }
       ]
+    },
+    {
+      "id": "tight-fan-out",
+      "title": "4. Fan-out from one hub",
+      "nodes": [
+        {
+          "id": "portal",
+          "kind": "service",
+          "label": "Client portal"
+        },
+        {
+          "id": "hub",
+          "kind": "service",
+          "label": "Hub Service"
+        },
+        {
+          "id": "crm",
+          "kind": "saas",
+          "label": "CRM"
+        },
+        {
+          "id": "store",
+          "kind": "db",
+          "label": "Member store"
+        },
+        {
+          "id": "mapper",
+          "kind": "service",
+          "label": "Office mapper"
+        }
+      ],
+      "edges": [
+        {
+          "from": "portal",
+          "to": "hub",
+          "label": "post accepted"
+        },
+        {
+          "from": "hub",
+          "to": "crm",
+          "label": "save Accepted status"
+        },
+        {
+          "from": "hub",
+          "to": "store",
+          "label": "write memberships",
+          "gap": true
+        },
+        {
+          "from": "hub",
+          "to": "mapper",
+          "label": "map office"
+        }
+      ]
     }
   ]
 }

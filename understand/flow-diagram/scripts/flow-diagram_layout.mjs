@@ -9,53 +9,24 @@ const CLEARANCE = 12;
 const ARROW_GAP = 3;
 const PARALLEL_GAP = 18;
 const PUSH = 0.8;
+const CROSSING_PASSES = 4;
 
-export function layoutFlow(flow) {
+export function layoutFlow(flow, stretch = { col: 1, row: 1 }) {
+  const colWidth = COL_WIDTH * stretch.col;
+  const rowHeight = ROW_HEIGHT * stretch.row;
   const layers = assignLayers(flow);
   const rows = assignRows(flow, layers);
-  const maxRows = Math.max(...rows.counts);
-  const placed = flow.nodes.map((node, i) => ({
-    ...node,
-    cx: MARGIN_X + layers[i] * COL_WIDTH,
-    cy: (rows.pos[i] + (maxRows - 1) / 2) * ROW_HEIGHT,
-  }));
-  clearCrossings(placed, flow.edges);
+  const placed = gridNodes(flow, { layers, rows, colWidth, rowHeight });
+  clearCrossings(placed, { edges: flow.edges, rowHeight });
   const top = Math.min(...placed.map((n) => n.cy - HALF[n.kind][1]));
   for (const node of placed) node.cy += TOP - top;
   const bottom = Math.max(...placed.map((n) => n.cy + HALF[n.kind][1]));
   return {
     nodes: placed,
     edges: placeEdges(flow.edges, placed),
-    width: MARGIN_X * 2 + (rows.counts.length - 1) * COL_WIDTH,
+    width: MARGIN_X * 2 + (rows.counts.length - 1) * colWidth,
     height: bottom + BOTTOM_PAD,
   };
-}
-
-function clearCrossings(nodes, edges) {
-  const byId = new Map(nodes.map((n) => [n.id, n]));
-  for (let pass = 0; pass < 4; pass++) {
-    for (const { from, to } of edges) {
-      const a = byId.get(from);
-      const b = byId.get(to);
-      for (const node of nodes) {
-        if (node === a || node === b) continue;
-        const side = sideOfSegment(node, a, b);
-        if (Math.abs(side) < radiusOf(node) + CLEARANCE) node.cy += (side < 0 ? -1 : 1) * ROW_HEIGHT * PUSH;
-      }
-    }
-  }
-}
-
-function sideOfSegment(node, a, b) {
-  const dx = b.cx - a.cx;
-  const dy = b.cy - a.cy;
-  const t = ((node.cx - a.cx) * dx + (node.cy - a.cy) * dy) / (dx * dx + dy * dy);
-  if (t < 0 || t > 1) return Infinity;
-  return ((node.cx - a.cx) * dy - (node.cy - a.cy) * dx) / Math.hypot(dx, dy) * -1;
-}
-
-function radiusOf(node) {
-  return Math.max(...HALF[node.kind]);
 }
 
 export function assignLayers(flow) {
@@ -119,6 +90,42 @@ export function widestColumn(flow) {
   const counts = new Map();
   for (const layer of assignLayers(flow)) counts.set(layer, (counts.get(layer) ?? 0) + 1);
   return Math.max(...counts.values());
+}
+
+function gridNodes(flow, { layers, rows, colWidth, rowHeight }) {
+  const maxRows = Math.max(...rows.counts);
+  return flow.nodes.map((node, i) => ({
+    ...node,
+    cx: MARGIN_X + layers[i] * colWidth,
+    cy: (rows.pos[i] + (maxRows - 1) / 2) * rowHeight,
+  }));
+}
+
+function clearCrossings(nodes, { edges, rowHeight }) {
+  const byId = new Map(nodes.map((n) => [n.id, n]));
+  for (let pass = 0; pass < CROSSING_PASSES; pass++) {
+    for (const { from, to } of edges) {
+      const a = byId.get(from);
+      const b = byId.get(to);
+      for (const node of nodes) {
+        if (node === a || node === b) continue;
+        const side = sideOfSegment(node, { a, b });
+        if (Math.abs(side) < radiusOf(node) + CLEARANCE) node.cy += (side < 0 ? -1 : 1) * rowHeight * PUSH;
+      }
+    }
+  }
+}
+
+function sideOfSegment(node, { a, b }) {
+  const dx = b.cx - a.cx;
+  const dy = b.cy - a.cy;
+  const t = ((node.cx - a.cx) * dx + (node.cy - a.cy) * dy) / (dx * dx + dy * dy);
+  if (t < 0 || t > 1) return Infinity;
+  return ((node.cx - a.cx) * dy - (node.cy - a.cy) * dx) / Math.hypot(dx, dy) * -1;
+}
+
+function radiusOf(node) {
+  return Math.max(...HALF[node.kind]);
 }
 
 function placeEdges(edges, nodes) {
