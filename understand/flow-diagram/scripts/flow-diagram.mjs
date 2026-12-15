@@ -7,8 +7,8 @@ import { renderFlow, renderHtml } from "./flow-diagram_svg.mjs";
 const USAGE = `usage: flow-diagram.mjs SPEC.json [--out DIR] [--max-nodes N]
 Writes DIR/<flow id>.svg per flow and DIR/index.html with all flows (default DIR: .).
 Spec: {"title", "flows":[{"id","title","description","notes":["footnote"],
-  "nodes":[{"id","kind","label"}],
-  "edges":[{"from","to","label","note","manual","gap"}]}]}
+  "nodes":[{"id","kind","label","ref","href"}],
+  "edges":[{"from","to","label","note","manual","gap","ref","href"}]}]}
 kind: actor | service | db | saas. Steps number by edge order. manual: orange dashed. gap: red GAP tag.
 description, notes, and edge note are optional; index.html shows them with a numbered step list.
 Layout: roots may branch into rows. Edge labels wrap at 22 chars (max 48). Parallel edges between a pair draw offset.
