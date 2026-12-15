@@ -2,7 +2,8 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { validateSpec, DEFAULT_MAX_NODES, MAX_PER_COLUMN, EXTRA_NODES } from "./flow-diagram_spec.mjs";
-import { renderFlow, renderHtml } from "./flow-diagram_svg.mjs";
+import { renderHtml } from "./flow-diagram_html.mjs";
+import { renderFlow } from "./flow-diagram_svg.mjs";
 
 const USAGE = `usage: flow-diagram.mjs SPEC.json [--out DIR] [--max-nodes N]
 Writes DIR/<flow id>.svg per flow and DIR/index.html with all flows (default DIR: .).

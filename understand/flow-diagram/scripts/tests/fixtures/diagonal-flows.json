@@ -1,0 +1,209 @@
+{
+  "title": "Label placement fixtures",
+  "flows": [
+    {
+      "id": "stock-upload",
+      "title": "1. Stock sheet prep, ingest, and validation",
+      "nodes": [
+        {
+          "id": "model",
+          "kind": "service",
+          "label": "Demand model"
+        },
+        {
+          "id": "clerk",
+          "kind": "actor",
+          "label": "Clerk"
+        },
+        {
+          "id": "store",
+          "kind": "db",
+          "label": "Sheet store"
+        },
+        {
+          "id": "console",
+          "kind": "service",
+          "label": "Console + API"
+        },
+        {
+          "id": "stock",
+          "kind": "service",
+          "label": "Stock Service"
+        },
+        {
+          "id": "ledger",
+          "kind": "db",
+          "label": "Ledger"
+        }
+      ],
+      "edges": [
+        {
+          "from": "model",
+          "to": "clerk",
+          "label": "demand result"
+        },
+        {
+          "from": "clerk",
+          "to": "store",
+          "label": "hand-build, upload sheets",
+          "manual": true
+        },
+        {
+          "from": "clerk",
+          "to": "console",
+          "label": "fill form, check counts",
+          "gap": true
+        },
+        {
+          "from": "console",
+          "to": "stock",
+          "label": "ingest, then read stats",
+          "gap": true
+        },
+        {
+          "from": "stock",
+          "to": "store",
+          "label": "fetch both sheets"
+        },
+        {
+          "from": "stock",
+          "to": "ledger",
+          "label": "write, read batch",
+          "gap": true
+        }
+      ]
+    },
+    {
+      "id": "branching",
+      "title": "2. Branching and merging",
+      "nodes": [
+        {
+          "id": "a",
+          "kind": "service",
+          "label": "Intake"
+        },
+        {
+          "id": "b",
+          "kind": "service",
+          "label": "Left path"
+        },
+        {
+          "id": "c",
+          "kind": "service",
+          "label": "Right path"
+        },
+        {
+          "id": "f",
+          "kind": "actor",
+          "label": "Reviewer"
+        },
+        {
+          "id": "e",
+          "kind": "service",
+          "label": "Merge"
+        },
+        {
+          "id": "g",
+          "kind": "db",
+          "label": "Archive"
+        },
+        {
+          "id": "h",
+          "kind": "db",
+          "label": "Reports"
+        },
+        {
+          "id": "i",
+          "kind": "saas",
+          "label": "Mail provider"
+        }
+      ],
+      "edges": [
+        {
+          "from": "a",
+          "to": "b",
+          "label": "route small",
+          "gap": true
+        },
+        {
+          "from": "a",
+          "to": "c",
+          "label": "route large"
+        },
+        {
+          "from": "b",
+          "to": "e",
+          "label": "send result",
+          "gap": true
+        },
+        {
+          "from": "c",
+          "to": "e",
+          "label": "send result"
+        },
+        {
+          "from": "f",
+          "to": "e",
+          "label": "approve",
+          "manual": true
+        },
+        {
+          "from": "e",
+          "to": "g",
+          "label": "archive copy"
+        },
+        {
+          "from": "e",
+          "to": "h",
+          "label": "publish report",
+          "gap": true
+        },
+        {
+          "from": "h",
+          "to": "i",
+          "label": "email summary"
+        }
+      ]
+    },
+    {
+      "id": "round-trip",
+      "title": "3. Request and reply",
+      "nodes": [
+        {
+          "id": "shop",
+          "kind": "service",
+          "label": "Storefront"
+        },
+        {
+          "id": "pay",
+          "kind": "saas",
+          "label": "Payment provider"
+        },
+        {
+          "id": "orders",
+          "kind": "db",
+          "label": "Orders DB"
+        }
+      ],
+      "edges": [
+        {
+          "from": "shop",
+          "to": "pay",
+          "label": "charge",
+          "gap": true
+        },
+        {
+          "from": "pay",
+          "to": "shop",
+          "label": "confirm",
+          "gap": true
+        },
+        {
+          "from": "shop",
+          "to": "orders",
+          "label": "save order"
+        }
+      ]
+    }
+  ]
+}

@@ -1,3 +1,5 @@
+import { HALF } from "./flow-diagram_bounds.mjs";
+
 export const COL_WIDTH = 250;
 export const ROW_HEIGHT = 140;
 export const MARGIN_X = 90;
@@ -7,12 +9,6 @@ const CLEARANCE = 12;
 const ARROW_GAP = 3;
 const PARALLEL_GAP = 18;
 const PUSH = 0.8;
-const HALF = {
-  actor: [22, 34],
-  service: [44, 44],
-  db: [44, 36],
-  saas: [64, 28],
-};
 
 export function layoutFlow(flow) {
   const layers = assignLayers(flow);
