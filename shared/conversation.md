@@ -11,4 +11,6 @@ Every human-visible message: chat, voice, email, tickets, comments, forge thread
 | People named: resolve, name, mention | [conversation/people.md](conversation/people.md) |
 | External writes others see | [conversation/external-system-writes.md](conversation/external-system-writes.md) |
 
+- Open an app in an IDE or editor: open the app's repo root, never a child module (`backend/`, `frontend/`, `service/`, Maven or Gradle module). The IDE needs the root to see every module, shared config, and VCS
+
 Related: density [density.md](density.md); frustration signal [frustration-fix-agent.md](frustration-fix-agent.md).
