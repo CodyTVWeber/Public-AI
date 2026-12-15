@@ -20,12 +20,12 @@ test("matrix cells hold one chip per item and zero cells stay empty", () => {
   const html = matrixTable({
     title: "Gaps by flow",
     corner: "Flow",
-    cols: [{ label: "Open" }, { label: "Clarified", href: "c.html" }],
+    cols: [{ label: "Open", tone: "bad" }, { label: "Clarified", href: "c.html" }],
     rows: [{ label: "F1", href: "f1.html", cells: [[{ label: "G1", href: "g1.html" }, { label: "G2", href: "g2.html" }], []] }],
     totals: true,
   });
   assert.equal((html.match(/class="chip"/g) ?? []).length, 2);
-  assert.match(html, /data-count="2"/);
+  assert.match(html, /<td class="hit bad" data-count="2">/);
   assert.match(html, /<td class="zero" data-count="0">/);
   assert.match(html, /<td class="total">2<\/td>/);
   assert.match(html, /<a href="f1.html">F1<\/a>/);
