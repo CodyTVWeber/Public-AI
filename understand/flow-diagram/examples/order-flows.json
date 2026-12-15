@@ -1,0 +1,37 @@
+{
+  "title": "Order handling",
+  "flows": [
+    {
+      "id": "place-order",
+      "title": "1. Place an order",
+      "nodes": [
+        { "id": "cust", "kind": "actor", "label": "Customer" },
+        { "id": "shop", "kind": "service", "label": "Storefront" },
+        { "id": "orders", "kind": "db", "label": "Orders DB" },
+        { "id": "pay", "kind": "saas", "label": "Payment provider" }
+      ],
+      "edges": [
+        { "from": "cust", "to": "shop", "label": "submit cart" },
+        { "from": "shop", "to": "pay", "label": "charge" },
+        { "from": "pay", "to": "shop", "label": "confirm" },
+        { "from": "shop", "to": "orders", "label": "save order" }
+      ]
+    },
+    {
+      "id": "ship-order",
+      "title": "2. Ship an order",
+      "nodes": [
+        { "id": "orders", "kind": "db", "label": "Orders DB" },
+        { "id": "wms", "kind": "service", "label": "Warehouse app" },
+        { "id": "clerk", "kind": "actor", "label": "Packer" },
+        { "id": "carrier", "kind": "saas", "label": "Carrier portal" }
+      ],
+      "edges": [
+        { "from": "orders", "to": "wms", "label": "read paid" },
+        { "from": "wms", "to": "clerk", "label": "show pick list" },
+        { "from": "clerk", "to": "carrier", "label": "key in label", "manual": true },
+        { "from": "carrier", "to": "orders", "label": "return tracking", "manual": true, "gap": true }
+      ]
+    }
+  ]
+}

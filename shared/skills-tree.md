@@ -6,7 +6,7 @@ Inherits [business-capability-structure](business-capability-structure.md): spok
 |---|---|
 | `development` | `request` · `plan` · `build` · `review` · `ship` · `shared` · `chains` · `intake` (each holds skills) |
 | `repo` | repo guardrails, risk tier and merge policy; `learn`: lookback adapters → harvest → skill; `automations`: per-repo automation config schema and validator (not a skill) |
-| `understand` | explain (`explain-code`, `explain-steps`), search, track |
+| `understand` | explain (`explain-code`, `explain-steps`, `flow-diagram`), search, track |
 | `writing` | outbound text, recorded speech |
 | `life` | personal planning, household |
 | `engineering` | design and debugging method; `outcome-billing`: price before the contract; `intern-train`: four intern steps; `dead-code`: unreachable, unused, dangling, test-only prod, unused deps |

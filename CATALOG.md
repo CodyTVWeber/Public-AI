@@ -35,6 +35,7 @@ Every skill in this pack, one class. Classes come from `repo/setup-repo/assets/s
 | `event-prep` | other | Work backward from an event start |
 | `explain-code` | other | Animated HTML for a hard bug or path |
 | `explain-steps` | other | Illustrated step-by-step explainer PDF for a non-technical person |
+| `flow-diagram` | other | Split a big diagram into small flow diagrams from a JSON spec |
 | `feedback` | other | Peer-feedback review plus anonymous reply draft |
 | `implement` | core | Build the plan and open the PR |
 | `implement-review` | aliases | Implement, then review |

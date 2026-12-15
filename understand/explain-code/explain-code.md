@@ -59,6 +59,6 @@ Next to the plan/investigation doc it illustrates, e.g. `docs/plans/<year>/<mont
 
 ## Non-Goals
 
-- Not a general diagramming tool. No order/timing/state → static diagram or plain explanation is faster and more honest.
+- Not a general diagramming tool. Static system flows → [flow-diagram](../flow-diagram/SKILL.md). No order/timing/state → plain explanation is faster and more honest.
 - Not a test. Regression test is proof; this is for human understanding.
 - No invented numbers, outcomes, or snippets. Every number and before/after line traces to code you read.

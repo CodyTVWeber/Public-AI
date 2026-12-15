@@ -35,6 +35,7 @@ Then run one skill.
 | Dead code, unused symbols, dangling refs, unused deps | `dead-code` |
 | User trains the AI, names intern steps, or gives a workflow recording | `intern-train` |
 | Illustrated how-to PDF for a non-technical person | `explain-steps` |
+| Diagram too big to read, or a flow picture of a system | `flow-diagram` |
 | Fixed-fee engineering contract packet | `contract-review` |
 | Priced engagement, before a contract | `outcome-discover`, then [outcome-billing](../engineering/outcome-billing/README.md). `request` waits until the contract is formed |
 | User names a chain (`apir`, `pirvw`, `apirvwdm`) | That chain, unchanged |
