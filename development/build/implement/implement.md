@@ -133,6 +133,12 @@ Pyramid rows are observables, not internals ([pyramid](../verify-change/referenc
 
 - Lead or the first worker to hit an env failure (tool version, `JAVA_HOME`, region, shell quirk) writes `/tmp/pir-<topic>/bin/run-env.sh`: exports the fixes, then `exec "$@"`. Every worker and gate runs commands as `run-env.sh <cmd>`; never `. file` or `source` inline (prompts, [avoid-approval-commands](../../../shared/avoid-approval-commands.md))
 - Repo-specific prerequisites (toolchain manager, env vars, shell) belong in the repo's `CLAUDE.md` or `AGENTS.md`; report the exact line when missing
+- First local run of an app (preflight, before the first start):
+  - Delete stale gitignored build output (`mvn clean` / `rm -rf` the target dir): classes from code a branch removed cause `NoClassDefFoundError`
+  - Grep config for `${VAR}` with no default; export a dummy for each in `run-env.sh`; never commit them
+  - Read the README for credentialed prerequisites (cloud session, artifact-repo token, database); mint or stub them first
+  - DB-backed service with dialect-specific native SQL (T-SQL, PL/SQL): use the real engine in a container, not H2
+  - Keep the working launcher at `/tmp/pir-<topic>/bin/`; propose it to the repo as a script plus README section, never edit the work repo from the run
 
 ## Budget
 
