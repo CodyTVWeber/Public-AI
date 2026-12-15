@@ -12,7 +12,7 @@ Align dir `docs/align/verify-monitor-subskills/` is working notes. Leave it unco
 
 `assess.sh`: size large, vagueness low, `suggest_align` false. `ui` true because the task says UI. There is no screen, so there is no design frame.
 
-Parents: [`verify`](../../../../skills/development/build/verify/verify.md) loads [`verify-change`](../../../../skills/development/build/verify-change/verify-change.md). [`monitor`](../../../../skills/development/ship/monitor/monitor.md) is the post-deploy skill. Database procedures already live in each parent's `references/database.md`. Success sentences do not.
+Parents: [`verify`](../../../../development/build/verify/verify.md) loads [`verify-change`](../../../../development/build/verify-change/verify-change.md). [`monitor`](../../../../development/ship/monitor/monitor.md) is the post-deploy skill. Database procedures already live in each parent's `references/database.md`. Success sentences do not.
 
 ## Terms
 
@@ -36,7 +36,7 @@ Parents: [`verify`](../../../../skills/development/build/verify/verify.md) loads
 
 ## Why this approach
 
-Two parents ask the same question. [business-capability-structure](../../../../rules/business-capability-structure.md) says two consumers lift to the nearest `shared/`. The nearest parent of `build/` and `ship/` is `development/`. Sub-skills match review stages: siblings, catalogued, loaded by the parent. The script is the single callable. The markdown tells the agent when to call it.
+Two parents ask the same question. [business-capability-structure](../../../../shared/business-capability-structure.md) says two consumers lift to the nearest `shared/`. The nearest parent of `build/` and `ship/` is `development/`. Sub-skills match review stages: siblings, catalogued, loaded by the parent. The script is the single callable. The markdown tells the agent when to call it.
 
 ## Concrete steps
 
@@ -120,9 +120,9 @@ One slice. One checkout. Worktrees are banned. One implementer owns every file b
 
    - `skills/development/shared/success/success.md` (`name: success`). States that `define.sh` is the predicate. Table of type and status (`defined` or `noted`) with no success sentences. Points at `scripts/define.sh`. States that `cross_layer.solved` false means record the flag and stop. `references/backend.md`: deployed backend checks use logs plus a trace id the service already emits; it ties a request log to a session; do not invent a header. `references/client.md`: deep client logic; deployed signals are logs; no sub-skill. `README.md`: one short install note, same role as `skills/development/ship/monitor/README.md`.
    - `skills/development/build/verify-ui/verify-ui.md`. Timing: pull request, before merge. Command: `define.sh --type ui --where local`. Route: PR Proof, evidence from the JSON. Record `cross_layer`. Not here: database, backend, client.
-   - `skills/development/build/verify-database/verify-database.md`. Command: `--type database --where local`. Procedure stays [`database`](../../../../skills/development/build/verify-change/references/database.md). A unit test that reads one migration file is not that proof. Route stdout to PR Proof.
+   - `skills/development/build/verify-database/verify-database.md`. Command: `--type database --where local`. Procedure stays [`database`](../../../../development/build/verify-change/references/database.md). A unit test that reads one migration file is not that proof. Route stdout to PR Proof.
    - `skills/development/ship/monitor-ui/monitor-ui.md`. Timing: the post-deploy window. Command: `--type ui --where deployed`. Route: logging. A log line that the named job finished. The parent playbook writes the monitoring log. Do not drive a browser.
-   - `skills/development/ship/monitor-database/monitor-database.md`. Command: `--type database --where deployed`. Route: emulate the human checks as read-only SELECT. BASELINE stands in for BEFORE. The live object is AFTER. Do not apply. Do not roll back. Procedure pointer: [`database`](../../../../skills/development/ship/monitor/references/database.md).
+   - `skills/development/ship/monitor-database/monitor-database.md`. Command: `--type database --where deployed`. Route: emulate the human checks as read-only SELECT. BASELINE stands in for BEFORE. The live object is AFTER. Do not apply. Do not roll back. Procedure pointer: [`database`](../../../../development/ship/monitor/references/database.md).
 
 5. Wire parents. Edit the `.md` files (the symlink follows).
    - `verify-change.md`: add a Change types section. Rows: UI → `verify-ui`; database → `verify-database`; backend → no sub-skill, `status: noted`, kinds `curl` and `log` still apply; client → no sub-skill, kinds `log` and `video` still apply. Timing is the pull request. Say the predicate is `define.sh` and that `cross_layer` is recorded and not reconciled. Replace the Database section body with a pointer to `verify-database` so the BEFORE/APPLIED/AFTER/ROLLED_BACK lines stay in one procedure file.

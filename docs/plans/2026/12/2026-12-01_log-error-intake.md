@@ -8,7 +8,7 @@ Date: 2026-12-01
 
 Read from: `origin/main` `e8b20f56671b54f24cce712b6722155010d1cb71`.
 
-The factory line starts at align ([README](../../../../README.md), [plan-implement-review](../../../../skills/development/chains/plan-implement-review/SKILL.md)). Nothing admits an error log into that line. `skills/development/plan/align/scripts/assess.sh` on this task: size small, vagueness low, `suggest_align` false. Align skipped: the user named the pilot and the loop.
+The factory line starts at align ([README](../../../../README.md), [plan-implement-review](../../../../development/chains/plan-implement-review/SKILL.md)). Nothing admits an error log into that line. `skills/development/plan/align/scripts/assess.sh` on this task: size small, vagueness low, `suggest_align` false. Align skipped: the user named the pilot and the loop.
 
 ## Terms
 

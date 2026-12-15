@@ -10,10 +10,10 @@ Scan of this public repo (`CodyTVWeber/Public-AI`; owner GitHub search, then thi
 
 | Piece | Job |
 |---|---|
-| [`verify-change`](../../../skills/verify-change/verify-change.md) | PR body is the proof (Build, Proof, Try it) |
-| [`review-proof`](../../../skills/review-proof/review-proof.md) | Verify-phase check of that body (not a review stage) |
+| [`verify-change`](../../../../development/build/verify-change/verify-change.md) | PR body is the proof (Build, Proof, Try it) |
+| [`review-proof`](../../../../development/review/review-proof/review-proof.md) | Verify-phase check of that body (not a review stage) |
 | implement §2.6 | Capture media to `/tmp`, attach to the PR, keep it out of git |
-| [`check-work`](../../../skills/check-work/SKILL.md) | Self-verify subagent (`/check-work`) |
+| [`check-work`](../../../../development/build/check-work/SKILL.md) | Self-verify subagent (`/check-work`) |
 | `evidence-check.sh`, `proof-check.sh`, `check-pr-body.sh`, `upload-evidence.mjs` | Skeleton for capture and body shape |
 
 Gaps: no PIR phase; path globs force proof kinds; no recipe next to the plan; no `/apir`; evidence never sits beside the plan.

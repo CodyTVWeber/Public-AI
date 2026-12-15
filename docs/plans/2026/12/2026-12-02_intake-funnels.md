@@ -10,14 +10,14 @@ Every station from `align` on assumes the work is known. Nothing in the line cov
 
 | Piece | Path | Role in this plan |
 |---|---|---|
-| [`align`](../../../../skills/development/plan/align/align.md) | `skills/development/plan/align/` | 62 lines, at budget; gets three small hooks |
+| [`align`](../../../../development/plan/align/align.md) | `skills/development/plan/align/` | 62 lines, at budget; gets three small hooks |
 | [`request`](../../../../development/request/request.md) | `development/request/` | Commitment point; the exit of every funnel |
-| [`monitor`](../../../../skills/development/ship/monitor/monitor.md) | `skills/development/ship/monitor/` | Last column; feeds the outcome and the error funnel |
-| [`watch`](../../../../skills/development/ship/watch/watch.md), [`deploy`](../../../../skills/development/ship/deploy/deploy.md) | `skills/development/ship/` | Kanban columns, unchanged |
-| [chain](../../../../skills/development/chains/plan-implement-review-watch/plan-implement-review-watch.md) | `skills/development/chains/plan-implement-review-watch/` | Letters stay; zones regroup them |
-| [`discover`](../../../../skills/understand/discover/SKILL.md) (scouts) | `skills/understand/discover/` | Parallel-search skill holding the name; renamed `scout` (D6) |
+| [`monitor`](../../../../development/ship/monitor/monitor.md) | `skills/development/ship/monitor/` | Last column; feeds the outcome and the error funnel |
+| [`watch`](../../../../development/ship/watch/watch.md), [`deploy`](../../../../development/ship/deploy/deploy.md) | `skills/development/ship/` | Kanban columns, unchanged |
+| [chain](../../../../development/chains/plan-implement-review-watch/plan-implement-review-watch.md) | `skills/development/chains/plan-implement-review-watch/` | Letters stay; zones regroup them |
+| [`discover`](../../../../understand/scout/SKILL.md) (scouts) | `skills/understand/discover/` | Parallel-search skill holding the name; renamed `scout` (D6) |
 | Skill catalog, manifest | `skills/CATALOG.md`, `skills/repo/setup-repo/assets/skills-manifest.json` | Rows to rename and add |
-| [`process-recording`](../../../../skills/writing/process-recording/SKILL.md) | `skills/writing/process-recording/` | Local transcription to reuse in mode A |
+| [`process-recording`](../../../../writing/process-recording/SKILL.md) | `skills/writing/process-recording/` | Local transcription to reuse in mode A |
 | README, `start-here`, `the-line.svg` | repo root, `skills/start-here/` | Show eight stations in one line; regroup into zones |
 
 Read from: `feat/stations-deploy` `2c61c0a`. Decisions below are the user's; this plan records them as decided.

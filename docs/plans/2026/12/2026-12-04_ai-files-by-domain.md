@@ -6,7 +6,7 @@ Date: 2026-12-04
 
 ## Context
 
-Skill folders already follow [business-capability-structure](../../../../rules/business-capability-structure.md): spoken domains, narrower folders inside them ([skills-tree](../../../../rules/skills-tree.md)). The rest of the AI files do not. `rules/` is a flat list. `scripts/guard` and `scripts/lint` are grouped by mechanism. `skills/` is itself a technical root above the domains.
+Skill folders already follow [business-capability-structure](../../../../shared/business-capability-structure.md): spoken domains, narrower folders inside them ([skills-tree](../../../../shared/skills-tree.md)). The rest of the AI files do not. `rules/` is a flat list. `scripts/guard` and `scripts/lint` are grouped by mechanism. `skills/` is itself a technical root above the domains.
 
 The 2026-11-27 plan lists that folder move under Out of scope. This plan is that move for every kind named in the glossary.
 
@@ -16,7 +16,7 @@ Read from: `origin/main` `454732231e4814cbc7ccac475edf7512ea5637c7`. Merge of th
 
 ## Terms
 
-[AI files](../../../glossary.md#ai-files): instruction and enforcement for how the agent behaves. Kinds: rules, skills, entry files, prompts, templates, catalogs, hooks, linting, privacy and size gates. This move covers each kind. Tests of a check move with the check ([test-names](../../../../rules/test-names.md)); the glossary leaves those tests outside the term. Plan docs stay in `docs/plans/`.
+[AI files](../../../glossary.md#ai-files): instruction and enforcement for how the agent behaves. Kinds: rules, skills, entry files, prompts, templates, catalogs, hooks, linting, privacy and size gates. This move covers each kind. Tests of a check move with the check ([test-names](../../../../shared/test-names.md)); the glossary leaves those tests outside the term. Plan docs stay in `docs/plans/`.
 
 `docs/`, `site/`, `packages/` (except path updates in `public-ai-sync`), and `test-consumer/` stay at the pack root. Links inside them update when a target moves.
 
@@ -24,7 +24,7 @@ Read from: `origin/main` `454732231e4814cbc7ccac475edf7512ea5637c7`. Merge of th
 
 The parent rule already forbids a technical layer as the tree. `skills/`, `rules/`, and `scripts/` are that layer for this pack. Applying the same rule needs no second scheme.
 
-Role folders (`rules/`, `scripts/`) are legal under a domain. [frustration-fix-agent](../../../../rules/frustration-fix-agent.md) puts the domain first and the role second. They are not legal as the top of the pack.
+Role folders (`rules/`, `scripts/`) are legal under a domain. [frustration-fix-agent](../../../../shared/frustration-fix-agent.md) puts the domain first and the role second. They are not legal as the top of the pack.
 
 Install hosts and the sync package already bind the names `rules`, `skills`, and `scripts`. Those names stay a projection at install time. They are not a second authored tree in git.
 
@@ -95,7 +95,7 @@ Prompts and templates have no pack-root directory of their own. They sit inside 
 | Catalogs | `CATALOG.md` at the pack root. `skills-manifest.json` moves with `setup-repo` | `CATALOG.md` |
 | Hooks | Adapter beside the check it calls | `.claude/settings.json` (the host reads that path). Command strings follow the checks |
 | Linting | Beside the rule it enforces. Guardrail CI templates under `setup-repo/assets/ci` move with `repo` | — |
-| Entry files | `AI-setup/` moves to `repo/ai-setup` | `AGENTS.md`, `CLAUDE.md`, `GEMINI.md` ([agent-source](../../../../rules/agent-source.md): hosts read those names) |
+| Entry files | `AI-setup/` moves to `repo/ai-setup` | `AGENTS.md`, `CLAUDE.md`, `GEMINI.md` ([agent-source](../../../../shared/agent-source.md): hosts read those names) |
 | Privacy | `PRIVACY.md`, `scripts/check-privacy.sh`, `scripts/lib-privacy.sh` move to `repo/` | Sync still emits a consumer-root `PRIVACY.md` from that file |
 | Size gates | — | `.mr-size`, `.func-size`. The checks read that path in every repo, including this pack |
 

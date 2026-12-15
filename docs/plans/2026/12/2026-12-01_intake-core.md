@@ -8,7 +8,7 @@ Date: 2026-12-01
 
 Read from: `origin/main` `17d220fed9df75375f292fe75b5c91f87ed7a96f`.
 
-[intake-logs](../../../../skills/development/intake/intake-logs/SKILL.md) admits one NDJSON error pattern. [The log-error plan](2026-12-01_log-error-intake.md) is that slice. This plan is the layer in front of [align](../../../../skills/development/plan/align/SKILL.md).
+[intake-logs](../../../../development/intake/intake-logs/SKILL.md) admits one NDJSON error pattern. [The log-error plan](2026-12-01_log-error-intake.md) is that slice. This plan is the layer in front of [align](../../../../development/plan/align/SKILL.md).
 
 Align skipped: the user named the core, the route, the issue fields, the dated file, and the greenfield mock.
 
