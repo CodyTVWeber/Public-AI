@@ -38,7 +38,7 @@ A box is instrumentation: it flags slow or bad parts of the system. Never a reas
 
 - Box hit: never stop, never cut scope. Append `<UTC> · <step> · <minutes> · <cause>` to `/tmp/pir-<topic>/overruns.md` (or the brief's log path), then keep going
 - A step over ~5 min logs its own line
-- `<minutes>` comes from the clock (`date +%s` at start and end) or the harness duration; never an estimate. Worker: run `date +%s` as the first tool call, before reading the plan or sources; a later start undercounts No clock → `Not verified`. Lead: a logged figure far from the harness duration → log the harness figure
+- `<minutes>` comes from `shared/time-box.sh` or the harness duration; never an estimate or hand arithmetic. Worker: first tool call of every brief, a resume included, is `shared/time-box.sh start <log> <step>` (before reading the plan or sources; a resume's old stamp is stale). Overrun: `shared/time-box.sh end <log> <step> <cause>`. No stamp → `Not verified`. Lead: a figure far from the harness duration → `end … --harness <seconds>`
 - Cause: a short free word for where the time went, e.g. slow tool, full suite, wait, retry, missing doc, permission prompt, env setup
 - Worker: at box hit, also send the line to the lead at once (host message, e.g. SendMessage to `main`; no messaging → log only). Never wait for the final report. The report lists each overrun line
 - Lead: on an overrun line, start `learn` at once as a background agent (`standard`, `high`) given the line, the transcript path when known, and the run log. Never wait on it; never block the next phase
