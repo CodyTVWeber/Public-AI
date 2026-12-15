@@ -140,7 +140,7 @@ Envelope (adapter stdout, one JSON object per session): `{source, source_id, occ
 
 AGENTS.md Rules, after the frustration bullet:
 
-- Mid-conversation correction, disagreement, frustration, or rework: run [`harvest.mjs`](repo/learn/scripts/harvest.mjs) on the transcript or the last user turn. Any hit → load [`learn`](repo/learn/SKILL.md) with those opportunity records. Lookback: [`lookback.mjs`](repo/learn/scripts/lookback.mjs). Pipeline: [`pipeline.md`](repo/learn/references/pipeline.md)
+- Mid-conversation correction, disagreement, frustration, or rework: run `repo/learn/scripts/harvest.mjs` on the transcript or the last user turn. Any hit → load `repo/learn/SKILL.md` with those opportunity records. Lookback: `repo/learn/scripts/lookback.mjs`. Pipeline: `repo/learn/references/pipeline.md`
 
 `shared/frustration-fix-agent.md` Signal table, add:
 

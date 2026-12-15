@@ -10,9 +10,9 @@ Scan of this public repo (`CodyTVWeber/Public-AI`; owner GitHub search, then thi
 
 | Piece | Job |
 |---|---|
-| [`verify-change`](../../../skills/verify-change/verify-change.md) | Own PIRVW stage after review; PR body is the proof |
-| [`write-plan`](../../../skills/write-plan/write-plan.md) | Durable plan; optional "Manual verification / test checklist" |
-| [`align`](../../../skills/align/align.md) | Spec with numbered AC; no pyramid |
+| [`verify-change`](../../../../development/build/verify-change/verify-change.md) | Own PIRVW stage after review; PR body is the proof |
+| [`write-plan`](../../../../development/plan/write-plan/write-plan.md) | Durable plan; optional "Manual verification / test checklist" |
+| [`align`](../../../../development/plan/align/align.md) | Spec with numbered AC; no pyramid |
 | PIR Phase B | One feature implementer |
 
 Read from: `origin/main` `5c48699` (verify-phase merge).
