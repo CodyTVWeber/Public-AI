@@ -1,5 +1,5 @@
 import { basename, extname } from "node:path";
-import { noteOf } from "../refs.mjs";
+import { noteOf } from "../../../../shared/knowledge/definitions.mjs";
 import { fileId } from "./model.mjs";
 import { paths } from "./layout.mjs";
 
@@ -62,7 +62,7 @@ export function mergeRows(scan) {
   return [...byId.values()].sort((x, y) => kind(x.id) - kind(y.id) || x.id.localeCompare(y.id, "en", { numeric: true }));
 }
 
-const useText = (scan, id, w) => scan.notes?.get(["self", id, w].join("\u0000")) ?? noteOf(scan.notes, "use", id, w);
+const useText = (scan, id, w) => scan.notes?.get(["self", id, w].join("\u0000")) ?? noteOf(scan.notes, { role: "use", id, where: w });
 
 export function buildDefs(model, scan, { rfpFile }) {
   const items = mergeRows(scan).map((row) => ({
@@ -70,7 +70,7 @@ export function buildDefs(model, scan, { rfpFile }) {
     fileId: fileId(row.id),
     status: row.status,
     group: groupOf(row.id),
-    definitions: splitWhere(row.defined).map((w) => ({ ...locate(model, w, rfpFile), text: noteOf(scan.notes, "def", row.id, w) })),
+    definitions: splitWhere(row.defined).map((w) => ({ ...locate(model, w, rfpFile), text: noteOf(scan.notes, { role: "def", id: row.id, where: w }) })),
     references: row.used.map((w) => ({ ...locate(model, w, rfpFile), text: useText(scan, row.id, w) })),
   }));
   const count = (status) => items.filter((i) => i.status === status).length;

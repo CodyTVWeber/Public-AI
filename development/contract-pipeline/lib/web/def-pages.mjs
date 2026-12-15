@@ -1,6 +1,6 @@
 import { a, h, page, paths } from "./layout.mjs";
 import { groupKey } from "./def-model.mjs";
-import { pills, refBrowser, refCard, refHead, refLocation, snippet, statusBadge } from "./ref-ui.mjs";
+import { pills, refBrowser, refCard, refHead, refLocation, snippet, statusBadge } from "../../../../shared/knowledge/ref-ui.mjs";
 
 const DEPTH = 1;
 const KIND = "1:N Definition Reference";
@@ -13,7 +13,7 @@ function defCard(item) {
   const text = first ? snippet(first.text, item.id, 220) : '<span class="dangling">No canonical definition found.</span>';
   const search = [item.id, item.group, item.status, ...item.definitions.map((d) => d.text + " " + d.where), ...item.references.map((r) => r.where)].join(" ");
   return refCard({
-    anchor: "def-" + item.fileId, cls: "rs-" + item.status.toLowerCase(), data: { status: item.status.toLowerCase(), group: groupKey(item.group) },
+    anchor: "def-" + item.fileId, cls: "refstate-" + item.status.toLowerCase(), data: { status: item.status.toLowerCase(), group: groupKey(item.group) },
     search, href: paths.def(item), id: item.id, label: "", badges: statusBadge(item.status) + " " + cardLine(item), text,
     rows: [["Defined in", locLinks(0, item.definitions)], ["Referenced in", locLinks(0, item.references)]],
   });

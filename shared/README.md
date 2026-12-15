@@ -18,7 +18,7 @@ Canonical, repo-independent rules. Copy into any project's `.ai/rules/`, or boot
 | [avoid-approval-commands.md](avoid-approval-commands.md) | Commands (and names shadowing them, e.g. `snap`) that prompt for approval; alternatives. | always |
 | [density.md](density.md) | Thinking, AI files, replies: fewest tokens that still pick the action; reply caps. | review |
 | [source-of-truth.md](source-of-truth.md) | One claim per markdown file; link or query; never copy ids, counts, status, versions, or guidance into a second doc. | `shared/lint-docs.sh`, review |
-| [knowledge-model.md](knowledge-model.md) | Knowledge across artifacts: one model (entities, ids, relations, rules); generate every view; every mention a link with back-links; scripts check refs, links, idempotent builds. | review; consuming kit scripts (reference: contract-pipeline) |
+| [knowledge-model.md](knowledge-model.md) | Knowledge across artifacts: generic reference system (kinds found by repetition, ids, anchors and mentions, back-links, OK/DANGLING/DUPLICATE checks, click-through views); kit in `shared/knowledge/`. | review; `shared/knowledge` tests; consumer: contract-pipeline |
 | [outline-hierarchy.md](outline-hierarchy.md) | Outlines: fewest words up top, specifics in subpoints; a parent is shorter than its children. | review |
 | [context-window.md](context-window.md) | Working context cap 200k tokens, checkpoint at ~150k; autocompact at the cap unless a closer instruction names another. | agent judgment |
 | [agent-neutral-names.md](agent-neutral-names.md) | Name generic assets for the job, not a vendor. | review |

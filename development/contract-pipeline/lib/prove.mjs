@@ -1,3 +1,4 @@
+import { linkProblems, mappingState } from "../../../shared/knowledge/mapping.mjs";
 import { SCHEMA_VERSION, addressId, countBy } from "./common.mjs";
 import { structuralErrors } from "./xref.mjs";
 import { citationErrors } from "./cites.mjs";
@@ -6,7 +7,6 @@ import { SCORE_MAX, isValidScore } from "./xref.mjs";
 
 const FAILURE_KINDS = ["unlinked", "empty_commentary", "dangling_rfp_id", "dangling_address", "stale", "structural"];
 const MAX_LISTED = 200;
-const hasText = (value) => String(value ?? "").trim() !== "";
 const linkAddress = (link) => addressId(link.doc ?? "?", link.address ?? "?");
 
 export function knownAddresses(doc) {
@@ -43,15 +43,16 @@ export function prove(requirements, xref, addresses) {
 }
 
 function proveRequirement({ req, entry, addresses, failures }) {
-  const links = entry?.links ?? [];
-  for (const link of links) checkLink({ req, link, addresses, failures });
+  for (const { problem, key } of linkProblems(entry?.links ?? [], { keyOf: linkAddress, known: addresses })) {
+    if (problem === "empty_commentary") failures.empty_commentary.push({ rfp_id: req.id, address: key });
+    else failures.dangling_address.push({ rfp_id: req.id, address: key });
+  }
   if (entry?.rfp_hash && entry.rfp_hash !== req.hash) {
     failures.stale.push({ rfp_id: req.id, detail: "requirement text changed since linking" });
   }
-  if (links.some((link) => hasText(link.commentary))) return "linked";
-  if (entry?.waiver && hasText(entry.waiver.rationale)) return `waived-${entry.waiver.status}`;
-  failures.unlinked.push({ rfp_id: req.id, section: req.section, text: req.text.slice(0, 100) });
-  return "unlinked";
+  const state = mappingState(entry);
+  if (state === "unlinked") failures.unlinked.push({ rfp_id: req.id, section: req.section, text: req.text.slice(0, 100) });
+  return state;
 }
 
 function softFindings(own) {
@@ -62,12 +63,6 @@ function softScore(req, entry, state) {
   const scored = isValidScore(entry?.score);
   const usable = scored && state !== "unlinked";
   return { rfp_id: req.id, section: req.section, score: usable ? entry.score : 0, scored: usable, status: state };
-}
-
-function checkLink({ req, link, addresses, failures }) {
-  const address = linkAddress(link);
-  if (!hasText(link.commentary)) failures.empty_commentary.push({ rfp_id: req.id, address });
-  if (addresses && !addresses.has(address)) failures.dangling_address.push({ rfp_id: req.id, address });
 }
 
 export function buildReport({ requirements, xref, proof, addressCheck }) {

@@ -1,6 +1,6 @@
 import { a, badge, tierLabel, clauseLink, h, linkStatus, page, paths, reqText, stateBadge, waiverHtml } from "./layout.mjs";
 import { plainText } from "./docs.mjs";
-import { refHead } from "./ref-ui.mjs";
+import { refHead } from "../../../../shared/knowledge/ref-ui.mjs";
 
 const DEPTH = 1;
 const EXCERPT = 420;

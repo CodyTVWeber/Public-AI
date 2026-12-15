@@ -4,7 +4,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { renderBrowse } from "../lib/web/browse.mjs";
 import { renderDefs } from "../lib/web/def-pages.mjs";
-import { REF_CSS, refCard, snippet, statusBadge } from "../lib/web/ref-ui.mjs";
+import { REF_CSS, refCard, snippet, statusBadge } from "../../../shared/knowledge/ref-ui.mjs";
 import { groupOf } from "../lib/web/def-model.mjs";
 import { EXAMPLES, SYNTHETIC_RFP, dissected, run, tempDir } from "./support.mjs";
 
@@ -39,13 +39,13 @@ test("def page shows canonical definition, every reference with deep links, and 
   const { read } = build();
   const w1 = read("def/W1.html");
   assert.match(w1, /<h1>Definition Reference · <code>W1<\/code><\/h1>/);
-  assert.match(w1, /rs-OK">OK</);
+  assert.match(w1, /refstate-OK">OK</);
   assert.match(w1, /1:N Definition Reference/);
   assert.match(w1, /href="\.\.\/defs\.html#def-W1"/);
   assert.match(w1, /<h2>Canonical Definition<\/h2>[\s\S]*href="\.\.\/contracts\/a\.html#s9"[\s\S]*Written findings chunk/);
   assert.match(w1, /Referenced In \(1 place\)[\s\S]*href="\.\.\/contracts\/b\.html#s9"[\s\S]*<mark>W1<\/mark>/);
-  assert.match(read("def/Q1.html"), /rs-DUPLICATE">DUPLICATE<[\s\S]*2 competing canonical definitions/);
-  assert.match(read("def/Z9.html"), /rs-DANGLING">DANGLING<[\s\S]*no canonical definition was found/);
+  assert.match(read("def/Q1.html"), /refstate-DUPLICATE">DUPLICATE<[\s\S]*2 competing canonical definitions/);
+  assert.match(read("def/Z9.html"), /refstate-DANGLING">DANGLING<[\s\S]*no canonical definition was found/);
   assert.match(read("def/U1.html"), /Referenced In \(0 places\)[\s\S]*defined but never referenced/);
 });
 
@@ -59,10 +59,10 @@ test("nav and index link both referencing systems", () => {
 });
 
 test("both browsers reuse the shared referencing renderer", () => {
-  const card = refCard({ anchor: "x-1", cls: "rs-ok", data: { status: "ok" }, search: "X1 Text", href: "def/X1.html", id: "X1", label: "", badges: statusBadge("OK"), text: "t", rows: [["Defined in", "a"]] });
-  assert.match(card, /^<article class="bi rs-ok" id="x-1" data-status="ok" data-text="x1 text">/);
+  const card = refCard({ anchor: "x-1", cls: "refstate-ok", data: { status: "ok" }, search: "X1 Text", href: "def/X1.html", id: "X1", label: "", badges: statusBadge("OK"), text: "t", rows: [["Defined in", "a"]] });
+  assert.match(card, /^<article class="bi refstate-ok" id="x-1" data-status="ok" data-text="x1 text">/);
   assert.match(snippet("- W1: a W10 b W1", "W1"), /^<mark>W1<\/mark>: a W10 b <mark>W1<\/mark>$/);
-  assert.ok(REF_CSS.includes(".rs-DUPLICATE"));
+  assert.ok(REF_CSS.includes(".refstate-DUPLICATE"));
   const model = { docs: [], items: [], marker: "c", defs: { items: [], summary: { total: 0, ok: 0, dangling: 0, duplicate: 0 } } };
   for (const html of [renderBrowse(model), renderDefs(model)]) assert.match(html, /<div class="browse-tools"><input id="bq"[\s\S]*Showing <span id="bn">0<\/span>/);
   assert.deepEqual(["W1", "C2-9", "c1-01", "C1 §2.1", "Exhibit A item 7"].map(groupOf), ["W", "C2", "c1", "C1 §", "Exhibit A"]);

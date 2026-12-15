@@ -1,7 +1,7 @@
 import { MARKER_CSS } from "./markers.mjs";
 import { SKIN_CSS } from "./skins.mjs";
 import { COMPANION_CSS } from "./companion.mjs";
-import { REF_CSS } from "./ref-ui.mjs";
+import { REF_CSS } from "../../../../shared/knowledge/ref-ui.mjs";
 
 const DARK = `@media (prefers-color-scheme:dark){:root{--fg:#e6eaf0;--muted:#9aa6b6;--bg:#12161c;--card:#1a2029;--line:#2c3542;--hardbg:#3a1714;--hard:#ff8a80;--softbg:#3a3010;--soft:#ffd666;--okbg:#10301f;--ok:#6fe0a5;--link:#8ab4ff}}\n`;
 export const CSS = `:root{--fg:#1d2430;--muted:#5d6b7e;--bg:#fbfcfd;--card:#fff;--line:#dde3ea;--hard:#b42318;--hardbg:#fdecea;--soft:#7a5a00;--softbg:#fff6d6;--ok:#067647;--okbg:#e7f6ee;--link:#1f5fbf}
@@ -56,5 +56,6 @@ body.skin-legal.rfp-page{background:#e9e7e2;color:#000}body.skin-legal.rfp-page 
 .quiet-link{margin:2.4rem 0 0;color:var(--muted);font-size:.85em}.quiet-link a{color:var(--muted)}
 
 `;
-export const FULL_CSS = CSS + MARKER_CSS + "\n" + SKIN_CSS + "\n" + COMPANION_CSS + "\n" + REF_CSS;
+const REQUIREMENT_REF_CSS = ".bi.tier-hard{border-left:3px solid var(--hard)}.bi.tier-soft{border-left:3px solid var(--line)}.bi-row a.cite{color:var(--hard)}.bi-row a.met{color:var(--ok)}.bi-row a.open{color:var(--hard)}";
+export const FULL_CSS = CSS + MARKER_CSS + "\n" + SKIN_CSS + "\n" + COMPANION_CSS + "\n" + REF_CSS + "\n" + REQUIREMENT_REF_CSS;
 export const siteCss = (theme) => (theme ? FULL_CSS.replace(DARK, "") : FULL_CSS);

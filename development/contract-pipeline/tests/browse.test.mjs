@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { BROWSE_SCRIPT } from "../lib/web/browse-script.mjs";
+import { BROWSE_SCRIPT } from "../../../shared/knowledge/browse-script.mjs";
 import { EXAMPLES, SYNTHETIC_RFP, dissected, run, tempDir } from "./support.mjs";
 
 function build() {

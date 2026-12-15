@@ -1,0 +1,32 @@
+# Knowledge kit
+
+Generic reference system. Zero dependencies, plain Node ESM: copy this folder into any repo. Rule: [knowledge-model](../knowledge-model.md). Domain words live only in the consumer.
+
+| File | Role |
+|---|---|
+| `kinds.mjs` | `createKinds()`: register reference kinds, each with a cardinality (`1:1`, `1:N`, `M:N`); `check` and `summarize` nodes `{id, anchors[], members[]}` to OK, DANGLING, DUPLICATE |
+| `definitions.mjs` | One canonical anchor, many mentions: `createDefinitionIndex()`, `collectDocs`, `definitionRows`, `formatRow`, `noteOf` |
+| `id-patterns.mjs` | `createIdPatterns(idSource)`: mention and definition-line regexes plus `idsIn` (range expansion) from one id shape |
+| `mapping.mjs` | M:N mapping with per-link status and commentary: `mappingState`, `linkProblems`, `mappingErrors`, `mappingNodes` |
+| `ref-ui.mjs`, `browse-script.mjs`, `html.mjs` | Click-through views: cards, filter pills, search, detail head, back-link locations |
+| `site-check.mjs` | Broken link and missing back-link check over generated HTML (`checkSite(root, {layerOf})`) |
+| `check.mjs` | CLI: `check.mjs nodes model.json`, `check.mjs links site-dir --layers a,b` (`--help`) |
+
+## Register kinds
+
+```js
+import { createKinds } from "./kinds.mjs";
+const kinds = createKinds();
+kinds.define("systems", { title: "System References", cardinality: "1:N" });
+kinds.define("flow-edges", { title: "Flow Edge References", cardinality: "M:N" });
+kinds.check("systems", [{ id: "billing", anchors: ["systems.md"], members: ["checkout", "refund"] }]);
+```
+
+- Anchor = where the id is defined; member = a mention. `1:N` and `1:1` allow one anchor; `1:1` allows one member
+- `needsUse: false` on a node exempts an unused anchor (a waiver)
+- Feed nodes from `createDefinitionIndex().nodes(...)` (text extraction or declared ids) or `mappingNodes(...)` (link entries)
+- Two shapes ship: definition (one anchor, many mentions) and mapping (many to many, per-link status and commentary); any kind can use either
+
+## Tests
+
+`node --test shared/knowledge/tests/*.test.mjs`. Examples there use planning docs (systems, flows, edges, tickets).

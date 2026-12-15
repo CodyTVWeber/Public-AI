@@ -48,7 +48,7 @@
 - `examples/` holds synthetic data only. A grep for client names across the repo returns nothing.
 
 ## Reference systems
-- One framework `lib/relations.mjs`: typed relations (`RELATION_TYPES` registry, `defineRelation`, `checkRelation`, `summarizeRelation`); one source, swappable skins; new type = register + feed nodes `{id, anchors[], members[]}`.
+- One framework, the generic kit `shared/knowledge/` (`createKinds`); `lib/relations.mjs` registers the two kinds and keeps `defineRelation`, `checkRelation`, `summarizeRelation` as thin names; new kind = register + feed nodes `{id, anchors[], members[]}`.
 - Requirements References = MANY-TO-MANY (M:N): 1 requirement → many clauses AND 1 clause → many requirements. Data `xref.json`; gate `verify.mjs` (hard-tier); UI `browse.html`/`matrix.html`/`xref/*.html`; report `relations.requirements`.
 - Definition References = ONE-TO-MANY (1:N): 1 canonical definition → many references; never M:N. Data = doc text (`lib/refs.mjs`); gate `verify.mjs --refs`.
 - ID statuses: OK · DANGLING (used w/o definition, or defined label never used) · DUPLICATE (>1 canonical definition: heading address or list definition `- D1:`; table rows, parenthetical labels, RFP numbered items are secondary, may repeat).

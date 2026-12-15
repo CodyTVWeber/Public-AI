@@ -4,7 +4,8 @@ import { parseArgs } from "node:util";
 import { EXIT, die, loadJson, requireRequirements, writeJson, writeText } from "../lib/common.mjs";
 import { exitWithHelp, parseCli, requireOptions } from "../lib/cli.mjs";
 import { buildReport, knownAddresses, prove, renderCoverage } from "../lib/prove.mjs";
-import { formatRow, scanRefs } from "../lib/refs.mjs";
+import { formatRow } from "../../../shared/knowledge/definitions.mjs";
+import { scanRefs } from "../lib/refs.mjs";
 import { relationType, requirementNodes, summarizeRelation } from "../lib/relations.mjs";
 
 const HELP = `usage: verify.mjs REQUIREMENTS.json XREF.json --out DIR [--addresses ADDRESSES.json]

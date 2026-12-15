@@ -1,7 +1,7 @@
 import { a, h, page, paths, tierLabel } from "./layout.mjs";
 import { clauseGloss, refId, requirementGloss } from "./labels.mjs";
 import { stateKind } from "./model.mjs";
-import { pills, refBrowser, refCard } from "./ref-ui.mjs";
+import { pills, refBrowser, refCard } from "../../../../shared/knowledge/ref-ui.mjs";
 
 const gloss = (text) => (text ? " · " + h(text) : "");
 

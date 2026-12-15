@@ -1,4 +1,4 @@
-import { escapeHtml as h } from "../html.mjs";
+import { escapeHtml as h } from "./html.mjs";
 import { BROWSE_SCRIPT } from "./browse-script.mjs";
 
 export const REF_CSS = [
@@ -6,20 +6,19 @@ export const REF_CSS = [
   ".browse-tools input{width:100%;max-width:34rem;padding:.45rem .6rem;border:1px solid var(--line);border-radius:.4rem;font:inherit;background:var(--card);color:var(--fg)}",
   ".browse-tools .filters{margin:.4rem 0 0}.browse-tools .count{font-weight:700;margin-left:.4rem}",
   ".bi{background:var(--card);border:1px solid var(--line);border-radius:.5rem;padding:.65rem .85rem;margin:.6rem 0;scroll-margin-top:9rem}",
-  ".bi.tier-hard{border-left:3px solid var(--hard)}.bi.tier-soft{border-left:3px solid var(--line)}",
-  ".bi.rs-ok{border-left:3px solid var(--ok)}.bi.rs-dangling{border-left:3px solid var(--hard)}.bi.rs-duplicate{border-left:3px solid #b45309}",
+  ".bi.refstate-ok{border-left:3px solid var(--ok)}.bi.refstate-dangling{border-left:3px solid var(--hard)}.bi.refstate-duplicate{border-left:3px solid #b45309}",
   ".bi-head{display:flex;flex-wrap:wrap;gap:.2rem .7rem;align-items:baseline}.bi-head code{font-weight:700}.bi-label{font-weight:700}",
   ".bi-text{margin:.35rem 0;line-height:1.45}.bi-row{margin:.2rem 0;font-size:.9em}.bi-row b{color:var(--muted);font-weight:600;margin-right:.35rem}",
-  ".bi-row a{margin-right:.7rem;white-space:nowrap}.bi-row a.cite{color:var(--hard)}.bi-row a.met{color:var(--ok)}.bi-row a.open{color:var(--hard)}",
+  ".bi-row a{margin-right:.7rem;white-space:nowrap}",
   ".bi[hidden]{display:none!important}",
-  ".rs{display:inline-block;font-size:.75em;font-weight:700;letter-spacing:.03em;padding:.1rem .45rem;border-radius:.3rem;border:1px solid currentColor}",
-  ".rs-OK{color:var(--ok)}.rs-DANGLING{color:var(--hard)}.rs-DUPLICATE{color:#b45309}.ref-card{font-size:.85em;color:var(--muted)}",
+  ".refstate{display:inline-block;font-size:.75em;font-weight:700;letter-spacing:.03em;padding:.1rem .45rem;border-radius:.3rem;border:1px solid currentColor}",
+  ".refstate-OK{color:var(--ok)}.refstate-DANGLING{color:var(--hard)}.refstate-DUPLICATE{color:#b45309}.ref-card{font-size:.85em;color:var(--muted)}",
   ".ref-loc{background:var(--card);border:1px solid var(--line);border-radius:.5rem;padding:.55rem .85rem;margin:.55rem 0}.ref-loc p{margin:.15rem 0}",
   ".ref-loc blockquote{margin:.35rem 0 0;line-height:1.45}.ref-loc mark{background:#fde68a;color:inherit;padding:0 .1em;border-radius:.15rem}",
   ".ref-note{border-left:3px solid var(--hard);padding:.4rem .8rem;background:var(--card)}",
 ].join("\n");
 
-export const statusBadge = (status) => '<span class="rs rs-' + h(status) + '">' + h(status) + "</span>";
+export const statusBadge = (status) => '<span class="refstate refstate-' + h(status) + '">' + h(status) + "</span>";
 
 export function pills(group, options, allLabel) {
   return [["all", allLabel], ...options].map(([v, t], i) => '<button type="button" data-group="' + h(group) + '" data-filter="' + h(v) + '"' + (i ? "" : ' class="on"') + ">" + h(t) + "</button>").join("");

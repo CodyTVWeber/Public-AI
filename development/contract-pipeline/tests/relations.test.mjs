@@ -22,7 +22,7 @@ test("registry holds requirements as M:N and definitions as 1:N", () => {
   assert.equal(relationType("requirements").title, "Requirements References");
   assert.equal(relationType("definitions").cardinality, "1:N");
   assert.equal(relationType("definitions").title, "Definition References");
-  assert.throws(() => relationType("nope"), /unknown relation/);
+  assert.throws(() => relationType("nope"), /unknown kind/);
 });
 
 test("defineRelation adds a swappable type and rejects bad input", () => {
