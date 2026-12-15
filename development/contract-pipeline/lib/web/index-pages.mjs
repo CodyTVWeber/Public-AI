@@ -1,3 +1,4 @@
+import { statTiles } from "../../../../shared/knowledge/overview.mjs";
 import { a, badge, clauseLink, h, page, paths, scoreText, stateBadge } from "./layout.mjs";
 import { sectionCounts, stateKind } from "./model.mjs";
 import { plainText } from "./docs.mjs";
@@ -45,10 +46,10 @@ function summary(model) {
   const linked = model.items.filter((i) => i.state === "linked").length;
   const waived = model.items.filter((i) => stateKind(i.state) === "waived").length;
   const warnings = (r.warnings ?? []).map((w) => '<p class="warning">' + h(w.replace(/^WARNING:\s*/i, "")) + "</p>").join("");
-  const stats = [["Total requirements", s.requirements], ["Hard requirements", s.hard], ["Soft requirements", s.soft], ["linked", linked], ["waived", waived], ["links", s.links], ["Soft requirement score", h(r.soft?.display ?? "n/a")]];
+  const stats = [["Total requirements", s.requirements], ["Hard requirements", s.hard], ["Soft requirements", s.soft], ["linked", linked], ["waived", waived], ["links", s.links], ["Soft requirement score", r.soft?.display ?? "n/a"]].map(([label, value]) => ({ label, value }));
   return [
     "<h1>Requirements References Matrix " + verdict + "</h1>",
-    '<div class="stats">' + stats.map(([label, value]) => '<div class="stat"><b>' + value + "</b><span>" + h(label) + "</span></div>").join("") + "</div>",
+    statTiles(stats),
     warnings,
     '<p class="muted">Pass 1 failures: ' + h(JSON.stringify(s.failures)) + "</p>",
     "<details><summary>Coverage by RFP section</summary>" + sectionTable(model) + "</details>",

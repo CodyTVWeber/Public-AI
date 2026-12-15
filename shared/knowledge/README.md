@@ -9,6 +9,7 @@ Generic reference system. Zero dependencies, plain Node ESM: copy this folder in
 | `id-patterns.mjs` | `createIdPatterns(idSource)`: mention and definition-line regexes plus `idsIn` (range expansion) from one id shape |
 | `mapping.mjs` | M:N mapping with per-link status and commentary: `mappingState`, `linkProblems`, `mappingErrors`, `mappingNodes` |
 | `ref-ui.mjs`, `browse-script.mjs`, `html.mjs` | Click-through views: cards, filter pills, search, detail head, back-link locations |
+| `theme.mjs`, `overview.mjs` | Shared look: colour tokens with dark mode, nav, badges, cards, filters, tables, print (`THEME_CSS`); stat tiles, entry cards, and a coverage matrix whose cells are chips linking to entities (`matrixTable`) |
 | `site-check.mjs` | Broken link and missing back-link check over generated HTML (`checkSite(root, {layerOf})`) |
 | `check.mjs` | CLI: `check.mjs nodes model.json`, `check.mjs links site-dir --layers a,b` (`--help`) |
 

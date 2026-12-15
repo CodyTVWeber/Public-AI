@@ -1,5 +1,6 @@
 import { a, h, page, paths } from "./layout.mjs";
 import { groupKey } from "./def-model.mjs";
+import { statTiles } from "../../../../shared/knowledge/overview.mjs";
 import { pills, refBrowser, refCard, refHead, refLocation, snippet, statusBadge } from "../../../../shared/knowledge/ref-ui.mjs";
 
 const DEPTH = 1;
@@ -22,11 +23,11 @@ function defCard(item) {
 export function renderDefs(model) {
   const { items, summary } = model.defs;
   const groups = [...new Set(items.map((i) => i.group))].sort((x, y) => x.localeCompare(y, "en", { numeric: true }));
-  const stats = [["Definitions", summary.total], ["OK", summary.ok], ["DANGLING", summary.dangling], ["DUPLICATE", summary.duplicate]];
+  const stats = [{ label: "Definitions", value: summary.total }, { label: "OK", value: summary.ok }, { label: "DANGLING", value: summary.dangling }, { label: "DUPLICATE", value: summary.duplicate }];
   const body = refBrowser({
     title: "Definition References Browser",
     intro: "Every defined ID (1:N): one canonical definition and every place it is referenced. Requirements live in the Requirements References Browser.",
-    lead: '<div class="stats">' + stats.map(([label, value]) => '<div class="stat"><b>' + value + "</b><span>" + h(label) + "</span></div>").join("") + "</div>",
+    lead: statTiles(stats),
     placeholder: "Search ID, definition text or document",
     groups: [pills("status", [["ok", "OK"], ["dangling", "DANGLING"], ["duplicate", "DUPLICATE"]], "All statuses"), pills("group", groups.map((g) => [groupKey(g), g]), "All groups")],
     cards: items.map(defCard),
