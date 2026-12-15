@@ -1,11 +1,11 @@
-export const COL_WIDTH = 230;
+export const COL_WIDTH = 250;
 export const ROW_HEIGHT = 140;
 export const MARGIN_X = 90;
 export const TOP = 60;
 const BOTTOM_PAD = 34;
 const CLEARANCE = 12;
 const ARROW_GAP = 3;
-const PAIR_SHIFT = 9;
+const PARALLEL_GAP = 18;
 const PUSH = 0.8;
 const HALF = {
   actor: [22, 34],
@@ -16,12 +16,12 @@ const HALF = {
 
 export function layoutFlow(flow) {
   const layers = assignLayers(flow);
-  const rows = assignRows(flow.nodes, layers);
+  const rows = assignRows(flow, layers);
   const maxRows = Math.max(...rows.counts);
   const placed = flow.nodes.map((node, i) => ({
     ...node,
     cx: MARGIN_X + layers[i] * COL_WIDTH,
-    cy: ((maxRows - rows.counts[layers[i]]) / 2 + rows.index[i]) * ROW_HEIGHT,
+    cy: (rows.pos[i] + (maxRows - 1) / 2) * ROW_HEIGHT,
   }));
   clearCrossings(placed, flow.edges);
   const top = Math.min(...placed.map((n) => n.cy - HALF[n.kind][1]));
@@ -62,45 +62,96 @@ function radiusOf(node) {
   return Math.max(...HALF[node.kind]);
 }
 
-function assignLayers(flow) {
+export function assignLayers(flow) {
   const layer = new Map([[flow.edges[0].from, 0]]);
-  let changed = true;
-  for (let pass = 0; changed && pass < flow.nodes.length; pass++) {
+  spread(flow.edges, layer);
+  for (let next = unplaced(flow, layer); next; next = unplaced(flow, layer)) {
+    const target = flow.edges.find((e) => e.from === next.id && layer.has(e.to));
+    layer.set(next.id, target ? layer.get(target.to) - 1 : 0);
+    spread(flow.edges, layer);
+  }
+  const minLayer = Math.min(...layer.values());
+  return flow.nodes.map((n) => layer.get(n.id) - minLayer);
+}
+
+function unplaced(flow, layer) {
+  const rest = flow.nodes.filter((n) => !layer.has(n.id));
+  return rest.find((n) => flow.edges.some((e) => e.from === n.id && layer.has(e.to))) ?? rest[0];
+}
+
+function spread(edges, layer) {
+  for (let changed = true; changed; ) {
     changed = false;
-    for (const { from, to } of flow.edges) {
+    for (const { from, to } of edges) {
       if (layer.has(from) && !layer.has(to)) {
         layer.set(to, layer.get(from) + 1);
         changed = true;
       }
     }
   }
-  const minLayer = Math.min(...layer.values());
-  return flow.nodes.map((n) => (layer.get(n.id) ?? minLayer) - minLayer);
 }
 
-function assignRows(nodes, layers) {
+function assignRows(flow, layers) {
   const counts = Array(Math.max(...layers) + 1).fill(0);
-  const index = layers.map((layer) => counts[layer]++);
-  return { counts, index };
+  layers.forEach((layer) => counts[layer]++);
+  const pos = layers.map(() => 0);
+  const indexOf = new Map(flow.nodes.map((n, i) => [n.id, i]));
+  counts.forEach((count, layer) => {
+    const group = layers.flatMap((l, i) => (l === layer ? [i] : []));
+    const earlier = (i) => earlierNeighbors(flow.edges, flow.nodes[i].id, indexOf).filter((j) => layers[j] < layer);
+    const ordered = group.map((i, rank) => ({ i, rank, k: meanPos(earlier(i), pos) })).sort((a, b) => (a.k ?? a.rank) - (b.k ?? b.rank) || a.rank - b.rank);
+    ordered.forEach(({ i }, row) => (pos[i] = row - (count - 1) / 2));
+  });
+  return { counts, pos };
+}
+
+function earlierNeighbors(edges, id, indexOf) {
+  const others = edges.flatMap((e) => (e.from === id ? [e.to] : e.to === id ? [e.from] : []));
+  return others.map((other) => indexOf.get(other));
+}
+
+function meanPos(near, pos) {
+  if (near.length === 0) return null;
+  return near.reduce((sum, j) => sum + pos[j], 0) / near.length;
+}
+
+export function columnsOf(flow) {
+  return Math.max(...assignLayers(flow)) + 1;
+}
+
+export function widestColumn(flow) {
+  const counts = new Map();
+  for (const layer of assignLayers(flow)) counts.set(layer, (counts.get(layer) ?? 0) + 1);
+  return Math.max(...counts.values());
 }
 
 function placeEdges(edges, nodes) {
-  const context = {
-    byId: new Map(nodes.map((n) => [n.id, n])),
-    pairs: new Set(edges.map((e) => `${e.from}>${e.to}`)),
-  };
-  return edges.map((edge, i) => lineFor({ ...edge, step: i + 1 }, context));
+  const byId = new Map(nodes.map((n) => [n.id, n]));
+  const shifts = parallelShifts(edges);
+  return edges.map((edge, i) => lineFor({ ...edge, step: i + 1 }, byId, shifts[i]));
 }
 
-function lineFor(edge, { byId, pairs }) {
+function parallelShifts(edges) {
+  const groups = new Map();
+  edges.forEach((edge, i) => {
+    const key = [edge.from, edge.to].sort().join(">");
+    groups.set(key, [...(groups.get(key) ?? []), i]);
+  });
+  const shifts = edges.map(() => 0);
+  for (const members of groups.values()) {
+    const ordered = [...members].sort((x, y) => Number(edges[x].from > edges[x].to) - Number(edges[y].from > edges[y].to) || x - y);
+    ordered.forEach((edgeIndex, k) => (shifts[edgeIndex] = ((ordered.length - 1) / 2 - k) * PARALLEL_GAP));
+  }
+  return shifts;
+}
+
+function lineFor(edge, byId, shift) {
   const a = byId.get(edge.from);
   const b = byId.get(edge.to);
   const dist = Math.hypot(b.cx - a.cx, b.cy - a.cy);
   const ux = (b.cx - a.cx) / dist;
   const uy = (b.cy - a.cy) / dist;
   const perp = upwardPerp(ux, uy);
-  const paired = pairs.has(`${edge.to}>${edge.from}`);
-  const shift = paired ? (edge.from < edge.to ? PAIR_SHIFT : -PAIR_SHIFT) : 0;
   const start = clipDistance(a, ux, uy) + ARROW_GAP;
   const end = dist - clipDistance(b, -ux, -uy) - ARROW_GAP;
   return {
@@ -111,7 +162,7 @@ function lineFor(edge, { byId, pairs }) {
     y2: a.cy + uy * end + perp.y * shift,
     perp,
     shift,
-    paired,
+    paired: shift !== 0,
   };
 }
 

@@ -1,7 +1,11 @@
+import { columnsOf, widestColumn } from "./flow-diagram_layout.mjs";
+
 export const KINDS = ["actor", "service", "db", "saas"];
 export const DEFAULT_MAX_NODES = 7;
+export const MAX_PER_COLUMN = 3;
+export const EXTRA_NODES = 5;
 const MAX_NODE_LABEL = 28;
-const MAX_EDGE_LABEL = 24;
+const MAX_EDGE_LABEL = 48;
 
 export function validateSpec(spec, maxNodes = DEFAULT_MAX_NODES) {
   const errors = [];
@@ -24,10 +28,36 @@ function flowErrors(flow, name, maxNodes) {
   const edges = flow.edges ?? [];
   const errors = [];
   if (nodes.length === 0 || edges.length === 0) errors.push(`${name}: needs nodes and edges`);
-  if (nodes.length > maxNodes) errors.push(`${name}: ${nodes.length} nodes, max ${maxNodes}; split into more flows`);
   errors.push(...nodeErrors(nodes, name));
   errors.push(...edgeErrors(edges, new Set(nodes.map((n) => n.id)), name));
   errors.push(...orphanErrors(nodes, edges, name));
+  errors.push(...textErrors(flow, name));
+  if (errors.length === 0) errors.push(...sizeErrors(flow, name, maxNodes));
+  return errors;
+}
+
+function sizeErrors(flow, name, maxNodes) {
+  const columns = columnsOf(flow);
+  const widest = widestColumn(flow);
+  const total = flow.nodes.length;
+  const errors = [];
+  if (columns > maxNodes) errors.push(`${name}: ${columns} columns, max ${maxNodes}; split into more flows`);
+  if (widest > MAX_PER_COLUMN) errors.push(`${name}: ${widest} nodes stacked in one column, max ${MAX_PER_COLUMN}; split into more flows`);
+  if (total > maxNodes + EXTRA_NODES) errors.push(`${name}: ${total} nodes, max ${maxNodes + EXTRA_NODES}; split into more flows`);
+  return errors;
+}
+
+function textErrors(flow, name) {
+  const errors = [];
+  for (const field of ["title", "description"]) {
+    if (flow[field] !== undefined && typeof flow[field] !== "string") errors.push(`${name}: ${field} must be a string`);
+  }
+  if (flow.notes !== undefined && !(Array.isArray(flow.notes) && flow.notes.every((n) => typeof n === "string"))) {
+    errors.push(`${name}: notes must be an array of strings`);
+  }
+  (flow.edges ?? []).forEach((edge, i) => {
+    if (edge.note !== undefined && typeof edge.note !== "string") errors.push(`${name}: edge ${i + 1} note must be a string`);
+  });
   return errors;
 }
 

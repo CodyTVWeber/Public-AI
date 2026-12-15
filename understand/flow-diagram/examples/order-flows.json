@@ -4,6 +4,8 @@
     {
       "id": "place-order",
       "title": "1. Place an order",
+      "description": "The customer pays at checkout; the order is saved only after payment is confirmed.",
+      "notes": ["The payment provider retries a failed confirmation for 24 hours."],
       "nodes": [
         { "id": "cust", "kind": "actor", "label": "Customer" },
         { "id": "shop", "kind": "service", "label": "Storefront" },
@@ -12,7 +14,7 @@
       ],
       "edges": [
         { "from": "cust", "to": "shop", "label": "submit cart" },
-        { "from": "shop", "to": "pay", "label": "charge" },
+        { "from": "shop", "to": "pay", "label": "charge", "note": "Card is charged once per order." },
         { "from": "pay", "to": "shop", "label": "confirm" },
         { "from": "shop", "to": "orders", "label": "save order" }
       ]

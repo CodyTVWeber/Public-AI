@@ -1,14 +1,18 @@
 #!/usr/bin/env node
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { validateSpec, DEFAULT_MAX_NODES } from "./flow-diagram_spec.mjs";
+import { validateSpec, DEFAULT_MAX_NODES, MAX_PER_COLUMN, EXTRA_NODES } from "./flow-diagram_spec.mjs";
 import { renderFlow, renderHtml } from "./flow-diagram_svg.mjs";
 
 const USAGE = `usage: flow-diagram.mjs SPEC.json [--out DIR] [--max-nodes N]
 Writes DIR/<flow id>.svg per flow and DIR/index.html with all flows (default DIR: .).
-Spec: {"title", "flows":[{"id","title","nodes":[{"id","kind","label"}],"edges":[{"from","to","label","manual","gap"}]}]}
+Spec: {"title", "flows":[{"id","title","description","notes":["footnote"],
+  "nodes":[{"id","kind","label"}],
+  "edges":[{"from","to","label","note","manual","gap"}]}]}
 kind: actor | service | db | saas. Steps number by edge order. manual: orange dashed. gap: red GAP tag.
-Max ${DEFAULT_MAX_NODES} nodes per flow by default; split a larger flow by phase.`;
+description, notes, and edge note are optional; index.html shows them with a numbered step list.
+Layout: roots may branch into rows. Edge labels wrap at 22 chars (max 48). Parallel edges between a pair draw offset.
+Size caps per flow: max ${DEFAULT_MAX_NODES} columns (N), max ${MAX_PER_COLUMN} nodes per column, max N+${EXTRA_NODES} nodes. Split a larger flow by phase.`;
 
 function main() {
   const args = process.argv.slice(2);

@@ -10,6 +10,12 @@ const LINE_HEIGHT = 15;
 const TEXT_BASELINE = 4;
 const ACTOR_LABEL_DROP = 50;
 const DASH = "6 4";
+const EDGE_WRAP = 22;
+const EDGE_LINE = 14;
+const CHAR_WIDTH = 6.3;
+const LABEL_OFFSET = 12;
+const TAG_HEIGHT = 16;
+const LABEL_POSITIONS = [0.5, 0.3, 0.7];
 
 export function renderFlow(flow) {
   const laid = layoutFlow(flow);
@@ -17,17 +23,38 @@ export function renderFlow(flow) {
   const height = laid.height + LEGEND_HEIGHT;
   const body = [
     `<text x="24" y="32" font-family="${FONT}" font-size="18" font-weight="bold" fill="${INK}">${escapeXml(flow.title ?? flow.id)}</text>`,
-    ...laid.edges.map(edgeSvg),
+    ...edgesSvg(laid.edges),
     ...laid.nodes.map(nodeSvg),
     legendSvg(laid.height + 6),
   ];
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="${escapeXml(flow.title ?? flow.id)}">\n<rect width="100%" height="100%" fill="#ffffff"/>\n${defs()}\n${body.join("\n")}\n</svg>\n`;
 }
 
+const HTML_STYLE = `body{margin:24px;background:#ffffff;color:#000000;font-family:${FONT};line-height:1.45}h1{font-size:22px}nav ol{margin:0 0 28px;padding-left:22px}section{margin:0 0 36px;overflow-x:auto}.desc{max-width:940px;margin:0 0 8px}.steps,.notes{max-width:940px;margin:8px 0 0;font-size:14px}.notes{font-size:13px;color:#333333}.tag{font-size:11px;font-weight:bold;color:#ffffff;padding:1px 5px;border-radius:3px;background:${GAP}}.tag.manual{background:${MANUAL}}.note{color:#333333}a{color:#000000}`;
+
 export function renderHtml(spec, svgs) {
-  const sections = svgs.map((svg, i) => `<section>\n${svg}</section>`);
   const title = escapeXml(spec.title ?? "Flows");
-  return `<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<title>${title}</title>\n<style>body{margin:24px;background:#ffffff;color:#000000;font-family:${FONT}}h1{font-size:22px}section{margin:0 0 28px;overflow-x:auto}</style>\n</head>\n<body>\n<h1>${title}</h1>\n${sections.join("\n")}\n</body>\n</html>\n`;
+  const toc = spec.flows.length > 1 ? `<nav><ol>\n${spec.flows.map(tocItem).join("\n")}\n</ol></nav>\n` : "";
+  const sections = spec.flows.map((flow, i) => sectionHtml(flow, svgs[i]));
+  return `<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<title>${title}</title>\n<style>${HTML_STYLE}</style>\n</head>\n<body>\n<h1>${title}</h1>\n${toc}${sections.join("\n")}\n</body>\n</html>\n`;
+}
+
+function tocItem(flow) {
+  return `<li><a href="#${escapeXml(flow.id)}">${escapeXml(flow.title ?? flow.id)}</a></li>`;
+}
+
+function sectionHtml(flow, svg) {
+  const desc = flow.description ? `<p class="desc">${escapeXml(flow.description)}</p>\n` : "";
+  const steps = `<ol class="steps">\n${flow.edges.map((edge) => stepHtml(flow, edge)).join("\n")}\n</ol>\n`;
+  const notes = flow.notes?.length ? `<ul class="notes">\n${flow.notes.map((n) => `<li>${escapeXml(n)}</li>`).join("\n")}\n</ul>\n` : "";
+  return `<section id="${escapeXml(flow.id)}">\n${desc}${svg}${steps}${notes}</section>`;
+}
+
+function stepHtml(flow, edge) {
+  const name = (id) => escapeXml(flow.nodes.find((n) => n.id === id).label);
+  const tags = `${edge.manual ? ' <span class="tag manual">MANUAL</span>' : ""}${edge.gap ? ' <span class="tag">GAP</span>' : ""}`;
+  const note = edge.note ? ` <span class="note">${escapeXml(edge.note)}</span>` : "";
+  return `<li>${name(edge.from)} &rarr; ${name(edge.to)}: ${escapeXml(edge.label)}${tags}${note}</li>`;
 }
 
 export function escapeXml(text) {
@@ -57,22 +84,65 @@ function defs() {
   return `<defs>${head("arrow", INK)}${head("arrow-manual", MANUAL)}</defs>`;
 }
 
-function edgeSvg(edge) {
+function edgesSvg(edges) {
+  const placed = [];
+  const spots = new Map();
+  const constrained = [...edges].sort((a, b) => Number(b.paired) - Number(a.paired));
+  for (const edge of constrained) spots.set(edge, chooseSpot(edge, wrap(edge.label, EDGE_WRAP), placed));
+  return edges.map((edge) => edgeSvg(edge, spots.get(edge)));
+}
+
+function edgeSvg(edge, spot) {
   const color = edge.manual ? MANUAL : INK;
   const dash = edge.manual ? ` stroke-dasharray="${DASH}"` : "";
   const marker = edge.manual ? "arrow-manual" : "arrow";
   const line = `<line x1="${r(edge.x1)}" y1="${r(edge.y1)}" x2="${r(edge.x2)}" y2="${r(edge.y2)}" stroke="${color}" stroke-width="1.2"${dash} marker-end="url(#${marker})"/>`;
-  return `${line}\n${edgeLabelSvg(edge, color)}`;
+  return `${line}\n${edgeLabelSvg(edge, color, spot)}`;
 }
 
-function edgeLabelSvg(edge, color) {
-  const halfWidth = ((edge.label.length + 2) * 6.3) / 2;
-  const lift = 8 + halfWidth * Math.abs(edge.perp.x) + 8 * Math.abs(edge.perp.y) + Math.abs(edge.shift);
-  const side = edge.paired ? Math.sign(edge.shift) : 1;
-  const x = (edge.x1 + edge.x2) / 2 + edge.perp.x * lift * side;
-  const y = (edge.y1 + edge.y2) / 2 + edge.perp.y * lift * side;
-  const text = `<text x="${r(x)}" y="${r(y + 4)}" text-anchor="middle" font-family="${FONT}" font-size="12" fill="${color === MANUAL ? "#a85a00" : INK}" stroke="#ffffff" stroke-width="4" paint-order="stroke"><tspan font-weight="bold">${edge.step}</tspan> ${escapeXml(edge.label)}</text>`;
-  return edge.gap ? `${text}\n${gapTag(x, y + 10)}` : text;
+function labelSpot(edge, lines, { side, t }) {
+  const widest = Math.max(...lines.map((line) => line.length)) + 2;
+  const halfWidth = (widest * CHAR_WIDTH) / 2;
+  const halfHeight = (lines.length * EDGE_LINE) / 2 + (edge.gap ? TAG_HEIGHT / 2 + 1 : 0);
+  const lift = LABEL_OFFSET + halfWidth * Math.abs(edge.perp.x) + halfHeight * Math.abs(edge.perp.y) + Math.abs(edge.shift);
+  return {
+    side,
+    x: edge.x1 + (edge.x2 - edge.x1) * t + edge.perp.x * lift * side,
+    y: edge.y1 + (edge.y2 - edge.y1) * t + edge.perp.y * lift * side,
+    halfWidth,
+    halfHeight,
+  };
+}
+
+function overlaps(a, b) {
+  return Math.abs(a.x - b.x) < a.halfWidth + b.halfWidth && Math.abs(a.y - b.y) < a.halfHeight + b.halfHeight;
+}
+
+function chooseSpot(edge, lines, placed) {
+  const sides = edge.paired ? [Math.sign(edge.shift)] : [1, -1];
+  const spots = LABEL_POSITIONS.flatMap((t) => sides.map((side) => labelSpot(edge, lines, { side, t })));
+  if (edge.paired) spots.push(...LABEL_POSITIONS.map((t) => labelSpot(edge, lines, { side: -sides[0], t })));
+  const spot = spots.find((candidate) => !placed.some((other) => overlaps(candidate, other))) ?? spots[0];
+  placed.push(spot);
+  return spot;
+}
+
+function edgeLabelSvg(edge, color, spot) {
+  const lines = wrap(edge.label, EDGE_WRAP);
+  const { x, y, side } = spot;
+  const textHeight = (lines.length * EDGE_LINE) / 2;
+  const top = y - ((lines.length - 1) * EDGE_LINE) / 2 + 4;
+  const tspans = lines.map((line, i) => {
+    const step = i === 0 ? `<tspan font-weight="bold">${edge.step}</tspan> ` : "";
+    return `<tspan x="${r(x)}" y="${r(top + i * EDGE_LINE)}">${step}${escapeXml(line)}</tspan>`;
+  });
+  const text = `<text text-anchor="middle" font-family="${FONT}" font-size="12" fill="${color === MANUAL ? "#a85a00" : INK}" stroke="#ffffff" stroke-width="4" paint-order="stroke">${tspans.join("")}</text>`;
+  return edge.gap ? `${text}\n${gapTag(x, tagTop(y, textHeight, edge.perp.y * side))}` : text;
+}
+
+function tagTop(y, halfHeight, awayY) {
+  const reach = halfHeight + TAG_HEIGHT + 2;
+  return awayY < -0.5 ? y - reach : y + halfHeight + 2;
 }
 
 function gapTag(x, y) {

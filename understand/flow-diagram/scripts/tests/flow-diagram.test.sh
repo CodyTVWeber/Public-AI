@@ -44,6 +44,44 @@ msg="$(run big)"; assert_rc "8 nodes rejected" 1 $?
 assert_contains "split advice" "$msg" "split into more flows"
 msg="$(node "$gen" "$TMPROOT/big.json" --out "$TMPROOT/o-big2" --max-nodes 8 2>&1)"; assert_rc "max-nodes raises cap" 0 $?
 
+mk '{"flows":[{"id":"fan","nodes":[{"id":"a","kind":"service","label":"A"},{"id":"b","kind":"service","label":"B"},{"id":"c","kind":"service","label":"C"},{"id":"f","kind":"actor","label":"F"},{"id":"e","kind":"service","label":"E"},{"id":"g","kind":"db","label":"G"},{"id":"h","kind":"db","label":"H"},{"id":"i","kind":"saas","label":"I"}],"edges":[{"from":"a","to":"b","label":"x"},{"from":"a","to":"c","label":"x"},{"from":"b","to":"e","label":"x"},{"from":"c","to":"e","label":"x"},{"from":"f","to":"e","label":"x"},{"from":"e","to":"g","label":"x"},{"from":"e","to":"h","label":"x"},{"from":"h","to":"i","label":"x"}]}]}' fan
+msg="$(run fan)"; assert_rc "8 nodes in 5 columns with branches" 0 $?
+case "$(cat "$TMPROOT/o-fan/fan.svg")" in *NaN*) bad "NaN in branching layout" ;; *) ok ;; esac
+
+mk '{"flows":[{"id":"tall","nodes":[{"id":"a","kind":"service","label":"A"},{"id":"b","kind":"service","label":"B"},{"id":"c","kind":"service","label":"C"},{"id":"d","kind":"service","label":"D"},{"id":"e","kind":"service","label":"E"}],"edges":[{"from":"a","to":"b","label":"x"},{"from":"a","to":"c","label":"x"},{"from":"a","to":"d","label":"x"},{"from":"a","to":"e","label":"x"}]}]}' tall
+msg="$(run tall)"; assert_rc "4 nodes in one column rejected" 1 $?
+assert_contains "column cap named" "$msg" "stacked in one column"
+
+mk '{"flows":[{"id":"dup","nodes":[{"id":"a","kind":"service","label":"A"},{"id":"b","kind":"service","label":"B"}],"edges":[{"from":"a","to":"b","label":"first"},{"from":"a","to":"b","label":"second"}]}]}' dup
+msg="$(run dup)"; assert_rc "same-direction duplicate edges render" 0 $?
+assert_eq "duplicate edges plus legend arrow" 3 "$(grep -c "<line x1=\"[0-9.]*\" y1=\"[0-9.]*\" x2=\"[0-9.]*\" y2=\"[0-9.]*\" stroke=\"#000000\" stroke-width=\"1.2\" marker" "$TMPROOT/o-dup/dup.svg")"
+assert_eq "duplicate edges offset apart" 3 "$(grep -o 'y1="[0-9.]*"' "$TMPROOT/o-dup/dup.svg" | sort -u | grep -c y1)"
+
+mk '{"flows":[{"id":"long","nodes":[{"id":"a","kind":"service","label":"A"},{"id":"b","kind":"service","label":"B"}],"edges":[{"from":"a","to":"b","label":"submit the territory request form"}]}]}' long
+msg="$(run long)"; assert_rc "33-char edge label accepted" 0 $?
+assert_contains "label wraps first line" "$(cat "$TMPROOT/o-long/long.svg")" "submit the territory"
+assert_contains "label wraps second line" "$(cat "$TMPROOT/o-long/long.svg")" ">request form</tspan>"
+mk '{"flows":[{"id":"huge","nodes":[{"id":"a","kind":"service","label":"A"},{"id":"b","kind":"service","label":"B"}],"edges":[{"from":"a","to":"b","label":"0123456789012345678901234567890123456789012345678"}]}]}' huge
+msg="$(run huge)"; assert_rc "49-char edge label rejected" 1 $?
+
+mk '{"flows":[{"id":"txt","title":"T","description":"Why <this> flow","notes":["Footnote one","Footnote & two"],"nodes":[{"id":"a","kind":"service","label":"A"},{"id":"b","kind":"service","label":"B"}],"edges":[{"from":"a","to":"b","label":"go","note":"Edge note here","manual":true}]}]}' txt
+msg="$(run txt)"; assert_rc "description notes and edge note render" 0 $?
+page="$(cat "$TMPROOT/o-txt/index.html")"
+assert_contains "description in index" "$page" "Why &lt;this&gt; flow"
+assert_contains "footnote in index" "$page" "Footnote &amp; two"
+assert_contains "edge note in index" "$page" "Edge note here"
+assert_contains "numbered step list" "$page" '<ol class="steps">'
+assert_contains "manual tag in step list" "$page" ">MANUAL<"
+assert_not_contains "notes stay out of svg" "$(cat "$TMPROOT/o-txt/txt.svg")" "Edge note here"
+assert_not_contains "no toc for one flow" "$page" "<nav>"
+assert_contains "toc for many flows" "$html" "<nav>"
+
+mk '{"flows":[{"id":"badtxt","description":5,"notes":"x","nodes":[{"id":"a","kind":"service","label":"A"},{"id":"b","kind":"service","label":"B"}],"edges":[{"from":"a","to":"b","label":"go","note":7}]}]}' badtxt
+msg="$(run badtxt)"; assert_rc "wrong text types rejected" 1 $?
+assert_contains "description type named" "$msg" "description must be a string"
+assert_contains "notes type named" "$msg" "notes must be an array of strings"
+assert_contains "edge note type named" "$msg" "note must be a string"
+
 mk '{"flows":[{"id":"bad","nodes":[{"id":"a","kind":"robot","label":"A"},{"id":"b","kind":"db","label":"B"},{"id":"c","kind":"db","label":"C"}],"edges":[{"from":"a","to":"zzz","label":"x"}]}]}' bad
 msg="$(run bad)"; assert_rc "bad spec rejected" 1 $?
 assert_contains "kind named" "$msg" "kind must be one of"
