@@ -34,6 +34,8 @@ JSON, schema in `scripts/flow-diagram.mjs --help`; worked example `examples/orde
 | `edge.note` | optional string; shown beside its step in the numbered list in `index.html`, never in the SVG |
 | `edge.manual` | true → orange dashed arrow (a person does it) |
 | `edge.gap` | true → red `GAP` tag (nobody owns it, or it is missing) |
+| `node.ref`, `edge.ref` | optional string; wraps the shape in `<g data-ref="…">` so a host page can route clicks; an edge also gets an invisible wide hit line |
+| `node.href`, `edge.href` | optional string; wraps the shape in `<a href>` (SVG stays free of links when absent) |
 
 - Real names from the source (code, doc, ticket); never invent a step or a gap
 - Every node needs an edge; edges list in time order

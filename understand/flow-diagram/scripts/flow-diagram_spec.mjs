@@ -55,6 +55,13 @@ function textErrors(flow, name) {
   if (flow.notes !== undefined && !(Array.isArray(flow.notes) && flow.notes.every((n) => typeof n === "string"))) {
     errors.push(`${name}: notes must be an array of strings`);
   }
+  for (const [kind, items] of [["node", flow.nodes ?? []], ["edge", flow.edges ?? []]]) {
+    items.forEach((item, i) => {
+      for (const field of ["ref", "href"]) {
+        if (item[field] !== undefined && typeof item[field] !== "string") errors.push(`${name}: ${kind} ${i + 1} ${field} must be a string`);
+      }
+    });
+  }
   (flow.edges ?? []).forEach((edge, i) => {
     if (edge.note !== undefined && typeof edge.note !== "string") errors.push(`${name}: edge ${i + 1} note must be a string`);
   });

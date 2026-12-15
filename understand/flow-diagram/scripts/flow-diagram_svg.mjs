@@ -24,7 +24,7 @@ export function renderFlow(flow) {
   const body = [
     `<text x="24" y="32" font-family="${FONT}" font-size="18" font-weight="bold" fill="${INK}">${escapeXml(flow.title ?? flow.id)}</text>`,
     ...edgesSvg(laid.edges),
-    ...laid.nodes.map(nodeSvg),
+    ...laid.nodes.map((node) => linked(node, nodeSvg(node))),
     legendSvg(laid.height + 6),
   ];
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="${escapeXml(flow.title ?? flow.id)}">\n<rect width="100%" height="100%" fill="#ffffff"/>\n${defs()}\n${body.join("\n")}\n</svg>\n`;
@@ -92,12 +92,24 @@ function edgesSvg(edges) {
   return edges.map((edge) => edgeSvg(edge, spots.get(edge)));
 }
 
+function linked(item, inner) {
+  if (!item.ref && !item.href) return inner;
+  const ref = item.ref ? ` data-ref="${escapeXml(item.ref)}"` : "";
+  const group = `<g${ref}>\n${inner}\n</g>`;
+  return item.href ? `<a href="${escapeXml(item.href)}">${group}</a>` : group;
+}
+
+function hitLine(edge) {
+  if (!edge.ref && !edge.href) return "";
+  return `\n<line x1="${r(edge.x1)}" y1="${r(edge.y1)}" x2="${r(edge.x2)}" y2="${r(edge.y2)}" stroke="#ffffff" stroke-opacity="0" stroke-width="14" pointer-events="stroke"/>`;
+}
+
 function edgeSvg(edge, spot) {
   const color = edge.manual ? MANUAL : INK;
   const dash = edge.manual ? ` stroke-dasharray="${DASH}"` : "";
   const marker = edge.manual ? "arrow-manual" : "arrow";
   const line = `<line x1="${r(edge.x1)}" y1="${r(edge.y1)}" x2="${r(edge.x2)}" y2="${r(edge.y2)}" stroke="${color}" stroke-width="1.2"${dash} marker-end="url(#${marker})"/>`;
-  return `${line}\n${edgeLabelSvg(edge, color, spot)}`;
+  return linked(edge, `${line}${hitLine(edge)}\n${edgeLabelSvg(edge, color, spot)}`);
 }
 
 function labelSpot(edge, lines, { side, t }) {

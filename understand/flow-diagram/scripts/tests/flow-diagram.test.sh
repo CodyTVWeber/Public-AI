@@ -82,6 +82,19 @@ assert_contains "description type named" "$msg" "description must be a string"
 assert_contains "notes type named" "$msg" "notes must be an array of strings"
 assert_contains "edge note type named" "$msg" "note must be a string"
 
+mk '{"flows":[{"id":"lnk","nodes":[{"id":"a","kind":"service","label":"A","ref":"system/a"},{"id":"b","kind":"db","label":"B","ref":"system/b","href":"https://example.test/b?x=1&y=2"}],"edges":[{"from":"a","to":"b","label":"go","ref":"edge/lnk/1"}]}]}' lnk
+msg="$(run lnk)"; assert_rc "ref and href render" 0 $?
+lnk="$(cat "$TMPROOT/o-lnk/lnk.svg")"
+assert_contains "node ref" "$lnk" '<g data-ref="system/a">'
+assert_contains "edge ref" "$lnk" '<g data-ref="edge/lnk/1">'
+assert_contains "edge hit line" "$lnk" 'pointer-events="stroke"'
+assert_contains "href link" "$lnk" '<a href="https://example.test/b?x=1&amp;y=2"><g data-ref="system/b">'
+assert_eq "one group per node and edge" 3 "$(grep -c "<g data-ref=" "$TMPROOT/o-lnk/lnk.svg")"
+mk '{"flows":[{"id":"badref","nodes":[{"id":"a","kind":"service","label":"A","ref":5},{"id":"b","kind":"db","label":"B"}],"edges":[{"from":"a","to":"b","label":"go","href":7}]}]}' badref
+msg="$(run badref)"; assert_rc "non-string ref rejected" 1 $?
+assert_contains "ref type named" "$msg" "node 1 ref must be a string"
+assert_contains "href type named" "$msg" "edge 1 href must be a string"
+
 mk '{"flows":[{"id":"bad","nodes":[{"id":"a","kind":"robot","label":"A"},{"id":"b","kind":"db","label":"B"},{"id":"c","kind":"db","label":"C"}],"edges":[{"from":"a","to":"zzz","label":"x"}]}]}' bad
 msg="$(run bad)"; assert_rc "bad spec rejected" 1 $?
 assert_contains "kind named" "$msg" "kind must be one of"
