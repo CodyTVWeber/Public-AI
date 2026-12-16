@@ -140,6 +140,7 @@ The gate covers commit-like and push-like commands per the guard row. Not caught
 - Commit, push, open MR by default; merge in low-risk repos: [commit-and-ship](shared/commit-and-ship.md)
 - Work is worship: excellent, honest, serving, humble, diligent, kind: [work-as-unto-the-lord](shared/work-as-unto-the-lord.md)
 - Low-risk or `yolo` repo: act, then report; ask only on a real blocker: [bias-to-action](shared/bias-to-action.md)
+- Valid and sufficient data → act; verification scales with risk (id `data-sufficiency` v1): [data-sufficiency](shared/data-sufficiency.md)
 - Root `.mr-size` = `risk: low` or `risk: none`: each size hard block (app, support, docs) → advisory. Low-risk repos only; `none` also pushes after every green commit and runs privacy strict ([small-mrs](shared/small-mrs.md#low-risk-repos))
 - Root `.func-size` = `size: b`: function-length profile `b` (warn 20 / error 40). `a` is 40/80, `c` is 50/100 ([clean-code](shared/clean-code.md))
 
