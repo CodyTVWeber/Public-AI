@@ -77,6 +77,7 @@ Every skill in this pack, one class. Classes come from `repo/setup-repo/assets/s
 | `plan-implement-review-watch` | core | Intended flow: plan, implement, review, watch |
 | `presentation` | other | Polished HTML decks: problem, proof, solution |
 | `process-recording` | other | Transcribe a recording and extract actions |
+| `propose` | other | Weigh options for a human choice; one recommendation, never decides |
 | `rapir` | aliases | Request, then align, plan, implement, review |
 | `rapirvw` | aliases | Request, then align, through watch |
 | `rapirvwdm` | aliases | Request, then align, through monitor. Default when no request exists |

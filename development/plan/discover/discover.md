@@ -19,7 +19,7 @@ Find the bet worth a card. Upstream of [`align`](../align/align.md). Ends at a h
 1. **Outcome.** One product outcome: metric, direction, target, by when. An output (a feature) is not an outcome; ask what it should change. None → offer `discover quick`, **end the turn**
 2. **Evidence.** Interviews, recordings ([`process-recording`](../../../writing/process-recording/SKILL.md)), support tickets, `monitor` reports, files the human names. Read them. No evidence → ask for one interview or story, **end the turn**
 3. **Opportunity solution tree.** Opportunities are customer needs, pains, or desires heard in the evidence, never solutions. Each row cites its source. Nest children under parents. Pick one target opportunity with the human: reach, pain, fit with the outcome
-4. **Solutions.** At least 3 for the target opportunity. Compare; never one idea dressed as a choice
+4. **Solutions.** At least 3 for the target opportunity, compared per [options-weighing](../../../shared/options-weighing.md); run [`propose`](../propose/propose.md) for the pick. Never one idea dressed as a choice
 5. **Assumption tests.** Per top solution: desirability, viability, feasibility, usability, ethics. Riskiest first (least evidence, most impact). Smallest test that could fail; `Pass when` written before it runs. Usability on a UI bet → a [ui-design](../ui-design/ui-design.md) prototype. Record each result
 6. **Bet.** One solution, why, the tests behind it, `Kill if`. Draft cards: one per thin slice of the bet
 7. **Read back.** ≤ 10 lines: outcome, target opportunity, bet, kill line, cards. Explicit yes. **End the turn.** Yes → `Confirmed by:`. Else back to the step the reply changes
