@@ -12,7 +12,8 @@ Installs git hooks (once per clone):
                runs the code-quality analyzer in --staged mode), then
                shared/check-languages.sh --staged when present (Bash or JavaScript only), then
                shared/check-db-outcome.sh --staged when present (no single migration file quotes in tests), then
-               shared/check-skill-catalog.sh when present (skill names match the catalog), then
+               shared/check-skill-catalog.sh when present (skill names match the catalog, Min tier column matches min-tier), then
+               shared/check-slash-only.sh when present (slashOnly list equals the disable-model-invocation set), then
                shared/check-links.sh when present (relative markdown links under domain trees resolve)
   commit-msg   repo/check-privacy.sh --message  (the commit message)
   pre-push     repo/check-privacy.sh --range auto (added lines, names, messages and binaries of the
@@ -90,6 +91,8 @@ db_outcome="$root/shared/check-db-outcome.sh"
 [ -x "$db_outcome" ] && { "$db_outcome" --staged || exit $?; }
 catalog="$root/shared/check-skill-catalog.sh"
 [ -x "$catalog" ] && { "$catalog" || exit $?; }
+slash_only="$root/shared/check-slash-only.sh"
+[ -x "$slash_only" ] && { "$slash_only" || exit $?; }
 links="$root/shared/check-links.sh"
 [ -x "$links" ] && { "$links" || exit $?; }
 EOF
