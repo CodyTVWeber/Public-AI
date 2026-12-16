@@ -51,8 +51,23 @@ test("second sync keeps a foreign gate script", () => {
     assert.equal(sync(cfgFor(root)), 0);
     const script = join(root, ".cursor/hooks/public-ai-gate.mjs");
     writeFileSync(script, "foreign-hook\n");
+    rmSync(join(root, ".cursor/hooks/public-ai-gate-install.mjs"));
     assert.equal(sync(cfgFor(root)), 0);
     assert.equal(readFileSync(script, "utf8"), "foreign-hook\n");
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("second sync writes an asset byte back onto our gate file", () => {
+  const root = seedConsumer();
+  try {
+    assert.equal(sync(cfgFor(root)), 0);
+    const name = "public-ai-gate-shell.mjs";
+    const dest = join(root, ".cursor/hooks", name);
+    writeFileSync(dest, readFileSync(dest, "utf8") + " ");
+    assert.equal(sync(cfgFor(root)), 0);
+    assert.equal(readFileSync(dest, "utf8"), readFileSync(join(ASSET_DIR, name), "utf8"));
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

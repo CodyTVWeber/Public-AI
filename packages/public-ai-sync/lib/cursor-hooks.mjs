@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 
 const COMMAND = "node .cursor/hooks/public-ai-gate.mjs";
 const GATE_NAME = "public-ai-gate.mjs";
+const INSTALL_NAME = "public-ai-gate-install.mjs";
 const HOOKS_REL = ".cursor/hooks.json";
 const STUB_MARK = "PUBLIC_AI_GATE_INSTALL";
 const ASSET_DIR = join(dirname(fileURLToPath(import.meta.url)), "..", "assets");
@@ -88,8 +89,15 @@ function gateAsset(name) {
 }
 
 function keepForeign(dest) {
-  if (!existsSync(dest)) return false;
-  return !readFileSync(dest, "utf8").includes(STUB_MARK);
+  const marker = markerFile(dest);
+  if (!existsSync(marker)) return false;
+  return !readFileSync(marker, "utf8").includes(STUB_MARK);
+}
+
+function markerFile(dest) {
+  const sibling = join(dirname(dest), INSTALL_NAME);
+  if (existsSync(sibling)) return sibling;
+  return dest;
 }
 
 function hookMap(hooks) {
