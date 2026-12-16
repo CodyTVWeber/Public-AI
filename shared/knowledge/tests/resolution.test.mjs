@@ -100,3 +100,50 @@ test("the markdown blocks list next up then each method group with counts", () =
   assert.ok(blocks.some((b) => b.text === "AI: local run (1)"));
   assert.match(blocks[1].text, /- \[ \] Do ai-local-run\. Scenario: Run it\. Gap: \{gap:G1\}\. Checkpoints: \{checkpoint:sandbox-db\}\. Owner: Team A\./);
 });
+
+import { byMethod, plays, playsBlocks, playsHtml, topPlays } from "../plays.mjs";
+
+const playModel = () => {
+  const gaps = [
+    { id: "A", status: "open", resolveBy: [step("ai-local-run", { scenario: "sc1", checkpoints: ["sandbox-db"] }), step("ask-human", { owner: "p1" })] },
+    { id: "B", status: "open", resolveBy: [step("ai-local-run", { scenario: "sc1" }), step("ai-observe", { checkpoints: ["log-read"] })] },
+    { id: "C", status: "open", resolveBy: [step("ai-observe", { checkpoints: ["log-read"] }), step("ask-human", { owner: "p1" })] },
+    { id: "D", status: "open", resolveBy: [step("ask-human", { owner: "p2" })] },
+  ];
+  return { methods: DEFAULT_METHODS, checkpoints, gaps, people: [{ id: "p1", name: "Pat One" }, { id: "p2", name: "Sam Two" }], scenarios: [{ id: "sc1", title: "Scenario one" }] };
+};
+
+const groupBy = byMethod({
+  "ai-local-run": (i) => [{ kind: "scenario", id: i.step.scenario, label: "Scenario " + i.step.scenario }],
+  "ai-observe": (i) => i.checkpoints.map((id) => ({ kind: "checkpoint", id, label: id })),
+  "ask-human": (i) => [{ kind: "person", id: i.owner, label: i.owner }],
+});
+
+test("plays group the steps by ref, count distinct gaps, and rank by method then count", () => {
+  const list = plays(playModel(), { groupBy });
+  assert.deepEqual(list.map((p) => [p.method.id, p.group.id, p.count]), [["ai-local-run", "sc1", 2], ["ai-observe", "log-read", 2], ["ask-human", "p1", 2], ["ask-human", "p2", 1]]);
+  assert.deepEqual(list[0].gaps.map((g) => g.id), ["A", "B"]);
+  assert.equal(topPlays(list).length, 3);
+});
+
+test("play cards link every gap and the group, and the markdown lists them", () => {
+  const list = plays(playModel(), { groupBy });
+  const links = { gap: (g) => "#/" + g.id, group: (g) => "#/" + g.kind + "/" + g.id };
+  const html = playsHtml({ plays: list, links, title: (p) => "Do " + p.group.id });
+  assert.match(html, /<summary><span class="ptitle">Do sc1<\/span>.*2 gaps/);
+  assert.match(html, /href="#\/scenario\/sc1"/);
+  assert.match(html, /<a class="tchip gap" href="#\/A">A<\/a>/);
+  const blocks = playsBlocks({ plays: list, ref: (k, e) => "{" + k + ":" + e.id + "}" });
+  assert.match(blocks[1].text, /- AI: local run: Scenario sc1 \(2 gaps\): \{gap:A\}, \{gap:B\}/);
+});
+
+test("owner and scenario refs must resolve and free-text names fail", () => {
+  const m = playModel();
+  m.gaps[0].resolveBy[1] = step("ask-human", { owner: "nobody", action: "Ask Pat One" });
+  m.gaps[1].resolveBy[0] = step("ai-local-run", { scenario: "missing" });
+  const out = resolutionViolations(m);
+  assert.ok(out.some((v) => /unknown owner "nobody"/.test(v)));
+  assert.ok(out.some((v) => /unknown scenario "missing"/.test(v)));
+  assert.ok(out.some((v) => /names Pat One in free text/.test(v)));
+  assert.deepEqual(resolutionViolations(playModel()), []);
+});

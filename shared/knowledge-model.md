@@ -33,7 +33,8 @@ A script decides each ([deterministic-checks](deterministic-checks.md)); gate is
 A gap becomes a todo only through `resolveBy`, ranked steps of methods; never authored todo text. AI hands-on beats asking humans.
 - Ladder: local run in a sandbox, observe telemetry (read-only), query data, read code, read docs or tickets, ask a human (intent, ownership, decisions only)
 - Safe play: AI plays in the local sandbox, then watches the data flow at checkpoints. Safety: local-write, read-only, never-write; only the local run writes, only at local-write
-- Rules: every open gap has a resolveBy; refs resolve; steps ordered by rank, human never before AI; no `nextSteps`
+- Rules: every open gap has a resolveBy; refs resolve; steps ordered by rank, human never before AI; no `nextSteps`; owner and scenario refs resolve
+- Repeats become kinds: a person or scenario that recurs is an entity, and a play (one action closing many gaps) is derived by grouping steps on that ref, never authored
 
 ## Reference and next
 Kit (zero-dep `.mjs`, vendorable): [shared/knowledge](knowledge/README.md). First consumer [contract-pipeline](../development/contract-pipeline/) registers Requirements and Definitions. Diagrams: [flow-diagram](../understand/flow-diagram/SKILL.md) (`ref` / `href`). Lifted into the kit: kind registry and cardinality checks, definition index, id patterns, mapping state, browse UI, site link check. Stays in contract-pipeline: registrations, heading and exhibit scan, tiers, scoring, page layout, skins.

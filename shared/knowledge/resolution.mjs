@@ -38,6 +38,17 @@ function stepSafetyViolations(step, method, safeties) {
   return bad;
 }
 
+const idsOf = (list) => new Set((list ?? []).map((e) => e.id));
+
+function refViolations(step, model) {
+  const bad = [];
+  if (model.people && step.owner && !idsOf(model.people).has(step.owner)) bad.push(`unknown owner "${step.owner}"`);
+  if (model.scenarios && step.scenario && !idsOf(model.scenarios).has(step.scenario)) bad.push(`unknown scenario "${step.scenario}"`);
+  const named = (model.people ?? []).filter((p) => step.action?.includes(p.name));
+  for (const p of named) bad.push(`action names ${p.name} in free text; use the owner ref`);
+  return bad;
+}
+
 function stepViolations(step, model) {
   const method = model.methods.find((m) => m.id === step.method);
   if (!method) return [`unknown method "${step.method}"`];
@@ -45,7 +56,7 @@ function stepViolations(step, model) {
   const found = (step.checkpoints ?? []).map((id) => [id, model.checkpoints.find((c) => c.id === id)]);
   for (const [id, cp] of found) if (!cp) bad.push(`unknown checkpoint "${id}"`);
   const safeties = found.flatMap(([, cp]) => (cp ? [cp.safety] : []));
-  return [...bad, ...stepSafetyViolations(step, method, safeties)];
+  return [...bad, ...refViolations(step, model), ...stepSafetyViolations(step, method, safeties)];
 }
 
 function gapViolations(gap, model) {
