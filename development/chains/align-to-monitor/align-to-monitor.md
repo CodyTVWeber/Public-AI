@@ -2,6 +2,7 @@
 name: align-to-monitor
 description: Default when asked to make a change. Intended flow: align, then plan, then implement, then review, then verify, then watch, then deploy, then monitor. Any subset or order is valid. A named shorter chain runs instead. Same chain as apirvwdm. Use when the user says "align to monitor", "align-to-monitor", or /align-to-monitor.
 argument-hint: "<task>"
+disable-model-invocation: true
 ---
 
 # align-to-monitor

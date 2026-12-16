@@ -2,6 +2,7 @@
 name: pir
 description: Intended flow: plan, then implement, then review. Any subset or order is valid. Use when the user says "pir" or /pir.
 argument-hint: "<task>"
+disable-model-invocation: true
 ---
 
 # pir

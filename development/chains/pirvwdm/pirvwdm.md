@@ -2,6 +2,7 @@
 name: pirvwdm
 description: Intended flow: plan, then implement, then review, then verify, then watch, then deploy, then monitor. Any subset or order is valid. Use when the user says "pirvwdm", "plan to monitor", or /pirvwdm. A named shorter chain. A change that was not named runs apirvwdm.
 argument-hint: "<task>"
+disable-model-invocation: true
 ---
 
 # pirvwdm

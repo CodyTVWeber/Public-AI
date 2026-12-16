@@ -2,6 +2,7 @@
 name: pirvw
 description: Intended flow: plan, then implement, then review, then verify, then watch. Any subset or order is valid. Use when the user says "pirvw" or /pirvw.
 argument-hint: "<task>"
+disable-model-invocation: true
 ---
 
 # pirvw

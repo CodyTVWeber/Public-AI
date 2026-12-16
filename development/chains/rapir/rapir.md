@@ -2,6 +2,7 @@
 name: rapir
 description: Intended flow: request, then align, then plan, then implement, then review. Any subset or order is valid. Use when the user says "rapir" or /rapir.
 argument-hint: "<task>"
+disable-model-invocation: true
 ---
 
 # rapir
