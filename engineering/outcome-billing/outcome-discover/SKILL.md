@@ -14,6 +14,8 @@ Discovery AIs. One pass per domain the engagement names. Record outcomes, constr
 
 Each domain: `id`, `gap` of `covered`, `partial`, or `absent`, and one sentence of evidence. JSON shape: `node engineering/outcome-billing/scripts/outcome-billing_grade.mjs --help`.
 
+Security, ux, seo, or company: fill the matching [worksheet](../templates/). Scales: [grades](../references/outcome-billing_grades.md). A worksheet does not set a price.
+
 ## Does not
 
 - Score a domain
