@@ -119,6 +119,7 @@
     "payments",
     "presentation",
     "process-recording",
+    "propose",
     "scout",
     "setup-repo",
     "update-dependencies",
