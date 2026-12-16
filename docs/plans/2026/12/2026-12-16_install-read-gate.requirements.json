@@ -22,13 +22,13 @@
       "id": "AC-4",
       "text": "preToolUse and beforeShellExecution set failClosed and timeout 300",
       "source": "docs/plans/2026/12/2026-12-16_install-read-gate.md:169",
-      "test": "packages/public-ai-sync/test/public-ai-gate.test.sh:86"
+      "test": "packages/public-ai-sync/test/public-ai-sync-cursor-hook.test.mjs:29"
     },
     {
       "id": "AC-5",
       "text": "Sync writes the hook pair as real files and does not gitignore them",
       "source": "docs/plans/2026/12/2026-12-16_install-read-gate.md:170",
-      "test": ""
+      "test": "packages/public-ai-sync/test/public-ai-sync-cursor-hook.test.mjs:17"
     },
     {
       "id": "AC-6",
@@ -40,7 +40,7 @@
       "id": "AC-7",
       "text": "Default install command is npm install and public-ai-sync; pack checkout uses install-self-skills",
       "source": "docs/plans/2026/12/2026-12-16_install-read-gate.md:172",
-      "test": ""
+      "test": "packages/public-ai-sync/test/public-ai-sync-cursor-hook.test.mjs:86"
     },
     {
       "id": "AC-8",
