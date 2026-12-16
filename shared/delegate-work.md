@@ -16,7 +16,7 @@ A request to make a change runs align through monitor (`apirvwdm`). A named shor
 - A code, test, hook, or rule edit is a change, however small. It runs [change-pipeline](change-pipeline.md). A memory note stays inline
 - Lead may load `write-plan` / `plan`, or spawn a plan-builder. Then the rest of that run, not `implement` alone
 - Before every spawn: the pre-spawn check in [pick-model](pick-model.md#before-every-spawn)
-- One long-lived worker per stream: resume it; never a fresh one per step
+- One long-lived worker per stream: resume it for the next step of that same stream. Unrelated work, including from another caller, starts another worker and does not resume this one or retarget its branch
 - Parallel workers only when scopes are disjoint and independent: files, ports, and shared caches. Builds that write a shared cache (`mvn install` into `~/.m2`) run one at a time; use `package` or `verify`, or a per-worker `-Dmaven.repo.local`
 - Several independent tasks → one worker each, in parallel; never queue them on one worker
 - New scope while a worker runs → a new parallel worker, or the next brief; never grow a running worker's job
