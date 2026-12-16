@@ -1,3 +1,7 @@
+---
+paths:
+  - "**/*.{js,jsx,ts,tsx,mjs,cjs,py,java,kt,kts,go,rs,rb,php,cs,swift,sh,sql}"
+---
 # Tests
 
 Shape, coverage, and cost of the suite. Names: [test-names](test-names.md). Database outcomes: [db-outcome-tests](db-outcome-tests.md). Plan rows and caps: [pyramid](../development/build/verify-change/references/pyramid.md).

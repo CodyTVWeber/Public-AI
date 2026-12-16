@@ -15,9 +15,18 @@ function main(argv) {
     printErr(USAGE);
     return 2;
   }
-  const result = runInstall(opts);
-  print(JSON.stringify(result.body));
-  return result.code;
+  return install(opts);
+}
+
+function install(opts) {
+  try {
+    const result = runInstall(opts);
+    print(JSON.stringify(result.body));
+    return result.code;
+  } catch (err) {
+    printErr(err.message);
+    return 2;
+  }
 }
 
 function parseArgs(argv) {
