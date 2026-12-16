@@ -56,3 +56,7 @@ Group folders by spoken business domain; lift a shared part, never sink it: [rul
 ## Knowledge model
 
 Knowledge spanning several artifacts: one model, every view generated, every mention a link with back-links, scripts check refs and builds: [rules/knowledge-model.md](../../shared/knowledge-model.md).
+
+## Data sufficiency
+
+Valid and sufficient data → act; verification scales with risk (id `data-sufficiency` v1): [rules/data-sufficiency.md](../../shared/data-sufficiency.md).
