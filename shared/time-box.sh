@@ -8,7 +8,12 @@ start: stamp `date +%s` for STEP beside LOG; a rerun (resumed brief) restamps.
 end: append `<UTC> · STEP · <minutes> · CAUSE` to LOG.
   --harness SECONDS: log the harness figure instead of the stamp (lead).
   No stamp and no --harness: minutes = Not verified.
-Run `start` as the first tool call of every brief, resumes included.
+Run `start` as the first tool call of every brief, resumes included, before reading
+the plan or sources: a resume's old stamp is stale.
+<minutes> comes from this script or the harness duration, never an estimate or hand
+arithmetic. Lead: a figure far from the harness duration -> end ... --harness SECONDS.
+CAUSE: a short free word for where the time went, e.g. slow tool, full suite, wait,
+retry, missing doc, permission prompt, env setup.
 Exit: 0 ok, 2 usage
 EOF2
 }

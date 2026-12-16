@@ -1,18 +1,10 @@
 # Edit, reduce, add
 
-Before adding, first edit existing code to serve the need, then reduce what is unnecessary. Adding is last resort.
+Before adding, first edit existing code to serve the need, then reduce what is unnecessary. Adding is last resort. Relentless addition violates DRY ([business-capability-structure](business-capability-structure.md#dry), [source-of-truth](source-of-truth.md)) and easy-to-change ([easy-to-change](easy-to-change.md)), so edit and reduce more often than add. Too far is possible: the goal is the minimal correct solution, not minimalism for its own sake.
 
-Relentless addition violates DRY ([business-capability-structure](business-capability-structure.md#dry), [source-of-truth](source-of-truth.md)) and easy-to-change ([easy-to-change](easy-to-change.md)). Edit and reduce more often than add. That keeps the leanest, cleanest implementation that still achieves the desired result.
+Order: 1 Edit existing code so it serves the need; 2 Reduce what that edit made unused; 3 Add only when edit and reduce cannot serve the need.
 
-Too far is possible. Goal: the minimal correct solution, not minimalism for its own sake.
-
-## Order
-
-| Step | Do |
-|---|---|
-| 1 Edit | Change existing code so it serves the need |
-| 2 Reduce | Drop what that edit made unused |
-| 3 Add | Only when edit and reduce cannot serve the need |
+Not this rule: a path that still serves the need (reduce unused, not working code); expand → migrate → contract (a parallel path only when an in-place edit cannot; contract is required, [small-mrs](small-mrs.md)).
 
 ## Fold findings
 
@@ -43,15 +35,4 @@ A lossy fold (reduce, compress, merge) is verified before it lands ([pick-model]
 
 - Facts carry optional `by` and `verifiedBy` tiers; [provenance](knowledge/provenance.mjs) fails a `fast` fact with no higher-tier `verifiedBy`
 
-## Not this rule
-
-| Keep | Why |
-|---|---|
-| A path that still serves the need | Reduce unused, not working code |
-| Expand → migrate → contract | Parallel path only when in-place edit cannot; contract is required ([small-mrs](small-mrs.md)) |
-
-## Enforcement
-
-- Agent judgment on every change
-- `growth-check.sh` decides net word growth of a doc or model tree ([deterministic-checks](deterministic-checks.md))
-- `setup-repo` copies this file into the target `.ai/rules/`
+Enforcement: agent judgment on every change; `growth-check.sh` decides net word growth of a doc or model tree ([deterministic-checks](deterministic-checks.md)); `setup-repo` copies this file into the target `.ai/rules/`.
