@@ -28,13 +28,12 @@ A script decides each ([deterministic-checks](deterministic-checks.md)); gate is
 | Refs, links | Dangling, duplicate, unused anchor, broken link, missing back-link |
 | Build, model rules | Second build differs; a rule returns a violation (`node:test`) |
 
-## Reference and next
-Kit (zero-dep `.mjs`, vendorable): [shared/knowledge](knowledge/README.md). First consumer [contract-pipeline](../development/contract-pipeline/) registers Requirements and Definitions. Diagrams: [flow-diagram](../understand/flow-diagram/SKILL.md) (`ref` / `href`).
+## Todo from gaps
 
-| Lifted into the kit | Stays in contract-pipeline |
-|---|---|
-| Kind registry, cardinality checks, OK/DANGLING/DUPLICATE | Registrations, `requirementNodes` |
-| Definition index, id patterns, notes | Heading, section, exhibit scan (`refs.mjs`, `ref-text.mjs`) |
-| Mapping state, link problems, structural errors | Tiers, scoring, acceptance, coverage report |
-| Browse UI, site link and back-link check | Page layout, theme, skins, matrix, `LAYERS` |
-Next: a planning-docs consumer registers its kinds; lift page layout and the idempotent-build check when it needs them.
+A gap becomes a todo only through `resolveBy`, ranked steps of methods; never authored todo text. AI hands-on beats asking humans.
+- Ladder: local run in a sandbox, observe telemetry (read-only), query data, read code, read docs or tickets, ask a human (intent, ownership, decisions only)
+- Safe play: AI plays in the local sandbox, then watches the data flow at checkpoints. Safety: local-write, read-only, never-write; only the local run writes, only at local-write
+- Rules: every open gap has a resolveBy; refs resolve; steps ordered by rank, human never before AI; no `nextSteps`
+
+## Reference and next
+Kit (zero-dep `.mjs`, vendorable): [shared/knowledge](knowledge/README.md). First consumer [contract-pipeline](../development/contract-pipeline/) registers Requirements and Definitions. Diagrams: [flow-diagram](../understand/flow-diagram/SKILL.md) (`ref` / `href`). Lifted into the kit: kind registry and cardinality checks, definition index, id patterns, mapping state, browse UI, site link check. Stays in contract-pipeline: registrations, heading and exhibit scan, tiers, scoring, page layout, skins.
