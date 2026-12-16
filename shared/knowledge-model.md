@@ -26,6 +26,8 @@ A script decides each ([deterministic-checks](deterministic-checks.md)); gate is
 | Refs, links | Dangling, duplicate, unused anchor, broken link, missing back-link |
 | Build, model rules | Second build differs; a rule returns a violation (`node:test`) |
 
+Tests assert structure and refs, never exact prose or counts, so a content cut never breaks them ([edit-reduce-add](edit-reduce-add.md#fold-findings)).
+
 ## Todo from gaps
 
 A gap becomes a todo only through `resolveBy`, ranked steps of methods; never authored todo text. AI hands-on beats asking humans.

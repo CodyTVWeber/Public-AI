@@ -30,6 +30,8 @@ A fold, "add findings", or "update the doc/model" step into a doc, knowledge mod
 - Before the fold: `growth-check.sh snapshot <file> <path>...`. After: `growth-check.sh check <file> <path>... [--allow N]`
 - Lead rejects the fold on exit 1 until the report names why the growth is needed, or a compress pass cuts it back
 - A fold never copies a resolver report whole. Extract the delta against what the doc already says
+- Rounds: commit green work after each, before any restore or checkout. Disjoint docs or model files → one parallel worker each ([delegate-work](delegate-work.md)), not serial rounds
+- Tests assert structure and refs (ids resolve, kinds, cardinality), never prose or word counts; budgets live in [budget](knowledge/budget.mjs). A cut that breaks a prose or count assertion → fix the test in the same round
 
 ## Not this rule
 
