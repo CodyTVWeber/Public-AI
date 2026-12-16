@@ -207,4 +207,32 @@ out="$(HOME="$TMPROOT/emptyhome" node "$tool" --root "$cov" 2>/dev/null)"; rc=$?
 assert_rc "uncovered install" 0 "$rc"
 [ -L "$cov/.claude/skills/write-plan" ] && ok || bad "uncovered root is created"
 
+prod="$TMPROOT/prod"
+skill "$prod/development/everywhere"
+skill "$prod/development/only-cursor"
+printf '%s\n' '---' 'name: only-cursor' 'products: [cursor]' '---' '# skill' > "$prod/development/only-cursor/SKILL.md"
+skill "$prod/development/two"
+printf '%s\n' '---' 'name: two' 'products: ["cursor", agents]' '---' '# skill' > "$prod/development/two/SKILL.md"
+mkdir -p "$prod/.claude/skills"
+ln -s ../../development/only-cursor "$prod/.claude/skills/only-cursor"
+out="$(node "$tool" --root "$prod" 2>/dev/null)"; rc=$?
+assert_rc "products install" 0 "$rc"
+[ -L "$prod/.cursor/skills/only-cursor" ] && ok || bad "listed root linked"
+[ -e "$prod/.agents/skills/only-cursor" ] && bad "unlisted agents root linked" || ok
+[ -e "$prod/.claude/skills/only-cursor" ] && bad "stale link in unlisted root remains" || ok
+[ -L "$prod/.agents/skills/two" ] && [ -L "$prod/.cursor/skills/two" ] && ok || bad "two listed roots linked"
+[ -e "$prod/.claude/skills/two" ] && bad "two linked in claude" || ok
+[ -L "$prod/.claude/skills/everywhere" ] && [ -L "$prod/.agents/skills/everywhere" ] && ok || bad "absent products links every root"
+out="$(node "$tool" --check --root "$prod" 2>/dev/null)"; rc=$?
+assert_rc "products check is clean" 0 "$rc"
+pcl="$TMPROOT/prodhome"
+node "$tool" --root "$prod" --home "$pcl" >/dev/null 2>&1
+[ -L "$pcl/.cursor/skills/only-cursor" ] && [ ! -e "$pcl/.grok/skills/only-cursor" ] && ok || bad "home install honors products"
+[ -L "$pcl/.grok/skills/everywhere" ] && ok || bad "home grok links absent products"
+skill "$prod/development/bad"
+printf '%s\n' '---' 'name: bad' 'products: [vim]' '---' '# skill' > "$prod/development/bad/SKILL.md"
+out="$(node "$tool" --root "$prod" 2>&1)"; rc=$?
+assert_rc "unknown product exits non-zero" 2 "$rc"
+assert_contains "names the unknown product" "$out" "vim"
+
 finish

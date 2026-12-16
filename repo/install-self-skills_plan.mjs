@@ -14,7 +14,7 @@ export function runInstall(opts) {
 
 function buildReport(opts) {
   const skills = skillsOf(opts.root);
-  const ctx = linkCtx(opts, skills.byName);
+  const ctx = linkCtx(opts, skills);
   const actions = [
     ...ctx.roots.flatMap((rel) => rootActions({ ...ctx, rel, byName: namesFor(ctx, rel) })),
     ...ruleActions(opts),
@@ -22,19 +22,25 @@ function buildReport(opts) {
   return { actions, nameConflicts: skills.nameConflicts };
 }
 
-function linkCtx(opts, byName) {
+function linkCtx(opts, skills) {
   return {
     base: opts.home || opts.root,
-    byName,
+    byName: skills.byName,
+    rootsByName: skills.rootsByName,
     pack: opts.root,
     keepForeign: Boolean(opts.home),
-    skipClaude: !opts.home && userLevelCovers(userHome(), byName),
+    skipClaude: !opts.home && userLevelCovers(userHome(), namesIn(skills, CLAUDE_ROOT)),
     roots: opts.home ? HOME_SKILL_ROOTS : LINK_ROOTS,
   };
 }
 
 function namesFor(ctx, rel) {
-  return ctx.skipClaude && rel === CLAUDE_ROOT ? new Map() : ctx.byName;
+  if (ctx.skipClaude && rel === CLAUDE_ROOT) return new Map();
+  return namesIn(ctx, rel);
+}
+
+function namesIn(skills, rel) {
+  return new Map([...skills.byName].filter(([name]) => skills.rootsByName.get(name).includes(rel)));
 }
 
 function rootActions(job) {

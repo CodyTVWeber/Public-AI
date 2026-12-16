@@ -17,6 +17,8 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadConfig } from "../lib/config.mjs";
 import { sync } from "../lib/run.mjs";
+import { PRODUCT_ROOTS } from "../lib/skill-products.mjs";
+import { PRODUCT_ROOTS as INSTALLER_ROOTS } from "../../../repo/install-self-skills_products.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 const GUARDRAILS = readFileSync(
@@ -124,6 +126,38 @@ test("consumer owned skill folder is left in place", () => {
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
+});
+
+test("products frontmatter limits the vendor skill roots", () => {
+  const root = seedPack();
+  try {
+    writeTree(join(root, "ai-source", "skills"), {
+      "cursor-only/SKILL.md": "---\nname: cursor-only\nproducts: [cursor]\n---\nx\n",
+    });
+    assert.equal(sync(cfgOf(root)), 0);
+    assert.equal(lstatSync(join(root, ".cursor/skills/cursor-only")).isSymbolicLink(), true);
+    assert.equal(existsSync(join(root, ".claude/skills/cursor-only")), false);
+    assert.equal(existsSync(join(root, ".agents/skills/cursor-only")), false);
+    assertSkillLinked(root, "align");
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("unknown product fails the sync", () => {
+  const root = seedPack();
+  try {
+    writeTree(join(root, "ai-source", "skills"), {
+      "bad/SKILL.md": "---\nname: bad\nproducts: [vim]\n---\nx\n",
+    });
+    assert.throws(() => sync(cfgOf(root)), /unknown product "vim"/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("installer and package share one product map", () => {
+  assert.deepEqual(PRODUCT_ROOTS, INSTALLER_ROOTS);
 });
 
 function assertSkillLinked(root, name) {
