@@ -79,13 +79,17 @@ function checkCheckout(job) {
 }
 
 function isStale(cached, job) {
-  const remote = gitOut(["ls-remote", "--", job.source, job.ref]).split(/\s/)[0];
+  const remote = gitOut(["ls-remote", "--", job.source, `refs/heads/${job.ref}`]).split(/\s/)[0];
   const local = gitOut(["-C", cached, "rev-parse", "HEAD"]);
   return Boolean(remote) && Boolean(local) && remote !== local;
 }
 
 function gitOut(args) {
-  const result = spawnSync("git", args, { encoding: "utf8", env: { ...process.env, GIT_TERMINAL_PROMPT: "0" } });
+  const result = spawnSync("git", args, {
+    encoding: "utf8",
+    timeout: GIT_TIMEOUT_MS,
+    env: { ...process.env, GIT_TERMINAL_PROMPT: "0" },
+  });
   return result.status === 0 ? result.stdout.trim() : "";
 }
 
@@ -176,6 +180,7 @@ function thisLibDir() {
 
 const MARKER = join("repo", "install-self-skills.mjs");
 const CACHE_REL = join(".public-ai", "src");
+const GIT_TIMEOUT_MS = 15000;
 const TEMP_PREFIX = "public-ai-user-";
 const USAGE = `Usage: public-ai-user [--home DIR] [--check]
 
