@@ -3,6 +3,7 @@ import path from "node:path";
 import { CONFLICT, CREATE, KEPT, REMOVE, REPLACE, SAME, isDirectory, isLink, lexists, linkTarget } from "./install-self-skills_fs.mjs";
 import { ownedByPack } from "./install-self-skills_former.mjs";
 import { applyRule, ruleActions } from "./install-self-skills_rules.mjs";
+import { userHome, userLevelCovers } from "./install-self-skills_cover.mjs";
 import { skillsOf } from "./install-self-skills_names.mjs";
 
 export function runInstall(opts) {
@@ -15,7 +16,7 @@ function buildReport(opts) {
   const skills = skillsOf(opts.root);
   const ctx = linkCtx(opts, skills.byName);
   const actions = [
-    ...ctx.roots.flatMap((rel) => rootActions({ ...ctx, rel })),
+    ...ctx.roots.flatMap((rel) => rootActions({ ...ctx, rel, byName: namesFor(ctx, rel) })),
     ...ruleActions(opts),
   ];
   return { actions, nameConflicts: skills.nameConflicts };
@@ -27,8 +28,13 @@ function linkCtx(opts, byName) {
     byName,
     pack: opts.root,
     keepForeign: Boolean(opts.home),
+    skipClaude: !opts.home && userLevelCovers(userHome(), byName),
     roots: opts.home ? HOME_SKILL_ROOTS : LINK_ROOTS,
   };
+}
+
+function namesFor(ctx, rel) {
+  return ctx.skipClaude && rel === CLAUDE_ROOT ? new Map() : ctx.byName;
 }
 
 function rootActions(job) {
@@ -125,5 +131,6 @@ function listed(action) {
   return action ? [action] : [];
 }
 
+const CLAUDE_ROOT = ".claude/skills";
 const LINK_ROOTS = [".agents/skills", ".claude/skills", ".cursor/skills"];
 const HOME_SKILL_ROOTS = [".agents/skills", ".claude/skills", ".cursor/skills", ".grok/skills"];
