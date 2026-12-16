@@ -29,7 +29,7 @@ Lead hands off here ([delegate-work](../../../shared/delegate-work.md)). Workers
 Default: one worker per role the plan names (`feature`; plus `atdd` / `script` when those rows exist). This skill spawns the implementer and the fixer, not the planner or the reviewer. Tier and effort: [pick-model](../../../shared/pick-model.md); host slugs: [adapters](../../chains/plan-implement-review/references/implementers.md#host-adapters).
 
 1. Resolve inputs (§0) enough to brief: plan path, branch, roles
-2. Run the pre-spawn check in [pick-model](../../../shared/pick-model.md#before-every-spawn). Spawn a background agent per role with that tier and effort set explicitly. Prompt: this file, `role=…`, plan path, branch, owned paths, and `/tmp/pir-<topic>/bin/run-env.sh` (see [Env](#env)). Pre-authorize feature-branch git when the parent run allows
+2. Run the pre-spawn check in [pick-model](../../../shared/pick-model.md#before-every-spawn). Spawn a background agent per role with that tier and effort set explicitly. Prompt: this file, `role=…`, plan path, branch, owned paths, `/tmp/pir-<topic>/bin/run-env.sh` (see [Env](#env)), and the line "follow shared/avoid-approval-commands.md: no `xargs`, `tar`, `curl`, `kill`, `env`, or a script, function, or variable named `snap`; no bulk deletes". Pre-authorize feature-branch git when the parent run allows. A fold or "add findings" slice adds the four lines of [edit-reduce-add](../../../shared/edit-reduce-add.md#fold-findings) and a `growth-check.sh` snapshot path
 3. Wait. Resume the same worker for fix rounds, same model as launch. Never fill the gap yourself
    - Heartbeat: the brief names `/tmp/pir-<topic>/progress/<role>.log`; the worker appends `<UTC> <slice> <state>` per commit and per check. Lead reads its tail; never polls transcripts or git
 4. Slices come from the plan's **Slices** ([write-plan §1c](../../plan/write-plan/write-plan.md#1c-slices)). Run them in `Depends on` order, one commit- or MR-sized unit each; disjoint independent ones may run parallel (§Parallel slices). You merge; workers do not
@@ -138,6 +138,9 @@ Pyramid rows are observables, not internals ([pyramid](../verify-change/referenc
   - Grep config for `${VAR}` with no default; export a dummy for each in `run-env.sh`; never commit them
   - Read the README for credentialed prerequisites (cloud session, artifact-repo token, database); mint or stub them first
   - DB-backed service with dialect-specific native SQL (T-SQL, PL/SQL): use the real engine in a container, not H2
+  - Before inventing a schema, find the real DDL: grep every sibling repo, migrations, and docs for `CREATE TABLE`; check a running local engine for existing databases; else ask the owner for a non-prod schema-only dump. Never dump TEST or PROD data
+  - No DDL exists: derive the whole schema in one pass before the first boot (entities, every native query's tables and columns, seed files), then boot; never grow it one failed boot at a time. Say in the README that the schema is synthetic
+  - Name each helper script for its job with a full word (`snapshot-*.sh`, never `snap-*`); a bulk delete is a prompt: delete named paths or let the script own a scratch dir
   - Keep the working launcher at `/tmp/pir-<topic>/bin/`; propose it to the repo as a script plus README section, never edit the work repo from the run
 
 ## Budget
