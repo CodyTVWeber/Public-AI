@@ -38,6 +38,13 @@ assert_eq "json over flag" false "$(printf '%s' "$out" | jq .over)"
 printf '\0\0\0' > "model dir/bin.dat"
 out="$("$check" check HEAD "model dir" 2>&1)"; assert_not_contains "binary skipped" "$out" "bin.dat"
 
+printf '*.out\n' > .gitignore
+mkdir -p "model dir/gen"
+printf 'a b c d e f g h i j\n' > "model dir/built.out"
+out="$("$check" check HEAD "model dir" 2>&1)"
+assert_not_contains "gitignored output skipped" "$out" "built.out"
+rm .gitignore "model dir/built.out"; rmdir "model dir/gen"
+
 out="$("$check" check no-such-ref "model dir" 2>&1)"; assert_rc "bad base exits 3" 3 $?
 out="$("$check" check HEAD 2>&1)"; assert_rc "missing path exits 2" 2 $?
 out="$("$check" 2>&1)"; assert_rc "no args exits 2" 2 $?

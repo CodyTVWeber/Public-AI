@@ -13,8 +13,8 @@ the plan or sources: a resume's old stamp is stale.
 <minutes> comes from this script or the harness duration, never an estimate or hand
 arithmetic. Lead: a figure far from the harness duration -> end ... --harness SECONDS.
 CAUSE: a short free word for where the time went, e.g. slow tool, full suite, wait,
-retry, missing doc, permission prompt, env setup.
-Exit: 0 ok, 2 usage
+retry, missing doc, permission prompt, env setup. "none", "n/a", "-" are refused.
+Exit: 0 ok, 2 usage (including a refused cause)
 EOF2
 }
 mode="${1:-}"
@@ -32,6 +32,9 @@ if [ "$mode" = start ]; then
 fi
 cause="${1:-}"
 [ -n "$cause" ] || { usage >&2; exit 2; }
+case "$(printf '%s' "$cause" | tr '[:upper:]' '[:lower:]')" in
+  none|n/a|na|-|unknown|tbd) echo "time-box: name the cause (where the time went), not \"$cause\"" >&2; exit 2 ;;
+esac
 shift
 harness=""
 while [ $# -gt 0 ]; do

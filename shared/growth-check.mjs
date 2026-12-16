@@ -74,8 +74,16 @@ function failResolve(anchor) {
 
 function currentCounts(paths) {
   const counts = {};
-  for (const path of paths) for (const file of walk(path)) addCount(counts, file);
+  for (const path of paths) for (const file of withoutIgnored(walk(path))) addCount(counts, file);
   return counts;
+}
+
+function withoutIgnored(files) {
+  if (files.length === 0) return files;
+  const result = spawnSync("git", ["check-ignore", "-z", "--stdin"], { encoding: "utf8", input: files.join("\0"), maxBuffer: GIT_MAX_BUFFER, stdio: ["pipe", "pipe", "ignore"] });
+  if (result.status !== 0 && result.status !== 1) return files;
+  const ignored = new Set(result.stdout.split("\0").filter(Boolean));
+  return files.filter((file) => !ignored.has(file));
 }
 
 function addCount(counts, file) {
@@ -143,7 +151,7 @@ Net word growth of the text files under <path>... vs a baseline; exit 1 when net
   snapshot  write {path: words} to <out.json> before a fold, rewrite, or "add findings" step
   check     <base> is a snapshot file or a git ref; prints per-file delta and the net
   --allow N tolerated net growth; a bigger one needs a stated reason in the report
-Paths are relative to the cwd. Binary files, .git and node_modules are skipped.
+Paths are relative to the cwd. Pass source paths only. Binary files, .git, node_modules, and gitignored files (build outputs) are skipped.
 Exit: 0 within allow, 1 grew, 2 usage, 3 base not a snapshot file or git ref`;
 
 main();

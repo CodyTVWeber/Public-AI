@@ -10,7 +10,7 @@ test("wordCount splits on whitespace", () => {
 test("a doc over its cap, a doc with no cap, and a total over its cap each fail", () => {
   const sizes = { "a.md": 120, "b.md": 10, "c.md": 5 };
   const messages = budgetViolations({ sizes, caps: { "a.md": 100, "b.md": 50 }, total: 130 });
-  assert.deepEqual(messages, ["a.md: 120 words over its cap of 100", "c.md: no word cap", "total: 135 words over the cap of 130"]);
+  assert.deepEqual(messages, ["a.md: 120 words over its cap of 100; cut 20", "c.md: no word cap", "total: 135 words over the cap of 130; cut 5"]);
   assert.deepEqual(budgetViolations({ sizes: { "a.md": 1 }, caps: { "a.md": 2 }, total: 2 }), []);
 });
 

@@ -4,10 +4,10 @@ export function budgetViolations({ sizes, caps, total }) {
   const entries = Object.entries(sizes);
   const over = entries
     .filter(([name, words]) => caps[name] !== undefined && words > caps[name])
-    .map(([name, words]) => `${name}: ${words} words over its cap of ${caps[name]}`);
+    .map(([name, words]) => `${name}: ${words} words over its cap of ${caps[name]}; cut ${words - caps[name]}`);
   const missing = entries.filter(([name]) => caps[name] === undefined).map(([name]) => `${name}: no word cap`);
   const sum = entries.reduce((n, [, words]) => n + words, 0);
-  const all = total !== undefined && sum > total ? [`total: ${sum} words over the cap of ${total}`] : [];
+  const all = total !== undefined && sum > total ? [`total: ${sum} words over the cap of ${total}; cut ${sum - total}`] : [];
   return [...over, ...missing, ...all];
 }
 
