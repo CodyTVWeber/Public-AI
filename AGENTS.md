@@ -65,6 +65,12 @@ No-risk repo (`.mr-size` `risk: none`, this repo): superset of `risk: low`. Comm
 - Thinking, AI files, replies: fewest tokens that pick the action: [density](shared/density.md); outlines: words grow with depth ([outline-hierarchy](shared/outline-hierarchy.md))
 - Verify every change on every system this agent can reach. Verification is the first local check after the edit, and the first post-deploy check ([intern-train](shared/intern-train.md)). Run tests and builds. Published artifacts: each registry serves that version. Deploys: the live system. Report evidence, not "done"
 - Commit, push, open MR by default; merge in low-risk repos: [commit-and-ship](shared/commit-and-ship.md)
+- Every loop has an end time; unbounded only after `forever` twice: [loop-limits](shared/loop-limits.md)
+- Numbered requirements: sidecar next to the plan, one test per id before product code, verify reports each id with `file:line`; never weaken a failing test: [strict-requirements](shared/strict-requirements.md)
+- Work is worship: excellent, honest, serving, humble, diligent, kind: [work-as-unto-the-lord](shared/work-as-unto-the-lord.md)
+- Low-risk or `yolo` repo: act, then report; ask only on a real blocker: [bias-to-action](shared/bias-to-action.md)
+- Root `.mr-size` = `risk: low` or `risk: none`: each size hard block (app, support, docs) → advisory. Low-risk repos only; `none` also pushes after every green commit and runs privacy strict ([small-mrs](shared/small-mrs.md#low-risk-repos))
+- Root `.func-size` = `size: b`: function-length profile `b` (warn 20 / error 40). `a` is 40/80, `c` is 50/100 ([clean-code](shared/clean-code.md))
 - All other rules, loaded on demand: [pack-rules-index](shared/pack-rules-index.md)
 
 ## No business-specific content
