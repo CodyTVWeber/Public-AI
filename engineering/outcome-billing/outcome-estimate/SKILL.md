@@ -2,6 +2,7 @@
 name: outcome-estimate
 description: Aggregate uncovered domains and calibrated hours into fixed_bill_usd with status estimated.
 min-tier: standard
+disable-model-invocation: true
 ---
 
 # outcome-estimate

@@ -172,6 +172,21 @@
     "pirvw",
     "pirvwdm",
     "context-reuse",
-    "code-review"
+    "code-review",
+    "contract-clarify",
+    "contract-dissect",
+    "contract-generate",
+    "contract-implement",
+    "contract-plan",
+    "contract-verify",
+    "outcome-assemble",
+    "outcome-deliver",
+    "outcome-estimate",
+    "outcome-form",
+    "outcome-gate",
+    "outcome-grade",
+    "outcome-invoice",
+    "outcome-packet",
+    "outcome-settle"
   ]
 }

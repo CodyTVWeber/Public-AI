@@ -2,6 +2,7 @@
 name: outcome-grade
 description: Deterministic per-domain gap grades. The script scores covered, partial, and absent. No price.
 min-tier: fast
+disable-model-invocation: true
 ---
 
 # outcome-grade

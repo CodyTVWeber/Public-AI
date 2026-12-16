@@ -2,6 +2,7 @@
 name: outcome-deliver
 description: Post-contract product delivery through rapirvwdm. No re-estimate and no contract price assembly.
 min-tier: standard
+disable-model-invocation: true
 ---
 
 # outcome-deliver

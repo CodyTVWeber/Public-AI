@@ -6,8 +6,8 @@ The human decides. The AI generates, weighs, and recommends once. It never recor
 
 ## Steps
 
-1. **Diverge.** At least 3 options, at least one non-obvious (do nothing, buy, invert the premise, a smaller version). Include every option the human named. No verdicts yet
-2. **Criteria.** The human's, in their order. None given → offer 3 candidates, ask, wait. Never assume
+1. **Criteria.** Ask for the human's, most important first. None given → offer 3 candidates, ask, wait. Never assume
+2. **Diverge.** At least 3 options, at least one non-obvious (do nothing, buy, invert the premise, a smaller version). Include every option the human named. No verdicts yet. Read the criteria back in the human's order; fix wording and order
 3. **Weigh.** One table: options as rows, criteria as columns in the human's order. Cells are short facts or `unknown`; never invented evidence
 4. **Hinge.** `Hinges on: <the fact or value that would flip the choice>`
 5. **Recommend.** One marked line, then stop: `Recommendation (you decide): <option> because <reason tied to the criteria>`

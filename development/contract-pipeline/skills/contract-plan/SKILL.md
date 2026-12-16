@@ -1,6 +1,7 @@
 ---
 name: contract-plan
 description: Contract plan stage. Map every atomic requirement ID to a sequenced chunk and fail on unmapped, duplicate or unknown IDs.
+disable-model-invocation: true
 ---
 
 # contract-plan

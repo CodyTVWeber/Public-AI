@@ -6,7 +6,7 @@ min-tier: standard
 
 # outcome-discover
 
-Step 1 of 10. Index: [outcome-billing](../README.md). Next: [outcome-grade](../outcome-grade/SKILL.md).
+Step 1 of 10. Index: [outcome-billing](../README.md). Next: `/outcome-grade` (slash-only).
 
 ## Does
 

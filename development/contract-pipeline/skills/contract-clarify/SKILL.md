@@ -1,6 +1,7 @@
 ---
 name: contract-clarify
 description: Contract intake, align part 2. Flag ambiguous, deferred and open-choice requirements as questions and record human decisions as structured data.
+disable-model-invocation: true
 ---
 
 # clarify (align 2)

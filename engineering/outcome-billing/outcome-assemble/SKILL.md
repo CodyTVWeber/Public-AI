@@ -2,6 +2,7 @@
 name: outcome-assemble
 description: Write fixed_bill_usd and the two cost lines into the contract variables. The only cost assembly.
 min-tier: fast
+disable-model-invocation: true
 ---
 
 # outcome-assemble

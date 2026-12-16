@@ -2,6 +2,7 @@
 name: outcome-settle
 description: Match estimated, agreed, and receipted amounts. Close only on a full match. Do not reopen the estimate.
 min-tier: standard
+disable-model-invocation: true
 ---
 
 # outcome-settle
