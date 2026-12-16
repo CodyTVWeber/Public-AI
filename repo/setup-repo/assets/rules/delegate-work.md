@@ -21,6 +21,7 @@ A request to make a change runs align through monitor (`apirvwdm`). A named shor
 - Several independent tasks → one worker each, in parallel; never queue them on one worker
 - New scope while a worker runs → a new parallel worker, or the next brief; never grow a running worker's job
 - Worker report = lead's input: verify key claims against the source; never paste raw dumps into replies or docs
+- A brief that folds findings into a doc, model, or plan carries the four lines of [edit-reduce-add](edit-reduce-add.md#fold-findings). Lead runs `growth-check.sh` after each fold, before the next; growth without a stated reason → reject
 - Brief each worker with: goal, scope, constraints, report shape, box, and overrun log path (no path → an overrun goes unlogged)
 - Read-only agent types (`Explore`, `Plan`) have no Write or Edit: never brief them to write a report or overrun log. Brief them to return both inline. Need a file → a write-capable type (`general-purpose`) at `fast`, or the lead writes it
 - MCP search briefs name slim fields and a page limit (e.g. `responseFields`, `maxResults`) so one result fits the tool output

@@ -16,6 +16,21 @@ Too far is possible. Goal: the minimal correct solution, not minimalism for its 
 | 2 Reduce | Drop what that edit made unused |
 | 3 Add | Only when edit and reduce cannot serve the need |
 
+## Fold findings
+
+A fold, "add findings", or "update the doc/model" step into a doc, knowledge model, or plan is edit and reduce first. Its brief carries these four lines.
+
+| Line | Do |
+|---|---|
+| Reduce first | Merge, shorten, or delete before appending. Net words ≤ 0 unless the report states the reason |
+| Generalize | A shape seen in 2+ places becomes one rule or entity; the cases are refs |
+| Resolve | A clarified gap or answered question is deleted; its answer is one fact on its owner ([docs-current-or-dated](docs-current-or-dated.md#current-docs)) |
+| Refs | Evidence is a link or `file:line`, never prose or a pasted report |
+
+- Before the fold: `growth-check.sh snapshot <file> <path>...`. After: `growth-check.sh check <file> <path>... [--allow N]`
+- Lead rejects the fold on exit 1 until the report names why the growth is needed, or a compress pass cuts it back
+- A fold never copies a resolver report whole. Extract the delta against what the doc already says
+
 ## Not this rule
 
 | Keep | Why |
@@ -26,4 +41,5 @@ Too far is possible. Goal: the minimal correct solution, not minimalism for its 
 ## Enforcement
 
 - Agent judgment on every change
+- `growth-check.sh` decides net word growth of a doc or model tree ([deterministic-checks](deterministic-checks.md))
 - `setup-repo` copies this file into the target `.ai/rules/`

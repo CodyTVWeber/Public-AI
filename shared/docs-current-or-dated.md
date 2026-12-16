@@ -21,6 +21,7 @@ A doc is for what code cannot hold. Third-party service config is the usual case
 - Banned: time-relative words. `now`, `new`, `old`, `previously`, `no longer`, `used to`, `recently`, `currently`, `soon`, `legacy`, `deprecated in favor of`, `as of v…`, `was changed`, `we switched`, `after the migration`
 - Rewrite the sentence. No appends, no strikethrough
 - Prior state belongs in a historical doc, linked from here
+- A resolved gap, question, or TODO is deleted, not marked resolved. Its answer becomes one fact on the entity it describes; evidence is a link
 - Stale is wrong. On each edit, check claims against the code. Delete a stale sentence; do not annotate it
 
 ## Historical docs
