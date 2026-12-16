@@ -1,3 +1,7 @@
+---
+paths:
+  - "**/*.{js,jsx,ts,tsx,mjs,cjs,py,java,kt,kts,go,rs,rb,php,cs,swift,sh,sql}"
+---
 # Test names
 
 Group tests by the thing under test; name cases inside the group.

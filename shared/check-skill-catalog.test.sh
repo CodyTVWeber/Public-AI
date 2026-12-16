@@ -9,7 +9,7 @@ root="$TMPROOT/repo"
 
 write_pack() {
   mkdir -p "$root/repo/setup-repo/assets" "$root/skills/alpha" "$root/skills/beta"
-  printf '%s\n' '---' 'name: alpha' '---' '# Alpha' > "$root/skills/alpha/SKILL.md"
+  printf '%s\n' '---' 'name: alpha' 'min-tier: fast' '---' '# Alpha' > "$root/skills/alpha/SKILL.md"
   printf '%s\n' '# Beta' > "$root/skills/beta/SKILL.md"
   cat > "$root/repo/setup-repo/assets/skills-manifest.json" <<'EOF'
 {
@@ -24,10 +24,10 @@ EOF
   cat > "$root/skills/CATALOG.md" <<'EOF'
 # Catalog
 
-| Skill | Class | Does |
-| --- | --- | --- |
-| `alpha` | core | One job |
-| `beta` | design | Other job |
+| Skill | Class | Min tier | Does |
+| --- | --- | --- | --- |
+| `alpha` | core | fast | One job |
+| `beta` | design | - | Other job |
 EOF
 }
 
@@ -35,7 +35,7 @@ write_pack
 out="$("$tool" --root "$root" 2>&1)"; assert_rc "matching pack passes" 0 $?
 assert_eq "matching pack is quiet" "" "$out"
 
-printf '%s\n' '| `alpha` | core | One job |' > "$root/skills/CATALOG.md"
+printf '%s\n' '| `alpha` | core | fast | One job |' > "$root/skills/CATALOG.md"
 out="$("$tool" --root "$root" 2>&1)"; assert_rc "dropped name fails" 1 $?
 assert_contains "names the dropped skill" "$out" "beta"
 
@@ -53,7 +53,7 @@ out="$("$tool" --root "$root" 2>&1)"; assert_rc "unlisted symlink skill fails" 1
 assert_contains "names the symlink skill" "$out" "gamma"
 jq '.other = ["gamma"]' "$root/repo/setup-repo/assets/skills-manifest.json" > "$TMPROOT/manifest.json"
 mv "$TMPROOT/manifest.json" "$root/repo/setup-repo/assets/skills-manifest.json"
-printf '\n| `gamma` | other | Linked |\n' >> "$root/skills/CATALOG.md"
+printf '\n| `gamma` | other | - | Linked |\n' >> "$root/skills/CATALOG.md"
 out="$("$tool" --root "$root" 2>&1)"; assert_rc "listed symlink skill passes" 0 $?
 
 with_bundle() {
@@ -72,6 +72,14 @@ jq '.bundles = {alpha: {skills: []}}' "$root/repo/setup-repo/assets/skills-manif
 mv "$TMPROOT/manifest.json" "$root/repo/setup-repo/assets/skills-manifest.json"
 out="$("$tool" --root "$root" 2>&1)"; assert_rc "bundle named like a skill fails" 1 $?
 assert_contains "names the clash" "$out" "bundle shares a skill name: alpha"
+
+write_pack
+sed -i.bak 's/| `alpha` | core | fast |/| `alpha` | core | standard |/' "$root/skills/CATALOG.md"
+out="$("$tool" --root "$root" 2>&1)"; assert_rc "changed catalog min-tier fails" 1 $?
+assert_contains "names the min-tier mismatch" "$out" "min-tier mismatch for alpha"
+write_pack
+sed -i.bak 's/| `beta` | design | - |/| `beta` | design | fast |/' "$root/skills/CATALOG.md"
+out="$("$tool" --root "$root" 2>&1)"; assert_rc "catalog min-tier on a skill without one fails" 1 $?
 
 "$tool" --help >/dev/null; assert_rc "help exits 0" 0 $?
 "$tool" --root >/dev/null 2>&1; assert_rc "missing root is usage" 2 $?

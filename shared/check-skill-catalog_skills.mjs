@@ -138,3 +138,20 @@ const CLASSES = ["core", "support", "aliases", "design", "experimental", "other"
 const DOMAINS = [
   "development", "repo", "understand", "writing", "life", "engineering", "experimental", "start-here",
 ];
+
+export function minTiersOf(root) {
+  return new Map(skillFiles(root).map((file) => [skillName(file), minTierOf(readSkill(file))]));
+}
+
+function minTierOf(text) {
+  let depth = 0;
+  for (const line of text.split("\n")) {
+    if (line === "---") {
+      depth += 1;
+      if (depth >= 2) break;
+      continue;
+    }
+    if (depth === 1 && line.startsWith("min-tier:")) return line.slice("min-tier:".length).trim();
+  }
+  return "";
+}
