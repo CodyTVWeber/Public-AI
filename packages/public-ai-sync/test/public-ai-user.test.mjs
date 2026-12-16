@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readlinkSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, readlinkSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -139,6 +139,51 @@ test("check with a stale cache and no new names stays clean", () => {
     rmSync(home, { recursive: true, force: true });
   }
 });
+
+test("check without cache leaves no temp clone", () => {
+  const pack = fixturePack();
+  const home = tempDir();
+  commitPack(pack);
+  const env = {
+    ...process.env,
+    PUBLIC_AI_DIR: "",
+    PUBLIC_AI_SYNC_SOURCE: pathToFileURL(pack).href,
+    PUBLIC_AI_SYNC_REF: "main",
+  };
+  const before = tempClones();
+  try {
+    runUser(["--check", "--home", home], { env, binDir: outsideBin() });
+    assert.deepEqual(tempClones().filter((n) => !before.includes(n)), []);
+    assert.equal(existsSync(join(home, ".public-ai")), false);
+  } finally {
+    rmSync(pack, { recursive: true, force: true });
+    rmSync(home, { recursive: true, force: true });
+  }
+});
+
+test("check offline with a cache uses the cache", () => {
+  const pack = fixturePack();
+  const home = tempDir();
+  commitPack(pack);
+  const env = {
+    ...process.env,
+    PUBLIC_AI_DIR: "",
+    PUBLIC_AI_SYNC_SOURCE: pathToFileURL(pack).href,
+    PUBLIC_AI_SYNC_REF: "main",
+  };
+  try {
+    assert.equal(runUser(["--home", home], { env, binDir: outsideBin() }), 0);
+    const offline = { ...env, PUBLIC_AI_SYNC_SOURCE: pathToFileURL(join(pack, "gone")).href };
+    assert.equal(runUser(["--check", "--home", home], { env: offline, binDir: outsideBin() }), 0);
+  } finally {
+    rmSync(pack, { recursive: true, force: true });
+    rmSync(home, { recursive: true, force: true });
+  }
+});
+
+function tempClones() {
+  return readdirSync(tmpdir()).filter((n) => n.startsWith("public-ai-user-"));
+}
 
 function writeSkill2(pack) {
   const dir = join(pack, "development", "extra");
