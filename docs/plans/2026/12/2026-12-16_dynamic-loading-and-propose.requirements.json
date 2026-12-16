@@ -1,0 +1,58 @@
+{
+  "requirements": [
+    {
+      "id": "AC-1",
+      "text": "Measure script prints bytes and tokens per root and exits 1 over a budget",
+      "source": "docs/plans/2026/12/2026-12-16_dynamic-loading-and-propose.md:241",
+      "test": ""
+    },
+    {
+      "id": "AC-2",
+      "text": "`AGENTS.md` \u2264 9,000 bytes, `repo/ai-setup/AGENTS.md` \u2264 4,000; moved text linked; code-scoped rules carry `paths:`",
+      "source": "docs/plans/2026/12/2026-12-16_dynamic-loading-and-propose.md:242",
+      "test": ""
+    },
+    {
+      "id": "AC-3",
+      "text": "Slash-only list equals the frontmatter set; no model-invocable skill links one",
+      "source": "docs/plans/2026/12/2026-12-16_dynamic-loading-and-propose.md:243",
+      "test": ""
+    },
+    {
+      "id": "AC-4",
+      "text": "`.claude/skills` untracked; one listing per skill with a user install; recreated without one",
+      "source": "docs/plans/2026/12/2026-12-16_dynamic-loading-and-propose.md:244",
+      "test": ""
+    },
+    {
+      "id": "AC-5",
+      "text": "`products:` limits links to the named roots in the installer and `public-ai-sync`",
+      "source": "docs/plans/2026/12/2026-12-16_dynamic-loading-and-propose.md:245",
+      "test": ""
+    },
+    {
+      "id": "AC-6",
+      "text": "`CATALOG.md` shows `Min tier`, checked, never a filter",
+      "source": "docs/plans/2026/12/2026-12-16_dynamic-loading-and-propose.md:246",
+      "test": ""
+    },
+    {
+      "id": "AC-7",
+      "text": "`propose` exists, shared options doc used by discover and align, rows added, catalog check passes",
+      "source": "docs/plans/2026/12/2026-12-16_dynamic-loading-and-propose.md:247",
+      "test": ""
+    },
+    {
+      "id": "AC-8",
+      "text": "Before and after eager totals recorded; after is lower",
+      "source": "docs/plans/2026/12/2026-12-16_dynamic-loading-and-propose.md:248",
+      "test": ""
+    },
+    {
+      "id": "AC-9",
+      "text": "New `public-ai-sync` published",
+      "source": "docs/plans/2026/12/2026-12-16_dynamic-loading-and-propose.md:249",
+      "test": ""
+    }
+  ]
+}
