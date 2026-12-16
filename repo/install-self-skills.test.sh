@@ -3,6 +3,7 @@ set -uo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$here/test-lib.sh"
 new_tmp
+export HOME="$TMPROOT/nohome"
 
 tool="$here/install-self-skills.mjs"
 pack="$(cd "$here/.." && pwd)"
@@ -175,5 +176,35 @@ while IFS= read -r target; do
 done < <(grep -o '](/[^)]*shared/[^)]*)' "$rendered" | sed 's/^](//; s/)$//')
 assert_eq "every rendered shared link exists" "0" "$missing"
 [ "$(grep -c '](\.\./' "$rendered")" = 0 ] && ok || bad "relative links left in rendered file"
+
+cov="$TMPROOT/cover"
+skill "$cov/development/plan/write-plan"
+skill "$cov/start-here"
+skill "$cov/development/solo"
+uh="$TMPROOT/uh"
+mkdir -p "$uh/.claude/skills"
+for d in "$cov/development/plan/write-plan" "$cov/start-here" "$cov/development/solo"; do
+  ln -s "$d" "$uh/.claude/skills/$(basename "$d")"
+done
+out="$(HOME="$uh" node "$tool" --root "$cov" 2>/dev/null)"; rc=$?
+assert_rc "covered pack-root install" 0 "$rc"
+[ -e "$cov/.claude/skills" ] && bad "covered root is created" || ok
+[ -L "$cov/.agents/skills/solo" ] && ok || bad "agents root still linked when covered"
+
+mkdir -p "$cov/.claude/skills"
+ln -s ../../development/solo "$cov/.claude/skills/solo"
+out="$(HOME="$uh" node "$tool" --root "$cov" 2>/dev/null)"; rc=$?
+assert_rc "covered install removes own links" 0 "$rc"
+assert_eq "covered own link removed" "1" "$(jq -r '.remove' <<<"$out")"
+[ -L "$cov/.claude/skills/solo" ] && bad "own link remains when covered" || ok
+
+rm "$uh/.claude/skills/solo"
+out="$(HOME="$uh" node "$tool" --root "$cov" 2>/dev/null)"; rc=$?
+assert_rc "partial coverage install" 0 "$rc"
+[ -L "$cov/.claude/skills/solo" ] && ok || bad "partial coverage keeps the root"
+
+out="$(HOME="$TMPROOT/emptyhome" node "$tool" --root "$cov" 2>/dev/null)"; rc=$?
+assert_rc "uncovered install" 0 "$rc"
+[ -L "$cov/.claude/skills/write-plan" ] && ok || bad "uncovered root is created"
 
 finish
