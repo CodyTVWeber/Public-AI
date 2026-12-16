@@ -1,3 +1,7 @@
+---
+paths:
+  - "**/*.{js,jsx,ts,tsx,mjs,cjs,py,java,kt,kts,go,rs,rb,php,cs,swift,sh,sql}"
+---
 # Clean code (portable floor)
 
 **Scope:** all added code + every touched or moved line. Splitting without cleaning ≠ done.
