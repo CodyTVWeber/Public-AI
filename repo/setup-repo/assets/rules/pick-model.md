@@ -6,6 +6,8 @@ Name a generic tier and effort. [model-ids](model-ids.md) maps each tier to a pr
 
 Every agent or subagent spawn, background or foreground, and every resume that switches task: weigh the factors, classify the job with the tree, then set tier and effort explicitly. Never inherit the parent's or the previous worker's model by default.
 
+Host Fast switch stays off on every spawn, including a cloud agent. Never select a `(Fast)` variant ([model-ids](model-ids.md)).
+
 Spawning a skill role: `shared/check-min-tier.sh --skill <name> --tier <tier> [--role R]`; exit 1 → raise the tier.
 
 Expensive tier on mechanical work wastes cost; cheap tier on hard reasoning costs extra rounds.

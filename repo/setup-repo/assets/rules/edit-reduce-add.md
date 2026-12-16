@@ -8,6 +8,8 @@ Relentless addition violates DRY ([business-capability-structure](business-capab
 
 Too far is possible. Goal: the minimal correct solution, not minimalism for its own sake.
 
+Before adding a sentence to a rule file, search that file for a sentence that forbids it. Resolve the clash in the same edit.
+
 ## Order
 
 | Step | Do |
