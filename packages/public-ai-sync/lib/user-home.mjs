@@ -73,8 +73,19 @@ function checkout(job) {
 
 function checkCheckout(job) {
   const cached = packFrom(join(job.home, CACHE_REL));
-  if (cached) return held(cached);
+  if (cached && !isStale(cached, job)) return held(cached);
   return ephemeralCheckout(job);
+}
+
+function isStale(cached, job) {
+  const remote = gitOut(["ls-remote", "--", job.source, job.ref]).split(/\s/)[0];
+  const local = gitOut(["-C", cached, "rev-parse", "HEAD"]);
+  return Boolean(remote) && Boolean(local) && remote !== local;
+}
+
+function gitOut(args) {
+  const result = spawnSync("git", args, { encoding: "utf8", env: { ...process.env, GIT_TERMINAL_PROMPT: "0" } });
+  return result.status === 0 ? result.stdout.trim() : "";
 }
 
 function ephemeralCheckout(job) {

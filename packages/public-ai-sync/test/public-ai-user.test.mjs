@@ -92,6 +92,39 @@ test("clone source links home", () => {
   }
 });
 
+test("check plans against current main when the cache is stale", () => {
+  const pack = fixturePack();
+  const home = tempDir();
+  commitPack(pack);
+  const env = {
+    ...process.env,
+    PUBLIC_AI_DIR: "",
+    PUBLIC_AI_SYNC_SOURCE: pathToFileURL(pack).href,
+    PUBLIC_AI_SYNC_REF: "main",
+  };
+  try {
+    assert.equal(runUser(["--home", home], { env, binDir: outsideBin() }), 0);
+    assert.equal(runUser(["--check", "--home", home], { env, binDir: outsideBin() }), 0);
+    writeSkill2(pack);
+    git(pack, ["add", "."]);
+    git(pack, ["commit", "-m", "more"]);
+    assert.equal(runUser(["--check", "--home", home], { env, binDir: outsideBin() }), 1);
+    assert.equal(existsSync(join(home, ".agents/skills/extra")), false);
+    assert.equal(existsSync(join(home, ".public-ai/src/development/extra")), false);
+    assert.equal(runUser(["--home", home], { env, binDir: outsideBin() }), 0);
+    assert.equal(runUser(["--check", "--home", home], { env, binDir: outsideBin() }), 0);
+  } finally {
+    rmSync(pack, { recursive: true, force: true });
+    rmSync(home, { recursive: true, force: true });
+  }
+});
+
+function writeSkill2(pack) {
+  const dir = join(pack, "development", "extra");
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, "SKILL.md"), "---\nname: extra\n---\n# extra\n");
+}
+
 function envFor(pack) {
   return { ...process.env, PUBLIC_AI_DIR: pack, PUBLIC_AI_SYNC_SOURCE: "" };
 }
