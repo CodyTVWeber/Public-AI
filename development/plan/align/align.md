@@ -24,14 +24,14 @@ Per topic dir, default `docs/align/<topic>/`. Working notes only: never committe
 ## Steps
 
 1. **Intake.** A request or task text is a ballpark, not the scope. Restate outcome, in, out in ≤ 5 lines. `scripts/assess.sh` → size, vagueness, ui in one line
-   - Request first. `development/request/scripts/find-request.sh`. Found → that request is the scope, including `## Testing Strategy` and any UI block. Missing → [`request`](../../request/request.md), then continue. `Request:` on `alignment.md` is that key
+   - Request first. `development/request/scripts/find-request.sh`. Found → that request is the scope, including `## Testing Strategy` and any UI block. Single-agent cloud kickoff that names complete scope → that message is the request; do step 2 before any other read. `Request:` stays `none`. Else missing → [`request`](../../request/request.md), then continue. `Request:` on `alignment.md` is that key
    - Source, one of: a request key or URL (read it via the tracker), a recording ([`process-recording`](../../../writing/process-recording/SKILL.md); transcript is evidence), or files the human points at (read them). None yet → ask which, **end the turn**
    - No outcome named and no `bet.md` → suggest `discover quick` once; never block
    - People named (voice, transcript, request): resolve each against the org directory and chat tool, write the directory name, mention in the request ([people](../../../shared/conversation/people.md)). No hit → `Unverified:`, ask
    - Clarifying questions for what the source leaves unknown. No count cap. One decision each, a default + one reason, free text. `AskUserQuestion` when available. Shortest round that unblocks; further rounds are allowed
    - **End the turn.** No docs, no files, no defaults. Host cannot wait → print restatement + questions, stop. Never `Aligned: yes`
-2. **Confirm the work.** Replies update the restatement. Loop until the human confirms. Then `scripts/new-doc.sh alignment <topic>`. `Aligned: no`
-3. **Find related docs.** `scripts/find-related-docs.sh <topic words>`. Read every hit and the current architecture doc. Link; never copy. Conflict → ask which holds, end the turn. Do not ask what a doc answers. Superseded ADR stays; write one that supersedes it
+2. **Confirm the work.** Replies update the restatement. Loop until the human confirms. Then `scripts/new-doc.sh alignment <topic>`. A complete cloud kickoff is already confirmed: run that script before opening a linked skill, vendor doc, or install package. `Aligned: no`
+3. **Find related docs.** `scripts/find-related-docs.sh <topic words>`. Read each hit file only, plus the current architecture doc; do not follow a hit into a linked skill, vendor doc, or install package. Link; never copy. Conflict → ask which holds, end the turn. Do not ask what a doc answers. Superseded ADR stays; write one that supersedes it
 4. **Ask remaining gaps.** Same round rules as step 1. Ask only what no human answer, rule, memory, or stated default settles; settled → `Assumption:` line, move on. Answered stays answered: never re-list or reframe as a new choice. "See X" / "look at X" → read X now and apply; never a question. `ui` true → [ui-design](../ui-design/ui-design.md); its output fills Design sources, prefilled from the [ui-lists](../../shared/ui/references/ui-lists.md). **End the turn** each round
 5. **Write after they answer.** `scripts/new-doc.sh spec|adr|glossary|architecture|bug <topic> [--slug S]`, then fill. Every `[[term]]` has a glossary row. One ADR per real alternative set. `architecture` only for a fact code cannot hold. Bug (issue `kind` bug, triage class bug) → `bug`; fill and recreate per [bug-repro](../../../shared/bug-repro.md). `scripts/check-bug-writeup.sh` exits 0 on that file
 6. **Read back.** ≤ 10 lines. Ask for explicit yes. **End the turn.** Yes → `Aligned: yes` and `Confirmed by:`. Else `Aligned: no`, loop to step 4
@@ -61,6 +61,6 @@ Each prints JSON, has `--help`. Exit 0 ok, 1 check failed, 2 usage, 3 preconditi
 
 ## Related
 
-- [`request`](../../request/request.md) runs before this skill. This skill's first move runs it when no request exists; it writes `Request:` into `alignment.md`
+- [`request`](../../request/request.md) runs before this skill only when step 1 says the request is missing; it writes `Request:` into `alignment.md`
 - [`write-plan`](../write-plan/write-plan.md) runs this skill when `suggest_align` and reads `spec.md`
 - Runs alone. A chain that names align runs this skill and adds no steps. [`write-plan`](../write-plan/write-plan.md) runs this skill when `suggest_align` is true
