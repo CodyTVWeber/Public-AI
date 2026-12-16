@@ -73,8 +73,9 @@ function checkout(job) {
 
 function checkCheckout(job) {
   const cached = packFrom(join(job.home, CACHE_REL));
-  if (cached && !isStale(cached, job)) return held(cached);
-  return ephemeralCheckout(job);
+  if (!cached) return ephemeralCheckout(job);
+  if (isStale(cached, job)) return held(freshCheckout(job));
+  return held(cached);
 }
 
 function isStale(cached, job) {

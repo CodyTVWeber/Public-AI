@@ -110,8 +110,29 @@ test("check plans against current main when the cache is stale", () => {
     git(pack, ["commit", "-m", "more"]);
     assert.equal(runUser(["--check", "--home", home], { env, binDir: outsideBin() }), 1);
     assert.equal(existsSync(join(home, ".agents/skills/extra")), false);
-    assert.equal(existsSync(join(home, ".public-ai/src/development/extra")), false);
     assert.equal(runUser(["--home", home], { env, binDir: outsideBin() }), 0);
+    assert.equal(runUser(["--check", "--home", home], { env, binDir: outsideBin() }), 0);
+  } finally {
+    rmSync(pack, { recursive: true, force: true });
+    rmSync(home, { recursive: true, force: true });
+  }
+});
+
+test("check with a stale cache and no new names stays clean", () => {
+  const pack = fixturePack();
+  const home = tempDir();
+  commitPack(pack);
+  const env = {
+    ...process.env,
+    PUBLIC_AI_DIR: "",
+    PUBLIC_AI_SYNC_SOURCE: pathToFileURL(pack).href,
+    PUBLIC_AI_SYNC_REF: "main",
+  };
+  try {
+    assert.equal(runUser(["--home", home], { env, binDir: outsideBin() }), 0);
+    writeFileSync(join(pack, "NOTES.md"), "notes\n");
+    git(pack, ["add", "."]);
+    git(pack, ["commit", "-m", "notes"]);
     assert.equal(runUser(["--check", "--home", home], { env, binDir: outsideBin() }), 0);
   } finally {
     rmSync(pack, { recursive: true, force: true });
