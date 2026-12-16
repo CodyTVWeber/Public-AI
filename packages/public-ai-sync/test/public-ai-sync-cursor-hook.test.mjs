@@ -98,6 +98,35 @@ test("AC-7 default install command follows the consumer and the pack checkout", 
   }
 });
 
+test("AC-6 rule text says install then read both marker files before editing", () => {
+  for (const rel of RULE_FILES) assertRule(rel);
+});
+
+test("AC-8 open bypasses are written in the rule text and left unfixed", () => {
+  for (const rel of RULE_FILES) assertBypass(rel);
+  const gate = readFileSync(join(ASSET_DIR, "public-ai-gate.mjs"), "utf8");
+  assert.match(gate, /postToolUse shell/);
+});
+
+function assertRule(rel) {
+  const text = readFileSync(join(ROOT, rel), "utf8");
+  assert.match(text, /Install then read/);
+  assert.match(text, /npm install && npx public-ai-sync/);
+  assert.match(text, /node repo\/install-self-skills\.mjs/);
+  assert.match(text, /\.cursor\/skills\/align-to-monitor\/SKILL\.md/);
+  assert.match(text, /The edit stays denied/);
+}
+
+function assertBypass(rel) {
+  const text = readFileSync(join(ROOT, rel), "utf8");
+  assert.match(text, /Bypass risks, left open/);
+  assert.match(text, /Unusual forms such as `ed`, `awk >`/);
+  assert.match(text, /ls AGENTS\.md/);
+  assert.match(text, /Grok Build CLI/);
+}
+
+const RULE_FILES = ["AGENTS.md", "repo/setup-repo/assets/AGENTS.guardrails-sync.md"];
+
 function assertHookPair(root) {
   const dir = join(root, ".cursor/hooks");
   for (const name of readdirSync(ASSET_DIR).filter(gateAsset)) {

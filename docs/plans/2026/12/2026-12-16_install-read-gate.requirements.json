@@ -34,7 +34,7 @@
       "id": "AC-6",
       "text": "Rule text says install, then read both marker files, before editing",
       "source": "docs/plans/2026/12/2026-12-16_install-read-gate.md:171",
-      "test": ""
+      "test": "packages/public-ai-sync/test/public-ai-sync-cursor-hook.test.mjs:101"
     },
     {
       "id": "AC-7",
@@ -46,7 +46,7 @@
       "id": "AC-8",
       "text": "Open bypasses are written in the rule text and left unfixed",
       "source": "docs/plans/2026/12/2026-12-16_install-read-gate.md:173",
-      "test": ""
+      "test": "packages/public-ai-sync/test/public-ai-sync-cursor-hook.test.mjs:105"
     }
   ]
 }
