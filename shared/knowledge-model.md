@@ -25,18 +25,15 @@ A script decides each ([deterministic-checks](deterministic-checks.md)); gate is
 |---|---|
 | Refs, links | Dangling, duplicate, unused anchor, broken link, missing back-link |
 | Build, model rules | Second build differs; a rule returns a violation (`node:test`) |
+| Provenance | A fact `by: fast` lacks a higher-tier `verifiedBy` ([pick-model](pick-model.md#verify-up)); optional per model |
 
-Tests assert structure and refs, never exact prose or counts, so a content cut never breaks them ([edit-reduce-add](edit-reduce-add.md#fold-findings)).
+Tests assert structure and refs, never exact prose or counts, so a content cut never breaks them. A fold must not grow the total; docs carry word budgets the build enforces ([budget](knowledge/budget.mjs)); rules in [edit-reduce-add](edit-reduce-add.md#fold-findings).
 
 ## Todo from gaps
 
 A gap becomes a todo only through `resolveBy`, ranked steps of methods; never authored todo text. AI hands-on beats asking humans.
 - Ladder: local run in a sandbox, observe telemetry (read-only), query data, read code, read docs or tickets, ask a human (intent, ownership, decisions only). Safe play: AI plays in the local sandbox, then watches the data flow at checkpoints. Safety: local-write, read-only, never-write; only the local run writes, only at local-write
 - Rules: every open gap has a resolveBy; refs resolve; steps ordered by rank, human never before AI; no `nextSteps`; owner and scenario refs resolve. Repeats become kinds: a person or scenario that recurs is an entity, and a play (one action closing many gaps) is derived by grouping steps on that ref, never authored
-
-## Reduce first
-
-- A fold that adds facts must not grow the total: a clarified gap becomes one fact on its entity and the gap is deleted; merge before adding; evidence is a ref, not prose; docs carry word budgets the build enforces ([budget](knowledge/budget.mjs)). Generalize: a shape seen in 2+ places becomes one general entity or rule; the cases are refs
 
 ## Reference and next
 Kit (zero-dep `.mjs`, vendorable): [shared/knowledge](knowledge/README.md). First consumer [contract-pipeline](../development/contract-pipeline/) registers Requirements and Definitions. Diagrams: [flow-diagram](../understand/flow-diagram/SKILL.md) (`ref` / `href`). Lifted into the kit: kind registry and cardinality checks, definition index, id patterns, mapping state, browse UI, site link check. Stays in contract-pipeline: registrations, heading and exhibit scan, tiers, scoring, page layout, skins.

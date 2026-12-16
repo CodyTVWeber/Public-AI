@@ -1,7 +1,5 @@
 # Edit, reduce, add
 
-Edit, reduce, add — in that order.
-
 Before adding, first edit existing code to serve the need, then reduce what is unnecessary. Adding is last resort.
 
 Relentless addition violates DRY ([business-capability-structure](business-capability-structure.md#dry), [source-of-truth](source-of-truth.md)) and easy-to-change ([easy-to-change](easy-to-change.md)). Edit and reduce more often than add. That keeps the leanest, cleanest implementation that still achieves the desired result.
@@ -32,6 +30,18 @@ A fold, "add findings", or "update the doc/model" step into a doc, knowledge mod
 - A fold never copies a resolver report whole. Extract the delta against what the doc already says
 - Rounds: commit green work after each, before any restore or checkout. Disjoint docs or model files → one parallel worker each ([delegate-work](delegate-work.md)), not serial rounds
 - Tests assert structure and refs (ids resolve, kinds, cardinality), never prose or word counts; budgets live in [budget](knowledge/budget.mjs). A cut that breaks a prose or count assertion → fix the test in the same round
+
+## Verify the fold
+
+A lossy fold (reduce, compress, merge) is verified before it lands ([pick-model](pick-model.md#verify-up)).
+
+| Step | Who | Do |
+|---|---|---|
+| Slice verdicts | Parallel `standard` verifiers, one per disjoint slice | Every before-state fact gets KEPT, MOVED, GENERALIZED, DROPPED-OK, DROPPED-LOSS, or DISTORTED |
+| Adjudicate | One `smart` agent | Re-check every DROPPED-LOSS and DISTORTED, plus a random sample of KEPT and DROPPED-OK; settle disagreements; re-verify each `fast`-sourced fact against its source |
+| Restore | Lead | Fold back only confirmed restores |
+
+- Facts carry optional `by` and `verifiedBy` tiers; [provenance](knowledge/provenance.mjs) fails a `fast` fact with no higher-tier `verifiedBy`
 
 ## Not this rule
 

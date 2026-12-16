@@ -14,8 +14,9 @@ Generic reference system. Zero dependencies, plain Node ESM: copy this folder in
 | `todo-queue.mjs` | Queue view of the items: `todoQueueHtml` (next up, method groups with counts, one row per todo, linked chips tinted go, warn, or issue by checkpoint safety, filter pills), `todoQueueBlocks` (markdown), `TODO_CSS`, `TODO_FILTER_JS`. Links come from caller resolvers |
 | `plays.mjs` | Derived groupings: `plays(model, {groupBy, gapLabel})` groups todo steps by a ref (person, scenario, checkpoint, system) with `byMethod(table)`, counts distinct gaps, ranks by method rank then count; `topPlays`, `playsHtml` (expandable cards), `playsBlocks` (markdown), `PLAYS_CSS`. `resolutionViolations` also checks `model.people` and `model.scenarios` refs and free-text names |
 | `budget.mjs` | Word budgets: `wordCount`, `budgetViolations({sizes, caps, total})` fails a doc over its cap, a doc without a cap, or a total over its cap; `isRef`, `overWords` for shape limits (a gap is short and its evidence is refs). The consumer's build calls it, so a fold that adds facts cannot grow the docs |
+| `provenance.mjs` | Optional per-fact `by` and `verifiedBy` tiers (`fast`, `standard`, `smart`): `provenanceViolations(facts)` fails a `by: fast` fact with no `verifiedBy`, or a `verifiedBy` not above `by`. Rule: [pick-model](../pick-model.md) |
 | `site-check.mjs` | Broken link and missing back-link check over generated HTML (`checkSite(root, {layerOf})`) |
-| `check.mjs` | CLI: `check.mjs nodes model.json`, `check.mjs links site-dir --layers a,b` (`--help`) |
+| `check.mjs` | CLI: `check.mjs nodes model.json`, `check.mjs provenance model.json`, `check.mjs links site-dir --layers a,b` (`--help`) |
 
 ## Register kinds
 

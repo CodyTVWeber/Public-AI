@@ -47,6 +47,10 @@ Effort: `low` · `medium` · `high` · `xhigh` · `max`. Always set it: Claude C
 
 Plan → implement → review: one long-lived `standard` agent (`smart` with a stated reason) plans and reviews, resumed so it keeps the plan; a separate `fast` agent implements and fixes ([implementers](../development/chains/plan-implement-review/references/implementers.md)), never the planner.
 
+## Verify up
+
+Output that becomes durable knowledge, or decides what is deleted, is verified one tier up; `fast` findings never land unverified. Verifiers sample the "fine" verdicts, not only the flagged ones. Procedure: [edit-reduce-add](edit-reduce-add.md#verify-the-fold).
+
 ## Writing AI files per tier
 
 - Write each step for the cheapest tier the tree above assigns it; tier names only (`fast`, `standard`, `smart`), never model names
