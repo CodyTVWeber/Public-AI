@@ -4,25 +4,25 @@
       "id": "AC-1",
       "text": "A modifying call with a marker file missing runs install, then denies with exit 2",
       "source": "docs/plans/2026/12/2026-12-16_install-read-gate.md:166",
-      "test": ""
+      "test": "packages/public-ai-sync/test/public-ai-gate.test.sh:65"
     },
     {
       "id": "AC-2",
       "text": "After install, a modifying call stays denied until each marker file has its own session read",
       "source": "docs/plans/2026/12/2026-12-16_install-read-gate.md:167",
-      "test": ""
+      "test": "packages/public-ai-sync/test/public-ai-gate.test.sh:70"
     },
     {
       "id": "AC-3",
       "text": "After both reads, the modifying call is allowed and exits 0",
       "source": "docs/plans/2026/12/2026-12-16_install-read-gate.md:168",
-      "test": ""
+      "test": "packages/public-ai-sync/test/public-ai-gate.test.sh:73"
     },
     {
       "id": "AC-4",
       "text": "preToolUse and beforeShellExecution set failClosed and timeout 300",
       "source": "docs/plans/2026/12/2026-12-16_install-read-gate.md:169",
-      "test": ""
+      "test": "packages/public-ai-sync/test/public-ai-gate.test.sh:86"
     },
     {
       "id": "AC-5",
