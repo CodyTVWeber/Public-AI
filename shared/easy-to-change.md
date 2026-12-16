@@ -1,3 +1,7 @@
+---
+paths:
+  - "**/*.{js,jsx,ts,tsx,mjs,cjs,py,java,kt,kts,go,rs,rb,php,cs,swift,sh,sql}"
+---
 # Easy to change
 
 Good design is easy to change. One reason to change touches one place. Size, names, and one definition in [clean-code.md](clean-code.md) serve this test. Change order: [edit-reduce-add](edit-reduce-add.md).

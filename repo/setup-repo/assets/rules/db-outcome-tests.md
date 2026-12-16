@@ -1,3 +1,9 @@
+---
+paths:
+  - "**/*.sql"
+  - "**/*.{test,spec}.*"
+  - "**/migrations/**"
+---
 # Database outcome tests
 
 A test of database behavior queries the database after every migration, in order (`pg_get_functiondef`, `information_schema`, `pg_policies`, or the catalog that holds the object). The text of one migration file is not that outcome.

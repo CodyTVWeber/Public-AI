@@ -2,15 +2,18 @@ import { mkdirSync, readdirSync, unlinkSync } from "node:fs";
 import { join } from "node:path";
 import { makeLink } from "./link.mjs";
 import { dropOwnedTree, hasLstat, isOurLink, isRealDir } from "./prune.mjs";
+import { rootsOfSkill } from "./skill-products.mjs";
 import { SKILL_LINK_ROOTS } from "./vendors.mjs";
 
 const SKILL_FILE = "SKILL.md";
+const SKILLS_DIR = "skills";
 
 export function wireSkillLinks(cfg) {
   if (!cfg.vendors.length) return [];
-  const names = skillNames(join(cfg.target, "skills"));
+  const names = skillNames(join(cfg.target, SKILLS_DIR));
   if (!names.length) return [];
-  return SKILL_LINK_ROOTS.flatMap((root) => wireSkillRoot({ cfg, root, names }));
+  const roots = new Map(names.map((name) => [name, rootsOfSkill(join(cfg.target, SKILLS_DIR, name))]));
+  return SKILL_LINK_ROOTS.flatMap((root) => wireSkillRoot({ cfg, root, names: names.filter((n) => roots.get(n).includes(root)) }));
 }
 
 function skillNames(dir) {
@@ -49,7 +52,7 @@ function prepareSkillDir(destDir, targetRoot) {
 
 function placeSkillLink(job) {
   const dest = join(job.cfg.root, job.root, job.name);
-  const src = join(job.cfg.target, "skills", job.name);
+  const src = join(job.cfg.target, SKILLS_DIR, job.name);
   const rel = `${job.root}/${job.name}`;
   if (hasLstat(dest)) return refreshSkillLink({ dest, src, rel, target: job.cfg.target });
   makeLink(dest, src);

@@ -152,5 +152,26 @@
       ],
       "hooks": []
     }
-  }
+  },
+  "slashOnly": [
+    "pirw",
+    "align-to-monitor",
+    "ir",
+    "irw",
+    "rw",
+    "pi",
+    "pir",
+    "vw",
+    "apir",
+    "apirw",
+    "apirvw",
+    "rapir",
+    "rapirw",
+    "rapirvw",
+    "rapirwdm",
+    "pirvw",
+    "pirvwdm",
+    "context-reuse",
+    "code-review"
+  ]
 }

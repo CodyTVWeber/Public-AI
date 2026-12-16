@@ -1,3 +1,7 @@
+---
+paths:
+  - "**/*.{js,jsx,ts,tsx,mjs,cjs,py,java,kt,kts,go,rs,rb,php,cs,swift,sh,sql}"
+---
 # Ban comments
 
 Code ships with no comments. A name, a type, or an extracted function says it instead. Self-documentation is absolute; what a comment would have said goes in a name, in `AGENTS.md`, or in a repo doc, never in the code. Err toward another name, constant, function, or test. Code that reads beats a comment and beats a doc.
