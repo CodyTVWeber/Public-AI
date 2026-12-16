@@ -12,7 +12,8 @@ Runs every *.test.sh (bash) and *.test.mjs (node --test) under pack domain trees
              tests repo/activate-ai.mjs selects for git diff BASE...HEAD.
              When that selector reports a full suite, every test file runs
   -j, --jobs N
-             test files run at once (default: RUN_ALL_JOBS, else CPU count).
+             test files run at once (default: RUN_ALL_JOBS, else CPU count minus the
+             1-minute load average, at least 1, so concurrent runs share the machine).
              Each file's output prints when it ends; failures end with a FAIL line
   --timings FILE
              write <seconds><TAB><file relative to repo> per test file, sorted by file
@@ -23,11 +24,24 @@ EOF2
 
 cpu_count() { getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4; }
 
+load_one() {
+  local raw="${RUN_ALL_LOAD:-}"
+  [ -n "$raw" ] || raw="$(cut -d' ' -f1 /proc/loadavg 2>/dev/null || sysctl -n vm.loadavg 2>/dev/null | tr -d '{}' | awk '{print $1}')"
+  case "$raw" in ''|*[!0-9.]*) echo 0 ;; *) echo "${raw%%.*}" ;; esac
+}
+
 fast=0
 timings=""
 changed_base=""
 activated_mode=""
-jobs="${RUN_ALL_JOBS:-$(cpu_count)}"
+cpus="$(cpu_count)"
+jobs="${RUN_ALL_JOBS:-}"
+if [ -z "$jobs" ]; then
+  load="$(load_one)"
+  jobs=$((cpus - load))
+  [ "$jobs" -ge 1 ] || jobs=1
+  [ "$jobs" -ge "$cpus" ] || echo "run-all: load $load on $cpus CPUs; running $jobs test files at once" >&2
+fi
 while [ $# -gt 0 ]; do
   case "$1" in
     -h|--help) usage; exit 0 ;;
