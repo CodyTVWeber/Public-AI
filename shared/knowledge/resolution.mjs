@@ -75,7 +75,7 @@ export function resolutionViolations(model) {
   return [...methodViolations(model.methods), ...checkpointViolations(model.checkpoints), ...gaps];
 }
 
-export function todoItems({ methods, gaps, gapLabel = (g) => g.id }) {
+export function todoItems({ methods, gaps, gapLabel = (g) => g.id, people = [], scenarios = [] }) {
   const items = gaps.filter(needsResolution).flatMap((gap) =>
     (gap.resolveBy ?? []).map((step, index) => ({
       gap: { id: gap.id, label: gapLabel(gap) },
@@ -84,6 +84,8 @@ export function todoItems({ methods, gaps, gapLabel = (g) => g.id }) {
       action: step.action,
       method: methods.find((m) => m.id === step.method),
       owner: step.owner ?? gap.owner,
+      ownerLabel: people.find((p) => p.id === (step.owner ?? gap.owner))?.name,
+      scenarioLabel: scenarios.find((s) => s.id === step.scenario)?.title,
       checkpoints: step.checkpoints ?? [],
       scenario: step.scenario,
     })),

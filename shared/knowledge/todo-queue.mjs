@@ -14,14 +14,20 @@ const checkpointChip = (id, model, links) => {
 
 function chipsHtml(item, model, links) {
   const method = chip(item.method.label, item.method.kind === "human" ? "human" : "ai", links.method(item.method));
-  const owner = item.owner ? [chip(item.owner, "owner", links.owner?.(item.owner))] : [];
+  const owner = item.owner ? [chip(item.ownerLabel ?? item.owner, "owner", links.owner?.(item.owner))] : [];
   const gap = chip(item.gap.label, "gap", links.gap(item.gap));
   const cps = item.checkpoints.map((id) => checkpointChip(id, model, links));
   return '<span class="tchips">' + [method, ...owner, gap, ...cps].join("") + "</span>";
 }
 
+function scenarioHtml(item, links) {
+  const href = links.scenario?.(item.scenario);
+  const text = item.scenarioLabel ?? item.scenario;
+  return href ? '<a href="' + h(href) + '">' + h(text) + "</a>" : h(text);
+}
+
 function rowHtml(item, model, links) {
-  const scenario = item.scenario ? '<span class="tscenario">' + h(item.scenario) + "</span>" : "";
+  const scenario = item.scenario ? '<span class="tscenario">' + scenarioHtml(item, links) + "</span>" : "";
   return '<li class="trow" data-method="' + h(item.method.id) + '"><span class="rank">' + item.method.rank + '</span><span class="tbody"><span class="action">' + h(item.action) + "</span>" + scenario + chipsHtml(item, model, links) + "</span></li>";
 }
 
@@ -52,12 +58,14 @@ export function todoQueueHtml({ model, items, links, nextCount = 3 }) {
 
 const mdChecks = (item, model, ref) => item.checkpoints.map((id) => ref("checkpoint", model.checkpoints.find((c) => c.id === id) ?? { id, label: id }));
 
+const mdEntity = ({ kind, id, label }, ref) => (label ? ref(kind, { id, label }) : id);
+
 function mdLine(item, model, ref) {
   const parts = [item.action + "."];
-  if (item.scenario) parts.push("Scenario: " + item.scenario + ".");
+  if (item.scenario) parts.push("Scenario: " + mdEntity({ kind: "scenario", id: item.scenario, label: item.scenarioLabel }, ref) + ".");
   parts.push("Gap: " + ref("gap", item.gap) + ".");
   if (item.checkpoints.length) parts.push("Checkpoints: " + mdChecks(item, model, ref).join(", ") + ".");
-  if (item.owner) parts.push("Owner: " + item.owner + ".");
+  if (item.owner) parts.push("Owner: " + mdEntity({ kind: "person", id: item.owner, label: item.ownerLabel }, ref) + ".");
   return "- [ ] " + parts.join(" ");
 }
 

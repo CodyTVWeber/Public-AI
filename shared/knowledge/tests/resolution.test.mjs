@@ -147,3 +147,17 @@ test("owner and scenario refs must resolve and free-text names fail", () => {
   assert.ok(out.some((v) => /names Pat One in free text/.test(v)));
   assert.deepEqual(resolutionViolations(playModel()), []);
 });
+
+test("items carry owner and scenario labels and the queue links them", () => {
+  const m = playModel();
+  const items = todoItems({ ...m });
+  assert.equal(items.find((i) => i.owner === "p1").ownerLabel, "Pat One");
+  assert.equal(items.find((i) => i.scenario === "sc1").scenarioLabel, "Scenario one");
+  const links = { gap: (g) => "#/" + g.id, method: (x) => "#/m/" + x.id, checkpoint: (id) => "#/c/" + id, owner: (id) => "#/p/" + id, scenario: (id) => "#/s/" + id };
+  const html = todoQueueHtml({ model: m, items, links });
+  assert.match(html, /<a class="tchip owner" href="#\/p\/p1">Pat One<\/a>/);
+  assert.match(html, /<a href="#\/s\/sc1">Scenario one<\/a>/);
+  const blocks = todoQueueBlocks({ model: m, items, ref: (k, e) => "{" + k + ":" + e.id + "}" });
+  assert.ok(blocks.some((b) => /Scenario: \{scenario:sc1\}\./.test(b.text ?? "")));
+  assert.ok(blocks.some((b) => /Owner: \{person:p1\}\./.test(b.text ?? "")));
+});
