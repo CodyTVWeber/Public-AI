@@ -12,6 +12,7 @@ const VALUE_FLAGS = {
   "--out": "out",
   "--mask": "mask",
   "--wait-for": "waitFor",
+  "--steps": "steps",
   "--storage-state": "storageState",
   "--browser": "browser",
   "--channel": "channel",
@@ -55,7 +56,7 @@ function normalized(raw) {
   if (!BROWSERS.includes(browser)) return { usage: "--browser must be " + BROWSERS.join(", ") };
   const timing = parseTiming(raw);
   if (timing.error) return { usage: timing.error };
-  return { urls: raw.urls, out: raw.out, viewports, schemes, browser, channel: raw.channel || null, mask: raw.mask, waitFor: raw.waitFor || null, storageState: raw.storageState || null, fullPage: raw.fullPage, ...timing };
+  return { urls: raw.urls, out: raw.out, viewports, schemes, browser, channel: raw.channel || null, mask: raw.mask, waitFor: raw.waitFor || null, steps: raw.steps || null, storageState: raw.storageState || null, fullPage: raw.fullPage, ...timing };
 }
 
 function parseViewport(text) {

@@ -33,7 +33,7 @@ Default: no `curl`/`wget` in your own commands. Pick the first that fits:
 |---|---|
 | Is the port up | `nc -z localhost <port>` |
 | GET a local or TEST URL, status + body | `python3 -I -c` with `urllib.request` (print status, headers, body; pass the URL as an argument) |
-| Browser-visible behavior | Playwright `page.goto` / `request` in a script, or `node -e "fetch(...)"` |
+| Browser-visible behavior | `ui-capture.mjs URL --out DIR [--steps FILE]` (no install) · `node -e "fetch(...)"` |
 | Forge or Jira API | `glab api` / the MCP tool, never raw HTTP |
 | Download a file | Stop and ask; never `curl \| sh` |
 

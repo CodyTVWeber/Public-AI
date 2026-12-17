@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -9,6 +9,7 @@ import { parseCaptureArgs, shotName } from "../lib/capture-args.mjs";
 import { contrastRatio, flattenBackground, parseColor, requiredRatio } from "../lib/contrast.mjs";
 import { findingsFrom, tally } from "../lib/findings.mjs";
 import { loadPlaywright } from "../lib/optional-deps.mjs";
+import { readSteps } from "../lib/steps.mjs";
 
 const SCRIPTS = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SCRIPT = path.join(SCRIPTS, "ui-capture.mjs");
@@ -108,4 +109,40 @@ test("browser capture finds the planted issues", async (t) => {
   assert.equal(code, 1);
   const found = new Set(checks(JSON.parse(stdout).captures[0].findings));
   for (const check of ["bug console-error", "bug broken-image", "bug horizontal-overflow", "bug contrast"]) assert.ok(found.has(check), check);
+});
+
+test("steps parse and bad steps are rejected", () => {
+  const dir = mkdtempSync(path.join(tmpdir(), "ui-steps-"));
+  const write = (name, body) => writeFileSync(path.join(dir, name), JSON.stringify(body)) || path.join(dir, name);
+  assert.equal(parse("--steps", "s.json").steps, "s.json");
+  assert.deepEqual(readSteps(write("ok.json", [{ click: "a" }, { expect: "#b" }])).steps.length, 2);
+  assert.match(readSteps(write("bad.json", [{ hover: "a" }])).error, /JSON array/);
+  assert.match(readSteps(path.join(dir, "none.json")).error, /cannot read steps/);
+  assert.deepEqual(checks(findingsFrom({ steps: [{ step: "click #x", error: "timeout" }] })), ["bug step"]);
+});
+
+test("Playwright resolves from the npx cache", async () => {
+  const home = mkdtempSync(path.join(tmpdir(), "ui-home-"));
+  const pkg = path.join(home, ".npm", "_npx", "abc", "node_modules", "playwright");
+  mkdirSync(pkg, { recursive: true });
+  writeFileSync(path.join(pkg, "package.json"), '{"name":"playwright","main":"index.js"}');
+  writeFileSync(path.join(pkg, "index.js"), "module.exports = { chromium: { cached: true } };");
+  const probe = `import { loadPlaywright } from ${JSON.stringify(pathToFileURL(path.join(SCRIPTS, "lib", "optional-deps.mjs")).href)};
+    console.log(JSON.stringify((await loadPlaywright(${JSON.stringify(home)}))?.chromium ?? null));`;
+  const out = spawnSync(process.execPath, ["--input-type=module", "-e", probe], { encoding: "utf8", cwd: home, env: { ...process.env, HOME: home } });
+  assert.equal(out.stdout.trim(), '{"cached":true}');
+});
+
+test("browser steps click through navigation and flag a missing view", async (t) => {
+  if (!(await loadPlaywright(SCRIPTS))) return t.skip("Playwright not installed");
+  const dir = mkdtempSync(path.join(tmpdir(), "ui-capture-"));
+  writeFileSync(path.join(dir, "nav.html"), '<!doctype html><button id="go" onclick="document.getElementById(\'two\').hidden=false">Next</button><p id="two" hidden>Two</p>');
+  const stepsFile = (name, steps) => writeFileSync(path.join(dir, name), JSON.stringify(steps)) || path.join(dir, name);
+  const page = pathToFileURL(path.join(dir, "nav.html")).href;
+  const good = run([page, "--out", path.join(dir, "good"), "--viewport", "mobile", "--timeout", "3000", "--steps", stepsFile("good.json", [{ click: "#go" }, { expect: "#two" }])]);
+  if (good.code === MISSING) return t.skip("browser not installed");
+  assert.deepEqual(JSON.parse(good.stdout).captures[0].findings.filter((item) => item.check === "step"), []);
+  const bad = run([page, "--out", path.join(dir, "bad"), "--viewport", "mobile", "--timeout", "1000", "--steps", stepsFile("bad.json", [{ expect: "#three" }])]);
+  assert.equal(bad.code, 1);
+  assert.ok(JSON.parse(bad.stdout).captures[0].findings.some((item) => item.check === "step"));
 });
