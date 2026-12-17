@@ -18,6 +18,8 @@ assert_contains "writes after they answer" "$body" "**Write after they answer.**
 assert_contains "bug writeup" "$body" "bug.md"
 assert_contains "cloud host stops" "$body" "Host cannot wait"
 assert_contains "cloud kickoff" "$body" "Single-agent cloud"
+assert_contains "write before vendor reads" "$body" "before opening a linked skill, vendor doc, or install package"
+assert_contains "hit file only" "$body" "Read each hit file only"
 assert_not_contains "no four-question cap" "$body" "≤ 4 questions"
 
 intake="$(line_of '**Intake.**')"
@@ -28,6 +30,9 @@ before "$intake" "$confirm"
 assert_rc "intake before confirm" 0 $?
 before "$confirm" "$docs"
 assert_rc "confirm before docs" 0 $?
+early="$(line_of 'before opening a linked skill')"
+before "$early" "$docs"
+assert_rc "scratch doc before related reads" 0 $?
 before "$docs" "$write"
 assert_rc "docs before write" 0 $?
 
