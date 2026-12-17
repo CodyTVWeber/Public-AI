@@ -61,6 +61,6 @@ Knowledge spanning several artifacts: one model, every view generated, every men
 
 Valid and sufficient data → act; verification scales with risk (id `data-sufficiency` v1): [rules/data-sufficiency.md](../../shared/data-sufficiency.md).
 
-## Verify JWT default
+## Secure by default
 
-Edge / serverless `verify_jwt` defaults on (`true`). Disable only with a documented hard requirement that names the external caller, why JWT cannot apply, and the compensating auth control: [rules/verify-jwt-default.md](../../shared/verify-jwt-default.md).
+Resources default private with secure settings on. Public or anonymous access needs a documented opt-in that names the external caller or audience, why default auth or privacy cannot apply, and the compensating control: [rules/secure-by-default.md](../../shared/secure-by-default.md).

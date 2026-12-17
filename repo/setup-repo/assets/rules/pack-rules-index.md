@@ -22,4 +22,4 @@ Rules that apply to every change and load on demand. The always-on core lives in
 - Scripts are Bash or JavaScript: [scripting-languages](scripting-languages.md)
 - File name `<skill>_<specifics>.<ext>` (full skill name): [file-naming](file-naming.md)
 - Valid and sufficient data → act; verification scales with risk (id `data-sufficiency` v1): [data-sufficiency](data-sufficiency.md)
-- Edge / serverless JWT verification (`verify_jwt`) defaults on; disable only with a documented hard requirement (named caller, why JWT cannot apply, compensating control): [verify-jwt-default](verify-jwt-default.md)
+- Resources default private / secure settings on; public or anonymous access needs a documented opt-in (named caller, why default auth/privacy cannot apply, compensating control): [secure-by-default](secure-by-default.md)
