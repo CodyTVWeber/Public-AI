@@ -29,6 +29,7 @@ The automation (the parent) and the subagents it launches do all the work, from 
 ## Lifecycle
 
 - Fetch `origin/main` first. Read the target repo's own agent rules (`AGENTS.md`, `rules/`) and follow them.
+- Nothing changed: stay silent. Do not busy-poll a check that has not moved.
 - Per-repo settings: the target repo's `.automation.yml`, validated first (Config section). A setting the file does not name takes the schema default.
 - Runs are unattended. Never stop to ask; skip and report.
 
@@ -81,11 +82,11 @@ The automation (the parent) and the subagents it launches do all the work, from 
 
 ## Never
 
-- Push to main, force-push, delete a remote branch, merge a red or pending PR, deploy, change hosting settings, write to production.
+- Push to the default branch ([commit-and-ship](commit-and-ship.md)), force-push, delete a remote branch, merge a red or pending PR, deploy, change hosting settings, write to production.
 - `--no-verify`, `CLEAN_CODE_SKIP`, `SKIP`, `HUSKY=0`, any hook bypass. A hook fails → change the code until it passes.
 - Weaken, skip, delete, or loosen a test, assertion, or check to get green. Raise a baseline to go green.
 - Edit a Dated doc (`YYYY-MM-DD-*`) or a frozen path the repo names.
-- Request a reviewer, or post to Slack, Asana, or any tracker. Exception: the ticket the fix-from-logs job files for a complex issue (its job file).
+- Request a reviewer, or post to Slack, Asana, or any tracker ([external-system-writes](conversation/external-system-writes.md)). Exception: the ticket the fix-from-logs job files for a complex issue (its job file).
 
 ## Checks
 
@@ -111,7 +112,7 @@ The automation (the parent) and the subagents it launches do all the work, from 
 
 ## Model policy
 
-- Cheap over fast: no Fast variant on any model, any tier.
+- Speed is standard. Never a fast variant ([pick-model](pick-model.md#cloud-agents)).
 - Parent model: Composer 2.5, Fast off. Exception: diagnosis from production logs runs Grok 4.7, Fast off.
 - Every job but the exception uses the Ladder.
 - Per million tokens: Composer 2.5 $0.50 in / $2.50 out; Grok 4.5 to 4.7 $2 / $6; any Fast variant 2× to 6× more.

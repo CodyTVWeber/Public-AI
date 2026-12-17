@@ -13,6 +13,13 @@ Every agent or subagent spawn, background or foreground, and every resume that s
 3. Intelligence, the tier, cost rising `fast` → `standard` → `smart`: `fast` follows clear steps, quick tool use, weak on open judgment; `standard` sound code and judgment on a bounded task; `smart` holds a whole plan, weighs tradeoffs, finds subtle bugs
 4. Speed: latency and output tokens/s; matters for interactive work, not background work
 
+## Cloud agents
+
+- Speed is standard. Never select a fast variant: a model id or toggle whose name marks fast speed
+- Simple or medium work uses a simpler model at standard speed
+- The hardest work uses the top model, and only that work
+- The `fast` tier below is a capability tier for a host that has a cheaper model. On a cloud agent, map that tier to a simpler standard-speed model
+
 ## Tiers
 
 Effort: `low` · `medium` · `high` · `xhigh` · `max`. Always set it: Claude Code defaults to `medium`. Model without the level → its highest level below it. Host with no effort control → `reasoning_effort: <level>` in the prompt. Effort raises output tokens: where it is cheaper per task, lower the effort before the tier.

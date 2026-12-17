@@ -6,7 +6,7 @@ Split: [muscles-and-skeleton.md](muscles-and-skeleton.md). A script's result is 
 |---|---|
 | File size, function order, length, params, nesting, guard wraps, comments, magic numbers, mutation, boolean flags, duplicate strings, inline try/catch, layer folders, train wrecks, mutable globals | `code-quality-check.sh` |
 | Docs: current state or dated snapshot | `lint-docs.sh` |
-| MR size | `check-mr-size.sh` |
+| MR size | `check-mr-size.sh` (reads `.mr-size` `repo_type`) |
 | Script language | `check-languages.sh` |
 | DB outcome in tests | `check-db-outcome.sh` |
 | Relative markdown links | `check-links.sh` |

@@ -13,3 +13,5 @@ Design and debugging method.
 | [speed-up](speed-up/SKILL.md) | Measure, classify, fix the long pole, lock the gain |
 | [tdd](tdd/SKILL.md) | Failing test first, at a named seam |
 | [outcome-billing](outcome-billing/README.md) | Sequenced price, contract gate, then delivery |
+
+Shipping isolation lives in the rules: [dark page](../shared/dark-page.md), [dark endpoint](../shared/dark-endpoint.md).

@@ -9,8 +9,18 @@ Fewest tokens that still pick the correct action. Accuracy does not excuse lengt
 - One fact once; link instead of repeat; queryable facts (ids, counts, status) stay at the source ([source-of-truth](source-of-truth.md)). Reasoning, evidence, tradeoffs → the plan doc, once
 - Cut test: delete a line; if no decision changes, keep it deleted. Shorter words; never pad to a count, never cut real information to hit one
 - Imperatives ("Run X", "Never Y"); why only when it changes a decision
+- One word when that word is the whole answer
+- Never drop `not`, an id, a condition, or a gate. Clarity beats compression
+- Result first. Delta only. No filler, recap, or acknowledgement
 - Symbols fine (`→ · ≤ ≥ ✓ ✗`); abbreviate only if standard (`PR`, `CI`); never `snap` for snapshot (names, output, prose; `*.snap` files exempt; as a command name it prompts: [avoid-approval-commands](avoid-approval-commands.md)); no ASCII art, banners, emoji
 - UI marks (circles, boxes, badges): `go` green (next/good), `warn` orange (caution), `issue` red (problem). Default `go`
+
+## Handoff and report
+
+| When | Fields |
+|---|---|
+| Handoff | `task \| done_when \| facts \| constraints \| refs \| return` |
+| Final report | `status \| delta \| evidence \| ask` |
 
 ## Thinking (model only)
 
