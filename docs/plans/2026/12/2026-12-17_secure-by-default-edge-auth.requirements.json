@@ -1,0 +1,52 @@
+{
+  "requirements": [
+    {
+      "id": "AC-1",
+      "text": "Rule states opaque sb_secret service callers keep verify_jwt = false",
+      "source": "docs/plans/2026/12/2026-12-17_secure-by-default-edge-auth.md:83",
+      "test": ""
+    },
+    {
+      "id": "AC-2",
+      "text": "Exact Supabase quote present",
+      "source": "docs/plans/2026/12/2026-12-17_secure-by-default-edge-auth.md:84",
+      "test": ""
+    },
+    {
+      "id": "AC-3",
+      "text": "Canonical schedule-functions URL present",
+      "source": "docs/plans/2026/12/2026-12-17_secure-by-default-edge-auth.md:85",
+      "test": ""
+    },
+    {
+      "id": "AC-4",
+      "text": "Handler must validate secret before work",
+      "source": "docs/plans/2026/12/2026-12-17_secure-by-default-edge-auth.md:86",
+      "test": ""
+    },
+    {
+      "id": "AC-5",
+      "text": "User-only callers keep verify_jwt = true",
+      "source": "docs/plans/2026/12/2026-12-17_secure-by-default-edge-auth.md:87",
+      "test": ""
+    },
+    {
+      "id": "AC-6",
+      "text": "Mirror and indexes in sync",
+      "source": "docs/plans/2026/12/2026-12-17_secure-by-default-edge-auth.md:88",
+      "test": ""
+    },
+    {
+      "id": "AC-7",
+      "text": "Docs, links, privacy, run-all pass",
+      "source": "docs/plans/2026/12/2026-12-17_secure-by-default-edge-auth.md:89",
+      "test": ""
+    },
+    {
+      "id": "AC-8",
+      "text": "PR to main stays unmerged",
+      "source": "docs/plans/2026/12/2026-12-17_secure-by-default-edge-auth.md:90",
+      "test": ""
+    }
+  ]
+}
