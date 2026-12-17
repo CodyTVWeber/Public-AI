@@ -20,7 +20,7 @@ Omitted from every budget: lockfiles (`package-lock.json`, `npm-shrinkwrap.json`
 
 Env, per check: `MR_SIZE_SOFT` / `MR_SIZE_HARD` (app), `MR_SIZE_SUPPORT_SOFT` / `MR_SIZE_SUPPORT_HARD`, `MR_SIZE_DOCS_SOFT` / `MR_SIZE_DOCS_HARD`.
 
-Write inside these budgets while editing. pre-push and MR creation fail when any check is over its hard cap, until the change is split.
+Write inside these budgets while editing. In `standard` mode, pre-push and MR creation fail when any check is over its hard cap. `documentation` and `risk-based` leave that hard block off ([Slicing config](#slicing-config)).
 
 ## Low-risk repos
 
@@ -30,6 +30,40 @@ Write inside these budgets while editing. pre-push and MR creation fail when any
 - Effect: any check over its hard limit → advisory line `low-risk repo (.mr-size): size is advisory`, exit 0
 - `none`: everything `low` does, plus push after every green commit and `check-privacy.sh` strict (no patterns file blocks). For repos where the privacy check is the only gate
 - Split advice unchanged. One concern per commit still applies
+- `risk: low` and `risk: none` apply in `standard` mode. `documentation` and `risk-based` turn the hard block off on their own
+
+## Slicing config
+
+Tracked `.mr-size` at the repo root. One `key: value` per line. Blank lines and `#` comments are ignored. The branch-size gate reads this file (`check-mr-size.sh`, `pre-push-gate.sh`).
+
+| Key | Values | Absent |
+|---|---|---|
+| `repo_type` | `standard`, `documentation`, `risk-based` | `standard` |
+| `risk_tolerance` | `low`, `medium`, `high` | `low` |
+| `risk` | `low`, `none` | hard block stays on in `standard` |
+
+Aliases: `repoType` and `slicing_strategy` (or `slicingStrategy`) are `repo_type`. `riskTolerance` is `risk_tolerance`. Unknown `repo_type` is `standard` and the check says so. Unknown `risk_tolerance` is `low` and the check says so.
+
+| `repo_type` | Hard block | How to slice |
+|---|---|---|
+| `standard` | On, at the budgets above. `MR_SIZE_*` still overrides the numbers. `risk: low` or `none` makes the block advisory | Fixed-size PRs inside the budgets |
+| `documentation` | Off. Any size is allowed | A documentation repo. Line count does not block the push |
+| `risk-based` | Off. Line count does not override risk-group slicing | Bundle low-risk changes together. Bundle medium-risk changes in their own group. Bundle high-risk changes in their own group. Maximize change per group. Minimize PR count |
+
+`risk_tolerance` is the highest tier a group may merge unattended. It does not mix the three groups. The merge predicate is the [change-risk gate](../repo/ai-risk/rules/merge-policy.md#change-risk-gate).
+
+| `risk_tolerance` | Unattended ceiling |
+|---|---|
+| `low` | Low-risk groups |
+| `medium` | Low and medium groups |
+| `high` | Low, medium, and high groups |
+
+An unclear tier needs a review. A consumer that slices by risk puts this in `.mr-size`:
+
+```
+repo_type: risk-based
+risk_tolerance: low
+```
 
 ## How to keep it small
 
@@ -41,6 +75,7 @@ Write inside these budgets while editing. pre-push and MR creation fail when any
 - Cut slices in the plan first, by concept, with rough sizes ([write-plan §1c](../development/plan/write-plan/write-plan.md#1c-slices)); implement runs them in order
 - Stack dependent MRs; each branches from the head of the MR below and targets that branch, never the default branch; merges flow upward (merge, don't rebase shared branches). Cloud agents: `starting_ref` = that branch. Scope and order: [Stacks](#stacks-one-ticket-safest-first)
 - Hide unfinished work behind a flag instead of a long-lived branch. The flag and the replaced path come out with the contract MR ([delete-replaced](delete-replaced.md))
+- A UI feature prefers a hidden page or developer menu ([dark-page](dark-page.md)). An endpoint prefers to stay dark until a direct call proves it ([dark-endpoint](dark-endpoint.md))
 - Open a draft early. Large unfinished branch = signal to cut the next slice now
 - Measure before building: run the size check, add only what fits under the hard limit; extra scope goes to the next slice. A built-then-reset change costs the full build and test run
 - Tests and the code they cover ship together, same MR, even if it grows slightly

@@ -17,6 +17,7 @@ A request to make a change runs align through monitor (`apirvwdm`). A named shor
 - Lead may load `write-plan` / `plan`, or spawn a plan-builder. Then the rest of that run, not `implement` alone
 - Before every spawn: the pre-spawn check in [pick-model](pick-model.md#before-every-spawn)
 - One long-lived worker per stream: resume it, never a fresh one per step. Several independent tasks → one worker each, in parallel, never queued. New scope while a worker runs → a new parallel worker or the next brief, never a grown job
+- A collector handing off to an implementer passes the raw verbatim context and any downloaded or transcribed asset. Do not interpret or summarize that detail away
 - Parallel workers only when scopes are disjoint and independent: files, ports, and shared caches. Builds that write a shared cache (`mvn install` into `~/.m2`) run one at a time; use `package` or `verify`, or a per-worker `-Dmaven.repo.local`
 - CPU is shared too: at most 2 workers run a suite, build, or `repo/run-all.sh` at once (each defaults to one job per CPU); the rest run only the tests their files touch. `uptime` 1-minute load above the CPU count → wait or lower `RUN_ALL_JOBS`
 - Worker report = lead's input: verify key claims against the source; never paste raw dumps into replies or docs

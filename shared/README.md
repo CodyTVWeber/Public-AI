@@ -23,7 +23,9 @@ Canonical, repo-independent rules. Copy into any project's `.ai/rules/`, or boot
 | [context-window.md](context-window.md) | Working context cap 200k tokens, checkpoint at ~150k; autocompact at the cap unless a closer instruction names another. | agent judgment |
 | [agent-neutral-names.md](agent-neutral-names.md) | Name generic assets for the job, not a vendor. | review |
 | [agent-source.md](agent-source.md) | Edit `AGENTS.md` only. Vendor files redirect there. | review |
-| [small-mrs.md](small-mrs.md) | One concern per MR; app, support, and docs sized apart; stack within one ticket, safest first. | `check-mr-size-app.sh`, `check-mr-size-support.sh`, `check-mr-size-docs.sh`, `post-git-check.sh` (size note after a commit) |
+| [small-mrs.md](small-mrs.md) | One concern per MR; `repo_type` selects standard, documentation, or risk-based slicing. | `check-mr-size.sh`, `pre-push-gate.sh` |
+| [dark-page.md](dark-page.md) | Prove a UI feature on a hidden page or developer menu, then move it. | agent judgment |
+| [dark-endpoint.md](dark-endpoint.md) | Prove an endpoint by direct API call, then move it. | agent judgment |
 | [../repo/guard/research-latest-main.md](../repo/guard/research-latest-main.md) | Research from the fetched default branch. | `repo/guard/research-ref.sh` |
 | [glossary-overloaded-terms.md](glossary-overloaded-terms.md) | One glossary entry per term with two meanings; list misleading code names. | review, plan check |
 | [scripting-languages.md](scripting-languages.md) | Scripts are Bash or JavaScript; deps pinned and locked. | `shared/check-languages.sh` (git `pre-commit`) |
