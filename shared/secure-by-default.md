@@ -1,0 +1,40 @@
+# Secure by default
+
+Every resource defaults to private: no anonymous access, and secure settings on. Public, anonymous, or otherwise exposed access is an explicit opt-in with a documented justification.
+
+## Default
+
+| Resource class | Default |
+| --- | --- |
+| Data store (table, collection, schema object) | Private; deny-by-default access (e.g. RLS / equivalent) |
+| Function / job / edge or serverless handler | Authenticated; platform auth checks on |
+| HTTP API / route / endpoint | Private; requires caller auth |
+| Object storage / bucket / blob container | Private; no public listing or anonymous read/write |
+| Other network-reachable surface | Closed until an opt-in documents exposure |
+
+## Opt-in to public or anonymous access
+
+Expose a resource only when a written hard requirement covers all of:
+
+1. Names the external caller or audience (webhook provider, cron/scheduler, unauthenticated device, public marketing asset, or equivalent)
+2. States why default auth or privacy cannot apply for that caller
+3. Documents the compensating control (HMAC signature, shared-secret header, mTLS, signed URL with expiry, IP allowlist plus secret, or an explicit accepted-risk rationale)
+
+Missing any of the three → keep the secure default. Applies to resources and platform toggles added or changed in product code and infra config.
+
+## Examples (not the whole rule)
+
+| Stack / surface | Secure default | Opt-in shape |
+| --- | --- | --- |
+| Edge / serverless (e.g. Supabase) | `verify_jwt = true` | `verify_jwt = false` only under the opt-in above |
+| Relational DB | Table private; RLS (or equivalent) deny-by-default | `anon` / public role only under the opt-in above |
+| HTTP API | Route requires auth | Unauthenticated route only under the opt-in above |
+| Object storage | Bucket / container private | Public-read or anonymous write only under the opt-in above |
+
+Other stacks use the same default and three-part opt-in; flag names differ.
+
+## Enforcement
+
+- Agent judgment on every resource that can be reached without auth
+- `review-security` when that stage runs
+- `setup-repo` copies this file into the target `.ai/rules/`

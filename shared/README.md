@@ -46,6 +46,7 @@ Canonical, repo-independent rules. Copy into any project's `.ai/rules/`, or boot
 | [conversation.md](conversation.md) | Human interaction on every channel; index into `conversation/`. Not PR-body-only. | agent judgment |
 | [bias-to-action.md](bias-to-action.md) | Low-risk or `yolo` repo: change, commit, merge, push without a confirmation round; ask only on a real blocker. | agent judgment |
 | [data-sufficiency.md](data-sufficiency.md) | Id `data-sufficiency` v1: valid and sufficient data → act; verification scales with risk (low: as-is; high: one pass, never a loop). | agent judgment |
+| [secure-by-default.md](secure-by-default.md) | Resources default private / secure settings on; public or anonymous access needs a documented opt-in (named caller, why default auth/privacy cannot apply, compensating control). Examples include edge `verify_jwt`, DB RLS, private APIs, private storage. | agent judgment; `review-security` |
 | [memory-hygiene.md](memory-hygiene.md) | Compact or prune agent memory files: read, merge, delete, repoint links, rewrite the index last. | agent judgment |
 | [chase-root-cause.md](chase-root-cause.md) | Follow an issue to the root cause; fix what this agent can; exact human steps for the rest. | agent judgment |
 | [loop-limits.md](loop-limits.md) | Every loop has an end time; `forever` only when said twice. | `pir-args.sh`, `pir-state.sh`, `window.sh` |
