@@ -10,7 +10,7 @@ Deterministic systems are the **skeleton**: scripts, linters, CI jobs, git hooks
 | Repeatable, cheap, same result every run | Glue between rigid tools; one-off synthesis |
 | CI, git hooks, agent-hook analyzers | Write, wire, and refine those checks |
 
-Never spend tokens on work a script can finish in milliseconds. Work that can be a script becomes a script before the next similar task.
+Never spend tokens on work a script can finish in milliseconds. Work that can be a script becomes a script before the next similar task. Combine read-only lookups into one shell call (`rg`, `find … -exec`) ([avoid-approval-commands](avoid-approval-commands.md)).
 
 ## Process
 

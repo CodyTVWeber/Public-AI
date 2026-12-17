@@ -22,3 +22,5 @@ Rules that apply to every change and load on demand. The always-on core lives in
 - Scripts are Bash or JavaScript: [scripting-languages](scripting-languages.md)
 - File name `<skill>_<specifics>.<ext>` (full skill name): [file-naming](file-naming.md)
 - Valid and sufficient data → act; verification scales with risk (id `data-sufficiency` v1): [data-sufficiency](data-sufficiency.md)
+- Prove a UI feature on a hidden page or developer menu, then move it: [dark-page](dark-page.md). Prove an endpoint by direct call, then move it: [dark-endpoint](dark-endpoint.md)
+- Branch slicing (`standard`, `documentation`, `risk-based`) and `risk_tolerance`: [small-mrs](small-mrs.md#slicing-config). Output fields: [density](density.md#handoff-and-report). Cloud model speed: [pick-model](pick-model.md#cloud-agents). Unattended merge predicate: [merge-policy](../repo/ai-risk/rules/merge-policy.md#change-risk-gate)

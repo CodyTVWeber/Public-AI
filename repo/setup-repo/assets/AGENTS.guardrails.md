@@ -26,6 +26,7 @@ Write to `.ai/rules/` on every touched line. The checks above fail the edit, com
 
 - Findings count only on lines the change touches
 - Hard branch size omits documentation and repo-support files (AI setup, lint and guard scripts). The warning still counts them
+- `.mr-size` `repo_type` selects the branch-size mode. `documentation` and `risk-based` turn the hard block off. Absent or `standard` keeps the budgets above. Detail: `.ai/rules/small-mrs.md`
 - Function length profiles: `CC_FUNC_SIZE=a|b|c` or `.func-size` line `size: a|b|c` (`a` 40/80, `b` 20/40 default, `c` 50/100). `CC_FUNC_WARN` / `CC_FUNC_ERROR` override
 - Tune: `CC_*`, `MR_SIZE_*`, `FILE_*` env vars. `scripts/clean-code/code-quality-check.sh -h` lists them
 - Blocked commit or push → fix or split. Never bypass
