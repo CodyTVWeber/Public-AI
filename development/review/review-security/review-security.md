@@ -11,6 +11,7 @@ One stage of [review](../review/review.md). Findings: format per [review](../rev
 ## Check
 
 - Every route, handler, or job checks authentication and authorization for the acting user and the object
+- Edge / serverless: `verify_jwt` stays on unless a hard requirement documents the external caller, why JWT cannot apply, and the compensating control ([verify-jwt-default](../../../shared/verify-jwt-default.md))
 - Input validated and encoded for its sink: SQL, shell, HTML, paths, URLs, templates
 - No secrets, tokens, or personal data in code, logs, errors, or test fixtures
 - Crypto: vetted libraries, current algorithms. Security randomness not `Math.random`. TLS verification on
