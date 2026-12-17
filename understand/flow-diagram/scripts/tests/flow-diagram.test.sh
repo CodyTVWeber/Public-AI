@@ -49,8 +49,11 @@ msg="$(run fan)"; assert_rc "8 nodes in 5 columns with branches" 0 $?
 case "$(cat "$TMPROOT/o-fan/fan.svg")" in *NaN*) bad "NaN in branching layout" ;; *) ok ;; esac
 
 mk '{"flows":[{"id":"tall","nodes":[{"id":"a","kind":"service","label":"A"},{"id":"b","kind":"service","label":"B"},{"id":"c","kind":"service","label":"C"},{"id":"d","kind":"service","label":"D"},{"id":"e","kind":"service","label":"E"}],"edges":[{"from":"a","to":"b","label":"x"},{"from":"a","to":"c","label":"x"},{"from":"a","to":"d","label":"x"},{"from":"a","to":"e","label":"x"}]}]}' tall
-msg="$(run tall)"; assert_rc "4 nodes in one column rejected" 1 $?
-assert_contains "column cap named" "$msg" "stacked in one column"
+msg="$(run tall)"; assert_rc "4 nodes in one column render" 0 $?
+case "$(cat "$TMPROOT/o-tall/tall.svg")" in *NaN*) bad "NaN in tall column" ;; *) ok ;; esac
+mk '{"flows":[{"id":"wide","nodes":[{"id":"a","kind":"service","label":"A"},{"id":"b","kind":"service","label":"B"},{"id":"c","kind":"service","label":"C"},{"id":"d","kind":"service","label":"D"},{"id":"e","kind":"service","label":"E"},{"id":"f","kind":"service","label":"F"},{"id":"g","kind":"service","label":"G"},{"id":"h","kind":"service","label":"H"},{"id":"i","kind":"service","label":"I"},{"id":"j","kind":"service","label":"J"},{"id":"k","kind":"service","label":"K"},{"id":"l","kind":"service","label":"L"},{"id":"m","kind":"service","label":"M"}],"edges":[{"from":"a","to":"b","label":"x"},{"from":"a","to":"c","label":"x"},{"from":"a","to":"d","label":"x"},{"from":"a","to":"e","label":"x"},{"from":"a","to":"f","label":"x"},{"from":"a","to":"g","label":"x"},{"from":"a","to":"h","label":"x"},{"from":"a","to":"i","label":"x"},{"from":"a","to":"j","label":"x"},{"from":"a","to":"k","label":"x"},{"from":"a","to":"l","label":"x"},{"from":"a","to":"m","label":"x"}]}]}' wide
+msg="$(run wide)"; assert_rc "13 nodes rejected by total cap" 1 $?
+assert_contains "total cap named" "$msg" "13 nodes, max 12"
 
 mk '{"flows":[{"id":"dup","nodes":[{"id":"a","kind":"service","label":"A"},{"id":"b","kind":"service","label":"B"}],"edges":[{"from":"a","to":"b","label":"first"},{"from":"a","to":"b","label":"second"}]}]}' dup
 msg="$(run dup)"; assert_rc "same-direction duplicate edges render" 0 $?

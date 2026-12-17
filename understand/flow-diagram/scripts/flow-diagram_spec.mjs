@@ -1,8 +1,7 @@
-import { columnsOf, widestColumn } from "./flow-diagram_layout.mjs";
+import { columnsOf } from "./flow-diagram_layout.mjs";
 
 export const KINDS = ["actor", "service", "db", "saas"];
 export const DEFAULT_MAX_NODES = 7;
-export const MAX_PER_COLUMN = 3;
 export const EXTRA_NODES = 5;
 const MAX_NODE_LABEL = 28;
 const MAX_EDGE_LABEL = 48;
@@ -38,11 +37,9 @@ function flowErrors(flow, name, maxNodes) {
 
 function sizeErrors(flow, name, maxNodes) {
   const columns = columnsOf(flow);
-  const widest = widestColumn(flow);
   const total = flow.nodes.length;
   const errors = [];
   if (columns > maxNodes) errors.push(`${name}: ${columns} columns, max ${maxNodes}; split into more flows`);
-  if (widest > MAX_PER_COLUMN) errors.push(`${name}: ${widest} nodes stacked in one column, max ${MAX_PER_COLUMN}; split into more flows`);
   if (total > maxNodes + EXTRA_NODES) errors.push(`${name}: ${total} nodes, max ${maxNodes + EXTRA_NODES}; split into more flows`);
   return errors;
 }
