@@ -33,7 +33,7 @@ Script: `scripts/lib/safety.mjs`. Unsure → `complex`. `report.ship` is `safe-p
 | Local | Install in the consuming repo or user setup (`AGENTS.md`, `.ai/rules`) |
 | Public-AI | Issue (complex) or PR (safe; draft if complex) so every consuming AI benefits |
 
-Offer both in the issue/PR body. Artifact table: [examples.md](references/examples.md). Edit owners before adding files.
+Offer both in the issue/PR body. Artifact table: [examples.md](references/examples.md). Complex findings from one pass: [learn_retro-findings.md](references/learn_retro-findings.md). Edit owners before adding files.
 
 ## 5. Privacy · apply
 
