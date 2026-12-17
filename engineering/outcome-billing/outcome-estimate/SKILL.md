@@ -16,7 +16,7 @@ Step 3 of 10. Index: [outcome-billing](../README.md). Dual cost: [reference](../
 3. Take `rework_allowance_hours`, `loaded_hourly_usd`, `margin`, and `ai_infra_usd` from the engagement. If one is missing, stop and report. Do not invent a rate.
 4. Run `node engineering/outcome-billing/scripts/outcome-billing_estimate.mjs --file <json>`. If the exit code is not 0, stop and report stderr.
 
-The script prints `fixed_bill_usd` and `status` `estimated`. Formula: the dual-cost fixed-fee floor plus `ai_infra_usd`. Model generation minutes stay out.
+The script prints `fixed_bill_usd` and `status` `estimated`. Formula: the dual-cost fixed-fee floor plus `ai_infra_usd`. Model generation minutes stay out. Flow: [pipeline](../references/outcome-billing_pipeline.md). Worksheets do not replace this script.
 
 ## Does not
 

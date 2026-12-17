@@ -15,7 +15,7 @@ Step 4 of 10. Index: [outcome-billing](../README.md). Next: [outcome-form](../ou
 2. Write those fields into contract `variables.json`. `status` stays `estimated`. If the file cannot be written, stop and report.
 3. Hand off to outcome-form.
 
-This is the only cost assembly. [write-plan](../../../development/plan/write-plan/SKILL.md) and [implement](../../../development/build/implement/SKILL.md) do not do it.
+This is the only cost assembly. Rule: [cost assembly](../references/outcome-billing_cost-assembly.md). [write-plan](../../../development/plan/write-plan/SKILL.md) and [implement](../../../development/build/implement/SKILL.md) do not do it.
 
 ## Does not
 
