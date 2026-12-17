@@ -23,6 +23,11 @@ test("evidence shows repo, commit, and file as the label, with the line range se
   assert.match(html, /<\/span>\) here$/);
 });
 
+test("evidence after a linked repo name keeps the link and labels the commit and file", () => {
+  const html = evidenceHtml('(<a href="#/browse/system/shop-api">shop-api</a>@e7a2b71:Validator.kt:12-30)');
+  assert.equal(html, '(<span class="src"><a href="#/browse/system/shop-api">shop-api</a><code>@e7a2b71:Validator.kt</code><span class="lines"> L12-30</span></span>)');
+});
+
 test("evidence without lines, a trailing period, a bare repo at a commit, or inside code is left sensible", () => {
   assert.match(evidenceHtml("a-b@88ef790:CsvData.kt."), /<code>a-b@88ef790:CsvData\.kt<\/code><\/span>\.$/);
   assert.equal(evidenceHtml("`web-app@02321e96`"), "`web-app@02321e96`");
