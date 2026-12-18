@@ -13,7 +13,8 @@ A plain verb from the human names the whole job, not its first step. Read it the
 
 - Repo tier still bounds the verb: merge and deploy follow the repo's policy ([risk-tiers](../../repo/ai-risk/rules/risk-tiers.md)); `fix` stops at push to the branch
 - Outward writes keep their own gate: comments, replies, and tickets follow [external-system-writes](external-system-writes.md)
-- Ask only on a real blocker ([bias-to-action](../bias-to-action.md#ask-only-on-a-real-blocker)). Someone else's branch is not one
+- High-risk action (irreversible, destructive, outward-facing, production, force push, hook bypass, wide blast radius): double-check with the human first, whatever the verb. [agent-stops](../../repo/ai-risk/rules/agent-stops.md) names the stops
+- Otherwise ask only on a real blocker ([bias-to-action](../bias-to-action.md#ask-only-on-a-real-blocker)). Someone else's branch is not one
 - A verb not in the table: take the fuller reading a colleague would, state it in one line, proceed
 - Vague noun (library, database, push): one line of what was said, what it could mean, which is assumed; then proceed
 - Correction of this behavior → [frustration-fix-agent](../frustration-fix-agent.md)
