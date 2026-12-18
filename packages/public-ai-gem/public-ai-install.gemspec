@@ -1,6 +1,6 @@
 Gem::Specification.new do |s|
   s.name = "public-ai-install"
-  s.version = "1.0.40"
+  s.version = "1.0.41"
   s.authors = ["CodyTVWeber"]
   s.summary = "Download the public AI pack"
   s.description = "Download the public AI pack into a consumer repository"
