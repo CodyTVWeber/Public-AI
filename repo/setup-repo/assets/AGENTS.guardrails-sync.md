@@ -40,4 +40,18 @@ Pack skills: gitignored `skills/`, with per-skill links at `.agents/skills/`, `.
 ### Re-run
 
 `npm run public-ai:sync`
+
+### Install then read
+
+`.cursor/hooks.json` denies an edit, a file delete, a write-like shell command, and an MCP write until `AGENTS.md` and `.cursor/skills/align-to-monitor/SKILL.md` both exist (symlinks count) and this session has a separate read record for each. A missing file runs `npm install && npx public-ai-sync` (this pack runs `node repo/install-self-skills.mjs`). The edit stays denied. Read both files, then retry.
+
+A hook crash or timeout denies the edit (`failClosed: true` on `preToolUse` and `beforeShellExecution`).
+
+Bypass risks, left open:
+
+- Shell writes are pattern-matched. Unusual forms such as `ed`, `awk >`, or running a script file can miss the pattern.
+- Reads can be faked. A shell command that only mentions the file, such as `ls AGENTS.md`, counts as a read. The agent can write the read log itself or create stand-in copies of the two files.
+- Hooks do not run during read-only first turns some cloud agents start with.
+
+Grok Build CLI maps these events to PreToolUse and PostToolUse, uses a 5 second default timeout, fails open, and needs trust. The Cursor project hook is the fail-closed gate.
 <!-- ai-guardrails:end -->
