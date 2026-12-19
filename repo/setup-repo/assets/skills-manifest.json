@@ -75,6 +75,7 @@
   ],
   "experimental": [
     "context-reuse",
+    "heavy-work-debounce",
     "intake",
     "intake-bugs",
     "intake-ci",
@@ -172,6 +173,7 @@
     "pirvw",
     "pirvwdm",
     "context-reuse",
+    "heavy-work-debounce",
     "code-review",
     "contract-clarify",
     "contract-dissect",

@@ -39,6 +39,7 @@ Min tier is advisory: copied from each `SKILL.md` `min-tier` (`-` when absent); 
 | `explain-steps` | other | standard | Illustrated step-by-step explainer PDF for a non-technical person |
 | `flow-diagram` | other | fast | Split a big diagram into small flow diagrams from a JSON spec |
 | `feedback` | other | - | Peer-feedback review plus anonymous reply draft |
+| `heavy-work-debounce` | experimental | - | Opt-in heavy-work queue, quiet window, and go gate |
 | `implement` | core | {orchestrator: standard, feature: fast, script: fast, before: fast, atdd: standard} | Build the plan and open the PR |
 | `implement-review` | aliases | - | Implement, then review |
 | `implement-review-watch` | aliases | - | Implement, review, then watch the PR |
