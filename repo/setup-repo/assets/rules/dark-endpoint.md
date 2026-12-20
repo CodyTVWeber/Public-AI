@@ -23,3 +23,11 @@ An endpoint is dark when a normal client cannot call it. Only a direct API call 
 
 - A public route with no tests
 - An experimental folder. This is a shipping path
+
+## Open questions
+
+These stay open. This file does not decide them.
+
+- Whether functions or endpoints ship dark, with security around them, before a normal client can call them
+- Whether every endpoint gets a developer set of pages to exercise it
+- Whether that developer set conflicts with database branching

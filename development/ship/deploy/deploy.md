@@ -6,7 +6,7 @@ argument-hint: "<number> [env=prod] [max-time=2h]"
 
 # Deploy
 
-Runs alone on a merged PR. A chain may place it in any order. Input is a merged PR; proof of PROD goes to [`monitor`](../monitor/monitor.md) when that skill runs. Self-paced, read-only. Host CLI: `gh` or `glab`. Rollback and ops leaves in the request `## Testing Strategy` are extra proof to report when present. Deploy stays read-only.
+Runs alone on a merged PR. A chain may place it in any order. Input is a merged PR; proof of PROD goes to [`monitor`](../monitor/monitor.md) when that skill runs. Self-paced, read-only. Host CLI: `gh` or `glab`. Rollback and ops leaves in the request `## Testing Strategy` are extra proof to report when present. Deploy stays read-only. Medium and high: backup evidence from [recoverable-change](../../../shared/recoverable-change.md) is already on the PR before merge. Prefer fix-forward over revert.
 
 ## Each tick (read-only)
 

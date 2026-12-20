@@ -1,6 +1,6 @@
 # Secure by default
 
-Every resource defaults to private: no anonymous access, and secure settings on. Public, anonymous, or otherwise exposed access is an explicit opt-in with a documented justification.
+Every resource defaults to private: no anonymous access, and secure settings on. Access is only via an explicit whitelist (role, user, or named caller). Anonymous can do almost nothing beyond static or front-end-only pages. Public, anonymous, or otherwise exposed access is an explicit opt-in with a documented justification. Deterministic checks enforce this rather than trusting AI assurances (`shared/check-default-deny.sh` for SQL tables).
 
 ## Default
 
@@ -45,8 +45,13 @@ Compensating control (opt-in item 3): the function handler itself MUST validate 
 
 Functions called only by signed-in users MUST keep `verify_jwt = true`.
 
+## Open
+
+Just-in-time or short-lived credentials are an open idea. This file does not decide them.
+
 ## Enforcement
 
 - Agent judgment on every resource that can be reached without auth
+- `shared/check-default-deny.sh` on SQL that creates tables, disables row security, or grants to anon or public
 - `review-security` when that stage runs
 - `setup-repo` copies this file into the target `.ai/rules/`

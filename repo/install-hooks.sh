@@ -12,6 +12,7 @@ Installs git hooks (once per clone):
                runs the code-quality analyzer in --staged mode), then
                shared/check-languages.sh --staged when present (Bash or JavaScript only), then
                shared/check-db-outcome.sh --staged when present (no single migration file quotes in tests), then
+               shared/check-default-deny.sh --staged when present (SQL tables stay private by default), then
                shared/check-skill-catalog.sh when present (skill names match the catalog, Min tier column matches min-tier), then
                shared/check-slash-only.sh when present (slashOnly list equals the disable-model-invocation set), then
                shared/check-links.sh when present (relative markdown links under domain trees resolve)
@@ -89,6 +90,8 @@ languages="$root/shared/check-languages.sh"
 [ -x "$languages" ] && { "$languages" --staged || exit $?; }
 db_outcome="$root/shared/check-db-outcome.sh"
 [ -x "$db_outcome" ] && { "$db_outcome" --staged || exit $?; }
+default_deny="$root/shared/check-default-deny.sh"
+[ -x "$default_deny" ] && { "$default_deny" --staged || exit $?; }
 catalog="$root/shared/check-skill-catalog.sh"
 [ -x "$catalog" ] && { "$catalog" || exit $?; }
 slash_only="$root/shared/check-slash-only.sh"

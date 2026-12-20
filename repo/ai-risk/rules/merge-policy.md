@@ -69,6 +69,7 @@ Org accepts the risk: no second person, no owner, no waiting. Use only where a b
 
 ## Floors in every profile
 
+- Extremely risky changes still get a human reviewer, even when AIs do everything else
 - PR states its tier and quotes the policy relied on
 - "Merged" or "deployed" only after fresh check of forge or host (`agent-stops.md`)
 - Applying changes to a live, shared data store ≠ merging the file. Credential holder decides. Agents apply only to local or non-production stores. Cloud agent writes the file, doesn't run it

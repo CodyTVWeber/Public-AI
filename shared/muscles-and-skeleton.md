@@ -46,6 +46,8 @@ Pattern: artifact → script → findings → AI judges only gaps ([deterministi
 | Docs kind | `lint-docs.sh` | Which facts belong in which doc |
 | Script language · copy drift | `check-languages.sh` · `check-copies.sh` | — |
 | DB outcome in tests | `check-db-outcome.sh` | Query after every migration vs file quote |
+| Default-deny SQL tables | `check-default-deny.sh` | CREATE TABLE without row security, or GRANT to anon or public |
+| Backup before medium or high deploy | `check-backup-evidence.sh` | Evidence file covers each declared environment |
 | Dead code, dangling refs, unused deps | `dead-code_scan.sh` | Dynamic loads, live URLs, stale env keys |
 
 ## Feedback loop
