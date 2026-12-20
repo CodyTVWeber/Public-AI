@@ -1,12 +1,12 @@
 ---
 name: align
-description: Short two-way conversation to agree the work, then write spec, ADRs, glossary, alignment brief, and an architecture delta before planning. Use for "align on", /align, a large or vague task, a UI task with a design, or when a chain names align.
+description: Agree the work in writing before write-plan. Chase answers first; ask the human only to shape invention or vague criteria. Then write spec, ADRs, glossary, alignment brief, and an architecture delta. Use for "align on", /align, a large or vague task, a UI task with a design, or when a chain names align.
 argument-hint: "<task, request key or URL, or path to a document> [topic=<slug>]"
 ---
 
 # Align
 
-Work with the human first. Agree what work needs doing, in writing, before `write-plan`. Scratch docs only: no code, no branch, no PR. `write-plan` commits the architecture delta.
+Chase answers first. Look up repo files, docs, code, git history, tracker, memory, and stated defaults before any human ask. Human shapes invention and vague criteria only; never fetch answers for the human. Agree the work in writing before `write-plan`. Scratch docs only: no code, no branch, no PR. `write-plan` commits the architecture delta.
 
 ## Outputs
 
@@ -25,28 +25,29 @@ Per topic dir, default `docs/align/<topic>/`. Working notes only: never committe
 
 1. **Intake.** A request or task text is a ballpark, not the scope. Restate outcome, in, out in ≤ 5 lines. `scripts/assess.sh` → size, vagueness, ui in one line
    - Request first. `development/request/scripts/find-request.sh`. Found → that request is the scope, including `## Testing Strategy` and any UI block. Missing → [`request`](../../request/request.md), then continue. `Request:` on `alignment.md` is that key
-   - Source, one of: a request key or URL (read it via the tracker), a recording ([`process-recording`](../../../writing/process-recording/SKILL.md); transcript is evidence), or files the human points at (read them). None yet → ask which, **end the turn**
+   - Source: chase request key or URL (tracker), recording ([`process-recording`](../../../writing/process-recording/SKILL.md); transcript is evidence), pointed files, then repo files, docs, code, git history, tracker, memory, stated defaults. None after chase → ask which, **end the turn**
    - No outcome named and no `bet.md` → suggest `discover quick` once; never block
    - People named (voice, transcript, request): resolve each against the org directory and chat tool, write the directory name, mention in the request ([people](../../../shared/conversation/people.md)). No hit → `Unverified:`, ask
-   - Clarifying questions for what the source leaves unknown. No count cap. One decision each, a default + one reason, free text. `AskUserQuestion` when available. Shortest round that unblocks; further rounds are allowed
-   - **End the turn.** No docs, no files, no defaults. Host cannot wait → print restatement + questions, stop. Never `Aligned: yes`
-2. **Confirm the work.** Replies update the restatement. Loop until the human confirms. Then `scripts/new-doc.sh alignment <topic>`. `Aligned: no`
-3. **Find related docs.** `scripts/find-related-docs.sh <topic words>`. Read every hit and the current architecture doc. Link; never copy. Conflict → ask which holds, end the turn. Do not ask what a doc answers. Superseded ADR stays; write one that supersedes it
-4. **Ask remaining gaps.** Same round rules as step 1. Ask only what no human answer, rule, memory, or stated default settles; settled → `Assumption:` line, move on. Answered stays answered: never re-list or reframe as a new choice. "See X" / "look at X" → read X now and apply; never a question. `ui` true → [ui-design](../ui-design/ui-design.md); its output fills Design sources, prefilled from the [ui-lists](../../shared/ui/references/ui-lists.md). **End the turn** each round
-5. **Write after they answer.** `scripts/new-doc.sh spec|adr|glossary|architecture|bug <topic> [--slug S]`, then fill. Every `[[term]]` has a glossary row. One ADR per real alternative set. An ADR with an open choice → run [`propose`](../propose/propose.md) first ([options-weighing](../../../shared/options-weighing.md)); the ADR records the human's pick, never the AI's. `architecture` only for a fact code cannot hold. Bug (issue `kind` bug, triage class bug) → `bug`; fill and recreate per [bug-repro](../../../shared/bug-repro.md). `scripts/check-bug-writeup.sh` exits 0 on that file
-6. **Read back.** ≤ 10 lines. Ask for explicit yes. **End the turn.** Yes → `Aligned: yes` and `Confirmed by:`. Else `Aligned: no`, loop to step 4
+   - Bug or any work with a traceable cause → chase; ask the human nothing; continue
+   - Clarifying questions only for invention or vague criteria lookups cannot settle. No count cap. One decision each, a default + one reason, free text. `AskUserQuestion` when available. Never ask what a lookup answers. Shortest round that unblocks
+   - Human decision still open → **End the turn.** No docs, no files, no defaults. Host cannot wait → print restatement + questions, stop. Never `Aligned: yes`. Else continue
+2. **Confirm the work.** Invention or vague criteria → replies update the restatement; loop until the human confirms shape. Bug or fully settled from lookups/kickoff → no confirm loop. Then `scripts/new-doc.sh alignment <topic>`. `Aligned: no`
+3. **Find related docs.** `scripts/find-related-docs.sh <topic words>`. Read every hit and the current architecture doc. Link; never copy. Conflict → chase which holds (dates, supersession, code); still unresolved → ask which holds, end the turn. Do not ask what a doc answers. Superseded ADR stays; write one that supersedes it
+4. **Ask remaining gaps.** Chase first: repo, docs, code, git, tracker, memory, stated defaults. Ask only invention or vague criteria no lookup settles; settled → `Assumption:` line, move on. Bug or traceable cause → ask nothing. Answered stays answered: never re-list or reframe as another choice. "See X" / "look at X" → read X now and apply; never a question. `ui` true → [ui-design](../ui-design/ui-design.md); its output fills Design sources, prefilled from the [ui-lists](../../shared/ui/references/ui-lists.md). Human decision still open → **End the turn**. Else continue
+5. **Write after they answer.** Gaps settled (human reply or lookup). `scripts/new-doc.sh spec|adr|glossary|architecture|bug <topic> [--slug S]`, then fill. Every `[[term]]` has a glossary row. One ADR per real alternative set. An ADR with an open choice → run [`propose`](../propose/propose.md) first ([options-weighing](../../../shared/options-weighing.md)); the ADR records the human's pick, never the AI's. `architecture` only for a fact code cannot hold. Bug (issue `kind` bug, triage class bug) → `bug`; fill and recreate per [bug-repro](../../../shared/bug-repro.md). `scripts/check-bug-writeup.sh` exits 0 on that file
+6. **Read back.** ≤ 10 lines. Repo rule or invention/vague criteria that needs a human decision → ask for explicit yes; **End the turn.** Yes → `Aligned: yes` and `Confirmed by:`. Bug or fully settled kickoff/lookups → `Aligned: yes` and `Confirmed by:` kickoff author or named owner; no ask. Else `Aligned: no`, loop to step 4
 7. **Validate and hand off.** `scripts/check-align.sh <topic dir>` exits 0. Scratch stays uncommitted. Hand off to `write-plan` with the request from step 1. Spec **Verification** starts from the request `## Testing Strategy`. UI screens and states on the request feed Design sources. It folds scratch into the plan once and commits the architecture delta. Next session asks only what architecture does not answer
 
 ## Rules
 
 - Names heard are unverified until resolved: never record a speech-to-text spelling as a person ([people](../../../shared/conversation/people.md))
-- Human names the work; never invent it. Label assumptions `Assumption:`, outside Agreed until confirmed. Answering own questions, filling defaults, or writing spec before the work is confirmed → restart at step 1
-- Two docs disagree → stop, ask, end the turn. Human answer vs a doc → one line under open questions in `alignment.md`; human's answer wins, no question
+- Human names the work when it is invention; never invent scope. Lookups settle facts; never ask the human to fetch. Label assumptions `Assumption:`, outside Agreed until confirmed. Filling invented scope or writing spec before the work is confirmed → restart at step 1
+- Two docs disagree → chase which holds. Still unresolved → stop, ask, end the turn. Human answer vs a doc → one line under open questions in `alignment.md`; human's answer wins, no question
 - Implementation mechanics that follow from a decision (how, not what) belong in the plan, not align questions
-- `Aligned: yes` needs explicit yes in this conversation, a named Confirmed by, and no open `(blocking)` question. Chain stops after this phase until then
-- Single-agent cloud run whose kickoff names complete scope: that message is the request. `Confirmed by:` its author. Gaps remain → Host cannot wait still prints questions, stops, never `Aligned: yes`
+- `Aligned: yes` needs a named Confirmed by, no open `(blocking)` question, and either explicit yes in this conversation (when a human decision remains) or a complete kickoff / settled bug with that author as Confirmed by. Chain stops after this phase until then
+- Single-agent cloud run whose kickoff names complete scope: that message is the request. `Confirmed by:` its author. Gaps that need a human decision remain → Host cannot wait still prints questions, stops, never `Aligned: yes`
 - Current docs describe today; decisions go in historical ADRs
-- Keep each round short. Back-and-forth continues until the human confirms. A fixed questionnaire is not the conversation
+- Keep each round short. Ask only when a lookup cannot settle. A fixed questionnaire is not the conversation
 
 ## Scripts
 
