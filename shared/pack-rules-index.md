@@ -22,6 +22,7 @@ Rules that apply to every change and load on demand. The always-on core lives in
 - Scripts are Bash or JavaScript: [scripting-languages](scripting-languages.md)
 - File name `<skill>_<specifics>.<ext>` (full skill name): [file-naming](file-naming.md)
 - Valid and sufficient data → act; verification scales with risk (id `data-sufficiency` v1): [data-sufficiency](data-sufficiency.md)
+- Large-batch judgment (lint, clean-code, media, similar): deterministic → decision model → cheaper model → expensive/human; sample before keep; then codify (id `layered-judgment` v1): [layered-judgment](layered-judgment.md)
 - Resources default private / secure settings on; public or anonymous access needs a documented opt-in (named caller, why default auth/privacy cannot apply, compensating control). Edge Functions service-to-service opaque secrets: `verify_jwt = false` plus handler validation; signed-in callers keep `verify_jwt = true`: [secure-by-default](secure-by-default.md)
 - Medium and high changes, after tests pass: local bubble, evidence, backup, then read-only monitor: [recoverable-change](recoverable-change.md)
 - Prove a UI feature on a hidden page or developer menu, then move it: [dark-page](dark-page.md). Prove an endpoint by direct call, then move it: [dark-endpoint](dark-endpoint.md)
