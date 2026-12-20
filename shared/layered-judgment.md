@@ -2,13 +2,13 @@
 
 Id: `layered-judgment` · Version: `v1`
 
-When a job needs judgment over many items, filter in layers from deterministic to indeterministic, cheapest first. Keep only layers a sample proves helpful. Codify the kept sequence so it is reusable.
+General pattern for any process that handles large amounts of things — linting, clean-code review, media selection, and similar. Filter in layers from deterministic to indeterministic, cheapest first. Keep only layers a sample proves helpful. Codify the kept sequence so it is reusable.
 
 ## Layers
 
-1. Deterministic checks — exact, cheap, repeatable (type, orientation, duplicates, folders, size, measured quality such as blur or darkness)
-2. Decision model — input plus a fixed list of choices; returns a choice with a probability. Sits between deterministic and indeterministic; typically cheap. Middle filter, never the final chooser
-3. Cheaper vision or generative model — on what remains
+1. Deterministic checks — as many reasonable exact, cheap, repeatable checks as fit (file type, size, orientation, duplicates, folders, measured quality; lint and static analyzers)
+2. Decision model — if one fits: input plus a fixed list of choices; returns a choice with a probability. Sits between deterministic and indeterministic; typically cheap. Judges pass/fail or doubtful (e.g. whether clean code is followed). Middle filter, never the final chooser; flagged or doubtful items feed the next layer
+3. Cheaper vision or generative model — on what the decision model flagged or left doubtful
 4. Most expensive model, or careful human/assistant review — only on what is still left
 
 ## Keep or drop
@@ -17,9 +17,9 @@ Before adding a layer to the lasting process, run it on a sample. Keep it only w
 
 Once useful layers are known, write the whole process as a reusable script, skill, or rule.
 
-## Sample evidence
+## Example evidence
 
-On a photo-selection sample, small local decision models remove some bad picks; none is reliable as the final choice. Use the decision model as a middle filter; later review covers what remains.
+Photo-selection sample (one domain only): small local decision models remove some bad picks; none is reliable as the final choice. That supports the decision model as a middle filter, with later review of what remains.
 
 ## Related
 
@@ -33,5 +33,5 @@ Owner · 2026-12-20
 
 ## Enforcement
 
-- Agent judgment on every multi-item judgment job
+- Agent judgment on every process that judges many items
 - `setup-repo` copies this file into the target `.ai/rules/`
