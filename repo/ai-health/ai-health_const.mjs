@@ -32,3 +32,23 @@ export const READ_LOG_CANDIDATES = [
   "reads.jsonl",
 ];
 export const GATE_LOG_HINTS = ["public-ai-gate", "session-reads", "reads.jsonl"];
+export const GRADES = [0, 1, 2];
+export const TAGS = ["ok", "unclear", "bloated", "stale", "missing", "conflict"];
+export const MARKER_KEYS = ["slug", "grade", "tag", "session"];
+export const COLD_MAX = 10;
+export const WARM_MAX = 50;
+export const WARM_EVERY = 5;
+export const HOT_EVERY = 10;
+export const SAMPLE_DAYS = 30;
+export const FAIL_GRADE = 1.3;
+export const FAIL_RATE = 0.25;
+export const MIN_GRADE_N = 3;
+export const PAIR_MIN_SESSIONS = 5;
+export const PAIR_MIN_P = 0.8;
+export const ZERO_HIT_DAYS = 60;
+export const CACHE_REL = [".cache", "public-ai"];
+export const TELEMETRY_FILE = "telemetry.jsonl";
+export const SALT_FILE = "salt";
+export const COUNTS_FILE = "counts.json";
+export const POST_ENV = "AI_HEALTH_POST";
+export const ISSUE_LABEL = "ai-health";

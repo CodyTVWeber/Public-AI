@@ -10,11 +10,31 @@ import { dupesReport } from "./ai-health_dupes.mjs";
 import { overlapReport } from "./ai-health_overlap.mjs";
 import { generalizeReport } from "./ai-health_generalize.mjs";
 import { EXIT_FAIL, EXIT_OK } from "./ai-health_const.mjs";
+import { collectMarker } from "./ai-health_collect.mjs";
+import { buildBatch, renderBatch } from "./ai-health_batch.mjs";
+import { gateBatch } from "./ai-health_gate.mjs";
+import { postBatch } from "./ai-health_post.mjs";
 
 export async function runHealth(args) {
   const job = { root: args.root, home: args.home, logs: args.logs };
+  if (args.collect) return collectOnly(job, args);
+  if (args.batch) return batchOnly(job, args);
   const report = args.canary && !args.ci && !args.report ? canaryOnly() : await fullReport(job, args);
   return { report, code: exitCode(args, report) };
+}
+
+function collectOnly(job, args) {
+  const marker = { slug: args.slug, grade: Number(args.grade), tag: args.tag, session: args.session };
+  const report = { mode: "collect", ...collectMarker({ home: job.home, marker }) };
+  return { report, code: EXIT_OK };
+}
+
+function batchOnly(job, args) {
+  const batch = buildBatch({ root: job.root, home: job.home });
+  const body = renderBatch(batch);
+  const gate = gateBatch({ root: job.root, body });
+  const posted = postBatch({ post: args.post, gate, week: batch.week, body, root: job.root, home: job.home });
+  return { report: { mode: "batch", batch, body, gate, posted }, code: gate.ok ? EXIT_OK : EXIT_FAIL };
 }
 
 function canaryOnly() {
