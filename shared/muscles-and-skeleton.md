@@ -58,3 +58,5 @@ Pattern: artifact → script → findings → AI judges only gaps ([deterministi
 4. Repeat until the skeleton covers the mechanical part; AI keeps only judgment
 
 Don't: re-derive a count the script printed · eyeball lint a script already ran · grow a skill with analysis the script should own · ssh in and edit a unit · encode a schedule or filter only in a bot prompt · leave the only copy of a process on a device
+
+Many items that need judgment: filter cheapest-first across deterministic → decision model → cheaper model → expensive/human ([layered-judgment](layered-judgment.md)).

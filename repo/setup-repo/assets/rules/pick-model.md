@@ -41,6 +41,8 @@ Effort: `low` · `medium` · `high` · `xhigh` · `max`. Always set it: Claude C
 
 Output that becomes durable knowledge, or decides what is deleted, is verified one tier up; `fast` findings never land unverified. Verifiers sample the "fine" verdicts, not only the flagged ones. Procedure: [edit-reduce-add](edit-reduce-add.md#verify-the-fold).
 
+Many items to judge: cheap filters first, including a decision model as a middle layer, before the expensive tier ([layered-judgment](layered-judgment.md)).
+
 ## Writing AI files per tier
 
 Write each step for the cheapest tier the tree assigns it, tier names only ([density](density.md#ai-files-agents-human-skims)). Frontmatter `min-tier` is a floor, not a target: `shared/check-min-tier.sh --help`.
