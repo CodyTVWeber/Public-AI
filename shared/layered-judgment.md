@@ -1,6 +1,6 @@
 # Layered judgment
 
-Id: `layered-judgment` · Version: `v2`
+Id: `layered-judgment` · Version: `v3`
 
 Any checking, processing, or similar work can and should try this flow. Filter in layers from deterministic to indeterministic, cheapest first. Framing: skeleton (deterministic) → connectors (decision models) → muscles (indeterministic models) — [muscles-and-skeleton](muscles-and-skeleton.md). Keep only layers a sample proves helpful. Codify the kept sequence so it is reusable.
 
@@ -13,7 +13,7 @@ Any checking, processing, or similar work can and should try this flow. Filter i
 
 ## Keep or drop
 
-Before adding a layer to the lasting process, run it on a sample. Keep it only when it improves outcomes. A layer that is not helpful is not kept because it sits in the sequence. Experiment to see whether each layer helps, then codify.
+Every layer, always, gets at least some experiment on a sample before it is relied on — including deterministic checks and cheaper or weaker models. Weaker models, and any layer, can make false calls. The experiment checks that the layer does what it is supposed to do, including false positives, false negatives, and other false calls. Keep a layer only when it improves outcomes. Drop a layer that is not helpful; it is not kept because it sits in the sequence. Experiment whether each layer helps, then codify.
 
 Once useful layers are known, write the whole process as a reusable script, skill, or rule.
 
