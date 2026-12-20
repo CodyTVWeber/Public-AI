@@ -41,7 +41,7 @@ Effort: `low` · `medium` · `high` · `xhigh` · `max`. Always set it: Claude C
 
 Output that becomes durable knowledge, or decides what is deleted, is verified one tier up; `fast` findings never land unverified. Verifiers sample the "fine" verdicts, not only the flagged ones. Procedure: [edit-reduce-add](edit-reduce-add.md#verify-the-fold).
 
-Large batches to judge (lint, clean-code, media, similar): cheap filters first, including a decision model as a middle layer, before the expensive tier ([layered-judgment](layered-judgment.md)).
+Any checking, processing, or similar work: cheap filters first, including a decision model as a connector layer, before the expensive tier ([layered-judgment](layered-judgment.md)).
 
 ## Writing AI files per tier
 

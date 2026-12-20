@@ -1,14 +1,14 @@
 # Muscles and skeleton
 
-Deterministic systems are the **skeleton**: scripts, linters, CI jobs, git hooks, analyzers. They take the brunt of compute. AI is the **muscles**: flexible, indeterministic glue that connects rigid parts. Maximize skeleton coverage to minimize token spend.
+Deterministic systems are the **skeleton**: scripts, linters, CI jobs, git hooks, analyzers. They take the brunt of compute. Indeterministic models are the **muscles**: flexible glue and open judgment. **Decision models** are the **connectors** between skeleton and muscles (like tendons between bones and muscles): fixed-choice classifiers that sit between deterministic checks and generative judgment. Maximize skeleton coverage first; add a connector when one fits; then muscles. Minimize token spend.
 
 ## Split
 
-| Skeleton | Muscles |
-|---|---|
-| Math, counts, diffs, grep, lint, size, order | Judgment a script cannot encode |
-| Repeatable, cheap, same result every run | Glue between rigid tools; one-off synthesis |
-| CI, git hooks, agent-hook analyzers | Write, wire, and refine those checks |
+| Skeleton | Connectors | Muscles |
+|---|---|---|
+| Math, counts, diffs, grep, lint, size, order | Decision model: fixed choices + probability | Open judgment a script or decision model cannot encode |
+| Repeatable, cheap, same result every run | Cheap middle filter; flags pass/fail/doubtful | Glue between rigid tools; one-off synthesis |
+| CI, git hooks, agent-hook analyzers | Optional when a fixed-choice model fits | Write, wire, and refine those checks |
 
 Never spend tokens on work a script can finish in milliseconds. Work that can be a script becomes a script before the next similar task. Combine read-only lookups into one shell call (`rg`, `find … -exec`) ([avoid-approval-commands](avoid-approval-commands.md)).
 
@@ -59,4 +59,4 @@ Pattern: artifact → script → findings → AI judges only gaps ([deterministi
 
 Don't: re-derive a count the script printed · eyeball lint a script already ran · grow a skill with analysis the script should own · ssh in and edit a unit · encode a schedule or filter only in a bot prompt · leave the only copy of a process on a device
 
-Large batches that need judgment (lint, clean-code, media, similar): filter cheapest-first across deterministic → decision model → cheaper model → expensive/human ([layered-judgment](layered-judgment.md)).
+Any checking, processing, or similar work: try cheapest-first layers — skeleton → connector (decision model when one fits) → cheaper model → expensive/human ([layered-judgment](layered-judgment.md)).
