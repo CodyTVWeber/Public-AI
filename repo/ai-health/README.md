@@ -6,6 +6,8 @@ Script-only health suite for this pack. Zero LLM judges.
 node repo/ai-health/ai-health.mjs --report
 node repo/ai-health/ai-health.mjs --ci
 node repo/ai-health/ai-health.mjs --canary
+node repo/ai-health/ai-health.mjs --collect --slug AGENTS.md --grade 2 --tag ok --session local
+node repo/ai-health/ai-health.mjs --batch
 ```
 
 | Mode | Effect |
@@ -21,3 +23,7 @@ Layer 2 unused and density findings stay advisory. Files younger than 60 days, `
 Layer 3 reports eager-budget numbers from `shared/measure-eager-context.sh` and `shared/eager-budget.json`. This suite does not change the budget or trim `AGENTS.md`. Near-duplicates, skill-description overlap, and generalize clusters are reports. Nothing is deleted.
 
 `--logs DIR` points at transcript or read-log dumps. Optional gate logs are consumed when present.
+
+Layer 4 writes sampled markers to `~/.cache/public-ai/telemetry.jsonl`. Session ids are stored as a local salted hash. `--batch` prints the weekly report. Posting stays off unless `--post` and repo variable `AI_HEALTH_POST=1` are both set. The scheduled workflow `.github/workflows/ai-health.yml` uses `GITHUB_TOKEN` only and posts only when that variable is `1`. Enable posting: set repository variable `AI_HEALTH_POST` to `1`. Leave it unset to keep posting off.
+
+Consumer collector: `packages/public-ai-sync/assets/telemetry-collect.mjs`.
