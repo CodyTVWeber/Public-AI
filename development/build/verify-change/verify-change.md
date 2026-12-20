@@ -12,6 +12,8 @@ Proof claims start from the request `## Testing Strategy`, then the plan pyramid
 
 App repos: [repo declaration](references/verify-change_repo-declaration.md) (`.ai/verify.json`). Missing file → Public-AI defaults.
 
+Medium and high changes, after tests and deterministic checks pass: [recoverable-change](../../../shared/recoverable-change.md). Prove the change in an isolated local bubble: full local environment including the backend, realistic data, the real app through the scenarios the change needs. Mocks alone do not count. Scenario tests need not be kept. Evidence: observe the state change, confirm data reached the deeper system, confirm expected logs show the path taken.
+
 ## Completion
 
 Done when all of these hold:

@@ -23,5 +23,6 @@ Rules that apply to every change and load on demand. The always-on core lives in
 - File name `<skill>_<specifics>.<ext>` (full skill name): [file-naming](file-naming.md)
 - Valid and sufficient data → act; verification scales with risk (id `data-sufficiency` v1): [data-sufficiency](data-sufficiency.md)
 - Resources default private / secure settings on; public or anonymous access needs a documented opt-in (named caller, why default auth/privacy cannot apply, compensating control). Edge Functions service-to-service opaque secrets: `verify_jwt = false` plus handler validation; signed-in callers keep `verify_jwt = true`: [secure-by-default](secure-by-default.md)
+- Medium and high changes, after tests pass: local bubble, evidence, backup, then read-only monitor: [recoverable-change](recoverable-change.md)
 - Prove a UI feature on a hidden page or developer menu, then move it: [dark-page](dark-page.md). Prove an endpoint by direct call, then move it: [dark-endpoint](dark-endpoint.md)
 - Branch slicing (`standard`, `documentation`, `risk-based`) and `risk_tolerance`: [small-mrs](small-mrs.md#slicing-config). Output fields: [density](density.md#handoff-and-report). Cloud model speed: [pick-model](pick-model.md#cloud-agents). Unattended merge predicate: [merge-policy](../repo/ai-risk/rules/merge-policy.md#change-risk-gate)

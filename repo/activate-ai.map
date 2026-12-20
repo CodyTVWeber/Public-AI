@@ -16,6 +16,10 @@ ui	skill	development/plan/ui-design/SKILL.md
 ui	skill	development/build/verify-ui/SKILL.md
 db	rule	shared/db-outcome-tests.md
 db	check	shared/check-db-outcome.sh
+db	check	shared/check-default-deny.sh
+security	rule	shared/secure-by-default.md
+security	rule	shared/recoverable-change.md
+security	check	repo/ai-risk/scripts/check-backup-evidence.sh
 db	skill	development/build/verify-database/SKILL.md
 script	rule	shared/scripting-languages.md
 script	check	shared/check-languages.sh
