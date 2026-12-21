@@ -37,6 +37,7 @@ Canonical, repo-independent rules. Copy into any project's `.ai/rules/`, or boot
 | [delegate-work.md](delegate-work.md) | Plan, then hand off via `implement` (spawns) or `write-plan` / `plan`. Lead does not implement inline. | review |
 | [change-pipeline.md](change-pipeline.md) | A change runs align through monitor. Shorter only when named. | agent judgment |
 | [intern-train.md](intern-train.md) | Four intern steps to train the AI; verify first locally and after deploy. | agent judgment; `intern-train` skill |
+| [local-stack.md](local-stack.md) | Building and running a multi-service app locally: skip tests in run builds, one build owner, durable scripts, paired start and stop. | agent judgment |
 | [pick-model.md](pick-model.md) | Before every spawn, pick a generic tier (`smart`, `standard`, `fast`) and effort by job; never inherit the parent's model. | agent judgment |
 | [model-ids.md](model-ids.md) | Tier → model id per provider and host, each row dated or `Not verified:`. | `shared/check-model-tiers.sh` |
 | [frustration-fix-agent.md](frustration-fix-agent.md) | Frustration or vague "work harder" → setup tweak, then cleanup rounds (extract copies, domain grouping). | agent judgment |

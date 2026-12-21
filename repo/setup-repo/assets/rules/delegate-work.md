@@ -22,6 +22,7 @@ A request to make a change runs align through monitor (`apirvwdm`). A named shor
 - CPU is shared too: at most 2 workers run a suite, build, or `repo/run-all.sh` at once (each defaults to one job per CPU); the rest run only the tests their files touch. `uptime` 1-minute load above the CPU count → wait or lower `RUN_ALL_JOBS`
 - Worker report = lead's input: verify key claims against the source; never paste raw dumps into replies or docs
 - Brief each worker with: goal, scope, constraints, report shape, box, and overrun log path (no path → an overrun goes unlogged). A brief that folds findings into a doc, model, or plan carries the four lines of [edit-reduce-add](edit-reduce-add.md#fold-findings); lead runs `growth-check.sh` after each fold, and growth without a stated reason → reject
+- A brief for a local multi-service build or run links [local-stack](local-stack.md) and names the stack directory
 - A brief never mandates a full clean build or suite for a docs, merge-only, or test-deletion step; it names checks by diff kind ([implement §Budget](../development/build/implement/implement.md#budget))
 - Read-only agent types (`Explore`, `Plan`) have no Write or Edit: never brief them to write a report or overrun log. Brief them to return both inline. Need a file → a write-capable type (`general-purpose`) at `fast`, or the lead writes it
 - MCP search briefs name slim fields and a page limit (e.g. `responseFields`, `maxResults`) so one result fits the tool output
