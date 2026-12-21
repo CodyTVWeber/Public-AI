@@ -23,6 +23,8 @@ Local patterns: the user-level file ${XDG_CONFIG_HOME:-$HOME/.config}/public-ai/
      with --strict, PRIVACY_REQUIRE_PATTERNS=1, or a root .mr-size line `risk: none`.
 Binaries: files git reports as binary, and png jpg jpeg gif webp pdf zip gz ico mov mp4 docx xlsx,
      block unless the path is a line of .privacyallow-binaries. Review them by hand first.
+Stack clues: test or coverage skip flags, coverage tool names, and cloud provider env vars block in
+     content; they fingerprint a setup with no name in sight (PRIVACY.md, lessons from work).
 CSS values (font-size:1.6rem, line-height:1.25) are not image-tag pins.
 Messages: commit messages also block any `[A-Z][A-Z0-9]+-[0-9]+` key (digits allowed in the project part);
      known tokens (SHA-256, UTF-8, ISO-8601, RFC-, ...) are stripped first.
@@ -258,6 +260,11 @@ version_checks() {
   CHECK_SKIP="$VERSION_EXEMPT" CHECK_STRIP="$STD_TOKENS" check "model version token" '\b[a-z]+-[0-9]+\.[0-9]+\b' i
 }
 
+stack_checks() {
+  check "stack clue: test or coverage skip, describe the step instead" 'skipTests|\.test\.skip|-x[[:space:]]+test\b|\b(jacoco|istanbul|simplecov|coverlet|kover)\b' i
+  check "stack clue: cloud provider env var, describe the step instead" '\b(AWS|AZURE|ARM|GCP|GOOGLE_CLOUD|CLOUDSDK)_[A-Z0-9_]+\b' s
+}
+
 secret_checks() {
   check "possible secret" '(api[_-]?key|secret|passwd|password|token)[[:space:]]*[:=][[:space:]]*["'"'"'][^"'"'"']{8,}' i
   check "token-shaped secret" 'AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{30,}|glpat-[A-Za-z0-9_-]{20,}|xox[baprs]-[A-Za-z0-9-]{10,}' s
@@ -270,6 +277,7 @@ scan() {
   [ "$1" != binaries ] || { check "binary file: review by hand, then list it in $BINARY_ALLOW_FILE" '.' s; return 0; }
   identity_checks
   version_checks
+  [ "$1" = paths ] || stack_checks
   [ "$1" = paths ] || secret_checks
 }
 

@@ -105,6 +105,9 @@ they imply. Examples in this repo name the kind of clue, never a real one.
 
 Before committing a rule drawn from work: reread it as a stranger and ask what stack it implies.
 
+`check-privacy.sh` blocks the common kinds (test or coverage skip flags, coverage tool names, cloud
+provider env vars). It cannot catch a tool combination described in prose: that part stays review.
+
 ## Sanitization conventions
 
 | Sensitive value | Replacement |

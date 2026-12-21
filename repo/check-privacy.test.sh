@@ -100,6 +100,25 @@ reset
 stage a.txt "pin $semver here"
 out="$(run --content)"; assert_contains "semver label" "$out" "semver pin"
 reset
+
+skipflag="-Dskip""Tests"
+stage a.txt "build with $skipflag first"
+out="$(run --content)"; assert_contains "test skip flag is a stack clue" "$out" "stack clue: test or coverage skip"
+reset
+
+covtool="jaco""co"
+stage a.txt "turn off $covtool gates"
+out="$(run --content)"; assert_rc "coverage tool name blocked" 1 $?
+reset
+
+cloudvar="AWS""_DEFAULT_REGION"
+stage a.txt "export $cloudvar=x"
+out="$(run --content)"; assert_contains "cloud env var is a stack clue" "$out" "stack clue: cloud provider env var"
+reset
+
+stage a.txt "skip tests with the build tool's own options; the script sets its region"
+out="$(run --content)"; assert_rc "tool-neutral wording passes" 0 $?
+reset
 mkdir -p "$repo/vendor"
 printf 'version ^vendor/\n' > "$repo/.privacyexempt"
 stage vendor/lock.txt "pin $semver here"
