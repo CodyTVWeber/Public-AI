@@ -4,6 +4,14 @@ Compacting or pruning an agent's persistent memory (one-fact files plus an index
 
 - "Compact memories" / "prune memories" means the memory files, not the host `/compact`. Unsure → flag the reading in one line, then proceed
 
+## Cleanup kinds
+
+| Kind | Do |
+| --- | --- |
+| Memory files | Compact or prune per Order and Delete or merge |
+| AI files (bots and other AI files) | Clean up bots and other AI files |
+| Short-lived rules | Occasion ended → delete its one-off or short-time rules; periodically remove rules whose occasion ended |
+
 ## Order
 
 1. Read every body first (skip frontmatter). Group by topic
