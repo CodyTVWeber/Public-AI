@@ -6,11 +6,11 @@ Compacting or pruning an agent's persistent memory (one-fact files plus an index
 
 ## Cleanup kinds
 
-| Kind | Do |
-| --- | --- |
-| Memory files | Compact or prune per Order and Delete or merge |
-| AI files (bots and other AI files) | Clean up bots and other AI files |
-| Short-lived rules | Occasion ended → delete its one-off or short-time rules; periodically remove rules whose occasion ended |
+Kinds: memory files · AI files (bots and other AI files) · short-lived rules
+
+- Memory files: compact or prune per Order and Delete or merge
+- Short-lived rules: when an occasion ends, delete its one-off or short-time rules
+- Periodically check for anything irrelevant (including those rules) and remove it
 
 ## Order
 
