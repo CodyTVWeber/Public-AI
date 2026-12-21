@@ -2,7 +2,7 @@
 
 AI-agnostic skill. Chase answers first; human shapes invention or vague criteria only. Playbook: [align.md](align.md). Writes spec, glossary, alignment brief, and optional architecture notes under `docs/align/<topic>/`, reusing related docs.
 
-[request](../../request/) runs first and writes `Request:` into `alignment.md`. This skill starts from that request. No request yet → this skill's first move creates one.
+[request](../../request/) runs when step 1 of [align.md](align.md) says the request is missing, and writes `Request:` into `alignment.md`. This skill starts from that request.
 
 Used alone, or when a chain names align. [write-plan](../write-plan/) runs `scripts/assess.sh` and runs this skill for large, vague work.
 
