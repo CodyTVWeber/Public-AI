@@ -95,12 +95,12 @@ manifests, and build files copied from a work project are not.
 
 A rule learned on a work task leaks the setup through clues, with no name in sight: exact flags,
 plugin or property names, env var names, CLI invocations, config keys, and the combination of tools
-they imply (build tool + coverage plugin + cloud CLI = a stack fingerprint).
+they imply. Examples in this repo name the kind of clue, never a real one.
 
 | Not committable | Commit instead |
 |---|---|
-| `-DskipTests -Dsome.coverage.skip=true` | "the build tool's own skip options" |
-| `export SOME_CLOUD_REGION=...` | "the script sets the region and profile itself" |
+| the exact flags that skip tests | "the build tool's own skip options" |
+| the env var a CLI reads for its region | "the script sets the region and profile itself" |
 | a work task's exact command line | the behavior it achieves |
 
 Before committing a rule drawn from work: reread it as a stranger and ask what stack it implies.
