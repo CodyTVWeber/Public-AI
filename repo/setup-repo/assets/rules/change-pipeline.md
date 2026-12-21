@@ -38,5 +38,6 @@ Align is the human's go. The run then does every agreed deliverable (the whole `
 - Never end a turn asking go/no-go, "review and mark ready", or "start the next deliverable"; a draft PR or finished slice is a checkpoint, not a hand-back
 - Plan slices cover all agreed deliverables; the run ends when each is done or a stop below holds
 - Stop only for: a real blocker ([bias-to-action](bias-to-action.md#ask-only-on-a-real-blocker)), a required approval the repo or tier demands ([agent-stops](../repo/ai-risk/rules/agent-stops.md)), or an action only a human can do (meeting, access, account)
+- A client change that publishes production on merge stays unmerged while it calls a server change that is not deployed
 - A human-only action stops that thread only; keep the rest running and name it in `Your move:`
 - `Your move:` never ends a phase still running. Start [watch](../development/ship/watch/SKILL.md) the turn the PR/MR is open and verified, unasked; its recurring ticks keep running through every `Your move:` turn until merged, closed, or `max-time`. Before ending a turn, every named phase has run, is running, or is blocked on a named human action

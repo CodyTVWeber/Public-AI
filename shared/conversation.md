@@ -11,6 +11,7 @@ Every human-visible message: chat, voice, email, tickets, comments, forge thread
 | Walk-through on request | [conversation/teaching-mode.md](conversation/teaching-mode.md) |
 | People named: resolve, name, mention | [conversation/people.md](conversation/people.md) |
 | External writes others see | [conversation/external-system-writes.md](conversation/external-system-writes.md) |
+| Handoff to a person | Steps to try the result, and what the person should see. PR section shape stays the platter |
 
 - Open an app in an IDE or editor: open the app's repo root, never a child module (`backend/`, `frontend/`, `service/`, Maven or Gradle module). The IDE needs the root to see every module, shared config, and VCS
 

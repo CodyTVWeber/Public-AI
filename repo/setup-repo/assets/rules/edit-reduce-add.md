@@ -6,6 +6,8 @@ Order: 1 Edit existing code so it serves the need; 2 Reduce what that edit made 
 
 Not this rule: a path that still serves the need (reduce unused, not working code); expand → migrate → contract (a parallel path only when an in-place edit cannot; contract is required, [small-mrs](small-mrs.md)).
 
+Before adding a sentence to a rule file, search that file for a sentence that forbids it. Resolve the clash in the same edit.
+
 ## Fold findings
 
 A fold, "add findings", or "update the doc/model" step into a doc, knowledge model, or plan is edit and reduce first. Its brief carries these four lines.
