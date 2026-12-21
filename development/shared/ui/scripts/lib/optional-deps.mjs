@@ -1,9 +1,11 @@
+import { readdirSync } from "node:fs";
 import { createRequire } from "node:module";
+import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
 export const PLAYWRIGHT_HINT = [
-  "ui-capture: Playwright not found from the project or this script.",
+  "ui-capture: Playwright not found from the project, this script, or the npx cache.",
   "Install it in the project under test, then rerun from that project:",
   "  npm install --save-dev playwright",
   "  npx playwright install chromium",
@@ -24,7 +26,16 @@ export function resolveAxe(scriptDir) {
 }
 
 function searchRoots(scriptDir) {
-  return [process.cwd(), scriptDir].map((dir) => path.join(dir, "package.json"));
+  return [process.cwd(), scriptDir, ...npxCacheDirs()].map((dir) => path.join(dir, "package.json"));
+}
+
+function npxCacheDirs() {
+  const cache = path.join(os.homedir(), ".npm", "_npx");
+  try {
+    return readdirSync(cache).map((entry) => path.join(cache, entry));
+  } catch {
+    return [];
+  }
 }
 
 function resolveFirst(names, roots) {

@@ -24,6 +24,9 @@ assert_contains "restamp on resume" "$(tail -1 "$log")" "stepa · 0.0 · retry"
 "$tb" end "$log" stepa slow --harness 604 >/dev/null; assert_rc "harness figure" 0 $?
 assert_contains "harness minutes win" "$(tail -1 "$log")" "stepa · 10.1 · slow"
 
+"$tb" end "$log" stepb none 2>/dev/null; assert_rc "cause none refused" 2 $?
+"$tb" end "$log" stepb None 2>/dev/null; assert_rc "cause None refused" 2 $?
+assert_not_contains "refused cause not logged" "$(cat "$log")" "stepb"
 "$tb" end "$log" 2>/dev/null; assert_rc "missing args" 2 $?
 "$tb" bogus 2>/dev/null; assert_rc "bad mode" 2 $?
 

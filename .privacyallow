@@ -43,3 +43,4 @@ file development/chains/plan-implement-review/scripts/tests/mr-watch.test.sh # f
 # Fake request keys the finder test uses to prove key detection.
 file development/request/scripts/tests/find-request.test.sh # fake request keys in finder fixtures
 file shared/tests/check-db-outcome.test.mjs # fake git user email in test fixture
+file shared/tests/check-default-deny.test.mjs # fake git user email in test fixture

@@ -5,15 +5,17 @@ import { fileURLToPath } from "node:url";
 import { BROWSERS, PRESETS, parseCaptureArgs, shotName } from "./lib/capture-args.mjs";
 import { contrastFindings, findingsFrom, tally } from "./lib/findings.mjs";
 import { PLAYWRIGHT_HINT, loadPlaywright, resolveAxe } from "./lib/optional-deps.mjs";
+import { readSteps, runSteps } from "./lib/steps.mjs";
 import { failed, said } from "./lib/console.mjs";
 import { pageScript, probeClipped, probeImages, probeLayoutShift, probeOverflow, probeText } from "./lib/probes.mjs";
 
 const USAGE = `Usage: ui-capture.mjs URL... --out DIR [--viewport WxH|${Object.keys(PRESETS).join("|")}]... [--scheme light|dark|both]
-                     [--browser ${BROWSERS.join("|")}] [--channel chrome|msedge] [--storage-state FILE] [--mask SELECTOR]... [--wait-for SELECTOR] [--full-page]
+                     [--browser ${BROWSERS.join("|")}] [--channel chrome|msedge] [--storage-state FILE] [--mask SELECTOR]... [--wait-for SELECTOR] [--steps FILE] [--full-page]
                      [--settle MS] [--timeout MS] [-h|--help]
 Renders each URL at each viewport and color scheme in a headless browser (Playwright, resolved from the
 cwd project, then this script). Writes DIR/<slug>-<W>x<H>-<scheme>.png and DIR/report.json.
 Default viewports: mobile 390x844 and desktop 1280x800. --channel uses an installed Chrome or Edge instead of a downloaded build. --storage-state is a read-only session file someone provided.
+--steps FILE runs a JSON array of {click|fill|expect: selector[, value][, state]} after load, before the shot; a failing step is a bug finding and stops the list.
 --mask hides dynamic regions (dates, ads) in the screenshot. --wait-for SELECTOR waits for that element before the shot (a map, a chart, async content); absent in time → navigation error, no image.
 Checks per capture: navigation status, console errors, failed requests, broken images, horizontal overflow,
 clipped text, cumulative layout shift, text contrast on solid backgrounds, axe-core when the project has it.
@@ -30,6 +32,9 @@ export async function main(argv) {
   const args = parseCaptureArgs(argv);
   if (args.help) return said(USAGE, EXIT.ok);
   if (args.usage) return failed("ui-capture: " + args.usage + "\n" + USAGE, EXIT.usage);
+  const steps = args.steps ? readSteps(args.steps) : { steps: [] };
+  if (steps.error) return failed("ui-capture: " + steps.error, EXIT.usage);
+  args.stepList = steps.steps;
   const playwright = await loadPlaywright(here);
   if (!playwright) return failed(PLAYWRIGHT_HINT, EXIT.missing);
   if (!makeDir(args.out)) return failed("ui-capture: cannot write " + args.out, EXIT.precondition);
@@ -66,7 +71,8 @@ async function captureOne(browser, target) {
   const seen = listen(page);
   const navigation = await visit(page, { url, timeout: args.timeoutMs, waitFor: args.waitFor });
   const file = path.join(args.out, shotName({ url, viewport, scheme }));
-  const facts = navigation.error ? {} : await inspect(page, { ...target, file });
+  const stepFailures = navigation.error ? [] : await runSteps(page, args.stepList, args.timeoutMs);
+  const facts = navigation.error ? {} : { ...(await inspect(page, { ...target, file })), steps: stepFailures };
   await context.close();
   const all = { ...facts, navigation, console: seen.console, requests: seen.requests };
   return {
@@ -120,11 +126,16 @@ async function runAxe(page, axePath) {
 
 async function launch(playwright, args) {
   const name = args.browser;
-  try {
-    return await playwright[name].launch(args.channel ? { channel: args.channel } : {});
-  } catch (err) {
-    return { error: "ui-capture: " + name + " did not launch. Run: npx playwright install " + name + "\n" + err.message.split("\n")[0] };
+  const channels = args.channel ? [args.channel] : [null, ...(name === "chromium" ? ["chrome"] : [])];
+  let failure = "";
+  for (const channel of channels) {
+    try {
+      return await playwright[name].launch(channel ? { channel } : {});
+    } catch (err) {
+      failure = failure || err.message.split("\n")[0];
+    }
   }
+  return { error: "ui-capture: " + name + " did not launch. Run: npx playwright install " + name + "\n" + failure };
 }
 
 function makeDir(dir) {

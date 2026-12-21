@@ -11,7 +11,9 @@ How an agent ships. Tier: `risk-tiers.md`. Who merges: `merge-policy.md`. When t
 
 Migration or server code change: prove on a non-production preview before merge. Agent doesn't create previews or connect projects not already connected. Pipeline proves migration recorded and code deployed, not that it behaves: run the changed behavior on preview, write down what you saw.
 
-Merge to default branch can apply to every environment connected to it. Merge only when every one of those should receive the change.
+Merge to default branch can apply to every environment connected to it. Merge only when every one of those should receive the change. Merge deploys to both test and prod. A preview or branch environment stands in for a test deploy before merge. No separate staging stage.
+
+Medium and high changes, after tests and deterministic checks pass: [recoverable-change](../../../shared/recoverable-change.md). Prefer fix-forward over revert. Database migrations are not easily reversible. Revert only when unavoidable.
 
 ## What you leave alone
 

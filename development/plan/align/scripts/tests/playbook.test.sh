@@ -18,6 +18,10 @@ assert_contains "writes after they answer" "$body" "**Write after they answer.**
 assert_contains "bug writeup" "$body" "bug.md"
 assert_contains "cloud host stops" "$body" "Host cannot wait"
 assert_contains "cloud kickoff" "$body" "Single-agent cloud"
+assert_contains "chase answers first" "$body" "Chase answers first"
+assert_contains "bug asks nothing" "$body" "ask the human nothing"
+assert_contains "never fetch for human" "$body" "never fetch answers for the human"
+assert_not_contains "no work-with-human-first" "$body" "Work with the human first"
 assert_not_contains "no four-question cap" "$body" "≤ 4 questions"
 
 intake="$(line_of '**Intake.**')"

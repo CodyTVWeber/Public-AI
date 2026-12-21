@@ -1,6 +1,7 @@
 ---
 name: contract-dissect
 description: Contract intake, align part 1. Parse a plain-text RFP into atomic requirements with stable IDs and a section inventory. Use when starting a contract/RFP pipeline.
+disable-model-invocation: true
 ---
 
 # dissect (align 1)

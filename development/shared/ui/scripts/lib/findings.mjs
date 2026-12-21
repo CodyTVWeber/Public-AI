@@ -14,6 +14,7 @@ const TEXT_SAMPLE = 60;
 export function findingsFrom(facts) {
   return [
     ...navigationFindings(facts.navigation),
+    ...(facts.steps || []).map((item) => finding(SEVERITY.bug, "step")(item.step, item.error)),
     ...consoleFindings(facts.console || []),
     ...requestFindings(facts.requests || []),
     ...(facts.images || []).map((image) => finding(SEVERITY.bug, "broken-image")(image.selector, "image failed to load: " + image.src)),

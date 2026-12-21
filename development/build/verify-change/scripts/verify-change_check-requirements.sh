@@ -179,7 +179,10 @@ run_unique() {
 
 run_file() {
   local f="$1" rc=0
-  bash "$f" >/dev/null 2>&1 || rc=$?
+  case "$f" in
+    *.mjs) node --test "$f" >/dev/null 2>&1 || rc=$? ;;
+    *) bash "$f" >/dev/null 2>&1 || rc=$? ;;
+  esac
   if [ "$rc" -eq 0 ]; then jq -n --arg f "$f" '{($f):"pass"}'
   else jq -n --arg f "$f" '{($f):"fail"}'
   fi

@@ -15,7 +15,7 @@ development/shared/success/scripts/define.sh --type database --where local
 
 ## Procedure
 
-Follow [database](../verify-change/references/database.md). Steps are BEFORE, APPLIED, AFTER, ROLLED_BACK from stdout. A unit test that reads one migration file is not that proof.
+Follow [database](../verify-change/references/database.md). Steps are BEFORE, APPLIED, AFTER, ROLLED_BACK from stdout. A unit test that reads one migration file is not that proof. Medium and high database changes also follow [recoverable-change](../../../shared/recoverable-change.md).
 
 ## Route
 

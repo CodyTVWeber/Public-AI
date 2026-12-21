@@ -12,8 +12,8 @@ Canonical, repo-independent rules. Copy into any project's `.ai/rules/`, or boot
 | [dead-code.md](dead-code.md) | Zero dangling references and zero dead code (unreachable, unused symbols, dangling refs, test-only prod, unused deps). | `dead-code` skill scripts; review-code-quality, review-logic, review-dependencies, review-tests |
 | [delete-replaced.md](delete-replaced.md) | A replacement deletes the replaced path; git history is the rollback. | agent judgment; `setup-repo` copies into `.ai/rules/` |
 | [easy-to-change.md](easy-to-change.md) | One reason to change touches one place. | `code-quality-check.sh` (`train-wreck`, `mutable-global`); `easy-to-change` skill for the rest |
-| [edit-reduce-add.md](edit-reduce-add.md) | Edit, reduce, add — in that order. Adding is last resort. | agent judgment; `setup-repo` copies into `.ai/rules/` |
-| [muscles-and-skeleton.md](muscles-and-skeleton.md) | Scripts, CI, hooks take compute; AI is glue and judgment. Process changes are merged scripts; routines call them; no hand edits on devices. | review, when writing skills / rules / hooks |
+| [edit-reduce-add.md](edit-reduce-add.md) | Edit, reduce, add — in that order. Adding is last resort. Folds into docs: reduce first, net words ≤ 0, generalize, refs. | `shared/growth-check.sh`; agent judgment; `setup-repo` copies into `.ai/rules/` |
+| [muscles-and-skeleton.md](muscles-and-skeleton.md) | Skeleton (scripts/CI/hooks) first; decision models connect to muscles (AI judgment). Process changes are merged scripts; routines call them; no hand edits on devices. | review, when writing skills / rules / hooks |
 | [deterministic-checks.md](deterministic-checks.md) | Scripts decide mechanical checks. AI judges only the gaps. | the scripts that file names |
 | [avoid-approval-commands.md](avoid-approval-commands.md) | Commands (and names shadowing them, e.g. `snap`) that prompt for approval; alternatives. | always |
 | [density.md](density.md) | Thinking, AI files, replies: fewest tokens that still pick the action; reply caps. | review |
@@ -23,7 +23,9 @@ Canonical, repo-independent rules. Copy into any project's `.ai/rules/`, or boot
 | [context-window.md](context-window.md) | Working context cap 200k tokens, checkpoint at ~150k; autocompact at the cap unless a closer instruction names another. | agent judgment |
 | [agent-neutral-names.md](agent-neutral-names.md) | Name generic assets for the job, not a vendor. | review |
 | [agent-source.md](agent-source.md) | Edit `AGENTS.md` only. Vendor files redirect there. | review |
-| [small-mrs.md](small-mrs.md) | One concern per MR; app, support, and docs sized apart; stack within one ticket, safest first. | `check-mr-size-app.sh`, `check-mr-size-support.sh`, `check-mr-size-docs.sh`, `post-git-check.sh` (size note after a commit) |
+| [small-mrs.md](small-mrs.md) | One concern per MR; `repo_type` selects standard, documentation, or risk-based slicing. | `check-mr-size.sh`, `pre-push-gate.sh` |
+| [dark-page.md](dark-page.md) | Prove a UI feature on a hidden page or developer menu, then move it. | agent judgment |
+| [dark-endpoint.md](dark-endpoint.md) | Prove an endpoint by direct API call, then move it. | agent judgment |
 | [../repo/guard/research-latest-main.md](../repo/guard/research-latest-main.md) | Research from the fetched default branch. | `repo/guard/research-ref.sh` |
 | [glossary-overloaded-terms.md](glossary-overloaded-terms.md) | One glossary entry per term with two meanings; list misleading code names. | review, plan check |
 | [scripting-languages.md](scripting-languages.md) | Scripts are Bash or JavaScript; deps pinned and locked. | `shared/check-languages.sh` (git `pre-commit`) |
@@ -44,14 +46,17 @@ Canonical, repo-independent rules. Copy into any project's `.ai/rules/`, or boot
 | [conversation.md](conversation.md) | Human interaction on every channel; index into `conversation/`. Not PR-body-only. | agent judgment |
 | [bias-to-action.md](bias-to-action.md) | Low-risk or `yolo` repo: change, commit, merge, push without a confirmation round; ask only on a real blocker. | agent judgment |
 | [data-sufficiency.md](data-sufficiency.md) | Id `data-sufficiency` v1: valid and sufficient data → act; verification scales with risk (low: as-is; high: one pass, never a loop). | agent judgment |
-| [memory-hygiene.md](memory-hygiene.md) | Compact or prune agent memory files: read, merge, delete, repoint links, rewrite the index last. | agent judgment |
+| [layered-judgment.md](layered-judgment.md) | Id `layered-judgment` v3: any checking/processing — skeleton → connector → cheaper model → expensive/human; experiment every layer on a sample before rely (incl. deterministic and weaker models; false calls); keep only when helpful; then codify. | agent judgment |
+| [secure-by-default.md](secure-by-default.md) | Resources default private / secure settings on; public or anonymous access needs a documented opt-in (named caller, why default auth/privacy cannot apply, compensating control). Includes Edge Functions service-to-service opaque `sb_secret_…` (`verify_jwt = false` + handler secret check) and user-JWT default. | `shared/check-default-deny.sh`; agent judgment; `review-security` |
+| [recoverable-change.md](recoverable-change.md) | Medium and high changes, after tests pass: isolated local bubble, evidence, backup of each deployed environment, then read-only monitor. | `repo/ai-risk/scripts/check-backup-evidence.sh`; `verify-change`; `monitor` |
+| [memory-hygiene.md](memory-hygiene.md) | Cleanup kinds: memory files, AI files (bots and other AI files), short-lived rules. Occasion-end rule cleanup; periodic removal of anything irrelevant. | agent judgment |
 | [chase-root-cause.md](chase-root-cause.md) | Follow an issue to the root cause; fix what this agent can; exact human steps for the rest. | agent judgment |
 | [loop-limits.md](loop-limits.md) | Every loop has an end time; `forever` only when said twice. | `pir-args.sh`, `pir-state.sh`, `window.sh` |
 | [criteria-list.md](criteria-list.md) | Incoming criteria list: scan every source type, map each item, review cites `file:line`; large list raises PIR rounds. | `write-plan_check-criteria.sh`, `review_check-criteria.sh`, `plan-implement-review_defaults.sh` |
 | [strict-requirements.md](strict-requirements.md) | Numbered requirements: sidecar, one test per id before product code, verify pass/fail with `file:line`. | `verify-change_check-requirements.sh` |
 | [work-as-unto-the-lord.md](work-as-unto-the-lord.md) | Work as worship: excellence, honest reports, service, humility, diligence, kindness. No preaching in work output. | agent judgment |
 
-`conversation/` holds [examples.md](conversation/examples.md), [teaching-mode.md](conversation/teaching-mode.md), [external-system-writes.md](conversation/external-system-writes.md), [people.md](conversation/people.md) — same enforcement: agent judgment.
+`conversation/` holds [examples.md](conversation/examples.md), [teaching-mode.md](conversation/teaching-mode.md), [external-system-writes.md](conversation/external-system-writes.md), [people.md](conversation/people.md), [vernacular.md](conversation/vernacular.md) — same enforcement: agent judgment.
 
 `repo/setup-repo/assets/rules/` mirrors top-level rules and `shared/conversation/` for installation. `repo/setup-repo/scripts/check-copies.sh` fails on drift (pairs listed in `repo/setup-repo/scripts/copies.list`); `--fix` copies here → there.
 - [avoid-approval-commands](avoid-approval-commands.md) — commands and names that prompt; use the alternative

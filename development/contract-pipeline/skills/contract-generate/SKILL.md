@@ -1,6 +1,7 @@
 ---
 name: contract-generate
 description: Contract build/output stage (deploy analog). Build contract documents from variables.json plus templates by code, never by hand; fail on unresolved placeholders; emit sha256 manifest.
+disable-model-invocation: true
 ---
 
 # contract-generate

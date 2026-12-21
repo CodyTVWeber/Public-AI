@@ -20,13 +20,14 @@ The request `## Testing Strategy` is the starting test input for every later sta
 | write-plan | Verification / Test layers, including UI leaves when present |
 | implement | ATDD rows and the TDD loop. Unit leaves stay general until a seam exists |
 | review | the diff against that list. A UI block selects review-ui |
-| verify | proof claims, including UI leaves when present |
+| verify | proof claims, including UI leaves when present. Medium and high: [recoverable-change](recoverable-change.md) |
 | watch | gates named there |
 | deploy | rollback and ops leaves when present |
-| monitor | deployed and external leaves, including UI screens when present |
+| monitor | deployed and external leaves, including UI screens when present. Medium and high: [recoverable-change](recoverable-change.md) |
 
 - A read, a review, or a memory note is not a change ([delegate-work](delegate-work.md))
 - Code, tests, hooks, and rules are a change, however small
+- Docs, knowledge, or model work: each fold reports net words ([edit-reduce-add](edit-reduce-add.md#fold-findings)); one compress pass (merge, generalize, delete resolved items) runs before review, and again whenever `growth-check.sh` over the run's snapshot exits 1
 - A method skill (`speed-up`, `tdd`, `easy-to-change`) works inside the run. It does not replace the run
 - Each station is its own skill. A chain names an intended flow and adds no steps. Any subset or order of those skills is valid.
 

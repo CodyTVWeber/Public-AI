@@ -20,6 +20,7 @@ Then run one skill.
 | --- | --- |
 | Repo has no guardrails | `setup-repo` |
 | Outcome is fuzzy, or what to build is open | `discover` (`discover quick` when new to it) |
+| A choice between options, or ADR alternatives to weigh | `propose` (the human decides) |
 | Notes, complaints, bugs, or a `monitor` report to turn into cards | `intake` — triage, then `request`, then `align` |
 | Task is vague or large | `align` (first move creates a request when none exists), then `apirvwdm` |
 | Asked to make a change | `/rapirvwdm` when no request exists; `/apirvwdm` when one does. A named shorter chain runs instead |

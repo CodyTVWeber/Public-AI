@@ -33,6 +33,20 @@ Misleading names: **AI guardrails** as a synonym (drops skills; the setup-repo h
 | AGENTS.md pointers | Vendor entry files that only redirect (`CLAUDE.md`, `GEMINI.md`) |
 | Casual | AI files. Use **AI files** |
 
+## Dark page
+
+| Scope | Means |
+|---|---|
+| Shipping | A hidden page or developer menu where a UI feature is proven, then moved to the user-facing place |
+| Casual | A dark color theme. Say **dark mode** |
+
+## Dark endpoint
+
+| Scope | Means |
+|---|---|
+| Shipping | An endpoint a normal client cannot call. A direct API call proves it, then it moves |
+| Casual | A public route that merely lacks a doc. That is not this |
+
 ## Boundary
 
 | Scope | Means |

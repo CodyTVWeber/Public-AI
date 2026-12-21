@@ -69,10 +69,24 @@ Org accepts the risk: no second person, no owner, no waiting. Use only where a b
 
 ## Floors in every profile
 
+- Extremely risky changes still get a human reviewer, even when AIs do everything else
 - PR states its tier and quotes the policy relied on
 - "Merged" or "deployed" only after fresh check of forge or host (`agent-stops.md`)
 - Applying changes to a live, shared data store ≠ merging the file. Credential holder decides. Agents apply only to local or non-production stores. Cloud agent writes the file, doesn't run it
 - Secrets never in a PR
+
+## Change-risk gate
+
+An unattended merge is allowed only when the profile allows one, and only for a change whose tier is at or under `risk_tolerance` in `.mr-size`. Absent means `low`. Values live in the [slicing config](../../../shared/small-mrs.md#slicing-config). All four hold:
+
+| Gate | Required |
+|---|---|
+| CI | Green |
+| Base | The default branch |
+| Dependencies | No unsatisfied dependency |
+| Production deploy | The change does not trigger one |
+
+A tier above that ceiling, and anything unclear, needs a review. A profile may only be stricter. `conservative` does not unattended-merge.
 
 ## Auto-merge for low (balanced only)
 

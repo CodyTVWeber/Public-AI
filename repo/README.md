@@ -9,3 +9,5 @@ Repo-level guardrails, risk policy, and session learnings.
 | [setup-repo](setup-repo/SKILL.md) | Bootstrap guardrails shaped to the repo |
 
 [automations](automations/README.md) holds the per-repo automation config schema and its validator. Not a skill.
+
+[ai-health](ai-health/README.md) is the script-only health suite. Not a skill.

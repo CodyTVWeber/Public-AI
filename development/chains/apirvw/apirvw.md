@@ -2,6 +2,7 @@
 name: apirvw
 description: Intended flow: align, then plan, then implement, then review, then verify, then watch. Any subset or order is valid. Use when the user says "apirvw" or /apirvw.
 argument-hint: "<task>"
+disable-model-invocation: true
 ---
 
 # apirvw

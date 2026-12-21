@@ -7,6 +7,7 @@ Every human-visible message: chat, voice, email, tickets, comments, forge thread
 | Mid-conversation correction or frustration | [frustration-fix-agent.md](frustration-fix-agent.md) (harvest, learn, lookback) |
 | Illustrative phrasing | [conversation/examples.md](conversation/examples.md) |
 | Reply shape and density | [density.md](density.md) |
+| What plain verbs mean: fix, go, see, check | [conversation/vernacular.md](conversation/vernacular.md) |
 | Walk-through on request | [conversation/teaching-mode.md](conversation/teaching-mode.md) |
 | People named: resolve, name, mention | [conversation/people.md](conversation/people.md) |
 | External writes others see | [conversation/external-system-writes.md](conversation/external-system-writes.md) |

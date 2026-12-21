@@ -1,12 +1,10 @@
 # align
 
-AI-agnostic skill: a recording or files the human points at, then clarifying questions; the request is a ballpark; historical ADRs; architecture delta. Writes spec, glossary, alignment brief, and optional architecture notes under `docs/align/<topic>/`, reusing related docs.
+AI-agnostic skill. Chase answers first; human shapes invention or vague criteria only. Playbook: [align.md](align.md). Writes spec, glossary, alignment brief, and optional architecture notes under `docs/align/<topic>/`, reusing related docs.
 
 [request](../../request/) runs first and writes `Request:` into `alignment.md`. This skill starts from that request. No request yet → this skill's first move creates one.
 
 Used alone, or when a chain names align. [write-plan](../write-plan/) runs `scripts/assess.sh` and runs this skill for large, vague work.
-
-The first move is a restatement of the work and a question. The turn ends there. Spec, ADR, and glossary wait until the human confirms the work.
 
 ## Install
 

@@ -1,0 +1,30 @@
+# Recoverable change
+
+After TDD, tests, and deterministic checks pass, a medium or high change follows this sequence. Low stays on the existing verify path. Tiers: [risk-tiers](../repo/ai-risk/rules/risk-tiers.md).
+
+The pipeline carries low, then medium, then high, with measures that make even irreversible-looking changes recoverable.
+
+Medium includes function, endpoint, and server-function changes. High includes database structure and migrations. Concerns: data loss, other irreversible actions, and costly reversible actions (placeholder overwrite of user-entered data; an email that cannot be recalled).
+
+## Sequence
+
+1. Isolated local bubble. Full local environment including the backend, realistic data, the real app through the scenarios the change needs. Mocks alone do not count. Scenario tests need not be kept.
+2. Evidence. Observe the state change, confirm data reached the deeper system, confirm expected logs show the path taken.
+3. Backup. Before any deployed environment changes (before merge or deploy), full backup of database structure and test data for each deployed environment (test and prod), so a blown-up environment can be restored. Check: `repo/ai-risk/scripts/check-backup-evidence.sh`.
+4. Monitor. After deploy, read-only, unless a safe fake path exists: a fake or test account in prod, isolated from real data, that acts like a user to prove prod is up.
+
+## Recover
+
+Prefer fix-forward over revert. Database migrations are not easily reversible. Revert only when unavoidable.
+
+## Deploy model
+
+Merge deploys to both test and prod. A preview or branch environment stands in for a test deploy before merge. No separate staging stage.
+
+## Review
+
+Extremely risky changes still get a human reviewer, even when AIs do everything else.
+
+## Open
+
+Dark-deployed functions and endpoints, whether every endpoint gets a developer set of pages, and whether that conflicts with database branching: [dark-endpoint](dark-endpoint.md). Just-in-time credentials: [secure-by-default](secure-by-default.md).

@@ -91,16 +91,18 @@ write_mr opened
 write_threads "$(thread d1 "$(note 1)")"
 log="$tmp/loop.log"
 rm -rf "$PIR_WATCH_DIR"
-"$wl" --stack-from s2 --min 1 --max-running 1 --max-idle 1 --max-time 3 >"$log" &
+"$wl" --stack-from s2 --min 1 --max-running 1 --max-idle 1 --max-time 120 >"$log" &
 loop_pid=$!
 wait_for_changes "$log" 2
 write_threads "$(thread d1 "$(note 1)")" "$(thread d2 "$(note 2)")"
+wait_for_changes "$log" 4
+write_mr merged
 loop_rc=0
 wait "$loop_pid" || loop_rc=$?
 out=$(cat "$log")
-check "max-time exit" 0 "$loop_rc"
-check "max-time reason" '"max_time"' "$(events '.[-1].reason')"
-check "change after the first keeps the loop running" '[10,20,10,20]' "$(events '[.[] | select(.event == "change") | .number]')"
+check "loop exit" 0 "$loop_rc"
+check "loop reason" '"all_done"' "$(events '.[-1].reason')"
+check "change after the first keeps the loop running" '[10,20,10,20]' "$(events '[.[] | select(.event == "change")][0:4] | map(.number)')"
 check "the new thread arrived as a later event" '"d2"' "$(events '[.[] | select(.event == "change")][2].changes[0].detail | map(select(.new)) | .[0].id')"
 
 set_pipeline() {
