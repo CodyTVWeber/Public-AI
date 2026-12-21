@@ -12,6 +12,10 @@ Do not hoard retired paths. Git history is the rollback.
 - Dual code paths or flags kept for the replaced way
 - A stale installer, template, generator, deploy or predeploy step, scheduler or service unit, or copy that could reinstall or bring back the replaced version. Search every such reference; remove or update it
 
+## Migrate or move
+
+When a change migrates or moves a store, API, table, or similar cutover, verify create, read, update, and delete each hit the replacement. Show evidence for each. Any of those still on the replaced path means the move is incomplete.
+
 ## Exception
 
 Owner says keep it: record why and a removal condition. No other exception.

@@ -4,7 +4,7 @@ Rules that apply to every change and load on demand. The always-on core lives in
 
 - Doc format: AI-only plan docs may be Markdown; human-facing docs keep the repo's existing format ([doc-format](doc-format.md))
 - Zero dangling references and zero dead code: [dead-code](dead-code.md)
-- A replacement deletes the replaced path; git history is the rollback: [delete-replaced](delete-replaced.md)
+- A replacement deletes the replaced path; a migrate verifies create, read, update, and delete each on the replacement: [delete-replaced](delete-replaced.md)
 - Train the AI like an intern when the user trains, names a step, or gives a workflow recording: [intern-train](intern-train.md)
 - Queryable facts (PR/MR ids, counts, status, versions) stay at their source; markdown claims live in one file, others link: [source-of-truth](source-of-truth.md)
 - Edit, reduce, add — in that order: [edit-reduce-add](edit-reduce-add.md)
