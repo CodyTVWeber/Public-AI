@@ -44,6 +44,7 @@ Empty git repo with a `package.json`:
 5. Ignore synced trees in the product linter / formatter / test runner: `.public-ai/**`, `skills/**`, `rules/**`, `AI-setup/**`, `scripts/lint/**`, `repo/guard/**`, `scripts/tests/**`, `.agents/skills/**`, `.claude/skills/**`, `.cursor/skills/**`
 6. JS/TS: import `cleanCodeRules` from `repo/setup-repo/assets/lint/eslint.clean-code.js` (exists after `npm ci`). Spread into a flat-config entry; relax for tests
 7. `AGENTS.md`: linked when the name is free. A real consumer `AGENTS.md` keeps its own text and gains the marked [AGENTS.guardrails-sync.md](../../repo/setup-repo/assets/AGENTS.guardrails-sync.md) section (`<!-- ai-guardrails:begin -->` … `<!-- ai-guardrails:end -->`). Missing `CLAUDE.md` and `GEMINI.md` become `@AGENTS.md` redirects
+8. Commit `.cursor/hooks.json` and every `.cursor/hooks/public-ai-gate*.mjs`. The entry imports the siblings. They are real files. The managed gitignore block does not list them. Re-run sync to refresh a file that still contains `PUBLIC_AI_GATE_INSTALL`
 
 ### Defaults to omit or keep
 
