@@ -91,6 +91,20 @@ Use obviously-fake versions in examples. Real ones — even as illustrations —
 General concepts, patterns, and language features are safe. Version numbers, lockfiles, dependency
 manifests, and build files copied from a work project are not.
 
+### Lessons from work: describe the step, not the stack
+
+A rule learned on a work task leaks the setup through clues, with no name in sight: exact flags,
+plugin or property names, env var names, CLI invocations, config keys, and the combination of tools
+they imply (build tool + coverage plugin + cloud CLI = a stack fingerprint).
+
+| Not committable | Commit instead |
+|---|---|
+| `-DskipTests -Dsome.coverage.skip=true` | "the build tool's own skip options" |
+| `export SOME_CLOUD_REGION=...` | "the script sets the region and profile itself" |
+| a work task's exact command line | the behavior it achieves |
+
+Before committing a rule drawn from work: reread it as a stranger and ask what stack it implies.
+
 ## Sanitization conventions
 
 | Sensitive value | Replacement |

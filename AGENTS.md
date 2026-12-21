@@ -103,6 +103,8 @@ Never commit:
 
 **Name the technology, never the version.** `React`, `Kotlin`, `Postgres`, `Spring Boot` are fine. `React 9.9`, `somedb:42.0`, `<version>9.9.9</version>` are the shape to avoid: a pinned version reveals which release an employer runs. Use obviously-fake versions in examples. Don't copy lockfiles, dependency manifests, or build files from a work project.
 
+**Lessons from work describe the step, not the stack.** Exact flags, plugin names, env vars, and tool combos fingerprint the setup with no name in sight: write "the build tool's skip options", not the flags ([PRIVACY.md](repo/PRIVACY.md#lessons-from-work-describe-the-step-not-the-stack)).
+
 Skill/tool source (like `understand/insights-dash/`) stays generic and reusable by anyone. Example data is fictional, never a real personal or work dashboard.
 
 Full rules and pre-commit grep checks: [PRIVACY.md](PRIVACY.md).
