@@ -2,7 +2,7 @@
 
 The predicate is `development/shared/success/scripts/define.sh --type database --where local`. This file is the procedure.
 
-A migration is proved by a script a reviewer re-runs on a local database. A unit test that reads one migration file does not prove the database.
+A migration is proved by a script a reviewer re-runs on a local database. A unit test that reads one migration file does not prove the database. The local database is part of the isolated local bubble in [recoverable-change](../../../../shared/recoverable-change.md): realistic data, the real app through the scenarios the change needs. Evidence includes the state change, data in the deeper system, and logs of the path taken.
 
 | Line | Means |
 | --- | --- |

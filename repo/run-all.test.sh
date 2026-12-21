@@ -46,6 +46,13 @@ assert_contains "help documents changed" "$("$runner" --help)" "--changed"
 "$runner" --jobs 0 >/dev/null 2>&1; assert_rc "zero jobs is a usage error" 2 $?
 "$runner" --jobs x >/dev/null 2>&1; assert_rc "non-numeric jobs is a usage error" 2 $?
 
+out="$(RUN_ALL_LOAD=1000 "$runner" --fast 2>&1)"
+assert_contains "heavy load drops to one test file at a time" "$out" "running 1 test files at once"
+out="$(RUN_ALL_LOAD=1000 RUN_ALL_JOBS=3 "$runner" --fast 2>&1)"
+assert_not_contains "explicit jobs ignore load" "$out" "at once"
+out="$(RUN_ALL_LOAD=0 "$runner" --fast 2>&1)"
+assert_not_contains "idle machine runs at full width" "$out" "at once"
+
 rm "$tree/development/demo/bad.test.mjs"
 printf '#!/usr/bin/env bash\nsleep 2\necho ran-nap\n' > "$tree/shared/nap1.test.sh"
 cp "$tree/shared/nap1.test.sh" "$tree/shared/nap2.test.sh"

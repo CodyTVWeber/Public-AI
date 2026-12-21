@@ -1,0 +1,28 @@
+name: ai-health
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  weekly:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+      - name: Weekly batch
+        env:
+          AI_HEALTH_POST: ${{ vars.AI_HEALTH_POST }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "${AI_HEALTH_POST}" = "1" ]; then
+            node repo/ai-health/ai-health.mjs --batch --post
+          else
+            node repo/ai-health/ai-health.mjs --batch
+          fi

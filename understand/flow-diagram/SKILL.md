@@ -14,7 +14,7 @@ One flow per phase, never one giant diagram. Output is self-contained SVG plus o
 ## 1. Split
 
 - One diagram per phase or flow; aim for 5-7 flows per topic, not one per step
-- Layout branches: several roots and fan-outs stack as rows in a column. Cap per flow: ≤ 7 columns (left-to-right steps), ≤ 3 nodes per column, ≤ 12 nodes total; script rejects more (`--max-nodes N` raises the column cap, total follows as N + 5; only with a stated reason)
+- Layout branches: several roots and fan-outs stack as rows in a column. Cap per flow: ≤ 7 columns (left-to-right steps), ≤ 12 nodes total; columns grow to fit; script rejects more (`--max-nodes N` raises the column cap, total follows as N + 5; only with a stated reason)
 - Merge phases that share actors into one branching flow before splitting; split when the cap trips or a flow has no short name
 - A shared node (a database, an app) may repeat across flows; each flow stands alone
 - Sequence diagram input: each activation group or lifeline phase becomes one flow; keep one actor per flow when possible

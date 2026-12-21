@@ -86,12 +86,6 @@ export function columnsOf(flow) {
   return Math.max(...assignLayers(flow)) + 1;
 }
 
-export function widestColumn(flow) {
-  const counts = new Map();
-  for (const layer of assignLayers(flow)) counts.set(layer, (counts.get(layer) ?? 0) + 1);
-  return Math.max(...counts.values());
-}
-
 function gridNodes(flow, { layers, rows, colWidth, rowHeight }) {
   const maxRows = Math.max(...rows.counts);
   return flow.nodes.map((node, i) => ({

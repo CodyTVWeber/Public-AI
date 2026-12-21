@@ -2,6 +2,7 @@
 name: apirw
 description: Intended flow: align, then plan, then implement, then review, then watch. Any subset or order is valid. Use when the user says "apirw" or /apirw.
 argument-hint: "<task>"
+disable-model-invocation: true
 ---
 
 # apirw

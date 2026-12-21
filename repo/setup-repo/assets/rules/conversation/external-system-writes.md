@@ -1,6 +1,6 @@
 # External system writes
 
-Writes to external systems (task trackers, issue and PR comments, chat, email, any third-party API that creates or updates content other people see):
+Never write or comment on an external system without explicit approval. That covers task trackers, issue and PR comments, chat, email, and any third-party API that creates or updates content other people see.
 
 | Step | Rule |
 |---|---|

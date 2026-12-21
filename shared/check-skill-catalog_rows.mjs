@@ -97,3 +97,22 @@ function regularFile(file) {
 }
 
 const ROW_NAME = /^\| `([a-z0-9-]+)`/;
+
+export function tierMessages(spec) {
+  const messages = [];
+  for (const line of readFileSync(spec.catalog, "utf8").split("\n")) {
+    const match = line.match(ROW_TIER);
+    if (!match || !spec.tiers.has(match[1])) continue;
+    const [, name, cell] = match;
+    const want = normalTier(spec.tiers.get(name)) || "-";
+    if (normalTier(cell) === want) continue;
+    messages.push(`min-tier mismatch for ${name}: catalog "${cell.trim()}", SKILL.md "${spec.tiers.get(name) || "-"}"`);
+  }
+  return messages;
+}
+
+function normalTier(text) {
+  return text.replaceAll("\"", "").replaceAll("'", "").replaceAll(" ", "");
+}
+
+const ROW_TIER = /^\| `([a-z0-9-]+)` \| [a-z]+ \| ([^|]*) \|/;

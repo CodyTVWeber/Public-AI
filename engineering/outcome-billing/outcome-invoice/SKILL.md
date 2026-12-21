@@ -2,6 +2,7 @@
 name: outcome-invoice
 description: Invoice the agreed fixed bill as AI infrastructure and human judgment, kept apart. No re-estimate.
 min-tier: standard
+disable-model-invocation: true
 ---
 
 # outcome-invoice

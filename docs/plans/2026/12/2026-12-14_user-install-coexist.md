@@ -49,6 +49,7 @@
 | stale-pack-links | Remove links into a former checkout for unshipped names | ~50 lines, 4 files | kept-user-entries | `repo/install-self-skills_former.mjs` (new), `repo/install-self-skills_plan.mjs`, `repo/install-self-skills.test.sh`, `packages/public-ai-sync/test/public-ai-user.test.mjs` |
 | rules-file | Rules install as `~/.claude/rules/public-ai.md`; `CLAUDE.md` untouched; links resolve | ~120 lines, 5 files | stale-pack-links | `repo/install-self-skills_rules.mjs` (new), `repo/install-self-skills_plan.mjs`, `repo/install-self-skills.test.sh`, `packages/public-ai-sync/lib/user-home.mjs`, `packages/public-ai-sync/test/public-ai-user.test.mjs` |
 | coexist-docs | READMEs: fallback registry, Node reinstall, global skip, precedence, kept, rules file | ~40 lines, 4 files | rules-file | `packages/public-ai-sync/README.md`, `README.md`, `repo/ai-setup/README.md`, `repo/ai-setup/AGENTS.md` |
+| check-refresh | `--check` with a cached `~/.public-ai/src` older than remote `main` plans from an ephemeral clone of `main` | ~15 lines, 2 files | rules-file | `packages/public-ai-sync/lib/user-home.mjs`, `packages/public-ai-sync/test/public-ai-user.test.mjs` |
 | release-observe | Push to `main`, observe the bump and publish | no files | coexist-docs | none |
 
 Slices 1-3 share `install-self-skills_plan.mjs`, so they run in order, not in parallel. Each is one commit.

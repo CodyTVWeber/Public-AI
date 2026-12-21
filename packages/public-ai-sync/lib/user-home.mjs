@@ -73,8 +73,24 @@ function checkout(job) {
 
 function checkCheckout(job) {
   const cached = packFrom(join(job.home, CACHE_REL));
-  if (cached) return held(cached);
-  return ephemeralCheckout(job);
+  if (!cached) return ephemeralCheckout(job);
+  if (isStale(cached, job)) return held(freshCheckout(job));
+  return held(cached);
+}
+
+function isStale(cached, job) {
+  const remote = gitOut(["ls-remote", "--", job.source, `refs/heads/${job.ref}`]).split(/\s/)[0];
+  const local = gitOut(["-C", cached, "rev-parse", "HEAD"]);
+  return Boolean(remote) && Boolean(local) && remote !== local;
+}
+
+function gitOut(args) {
+  const result = spawnSync("git", args, {
+    encoding: "utf8",
+    timeout: GIT_TIMEOUT_MS,
+    env: { ...process.env, GIT_TERMINAL_PROMPT: "0" },
+  });
+  return result.status === 0 ? result.stdout.trim() : "";
 }
 
 function ephemeralCheckout(job) {
@@ -164,6 +180,7 @@ function thisLibDir() {
 
 const MARKER = join("repo", "install-self-skills.mjs");
 const CACHE_REL = join(".public-ai", "src");
+const GIT_TIMEOUT_MS = 15000;
 const TEMP_PREFIX = "public-ai-user-";
 const USAGE = `Usage: public-ai-user [--home DIR] [--check]
 

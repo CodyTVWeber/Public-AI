@@ -2,6 +2,7 @@
 name: outcome-packet
 description: Review the formed contract packet before the delivery gate. Read-only. A fail returns to contract formation.
 min-tier: standard
+disable-model-invocation: true
 ---
 
 # outcome-packet

@@ -2,6 +2,7 @@
 name: outcome-form
 description: Form the contract from the assembled price through the contract pipeline. Does not start delivery.
 min-tier: standard
+disable-model-invocation: true
 ---
 
 # outcome-form

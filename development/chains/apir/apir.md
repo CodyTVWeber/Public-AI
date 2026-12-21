@@ -2,6 +2,7 @@
 name: apir
 description: Intended flow: align, then plan, then implement, then review. Any subset or order is valid. Use when the user says "apir" or /apir.
 argument-hint: "<task>"
+disable-model-invocation: true
 ---
 
 # apir

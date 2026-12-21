@@ -14,3 +14,8 @@ repo/setup-repo/assets/scripts/cleancode/main.mjs	repo/setup-repo/assets/scripts
 packages/public-ai-sync/share/public-ai-install	packages/public-ai-composer/bin/public-ai-install
 packages/public-ai-sync/share/public-ai-install	packages/public-ai-dotnet/bin/public-ai-install
 packages/public-ai-sync/share/public-ai-install	packages/public-ai-maven/bin/public-ai-install
+packages/public-ai-sync/assets/public-ai-gate.mjs	.cursor/hooks/public-ai-gate.mjs
+packages/public-ai-sync/assets/public-ai-gate-install.mjs	.cursor/hooks/public-ai-gate-install.mjs
+packages/public-ai-sync/assets/public-ai-gate-read.mjs	.cursor/hooks/public-ai-gate-read.mjs
+packages/public-ai-sync/assets/public-ai-gate-shell.mjs	.cursor/hooks/public-ai-gate-shell.mjs
+packages/public-ai-sync/assets/public-ai-gate-state.mjs	.cursor/hooks/public-ai-gate-state.mjs

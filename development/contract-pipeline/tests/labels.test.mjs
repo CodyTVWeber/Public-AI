@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { TIER_LABEL, badge } from "../lib/web/layout.mjs";
 import { SYNTHETIC_RFP, EXAMPLES, dissected, run, tempDir } from "./support.mjs";

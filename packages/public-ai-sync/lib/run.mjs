@@ -11,6 +11,7 @@ import { TOOLS, runTool } from "./tools.mjs";
 import { wireHusky } from "./husky-hooks.mjs";
 import { isRealDir, readWired } from "./prune.mjs";
 import { wireConsumer } from "./wire.mjs";
+import { ensureCursorHooks } from "./cursor-hooks.mjs";
 
 export function run(argv, env = process.env) {
   const cfg = loadConfig(env);
@@ -35,8 +36,7 @@ function ignoreOnly(cfg) {
 
 function runSync(cfg, work) {
   try {
-    fillThenSwap(cfg, work);
-    return 0;
+    return fillThenSwap(cfg, work);
   } finally {
     rmIfExists(work);
   }
@@ -50,6 +50,7 @@ function fillThenSwap(cfg, work) {
   const links = wireConsumer(cfg, previous);
   ensureGitignore(cfg.root, [cfg.targetRel, ...links]);
   installGitHooks(cfg);
+  return ensureCursorHooks(cfg.root);
 }
 
 function installGitHooks(cfg) {

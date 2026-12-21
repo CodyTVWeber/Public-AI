@@ -1,6 +1,7 @@
 ---
 name: contract-implement
 description: Contract implement stage. Per-requirement pass/fail acceptance criteria plus many-to-many (M:N) Requirements References links (requirement to contract addresses with commentary); renders clickable Markdown/HTML views.
+disable-model-invocation: true
 ---
 
 # contract-implement

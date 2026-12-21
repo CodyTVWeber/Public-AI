@@ -1,6 +1,7 @@
 ---
 name: contract-verify
 description: Contract review + verify stage. Proof pass: every requirement linked with commentary or waived, zero orphans in both directions, coverage report, exit code gate.
+disable-model-invocation: true
 ---
 
 # contract-verify

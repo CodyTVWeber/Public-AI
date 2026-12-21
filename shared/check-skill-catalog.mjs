@@ -2,8 +2,8 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { classOf, duplicateMessages, manifestPairs, onlyMessages, skillNames } from "./check-skill-catalog_skills.mjs";
-import { bundleMessages, catalogMessages } from "./check-skill-catalog_rows.mjs";
+import { classOf, duplicateMessages, manifestPairs, minTiersOf, onlyMessages, skillNames } from "./check-skill-catalog_skills.mjs";
+import { bundleMessages, catalogMessages, tierMessages } from "./check-skill-catalog_rows.mjs";
 
 function main() {
   const args = parseArgs(process.argv.slice(2));
@@ -81,6 +81,7 @@ function collect(root, place) {
     ...onlyMessages({ label: "skill missing from manifest", left: names, right: manifestNames }),
     ...onlyMessages({ label: "manifest name has no SKILL.md", left: manifestNames, right: names }),
     ...catalogMessages({ catalog: place.catalog, names, classes: classOf(pairs) }),
+    ...tierMessages({ catalog: place.catalog, tiers: minTiersOf(root) }),
     ...bundleMessages({ root, manifest, skills: new Set(names) }),
   ];
 }
@@ -91,7 +92,8 @@ const EXIT_USAGE = 2;
 const USAGE = `Usage: check-skill-catalog.sh [--root DIR]
 Fails unless the manifest classes core, support, aliases, design, experimental,
 and other partition every SKILL.md name, and skills/CATALOG.md has one row
-"| name | class |" for that name. Each manifest bundle must name existing skills
+"| name | class |" for that name. Its Min tier cell equals the SKILL.md min-tier
+(`-` when absent). The column is advisory: nothing filters on it. Each manifest bundle must name existing skills
 and rules/ files, and no bundle may share a skill's name.
 Name: frontmatter name, else the skill directory basename.
 Exit: 0 ok, 1 mismatch, 2 usage`;

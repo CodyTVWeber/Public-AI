@@ -1,16 +1,16 @@
 # Muscles and skeleton
 
-Deterministic systems are the **skeleton**: scripts, linters, CI jobs, git hooks, analyzers. They take the brunt of compute. AI is the **muscles**: flexible, indeterministic glue that connects rigid parts. Maximize skeleton coverage to minimize token spend.
+Deterministic systems are the **skeleton**: scripts, linters, CI jobs, git hooks, analyzers. They take the brunt of compute. Indeterministic models are the **muscles**: flexible glue and open judgment. **Decision models** are the **connectors** between skeleton and muscles (like tendons between bones and muscles): fixed-choice classifiers that sit between deterministic checks and generative judgment. Maximize skeleton coverage first; add a connector when one fits; then muscles. Minimize token spend.
 
 ## Split
 
-| Skeleton | Muscles |
-|---|---|
-| Math, counts, diffs, grep, lint, size, order | Judgment a script cannot encode |
-| Repeatable, cheap, same result every run | Glue between rigid tools; one-off synthesis |
-| CI, git hooks, agent-hook analyzers | Write, wire, and refine those checks |
+| Skeleton | Connectors | Muscles |
+|---|---|---|
+| Math, counts, diffs, grep, lint, size, order | Decision model: fixed choices + probability | Open judgment a script or decision model cannot encode |
+| Repeatable, cheap, same result every run | Cheap middle filter; flags pass/fail/doubtful | Glue between rigid tools; one-off synthesis |
+| CI, git hooks, agent-hook analyzers | Optional when a fixed-choice model fits | Write, wire, and refine those checks |
 
-Never spend tokens on work a script can finish in milliseconds. Work that can be a script becomes a script before the next similar task.
+Never spend tokens on work a script can finish in milliseconds. Work that can be a script becomes a script before the next similar task. Combine read-only lookups into one shell call (`rg`, `find … -exec`) ([avoid-approval-commands](avoid-approval-commands.md)).
 
 ## Process
 
@@ -46,6 +46,8 @@ Pattern: artifact → script → findings → AI judges only gaps ([deterministi
 | Docs kind | `lint-docs.sh` | Which facts belong in which doc |
 | Script language · copy drift | `check-languages.sh` · `check-copies.sh` | — |
 | DB outcome in tests | `check-db-outcome.sh` | Query after every migration vs file quote |
+| Default-deny SQL tables | `check-default-deny.sh` | CREATE TABLE without row security, or GRANT to anon or public |
+| Backup before medium or high deploy | `check-backup-evidence.sh` | Evidence file covers each declared environment |
 | Dead code, dangling refs, unused deps | `dead-code_scan.sh` | Dynamic loads, live URLs, stale env keys |
 
 ## Feedback loop
@@ -56,3 +58,5 @@ Pattern: artifact → script → findings → AI judges only gaps ([deterministi
 4. Repeat until the skeleton covers the mechanical part; AI keeps only judgment
 
 Don't: re-derive a count the script printed · eyeball lint a script already ran · grow a skill with analysis the script should own · ssh in and edit a unit · encode a schedule or filter only in a bot prompt · leave the only copy of a process on a device
+
+Any checking, processing, or similar work: try cheapest-first layers — skeleton → connector (decision model when one fits) → cheaper model → expensive/human ([layered-judgment](layered-judgment.md)).

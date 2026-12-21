@@ -2,6 +2,7 @@
 name: outcome-gate
 description: Open request only after the contract is formed and the bill status is agreed. Estimated stays shut.
 min-tier: fast
+disable-model-invocation: true
 ---
 
 # outcome-gate
