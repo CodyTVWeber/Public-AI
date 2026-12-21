@@ -103,7 +103,7 @@ Put the most failure-prone work at the end. If something fails in review, CI, or
 | Middle | Behavior added but inert or guarded | Code behind off flag, additive schema changes, endpoints with no callers |
 | Top (merge last) | Hard to undo or user-visible | Flag flips, cutovers, behavior changes, auth, payments or data handling, destructive migrations, deleting the replaced path, infra and deploy config |
 
-- **Expand, migrate, contract:** add the replacement path first, move callers next, remove the replaced path last. Destructive step is always the final MR. Contract is required; never skip it to keep the replaced path "just in case". Same-change delete when no stack is needed ([delete-replaced](delete-replaced.md))
+- **Expand, migrate, contract:** add the replacement path first, move callers next ([delete-replaced](delete-replaced.md#migrate-or-move)), remove the replaced path last. Destructive step is always the final MR. Contract is required; never skip it to keep the replaced path "just in case". Same-change delete when no stack is needed ([delete-replaced](delete-replaced.md))
 - **Activation is its own MR:** keep the switch (flag default, route, config) separate from code it turns on. Riskiest moment = one small, revertable diff
 - **Dependencies fight the order:** if lower MRs need a risky change, cut it as thin as possible, land behind interface or flag, keep rest above or beside it. Don't let a large risky MR sit at bottom
 - **Label each MR** in stack table with risk (low / medium / high) and how to revert
