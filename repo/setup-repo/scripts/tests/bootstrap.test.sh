@@ -36,9 +36,9 @@ assert_eq "actions come from the contract" "true" "$(jq -r '[.steps[].action] | 
 
 bg_wait
 json="$(bg_out minimal)"
-assert_eq "minimal steps" "rules claude-link scripts git-hooks agents-doc agents-doc:pointer agents-doc:gemini manifest" "$(step_ids "$json")"
+assert_eq "minimal steps" "rules claude-link scripts git-hooks agents-doc agents-doc:pointer agents-doc:gemini verify-json manifest" "$(step_ids "$json")"
 json="$(bg_out standard)"
-assert_eq "standard steps" "rules claude-link scripts ui-lists:branding.json ui-lists:design-systems.json git-hooks agent-hooks post-git-hook skills agents-doc agents-doc:pointer agents-doc:gemini manifest" "$(step_ids "$json")"
+assert_eq "standard steps" "rules claude-link scripts ui-lists:branding.json ui-lists:design-systems.json git-hooks agent-hooks post-git-hook skills agents-doc agents-doc:pointer agents-doc:gemini verify-json manifest" "$(step_ids "$json")"
 assert_eq "standard has no ci step" "" "$(step_action "$json" ci)"
 assert_contains "no-pipeline note" "$(jq -r '.notes | join(" ")' <<<"$json")" "No pipeline jobs installed: local and Claude hooks are the guardrails"
 json="$(bg_out factory)"
@@ -70,8 +70,10 @@ out="$(apply "$a")"; assert_rc "apply ok" 0 $?
 assert_eq "apply reports applied" "true" "$(jq -r .applied <<<"$out")"
 assert_eq "no step failed" "0" "$(summary "$out" failed)"
 assert_eq "hooksPath set" ".githooks" "$(git -C "$a" config --local core.hooksPath)"
+assert_eq "verify.json profile" "app" "$(jq -r .profile "$a/.ai/verify.json")"
+assert_eq "verify.json ci local without CI" "local" "$(jq -r .ci "$a/.ai/verify.json")"
 g_applied() {
-for f in .ai/rules/clean-code.md .ai/rules/ban-worktrees.md scripts/clean-code/post-git-check.sh scripts/clean-code/gitscan/cli.mjs .githooks/pre-push .claude/settings.json .ai/guardrails.json AGENTS.md CLAUDE.md GEMINI.md; do
+for f in .ai/rules/clean-code.md .ai/rules/ban-worktrees.md scripts/clean-code/post-git-check.sh scripts/clean-code/gitscan/cli.mjs .githooks/pre-push .claude/settings.json .ai/guardrails.json AGENTS.md CLAUDE.md GEMINI.md .ai/verify.json; do
   [ -e "$a/$f" ] && ok || bad "applied $f"
 done
 assert_rc "scaffolded ui lists are valid" 0 "$(node "$here/../../../../development/shared/ui/scripts/check-ui-lists.mjs" --root "$a" >/dev/null; echo $?)"

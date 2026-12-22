@@ -17,6 +17,7 @@ import { hookSteps, resolveHooksVia } from "./steps_hooks.mjs";
 import { legacySteps, legacyTailSteps } from "./steps_legacy.mjs";
 import { excludeStep } from "./steps_local.mjs";
 import { skillsSteps } from "./steps_skills.mjs";
+import { verifyDeclSteps } from "./steps_verify.mjs";
 import { print, printErr, runMain } from "./util.mjs";
 const CREATE = "create";
 const MANUAL = "manual";
@@ -45,7 +46,7 @@ function buildContext(options) {
 
 function buildSteps(ctx) {
   const steps = [...legacySteps(ctx), ...coreSteps(ctx), ...addonFileSteps(ctx), ...hookSteps(ctx), ...agentHookSteps(ctx)];
-  steps.push(...ciSteps(ctx), ...skillsSteps(ctx), ...docSteps(ctx));
+  steps.push(...ciSteps(ctx), ...skillsSteps(ctx), ...docSteps(ctx), ...verifyDeclSteps(ctx));
   return [...steps, ...excludeStep(ctx), manifestStep(ctx), ...legacyTailSteps(ctx)];
 }
 
