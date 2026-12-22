@@ -13,7 +13,7 @@ Min tier is advisory: copied from each `SKILL.md` `min-tier` (`-` when absent); 
 | `apirvwdm` | core | - | Align through monitor. Default when a request already exists |
 | `align-to-monitor` | aliases | - | Same chain as apirvwdm: align through monitor |
 | `apirw` | aliases | - | Align, plan, implement, review, watch |
-| `audio-pipeline` | other | - | Local STT, scrub, policy gate, publish, specialist routing |
+| `audio-pipeline` | other | - | Local STT + diarization, scrub, policy gate, publish, specialist routing |
 | `calendar-facts` | other | - | Calendar events that carry their own facts |
 | `check-work` | other | - | A verification pass over a diff |
 | `clean-code` | other | - | Scan one area for clean-code misses; scheduled or triggered agent automation rules |

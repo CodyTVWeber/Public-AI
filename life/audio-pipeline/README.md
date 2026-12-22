@@ -5,6 +5,20 @@ Stage A is the deterministic skeleton. Stage B is the scheduled AI routine (musc
 Framing: [muscles-and-skeleton](../../shared/muscles-and-skeleton.md), [layered-judgment](../../shared/layered-judgment.md), [automations](../../shared/automations.md).
 Single-recording action extraction: [process-recording](../../writing/process-recording/SKILL.md).
 
+## Transcription (Stage A)
+
+One local CPU pipeline. Speaker-labeled lines. Zero cloud STT.
+
+| Layer | What |
+|---|---|
+| Primary STT | `transcribe-cli` (`transcribe.cpp`) + Cohere Transcribe 2.0 Nano Q8 GGUF (`AUDIO_STT_MODEL`); word timestamps |
+| Primary diarization | `parakeet.cpp` `diarize` + Nemotron-3 Diarization Q8 GGUF; no denoise |
+| Merge | Align diarization turns to word timestamps → `[SPEAKER_n]` lines |
+| Fallback ladder | full file → 300s → 60s → 15s chunks → `faster-whisper` small (`int8`, `word_timestamps=True`) as the rare last step only |
+
+Advance the ladder on: Cohere 512-token cap, CTC alignment failure, repetition loop.
+`faster-whisper` is not a second parallel pipeline.
+
 ## Stage A (deterministic skeleton)
 
 Entry: `scripts/run.sh` → local `stage_a.py` under `$AUDIO_PIPELINE_HOME`.
