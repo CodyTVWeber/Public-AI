@@ -26,6 +26,15 @@ public-ai-user --check
 
 A global install skips the consumer sync. `public-ai-user` links every skill into `~/.agents/skills`, `~/.claude/skills`, `~/.cursor/skills`, and `~/.grok/skills`. It writes `repo/ai-setup/AGENTS.md` as the generated file `~/.claude/rules/public-ai.md` (Claude Code loads `~/.claude/rules` at session start) and as `~/.gemini/AGENTS.md`, with the `shared/` links rewritten to absolute paths in the pack. It links `GEMINI.md` into `~/.gemini`. A user `~/.claude/CLAUDE.md` is never touched. `--check` prints the plan, refreshes the cached pack (`~/.public-ai/src`) when it is behind main, and writes no home links. A second run refreshes the links and regenerates the rules files, so rerun it after a pack edit. Inside a checkout of this pack, the links point at that checkout. Otherwise the command clones the pack into `~/.public-ai/src` and links that tree. `PUBLIC_AI_DIR` selects a checkout. `--home DIR` selects the directory that receives the links. Detail: [Agent setup](../../repo/ai-setup/README.md). A skill's `products: [claude, cursor, agents, grok]` frontmatter limits which skill roots receive its link; absent means all. `products: [grok]` gets no consumer-repo link, since consumer repos have no `.grok` skill root; only `public-ai-user` links `~/.grok/skills`.
 
+### Cloud VM without a consumer `package.json`
+
+Docs and static-site checkouts often skip npm. Skills still need to resolve:
+
+1. Run [setup-repo bootstrap](../../repo/setup-repo/README.md#cloud-vm-without-npm) in the VM startup hook against the workspace (writes `.ai/verify.json` with a pipeline `profile`, links skills from a pack checkout).
+2. Or bake a global `public-ai-user` into the VM image so home skill links exist for every workspace without `npm ci` in the repo.
+
+Prefer those over inventing a stub `package.json` only to run `public-ai-sync`.
+
 - Entries in the home that are not from this pack are reported `kept` and never deleted: your own skill dirs, files, and links to other folders. A dir named like a shipped skill stays a `conflict`: rename it
 - Links into another checkout of this pack, for names this pack does not ship, are removed
 - Global install skips the consumer sync (`npm_config_global`); `PUBLIC_AI_SYNC_SKIP` is not needed
