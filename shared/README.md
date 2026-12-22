@@ -35,7 +35,7 @@ Canonical, repo-independent rules. Copy into any project's `.ai/rules/`, or boot
 | [tests.md](tests.md) | Suite shape, branch coverage, boundary values, and speed. | review (`review-tests`); plan case words in `check-pyramid.sh` |
 | [bug-repro.md](bug-repro.md) | Bug writeup, Evidence location, read-before-fix, re-run at verify. | `development/intake/scripts/check-bug-writeup.sh`; intake, align, write-plan, implement, verify-change |
 | [delegate-work.md](delegate-work.md) | Plan, then hand off via `implement` (spawns) or `write-plan` / `plan`. Lead does not implement inline. | review |
-| [change-pipeline.md](change-pipeline.md) | A change runs align through monitor. Shorter only when named. | agent judgment |
+| [change-pipeline.md](change-pipeline.md) | A change runs align through monitor. Repo `profile` on `.ai/verify.json` sets the default chain; shorter only when named. | agent judgment; `verify-change_resolve.sh` |
 | [intern-train.md](intern-train.md) | Four intern steps to train the AI; verify first locally and after deploy. | agent judgment; `intern-train` skill |
 | [local-stack.md](local-stack.md) | Building and running a multi-service app locally: skip tests in run builds, one build owner, durable scripts, paired start and stop. | agent judgment |
 | [pick-model.md](pick-model.md) | Before every spawn, pick a generic tier (`smart`, `standard`, `fast`) and effort by job; never inherit the parent's model. | agent judgment |
