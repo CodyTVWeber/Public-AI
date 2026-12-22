@@ -4,11 +4,11 @@ usage() {
   cat <<'EOF2'
 Usage: resolve-model-tier.sh --tier TIER [--effort EFFORT] [--mode MODE] [--root DIR]
 Print the effective tier (and effort when --effort is passed) after mode adjust.
-Modes: normal | eco-model | eco-effort | hyper-eco (alias: eco → eco-model).
+Modes: normal | eco-model | eco-effort | eco-full (alias: eco → eco-model).
 Mode precedence: --mode, else $AI_MODEL_MODE, else <root>/.ai/model-mode, else normal.
 eco-model/eco: tier smart→standard, standard→fast, fast→fast; effort unchanged.
 eco-effort: tier unchanged; effort max→xhigh→high→medium→low (low stays).
-hyper-eco: both step-downs.
+eco-full: both step-downs.
 Exit: 0 ok, 2 usage or invalid mode/tier/effort
 EOF2
 }
@@ -46,7 +46,7 @@ normalize_mode() {
     normal) printf 'normal\n' ;;
     eco|eco-model) printf 'eco-model\n' ;;
     eco-effort) printf 'eco-effort\n' ;;
-    hyper-eco) printf 'hyper-eco\n' ;;
+    eco-full) printf 'eco-full\n' ;;
     *) return 1 ;;
   esac
 }
@@ -75,10 +75,10 @@ known_effort() {
   case "$1" in low|medium|high|xhigh|max) return 0 ;; *) return 1 ;; esac
 }
 steps_tier() {
-  case "$1" in eco-model|hyper-eco) return 0 ;; *) return 1 ;; esac
+  case "$1" in eco-model|eco-full) return 0 ;; *) return 1 ;; esac
 }
 steps_effort() {
-  case "$1" in eco-effort|hyper-eco) return 0 ;; *) return 1 ;; esac
+  case "$1" in eco-effort|eco-full) return 0 ;; *) return 1 ;; esac
 }
 known_tier "$tier" || { printf 'unknown tier: %s\n' "$tier" >&2; exit 2; }
 if [ "$effort_set" -eq 1 ]; then

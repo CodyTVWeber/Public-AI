@@ -41,9 +41,9 @@ printf -- '---\nname: epsilon\nmin-tier: smart\n---\n' > "$tree/d/SKILL.md"
 "$check" --root "$tree" --skill alpha --tier fast --role orchestrator --mode eco-model; assert_rc "eco-model map floor steps" 0 $?
 "$check" --root "$tree" --skill epsilon --tier standard --mode eco-effort 2>/dev/null; assert_rc "eco-effort keeps smart floor" 1 $?
 "$check" --root "$tree" --skill beta --tier fast --mode eco-effort 2>/dev/null; assert_rc "eco-effort keeps standard floor" 1 $?
-"$check" --root "$tree" --skill epsilon --tier standard --mode hyper-eco; assert_rc "hyper-eco smart floor to standard" 0 $?
-"$check" --root "$tree" --skill beta --tier fast --mode hyper-eco; assert_rc "hyper-eco standard floor to fast" 0 $?
-"$check" --root "$tree" --skill epsilon --tier fast --mode hyper-eco 2>/dev/null; assert_rc "hyper-eco still blocks fast" 1 $?
+"$check" --root "$tree" --skill epsilon --tier standard --mode eco-full; assert_rc "eco-full smart floor to standard" 0 $?
+"$check" --root "$tree" --skill beta --tier fast --mode eco-full; assert_rc "eco-full standard floor to fast" 0 $?
+"$check" --root "$tree" --skill epsilon --tier fast --mode eco-full 2>/dev/null; assert_rc "eco-full still blocks fast" 1 $?
 
 AI_MODEL_MODE=eco "$check" --root "$tree" --skill beta --tier fast
 assert_rc "env eco steps floor" 0 $?
@@ -51,8 +51,8 @@ AI_MODEL_MODE=eco-model "$check" --root "$tree" --skill beta --tier fast
 assert_rc "env eco-model steps floor" 0 $?
 AI_MODEL_MODE=eco-effort "$check" --root "$tree" --skill beta --tier fast 2>/dev/null
 assert_rc "env eco-effort keeps floor" 1 $?
-AI_MODEL_MODE=hyper-eco "$check" --root "$tree" --skill beta --tier fast
-assert_rc "env hyper-eco steps floor" 0 $?
+AI_MODEL_MODE=eco-full "$check" --root "$tree" --skill beta --tier fast
+assert_rc "env eco-full steps floor" 0 $?
 AI_MODEL_MODE=normal "$check" --root "$tree" --skill beta --tier fast --mode eco-model
 assert_rc "flag eco-model beats env" 0 $?
 AI_MODEL_MODE=eco-model "$check" --root "$tree" --skill beta --tier fast --mode normal 2>/dev/null
@@ -64,9 +64,9 @@ assert_rc "file eco steps floor" 0 $?
 printf 'eco-effort\n' > "$tree/.ai/model-mode"
 "$check" --root "$tree" --skill beta --tier fast 2>/dev/null
 assert_rc "file eco-effort keeps floor" 1 $?
-printf 'hyper-eco\n' > "$tree/.ai/model-mode"
+printf 'eco-full\n' > "$tree/.ai/model-mode"
 "$check" --root "$tree" --skill beta --tier fast
-assert_rc "file hyper-eco steps floor" 0 $?
+assert_rc "file eco-full steps floor" 0 $?
 AI_MODEL_MODE=normal "$check" --root "$tree" --skill beta --tier fast 2>/dev/null
 assert_rc "env beats file for floor" 1 $?
 "$check" --root "$tree" --skill beta --tier fast --mode normal 2>/dev/null

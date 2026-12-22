@@ -47,7 +47,7 @@ Three orthogonal modes plus their combination. Resolver: `shared/resolve-model-t
 | `normal` | "eco off" / "normal mode" | unchanged | unchanged |
 | `eco-model` (alias `eco`) | "eco mode" / "eco model" / "eco on" | `smart` → `standard`, `standard` → `fast`, `fast` → `fast` | unchanged |
 | `eco-effort` | "eco effort" | unchanged | `max` → `xhigh` → `high` → `medium` → `low` (`low` stays) |
-| `hyper-eco` | "hyper eco" / "hyper eco mode" | same as `eco-model` | same as `eco-effort` |
+| `eco-full` | "eco full" / "eco-full" | same as `eco-model` | same as `eco-effort` |
 
 ### Switch on or off
 
@@ -55,13 +55,13 @@ Highest wins:
 
 1. Explicit user-named model or effort → always wins (Tiers rule 1)
 2. Chat/session toggle (table above) for the session or task until "eco off" / "normal mode"
-3. Environment: `AI_MODEL_MODE` = `normal` \| `eco-model` \| `eco` \| `eco-effort` \| `hyper-eco`
+3. Environment: `AI_MODEL_MODE` = `normal` \| `eco-model` \| `eco` \| `eco-effort` \| `eco-full`
 4. Repo file: `.ai/model-mode` contains one of those values (absent = `normal`)
 
 ### Cloud agents in eco mode
 
-- Tier step-down (`eco-model`, `hyper-eco`): classified `smart` → `standard` (simpler standard-speed model); classified `standard` → simplest standard-speed model on the host
-- Effort step-down (`eco-effort`, `hyper-eco`): one notch toward `low` on the chosen model
+- Tier step-down (`eco-model`, `eco-full`): classified `smart` → `standard` (simpler standard-speed model); classified `standard` → simplest standard-speed model on the host
+- Effort step-down (`eco-effort`, `eco-full`): one notch toward `low` on the chosen model
 - Never select a `(Fast)` speed-billing variant
 
 ### Escalation and verify up
@@ -71,7 +71,7 @@ Highest wins:
 
 ### Skill floor
 
-`shared/check-min-tier.sh` steps the skill's `min-tier` floor down one tier only when the mode steps tiers (`eco-model`, `eco`, `hyper-eco`: `smart` → `standard`, `standard` → `fast`, `fast` → `fast`). Floor unchanged for `normal` and `eco-effort`. Flag: `--mode`. Same env/file precedence as above when `--mode` is omitted.
+`shared/check-min-tier.sh` steps the skill's `min-tier` floor down one tier only when the mode steps tiers (`eco-model`, `eco`, `eco-full`: `smart` → `standard`, `standard` → `fast`, `fast` → `fast`). Floor unchanged for `normal` and `eco-effort`. Flag: `--mode`. Same env/file precedence as above when `--mode` is omitted.
 
 ## Verify up
 
