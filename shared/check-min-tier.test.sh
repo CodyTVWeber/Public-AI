@@ -3,10 +3,11 @@ set -uo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$here/../repo/test-lib.sh"
 new_tmp
+unset AI_MODEL_MODE
 
 check="$here/check-min-tier.sh"
 tree="$TMPROOT/tree"
-mkdir -p "$tree/a" "$tree/b" "$tree/c"
+mkdir -p "$tree/a" "$tree/b" "$tree/c" "$tree/.ai"
 
 printf -- '---\nname: alpha\nmin-tier: {orchestrator: standard, worker: fast}\n---\n' > "$tree/a/SKILL.md"
 printf -- '---\nname: beta\nmin-tier: standard\n---\n' > "$tree/b/SKILL.md"
@@ -28,5 +29,30 @@ printf -- '---\nname: delta\nmin-tier: mega\n---\n' > "$tree/c/SKILL.md"
 "$check" --root "$tree" 2>/dev/null; assert_rc "bad scalar fails" 1 $?
 printf -- '---\nname: delta\nmin-tier: {worker: mega}\n---\n' > "$tree/c/SKILL.md"
 "$check" --root "$tree" 2>/dev/null; assert_rc "bad map value fails" 1 $?
+
+printf -- '---\nname: gamma\n---\n' > "$tree/c/SKILL.md"
+mkdir -p "$tree/d"
+printf -- '---\nname: epsilon\nmin-tier: smart\n---\n' > "$tree/d/SKILL.md"
+"$check" --root "$tree" --skill epsilon --tier standard --mode eco; assert_rc "eco smart floor to standard" 0 $?
+"$check" --root "$tree" --skill epsilon --tier fast --mode eco 2>/dev/null; assert_rc "eco smart floor still blocks fast" 1 $?
+"$check" --root "$tree" --skill beta --tier fast --mode eco; assert_rc "eco standard floor to fast" 0 $?
+"$check" --root "$tree" --skill alpha --tier fast --role orchestrator --mode eco; assert_rc "eco map floor steps" 0 $?
+
+AI_MODEL_MODE=eco "$check" --root "$tree" --skill beta --tier fast
+assert_rc "env eco steps floor" 0 $?
+AI_MODEL_MODE=normal "$check" --root "$tree" --skill beta --tier fast --mode eco
+assert_rc "flag eco beats env" 0 $?
+AI_MODEL_MODE=eco "$check" --root "$tree" --skill beta --tier fast --mode normal 2>/dev/null
+assert_rc "flag normal beats env eco" 1 $?
+
+printf 'eco\n' > "$tree/.ai/model-mode"
+"$check" --root "$tree" --skill beta --tier fast
+assert_rc "file eco steps floor" 0 $?
+AI_MODEL_MODE=normal "$check" --root "$tree" --skill beta --tier fast 2>/dev/null
+assert_rc "env beats file for floor" 1 $?
+"$check" --root "$tree" --skill beta --tier fast --mode normal 2>/dev/null
+assert_rc "flag beats file for floor" 1 $?
+
+"$check" --root "$tree" --skill beta --tier standard --mode weird 2>/dev/null; assert_rc "invalid mode exit 2" 2 $?
 
 finish

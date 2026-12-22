@@ -1,17 +1,22 @@
 #!/usr/bin/env bash
 set -euo pipefail
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+resolve="$here/resolve-model-tier.sh"
 usage() {
   cat <<'EOF2'
 Usage: check-min-tier.sh [--root DIR]
-       check-min-tier.sh --skill NAME --tier TIER [--role ROLE] [--root DIR]
+       check-min-tier.sh --skill NAME --tier TIER [--role ROLE] [--mode normal|eco] [--root DIR]
 Validate: every SKILL.md frontmatter min-tier is a tier (fast, standard, smart)
 or a flow map of role: tier, e.g. {orchestrator: standard, worker: fast}.
 Floor: exit 1 when TIER is below the skill's min-tier (for ROLE when a map).
+Eco mode steps the skill floor down one tier before the compare
+(smart→standard, standard→fast, fast→fast). Mode: --mode, else $AI_MODEL_MODE,
+else <root>/.ai/model-mode, else normal.
 Skill without min-tier: no floor, exit 0. Map without --role, or unknown role: exit 2.
 Exit: 0 ok, 1 invalid or below floor, 2 usage
 EOF2
 }
-root="" skill="" tier="" role=""
+root="" skill="" tier="" role="" mode=""
 while [ $# -gt 0 ]; do
   case "$1" in
     -h|--help) usage; exit 0 ;;
@@ -19,6 +24,7 @@ while [ $# -gt 0 ]; do
     --skill) skill="${2:-}"; shift 2 || true ;;
     --tier) tier="${2:-}"; shift 2 || true ;;
     --role) role="${2:-}"; shift 2 || true ;;
+    --mode) mode="${2:-}"; shift 2 || true ;;
     *) usage >&2; exit 2 ;;
   esac
 done
@@ -68,6 +74,11 @@ validate() {
   done < <(skill_files)
   return $bad
 }
+eco_floor() {
+  local floor="$1" args=(--tier "$floor" --root "$root")
+  [ -z "$mode" ] || args+=(--mode "$mode")
+  "$resolve" "${args[@]}"
+}
 if [ -z "$skill" ] && [ -z "$tier" ]; then
   validate
   exit $?
@@ -90,6 +101,7 @@ if [ -z "$floor" ]; then
   printf 'unknown role for %s: %s\n' "$skill" "$role" >&2
   exit 2
 fi
+floor="$(eco_floor "$floor")" || exit 2
 if [ "$(rank "$tier")" -lt "$(rank "$floor")" ]; then
   printf 'tier %s below min-tier %s for %s%s\n' "$tier" "$floor" "$skill" "${role:+ ($role)}" >&2
   exit 1
