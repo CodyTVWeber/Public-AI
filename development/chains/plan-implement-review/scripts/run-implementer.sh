@@ -156,7 +156,7 @@ Usage:
   run-implementer.sh resume <state-dir> <prompt-file> <profile> <session-id> [cwd]
 Fallback for hosts without subagents; prefer a connected background agent (see plan-implement-review.md).
 Profile: a tier (smart, standard, fast, fast-low; legacy strong, cheap, cheap-low) or a profile id/alias. Table: references/implementer-profiles.psv.
-A tier picks the first row whose CLI exists. Model modes (`AI_MODEL_MODE` / `.ai/model-mode`): eco-model/eco/hyper-eco step a tier down; eco-effort/hyper-eco map fast→fast-low; an explicit profile id is unchanged. Columns and tiers: references/implementers.md.
+A tier picks the first row whose CLI exists. Model modes (`AI_MODEL_MODE` / `.ai/model-mode`): eco-model/eco/eco-full step a tier down; eco-effort/eco-full map fast→fast-low; an explicit profile id is unchanged. Columns and tiers: references/implementers.md.
 Order: validate args and profile, check the CLI exists, then count the round via pir-state.sh.
 A bad profile or a missing CLI never burns a round. Each launch/resume is one implement attempt;
 exit 3 when that pool is spent (no extra attempt, CLI not started).

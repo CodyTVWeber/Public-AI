@@ -139,12 +139,12 @@ out="$(AI_MODEL_MODE=eco-effort withcli launch "$tmp/pir-eco-effort-fast" "$tmp/
 eq "eco-effort fast to fast-low" "$(jq -r .profile <<<"$out")" grok-low
 out="$(AI_MODEL_MODE=eco-effort withcli launch "$tmp/pir-eco-effort-smart" "$tmp/prompt.md" smart 2>/dev/null)"
 eq "eco-effort keeps smart tier" "$(jq -r .profile <<<"$out")" grok-4.5
-out="$(AI_MODEL_MODE=hyper-eco withcli launch "$tmp/pir-hyper-smart" "$tmp/prompt.md" smart 2>/dev/null)"
-eq "hyper-eco smart to standard" "$(jq -r .profile <<<"$out")" claude-sonnet
-out="$(AI_MODEL_MODE=hyper-eco withcli launch "$tmp/pir-hyper-standard" "$tmp/prompt.md" standard 2>/dev/null)"
-eq "hyper-eco standard to fast-low" "$(jq -r .profile <<<"$out")" grok-low
-out="$(AI_MODEL_MODE=hyper-eco withcli launch "$tmp/pir-hyper-fast" "$tmp/prompt.md" fast 2>/dev/null)"
-eq "hyper-eco fast to fast-low" "$(jq -r .profile <<<"$out")" grok-low
+out="$(AI_MODEL_MODE=eco-full withcli launch "$tmp/pir-eco-full-smart" "$tmp/prompt.md" smart 2>/dev/null)"
+eq "eco-full smart to standard" "$(jq -r .profile <<<"$out")" claude-sonnet
+out="$(AI_MODEL_MODE=eco-full withcli launch "$tmp/pir-eco-full-standard" "$tmp/prompt.md" standard 2>/dev/null)"
+eq "eco-full standard to fast-low" "$(jq -r .profile <<<"$out")" grok-low
+out="$(AI_MODEL_MODE=eco-full withcli launch "$tmp/pir-eco-full-fast" "$tmp/prompt.md" fast 2>/dev/null)"
+eq "eco-full fast to fast-low" "$(jq -r .profile <<<"$out")" grok-low
 out="$(AI_MODEL_MODE=eco withcli launch "$tmp/pir-eco-id" "$tmp/prompt.md" claude-opus 2>/dev/null)"
 eq "eco leaves profile id alone" "$(jq -r .profile <<<"$out")" claude-opus
 nocli launch "$tmp/pir-tier-none" "$tmp/prompt.md" cheap >/dev/null 2>&1

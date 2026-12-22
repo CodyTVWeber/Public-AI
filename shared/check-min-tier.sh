@@ -9,8 +9,8 @@ Usage: check-min-tier.sh [--root DIR]
 Validate: every SKILL.md frontmatter min-tier is a tier (fast, standard, smart)
 or a flow map of role: tier, e.g. {orchestrator: standard, worker: fast}.
 Floor: exit 1 when TIER is below the skill's min-tier (for ROLE when a map).
-Modes: normal | eco-model | eco-effort | hyper-eco (alias: eco → eco-model).
-eco-model/eco/hyper-eco step the skill floor down one tier before the compare
+Modes: normal | eco-model | eco-effort | eco-full (alias: eco → eco-model).
+eco-model/eco/eco-full step the skill floor down one tier before the compare
 (smart→standard, standard→fast, fast→fast). eco-effort and normal leave the floor.
 Mode: --mode, else $AI_MODEL_MODE, else <root>/.ai/model-mode, else normal.
 Skill without min-tier: no floor, exit 0. Map without --role, or unknown role: exit 2.

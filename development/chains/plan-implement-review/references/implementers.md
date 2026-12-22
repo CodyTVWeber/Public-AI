@@ -69,7 +69,7 @@ Eco modes via `AI_MODEL_MODE` or `.ai/model-mode` (`shared/resolve-model-tier.sh
 
 - `eco-model` / `eco`: tier `smart`/`strong` → `standard`, `standard` → `fast`, `fast`/`cheap` → `fast`
 - `eco-effort`: tier unchanged; when the effective tier is `fast`, pick `fast-low`
-- `hyper-eco`: both (e.g. `standard` → `fast-low`)
+- `eco-full`: both (e.g. `standard` → `fast-low`)
 - Profile ids are unchanged
 
 ## Effort and context
