@@ -13,6 +13,7 @@ Min tier is advisory: copied from each `SKILL.md` `min-tier` (`-` when absent); 
 | `apirvwdm` | core | - | Align through monitor. Default when a request already exists |
 | `align-to-monitor` | aliases | - | Same chain as apirvwdm: align through monitor |
 | `apirw` | aliases | - | Align, plan, implement, review, watch |
+| `audio-pipeline` | other | - | Local STT, scrub, policy gate, publish, specialist routing |
 | `calendar-facts` | other | - | Calendar events that carry their own facts |
 | `check-work` | other | - | A verification pass over a diff |
 | `clean-code` | other | - | Scan one area for clean-code misses; scheduled or triggered agent automation rules |
@@ -143,6 +144,6 @@ A bundle cuts across domains and classes; its members keep their own class. Memb
 | --- | --- |
 | Skills, writing | [email-style](writing/email-style/SKILL.md) · [feedback](writing/feedback/SKILL.md) · [outline-output](writing/outline-output/SKILL.md) · [presentation](writing/presentation/SKILL.md) · [process-recording](writing/process-recording/SKILL.md) |
 | Skills, understand | [explain-steps](understand/explain-steps/SKILL.md) |
-| Skills, life | [calendar-facts](life/calendar-facts/SKILL.md) · [event-prep](life/event-prep/SKILL.md) · [payments](life/payments/SKILL.md) · [weekend-list](life/weekend-list/SKILL.md) · [inbox-triage](life/inbox-triage/SKILL.md) · [morning-brief](life/morning-brief/SKILL.md) |
+| Skills, life | [audio-pipeline](life/audio-pipeline/SKILL.md) · [calendar-facts](life/calendar-facts/SKILL.md) · [event-prep](life/event-prep/SKILL.md) · [payments](life/payments/SKILL.md) · [weekend-list](life/weekend-list/SKILL.md) · [inbox-triage](life/inbox-triage/SKILL.md) · [morning-brief](life/morning-brief/SKILL.md) |
 | Rules (installed by the `rules` feature) | [teaching-mode](../rules/conversation/teaching-mode.md) · [external-system-writes](../rules/conversation/external-system-writes.md) · [density](../rules/density.md) · [outline-hierarchy](../rules/outline-hierarchy.md) · [frustration-fix-agent](../rules/frustration-fix-agent.md) |
 | Hooks | None |
