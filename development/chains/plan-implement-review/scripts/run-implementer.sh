@@ -3,6 +3,7 @@ set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 state="$here/pir-state.sh"
+resolve_tier="$(cd "$here/../../../.." && pwd)/shared/resolve-model-tier.sh"
 source "$here/lib-profiles.sh"
 
 main() {
@@ -34,10 +35,32 @@ parse_args() {
   [[ -f "$prompt_file" ]] || { echo "Prompt file not found: $prompt_file" >&2; exit 2; }
 }
 
+eco_tier_alias() {
+  case "$1" in
+    smart|strong) printf 'smart\n' ;;
+    standard) printf 'standard\n' ;;
+    fast|cheap) printf 'fast\n' ;;
+    *) return 1 ;;
+  esac
+}
+
+apply_eco_tier() {
+  local raw mapped root
+  mapped="$(eco_tier_alias "$1")" || { printf '%s\n' "$1"; return; }
+  root="$(cd "$(dirname "$resolve_tier")/.." && pwd)"
+  raw="$("$resolve_tier" --tier "$mapped" --root "$root")" || exit 2
+  printf '%s\n' "$raw"
+}
+
 resolve_profile() {
-  select_profile "$profile" || {
-    tier_known "$profile" || { echo "Unknown profile: $profile (see references/implementers.md)" >&2; exit 2; }
-    echo "No CLI installed for tier $profile" >&2
+  local want
+  want="$(apply_eco_tier "$profile")"
+  select_profile "$want" || {
+    tier_known "$want" || tier_known "$profile" || {
+      echo "Unknown profile: $profile (see references/implementers.md)" >&2
+      exit 2
+    }
+    echo "No CLI installed for tier $want" >&2
     exit 127
   }
   if ! command -v "$P_CLI" >/dev/null 2>&1; then
@@ -127,7 +150,7 @@ Usage:
   run-implementer.sh resume <state-dir> <prompt-file> <profile> <session-id> [cwd]
 Fallback for hosts without subagents; prefer a connected background agent (see plan-implement-review.md).
 Profile: a tier (smart, standard, fast, fast-low; legacy strong, cheap, cheap-low) or a profile id/alias. Table: references/implementer-profiles.psv.
-A tier picks the first row whose CLI exists. Columns and tiers: references/implementers.md.
+A tier picks the first row whose CLI exists. Eco mode (`AI_MODEL_MODE` / `.ai/model-mode`) steps a tier down via shared/resolve-model-tier.sh; an explicit profile id is unchanged. Columns and tiers: references/implementers.md.
 Order: validate args and profile, check the CLI exists, then count the round via pir-state.sh.
 A bad profile or a missing CLI never burns a round. Each launch/resume is one implement attempt;
 exit 3 when that pool is spent (no extra attempt, CLI not started).
