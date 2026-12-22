@@ -83,6 +83,7 @@
   ],
   "other": [
     "ai-risk",
+    "audio-pipeline",
     "calendar-facts",
     "check-work",
     "clean-code",
@@ -137,6 +138,7 @@
         "outline-output",
         "presentation",
         "process-recording",
+        "audio-pipeline",
         "calendar-facts",
         "event-prep",
         "payments",

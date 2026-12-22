@@ -29,3 +29,7 @@ Output: transcript + action table.
 - Drop **actionable optional** requests
 - Invent owners or dates
 - Skip the existing-task check
+
+## Related
+
+Batch WebDAV `/Audio/` ingest with scrub, policy gate, and publish: [audio-pipeline](../../life/audio-pipeline/SKILL.md).
