@@ -4,7 +4,7 @@ Name a generic tier and effort. [model-ids](model-ids.md) maps each tier to a pr
 
 ## Before every spawn
 
-Every agent or subagent spawn, background or foreground, and every resume that switches task: weigh the factors in order (budget gates; the rest choose among what passes), classify the job with the Tiers tree, apply [Eco mode](#eco-mode) when on, then set tier and effort explicitly. Never inherit the parent's or the previous worker's model. Expensive tier on mechanical work wastes cost; cheap tier on hard reasoning costs extra rounds. Spawning a skill role: `shared/check-min-tier.sh --skill <name> --tier <tier> [--role R]`; exit 1 → raise the tier. Effective tier: `shared/resolve-model-tier.sh --tier <tier> [--effort E]`.
+Every agent or subagent spawn, background or foreground, and every resume that switches task: weigh the factors in order (budget gates; the rest choose among what passes), classify the job with the Tiers tree, apply [Eco mode](#eco-mode) when on, then set tier and effort explicitly. Never inherit the parent's or the previous worker's model. Expensive tier on mechanical work wastes cost; cheap tier on hard reasoning costs extra rounds. Spawning a skill role: `shared/check-min-tier.sh --skill <name> --tier <tier> [--role R]`; exit 1 → raise the tier. Effective tier and effort: `shared/resolve-model-tier.sh --tier <tier> [--effort E]`.
 
 ## Factors
 
@@ -26,8 +26,8 @@ Every agent or subagent spawn, background or foreground, and every resume that s
 Effort: `low` · `medium` · `high` · `xhigh` · `max`. Always set it: Claude Code defaults to `medium`. Model without the level → its highest level below it. Host with no effort control → `reasoning_effort: <level>` in the prompt. Effort raises output tokens: where it is cheaper per task, lower the effort before the tier.
 
 1. User named a model → use it. Fix round → same agent, model, and effort as launch
-2. 2 failed rounds on one task → fresh agent one tier up from the eco-adjusted tier, with a handoff. `smart` failed → same model at `xhigh` → frontier model ([model-ids](model-ids.md): Anthropic `fable`, OpenAI Astra) → hand back to the user
-3. Else the cheapest tier that can do the job, then eco-adjust when eco is on. `standard` is the default for most work, research included. `smart` only when `standard` clearly isn't enough, with a one-line reason. Then by job:
+2. 2 failed rounds on one task → fresh agent one tier up from the effective tier, with a handoff. `smart` failed → same model at `xhigh` → frontier model ([model-ids](model-ids.md): Anthropic `fable`, OpenAI Astra) → hand back to the user
+3. Else the cheapest tier that can do the job, then apply eco mode when on. `standard` is the default for most work, research included. `smart` only when `standard` clearly isn't enough, with a one-line reason. Then by job:
 
 | Tier | Job | Effort |
 |---|---|---|
@@ -40,43 +40,42 @@ Effort: `low` · `medium` · `high` · `xhigh` · `max`. Always set it: Claude C
 
 ## Eco mode
 
-Step every classified tier down one level before mapping to a provider model in [model-ids](model-ids.md). Resolver: `shared/resolve-model-tier.sh`.
+Three orthogonal modes plus their combination. Resolver: `shared/resolve-model-tier.sh`.
 
-### Step-down
-
-| Classified | Eco tier | Effort |
-|---|---|---|
-| `smart` | `standard` | unchanged (e.g. Opus → Sonnet, Grok 4.7 → Grok 4.5) |
-| `standard` | `fast` | unchanged (e.g. Sonnet → Haiku, Grok 4.5 → Composer 2.5 / Grok 4.3) |
-| `fast` | `fast` | one notch toward `low`: `max`/`xhigh` → `high`, `high` → `medium`, `medium` → `low`, `low` → `low` |
+| Mode | Chat | Tier | Effort |
+|---|---|---|---|
+| `normal` | "eco off" / "normal mode" | unchanged | unchanged |
+| `eco-model` (alias `eco`) | "eco mode" / "eco model" / "eco on" | `smart` → `standard`, `standard` → `fast`, `fast` → `fast` | unchanged |
+| `eco-effort` | "eco effort" | unchanged | `max` → `xhigh` → `high` → `medium` → `low` (`low` stays) |
+| `hyper-eco` | "hyper eco" / "hyper eco mode" | same as `eco-model` | same as `eco-effort` |
 
 ### Switch on or off
 
 Highest wins:
 
-1. Explicit user-named model → always wins (Tiers rule 1)
-2. Chat/session toggle: "eco mode" / "eco on" for the session or task until "eco off" / "normal mode"
-3. Environment: `AI_MODEL_MODE=eco` (vs `normal` / unset)
-4. Repo file: `.ai/model-mode` contains `eco` (or `normal`; absent = `normal`)
+1. Explicit user-named model or effort → always wins (Tiers rule 1)
+2. Chat/session toggle (table above) for the session or task until "eco off" / "normal mode"
+3. Environment: `AI_MODEL_MODE` = `normal` \| `eco-model` \| `eco` \| `eco-effort` \| `hyper-eco`
+4. Repo file: `.ai/model-mode` contains one of those values (absent = `normal`)
 
 ### Cloud agents in eco mode
 
-- Classified `smart` (top model) → `standard` (simpler standard-speed model)
-- Classified `standard` → simplest standard-speed model available on the host
+- Tier step-down (`eco-model`, `hyper-eco`): classified `smart` → `standard` (simpler standard-speed model); classified `standard` → simplest standard-speed model on the host
+- Effort step-down (`eco-effort`, `hyper-eco`): one notch toward `low` on the chosen model
 - Never select a `(Fast)` speed-billing variant
 
 ### Escalation and verify up
 
-- 2 failed rounds escalate one tier up from the eco-adjusted tier
-- Verify-up checks durable knowledge / destructive decisions one tier above the eco-adjusted tier
+- 2 failed rounds escalate one tier up from the effective tier
+- Verify-up checks durable knowledge / destructive decisions one tier above the effective tier
 
 ### Skill floor
 
-In eco mode, `shared/check-min-tier.sh` steps the skill's `min-tier` floor down one tier (`smart` → `standard`, `standard` → `fast`, `fast` → `fast`) so eco spawns pass when they meet the stepped-down floor. Flag: `--mode eco`. Same env/file precedence as above when `--mode` is omitted.
+`shared/check-min-tier.sh` steps the skill's `min-tier` floor down one tier only when the mode steps tiers (`eco-model`, `eco`, `hyper-eco`: `smart` → `standard`, `standard` → `fast`, `fast` → `fast`). Floor unchanged for `normal` and `eco-effort`. Flag: `--mode`. Same env/file precedence as above when `--mode` is omitted.
 
 ## Verify up
 
-Output that becomes durable knowledge, or decides what is deleted, is verified one tier up from the eco-adjusted tier; `fast` findings never land unverified. Verifiers sample the "fine" verdicts, not only the flagged ones. Procedure: [edit-reduce-add](edit-reduce-add.md#verify-the-fold).
+Output that becomes durable knowledge, or decides what is deleted, is verified one tier up from the effective tier; `fast` findings never land unverified. Verifiers sample the "fine" verdicts, not only the flagged ones. Procedure: [edit-reduce-add](edit-reduce-add.md#verify-the-fold).
 
 Any checking, processing, or similar work: cheap filters first, including a decision model as a connector layer, before the expensive tier ([layered-judgment](layered-judgment.md)).
 

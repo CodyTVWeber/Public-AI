@@ -45,11 +45,17 @@ eco_tier_alias() {
 }
 
 apply_eco_tier() {
-  local raw mapped root
+  local mapped root pair out_tier out_effort
   mapped="$(eco_tier_alias "$1")" || { printf '%s\n' "$1"; return; }
   root="$(cd "$(dirname "$resolve_tier")/.." && pwd)"
-  raw="$("$resolve_tier" --tier "$mapped" --root "$root")" || exit 2
-  printf '%s\n' "$raw"
+  pair="$("$resolve_tier" --tier "$mapped" --effort medium --root "$root")" || exit 2
+  out_tier="${pair%% *}"
+  out_effort="${pair##* }"
+  if [[ "$out_tier" == fast && "$out_effort" == low ]]; then
+    printf 'fast-low\n'
+  else
+    printf '%s\n' "$out_tier"
+  fi
 }
 
 resolve_profile() {
@@ -150,7 +156,7 @@ Usage:
   run-implementer.sh resume <state-dir> <prompt-file> <profile> <session-id> [cwd]
 Fallback for hosts without subagents; prefer a connected background agent (see plan-implement-review.md).
 Profile: a tier (smart, standard, fast, fast-low; legacy strong, cheap, cheap-low) or a profile id/alias. Table: references/implementer-profiles.psv.
-A tier picks the first row whose CLI exists. Eco mode (`AI_MODEL_MODE` / `.ai/model-mode`) steps a tier down via shared/resolve-model-tier.sh; an explicit profile id is unchanged. Columns and tiers: references/implementers.md.
+A tier picks the first row whose CLI exists. Model modes (`AI_MODEL_MODE` / `.ai/model-mode`): eco-model/eco/hyper-eco step a tier down; eco-effort/hyper-eco map fast→fast-low; an explicit profile id is unchanged. Columns and tiers: references/implementers.md.
 Order: validate args and profile, check the CLI exists, then count the round via pir-state.sh.
 A bad profile or a missing CLI never burns a round. Each launch/resume is one implement attempt;
 exit 3 when that pool is spent (no extra attempt, CLI not started).
