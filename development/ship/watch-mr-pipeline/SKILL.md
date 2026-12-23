@@ -28,13 +28,13 @@ Scheduled variant of [`watch`](../watch/watch.md). **Policy from `watch`**: neve
 | `wait` | One-line status, end run |
 | `fix_ci` | `ci-failure-tail.sh <n>`. In scope (below) → fix, commit, push per policy, keep watching. Else report once, keep watching |
 | `reply_threads` | Report author and `file:line`. Fix only if asked |
-| `rebase_needed` | `git fetch origin <target>`, `branch-behind.sh origin/<target>`. Conflicts → "behind with conflicts: needs manual merge". Else merge the target in without asking (rules below). Keep watching |
+| `rebase_needed` | `git fetch origin <target>`, `branch-behind.sh origin/<target>`. Merge the target in without asking (rules below). Keep watching |
 | `done` (green, no human threads) | Run quality gate check if the repo has one (static-analysis service with a PR gate: fix new in-scope issues, report the rest; none configured → skip silently). Then delete job, stop |
 
 ## Merge-in rules (target into branch, no confirmation)
 
-- Always merge, never rebase: rebase rewrites history and breaks stacked branches
-- Only when all hold: `conflicts` false; branch author not a bot owning its branch (e.g. dependency updater: report "behind" instead); clean local clone; fewer than 3 merges by this watch; user did not say "no merge"
+- Per [commit-and-ship](../../../shared/commit-and-ship.md): merge target in, resolve conflicts without asking
+- Only when all hold: branch author not a bot owning its branch (e.g. dependency updater: report "behind" instead); clean local clone; fewer than 3 merges by this watch; user did not say "no merge"
 - Push normally. The push starts a new pipeline; end run. Report `merged <target> into <branch> (n of 3)`
 
 ## Fix scope
