@@ -9,7 +9,7 @@ Inherits [business-capability-structure](business-capability-structure.md): spok
 | `understand` | explain (`explain-code`, `explain-steps`, `flow-diagram`), search, track |
 | `writing` | outbound text, recorded speech |
 | `life` | personal planning, household |
-| `engineering` | design and debugging method; `outcome-billing`: price before the contract; `intern-train`: four intern steps; `dead-code`: unreachable, unused, dangling, test-only prod, unused deps |
+| `engineering` | design and debugging method; `outcome-billing`: price before the contract; `work-telemetry`: append-only actuals for dual-cost rollups; `intern-train`: four intern steps; `dead-code`: unreachable, unused, dangling, test-only prod, unused deps |
 | `experimental` | in development; not linked by `--skills all` |
 
 - `request` cleans messy intake into one request, then `align`. `plan` holds `align` → `write-plan`. No request → `request` creates one; align's first move does the same
