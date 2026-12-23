@@ -126,7 +126,8 @@
     "setup-repo",
     "update-dependencies",
     "watch-mr-pipeline",
-    "weekend-list"
+    "weekend-list",
+    "work-telemetry"
   ],
   "all": "*",
   "bundles": {
