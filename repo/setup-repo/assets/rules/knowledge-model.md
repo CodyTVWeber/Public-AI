@@ -6,6 +6,7 @@ One model, many views. Knowledge spanning several artifacts (docs, contracts, pl
 
 The referencing system is the product. Domain plugs in as reference kinds.
 - Kind: a typed thing that repeats, with a cardinality (`1:1`, `1:N`, `M:N`) and one canonical source
+- Subpart: a part may hold parts (a gap's steps), each with its own state and evidence; views show progress (`1 of 3 done`), and the parent's state follows from its parts
 - Id: stable, never renamed silently. Anchor: where defined. Mention: where used; check: OK, DANGLING (mention without anchor, or anchor never used), DUPLICATE (breaks cardinality)
 - Views: markdown, HTML, PDF, diagrams; each a pure function of the model. Never hand-edit a view; change the model or generator, rebuild. Click through: every mention links to its page; every page lists back-links; relative links so `file://` and HTTP both work
 
