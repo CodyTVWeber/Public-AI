@@ -17,8 +17,19 @@ repo/setup-repo/scripts/bootstrap.sh   /path/to/repo --local --apply --yes   # s
 repo/setup-repo/scripts/verify-repo.sh /path/to/repo      # hooks active, settings valid, analyzer bites, drift
 ```
 
+`detect-repo.sh` recommends a pipeline profile (`docs` \| `static-site` \| `app`) as `recommend.pipeline_profile`. `bootstrap.sh --apply` writes `.ai/verify.json` with that `profile` and `ci` (`local` when no hosted CI workflow exists; `auto` when GitHub or GitLab CI is present). That file drives the default change chain and UI proof depth ([change-pipeline](../../shared/change-pipeline.md)); `.mr-size` stays PR slicing and risk only.
+
 Then wire the linter snippet for the stack (SKILL.md step 7). Output contract: JSON on stdout, text on stderr;
 exit 0 ok, 1 check failed, 2 usage, 3 precondition.
+
+## Cloud VM without npm
+
+Static sites and docs repos often have no `package.json`, so `npm ci` / `public-ai-sync` is not the install path. Pick one:
+
+1. **Startup hook:** clone or mount this pack, then run `repo/setup-repo/scripts/bootstrap.sh /path/to/repo --apply --yes` (set `PUBLIC_AI_DIR` or `--skills-from` to the pack). Skills link under `.agents/skills`, `.cursor/skills`, and friends without an npm install.
+2. **Image bake:** install `public-ai-user` globally in the VM image (`npm install -g public-ai-sync && public-ai-user`) so skills resolve from the home directory for every workspace, including non-npm checkouts.
+
+Either path leaves agents able to load skills when the workspace itself never runs `npm ci`.
 
 ## Profiles
 

@@ -169,7 +169,7 @@ Small tweak after verify passed (style, copy, or size; ≤ ~20 lines; no logic o
 
 | Script | Use |
 | --- | --- |
-| `scripts/verify-change_resolve.sh [--repo DIR]` | `.ai/verify.json` or Public-AI defaults: gate, end_gate, merge_policy, ci |
+| `scripts/verify-change_resolve.sh [--repo DIR]` | `.ai/verify.json` or Public-AI defaults: gate, end_gate, merge_policy, ci, profile, default_chain, ui_verify |
 | `scripts/verify-change_run.sh --plan P [--repo DIR] [--dry-run]` | Pyramid, gate, end_gate, optional evidence dir, body; does not invent files |
 | `scripts/check-pyramid.sh <plan>` | Plan Verification (or Test layers): layers, cases, caps, AC coverage |
 | `scripts/verify-change_check-requirements.sh <plan> [--pending] [--run]` | Sidecar ids map to tests; `--run` pass/fail per id with `file:line` |

@@ -7,6 +7,8 @@ description: PR proof for a UI change plus a UI issue pass on the rendered scree
 
 Timing: pull request, before merge.
 
+Mode comes from `verify-change_resolve.sh` field `ui_verify` (`none` \| `lite` \| `full`), defaulting from `.ai/verify.json` `profile`. `none` → skip this skill. An explicit user request for full verify overrides the repo default for that run.
+
 ## Command
 
 ```bash
@@ -17,17 +19,25 @@ development/shared/success/scripts/define.sh --type ui --where local
 
 Route is PR Proof. Evidence kinds come from stdout `evidence` (for example `image`, `video`, `log`, `diagram`). Put captures in the PR Proof table. A runtime change also has a **Diagram** section.
 
+## Modes
+
+| `ui_verify` | Captures | Critics | Skips |
+| --- | --- | --- | --- |
+| `none` | none | none | whole skill |
+| `lite` | before/after desktop 1280×800 and mobile 390×844; **Try it** in the PR body | none | `--scheme both` dark-mode diff; walkthrough scroll video; [era](../../shared/ui/references/ui_era-critic.md) and [anti-ai-slop](../../shared/ui/references/ui_anti-ai-slop-critic.md) |
+| `full` (default for `app`) | full capture path below | required era and anti-ai-slop | none |
+
 ## UI issue pass
 
 Render the changed screens, run the scripts, then judge what they cannot see. Procedure: [ui-issues](references/ui-issues.md). From the project under test (app cwd).
 
 1. Project Playwright tests: a `playwright.config.*` or `@playwright/test` in `package.json` → run that project's Playwright script (`npx playwright test`, or the `package.json` script that wraps it). Non-zero → fail. No config → skip this step
-2. `development/shared/ui/scripts/ui-capture.mjs <url>... --out <dir> --scheme both` plus each extra plan viewport. Defaults are mobile 390×844 and desktop 1280×800; always capture those two and open the PNGs. `--wait-for <selector>` for async content (map, chart) so the shot is never a loading state. Exit 4 → print its install hint on the PR; skip the pass, never vendor Playwright into this pack
+2. Capture: `full` uses `development/shared/ui/scripts/ui-capture.mjs <url>... --out <dir> --scheme both` plus each extra plan viewport. `lite` uses the same script without `--scheme both` (light only). Defaults are mobile 390×844 and desktop 1280×800; always capture those two and open the PNGs. `--wait-for <selector>` for async content (map, chart) so the shot is never a loading state. Exit 4 → print its install hint on the PR; skip the pass, never vendor Playwright into this pack
 3. Script findings stand as emitted ([deterministic-checks](../../../shared/deterministic-checks.md))
-4. AI judgment on the PNGs against the plan's **Design** section at its fidelity, [ui-interaction](../../shared/ui-interaction/ui-interaction.md), [ui-craft](../../shared/ui-craft/ui-craft.md), the [cheat sheet](../../shared/ui/references/interface-cheatsheet.md), and the design-system rule. Required critics: [era](../../shared/ui/references/ui_era-critic.md) and [anti-ai-slop](../../shared/ui/references/ui_anti-ai-slop-critic.md). Skip either = bug
-5. PR gets a **UI issues** list (severity `bug` or `suggestion`). Never fix here. A `bug` → verify-round back to Implement ([verify-change](../verify-change/verify-change.md) Chain)
+4. AI judgment on the PNGs against the plan's **Design** section at its fidelity, [ui-interaction](../../shared/ui-interaction/ui-interaction.md), [ui-craft](../../shared/ui-craft/ui-craft.md), the [cheat sheet](../../shared/ui/references/interface-cheatsheet.md), and the design-system rule. In `full` mode, required critics: [era](../../shared/ui/references/ui_era-critic.md) and [anti-ai-slop](../../shared/ui/references/ui_anti-ai-slop-critic.md). Skip either = bug. In `lite` mode, skip those critics
+5. PR gets a **UI issues** list (severity `bug` or `suggestion`). Never fix here. A `bug` → verify-round back to Implement ([verify-change](../verify-change/verify-change.md) Chain). `lite` still lists script findings; it does not invent critic bugs for skipped critics
 
-Keep the PNGs: monitor-ui diffs PROD against them.
+Keep the PNGs: monitor-ui diffs PROD against them when monitor runs.
 
 ## Uploads
 

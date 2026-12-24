@@ -1,3 +1,4 @@
+import { recommendPipeline } from "./detect_pipeline.mjs";
 import { SOURCE_HINT, sourceDir } from "./skills_sets.mjs";
 const GITHOOKS = "githooks";
 const STANDARD = "standard";
@@ -95,6 +96,8 @@ export function recommend(parts) {
   const notes = [debtNote(parts.legacy_debt)].filter(Boolean);
   if (parts.legacy_install.length) notes.push("old-name install (" + parts.legacy_install.join("; ") + "): rerun bootstrap.sh --upgrade");
   if (parts.monorepo.is_monorepo) notes.push("monorepo: install once at the root; wire linter snippets per package dir");
+  const pipeline = recommendPipeline(parts);
   return { profile: STANDARD, profile_reason: "hooks on git commands plus Claude Code hooks, no pipeline changes",
-    hooks_via: via, flags, questions: buildQuestions(parts, ciChoice), notes };
+    hooks_via: via, flags, questions: buildQuestions(parts, ciChoice), notes,
+    pipeline_profile: pipeline.pipeline_profile, pipeline_profile_reason: pipeline.pipeline_profile_reason };
 }
