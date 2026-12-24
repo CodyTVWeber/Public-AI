@@ -34,6 +34,7 @@ Only what no script saw:
 | Fidelity | `exact`: layout, spacing, type, copy vs frame. `partial`: agreed parts only. `reference`: none |
 | [ui-interaction](../../../shared/ui-interaction/ui-interaction.md) | One job, one primary, states (empty, loading, error, success, long text, narrow), visible focus |
 | [ui-craft](../../../shared/ui-craft/ui-craft.md) | One focal point, one accent, spacing scale, radii, overhead light |
+| [ui-config](../../../shared/ui-config/ui-config.md) | Nearest `.ai/ui/config.json`: tokens, chrome, avoid; no duplicate nav/modals |
 | [Cheat sheet](../../../shared/ui/references/interface-cheatsheet.md) | Type, color, copy, hero SVG `meet`, button specificity, font CDN |
 | Capture | Open the 390×844 and 1280×800 PNGs |
 | [Era critic](../../../shared/ui/references/ui_era-critic.md) | Primary era, mixed-era drift, clunky flags, 2020s fixes. Skip = bug |

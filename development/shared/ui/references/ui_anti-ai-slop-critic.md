@@ -23,6 +23,7 @@ Count only what the frame shows.
 | Stock glyphs | One line-icon set (Heroicons, Feather, Lucide, Material Symbols) at one size and stroke on every icon |
 | Low-entropy palette | Two hues (indigo + gray) and three steps; neutrals have no chroma |
 | Decorative void | Large empty bands that do not group related items; sparse content in a tall frame |
+| Cheap-educational | Flat generic primary-color boxes; clipart or emoji-soup chrome; cluttered wordy banners; robotic unpolished defaults; bolted-on duplicate nav or modals; unaligned widgets |
 
 ## Score
 
@@ -50,6 +51,7 @@ One visual nudge per tell that scored ≥1. Stay on appearance.
 | Stock glyphs | Mix optical sizes; a few filled, rest line; one custom mark |
 | Low-entropy palette | One accent + warm/cool neutrals + one supporting hue |
 | Decorative void | Tighten to the spacing scale; fill or crop the frame |
+| Cheap-educational | One composed surface; real chrome; short copy; honor [ui-config](../../ui-config/ui-config.md) tokens |
 
 Hand-tuned spacing, varied type scale, restrained palette, intentional asymmetry, authentic texture (grain, paper, photo, irregular radius): pick the ones that clear the tells on this frame.
 
