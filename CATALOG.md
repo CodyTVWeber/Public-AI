@@ -112,6 +112,7 @@ Min tier is advisory: copied from each `SKILL.md` `min-tier` (`-` when absent); 
 | `ui` | support | - | A screen with one job |
 | `ui-design` | support | - | Design system, prototypes, and fidelity before a build |
 | `ui-craft` | support | - | How a screen looks and moves |
+| `ui-config` | support | - | Per-app UI config and pre-ship quality gate |
 | `ui-interaction` | support | - | How a person moves through a screen |
 | `update-dependencies` | other | - | Bump outdated packages on a cadence; scheduled or triggered agent automation rules |
 | `verify` | aliases | - | Prove the change on the pull request |

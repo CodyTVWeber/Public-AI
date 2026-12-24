@@ -7,6 +7,7 @@ Screens a person can finish, that look considered. Shared: plan, build, and revi
 | [ui](ui.md) | Order of work, the screen note, sources |
 | [ui-interaction](../ui-interaction/ui-interaction.md) | Job, action, feedback, errors, states, access |
 | [ui-craft](../ui-craft/ui-craft.md) | Hierarchy, space, type, color, motion |
+| [ui-config](../ui-config/ui-config.md) | Per-app `.ai/ui/config.json` + pre-ship quality gate |
 
 [ui-design](../../plan/ui-design/ui-design.md) picks the design system and fidelity upstream. [write-plan](../../plan/write-plan/write-plan.md) names the job and the states. [implement](../../build/implement/implement.md) builds to this bar. [review-ui](../../review/review-ui/review-ui.md) checks the diff.
 
@@ -18,6 +19,7 @@ Class `support`: `setup-repo` links them with the default `core` set. By hand:
 ln -sfn <path-to-this-repo>/development/shared/ui ~/.agents/skills/ui
 ln -sfn <path-to-this-repo>/development/shared/ui-interaction ~/.agents/skills/ui-interaction
 ln -sfn <path-to-this-repo>/development/shared/ui-craft ~/.agents/skills/ui-craft
+ln -sfn <path-to-this-repo>/development/shared/ui-config ~/.agents/skills/ui-config
 ```
 
 ## Invoke
@@ -33,6 +35,8 @@ ln -sfn <path-to-this-repo>/development/shared/ui-craft ~/.agents/skills/ui-craf
 | `ui.md` (`SKILL.md` links to it) | Agent instructions |
 | `../ui-interaction/ui-interaction.md` | Interaction bar |
 | `../ui-craft/ui-craft.md` | Craft and motion bar |
+| `../ui-config/ui-config.md` | Per-app config schema, nearest-ancestor resolve, pre-ship gate |
+| `../ui-config/scripts/check-ui-config.mjs` | Validates nearest or explicit `.ai/ui/config.json` |
 | `references/ui-lists.md` | Branding and design-system lists: schema, resolution |
 | `references/figma-fidelity.md` | Design frame check and authority levels |
 | `references/interface-cheatsheet.md` | Surface, motion, type, color, CSS pitfalls, copy details |

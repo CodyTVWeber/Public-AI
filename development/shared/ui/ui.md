@@ -17,11 +17,12 @@ A person can finish one job. The screen looks considered.
 ## Order
 
 1. **Resolve brand and design system.** The plan's **Design** section wins; none → [ui-design](../../plan/ui-design/ui-design.md) `quick` first. Then per [ui-lists](references/ui-lists.md): look from `.ai/ui/branding.json`, build from `.ai/ui/design-systems.json`. First entry that answers wins; note `source: <name>`. Lists present: run `scripts/check-ui-lists.mjs`; exit 1 → fix the list first
-2. **Read the project.** Primitives, tokens, theme. A path-scoped design-system rule present: follow it; existing components before new ones. Repo has a design system and no rule: hand off to [ui-design](../../plan/ui-design/ui-design.md) step 3 ([template](../../plan/ui-design/references/design-system-rule.md)). Name two or three similar pieces and compose from them. The second copy of a block becomes a shared primitive
-3. **[Interaction](../ui-interaction/ui-interaction.md).** Job, primary action, feedback, errors, states, access
-4. **[Craft](../ui-craft/ui-craft.md).** Hierarchy, space, type, color, motion
-5. **Fidelity.** A frame is pixel authority only when the plan marks it `exact` ([figma-fidelity](references/figma-fidelity.md)). `partial` and `reference` do not override the project system
-6. **Proof.** Motion that travels gets a short recording ([verify-change](../../build/verify-change/verify-change.md))
+2. **Load nearest [ui-config](../ui-config/ui-config.md).** `.ai/ui/config.json` from the app path up; app overrides repo root. Present: validate; compose from its tokens, chrome, avoid
+3. **Read the project.** Primitives, tokens, theme. A path-scoped design-system rule present: follow it; existing components before new ones. Repo has a design system and no rule: hand off to [ui-design](../../plan/ui-design/ui-design.md) step 3 ([template](../../plan/ui-design/references/design-system-rule.md)). Name two or three similar pieces and compose from them. The second copy of a block becomes a shared primitive
+4. **[Interaction](../ui-interaction/ui-interaction.md).** Job, primary action, feedback, errors, states, access
+5. **[Craft](../ui-craft/ui-craft.md).** Hierarchy, space, type, color, motion
+6. **Fidelity.** A frame is pixel authority only when the plan marks it `exact` ([figma-fidelity](references/figma-fidelity.md)). `partial` and `reference` do not override the project system
+7. **Proof.** Motion that travels gets a short recording ([verify-change](../../build/verify-change/verify-change.md))
 
 ## Screen note
 
