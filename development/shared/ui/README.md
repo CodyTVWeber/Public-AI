@@ -38,6 +38,7 @@ ln -sfn <path-to-this-repo>/development/shared/ui-config ~/.agents/skills/ui-con
 | `../ui-config/ui-config.md` | Per-app config schema, nearest-ancestor resolve, pre-ship gate |
 | `../ui-config/scripts/check-ui-config.mjs` | Validates nearest or explicit `.ai/ui/config.json` |
 | `../ui-config/references/lovability-usability.md` | Intrinsic integration: warmth without decorative distraction |
+| `../ui-config/references/progressive-learning-review.md` | Mastery gating, interleaved review, spaced intervals, review-as-play |
 | `references/ui-lists.md` | Branding and design-system lists: schema, resolution |
 | `references/figma-fidelity.md` | Design frame check and authority levels |
 | `references/interface-cheatsheet.md` | Surface, motion, type, color, CSS pitfalls, copy details |

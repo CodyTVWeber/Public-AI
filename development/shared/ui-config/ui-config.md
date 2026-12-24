@@ -38,6 +38,7 @@ Do not restate bars here. Source of truth:
 | Branding / design-system lists | [ui-lists](../ui/references/ui-lists.md) |
 | Look and motion | [ui-craft](../ui-craft/ui-craft.md) |
 | Lovability–usability (intrinsic integration) | [lovability-usability](references/lovability-usability.md) |
+| Progressive learning review (mastery, interleave, space, play) | [progressive-learning-review](references/progressive-learning-review.md) |
 | Era gate | [ui_era-critic](../ui/references/ui_era-critic.md) |
 | Anti-slop / cheap-educational | [ui_anti-ai-slop-critic](../ui/references/ui_anti-ai-slop-critic.md) |
 | Capture | [ui-capture.mjs](../ui/scripts/ui-capture.mjs) |
