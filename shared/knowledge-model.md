@@ -2,6 +2,10 @@
 
 One model, many views. Knowledge spanning several artifacts (docs, contracts, plans, specs, diagrams) lives in one model; every artifact is generated from it. [source-of-truth](source-of-truth.md) at artifact scale.
 
+## Pack embodiment
+
+This pack is the canonical embodiment of how development works. Generified learnings from coaching and project work land here as structured subparts — rules, skills, references, scripts — not as chat leftovers or one-off project notes. [learn](../repo/learn/SKILL.md) ships them; consumers install the pack.
+
 ## Core: a generic reference system
 
 The referencing system is the product. Domain plugs in as reference kinds.

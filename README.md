@@ -99,6 +99,8 @@ repo/setup-repo/scripts/bootstrap.sh <repo>
 
 ## How it works
 
+Pack embodiment (learnings land as rules, skills, references, scripts): [knowledge-model](shared/knowledge-model.md#pack-embodiment).
+
 Say `/apirvwdm` and the idea. The letters are one turn: Align, Plan, Implement, Review, Verify, Watch, Deploy, Monitor. `/apirvw` stops at Watch. Unsure which skill: [`/start-here`](start-here/SKILL.md). Every name: [CATALOG.md](CATALOG.md).
 
 <p align="center">
