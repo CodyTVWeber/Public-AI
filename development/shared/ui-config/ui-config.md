@@ -37,6 +37,7 @@ Do not restate bars here. Source of truth:
 |---|---|
 | Branding / design-system lists | [ui-lists](../ui/references/ui-lists.md) |
 | Look and motion | [ui-craft](../ui-craft/ui-craft.md) |
+| Lovability–usability (intrinsic integration) | [lovability-usability](references/lovability-usability.md) |
 | Era gate | [ui_era-critic](../ui/references/ui_era-critic.md) |
 | Anti-slop / cheap-educational | [ui_anti-ai-slop-critic](../ui/references/ui_anti-ai-slop-critic.md) |
 | Capture | [ui-capture.mjs](../ui/scripts/ui-capture.mjs) |
@@ -49,5 +50,6 @@ From the app under test:
 2. Capture: `development/shared/ui/scripts/ui-capture.mjs <url>... --out <dir>` — mobile + desktop; schemes from config or `--scheme both`
 3. Align pixels with `tokens` and `chrome` (no second nav, no bolted-on modal chrome, widgets on the token grid)
 4. Run [era](../ui/references/ui_era-critic.md) and [anti-ai-slop](../ui/references/ui_anti-ai-slop-critic.md). Block cheap-educational / visual-slop: flat generic primary boxes, clipart/emoji-soup chrome, cluttered wordy banners, robotic defaults, duplicate nav/modals, unaligned widgets. Honor `overrides` when present
+5. [Lovability–usability](references/lovability-usability.md): can a user enjoy the fun or reward while ignoring the core task or lesson? Yes → cut it
 
 Callers: [ui-craft](../ui-craft/ui-craft.md), [verify-ui](../../build/verify-ui/verify-ui.md), [ui](../ui/ui.md).
