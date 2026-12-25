@@ -45,6 +45,7 @@ Only what no script saw:
 | [Peak-end critic](../../../shared/ui/references/ui_peak-end-critic.md) | Tiered celebrations + clean endings. Skip when listed = bug |
 | [Audio-craft critic](../../../shared/ui/references/ui_audio-craft-critic.md) | Earcons, phase stop, TTS restraint (sound apps). Skip when listed = bug |
 | [Progressive-learning critic](../../../shared/ui/references/ui_progressive-learning-critic.md) | Mastery, spacing, interleave, review-as-play. Skip when listed = bug |
+| [User-guidance critic](../../../shared/ui/references/ui_user-guidance-critic.md) | Value-first guidance, one next step, right-time cues, device fit. Skip when listed = bug |
 | Design-system rule | Each hard rule it bans |
 | `contrastUnknown` > 0 | Text on images or gradients |
 

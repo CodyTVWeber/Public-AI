@@ -2,6 +2,8 @@
 
 Prompt for a fresh, read-only critic: any AI. Visible journey and progress — what scripts cannot score.
 
+Determinate bars, milestone states, and endowed start apply to any multi-step UI (wizards, setup, forms, checklists, dashboards, onboarding, learning maps) on mobile and desktop. Map-over-menu and per-lesson art apply only to journey or map surfaces; score `0` with `n/a` elsewhere.
+
 ## Brief the critic
 
 - Give: PNG paths (verify capture, PR shots) of progress chrome and milestones, or, at review with no PNG, the UI diff
@@ -15,7 +17,7 @@ Score each tell: `0` clear · `1` soft miss · `2` hard fail. Sum, cap 10.
 
 | Tell | Pass when | Fail when |
 |---|---|---|
-| Determinate bar | Progress is proportional and closes to full | Progress hidden, indeterminate forever, or bar never closes |
+| Determinate bar | Progress is proportional and closes to full; visible fill width above 0% and not clipped at `390×844`; clean rounded end at low % with no pill artifact; label never overlaps bar; track uses `overflow: hidden` and fill can shrink (`flex-shrink`) | Progress hidden, indeterminate forever, or bar never closes; zero-width or clipped fill; pill artifact at low %; label overlap at `390 px` |
 | Milestone states | Done / active / locked are unmistakable | Unit or step completion is ambiguous |
 | Endowed start | Quick credited first win (for example Unit 0) | User faces a long empty track with no early credit |
 | Map over menu | Scenic winding map: compact top HUD, continuous curved trail, clear region landmarks, nodes near the top | Stacked menu cards or settings-list progress |
@@ -41,7 +43,7 @@ One fix per tell that scored ≥1.
 
 | Tell | Nudge |
 |---|---|
-| Determinate bar | Show a filling bar that can reach 100% |
+| Determinate bar | Fill visible at 390; no clip, pill, or label overlap |
 | Milestone states | Distinct done, active, and locked marks |
 | Endowed start | Credit a Unit-0 first win on the track |
 | Map over menu | Curved trail map; compact HUD; landmarks; top-start nodes |
@@ -67,7 +69,7 @@ Return only this table, then 2 lines: score/band, the single biggest fix.
 
 ## Not here
 
-Peak-end celebrations → [ui_peak-end-critic](ui_peak-end-critic.md). Spaced mastery → [ui_progressive-learning-critic](ui_progressive-learning-critic.md). Intrinsic gate / mascot medium / natural gaze → [ui_lovability-critic](ui_lovability-critic.md).
+Peak-end celebrations → [ui_peak-end-critic](ui_peak-end-critic.md). Spaced mastery → [ui_progressive-learning-critic](ui_progressive-learning-critic.md). Intrinsic gate / mascot medium / natural gaze → [ui_lovability-critic](ui_lovability-critic.md). Guidance / onboarding flow → [ui_user-guidance-critic](ui_user-guidance-critic.md).
 
 ## Callers
 

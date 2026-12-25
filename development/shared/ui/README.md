@@ -54,6 +54,7 @@ ln -sfn <path-to-this-repo>/development/shared/ui-lovability ~/.agents/skills/ui
 | `references/ui_peak-end-critic.md` | Tiered celebrations and clean endings |
 | `references/ui_audio-craft-critic.md` | Sonic polish for apps with sound |
 | `references/ui_progressive-learning-critic.md` | Mastery gating, spacing, interleave, review-as-play |
+| `references/ui_user-guidance-critic.md` | Value-first guidance, one next step, right-time cues, device fit |
 | `scripts/check-ui-lists.mjs` | Validates `.ai/ui/` lists |
 | `scripts/ui-capture.mjs` | Renders URLs per viewport and scheme: PNGs plus findings JSON ([verify-ui](../../build/verify-ui/verify-ui.md), [monitor-ui](../../ship/monitor-ui/monitor-ui.md)) |
 | `scripts/ui-diff.mjs` | Two PNGs → changed ratio, verdict, diff PNG |

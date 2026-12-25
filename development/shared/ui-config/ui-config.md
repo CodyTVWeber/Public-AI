@@ -32,7 +32,7 @@ Exit: 0 valid or absent · 1 invalid / missing with `--require` · 2 usage · 3 
 | `overrides` | Optional: `era_floor`, `slop_ceiling` for the critic gates |
 | `critics` | Optional non-empty string array of known ids. Absent → `era`, `anti-ai-slop`. Present → run exactly that set |
 
-Known `critics` ids: `era` · `anti-ai-slop` · `lovability` · `motion` · `journey-progress` · `peak-end` · `audio-craft` · `progressive-learning`.
+Known `critics` ids: `era` · `anti-ai-slop` · `lovability` · `motion` · `journey-progress` · `peak-end` · `audio-craft` · `progressive-learning` · `user-guidance`.
 
 Do not restate bars here. Source of truth:
 
@@ -50,6 +50,7 @@ Do not restate bars here. Source of truth:
 | Peak-end | [ui_peak-end-critic](../ui/references/ui_peak-end-critic.md) |
 | Audio craft | [ui_audio-craft-critic](../ui/references/ui_audio-craft-critic.md) |
 | Progressive learning | [ui_progressive-learning-critic](../ui/references/ui_progressive-learning-critic.md) |
+| User guidance / onboarding | [ui_user-guidance-critic](../ui/references/ui_user-guidance-critic.md) |
 | Capture | [ui-capture.mjs](../ui/scripts/ui-capture.mjs) |
 
 ## Pre-ship gate
