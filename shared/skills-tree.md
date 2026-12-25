@@ -22,7 +22,7 @@ Inherits [business-capability-structure](business-capability-structure.md): spok
 - File names start with the full skill name: [file-naming](file-naming.md)
 - Each group folder has a `README.md`: one line per child; `start-here` stays at the top (router, not a domain)
 - `development/shared/success`: shared predicate; callers are `build/verify-change` and `ship/monitor`
-- `development/shared/{ui,ui-craft,ui-interaction,ui-config}`: UI bars + per-app config; callers are `plan/ui-design`, `build/implement`, `build/verify-ui`, and `review/review-ui`. `plan/ui-design` owns design decisions; `discover` and `align` call it, `write-plan` and `implement` fall back to `ui-design quick`
+- `development/shared/{ui,ui-craft,ui-interaction,ui-config,ui-lovability}`: UI bars + per-app config + lovability critic; callers are `plan/ui-design`, `build/implement`, `build/verify-ui`, and `review/review-ui`. `plan/ui-design` owns design decisions; `discover` and `align` call it, `write-plan` and `implement` fall back to `ui-design quick`
 - Lift candidate: `chains/plan-implement-review/scripts` (used by `plan`, `build`, `ship`)
 - Moves are their own commit; `shared/check-links.sh` must pass after
 - Enforced by: review; `check-links.sh`, `check-skill-catalog.sh`

@@ -74,6 +74,8 @@ The resolved branding entry, then project tokens, win. With none, use this budge
 
 Meaning stays clear with motion off. Animate `transform` and `opacity` only.
 
+Progress, peak-end, sonic, intrinsic gate: [ui-lovability](../ui-lovability/ui-lovability.md) · [ui_lovability-critic](../ui/references/ui_lovability-critic.md).
+
 ## When the look is a guess
 
 Put two or three options in front of a person. Keep the pick. Write down the refusals so the next pass does not rebuild them.

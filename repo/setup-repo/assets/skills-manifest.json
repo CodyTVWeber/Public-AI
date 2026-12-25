@@ -26,6 +26,7 @@
     "ui-craft",
     "ui-config",
     "ui-interaction",
+    "ui-lovability",
     "review-plan",
     "review-logic",
     "review-non-happy-logic",
