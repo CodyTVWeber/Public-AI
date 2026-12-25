@@ -19,7 +19,8 @@ Score each tell: `0` clear · `1` soft miss · `2` hard fail. Sum, cap 10.
 | Intrinsic gate | Reward and delight ride on doing the core task or lesson | User can enjoy the lovability or animation while ignoring the core task or lesson |
 | Seductive detail | Ornament serves the job; no competing side-show during active use | Decorative characters, loops, or chrome pull attention off the work |
 | Button craft | Centered labels; constrained width with breathing room; soft corners; tactile 3D press-down | Full-width edge-to-edge boxy slabs; left-aligned CTA text |
-| Mascot craft | Sleek all-ages flat-modern editorial art (transparent PNG when craft beats SVG); palette-matched across onboarding, map bends, celebrations, retry | Crude geometric SVGs; childish talking-object gloves or glossy toddler eyes |
+| Mascot craft | Flat-modern all-ages editorial art as generated transparent PNGs for characters, mascots, journey landmarks, and lesson illustrations; palette-matched across flows. SVG only for plain UI primitives (chevrons, checkmarks, close X, progress rings/bars, geometric path connectors) or named exceptions | Custom character, mascot, landmark, or lesson SVGs; crude geometry; talking-object gloves; glossy toddler eyes |
+| Natural gaze | Mascots and creatures look at the viewer only when speaking, greeting, or encouraging (`wave`, `encourage`); action, exercise, and rest poses (`sit`, `cheer`, `celebrate`) look forward or toward the action | Dead-on camera stare during action or rest |
 
 ### Evidence (link, do not restate)
 
@@ -45,7 +46,8 @@ One fix per tell that scored ≥1.
 | Intrinsic gate | Cut fun that works while ignoring the lesson; keep reward inside the task |
 | Seductive detail | Remove competing ornament during active focus; keep one job |
 | Button craft | Center label; constrain width; soften corners; add press-down |
-| Mascot craft | Flat-modern editorial PNGs; match palette; drop cartoon gloves/eyes |
+| Mascot craft | Transparent PNGs for characters; SVG only for UI primitives |
+| Natural gaze | Eye contact only on speak/greet/encourage; else look to action |
 
 ## Grade
 
@@ -67,7 +69,7 @@ Return only this table, then 2 lines: score/band, the single biggest fix.
 
 ## Not here
 
-Motion timing and organic-still rule → [ui_motion-critic](ui_motion-critic.md). Journey bars / map-over-menu → [ui_journey-progress-critic](ui_journey-progress-critic.md). Peak-end → [ui_peak-end-critic](ui_peak-end-critic.md). Sound → [ui_audio-craft-critic](ui_audio-craft-critic.md). Spaced mastery → [ui_progressive-learning-critic](ui_progressive-learning-critic.md). Visual slop → [ui_anti-ai-slop-critic](ui_anti-ai-slop-critic.md). Era → [ui_era-critic](ui_era-critic.md).
+Motion timing and organic-still rule → [ui_motion-critic](ui_motion-critic.md). Journey bars / map-over-menu / per-lesson art → [ui_journey-progress-critic](ui_journey-progress-critic.md). Peak-end → [ui_peak-end-critic](ui_peak-end-critic.md). Sound → [ui_audio-craft-critic](ui_audio-craft-critic.md). Spaced mastery → [ui_progressive-learning-critic](ui_progressive-learning-critic.md). Visual slop → [ui_anti-ai-slop-critic](ui_anti-ai-slop-critic.md). Era → [ui_era-critic](ui_era-critic.md).
 
 ## Callers
 

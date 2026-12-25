@@ -19,6 +19,7 @@ Score each tell: `0` clear · `1` soft miss · `2` hard fail. Sum, cap 10.
 | Milestone states | Done / active / locked are unmistakable | Unit or step completion is ambiguous |
 | Endowed start | Quick credited first win (for example Unit 0) | User faces a long empty track with no early credit |
 | Map over menu | Scenic winding map: compact top HUD, continuous curved trail, clear region landmarks, nodes near the top | Stacked menu cards or settings-list progress |
+| Per-lesson art | Each lesson step has its own distinct generated transparent PNG for that lesson's skill or topic | Generic SVG badges, repeated icons, or shared art across unrelated lessons |
 
 ### Evidence (concise)
 
@@ -44,6 +45,7 @@ One fix per tell that scored ≥1.
 | Milestone states | Distinct done, active, and locked marks |
 | Endowed start | Credit a Unit-0 first win on the track |
 | Map over menu | Curved trail map; compact HUD; landmarks; top-start nodes |
+| Per-lesson art | One unique transparent PNG per lesson skill |
 
 ## Grade
 
@@ -65,7 +67,7 @@ Return only this table, then 2 lines: score/band, the single biggest fix.
 
 ## Not here
 
-Peak-end celebrations → [ui_peak-end-critic](ui_peak-end-critic.md). Spaced mastery → [ui_progressive-learning-critic](ui_progressive-learning-critic.md). Intrinsic gate → [ui_lovability-critic](ui_lovability-critic.md).
+Peak-end celebrations → [ui_peak-end-critic](ui_peak-end-critic.md). Spaced mastery → [ui_progressive-learning-critic](ui_progressive-learning-critic.md). Intrinsic gate / mascot medium / natural gaze → [ui_lovability-critic](ui_lovability-critic.md).
 
 ## Callers
 
