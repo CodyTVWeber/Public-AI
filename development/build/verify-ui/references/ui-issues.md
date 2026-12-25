@@ -37,8 +37,14 @@ Only what no script saw:
 | [ui-config](../../../shared/ui-config/ui-config.md) | Nearest `.ai/ui/config.json`: tokens, chrome, avoid; no duplicate nav/modals |
 | [Cheat sheet](../../../shared/ui/references/interface-cheatsheet.md) | Type, color, copy, hero SVG `meet`, button specificity, font CDN |
 | Capture | Open the 390×844 and 1280×800 PNGs |
-| [Era critic](../../../shared/ui/references/ui_era-critic.md) | Primary era, mixed-era drift, clunky flags, 2020s fixes. Skip = bug |
-| [Anti-AI-slop critic](../../../shared/ui/references/ui_anti-ai-slop-critic.md) | Visual tells only; score 0–10 and Low/Med/High. Skip = bug |
+| [Era critic](../../../shared/ui/references/ui_era-critic.md) | Primary era, mixed-era drift, clunky flags, 2020s fixes. Skip when listed = bug |
+| [Anti-AI-slop critic](../../../shared/ui/references/ui_anti-ai-slop-critic.md) | Visual tells only; score 0–10 and Low/Med/High. Skip when listed = bug |
+| [Lovability critic](../../../shared/ui/references/ui_lovability-critic.md) | Warmth + intrinsic gate; score 0–10 and Low/Med/High. Skip when listed = bug |
+| [Motion critic](../../../shared/ui/references/ui_motion-critic.md) | Purposeful timing; score 0–10 and Low/Med/High. Skip when listed = bug |
+| [Journey-progress critic](../../../shared/ui/references/ui_journey-progress-critic.md) | Determinate bars, milestones, endowed start. Skip when listed = bug |
+| [Peak-end critic](../../../shared/ui/references/ui_peak-end-critic.md) | Tiered celebrations + clean endings. Skip when listed = bug |
+| [Audio-craft critic](../../../shared/ui/references/ui_audio-craft-critic.md) | Earcons, phase stop, TTS restraint (sound apps). Skip when listed = bug |
+| [Progressive-learning critic](../../../shared/ui/references/ui_progressive-learning-critic.md) | Mastery, spacing, interleave, review-as-play. Skip when listed = bug |
 | Design-system rule | Each hard rule it bans |
 | `contrastUnknown` > 0 | Text on images or gradients |
 
@@ -46,11 +52,11 @@ Only what no script saw:
 
 | `bug` | `suggestion` |
 |---|---|
-| Script `bug`; blocks the job; misses a contrast or hit-area floor; breaks a design-system hard rule; departs from an `exact` frame; skip of a required critic | Everything else (`clunky`, slop `high` = suggestion; slop `med` = nit; `system` listed, not raised) |
+| Script `bug`; blocks the job; misses a contrast or hit-area floor; breaks a design-system hard rule; departs from an `exact` frame; skip of a listed critic | Everything else (`clunky`, critic `high` = suggestion; critic `med` = nit; `system` listed, not raised) |
 
 ## PR
 
-Under **Proof**: `### UI issues`, table Severity · Check · Where (screen, viewport, scheme, selector) · Detail · Source (`script` or `judgment`). Paste the era and anti-ai-slop critic tables, then map non-`pass` / non-`low` rows into this list (`judgment`). None → `UI issues: none`.
+Under **Proof**: `### UI issues`, table Severity · Check · Where (screen, viewport, scheme, selector) · Detail · Source (`script` or `judgment`). Paste each listed critic's table (from resolved `critics`), then map non-`pass` / non-`low` rows into this list (`judgment`). None → `UI issues: none`.
 
 - Never fix in verify
 - Any `bug` → verify-round to Implement with the list ([verify-change](../../verify-change/verify-change.md) Chain); recapture after the fix

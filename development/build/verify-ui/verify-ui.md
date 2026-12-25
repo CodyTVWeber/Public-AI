@@ -1,6 +1,6 @@
 ---
 name: verify-ui
-description: PR proof for a UI change plus a UI issue pass on the rendered screens, including required era and anti-ai-slop critics, via the shared success predicate. Use when verify-change dispatches a UI diff before merge.
+description: PR proof for a UI change plus a UI issue pass on the rendered screens, including config-selected UI critics (default era + anti-ai-slop), via the shared success predicate. Use when verify-change dispatches a UI diff before merge.
 ---
 
 # Verify UI
@@ -22,10 +22,10 @@ Route is PR Proof. Evidence kinds come from stdout `evidence` (for example `imag
 Render the changed screens, run the scripts, then judge what they cannot see. Procedure: [ui-issues](references/ui-issues.md). From the project under test (app cwd).
 
 1. Project Playwright tests: a `playwright.config.*` or `@playwright/test` in `package.json` → run that project's Playwright script (`npx playwright test`, or the `package.json` script that wraps it). Non-zero → fail. No config → skip this step
-2. Load nearest [ui-config](../../shared/ui-config/ui-config.md) (`.ai/ui/config.json`); run its pre-ship gate (capture, tokens/chrome align, era + anti-ai-slop). Config present and invalid → fail
+2. Load nearest [ui-config](../../shared/ui-config/ui-config.md) (`.ai/ui/config.json`); run its pre-ship gate (capture, tokens/chrome align, resolved `critics`). Config present and invalid → fail
 3. `development/shared/ui/scripts/ui-capture.mjs <url>... --out <dir> --scheme both` plus each extra plan viewport. Defaults are mobile 390×844 and desktop 1280×800; always capture those two and open the PNGs. `--wait-for <selector>` for async content (map, chart) so the shot is never a loading state. Exit 4 → print its install hint on the PR; skip the pass, never vendor Playwright into this pack
 4. Script findings stand as emitted ([deterministic-checks](../../../shared/deterministic-checks.md))
-5. AI judgment on the PNGs against the plan's **Design** section at its fidelity, resolved ui-config tokens/chrome, [ui-interaction](../../shared/ui-interaction/ui-interaction.md), [ui-craft](../../shared/ui-craft/ui-craft.md), the [cheat sheet](../../shared/ui/references/interface-cheatsheet.md), and the design-system rule. Required critics: [era](../../shared/ui/references/ui_era-critic.md) and [anti-ai-slop](../../shared/ui/references/ui_anti-ai-slop-critic.md). Skip either = bug
+5. AI judgment on the PNGs against the plan's **Design** section at its fidelity, resolved ui-config tokens/chrome, [ui-interaction](../../shared/ui-interaction/ui-interaction.md), [ui-craft](../../shared/ui-craft/ui-craft.md), the [cheat sheet](../../shared/ui/references/interface-cheatsheet.md), and the design-system rule. Required critics = resolved `critics` (default [era](../../shared/ui/references/ui_era-critic.md) + [anti-ai-slop](../../shared/ui/references/ui_anti-ai-slop-critic.md); optional [lovability](../../shared/ui/references/ui_lovability-critic.md), [motion](../../shared/ui/references/ui_motion-critic.md), [journey-progress](../../shared/ui/references/ui_journey-progress-critic.md), [peak-end](../../shared/ui/references/ui_peak-end-critic.md), [audio-craft](../../shared/ui/references/ui_audio-craft-critic.md), [progressive-learning](../../shared/ui/references/ui_progressive-learning-critic.md)). Skip any listed = bug
 6. PR gets a **UI issues** list (severity `bug` or `suggestion`). Never fix here. A `bug` → verify-round back to Implement ([verify-change](../verify-change/verify-change.md) Chain)
 
 Keep the PNGs: monitor-ui diffs PROD against them.

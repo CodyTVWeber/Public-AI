@@ -5,7 +5,13 @@ import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { resolveConfigPath, validateConfig } from "../check-ui-config.mjs";
+import {
+  CRITIC_IDS,
+  DEFAULT_CRITICS,
+  resolveConfigPath,
+  resolveCritics,
+  validateConfig,
+} from "../check-ui-config.mjs";
 
 const SCRIPT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "check-ui-config.mjs");
 
@@ -117,4 +123,31 @@ test("help and usage exit codes", () => {
   assert.equal(run(["--bogus"]).code, 2);
   assert.equal(run(["--path", path.join(tmpdir(), "ui-config-missing-root")]).code, 3);
   assert.equal(run(["--path", tmpdir(), "--file", path.join(tmpdir(), "x.json")]).code, 2);
+});
+
+test("critics absent defaults to era and anti-ai-slop", () => {
+  assert.deepEqual(resolveCritics(VALID), DEFAULT_CRITICS);
+  assert.deepEqual(DEFAULT_CRITICS, ["era", "anti-ai-slop"]);
+  assert.equal(validateConfig(VALID).length, 0);
+});
+
+test("critics known ids pass and resolve", () => {
+  const withCritics = { ...VALID, critics: ["era", "lovability", "motion", "peak-end"] };
+  assert.equal(validateConfig(withCritics).length, 0);
+  assert.deepEqual(resolveCritics(withCritics), ["era", "lovability", "motion", "peak-end"]);
+  const root = tree({ ".ai/ui/config.json": withCritics });
+  const { code, json } = run(["--file", path.join(root, ".ai/ui/config.json")]);
+  assert.equal(code, 0);
+  assert.equal(json.status, "valid");
+});
+
+test("critics rejects empty, unknown, duplicate, and bad types", () => {
+  assert.match(validateConfig({ ...VALID, critics: [] }).join("\n"), /critics must be a non-empty string array/);
+  assert.match(validateConfig({ ...VALID, critics: "era" }).join("\n"), /critics must be a non-empty string array/);
+  assert.match(validateConfig({ ...VALID, critics: ["era", "nope"] }).join("\n"), /critics unknown id: nope/);
+  assert.match(validateConfig({ ...VALID, critics: ["era", "era"] }).join("\n"), /critics duplicate id: era/);
+  assert.match(validateConfig({ ...VALID, critics: ["era", 1] }).join("\n"), /critics entries must be non-empty strings/);
+  for (const id of CRITIC_IDS) {
+    assert.equal(validateConfig({ ...VALID, critics: [id] }).length, 0);
+  }
 });

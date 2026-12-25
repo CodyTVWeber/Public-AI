@@ -30,6 +30,9 @@ Exit: 0 valid or absent · 1 invalid / missing with `--require` · 2 usage · 3 
 | `chrome` | Non-empty string or object: existing nav/menu/layout contract. Integrate; never duplicate menus or bolt on modals |
 | `avoid` | Non-empty string array: app anti-patterns |
 | `overrides` | Optional: `era_floor`, `slop_ceiling` for the critic gates |
+| `critics` | Optional non-empty string array of known ids. Absent → `era`, `anti-ai-slop`. Present → run exactly that set |
+
+Known `critics` ids: `era` · `anti-ai-slop` · `lovability` · `motion` · `journey-progress` · `peak-end` · `audio-craft` · `progressive-learning`.
 
 Do not restate bars here. Source of truth:
 
@@ -39,8 +42,14 @@ Do not restate bars here. Source of truth:
 | Look and motion | [ui-craft](../ui-craft/ui-craft.md) |
 | Lovability–usability (intrinsic integration) | [lovability-usability](references/lovability-usability.md) |
 | Progressive learning review (mastery, interleave, space, play) | [progressive-learning-review](references/progressive-learning-review.md) |
-| Era gate | [ui_era-critic](../ui/references/ui_era-critic.md) |
+| Era | [ui_era-critic](../ui/references/ui_era-critic.md) |
 | Anti-slop / cheap-educational | [ui_anti-ai-slop-critic](../ui/references/ui_anti-ai-slop-critic.md) |
+| Lovability (warmth + intrinsic gate) | [ui_lovability-critic](../ui/references/ui_lovability-critic.md) · [ui-lovability](../ui-lovability/ui-lovability.md) |
+| Motion | [ui_motion-critic](../ui/references/ui_motion-critic.md) |
+| Journey / progress | [ui_journey-progress-critic](../ui/references/ui_journey-progress-critic.md) |
+| Peak-end | [ui_peak-end-critic](../ui/references/ui_peak-end-critic.md) |
+| Audio craft | [ui_audio-craft-critic](../ui/references/ui_audio-craft-critic.md) |
+| Progressive learning | [ui_progressive-learning-critic](../ui/references/ui_progressive-learning-critic.md) |
 | Capture | [ui-capture.mjs](../ui/scripts/ui-capture.mjs) |
 
 ## Pre-ship gate
@@ -50,7 +59,6 @@ From the app under test:
 1. Resolve config (`check-ui-config.mjs --path . --require` when the app owns one). Exit ≠ 0 → fix config first
 2. Capture: `development/shared/ui/scripts/ui-capture.mjs <url>... --out <dir>` — mobile + desktop; schemes from config or `--scheme both`
 3. Align pixels with `tokens` and `chrome` (no second nav, no bolted-on modal chrome, widgets on the token grid)
-4. Run [era](../ui/references/ui_era-critic.md) and [anti-ai-slop](../ui/references/ui_anti-ai-slop-critic.md). Block cheap-educational / visual-slop: flat generic primary boxes, clipart/emoji-soup chrome, cluttered wordy banners, robotic defaults, duplicate nav/modals, unaligned widgets. Honor `overrides` when present
-5. [Lovability–usability](references/lovability-usability.md): can a user enjoy the fun or reward while ignoring the core task or lesson? Yes → cut it
+4. Resolve `critics` (default `era` + `anti-ai-slop`). Run each listed critic. Block cheap-educational / visual-slop when `anti-ai-slop` is listed: flat generic primary boxes, clipart/emoji-soup chrome, cluttered wordy banners, robotic defaults, duplicate nav/modals, unaligned widgets. Honor `overrides` when present
 
 Callers: [ui-craft](../ui-craft/ui-craft.md), [verify-ui](../../build/verify-ui/verify-ui.md), [ui](../ui/ui.md).
