@@ -16,7 +16,7 @@ A request to make a change runs align through monitor (`apirvwdm`). A named shor
 - A code, test, hook, or rule edit is a change, however small. It runs [change-pipeline](change-pipeline.md). A memory note stays inline
 - Lead may load `write-plan` / `plan`, or spawn a plan-builder. Then the rest of that run, not `implement` alone
 - Before every spawn: the pre-spawn check in [pick-model](pick-model.md#before-every-spawn)
-- One long-lived worker per stream: resume it for the next step of that same stream, never a fresh one per step. Unrelated work, including from another caller, starts another worker and does not resume this one or retarget its branch. Several independent tasks → one worker each, in parallel, never queued. New scope while a worker runs → a new parallel worker or the next brief, never a grown job
+- One long-lived worker per stream: resume it for the next step of that same stream, never a fresh one per step. Unrelated work, including from another caller, starts another worker and does not resume this one or retarget its branch. Several independent tasks → one worker each, in parallel, never serialized. New scope while a worker runs → a new parallel worker or the next brief, never a grown job
 - A collector handing off to an implementer passes the raw verbatim context and any downloaded or transcribed asset. Do not interpret or summarize that detail away
 - Parallel workers only when scopes are disjoint and independent: files, ports, and shared caches. Builds that write a shared cache (`mvn install` into `~/.m2`) run one at a time; use `package` or `verify`, or a per-worker `-Dmaven.repo.local`
 - CPU is shared too: at most 2 workers run a suite, build, or `repo/run-all.sh` at once (each defaults to one job per CPU); the rest run only the tests their files touch. `uptime` 1-minute load above the CPU count → wait or lower `RUN_ALL_JOBS`
@@ -26,6 +26,12 @@ A request to make a change runs align through monitor (`apirvwdm`). A named shor
 - A brief never mandates a full clean build or suite for a docs, merge-only, or test-deletion step; it names checks by diff kind ([implement §Budget](../development/build/implement/implement.md#budget))
 - Read-only agent types (`Explore`, `Plan`) have no Write or Edit: never brief them to write a report or overrun log. Brief them to return both inline. Need a file → a write-capable type (`general-purpose`) at `fast`, or the lead writes it
 - MCP search briefs name slim fields and a page limit (e.g. `responseFields`, `maxResults`) so one result fits the tool output
+
+## Low-urgency delivery
+
+- Low urgency items (messages across bots, one-off notices, status updates, check-ins): queue them (send without waking the receiving bot) so they land when that bot wakes. Never wake a bot only for a low-urgency one-off or check-in
+- Low urgency and very high importance: do not queue; send so the bot wakes
+- Low urgency and anything below very high importance: queue
 
 ## Time box
 
