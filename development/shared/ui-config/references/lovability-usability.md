@@ -2,7 +2,9 @@
 
 Target: **intrinsic integration** — high visceral warmth, zero decorative distraction during active use or learning, and slightly lighter extrinsic gamification than Duolingo.
 
-Warmth helps the opening impression and motivation. Decoration and extrinsic game loops that pull attention off the core task hurt learning. Keep fun inside the task; cut fun that competes with it.
+**Pleasure first.** Simplicity serves enjoyment, not the reverse: prefer warm, interactive, image-rich experiences over stark menu-like screens; keep active task and focus surfaces uncluttered.
+
+Warmth carries the opening impression and motivation. Decoration and extrinsic game loops that pull attention off the core task hurt learning. Keep fun inside the task; cut fun that competes with it.
 
 ## Calibration
 
