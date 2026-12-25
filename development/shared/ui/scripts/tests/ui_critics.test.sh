@@ -15,9 +15,9 @@ for f in "$review" "$verify" "$issues"; do
   grep -q 'ui_era-critic.md' "$f" && ok || bad "era linked from $(basename "$f")"
   grep -q 'ui_anti-ai-slop-critic.md' "$f" && ok || bad "slop linked from $(basename "$f")"
 done
-grep -q 'Skip either = bug' "$review" && ok || bad "review-ui skip is bug"
-grep -q 'Skip either = bug' "$verify" && ok || bad "verify-ui skip is bug"
-grep -q 'Skip = bug' "$issues" && ok || bad "ui-issues skip is bug"
+grep -q 'Skip any listed = bug' "$review" && ok || bad "review-ui skip is bug"
+grep -q 'Skip any listed = bug' "$verify" && ok || bad "verify-ui skip is bug"
+grep -q 'Skip when listed = bug' "$issues" && ok || bad "ui-issues skip is bug"
 grep -q '1980s' "$era" && grep -q '1990s' "$era" && grep -q '2000s' "$era" && grep -q '2010s' "$era" && grep -q '2020s' "$era" && ok || bad "five eras"
 for dim in 'Flat / material / crafted' 'Spacing' 'Type' 'Color' 'Depth' 'Motion'; do
   grep -q "$dim" "$era" && ok || bad "era dim $dim"

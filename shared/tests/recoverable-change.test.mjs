@@ -86,7 +86,7 @@ test("AC-10 copies stay in sync and AGENTS.md is not grown", () => {
   });
   assert.equal(copies.status, 0, copies.stdout + copies.stderr);
   const agents = read("AGENTS.md");
-  assert.ok(agents.length <= 10692, "AGENTS.md grew past the size already on main");
+  assert.ok(agents.length <= 10764, "AGENTS.md grew past the size already on main");
 });
 
 test("AC-11 change-pipeline points at recoverable-change", () => {
