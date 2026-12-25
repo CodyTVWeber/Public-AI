@@ -67,7 +67,7 @@ Return only this table, then 2 lines: score/band, the single biggest fix.
 
 ## Not here
 
-Peak-end celebrations → [ui_peak-end-critic](ui_peak-end-critic.md). Spaced mastery → [ui_progressive-learning-critic](ui_progressive-learning-critic.md). Mascot medium and natural gaze → [ui_lovability-critic](ui_lovability-critic.md).
+Peak-end celebrations → [ui_peak-end-critic](ui_peak-end-critic.md). Spaced mastery → [ui_progressive-learning-critic](ui_progressive-learning-critic.md). Intrinsic gate / mascot medium / natural gaze → [ui_lovability-critic](ui_lovability-critic.md).
 
 ## Callers
 
