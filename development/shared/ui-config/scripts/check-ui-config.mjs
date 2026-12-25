@@ -2,6 +2,9 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { validateConfig } from "./check-ui-config_schema.mjs";
+export { CRITIC_IDS, DEFAULT_CRITICS, resolveCritics } from "./check-ui-config_critics.mjs";
+export { validateConfig } from "./check-ui-config_schema.mjs";
 
 const USAGE = `Usage: check-ui-config.mjs [--path DIR|FILE] [--file FILE] [--require] [-h|--help]
 Resolves the nearest .ai/ui/config.json from --path (default cwd), or validates --file.
@@ -9,7 +12,9 @@ Schema: skills/development/shared/ui-config/ui-config.md
 Checks: valid JSON object; app.name and/or app.id non-empty strings; vibe and/or personality
   non-empty string; tokens object with typography, radius, motion, ≥1 of palette|surfaces|accent,
   and elevation or light (each string or object; radius may be number); chrome non-empty string
-  or object; avoid non-empty string array; optional overrides.era_floor / overrides.slop_ceiling.
+  or object; avoid non-empty string array; optional overrides.era_floor / overrides.slop_ceiling;
+  optional critics non-empty string array of known critic ids (default when absent: era,
+  anti-ai-slop).
 Absent without --require: status absent, exit 0. --require fails absent. --path and --file
 are mutually exclusive.
 Prints JSON {ok, path, status, errors}.
@@ -19,11 +24,6 @@ const EXIT = { ok: 0, invalid: 1, usage: 2, precondition: 3 };
 const STATUS = { absent: "absent", invalid: "invalid", valid: "valid" };
 const FLAG_PATH = "--path";
 const FLAG_FILE = "--file";
-const KEY_RADIUS = "radius";
-const COLOR_KEYS = ["palette", "surfaces", "accent"];
-const TOKEN_REQUIRED = ["typography", KEY_RADIUS, "motion"];
-const DEPTH_KEYS = ["elevation", "light"];
-const OVERRIDE_KEYS = ["era_floor", "slop_ceiling"];
 
 export function main(argv) {
   const args = parseArgs(argv);
@@ -120,84 +120,6 @@ export function resolveConfigPath(fromPath) {
     if (parent === dir) return null;
     dir = parent;
   }
-}
-
-export function validateConfig(value) {
-  if (!isObject(value)) return ["config must be an object"];
-  return [
-    ...appErrors(value.app),
-    ...vibeErrors(value),
-    ...tokenErrors(value.tokens),
-    ...chromeErrors(value.chrome),
-    ...avoidErrors(value.avoid),
-    ...overrideErrors(value.overrides),
-  ];
-}
-
-function appErrors(app) {
-  if (!isObject(app)) return ["app must be an object"];
-  const nameOk = nonEmptyString(app.name);
-  const idOk = nonEmptyString(app.id);
-  if (!nameOk && "name" in app) return ["app.name must be a non-empty string"];
-  if (!idOk && "id" in app) return ["app.id must be a non-empty string"];
-  if (!nameOk && !idOk) return ["app must have non-empty name and/or id"];
-  return [];
-}
-
-function vibeErrors(value) {
-  const vibeOk = nonEmptyString(value.vibe);
-  const personalityOk = nonEmptyString(value.personality);
-  if ("vibe" in value && !vibeOk) return ["vibe must be a non-empty string"];
-  if ("personality" in value && !personalityOk) return ["personality must be a non-empty string"];
-  if (!vibeOk && !personalityOk) return ["vibe and/or personality must be a non-empty string"];
-  return [];
-}
-
-function tokenErrors(tokens) {
-  if (!isObject(tokens)) return ["tokens must be an object"];
-  const errors = TOKEN_REQUIRED.filter((key) => !tokenValueOk(tokens[key], key === KEY_RADIUS))
-    .map((key) => "tokens." + key + " must be a string, object" + (key === KEY_RADIUS ? ", or number" : ""));
-  if (!COLOR_KEYS.some((key) => tokenValueOk(tokens[key], false))) {
-    errors.push("tokens must include palette, surfaces, and/or accent");
-  }
-  if (!DEPTH_KEYS.some((key) => tokenValueOk(tokens[key], false))) {
-    errors.push("tokens must include elevation or light");
-  }
-  return errors;
-}
-
-function tokenValueOk(value, allowNumber) {
-  if (nonEmptyString(value) || isObject(value)) return true;
-  return allowNumber && typeof value === "number" && Number.isFinite(value);
-}
-
-function chromeErrors(chrome) {
-  if (nonEmptyString(chrome) || isObject(chrome)) return [];
-  return ["chrome must be a non-empty string or object"];
-}
-
-function avoidErrors(avoid) {
-  const ok = Array.isArray(avoid) && avoid.length && avoid.every((item) => nonEmptyString(item));
-  return ok ? [] : ["avoid must be a non-empty string array"];
-}
-
-function overrideErrors(overrides) {
-  if (overrides === undefined) return [];
-  if (!isObject(overrides)) return ["overrides must be an object"];
-  return OVERRIDE_KEYS.filter((key) => key in overrides && !overrideValueOk(overrides[key]))
-    .map((key) => "overrides." + key + " must be a string or number");
-}
-
-function overrideValueOk(value) {
-  return nonEmptyString(value) || (typeof value === "number" && Number.isFinite(value));
-}
-
-function nonEmptyString(value) {
-  return typeof value === "string" && value.trim().length > 0;
-}
-
-function isObject(value) {
-  return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {

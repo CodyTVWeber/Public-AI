@@ -100,7 +100,7 @@ Min tier is advisory: copied from each `SKILL.md` `min-tier` (`-` when absent); 
 | `review-proof` | support | - | The PR description proves the change |
 | `review-security` | support | - | Auth, injection, secrets, crypto |
 | `review-tests` | support | - | Coverage and quality of tests |
-| `review-ui` | support | - | Design fidelity, accessibility, states, era, slop, and lovability critics |
+| `review-ui` | support | - | Design fidelity, accessibility, states, and config-selected UI critics |
 | `review-watch` | aliases | - | Review, then watch the PR |
 | `rw` | aliases | - | Review, then watch the PR |
 | `scout` | other | - | Parallel search, then one answer |
@@ -114,7 +114,7 @@ Min tier is advisory: copied from each `SKILL.md` `min-tier` (`-` when absent); 
 | `ui-craft` | support | - | How a screen looks and moves |
 | `ui-config` | support | - | Per-app UI config and pre-ship quality gate |
 | `ui-interaction` | support | - | How a person moves through a screen |
-| `ui-lovability` | support | - | Progress, peak-end, sonic, and intrinsic-integration critic |
+| `ui-lovability` | support | - | Umbrella for composable lovability critics |
 | `update-dependencies` | other | - | Bump outdated packages on a cadence; scheduled or triggered agent automation rules |
 | `verify` | aliases | - | Prove the change on the pull request |
 | `verify-change` | support | - | Proof in the PR body |

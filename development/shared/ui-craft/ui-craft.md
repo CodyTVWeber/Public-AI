@@ -74,7 +74,7 @@ The resolved branding entry, then project tokens, win. With none, use this budge
 
 Meaning stays clear with motion off. Animate `transform` and `opacity` only.
 
-Progress, peak-end, sonic, intrinsic gate: [ui-lovability](../ui-lovability/ui-lovability.md) · [ui_lovability-critic](../ui/references/ui_lovability-critic.md).
+Motion critic: [ui_motion-critic](../ui/references/ui_motion-critic.md). Peak-end / journey / warmth: [ui-lovability](../ui-lovability/ui-lovability.md).
 
 ## When the look is a guess
 

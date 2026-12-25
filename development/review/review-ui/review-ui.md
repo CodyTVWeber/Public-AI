@@ -1,6 +1,6 @@
 ---
 name: review-ui
-description: Review a UI diff: fidelity to the agreed design, accessibility, states, and required era, anti-ai-slop, and lovability critics. Use when review's stages.sh turns it on (UI files), or alone for "review the UI".
+description: Review a UI diff: fidelity to the agreed design, accessibility, states, and config-selected UI critics (default era + anti-ai-slop). Use when review's stages.sh turns it on (UI files), or alone for "review the UI".
 argument-hint: "[PR/MR number | branch] [plan path]"
 ---
 
@@ -17,7 +17,7 @@ One stage of [review](../review/review.md). Findings: format per [review](../rev
 - Copy and tokens from the plan's design system, not literals. A path-scoped design-system rule present: each hard rule it bans in the diff = bug
 - Typography: weights and styles come from the design system's docs and tokens named in the UI lists; flag any value not from them
 - Making bar for the same diff: [ui-interaction](../../shared/ui-interaction/ui-interaction.md), [ui-craft](../../shared/ui-craft/ui-craft.md), and the [cheat sheet](../../shared/ui/references/interface-cheatsheet.md). A miss is a suggestion unless it blocks the job or fails a check above. Generic `button` overrides, hero `slice`, a font CDN, grey on a colored fill: flag them
-- Required critics: [era](../../shared/ui/references/ui_era-critic.md), [anti-ai-slop](../../shared/ui/references/ui_anti-ai-slop-critic.md), and [lovability](../../shared/ui/references/ui_lovability-critic.md) on PNGs if present, else the UI diff. Skip any = bug. Map: skip = bug; `clunky` or slop/lovability `high` = suggestion; slop/lovability `med` = nit; `system` listed, not raised
+- Required critics = resolved [ui-config](../../shared/ui-config/ui-config.md) `critics` (default [era](../../shared/ui/references/ui_era-critic.md) + [anti-ai-slop](../../shared/ui/references/ui_anti-ai-slop-critic.md); optional lovability, motion, journey-progress, peak-end, audio-craft, progressive-learning — see [ui-lovability](../../shared/ui-lovability/ui-lovability.md)) on PNGs if present, else the UI diff. Skip any listed = bug. Map: skip = bug; `clunky` or critic `high` = suggestion; critic `med` = nit; `system` listed, not raised
 - Interactions that move or animate have a video in the description (the verify phase puts it there)
 
 ## Not here

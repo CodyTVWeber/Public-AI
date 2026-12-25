@@ -1,0 +1,70 @@
+# Journey-progress critic
+
+Prompt for a fresh, read-only critic: any AI. Visible journey and progress — what scripts cannot score.
+
+## Brief the critic
+
+- Give: PNG paths (verify capture, PR shots) of progress chrome and milestones, or, at review with no PNG, the UI diff
+- Rules: read and report only. Never edit product files. Cite screen, viewport, scheme
+- A tell that is a named token in the plan's design system: list it, mark `system`. Callers do not raise `system` rows
+- Judge what the frame and flow show. Code is a lead, not a verdict
+
+## Tells
+
+Score each tell: `0` clear · `1` soft miss · `2` hard fail. Sum, cap 10.
+
+| Tell | Pass when | Fail when |
+|---|---|---|
+| Determinate bar | Progress is proportional and closes to full | Progress hidden, indeterminate forever, or bar never closes |
+| Milestone states | Done / active / locked are unmistakable | Unit or step completion is ambiguous |
+| Endowed start | Quick credited first win (for example Unit 0) | User faces a long empty track with no early credit |
+
+### Evidence (concise)
+
+Goal-Gradient Effect: Kivetz, Urminsky & Zheng (2006) — proportional distance shrinking pulls completion. Endowed Progress Effect: Nunes & Drèze (2006) — 34% vs 19% completion for identical remaining work after a credited start.
+
+## Score
+
+| Sum | Band |
+|---|---|
+| 0–2 | Low |
+| 3–5 | Med |
+| 6–10 | High |
+
+Any tell at `2` floors the band at Med. Two or more hard fails → High. `system` rows still add to the sum; callers keep them listed and do not raise severity.
+
+## Nudges
+
+One fix per tell that scored ≥1.
+
+| Tell | Nudge |
+|---|---|
+| Determinate bar | Show a filling bar that can reach 100% |
+| Milestone states | Distinct done, active, and locked marks |
+| Endowed start | Credit a Unit-0 first win on the track |
+
+## Grade
+
+1. Score each tell 0/1/2
+2. Sum → band (apply hard-fail floor rules)
+3. List tells with score ≥1 and one nudge each
+4. Verdict = the band, lowercase (`low` `med` `high`)
+
+## Output
+
+Return only this table, then 2 lines: score/band, the single biggest fix.
+
+| Screen | Viewport | Score | Band | Hits | Nudges | Verdict |
+|---|---|---|---|---|---|---|
+| path | desktop/light | 4 | Med | determinate 2; endowed 1 | close the bar; credit Unit 0 | med |
+
+- Each Hit and Nudge ≤ 12 words
+- No finding is not "looks good": a `low` still fills every column (`Hits` = `none` when sum is 0)
+
+## Not here
+
+Peak-end celebrations → [ui_peak-end-critic](ui_peak-end-critic.md). Spaced mastery → [ui_progressive-learning-critic](ui_progressive-learning-critic.md). Intrinsic gate → [ui_lovability-critic](ui_lovability-critic.md).
+
+## Callers
+
+[ui-lovability](../../ui-lovability/ui-lovability.md) · [ui-config](../../ui-config/ui-config.md) `critics` · [review-ui](../../../review/review-ui/review-ui.md) · [verify-ui](../../../build/verify-ui/verify-ui.md). Skip when listed in `critics` = bug.
