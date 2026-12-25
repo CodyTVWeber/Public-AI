@@ -17,7 +17,7 @@ How a person finishes the job. Order of work: [ui](../ui/ui.md). Look and motion
 ## Action
 
 - **One primary.** The label is the verb of the outcome, sentence case: "Save and continue", "Pay". Not "Submit" or "OK"
-- **Large and close** to where the thumb or pointer already is. Full width on a narrow screen. On a wide form, align it with the fields
+- **Large and close** to where the thumb or pointer already is. On a narrow screen, full width within side margins with centered text. On a wide form, align it with the fields
 - Secondary actions stay quiet. A warning style is only for serious harm that is hard to undo, plus a confirm step that names the object. Do not rely on color alone
 - **Press state** on every custom control. That control shows pending at once. Ignore a second press while the first is in flight, and still guard the server
 - Prefer a sentence that says why an action is unavailable over a disabled control that says nothing
