@@ -1,6 +1,6 @@
 ---
 name: ui-lovability
-description: Umbrella for composable UI lovability critics — warmth/intrinsic gate, motion, journey progress, peak-end, audio craft, and progressive learning. Use when shipping or reviewing delight, onboarding, endings, or skill loops; invoke /ui-lovability.
+description: Umbrella for composable UI lovability critics — warmth/intrinsic gate, motion, journey progress, peak-end, audio craft, progressive learning, and user guidance. Use when shipping or reviewing delight, onboarding, endings, or skill loops; invoke /ui-lovability.
 argument-hint: "[screen, flow, or capture dir]"
 ---
 
@@ -18,6 +18,7 @@ Run the critics the app opted into via [ui-config](../ui-config/ui-config.md) `c
 | `peak-end` | [ui_peak-end-critic](../ui/references/ui_peak-end-critic.md) |
 | `audio-craft` | [ui_audio-craft-critic](../ui/references/ui_audio-craft-critic.md) |
 | `progressive-learning` | [ui_progressive-learning-critic](../ui/references/ui_progressive-learning-critic.md) |
+| `user-guidance` | [ui_user-guidance-critic](../ui/references/ui_user-guidance-critic.md) |
 
 Also: `era` · `anti-ai-slop` (default when `critics` is absent).
 

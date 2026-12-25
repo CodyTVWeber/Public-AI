@@ -34,6 +34,7 @@ How a person finishes the job. Order of work: [ui](../ui/ui.md). Look and motion
 - A shortcut may exist for the expert. The visible path stays
 - **Keep what they typed** if they leave and come back
 - A job with steps shows progress
+- First-use, onboarding, and multi-step guidance: [ui_user-guidance-critic](../ui/references/ui_user-guidance-critic.md)
 
 ## Feedback
 

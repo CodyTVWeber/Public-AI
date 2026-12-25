@@ -7,6 +7,7 @@ export const CRITIC_IDS = [
   "peak-end",
   "audio-craft",
   "progressive-learning",
+  "user-guidance",
 ];
 
 export const DEFAULT_CRITICS = ["era", "anti-ai-slop"];
