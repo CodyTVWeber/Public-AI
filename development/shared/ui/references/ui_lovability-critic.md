@@ -18,7 +18,7 @@ Score each tell: `0` clear · `1` soft miss · `2` hard fail. Sum, cap 10.
 | Warmth | Attractive first impression; craft supports trust without clutter | Flat, cold, or generic chrome that undercuts the opening feel |
 | Intrinsic gate | Reward and delight ride on doing the core task or lesson | User can enjoy the lovability or animation while ignoring the core task or lesson |
 | Seductive detail | Ornament serves the job; no competing side-show during active use | Decorative characters, loops, or chrome pull attention off the work |
-| Button craft | Centered labels; constrained width with breathing room; soft corners; tactile 3D press-down | Full-width edge-to-edge boxy slabs; left-aligned CTA text |
+| Button craft | Centered labels; full width within side margins on narrow screens (constrained width with breathing room on wider screens); soft corners; tactile 3D press-down | Flush edge-to-edge boxy slabs; left-aligned CTA text |
 | Mascot craft | Flat-modern all-ages editorial art as generated transparent PNGs for characters, mascots, journey landmarks, and lesson illustrations; palette-matched across flows; each generated PNG holds one standalone object; zero baked-in text, letters, digits, plaques, or backdrop blobs; silhouette readable at `64×64 px`; chroma key leaves no halo. SVG only for plain UI primitives (chevrons, checkmarks, close X, progress rings/bars, geometric path connectors) or named exceptions | Custom character, mascot, landmark, or lesson SVGs; crude geometry; talking-object gloves; glossy toddler eyes; baked-in text or plaque; backdrop blob; multiple objects; unreadable at `64×64`; halo fringe |
 | Natural gaze | Mascots and creatures look at the viewer only when speaking, greeting, or encouraging (`wave`, `encourage`); action, exercise, and rest poses (`sit`, `cheer`, `celebrate`) look forward or toward the action | Dead-on camera stare during action or rest |
 
@@ -45,7 +45,7 @@ One fix per tell that scored ≥1.
 | Warmth | One crafted surface; warmth on the primary path, not chrome noise |
 | Intrinsic gate | Cut fun that works while ignoring the lesson; keep reward inside the task |
 | Seductive detail | Remove competing ornament during active focus; keep one job |
-| Button craft | Center label; constrain width; soften corners; add press-down |
+| Button craft | Center label; full width in side margins on narrow; soften corners; add press-down |
 | Mascot craft | One object per PNG; no text or halo; readable at 64 |
 | Natural gaze | Eye contact only on speak/greet/encourage; else look to action |
 
