@@ -19,7 +19,7 @@ Score each tell: `0` clear · `1` soft miss · `2` hard fail. Sum, cap 10.
 | Timing | Press/toggle 100–150 ms; panel/state 200–300 ms; enter slightly longer than exit | Sluggish (>500 ms); press feels dead or sticky |
 | Properties | Animate `transform` / `opacity` only; honor `prefers-reduced-motion` | Layout thrash, blur/filter loops, or reduced-motion ignored |
 | Focus calm | Active task stays still; flourish waits for outcome | Distracting motion during active focus or typing |
-| Still mascot | Illustrated mascot PNGs stay crisp and still front-and-center; state via clean pose swaps | CSS bounce, wiggle, or float on static mascot art |
+| Organic still | Organic art (mascots, animals, people, characters, illustrations) stays crisp and still; state via pose swaps. CSS motion stays on UI mechanics (press, progress fill, 100–300 ms state/panel) and rare subtle non-organic ambient (faint stars, brief sparkles) | CSS wobble, wiggle, bob, float, or rubber-band scale on organic-looking art |
 
 ### Evidence (link, do not restate)
 
@@ -45,7 +45,7 @@ One fix per tell that scored ≥1.
 | Timing | Press 100–150 ms; panels 200–300 ms; drop >500 ms flourishes |
 | Properties | `transform`/`opacity` only; collapse under reduced motion |
 | Focus calm | Freeze chrome during input; celebrate after commit |
-| Still mascot | Drop bounce/wiggle/float; swap poses; keep control transitions |
+| Organic still | Still organic art; pose swaps; keep UI and ambient motion |
 
 ## Grade
 

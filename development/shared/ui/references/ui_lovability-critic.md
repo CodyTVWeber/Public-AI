@@ -67,7 +67,7 @@ Return only this table, then 2 lines: score/band, the single biggest fix.
 
 ## Not here
 
-Motion timing and still-mascot PNG rule → [ui_motion-critic](ui_motion-critic.md). Journey bars / map-over-menu → [ui_journey-progress-critic](ui_journey-progress-critic.md). Peak-end → [ui_peak-end-critic](ui_peak-end-critic.md). Sound → [ui_audio-craft-critic](ui_audio-craft-critic.md). Spaced mastery → [ui_progressive-learning-critic](ui_progressive-learning-critic.md). Visual slop → [ui_anti-ai-slop-critic](ui_anti-ai-slop-critic.md). Era → [ui_era-critic](ui_era-critic.md).
+Motion timing and organic-still rule → [ui_motion-critic](ui_motion-critic.md). Journey bars / map-over-menu → [ui_journey-progress-critic](ui_journey-progress-critic.md). Peak-end → [ui_peak-end-critic](ui_peak-end-critic.md). Sound → [ui_audio-craft-critic](ui_audio-craft-critic.md). Spaced mastery → [ui_progressive-learning-critic](ui_progressive-learning-critic.md). Visual slop → [ui_anti-ai-slop-critic](ui_anti-ai-slop-critic.md). Era → [ui_era-critic](ui_era-critic.md).
 
 ## Callers
 
