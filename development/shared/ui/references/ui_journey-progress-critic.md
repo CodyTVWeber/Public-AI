@@ -18,6 +18,7 @@ Score each tell: `0` clear · `1` soft miss · `2` hard fail. Sum, cap 10.
 | Determinate bar | Progress is proportional and closes to full | Progress hidden, indeterminate forever, or bar never closes |
 | Milestone states | Done / active / locked are unmistakable | Unit or step completion is ambiguous |
 | Endowed start | Quick credited first win (for example Unit 0) | User faces a long empty track with no early credit |
+| Map over menu | Scenic winding map: compact top HUD, continuous curved trail, clear region landmarks, nodes near the top | Stacked menu cards or settings-list progress |
 
 ### Evidence (concise)
 
@@ -42,6 +43,7 @@ One fix per tell that scored ≥1.
 | Determinate bar | Show a filling bar that can reach 100% |
 | Milestone states | Distinct done, active, and locked marks |
 | Endowed start | Credit a Unit-0 first win on the track |
+| Map over menu | Curved trail map; compact HUD; landmarks; top-start nodes |
 
 ## Grade
 

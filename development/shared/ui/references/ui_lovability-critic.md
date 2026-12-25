@@ -1,6 +1,6 @@
 # Lovability critic
 
-Prompt for a fresh, read-only critic: any AI. Visceral warmth and intrinsic integration — what scripts cannot score. Full citations: [lovability-usability](../../ui-config/references/lovability-usability.md).
+Prompt for a fresh, read-only critic: any AI. Visceral warmth and intrinsic integration — what scripts cannot score. Pleasure-first bar and citations: [lovability-usability](../../ui-config/references/lovability-usability.md).
 
 ## Brief the critic
 
@@ -18,6 +18,8 @@ Score each tell: `0` clear · `1` soft miss · `2` hard fail. Sum, cap 10.
 | Warmth | Attractive first impression; craft supports trust without clutter | Flat, cold, or generic chrome that undercuts the opening feel |
 | Intrinsic gate | Reward and delight ride on doing the core task or lesson | User can enjoy the lovability or animation while ignoring the core task or lesson |
 | Seductive detail | Ornament serves the job; no competing side-show during active use | Decorative characters, loops, or chrome pull attention off the work |
+| Button craft | Centered labels; constrained width with breathing room; soft corners; tactile 3D press-down | Full-width edge-to-edge boxy slabs; left-aligned CTA text |
+| Mascot craft | Sleek all-ages flat-modern editorial art (transparent PNG when craft beats SVG); palette-matched across onboarding, map bends, celebrations, retry | Crude geometric SVGs; childish talking-object gloves or glossy toddler eyes |
 
 ### Evidence (link, do not restate)
 
@@ -42,6 +44,8 @@ One fix per tell that scored ≥1.
 | Warmth | One crafted surface; warmth on the primary path, not chrome noise |
 | Intrinsic gate | Cut fun that works while ignoring the lesson; keep reward inside the task |
 | Seductive detail | Remove competing ornament during active focus; keep one job |
+| Button craft | Center label; constrain width; soften corners; add press-down |
+| Mascot craft | Flat-modern editorial PNGs; match palette; drop cartoon gloves/eyes |
 
 ## Grade
 
@@ -63,7 +67,7 @@ Return only this table, then 2 lines: score/band, the single biggest fix.
 
 ## Not here
 
-Motion timing → [ui_motion-critic](ui_motion-critic.md). Journey bars → [ui_journey-progress-critic](ui_journey-progress-critic.md). Peak-end → [ui_peak-end-critic](ui_peak-end-critic.md). Sound → [ui_audio-craft-critic](ui_audio-craft-critic.md). Spaced mastery → [ui_progressive-learning-critic](ui_progressive-learning-critic.md). Visual slop → [ui_anti-ai-slop-critic](ui_anti-ai-slop-critic.md). Era → [ui_era-critic](ui_era-critic.md).
+Motion timing and still-mascot PNG rule → [ui_motion-critic](ui_motion-critic.md). Journey bars / map-over-menu → [ui_journey-progress-critic](ui_journey-progress-critic.md). Peak-end → [ui_peak-end-critic](ui_peak-end-critic.md). Sound → [ui_audio-craft-critic](ui_audio-craft-critic.md). Spaced mastery → [ui_progressive-learning-critic](ui_progressive-learning-critic.md). Visual slop → [ui_anti-ai-slop-critic](ui_anti-ai-slop-critic.md). Era → [ui_era-critic](ui_era-critic.md).
 
 ## Callers
 

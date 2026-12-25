@@ -19,6 +19,7 @@ Score each tell: `0` clear · `1` soft miss · `2` hard fail. Sum, cap 10.
 | Timing | Press/toggle 100–150 ms; panel/state 200–300 ms; enter slightly longer than exit | Sluggish (>500 ms); press feels dead or sticky |
 | Properties | Animate `transform` / `opacity` only; honor `prefers-reduced-motion` | Layout thrash, blur/filter loops, or reduced-motion ignored |
 | Focus calm | Active task stays still; flourish waits for outcome | Distracting motion during active focus or typing |
+| Still mascot | Illustrated mascot PNGs stay crisp and still front-and-center; state via clean pose swaps | CSS bounce, wiggle, or float on static mascot art |
 
 ### Evidence (link, do not restate)
 
@@ -44,6 +45,7 @@ One fix per tell that scored ≥1.
 | Timing | Press 100–150 ms; panels 200–300 ms; drop >500 ms flourishes |
 | Properties | `transform`/`opacity` only; collapse under reduced motion |
 | Focus calm | Freeze chrome during input; celebrate after commit |
+| Still mascot | Drop bounce/wiggle/float; swap poses; keep control transitions |
 
 ## Grade
 
