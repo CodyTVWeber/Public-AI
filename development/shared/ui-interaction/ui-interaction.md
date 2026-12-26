@@ -28,6 +28,7 @@ How a person finishes the job. Order of work: [ui](../ui/ui.md). Look and motion
 - **The control sits by the thing it changes**
 - **Chunk** with headings. A rare path stays closed until asked
 - **Narrow first.** Compact header. Secondary controls in an expandable drawer so the canvas and hit targets get the vertical space
+- **Dynamic phone pagination.** Never hardcode fixed items or measures per page on narrow viewports; compute items per page from measured viewport height and recompute on resize or orientation change so small phones (`375×667`) paginate without clipping
 - **A familiar control** for a familiar job. Invent one only when the platform has none
 - Put unavoidable complexity in the system: defaults, computed values, fewer questions. Do not ask for a fact the screen already holds
 - **Accept messy input** when it is unambiguous. Be strict about what is stored and shown

@@ -37,6 +37,15 @@ How the screen looks and moves. The path is [ui-interaction](../ui-interaction/u
 - System stack, offline-first, zero font CDN. Display tracking `-0.02em`. `text-wrap: balance` / `pretty`. `tabular-nums` on numbers
 - Optical icon alignment; icons sit with the text, not the geometric center
 
+## Offline / PWA assets
+
+Offline-capable web or PWA apps:
+
+- Precache the core shell on service worker `install`
+- On `activate`, run a resumable batched background download of every app asset and PNG
+- Serve images cache-first
+- Skip `loading="lazy"` on visible journey or primary art so transitions feel like an installed native app
+
 ## Color
 
 - **One accent** for the primary action and for links. Status colors are signals: success, warning, danger

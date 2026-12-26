@@ -18,10 +18,10 @@ Score each tell: `0` clear · `1` soft miss · `2` hard fail. Sum, cap 10.
 | Tell | Pass when | Fail when |
 |---|---|---|
 | Determinate bar | Progress is proportional and closes to full; visible fill width above 0% and not clipped at `390×844`; clean rounded end at low % with no pill artifact; label never overlaps bar; track uses `overflow: hidden` and fill can shrink (`flex-shrink`) | Progress hidden, indeterminate forever, or bar never closes; zero-width or clipped fill; pill artifact at low %; label overlap at `390 px` |
-| Milestone states | Done / active / locked are unmistakable | Unit or step completion is ambiguous |
+| Milestone states | Done / active / locked are unmistakable; completed nodes carry a clear background color shift (for example green) plus a bold, clearly sized completion check badge | Unit or step completion is ambiguous; completed nodes lack a color shift or a readable check badge |
 | Endowed start | Quick credited first win (for example Unit 0) | User faces a long empty track with no early credit |
-| Map over menu | Scenic winding map: compact top HUD, continuous curved trail, clear region landmarks, nodes near the top | Stacked menu cards or settings-list progress |
-| Per-lesson art | Each lesson step has its own distinct generated transparent PNG for that lesson's skill or topic | Generic SVG badges, repeated icons, or shared art across unrelated lessons |
+| Map over menu | Scenic winding map: compact top HUD, continuous curved trail, rich unit-themed generated transparent PNG roadside scenery and landmarks that reflect where the user is on the journey, nodes near the top | Stacked menu cards or settings-list progress; flat or crude SVG signposts, flags, or landmarks |
+| Per-lesson art | Each lesson step has its own distinct generated transparent PNG for that lesson's skill or topic; circular map-node PNGs fill ~65–75% of the node diameter | Generic SVG badges, repeated icons, or shared art across unrelated lessons; tiny ~30% icons lost in empty circles |
 
 ### Evidence (concise)
 
@@ -44,10 +44,10 @@ One fix per tell that scored ≥1.
 | Tell | Nudge |
 |---|---|
 | Determinate bar | Fill visible at 390; no clip, pill, or label overlap |
-| Milestone states | Distinct done, active, and locked marks |
+| Milestone states | Distinct done/active/locked; completed = color shift + check badge |
 | Endowed start | Credit a Unit-0 first win on the track |
-| Map over menu | Curved trail map; compact HUD; landmarks; top-start nodes |
-| Per-lesson art | One unique transparent PNG per lesson skill |
+| Map over menu | Curved trail; compact HUD; PNG roadside scenery/landmarks; top-start nodes |
+| Per-lesson art | One unique transparent PNG per lesson; node fill ~65–75% |
 
 ## Grade
 
