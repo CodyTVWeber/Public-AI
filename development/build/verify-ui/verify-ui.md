@@ -30,6 +30,17 @@ Render the changed screens, run the scripts, then judge what they cannot see. Pr
 
 Keep the PNGs: monitor-ui diffs PROD against them.
 
+## Phone geometry fuzzer
+
+`toBeVisible()` and `naturalWidth > 0` are insufficient. Every web or PWA app verifier or fuzzer sweeps all screens plus open drawers and modals at small (`375×667`) and standard (`390×844`) phone viewports, under normal motion and `prefers-reduced-motion: reduce`, and asserts:
+
+1. Zero z-index or bounding-box overlap between open drawers/modals and underlying header controls (no sliced header bleed-through)
+2. Zero element or content clipping past its container or footer
+3. Dynamic cursor or playhead stays inside its active target's rendered rect on every row or line (no cumulative Y-drift)
+4. Progress-bar fill height > 0 and accurate scale under `prefers-reduced-motion: reduce`
+5. Map or icon nodes meet a minimum image-to-node fill ratio (≥55–65%)
+6. Offline or PWA apps: 100% background service-worker cache coverage of app assets
+
 ## Uploads
 
 Images and video: `development/build/verify-change/scripts/verify-change_upload-evidence.mjs`, never `glab api .../uploads -F file=@` (HTTP 400). Paste the returned `![alt](url)` into the PR body so it renders inline ([inline-media](../verify-change/references/inline-media.md)). Local paths and cloud-agent artifact URLs fail `proof-check.sh`.

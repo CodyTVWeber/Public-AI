@@ -37,6 +37,7 @@ Only what no script saw:
 | [ui-config](../../../shared/ui-config/ui-config.md) | Nearest `.ai/ui/config.json`: tokens, chrome, avoid; no duplicate nav/modals |
 | [Cheat sheet](../../../shared/ui/references/interface-cheatsheet.md) | Type, color, copy, hero SVG `meet`, button specificity, font CDN |
 | Capture | Open the 390×844 and 1280×800 PNGs |
+| Phone geometry | Invariants in [verify-ui](../verify-ui.md#phone-geometry-fuzzer): overlap, clip, playhead, reduced-motion bar, node fill, SW cache |
 | [Era critic](../../../shared/ui/references/ui_era-critic.md) | Primary era, mixed-era drift, clunky flags, 2020s fixes. Skip when listed = bug |
 | [Anti-AI-slop critic](../../../shared/ui/references/ui_anti-ai-slop-critic.md) | Visual tells only; score 0–10 and Low/Med/High. Skip when listed = bug |
 | [Lovability critic](../../../shared/ui/references/ui_lovability-critic.md) | Warmth + intrinsic gate; score 0–10 and Low/Med/High. Skip when listed = bug |
