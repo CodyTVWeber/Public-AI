@@ -115,3 +115,10 @@
 0.107	writing/presentation/scripts/tests/deck-critic.test.mjs
 0.093	writing/presentation/scripts/tests/deck-lint.test.mjs
 0.211	writing/process-recording/scripts/tests/dedupe.test.mjs
+1.501	development/contract-pipeline/tests/companion.test.mjs
+3.543	repo/setup-repo/assets/scripts/tests/check-mr-size.test.sh
+1.672	repo/setup-repo/assets/scripts/tests/code-quality-change.test.sh
+2.966	repo/setup-repo/assets/scripts/tests/code-quality-modes.test.sh
+1.926	repo/setup-repo/assets/scripts/tests/code-quality-order.test.sh
+3.573	repo/setup-repo/assets/scripts/tests/post-git-check.test.sh
+4.472	repo/setup-repo/assets/scripts/tests/push-mr-guard.test.sh

@@ -4,9 +4,9 @@ HOOK_CQ="$here/../adapters/claude/code-quality-check.sh"
 
 fx() { mkdir -p "$(dirname "$TMPROOT/$1")"; cat > "$TMPROOT/$1"; }
 
-rules_of() { "$CQ" --all-lines "$TMPROOT/$1" 2>/dev/null | jq -r '[.findings[].rule] | unique | join(" ")'; }
+rules_of() { cq_json "$1" | jq -r '[.findings[].rule] | unique | join(" ")'; }
 
-severity_of() { "$CQ" --all-lines "$TMPROOT/$1" 2>/dev/null | jq -r --arg r "$2" '[.findings[] | select(.rule == $r) | .severity] | unique | join(",")'; }
+severity_of() { cq_json "$1" | jq -r --arg r "$2" '[.findings[] | select(.rule == $r) | .severity] | unique | join(",")'; }
 
 expect_rule() {
   case " $(rules_of "$2") " in *" $3 "*) ok ;; *) bad "$1" "no $3 in: $(rules_of "$2")" ;; esac
@@ -32,4 +32,16 @@ make_repo() {
 isolate_tmp() {
   export TMPDIR="$TMPROOT/logs"
   mkdir -p "$TMPDIR"
+}
+
+cq_json() {
+  local rel src cache
+  rel="$1"
+  src="$TMPROOT/$rel"
+  cache="$TMPROOT/.cq/${rel}.json"
+  mkdir -p "$(dirname "$cache")"
+  if [ ! -f "$cache" ] || [ "$src" -nt "$cache" ]; then
+    "$CQ" --all-lines "$src" >"$cache" 2>/dev/null
+  fi
+  cat "$cache"
 }

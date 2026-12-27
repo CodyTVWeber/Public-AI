@@ -18,7 +18,7 @@ git -C "$work" add -- f.txt
 git -C "$work" commit -q -m first
 git -C "$work" remote add origin "$origin"
 git -C "$work" push -q origin main
-git clone -q "$origin" "$clone"
+git clone -q --local "$origin" "$clone"
 
 out="$("$tool" "$clone")"; rc=$?
 assert_rc "up to date exits 0" 0 $rc

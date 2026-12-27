@@ -3,6 +3,7 @@ set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 defaults="$(cd "$here/../../../chains/plan-implement-review/scripts" && pwd)/plan-implement-review_defaults.sh"
+. "$defaults"
 
 main() {
   case "${1:-}" in -h|--help) usage; exit 0 ;; esac
@@ -11,7 +12,7 @@ main() {
   local payload report
   payload="$(input_json "$1")"
   report="$(report_json "$payload")"
-  jq -nc --argjson r "$report" '$r'
+  printf '%s\n' "$report"
   [ "$(jq '.violations | length' <<<"$report")" -eq 0 ]
 }
 
@@ -32,8 +33,9 @@ report_json() {
   local ids count max_rounds large
   ids="$(jq -c '[.rows[].id]' <<<"$1")"
   count="$(jq 'length' <<<"$ids")"
-  max_rounds="$("$defaults" --max-rounds --count "$count")"
-  large="$("$defaults" --count "$count" | jq -c .large)"
+  max_rounds="$(print_max "$count")"
+  large=false
+  is_large "$count" && large=true
   jq -n \
     --argjson payload "$1" \
     --argjson ids "$ids" \
@@ -92,14 +94,18 @@ sources_json() {
 }
 
 stamp_found() {
-  local dir="$1" raw="$2" item loc found
-  [ "$(jq 'length' <<<"$raw")" -gt 0 ] || { echo '[]'; return; }
-  jq -c '.[]' <<<"$raw" | while IFS= read -r item; do
-    loc="$(jq -r .location <<<"$item")"
+  local dir="$1" raw="$2" loc found map=""
+  while IFS= read -r loc; do
+    [ -n "$loc" ] || continue
     found=false
     loc_exists "$dir" "$loc" && found=true
-    jq -c --argjson found "$found" '. + {found:$found}' <<<"$item"
-  done | jq -s '.'
+    map="${map}${loc}"$'\t'"$found"$'\n'
+  done < <(jq -r '.[].location // empty' <<<"$raw")
+  jq -c --arg map "$map" '
+    ($map | split("\n") | map(select(length > 0) | split("\t"))
+      | map({key:.[0], value:(.[1] == "true")}) | from_entries) as $found
+    | map(. + {found: ($found[.location] // false)})
+  ' <<<"$raw"
 }
 
 pipe_source_rows() {

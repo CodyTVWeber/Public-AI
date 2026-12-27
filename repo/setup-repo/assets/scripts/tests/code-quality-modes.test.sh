@@ -3,6 +3,7 @@ set -uo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$here/cc-lib.sh"
 new_tmp
+export NODE_COMPILE_CACHE="${NODE_COMPILE_CACHE:-/tmp/public-ai-node-compile-cache}"
 
 repo="$TMPROOT/repo"
 new_repo "$repo"

@@ -16,8 +16,8 @@ hook="$repo/scripts/clean-code/adapters/claude/post-git-check.sh"
 
 run() {
   local out="${2:-}"
-  jq -nc --arg c "$1" --arg o "$out" --arg d "$repo" \
-    '{hook_event_name:"PostToolUse",tool_name:"Bash",tool_input:{command:$c},tool_response:{stdout:$o,stderr:""},cwd:$d}' \
+  printf '{"hook_event_name":"PostToolUse","tool_name":"Bash","tool_input":{"command":"%s"},"tool_response":{"stdout":"%s","stderr":""},"cwd":"%s"}' \
+    "$(json_esc "$1")" "$(json_esc "$out")" "$(json_esc "$repo")" \
     | MR_BASE=main "$hook" 2>"$TMPROOT/err" >"$TMPROOT/out"
 }
 context() { jq -r '.hookSpecificOutput.additionalContext // empty' "$TMPROOT/out" 2>/dev/null; }
@@ -77,9 +77,12 @@ assert_contains "long subject noted" "$(context)" "subject is"
 assert_contains "long subject names the limit" "$(context)" "72"
 
 commit_file wide.txt "$(seq 1 30)\n" 'add wide'
-out="$(jq -nc --arg c 'git commit -m w' --arg d "$repo" '{tool_name:"Bash",tool_input:{command:$c},cwd:$d}' | MR_SIZE_SOFT=5 MR_SIZE_HARD=1000 MR_BASE=main "$hook" 2>&1)"
+size_json() {
+  printf '{"tool_name":"Bash","tool_input":{"command":"git commit -m w"},"cwd":"%s"}' "$(json_esc "$repo")"
+}
+out="$(size_json | MR_SIZE_SOFT=5 MR_SIZE_HARD=1000 MR_BASE=main "$hook" 2>&1)"
 assert_contains "size over soft budget noted" "$out" "soft size budget"
-out="$(jq -nc --arg c 'git commit -m w' --arg d "$repo" '{tool_name:"Bash",tool_input:{command:$c},cwd:$d}' | MR_SIZE_SOFT=2 MR_SIZE_HARD=5 MR_BASE=main "$hook" 2>&1)"; rc=$?
+out="$(size_json | MR_SIZE_SOFT=2 MR_SIZE_HARD=5 MR_BASE=main "$hook" 2>&1)"; rc=$?
 assert_rc "size over hard budget does not block a finished commit" 0 $rc
 assert_contains "size over hard budget noted" "$out" "hard size budget"
 
@@ -126,7 +129,7 @@ POST_GIT_SKIP=1 run 'git push'; assert_eq "skip env silences the hook" "" "$(cat
 printf '%s' '{"tool_name":"Bash","tool_input":{"command":"git push"},"cwd":"/nonexistent-dir"}' | "$hook" >/dev/null 2>&1; assert_rc "missing cwd passes" 0 $?
 printf '%s' 'not json' | "$hook" >/dev/null 2>&1; assert_rc "malformed input passes" 0 $?
 plain="$TMPROOT/plain"; mkdir -p "$plain"
-jq -nc --arg d "$plain" '{tool_name:"Bash",tool_input:{command:"git commit -m x"},cwd:$d}' | "$hook" >/dev/null 2>&1; assert_rc "non-repo cwd passes" 0 $?
+printf '{"tool_name":"Bash","tool_input":{"command":"git commit -m x"},"cwd":"%s"}' "$(json_esc "$plain")" | "$hook" >/dev/null 2>&1; assert_rc "non-repo cwd passes" 0 $?
 mv "$repo/scripts/clean-code/git-scan.sh" "$repo/scripts/clean-code/git-scan.off"
 run 'git push'; assert_rc "missing scanner passes" 0 $?
 assert_eq "missing scanner silent" "" "$(cat "$TMPROOT/out")"
