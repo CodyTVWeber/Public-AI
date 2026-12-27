@@ -47,6 +47,7 @@
 1.321	development/plan/ticket/scripts/tests/detect-tracker.test.sh
 0.602	development/plan/ticket/scripts/tests/draft-ticket.test.mjs
 0.609	development/plan/ticket/scripts/tests/find-ticket.test.sh
+1.560	development/plan/write-plan/scripts/tests/write-plan_check-criteria.test.sh
 4.782	development/review/review/scripts/tests/stages.test.sh
 0.995	development/shared/success/scripts/tests/define.test.sh
 0.530	development/shared/ui/scripts/tests/check-ui-lists.test.mjs
@@ -75,8 +76,9 @@
 1.769	repo/guard/git-approval-guard-adapter.test.sh
 15.388	repo/guard/git-approval-guard-table.test.sh
 9.148	repo/guard/git-approval-guard.test.sh
-3.121	repo/guard/research-ref.test.sh
+0.350	repo/guard/research-ref.test.sh
 13.401	repo/install-hooks.test.sh
+1.900	repo/install-self-skills.test.sh
 0.152	repo/learn/scripts/tests/aggregate.test.mjs
 0.106	repo/learn/scripts/tests/findings.test.mjs
 0.510	repo/learn/scripts/tests/harvest.test.mjs
