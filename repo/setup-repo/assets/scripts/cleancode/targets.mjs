@@ -90,3 +90,14 @@ export function rangeTargets(cwd, spec) {
   const start = symmetric ? mergeBase(root, first, end) : first;
   return buildTargets(diffChanges(root, [start, end]), (file) => readBlob(root, end, file));
 }
+
+function allTrackedPaths(root) {
+  const [, out] = git(root, ["ls-files", "-z"]);
+  return out.split("\0").filter(Boolean);
+}
+
+export function allLinesTrackedTargets(cwd) {
+  const root = requireRoot(cwd);
+  const changes = new Map(allTrackedPaths(root).map((file) => [file, everything()]));
+  return buildTargets(changes, (file) => readWorktree(root, file));
+}

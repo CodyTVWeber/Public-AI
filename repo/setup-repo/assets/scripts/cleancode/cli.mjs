@@ -6,7 +6,7 @@ import { HELP, USAGE } from "./help.mjs";
 import { exitCode, headline, renderHuman, skippedJson, toJson } from "./report.mjs";
 import { analyzeAll } from "./runner.mjs";
 import { loadOrNull, skipReason } from "./settings.mjs";
-import { changedTargets, fileOptions, rangeTargets, stagedTargets } from "./targets.mjs";
+import { allLinesTrackedTargets, changedTargets, fileOptions, rangeTargets, stagedTargets } from "./targets.mjs";
 
 const USAGE_ERROR = 2;
 const PRECONDITION_ERROR = 3;
@@ -43,6 +43,7 @@ function collect(args) {
   if (args.staged) return stagedTargets(process.cwd());
   if (args.changed !== undefined) return changedTargets(process.cwd(), args.changed);
   if (args.range) return rangeTargets(process.cwd(), args.range);
+  if (args.all_lines && !args.files.length) return allLinesTrackedTargets(process.cwd());
   return fileTargets(args.files, fileOptions({ allLines: args.all_lines }));
 }
 
@@ -70,7 +71,8 @@ function runChecked(args, config) {
 }
 
 function hasMode(args) {
-  return Boolean(args.files.length || args.staged || args.range || args.changed !== undefined);
+  return Boolean(args.files.length || args.staged || args.range || args.changed !== undefined
+    || args.all_lines);
 }
 
 function parseOrFail(argv) {

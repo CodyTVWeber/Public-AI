@@ -46,29 +46,26 @@ export function main(argv) {
 
 function parseArgs(argv) {
   if (argv.includes("-h") || argv.includes("--help")) return { help: true };
-  const out = { path: process.cwd(), file: "", require: false };
+  let out = { path: process.cwd(), file: "", require: false };
   for (let i = 0; i < argv.length; i++) {
-    const taken = takeArg(argv, i, out);
+    const taken = takeArg(argv, i);
     if (!taken) return { usage: true };
-    i = taken;
+    out = { ...out, ...taken.patch };
+    i = taken.next;
   }
   if (out.file && argv.includes(FLAG_PATH)) return { usage: true };
-  if (out.file) out.path = "";
+  if (out.file) return { ...out, path: "" };
   return out;
 }
 
-function takeArg(argv, i, out) {
+function takeArg(argv, i) {
   const arg = argv[i];
-  if (arg === "--require") {
-    out.require = true;
-    return i;
-  }
+  if (arg === "--require") return { next: i, patch: { require: true } };
   if (arg !== FLAG_PATH && arg !== FLAG_FILE) return null;
   const value = argv[i + 1];
   if (!value || value.startsWith("-")) return null;
-  if (arg === FLAG_PATH) out.path = path.resolve(value);
-  else out.file = path.resolve(value);
-  return i + 1;
+  const patch = arg === FLAG_PATH ? { path: path.resolve(value) } : { file: path.resolve(value) };
+  return { next: i + 1, patch };
 }
 
 function checkPath(target, require) {
