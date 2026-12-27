@@ -58,7 +58,7 @@ esac
 
 scan_flags=()
 [ "$unparsed" -eq 1 ] && scan_flags+=(--unparsed)
-if ! tags="$("$here/git-scan.sh" "${scan_flags[@]+"${scan_flags[@]}"}" "$command_text" 2>/dev/null)"; then
+if ! tags="$(node "$here/gitscan/main.mjs" "${scan_flags[@]+"${scan_flags[@]}"}" "$command_text" 2>/dev/null)"; then
   if printf '%s' "$command_text" | grep -Eq 'CLEAN_CODE_SKIP=|git[^|;&]*[[:space:]]push|(gh[[:space:]]+pr|glab[[:space:]]+mr)[[:space:]]+create'; then
     tags="push"
     printf '%s' "$command_text" | grep -Eq 'CLEAN_CODE_SKIP=[^0[:space:]]' && tags="push

@@ -145,7 +145,7 @@ class User {
 }
 FIX
 expect_rule "file-level var" FileVar.kt mutable-global
-lines="$("$CQ" --all-lines "$TMPROOT/FileVar.kt" 2>/dev/null | jq -r '[.findings[] | select(.rule=="mutable-global") | .line] | join(",")')"
+lines="$(cq_json FileVar.kt | jq -r '[.findings[] | select(.rule=="mutable-global") | .line] | join(",")')"
 assert_eq "class var is the object's own cell" "1" "$lines"
 
 fx Static.java <<'FIX'
@@ -159,7 +159,7 @@ class Cache {
 }
 FIX
 expect_rule "static field" Static.java mutable-global
-lines="$("$CQ" --all-lines "$TMPROOT/Static.java" 2>/dev/null | jq -r '[.findings[] | select(.rule=="mutable-global") | .line] | join(",")')"
+lines="$(cq_json Static.java | jq -r '[.findings[] | select(.rule=="mutable-global") | .line] | join(",")')"
 assert_eq "only the writable static" "2" "$lines"
 
 fx Box.java <<'FIX'

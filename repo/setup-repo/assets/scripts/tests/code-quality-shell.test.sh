@@ -31,7 +31,7 @@ FIX
 expect_rule "bash comment" tool.sh added-comment
 expect_rule "bash params" tool.sh param-count
 expect_rule "bash nesting" tool.sh nesting-depth
-assert_eq "heredoc body and shebang are not comments" "1" "$("$CQ" --all-lines "$TMPROOT/tool.sh" 2>/dev/null | jq '[.findings[] | select(.rule == "added-comment")] | length')"
+assert_eq "heredoc body and shebang are not comments" "1" "$(cq_json tool.sh | jq '[.findings[] | select(.rule == "added-comment")] | length')"
 
 fx quiet.sh <<'FIX'
 #!/usr/bin/env bash

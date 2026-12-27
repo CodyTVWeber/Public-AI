@@ -37,10 +37,32 @@ new_tmp() {
 }
 
 new_repo() {
-  local dir="$1"
-  mkdir -p "$dir"
-  git -C "$dir" init -q
-  printf '[user]\n\tname = tester\n\temail = tester.example\n[commit]\n\tgpgsign = false\n' >> "$dir/.git/config"
+  local dir="$1" seed="${TMPROOT:-}/.seed-repo"
+  if [ -z "${TMPROOT:-}" ]; then
+    mkdir -p "$dir"
+    git -C "$dir" init -q
+    git_identity "$dir"
+    return
+  fi
+  if [ ! -d "$seed/.git" ]; then
+    mkdir -p "$seed"
+    git -C "$seed" init -q
+    git_identity "$seed"
+  fi
+  mkdir -p "$(dirname "$dir")"
+  cp -a "$seed" "$dir"
+}
+
+git_identity() {
+  printf '[user]\n\tname = tester\n\temail = tester.example\n[commit]\n\tgpgsign = false\n[core]\n\tfsync = none\n[gc]\n\tauto = 0\n' >> "$1/.git/config"
+}
+
+json_esc() {
+  local s=$1
+  s=${s//\\/\\\\}
+  s=${s//\"/\\\"}
+  s=${s//$'\n'/\\n}
+  printf '%s' "$s"
 }
 
 finish() {

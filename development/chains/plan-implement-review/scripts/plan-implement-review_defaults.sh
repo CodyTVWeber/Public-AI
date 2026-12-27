@@ -92,4 +92,6 @@ MAX_ROUNDS_LARGE=5
 CRITERIA_LARGE=7
 MAX_VERIFY_ROUNDS=3
 
-main "$@"
+if [ "${BASH_SOURCE[0]}" = "$0" ]; then
+  main "$@"
+fi

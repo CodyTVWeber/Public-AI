@@ -35,9 +35,11 @@ ask() {
 
 flags=()
 command_text="$input"
-if command -v jq >/dev/null 2>&1 && jq -e 'type == "object"' <<<"$input" >/dev/null 2>&1; then
-  [ "$(jq -r '.tool_name // "Bash"' <<<"$input")" = Bash ] || exit 0
-  command_text="$(jq -r '.tool_input.command // ""' <<<"$input")"
+row=""
+command -v jq >/dev/null 2>&1 && row="$(jq -r 'if type == "object" then [.tool_name // "Bash", .tool_input.command // ""] | @tsv else empty end' <<<"$input" 2>/dev/null || true)"
+if [ -n "$row" ]; then
+  IFS=$'\t' read -r tool command_text <<<"$row"
+  [ "$tool" = Bash ] || exit 0
 else
   flags+=(--unparsed)
 fi

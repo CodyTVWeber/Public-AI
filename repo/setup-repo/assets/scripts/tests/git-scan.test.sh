@@ -5,7 +5,92 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 new_tmp
 
 scan="$here/../git-scan.sh"
-tags_of() { "$scan" "$1" | paste -sd' ' -; }
+scanner="$(cd "$here/../gitscan" && pwd)/scanner.mjs"
+cmds="$TMPROOT/cmds.txt"
+batch="$TMPROOT/batch.tsv"
+cat > "$cmds" <<'CMDS'
+ls -la
+git status
+echo "git push"
+git merge-base main HEAD
+git commit -m x
+git -C dir --no-pager commit -am x
+env X=1 git push origin main
+git merge feature
+git merge --no-ff feature
+git pull --rebase
+git pull && git commit -m x
+glab mr create --fill
+gh pr create --fill
+gh pr view 1
+git push --force origin main
+git commit --no-verify -m x
+git commit -nm x
+git -c core.hooksPath=/dev/null push
+CLEAN_CODE_SKIP=1 git commit -m x
+sh -c "git push"
+echo $(git push)
+bash -lc "cd d && git pull"
+echo "git push" | sh
+echo push | xargs git
+python3 -c "import os; os.system(\"git push\")"
+python3 -m pytest tests/test_push.py
+find . -exec git push \;
+git cherry-pick abc
+git revert HEAD
+git am x.patch
+git commit-tree HEAD^{tree}
+git update-ref refs/heads/x HEAD
+git rebase -x true main
+git rebase main
+git submodule foreach true
+git send-pack origin
+git merge --no-verify x
+git am -n x.patch
+git config alias.zz push && git zz
+git foo
+git stash list
+git config core.hooksPath /dev/null
+git config --global core.hooksPath /x
+git config --add core.hooksPath /x
+git config --get core.hooksPath
+git -c core.hooksPath=x status
+git --config-env=core.hooksPath=V status
+GIT_CONFIG_KEY_0=core.hooksPath git status
+GIT_CONFIG_PARAMETERS="core.hooksPath=x" git status
+$(echo git) commit
+"$G" push
+$'\x67it' commit
+$HOME/bin/tool run
+gh pr merge 3
+glab mr merge 3
+gh api -X POST repos/o/r/issues
+glab api projects/1/issues -f title=x
+gh api repos/o/r/pulls
+gh api graphql -f query=query
+CMDS
+SCANNER="$scanner" CMDS="$cmds" BATCH="$batch" node --input-type=module <<'JS'
+import { readFileSync, writeFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
+const { commandTags, coarseFallback } = await import(pathToFileURL(process.env.SCANNER).href);
+const cmds = readFileSync(process.env.CMDS, "utf8").trimEnd().split("\n");
+const lines = cmds.map((command) => {
+  const found = commandTags(command);
+  coarseFallback(command, found);
+  return `${[...found].sort().join(" ")}\t${command}`;
+});
+writeFileSync(process.env.BATCH, lines.join("\n") + "\n");
+JS
+
+tags_of() {
+  local line
+  line="$(awk -F'\t' -v c="$1" '$2==c {print; exit}' "$batch")"
+  if [ -n "$line" ]; then
+    printf '%s' "${line%%$'\t'*}"
+    return
+  fi
+  "$scan" "$1" | paste -sd' ' -
+}
 expect() { assert_eq "$2 :: $1" "$1" "$(tags_of "$2")"; }
 
 expect "" 'ls -la'

@@ -5,6 +5,10 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 new_tmp
 
 scripts="$here/.."
+packed="$TMPROOT/packed-guard"
+mkdir -p "$packed"
+cp "$scripts"/*.sh "$packed/"
+cp -R "$scripts/cleancode" "$scripts/gitscan" "$scripts/adapters" "$packed/"
 repo="$TMPROOT/repo"
 new_repo "$repo"
 git -C "$repo" checkout -q -b main
@@ -16,14 +20,12 @@ seq 1 50 > "$repo/big.txt"
 git -C "$repo" add -- big.txt
 git -C "$repo" commit -q -m big
 mkdir -p "$repo/guard"
-cp "$scripts/push-mr-guard.sh" "$scripts/check-mr-size.sh" "$scripts/mr-size-mode.sh" "$scripts/omit-generated.sh" "$scripts/default-branch.sh" "$scripts/git-scan.sh" "$repo/guard/"
-cp -R "$scripts/gitscan" "$repo/guard/gitscan"
-cp -R "$scripts/adapters" "$repo/guard/adapters"
+cp -a "$packed/." "$repo/guard/"
 core="$repo/guard/push-mr-guard.sh"
 guard="$repo/guard/adapters/claude/push-mr-guard.sh"
 
 run() {
-  printf '%s' "$(jq -nc --arg c "$1" '{tool_name:"Bash",tool_input:{command:$c}}')" \
+  printf '{"tool_name":"Bash","tool_input":{"command":"%s"}}' "$(json_esc "$1")" \
     | (cd "$repo" && MR_BASE=main MR_SIZE_HARD=10 MR_SIZE_SOFT=5 "$guard" 2>"$TMPROOT/err")
 }
 blocked() { run "$1" > "$TMPROOT/out"; assert_rc "blocks: $1" 2 $?; }
@@ -107,7 +109,7 @@ git -C "$dirty" commit -q -m a
 git -C "$dirty" checkout -q -b feature
 mkdir -p "$dirty/guard"
 printf 'guard/\n' >> "$dirty/.git/info/exclude"
-cp -R "$scripts"/*.sh "$scripts/cleancode" "$scripts/gitscan" "$scripts/adapters" "$dirty/guard/"
+cp -a "$packed/." "$dirty/guard/"
 printf 'export const b = 1;\n// note\n' > "$dirty/b.ts"
 git -C "$dirty" add -- b.ts
 git -C "$dirty" commit -q -m b
@@ -145,7 +147,7 @@ git -C "$up" add -- c.txt
 git -C "$up" commit -q -m c
 printf 'guard/\n' >> "$up/.git/info/exclude"
 mkdir -p "$up/guard"
-cp -R "$scripts"/*.sh "$scripts/cleancode" "$scripts/gitscan" "$scripts/adapters" "$up/guard/"
+cp -a "$packed/." "$up/guard/"
 out="$(printf '%s' "$push_json" | (cd "$up" && MR_BASE=main "$up/guard/adapters/claude/push-mr-guard.sh" 2>&1))"; rc=$?
 assert_rc "only the commits being pushed are analysed" 0 $rc
 git -C "$up" checkout -q -b fresh main

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { escapeHtml as h } from "../html.mjs";
-import { renderPdf } from "./print.mjs";
+import { renderPdfs } from "./print.mjs";
 
 const SCRIPT = [
   "(()=>{const bar=document.currentScript.previousElementSibling;const pdf=bar.dataset.pdf;",
@@ -26,11 +26,17 @@ export const COMPANION_CSS = [
 ].join("\n");
 
 export function writeCompanions(out, pages, chrome) {
-  return pages.map((page) => {
-    const html = readFileSync(join(out, page), "utf8");
-    const header = (html.match(/<title>([\s\S]*?)<\/title>/)?.[1] ?? "").replace(/&amp;/g, "&").replace(/&[a-z#0-9]+;/gi, "").trim();
-    const output = join(out, page.replace(/\.html$/, ".pdf"));
-    const result = renderPdf({ input: join(out, page), output, header, chrome });
-    return { page, pdf: page.replace(/\.html$/, ".pdf"), ok: result.ok, stderr: result.stderr };
-  });
+  const specs = pages.map((page) => companionSpec(out, page));
+  const results = renderPdfs(chrome, specs);
+  return pages.map((page, i) => ({ page, pdf: page.replace(/\.html$/, ".pdf"), ok: results[i].ok, stderr: "" }));
+}
+
+function companionSpec(out, page) {
+  const header = pageTitle(readFileSync(join(out, page), "utf8"));
+  return { input: join(out, page), output: join(out, page.replace(/\.html$/, ".pdf")), header };
+}
+
+function pageTitle(html) {
+  const raw = html.match(/<title>([\s\S]*?)<\/title>/)?.[1] ?? "";
+  return raw.replace(/&amp;/g, "&").replace(/&[a-z#0-9]+;/gi, "").trim();
 }

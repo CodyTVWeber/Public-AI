@@ -169,7 +169,7 @@ skipped && exit 0
 [ -x "$here/git-scan.sh" ] || exit 0
 scan_flags=()
 [ "$unparsed" -eq 0 ] || scan_flags+=(--unparsed)
-tags="$("$here/git-scan.sh" "${scan_flags[@]+"${scan_flags[@]}"}" "$command_text" 2>/dev/null)" || exit 0
+tags="$(node "$here/gitscan/main.mjs" "${scan_flags[@]+"${scan_flags[@]}"}" "$command_text" 2>/dev/null)" || exit 0
 [ -n "$tags" ] || exit 0
 cd "${cwd:-.}" 2>/dev/null || exit 0
 git rev-parse --is-inside-work-tree >/dev/null 2>&1 || exit 0
