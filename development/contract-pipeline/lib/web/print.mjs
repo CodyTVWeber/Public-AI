@@ -5,6 +5,7 @@ import { basename, dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const CANDIDATES = ["google-chrome-stable", "google-chrome", "chromium", "chromium-browser"];
+const HEADLESS_MS = 120000;
 const quote = (s) => '"' + String(s).replace(/["\\]/g, "\\$&").replace(/\s+/g, " ") + '"';
 
 export const PRINT_CSS = [
@@ -38,23 +39,59 @@ export function printHtml(html, { header = "", pageNumbers = true } = {}) {
   return clean.includes("</head>") ? clean.replace("</head>", style + "</head>") : style + clean;
 }
 
+const chromeByHint = new Map();
+
 export function findChrome(preferred) {
+  const hint = preferred || process.env.CHROME || "";
+  if (chromeByHint.has(hint)) return chromeByHint.get(hint);
   const list = [preferred, process.env.CHROME, ...CANDIDATES].filter(Boolean);
-  return list.find((bin) => spawnSync(bin, ["--version"], { encoding: "utf8" }).status === 0) ?? null;
+  const bin = list.find((name) => spawnSync(name, ["--version"], { encoding: "utf8" }).status === 0) ?? null;
+  chromeByHint.set(hint, bin);
+  return bin;
 }
 
 export function renderPdf({ input, output, header, chrome, pageNumbers = true }) {
-  const source = resolve(input);
-  const temp = join(dirname(source), ".print-" + process.pid + "-" + basename(source));
-  writeFileSync(temp, printHtml(readFileSync(source, "utf8"), { header, pageNumbers }));
-  const profile = mkdtempSync(join(tmpdir(), "contract-print-"));
+  return runPrepared(chrome, preparePrint({ input, output, header, pageNumbers }));
+}
+
+export function renderPdfs(chrome, specs) {
+  const jobs = specs.map(preparePrint);
+  const script = jobs.map((job) => shQuote(chrome) + " " + job.args.map(shQuote).join(" ") + " &").join("\n") + "\nwait";
+  spawnSync("bash", ["-c", script], { encoding: "utf8", timeout: HEADLESS_MS });
+  const results = jobs.map((job) => ({ ok: printedPdf(job.output) }));
+  jobs.forEach(cleanupPrint);
+  return results;
+}
+
+function runPrepared(chrome, job) {
   try {
-    const args = ["--headless=new", "--no-sandbox", "--disable-gpu", "--user-data-dir=" + profile, "--no-pdf-header-footer", "--print-to-pdf=" + resolve(output), pathToFileURL(temp).href];
-    const run = spawnSync(chrome, args, { encoding: "utf8", timeout: 120000 });
-    const ok = existsSync(output) && statSync(output).size > 0 && readFileSync(output).subarray(0, 5).toString() === "%PDF-";
-    return { ok, stderr: run.stderr ?? "" };
+    const run = spawnSync(chrome, job.args, { encoding: "utf8", timeout: HEADLESS_MS });
+    return { ok: printedPdf(job.output), stderr: run.stderr ?? "" };
   } finally {
-    rmSync(temp, { force: true });
-    rmSync(profile, { recursive: true, force: true });
+    cleanupPrint(job);
   }
+}
+
+function preparePrint({ input, output, header, pageNumbers = true }) {
+  const source = resolve(input);
+  const stamp = process.pid + "-" + basename(source) + "-" + Math.random().toString(16).slice(2, 8);
+  const temp = join(dirname(source), ".print-" + stamp);
+  writeFileSync(temp, printHtml(readFileSync(source, "utf8"), { header, pageNumbers }));
+  const dir = mkdtempSync(join(tmpdir(), "contract-print-"));
+  const dest = resolve(output);
+  const args = ["--headless=new", "--no-sandbox", "--disable-gpu", "--user-data-dir=" + dir, "--no-pdf-header-footer", "--print-to-pdf=" + dest, pathToFileURL(temp).href];
+  return { temp, dir, output: dest, args };
+}
+
+function cleanupPrint(job) {
+  rmSync(job.temp, { force: true });
+  rmSync(job.dir, { recursive: true, force: true });
+}
+
+function printedPdf(output) {
+  return existsSync(output) && statSync(output).size > 0 && readFileSync(output).subarray(0, 5).toString() === "%PDF-";
+}
+
+function shQuote(s) {
+  return "'" + String(s).replace(/'/g, "'\\''") + "'";
 }

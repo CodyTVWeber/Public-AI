@@ -12,14 +12,23 @@ check="$root/explain-steps_check.sh"
 lib="$root/explain-steps_lib.py"
 
 ensure_py() {
-  local cand
+  local cand deps="/tmp/explain-steps-pydeps"
   for cand in "${EXPLAIN_STEPS_PYTHON:-}" /tmp/explain-steps-venv/bin/python python3; do
-    [ -n "$cand" ] || continue
-    "$cand" -c "from PIL import Image; from reportlab.pdfgen import canvas" >/dev/null 2>&1 && { PY="$cand"; return 0; }
+    [ -n "$cand" ] && py_has_pdf "$cand" && { PY="$cand"; return 0; }
   done
-  python3 -m venv "$TMPROOT/py" || { SKIP_REASON="SKIP python: venv failed"; return 1; }
-  "$TMPROOT/py/bin/pip" -q install Pillow reportlab || { SKIP_REASON="SKIP python: pip failed"; return 1; }
-  PY="$TMPROOT/py/bin/python"
+  export PYTHONPATH="$deps${PYTHONPATH:+:$PYTHONPATH}"
+  py_has_pdf python3 && { PY=python3; return 0; }
+  python3 -m pip install -q --disable-pip-version-check --target "$deps" Pillow reportlab || {
+    SKIP_REASON="SKIP python: pip failed"
+    return 1
+  }
+  py_has_pdf python3 && { PY=python3; return 0; }
+  SKIP_REASON="SKIP python: pip failed"
+  return 1
+}
+
+py_has_pdf() {
+  "$1" -c "from PIL import Image; from reportlab.pdfgen import canvas" >/dev/null 2>&1
 }
 
 if ! ensure_py; then

@@ -8,15 +8,17 @@ tool="$here/measure-eager-context.sh"
 home="$TMPROOT/home"
 root="$TMPROOT/pack"
 
-skill() {
-  mkdir -p "$1/$2"
-  printf '%s\n' '---' "name: $2" "description: $3" "${4:-}" '---' '# Body' > "$1/$2/SKILL.md"
+mk_skill() {
+  local root=$1 name=$2
+  shift 2
+  mkdir -p "$root/$name"
+  { printf '%s\n' '---' "name: $name"; printf '%s\n' "$@"; printf '%s\n' '---' '# Body'; } > "$root/$name/SKILL.md"
 }
 
 mkdir -p "$home/.claude/rules" "$root"
-skill "$home/.claude/skills" aa "dddd"
-skill "$home/.claude/skills" bb "dddd" "disable-model-invocation: true"
-skill "$root/.claude/skills" aa "dddd"
+mk_skill "$home/.claude/skills" aa "description: dddd"
+mk_skill "$home/.claude/skills" bb "description: dddd" "disable-model-invocation: true"
+mk_skill "$root/.claude/skills" aa "description: dddd"
 printf '%s' "0123456789" > "$home/.claude/rules/one.md"
 printf '%s\n' '---' 'paths: ["**/*.ts"]' '---' 'scoped' > "$home/.claude/rules/two.md"
 printf '%s' "01234567890123456789" > "$root/AGENTS.md"

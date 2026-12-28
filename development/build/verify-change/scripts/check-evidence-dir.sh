@@ -54,15 +54,15 @@ check_evidence_md() {
   body=$(cat "$dir/evidence.md")
   printf '%s\n' "$body" | awk 'NR<=10 && /^Date: [0-9]{4}-[0-9]{2}-[0-9]{2}/ { found=1 } END { exit found ? 0 : 1 }' \
     || add "evidence.md: Date: YYYY-MM-DD in first 10 lines"
-  printf '%s\n' "$body" | grep -Eq '^## Proof' || add "evidence.md: ## Proof"
-  if printf '%s\n' "$body" | grep -Eq 'https?://'; then
+  printf '%s\n' "$body" | grep -E '^## Proof' >/dev/null || add "evidence.md: ## Proof"
+  if printf '%s\n' "$body" | grep -E 'https?://' >/dev/null; then
     :
-  elif [ "$allow_pending" = true ] && printf '%s\n' "$body" | grep -Eq '^PR: pending'; then
+  elif [ "$allow_pending" = true ] && printf '%s\n' "$body" | grep -E '^PR: pending' >/dev/null; then
     :
   else
     add "evidence.md: PR URL (or PR: pending with --allow-pending)"
   fi
-  if printf '%s\n' "$body" | grep -Fq '{{'; then add "evidence.md: leftover {{placeholder}}"; fi
+  if printf '%s\n' "$body" | grep -F '{{' >/dev/null; then add "evidence.md: leftover {{placeholder}}"; fi
 }
 
 check_kind_files() {
@@ -84,7 +84,7 @@ SCOPE_RE='-Dtest=|-Dit\.test=|--tests|[[:space:]]-run[[:space:]=]|[[:space:]]-k[
 check_try_it_script() {
   local f="$dir/try-it.sh"
   [ -f "$f" ] || return 0
-  head -n1 "$f" | grep -q '^#!' || add "try-it.sh: needs a #! line"
+  head -n1 "$f" | grep '^#!' >/dev/null || add "try-it.sh: needs a #! line"
   grep -Eq -- '--help' "$f" || add "try-it.sh: needs --help"
   grep -Eq 'git clone' "$f" || add "try-it.sh: must git clone the branch into a temp dir"
   grep -Eq '^[[:space:]]*trap[^#]*EXIT' "$f" || add "try-it.sh: needs a trap ... EXIT teardown"
@@ -123,7 +123,7 @@ scan_files() {
   done < <(find "$dir" -type f ! -path '*/.*' -print0 | sort -z)
 }
 
-has_ext() { find "$dir" -type f -name "*.$1" ! -path '*/.*' | grep -q .; }
+has_ext() { find "$dir" -type f -name "*.$1" ! -path '*/.*' | grep . >/dev/null; }
 is_bin() { case "${1##*.}" in png|jpg|jpeg|gif|webp|pdf|zip|gz|ico|mov|mp4) return 0 ;; esac; return 1; }
 kind_ok() { case " $KIND_OK " in *" $1 "*) return 0 ;; esac; return 1; }
 add() { missing=$(jq -c --arg m "$1" '. + [$m]' <<<"$missing"); }

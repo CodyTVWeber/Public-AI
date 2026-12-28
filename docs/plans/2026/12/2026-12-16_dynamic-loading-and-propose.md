@@ -57,7 +57,7 @@
 | Tier hints | `Min tier` column in `CATALOG.md`, copied from each `SKILL.md` `min-tier`, checked by `shared/check-skill-catalog.sh`; never a filter | Filtering the listing by tier |
 | `propose` shape | `development/plan/propose/{SKILL.md → propose.md, README.md}`, frontmatter `name`, `description`, `argument-hint`, `min-tier: standard`; body ≤ 60 lines; ends on one marked line `Recommendation (you decide): X because …`, then stops; never writes an ADR or a decision | A skill that decides, or that edits `alignment.md` |
 | Shared options doc | `shared/options-weighing.md`: diverge (≥ 3 options, one non-obvious), agree criteria in order, weigh table, `Hinges on:` line, recommendation line | Three private copies |
-| User rules, recommendation only | Candidates to make on-demand in the user's own setup: `model-ids.md` (8,503 B; read when picking a model via [pick-model](../../../shared/pick-model.md)), `delegate-work.md` + `pick-model.md` (8,344 B together; load when spawning), `avoid-commands.md` (3,409 B). Together 20,256 B ≈ 5.1k tokens, with a `paths:` frontmatter or a pointer line. This plan does not edit them | Editing the user's files |
+| User rules, recommendation only | Candidates to make on-demand in the user's own setup: `model-ids.md` (8,503 B; read when picking a model via [pick-model](../../../../shared/pick-model.md)), `delegate-work.md` + `pick-model.md` (8,344 B together; load when spawning), `avoid-commands.md` (3,409 B). Together 20,256 B ≈ 5.1k tokens, with a `paths:` frontmatter or a pointer line. This plan does not edit them | Editing the user's files |
 
 ## Slices
 

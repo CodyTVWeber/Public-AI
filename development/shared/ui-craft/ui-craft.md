@@ -10,6 +10,7 @@ How the screen looks and moves. The path is [ui-interaction](../ui-interaction/u
 
 ## Before drawing
 
+- **Load nearest [ui-config](../ui-config/ui-config.md)** (`.ai/ui/config.json`): app vibe, tokens, chrome, avoid. App file overrides repo root
 - **Resolve brand and design system first** ([ui-lists](../ui/references/ui-lists.md)): look from branding, build from design systems, first entry that answers wins, note `source: <name>`. Then read the project's components, type, color, space, radius, shadow, and motion. Compose from them
 - Match two or three pieces on nearby screens
 - A block in two places becomes a shared primitive. Pass the record. Use slots for chrome
@@ -35,6 +36,15 @@ How the screen looks and moves. The path is [ui-interaction](../ui-interaction/u
 
 - System stack, offline-first, zero font CDN. Display tracking `-0.02em`. `text-wrap: balance` / `pretty`. `tabular-nums` on numbers
 - Optical icon alignment; icons sit with the text, not the geometric center
+
+## Offline / PWA assets
+
+Offline-capable web or PWA apps:
+
+- Precache the core shell on service worker `install`
+- On `activate`, run a resumable batched background download of every app asset and PNG
+- Serve images cache-first
+- Skip `loading="lazy"` on visible journey or primary art so transitions feel like an installed native app
 
 ## Color
 
@@ -72,6 +82,8 @@ The resolved branding entry, then project tokens, win. With none, use this budge
 | reduced motion | durations collapse to a near-instant single pass | ignoring `prefers-reduced-motion` |
 
 Meaning stays clear with motion off. Animate `transform` and `opacity` only.
+
+Motion critic: [ui_motion-critic](../ui/references/ui_motion-critic.md). Peak-end / journey / warmth: [ui-lovability](../ui-lovability/ui-lovability.md).
 
 ## When the look is a guess
 

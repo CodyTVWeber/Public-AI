@@ -5,7 +5,7 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 new_tmp
 
 count_rule() {
-  "$CQ" --all-lines "$TMPROOT/$1" 2>/dev/null | jq -r --arg r "$2" '[.findings[] | select(.rule == $r)] | length'
+  cq_json "$1" | jq -r --arg r "$2" '[.findings[] | select(.rule == $r)] | length'
 }
 
 fx order.ts <<'FIX'

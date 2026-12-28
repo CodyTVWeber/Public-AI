@@ -3,6 +3,7 @@ set -uo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$here/cc-lib.sh"
 new_tmp
+export NODE_COMPILE_CACHE="${NODE_COMPILE_CACHE:-/tmp/public-ai-node-compile-cache}"
 
 repo="$TMPROOT/repo"
 new_repo "$repo"
@@ -143,4 +144,9 @@ new_repo "$empty"
 printf 'export function g(a, b, c, d) {\n  return a;\n}\n' > "$empty/g.ts"
 git -C "$empty" add -- g.ts
 (cd "$empty" && "$CQ" --staged >/dev/null 2>&1); assert_rc "unborn HEAD staged check works" 1 $?
+
+out="$(run --all-lines 2>/dev/null)"; rc=$?
+assert_rc "all-lines alone audits every tracked file" 1 $rc
+assert_contains "all-lines alone names legacy" "$out" "legacy.py"
+
 finish
