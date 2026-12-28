@@ -59,16 +59,16 @@ esac
 scan_flags=()
 [ "$unparsed" -eq 1 ] && scan_flags+=(--unparsed)
 if ! tags="$(node "$here/gitscan/main.mjs" "${scan_flags[@]+"${scan_flags[@]}"}" "$command_text" 2>/dev/null)"; then
-  if printf '%s' "$command_text" | grep -Eq 'CLEAN_CODE_SKIP=|git[^|;&]*[[:space:]]push|(gh[[:space:]]+pr|glab[[:space:]]+mr)[[:space:]]+create'; then
+  if printf '%s' "$command_text" | grep -E 'CLEAN_CODE_SKIP=|git[^|;&]*[[:space:]]push|(gh[[:space:]]+pr|glab[[:space:]]+mr)[[:space:]]+create' >/dev/null; then
     tags="push"
-    printf '%s' "$command_text" | grep -Eq 'CLEAN_CODE_SKIP=[^0[:space:]]' && tags="push
+    printf '%s' "$command_text" | grep -E 'CLEAN_CODE_SKIP=[^0[:space:]]' >/dev/null && tags="push
 deny:skip"
   else
     exit 0
   fi
 fi
 
-has() { printf '%s\n' "$tags" | grep -qx -- "$1"; }
+has() { printf '%s\n' "$tags" | grep -x -- "$1" >/dev/null; }
 
 if has deny:skip; then
   ask "CLEAN_CODE_SKIP bypasses the clean-code and MR-size gates. Confirm the user wants to skip them for this command."

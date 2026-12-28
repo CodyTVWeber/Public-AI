@@ -42,10 +42,11 @@ done
 if [ -z "$repo" ]; then
   repo="$(git rev-parse --show-toplevel 2>/dev/null || true)"
 fi
+VERIFY_GATE=""
 if [ -n "$repo" ] && [ -f "$repo/.ai/verify.json" ]; then
   VERIFY_GATE="$(jq -r '.gate // empty' "$repo/.ai/verify.json")"
-  export VERIFY_GATE
 fi
+export VERIFY_GATE
 if [ "$src" = "-" ]; then
   body="$(cat)"
 elif [ -f "$src" ]; then
@@ -66,9 +67,9 @@ section() {
     on { print }
   '
 }
-has_header() { printf '%s\n' "$body" | grep -Eq "^## $1[[:space:]]*\$"; }
+has_header() { printf '%s\n' "$body" | grep -E "^## $1[[:space:]]*\$" >/dev/null; }
 
-no_behavior() { printf '%s\n' "$body" | grep -Eiq 'no behaviou?r change'; }
+no_behavior() { printf '%s\n' "$body" | grep -Ei 'no behaviou?r change' >/dev/null; }
 
 check_required_headers() {
   for h in "What changed" "Where" "Risk" "Review guide" "Build" "Proof" "Try it"; do
@@ -81,13 +82,13 @@ check_diagram() {
   has_header "Diagram" || missing+=("header: ## Diagram")
   has_header "Diagram" || return 0
   diag="$(section Diagram)"
-  printf '%s\n' "$diag" | grep -Fq '```mermaid' || missing+=("Diagram: mermaid fence required")
+  printf '%s\n' "$diag" | grep -F '```mermaid' >/dev/null || missing+=("Diagram: mermaid fence required")
 }
 
 check_where() {
   has_header "Where" || return 0
   w="$(section Where)"
-  printf '%s\n' "$w" | grep -Eq '\]\(|`[^`]*/' || missing+=("Where: link or path required")
+  printf '%s\n' "$w" | grep -E '\]\(|`[^`]*/' >/dev/null || missing+=("Where: link or path required")
 }
 
 check_proof_header() {
@@ -142,7 +143,7 @@ RUNNING_APP='localhost|127\.0\.0\.1|0\.0\.0\.0'
 
 try_needs_script() {
   section Proof | awk -F'|' 'NF>=4 && /^\|/ && !/---/ && !/claim.*kind/ {
-    gsub(/^[[:space:]]+|[[:space:]]+$/,"",$3); print tolower($3)}' | grep -Eq '^(script|curl|query|log|build)$'
+    gsub(/^[[:space:]]+|[[:space:]]+$/,"",$3); print tolower($3)}' | grep -E '^(script|curl|query|log|build)$' >/dev/null
 }
 
 try_blocks() {
@@ -191,7 +192,7 @@ check_try_script() {
     if [ "${#line[@]}" -eq 0 ]; then good=1; boot=$((boot || run || gate)); else bad+=("${line[@]}"); fi
   done <<<"$blocks"
   [ "$good" -eq 1 ] || missing+=("${bad[@]}")
-  if [ "$boot" -eq 0 ] && printf '%s\n' "$try" | grep -Eq "$RUNNING_APP"; then
+  if [ "$boot" -eq 0 ] && printf '%s\n' "$try" | grep -E "$RUNNING_APP" >/dev/null; then
     missing+=("Try it: assumes a running app (localhost URL) with no clone-and-run bootstrap; block must clone, then run try-it.sh or the declared gate")
   fi
 }
@@ -199,7 +200,7 @@ check_try_script() {
 check_try_it() {
   has_header "Try it" || return 0
   try="$(section "Try it")"
-  printf '%s\n' "$try" | grep -Eq '^[[:space:]]*1\.[[:space:]]+[^[:space:]]' || missing+=("Try it: numbered step 1.")
+  printf '%s\n' "$try" | grep -E '^[[:space:]]*1\.[[:space:]]+[^[:space:]]' >/dev/null || missing+=("Try it: numbered step 1.")
   steps="$(printf '%s\n' "$try" | grep -Ec '^[[:space:]]*[0-9]+\.' || true)"
   if [ "$steps" -gt "$TRY_STEP_CAP" ]; then
     missing+=("Try it: at most $TRY_STEP_CAP steps (got $steps)")
@@ -227,7 +228,7 @@ check_risk() {
   else
     missing+=("risk tier: Risk must start with low, medium or high")
   fi
-  section Risk | grep -Eiq 'Merge policy:[[:space:]]*`?(conservative|balanced|yolo)`?([^[:alnum:]]|$)' || \
+  section Risk | grep -Ei 'Merge policy:[[:space:]]*`?(conservative|balanced|yolo)`?([^[:alnum:]]|$)' >/dev/null || \
     missing+=("Risk: 'Merge policy: <conservative|balanced|yolo>' line")
 }
 
@@ -235,7 +236,7 @@ check_review_guide() {
   has_header "Review guide" || return 0
   guide="$(section "Review guide")"
   for label in "Size" "Start here" "Look hard" "Skim" "Not in this change" "Stack" "Decisions to check"; do
-    printf '%s\n' "$guide" | grep -Fq "**$label:**" || missing+=("Review guide label: **$label:**")
+    printf '%s\n' "$guide" | grep -F "**$label:**" >/dev/null || missing+=("Review guide label: **$label:**")
   done
 }
 
@@ -243,7 +244,7 @@ check_build() {
   has_header "Build" || return 0
   build="$(section Build)"
   for label in "Command" "CI" "Result"; do
-    printf '%s\n' "$build" | grep -Eq "^[[:space:]]*[-*][[:space:]]+$label:[[:space:]]*[^[:space:]]" || missing+=("Build label: $label:")
+    printf '%s\n' "$build" | grep -E "^[[:space:]]*[-*][[:space:]]+$label:[[:space:]]*[^[:space:]]" >/dev/null || missing+=("Build label: $label:")
   done
 }
 
@@ -252,8 +253,8 @@ check_rollback() {
   has_header "Rollback" || missing+=("header: ## Rollback (required for high tier)")
   has_header "Rollback" || return 0
   rb="$(section Rollback)"
-  printf '%s\n' "$rb" | grep -q '[^[:space:]]' || missing+=("Rollback: empty")
-  if printf '%s\n' "$rb" | grep -Fq 'this section is required'; then
+  printf '%s\n' "$rb" | grep '[^[:space:]]' >/dev/null || missing+=("Rollback: empty")
+  if printf '%s\n' "$rb" | grep -F 'this section is required' >/dev/null; then
     missing+=("Rollback: still the template text")
   fi
 }
@@ -263,13 +264,13 @@ check_placeholders() {
   while IFS= read -r ph; do
     [ -n "$ph" ] && missing+=("leftover placeholder: $ph")
   done < <(printf '%s\n' "$stripped" | { grep -Eo '`<[^`>]+>`' || true; } | sort -u)
-  if printf '%s\n' "$body" | grep -Fq 'replace with the real call'; then
+  if printf '%s\n' "$body" | grep -F 'replace with the real call' >/dev/null; then
     missing+=("leftover template sample: 'replace with the real call'")
   fi
-  if printf '%s\n' "$body" | grep -Fq 'Caller --> Changed'; then
+  if printf '%s\n' "$body" | grep -F 'Caller --> Changed' >/dev/null; then
     missing+=("leftover template sample: example diagram")
   fi
-  if printf '%s\n' "$body" | grep -Fq 'Api->>Db: example read'; then
+  if printf '%s\n' "$body" | grep -F 'Api->>Db: example read' >/dev/null; then
     missing+=("leftover template sample: example mermaid diagram")
   fi
 }
