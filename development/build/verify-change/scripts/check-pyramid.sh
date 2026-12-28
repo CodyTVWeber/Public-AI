@@ -80,7 +80,7 @@ criteria_json() {
     | jq -Rn '[inputs]'
 }
 
-skipped() { section "$1" | grep -qxF "$SKIP"; }
+skipped() { section "$1" | grep -xF "$SKIP" >/dev/null; }
 
 has_heading() {
   grep -qxF "## Verification" "$1" || grep -qxF "## Test layers" "$1"

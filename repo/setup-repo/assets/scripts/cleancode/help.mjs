@@ -28,7 +28,7 @@ Modes: FILE... | --staged | --changed [BASE] | --range BASE..HEAD | --list-rules
   --range        committed changes only, reading the text at the end ref: no working tree, no
                  untracked files; BASE..END or BASE...END (merge base), END defaults to HEAD;
                  BASE may be a tree such as the empty tree; push gates call this
-  --all-lines    treat every line of FILE... as changed (audit mode)
+  --all-lines    audit mode: every line of FILE..., or every tracked file when FILE is omitted
   --list-rules   print the rule catalog as JSON
 
 Env thresholds (defaults from rules/clean-code.md):

@@ -30,28 +30,21 @@ async function main() {
 }
 
 function parseArgs(argv) {
-  const state = { help: false, file: "", eventText: "" };
-  for (let index = 0; index < argv.length; index += 1) {
-    index = takeEmitArg(state, argv, index);
+  let state = { help: false, file: "", eventText: "" };
+  for (let index = 0; index < argv.length; ) {
+    const step = readEmitArg(argv, index);
+    state = { ...state, ...step.patch };
+    index = step.next + 1;
   }
   if (!state.help && !state.file) fail("Missing --file", EXIT_USAGE);
   return state;
 }
 
-function takeEmitArg(state, argv, index) {
+function readEmitArg(argv, index) {
   const arg = argv[index];
-  if (arg === "-h" || arg === "--help") {
-    state.help = true;
-    return index;
-  }
-  if (arg === "--file") {
-    state.file = flagValue(argv, index);
-    return index + 1;
-  }
-  if (arg === "--event") {
-    state.eventText = flagValue(argv, index);
-    return index + 1;
-  }
+  if (arg === "-h" || arg === "--help") return { next: index, patch: { help: true } };
+  if (arg === "--file") return { next: index + 1, patch: { file: flagValue(argv, index) } };
+  if (arg === "--event") return { next: index + 1, patch: { eventText: flagValue(argv, index) } };
   fail("Unexpected argument: " + arg, EXIT_USAGE);
 }
 
