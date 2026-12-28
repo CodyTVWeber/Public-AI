@@ -36,7 +36,7 @@ The request `## Testing Strategy` is the starting test input for every later sta
 Align is the human's go. The run then does every agreed deliverable (the whole `spec.md` scope, not the first slice) through its remaining phases, and merges per repo policy ([commit-and-ship](commit-and-ship.md)).
 
 - Never end a turn asking go/no-go, "review and mark ready", or "start the next deliverable"; a draft PR or finished slice is a checkpoint, not a hand-back
-- A PR/MR that goes draft → ready is announced once in the team's MR chat channel when the user's local rules name one: a two-line message (title line, link line) in that channel's standard format. Channel ids and format live in the local rule, never here
+- A PR/MR that goes draft → ready is announced where the repo's config says: [mr-notify](mr-notify.md)
 - Plan slices cover all agreed deliverables; the run ends when each is done or a stop below holds
 - Stop only for: a real blocker ([bias-to-action](bias-to-action.md#ask-only-on-a-real-blocker)), a required approval the repo or tier demands ([agent-stops](../repo/ai-risk/rules/agent-stops.md)), or an action only a human can do (meeting, access, account)
 - A client change that publishes production on merge stays unmerged while it calls a server change that is not deployed
