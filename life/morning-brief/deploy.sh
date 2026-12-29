@@ -44,8 +44,47 @@ read_sha() {
 sync_tree() {
   local src="$1" dest="$2"
   mkdir -p "$dest"
-  command -v rsync >/dev/null 2>&1 || { echo "deploy: rsync is required" >&2; exit 1; }
-  rsync -a --delete "${EXCLUDES[@]}" "$src/" "$dest/"
+  if command -v rsync >/dev/null 2>&1; then
+    rsync -a --delete "${EXCLUDES[@]}" "$src/" "$dest/"
+    return
+  fi
+  sync_tree_without_rsync "$src" "$dest"
+}
+
+sync_tree_without_rsync() {
+  local src="$1" dest="$2" keep
+  keep="$(mktemp -d)"
+  stash_runtime "$dest" "$keep"
+  find "$dest" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+  cp -a "$src"/. "$dest"/
+  restore_runtime "$keep" "$dest"
+  rm -rf "$keep"
+}
+
+stash_runtime() {
+  local dest="$1" keep="$2" item
+  for item in local_rules.json caches logs venv node_modules engine calendar.json; do
+    if [[ -e "$dest/$item" || -L "$dest/$item" ]]; then
+      mv "$dest/$item" "$keep/"
+    fi
+  done
+  shopt -s nullglob
+  for item in "$dest"/*.pdf; do
+    mv "$item" "$keep/"
+  done
+  shopt -u nullglob
+}
+
+restore_runtime() {
+  local keep="$1" dest="$2" item name
+  shopt -s nullglob
+  for item in "$keep"/* "$keep"/.[!.]* "$keep"/..?*; do
+    [[ -e "$item" || -L "$item" ]] || continue
+    name="$(basename "$item")"
+    rm -rf "$dest/$name"
+    mv "$item" "$dest/"
+  done
+  shopt -u nullglob
 }
 
 sha="$(read_sha "$pin")"

@@ -1,7 +1,8 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync, rmSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync, rmSync } from "node:fs";
+
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -96,6 +97,42 @@ describe("deploy.sh", () => {
       const unit = readFileSync(join(xdg, "systemd/user/morning-brief.service"), "utf8");
       assert.match(unit, /WorkingDirectory=/);
       assert.doesNotMatch(unit, /\{\{/);
+    } finally {
+      rmSync(dir, { recursive: true });
+    }
+  });
+
+  test("without rsync keeps runtime calendar and pdf across deploy", () => {
+    const dir = mkdtempSync(join(tmpdir(), "dep-"));
+    const repo = join(dir, "repo");
+    mkdirSync(repo);
+    const sha = makeRepo(repo);
+    writeFileSync(join(dir, "pin"), `${sha}\n`);
+    const { bin } = spyBin(dir);
+    const hideRsync = join(dir, "hide-rsync.sh");
+    writeFileSync(hideRsync, 'command() { if [ "$1" = "-v" ] && [ "$2" = "rsync" ]; then return 1; fi; builtin command "$@"; }\n');
+    const xdg = join(dir, "xdg");
+    const env = {
+      ...process.env,
+      PATH: `${bin}:${process.env.PATH}`,
+      XDG_CONFIG_HOME: xdg,
+      BASH_ENV: hideRsync,
+    };
+    const deployDir = join(dir, "deploy");
+    const config = cfg(dir);
+    const pin = join(dir, "pin");
+    const first = spawnSync("bash", [DEPLOY, "--pin", pin, "--repo", repo, "--deploy", deployDir, "--config", config], { encoding: "utf8", env });
+    assert.equal(first.status, 0, first.stderr);
+    writeFileSync(join(deployDir, "calendar.json"), '{"title":"runtime"}\n');
+    writeFileSync(join(deployDir, "out.pdf"), "%PDF\n");
+    writeFileSync(join(deployDir, "stale.txt"), "gone\n");
+    const second = spawnSync("bash", [DEPLOY, "--pin", pin, "--repo", repo, "--deploy", deployDir, "--config", config], { encoding: "utf8", env });
+    try {
+      assert.equal(second.status, 0, second.stderr);
+      assert.equal(readFileSync(join(deployDir, "calendar.json"), "utf8"), '{"title":"runtime"}\n');
+      assert.equal(readFileSync(join(deployDir, "out.pdf"), "utf8"), "%PDF\n");
+      assert.equal(existsSync(join(deployDir, "stale.txt")), false);
+      assert.equal(readFileSync(join(deployDir, "marker.txt"), "utf8"), "v1\n");
     } finally {
       rmSync(dir, { recursive: true });
     }
