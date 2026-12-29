@@ -31,7 +31,8 @@ Read-only profile of a repo for setup-repo. Prints JSON on stdout, a short summa
   conflicts    [{id, path, detail, resolution}]
   legacy_install [string]: old-name hook scripts, features or settings from before the agent-neutral rename; rerun bootstrap.sh --upgrade
   legacy_debt  {files_over_400_lines, files_with_comment_density_high, files_scanned}
-  recommend    {profile, hooks_via, flags[{flag, reason}], questions[], notes[]}
+  recommend    {profile, hooks_via, flags[{flag, reason}], questions[], notes[],
+               pipeline_profile: docs|static-site|app, pipeline_profile_reason}
 Exit: 0 ok, 2 usage, 3 target is not a directory
 `;
 
@@ -57,11 +58,14 @@ export function buildProfile(repo, probe) {
     visibility: probe ? probeVisibility(repo.root, git.forge) : "unknown",
     legacy_debt: detectDebt(repo), legacy_install: legacyFindings(repo.root, loadRecord(repo.root)), eslint_loose: looseEslintRules(repo, linters),
     doc_text: ["AGENTS.md", "CLAUDE.md"].filter((name) => repo.has(name)).map((name) => repo.read(name)),
+    _files: repo.files, _package_text: repo.has("package.json") ? repo.read("package.json") : "",
   };
   parts.conflicts = detectConflicts(repo, parts);
   parts.recommend = recommend(parts);
   delete parts.eslint_loose;
   delete parts.doc_text;
+  delete parts._files;
+  delete parts._package_text;
   return parts;
 }
 
@@ -71,6 +75,7 @@ function summarize(profile) {
   printErr("detect-repo: " + profile.target);
   printErr("  forge " + profile.git.forge + ", stacks " + stacks + ", ci " + profile.ci.provider + ", visibility " + profile.visibility);
   printErr("  recommend " + rec.profile + " " + rec.flags.map((item) => item.flag).join(" "));
+  printErr("  pipeline_profile " + rec.pipeline_profile + " (" + rec.pipeline_profile_reason + ")");
   for (const question of rec.questions) printErr("  ask: " + question.ask);
 }
 

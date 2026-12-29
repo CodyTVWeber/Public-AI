@@ -35,7 +35,7 @@ Scripted loop (`watch-loop.sh`) over one PR/MR or a stack, pre-merge only: the w
 
 ## Quality gate
 
-Resolve the repo with `development/build/verify-change/scripts/verify-change_resolve.sh`. `quality_gate` picks the source:
+Resolve the repo with `development/build/verify-change/scripts/verify-change_resolve.sh` (also emits `profile`, `default_chain`, `ui_verify`). Skip this skill when `default_chain` omits `watch`. `quality_gate` picks the source:
 
 | `ci` | Source |
 | --- | --- |
