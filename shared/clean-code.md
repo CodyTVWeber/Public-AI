@@ -12,7 +12,7 @@ Project rules may extend this; this is the floor.
 1. No added comments ([ban-comments.md](ban-comments.md)); moved code carries fewer than before
 2. File ≤ ~200 lines (hard stop ~400); one responsibility; extract before growing
 3. Function body ≤ the `CC_FUNC_SIZE` warn cap (default `b`: ~20 lines of logic)
-4. Params: 0-1 ideal, 2 ok, 3 painful, 4+ → options object or split
+4. Params: 0-1 ideal, 2 ok, 3 painful, 4+ → options object or split. Component props are params: past 4, group related ones or split
 5. Nesting ≤ 2-3; early return / guard clause over pyramids. No nested ternaries: a named function with early returns
 6. Public/entry points on top, private helpers below; callers above callees. Definitions sit below their usages: a companion object, constants, and test helper functions go at the bottom of the class or file. A helper or extension with one caller is private and sits beside that caller, never in a separate public file
 7. Non-trivial try/catch and log-and-throw branches live in named functions
@@ -56,6 +56,7 @@ Non-trivial `try`/`catch`, or log-then-throw / log-then-fall-back, lives in a na
 
 - Default: do not edit arguments. `const next = withTotals(order)`, not `order.total = …`
 - Mutation OK for setters and builders; function name must read "writes into this argument"
+- Never pass down data a shared query or store hook already provides; the consumer reads it
 
 ## Docs describe the present
 

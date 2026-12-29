@@ -37,6 +37,15 @@ function splitTopLevel(text) {
   return parts.map((part) => part.trim()).filter(Boolean);
 }
 
+function closingIndex(text) {
+  let depth = 0;
+  for (let index = 0; index < text.length; index++) {
+    depth += bracketDelta(text, index);
+    if (depth === 0) return index;
+  }
+  return text.length;
+}
+
 function plainSymbol(text, index) {
   const following = index + 1 < text.length ? text[index + 1] : " ";
   const previous = index ? text[index - 1] : " ";
@@ -73,6 +82,11 @@ function parseParam(raw, lang) {
   }
   const idents = head.slice(0, colon).match(IDENT) || [];
   return makeParam({ name: idents.length ? idents[idents.length - 1] : "", typeText: head.slice(colon + 1).trim(), defaultText, raw: text });
+}
+
+export function destructuredKeys(param) {
+  if (!param.raw.startsWith("{")) return [];
+  return splitTopLevel(param.raw.slice(1, closingIndex(param.raw))).filter((key) => !key.startsWith("..."));
 }
 
 export function extractParams(inner, lang) {

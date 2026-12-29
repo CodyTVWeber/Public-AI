@@ -1,6 +1,6 @@
 import { makeFinding } from "./catalog.mjs";
 import { ERROR, WARN } from "./model.mjs";
-import { isBoolFlag } from "./params.mjs";
+import { destructuredKeys, isBoolFlag } from "./params.mjs";
 import { mutationFindings } from "./rules_mutation.mjs";
 import { guardFindings } from "./rules_guard.mjs";
 import { tryFindings } from "./rules_try.mjs";
@@ -26,6 +26,18 @@ function paramFindings(ctx, func) {
   return [makeFinding([ctx.src.path, func.start], ["param-count", severity], message)];
 }
 
+function propFindings(ctx, func) {
+  if (!isComponent(ctx, func)) return [];
+  const count = destructuredKeys(func.params[0]).length;
+  if (count <= ctx.limits.paramsError) return [];
+  const message = `${func.name}() takes ${count} props`;
+  return [makeFinding([ctx.src.path, func.start], ["param-count", WARN], message)];
+}
+
+function isComponent(ctx, func) {
+  return COMPONENT_FILE.test(ctx.src.path) && COMPONENT_NAME.test(func.name) && func.params.length === 1;
+}
+
 function nestingFindings(ctx, func) {
   const severity = grade(func.maxDepth, ctx.limits.nestError, ctx.limits.nestWarn);
   if (severity === null) return [];
@@ -41,7 +53,7 @@ function flagFindings(ctx, func) {
 }
 
 const CHECKS = [
-  lengthFindings, paramFindings, nestingFindings, flagFindings, mutationFindings, tryFindings, guardFindings,
+  lengthFindings, paramFindings, propFindings, nestingFindings, flagFindings, mutationFindings, tryFindings, guardFindings,
 ];
 
 export function checkFunctions(ctx) {
@@ -52,3 +64,6 @@ export function checkFunctions(ctx) {
   }
   return findings;
 }
+
+const COMPONENT_FILE = /\.[jt]sx$/;
+const COMPONENT_NAME = /^[A-Z][a-z]/;
