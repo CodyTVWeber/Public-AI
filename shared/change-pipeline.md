@@ -31,6 +31,21 @@ The request `## Testing Strategy` is the starting test input for every later sta
 - A method skill (`speed-up`, `tdd`, `easy-to-change`) works inside the run. It does not replace the run
 - Each station is its own skill. A chain names an intended flow and adds no steps. Any subset or order of those skills is valid.
 
+## Learn from significant events
+
+Any station can raise one. The same turn, propose learnings with [learn](../repo/learn/SKILL.md); the run keeps going.
+
+| Event | Example |
+|---|---|
+| Human makes a significant decision | Picks against the recommendation; adds or changes a requirement |
+| Human makes a significant change | Rewrites or reverts the agent's work |
+| A later station catches an earlier miss | Review finds what implement passed; watch finds what review passed |
+| A station fails | Pipeline, deploy, or monitor verdict |
+
+- Propose: what happened, root cause, generic rule, destination. No person, employer, or product names
+- Apply only what the human picks, per learn's safety tiers. No pick yet → nothing is written
+- Correction, disagreement, frustration, rework: [frustration-fix-agent](frustration-fix-agent.md) still applies at once
+
 ## After `Aligned: yes`
 
 Align is the human's go. The run then does every agreed deliverable (the whole `spec.md` scope, not the first slice) through its remaining phases, and merges per repo policy ([commit-and-ship](commit-and-ship.md)).
