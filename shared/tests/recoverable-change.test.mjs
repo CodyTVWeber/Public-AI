@@ -75,11 +75,6 @@ test("AC-7 dark-endpoint records open questions without deciding", () => {
 });
 
 test("AC-10 copies stay in sync and AGENTS.md is not grown", () => {
-  assert.ok(existsSync(join(ROOT, "repo/setup-repo/assets/rules/recoverable-change.md")));
-  assert.equal(
-    read("shared/recoverable-change.md"),
-    read("repo/setup-repo/assets/rules/recoverable-change.md"),
-  );
   const copies = spawnSync("bash", [join(ROOT, "repo/setup-repo/scripts/check-copies.sh")], {
     cwd: ROOT,
     encoding: "utf8",

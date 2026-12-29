@@ -153,8 +153,35 @@ run "$wl" 7 --once --exit-on pipeline-terminal --reset
 check "flag with once exits on terminal" '["exit"]' "$(events '[.[].event]')"
 run "$wl" 7 --exit-on bogus
 check "unknown exit-on value exit" 2 "$rc"
+run "$wl" 7 --exit-on pipeline-terminal,bogus
+check "unknown value in an exit-on list exit" 2 "$rc"
 run "$wl" 7 --exit-on
 check "exit-on without value exit" 2 "$rc"
+
+watch_comments() {
+  run "$wl" 7 --exit-on human-comment --min 1 --max-running 1 --max-idle 1 --max-time 2 "$@"
+}
+set_pipeline running
+write_threads "$(thread d1 "$(note 1)")"
+rm -rf "$PIR_WATCH_DIR"
+watch_comments --reset
+check "open human thread wakes the host" '"human_comment"' "$(events '.[-1].reason')"
+check "human comment exit names the thread" '["d1"]' "$(events '.[-1].notes | map(.id)')"
+watch_comments
+check "restart without reset ignores a seen thread" '"max_time"' "$(events '.[-1].reason')"
+write_threads "$(thread d1 "$(note 1)")" "$(thread d2 "$(note 2)")"
+watch_comments
+check "restart without reset wakes on a new thread" '["d2"]' "$(events '.[-1].notes | map(.id)')"
+ours=$(note 3 | jq -c '.body = "🤖 _Posted by Helper (AI)_ done"')
+write_threads "$(thread d3 "$ours")"
+watch_comments
+check "our own note does not wake the host" '"max_time"' "$(events '.[-1].reason')"
+set_pipeline success
+write_threads "$(thread d4 "$(note 4)")"
+run "$wl" 7 --exit-on pipeline-terminal,human-comment --min 1 --max-running 1 --max-idle 1 --max-time 2
+check "a human comment is reported before the pipeline end" '"human_comment"' "$(events '.[-1].reason')"
+run "$wl" 7 --exit-on pipeline-terminal --exit-on human-comment --min 1 --max-running 1 --max-idle 1 --max-time 2
+check "repeated exit-on keeps both events" '"pipeline_terminal"' "$(events '.[-1].reason')"
 write_mr opened
 write_threads "$(thread d1 "$(note 1)")"
 

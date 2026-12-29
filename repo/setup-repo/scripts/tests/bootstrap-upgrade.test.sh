@@ -5,22 +5,20 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 new_tmp
 unset PUBLIC_AI_DIR
 
-tool="$TMPROOT/tool"; mkdir -p "$tool"
-cp -R "$here/../.." "$tool/setup-repo"
-rm -rf "$tool/setup-repo/scripts/tests"
+tool="$TMPROOT/tool"; make_tool_pack "$tool"
 git -C "$tool" init -q; git -C "$tool" config user.name t; git -C "$tool" config user.email t.example
 git -C "$tool" add -- .; git -C "$tool" commit -qm tool
 sha="$(git -C "$tool" rev-parse HEAD)"
-BS="$tool/setup-repo/scripts/bootstrap.sh"; VR="$tool/setup-repo/scripts/verify-repo.sh"
-rules="$tool/setup-repo/assets/rules"
+BS="$tool/repo/setup-repo/scripts/bootstrap.sh"; VR="$tool/repo/setup-repo/scripts/verify-repo.sh"
+rules="$tool/shared"
 drift_of() { jq -r --arg p "$2" '[.drift[] | select(.path == $p) | .status] | join(",")' <<<"$1"; }
 hash_of() { shasum -a 256 "$1" | cut -d' ' -f1; }
 apply() { apply_skills_none "$@"; }
 use_tool() {
   cp -R "$TMPROOT/tool" "$TMPROOT/tool-$1"
   tool="$TMPROOT/tool-$1"
-  BS="$tool/setup-repo/scripts/bootstrap.sh"; VR="$tool/setup-repo/scripts/verify-repo.sh"
-  rules="$tool/setup-repo/assets/rules"
+  BS="$tool/repo/setup-repo/scripts/bootstrap.sh"; VR="$tool/repo/setup-repo/scripts/verify-repo.sh"
+  rules="$tool/shared"
 }
 
 tpl="$TMPROOT/tpl-target"; go_bare "$tpl"; apply "$tpl" >/dev/null
@@ -37,6 +35,19 @@ assert_eq "no drift" "[]" "$(jq -c .drift <<<"$json")"
 assert_eq "drift check passes" "pass" "$(status_of "$json" drift)"
 }
 par fresh g_fresh
+
+g_retired_copy() {
+use_tool retired
+a="$TMPROOT/retired"; cp -R "$TMPROOT/tpl-target" "$a"
+record="$a/.ai/guardrails.json"
+jq '.files[".ai/rules/clean-code.md"].source = "assets/rules/clean-code.md"
+  | .files[".ai/rules/ban-comments.md"].source = "repo/setup-repo/assets/rules/ban-comments.md"' "$record" > "$record.new"
+mv "$record.new" "$record"
+assert_eq "record from the retired copy folder has no drift" "[]" "$(jq -c .drift <<<"$("$VR" "$a" 2>/dev/null)")"
+printf 'upstream change\n' >> "$rules/clean-code.md"
+assert_eq "retired source follows the shared rule" "changed-upstream" "$(drift_of "$("$VR" "$a" 2>/dev/null)" .ai/rules/clean-code.md)"
+}
+par retired g_retired_copy
 
 g_drift() {
 use_tool drift
@@ -89,7 +100,7 @@ par chain g_chain
 g_mrsize() {
 use_tool mrsize
 a="$TMPROOT/mrsize"; cp -R "$TMPROOT/tpl-target" "$a"
-printf 'second upstream change\n' >> "$tool/setup-repo/assets/scripts/check-mr-size.sh"
+printf 'second upstream change\n' >> "$tool/repo/setup-repo/assets/scripts/check-mr-size.sh"
 printf 'edit\n' >> "$a/scripts/clean-code/check-mr-size.sh"
 json="$("$VR" "$a" 2>/dev/null)"
 assert_eq "local edit wins over upstream change" "modified-locally" "$(drift_of "$json" scripts/clean-code/check-mr-size.sh)"
@@ -113,9 +124,9 @@ par local g_local
 
 g_nogit() {
 use_tool nogit
-n="$TMPROOT/nogit"; mkdir -p "$n/setup-repo"; cp -R "$tool/setup-repo/." "$n/setup-repo/"
+n="$TMPROOT/nogit"; mkdir -p "$n"; cp -R "$tool/repo" "$tool/shared" "$n/"
 c="$TMPROOT/unknown"; go_bare "$c"
-"$n/setup-repo/scripts/bootstrap.sh" "$c" --apply --yes --skills none >/dev/null 2>&1
+"$n/repo/setup-repo/scripts/bootstrap.sh" "$c" --apply --yes --skills none >/dev/null 2>&1
 assert_eq "no source commit records unknown" "unknown" "$(jq -r .source_sha "$c/.ai/guardrails.json")"
 }
 par nogit g_nogit
@@ -127,7 +138,7 @@ mkdir -p "$pub/repo/ai-risk" "$pub/repo/guard/adapters/claude" "$pub/repo/setup-
 cp "$real/repo/check-privacy.sh" "$real/repo/lib-privacy.sh" "$real/repo/install-hooks.sh" "$pub/repo/"
 cp "$real/repo/guard/git-approval-guard.sh" "$real/repo/guard/research-ref.sh" "$pub/repo/guard/"
 cp "$real/repo/guard/adapters/claude/git-approval-guard.sh" "$real/repo/guard/adapters/claude/research-ref.sh" "$pub/repo/guard/adapters/claude/"
-w="$pub/repo/setup-repo"; cp -R "$tool/setup-repo/." "$w/"
+w="$pub/repo/setup-repo"; cp -R "$tool/repo/setup-repo/." "$w/"; cp -R "$tool/shared" "$pub/shared"
 mv "$w/scripts/install.sh" "$w/scripts/install.real"
 printf '#!/usr/bin/env bash\nprintf "%%s\\n" "$*" >> "%s/install.log"\nexec "$(dirname "$0")/install.real" "$@"\n' "$TMPROOT" > "$w/scripts/install.sh"
 chmod +x "$w/scripts/install.sh"
@@ -147,7 +158,7 @@ g_removed() {
 use_tool removed
 r="$TMPROOT/removed"; go_bare "$r"
 apply "$r" >/dev/null
-rm "$rules/research-latest-main.md"
+rm "$tool/repo/guard/research-latest-main.md"
 json="$("$VR" "$r" 2>/dev/null)"
 assert_eq "source file deleted upstream is reported" "removed-upstream" "$(drift_of "$json" .ai/rules/research-latest-main.md)"
 assert_eq "removed-upstream warns, never fails" "warn" "$(status_of "$json" drift)"
@@ -161,7 +172,7 @@ g_norecord() {
 use_tool norecord
 git -C "$tool" add -- . && git -C "$tool" commit -qm baseline >/dev/null 2>&1
 s="$TMPROOT/no-record"; go_bare "$s"
-"$tool/setup-repo/scripts/install.sh" "$s" --no-githooks >/dev/null 2>&1
+"$tool/repo/setup-repo/scripts/install.sh" "$s" --no-githooks >/dev/null 2>&1
 printf 'stale upstream change\n' >> "$rules/clean-code.md"
 printf 'stale upstream change\n' >> "$rules/ban-comments.md"
 git -C "$tool" add -- . && git -C "$tool" commit -qm upstream

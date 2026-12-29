@@ -13,7 +13,7 @@ Project rules may extend this; this is the floor.
 2. File ≤ ~200 lines (hard stop ~400); one responsibility; extract before growing
 3. Function body ≤ the `CC_FUNC_SIZE` warn cap (default `b`: ~20 lines of logic)
 4. Params: 0-1 ideal, 2 ok, 3 painful, 4+ → options object or split
-5. Nesting ≤ 2-3; early return / guard clause over pyramids
+5. Nesting ≤ 2-3; early return / guard clause over pyramids. No nested ternaries: a named function with early returns
 6. Public/entry points on top, private helpers below; callers above callees. Definitions sit below their usages: a companion object, constants, and test helper functions go at the bottom of the class or file. A helper or extension with one caller is private and sits beside that caller, never in a separate public file
 7. Non-trivial try/catch and log-and-throw branches live in named functions
 8. Magic numbers → named constants (numbers, not UI copy: item 16)
@@ -88,7 +88,7 @@ Generated code, type barrels, pure data tables, migrations, large fixtures. No m
 - Item 19 is `mutable-global` (warn). The cell rule is [easy-to-change.md](easy-to-change.md)
 - Item 20 is `dead-code_scan.sh` plus language tools in [dead-code.md](dead-code.md). AI judges dynamic loads, live URLs, and stale env keys
 - A body that is one `if` with no `else`, once the function reaches 8 logic lines, is `guard-clause` (warn)
-- Judgment stays with review: item 11 (one definition per rule), 12 (names match docs), 14 and 18 below the script threshold, 17 (which reason, which second site). Item 13 is `lint-docs.sh`. Item 17 also loads the `easy-to-change` skill
+- Judgment stays with review: item 5's nested-ternary rule, item 11 (one definition per rule), 12 (names match docs), 14 and 18 below the script threshold, 17 (which reason, which second site). Item 13 is `lint-docs.sh`. Item 17 also loads the `easy-to-change` skill
 - Function length profiles (`CC_FUNC_SIZE` or repo-root `.func-size` line `size: a|b|c`; default `b`). `CC_FUNC_WARN` / `CC_FUNC_ERROR` override the pair
 
 | Profile | Warn | Error |

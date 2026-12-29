@@ -59,7 +59,7 @@ Canonical, repo-independent rules. Copy into any project's `.ai/rules/`, or boot
 
 `conversation/` holds [examples.md](conversation/examples.md), [teaching-mode.md](conversation/teaching-mode.md), [external-system-writes.md](conversation/external-system-writes.md), [people.md](conversation/people.md), [vernacular.md](conversation/vernacular.md) — same enforcement: agent judgment.
 
-`repo/setup-repo/assets/rules/` mirrors top-level rules and `shared/conversation/` for installation. `repo/setup-repo/scripts/check-copies.sh` fails on drift (pairs listed in `repo/setup-repo/scripts/copies.list`); `--fix` copies here → there.
+`repo/setup-repo/scripts/install.sh` installs these rules and `shared/conversation/` straight from here; there is no second copy.
 - [avoid-approval-commands](avoid-approval-commands.md) — commands and names that prompt; use the alternative
 - [density](density.md) — thinking, AI files, replies: fewest tokens that still pick the action
 - [commit-and-ship](commit-and-ship.md) — commit, push, MR by default; merge in low-risk repos

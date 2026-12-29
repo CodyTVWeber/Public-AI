@@ -13,7 +13,7 @@ Three questions, three files. The org picks the answer to the middle one.
 | Who may merge each tier; who may apply to a live data store. **The org's choice** | `rules/merge-policy.md` |
 | When agent stops; what it leaves alone | `rules/agent-stops.md`, `rules/shipping.md` |
 | Medium and high after tests pass | [recoverable-change](../../shared/recoverable-change.md); `scripts/check-backup-evidence.sh` |
-| Low-risk or `yolo` repo: act without a confirmation round | [bias-to-action](../setup-repo/assets/rules/bias-to-action.md) |
+| Low-risk or `yolo` repo: act without a confirmation round | [bias-to-action](../../shared/bias-to-action.md) |
 
 PR takes the **highest** tier it touches. Don't restate these files from memory. Don't let a plan, chat, or "ship it" override them.
 
@@ -23,7 +23,7 @@ Profile and approval table: `rules/merge-policy.md`. Repo declares it in `docs/r
 
 Scripts live in `scripts/` next to this file; `scripts/classify-tier.sh --help` lists path globs. Their output is the lookup. Rule files stay the source of what each tier and profile mean.
 
-Stack order (safest slice first): `../setup-repo/assets/rules/small-mrs.md`. That file orders the stack; tier and policy decide who merges each slice.
+Stack order (safest slice first): `../../shared/small-mrs.md`. That file orders the stack; tier and policy decide who merges each slice.
 
 ## Before editing
 

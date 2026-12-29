@@ -27,6 +27,9 @@ USAGE
 
 SKILL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 ASSETS="$SKILL_DIR/assets"
+PACK_DIR="$(cd "$SKILL_DIR/../.." && pwd -P)"
+RULES_SOURCE="$PACK_DIR/shared"
+[ -d "$RULES_SOURCE" ] || RULES_SOURCE="$PACK_DIR/rules"
 SETTINGS_MERGE="$SKILL_DIR/scripts/lib/setuplib/settings_merge.mjs"
 DEFAULT_GROUPS="guard,docs-lint,analyzer,stop,post-git"
 
@@ -100,11 +103,18 @@ copy_dir() {
   return 0
 }
 
+install_rules() {
+  local f guard="$PACK_DIR/repo/guard/research-latest-main.md"
+  [ -d "$RULES_SOURCE" ] || { echo "no rules source: run from a full pack checkout (shared/ or rules/)" >&2; exit 2; }
+  for f in "$RULES_SOURCE"/*.md; do
+    [ "$(basename "$f")" = README.md ] || copy_file "$f" "$target/.ai/rules/$(basename "$f")"
+  done
+  copy_dir "$RULES_SOURCE/conversation" "$target/.ai/rules/conversation" '*.md'
+  [ ! -f "$guard" ] || copy_file "$guard" "$target/.ai/rules/research-latest-main.md"
+}
+
 install_files() {
-  if [ "$rules" -eq 1 ]; then
-    copy_dir "$ASSETS/rules" "$target/.ai/rules" '*.md'
-    copy_dir "$ASSETS/rules/conversation" "$target/.ai/rules/conversation" '*.md'
-  fi
+  [ "$rules" -ne 1 ] || install_rules
   copy_dir "$ASSETS/scripts" "$target/scripts/clean-code" '*.sh'
   copy_dir "$ASSETS/scripts/cleancode" "$target/scripts/clean-code/cleancode" '*.mjs'
   copy_dir "$ASSETS/scripts/cleancode/adapters/claude" "$target/scripts/clean-code/cleancode/adapters/claude" '*.mjs'

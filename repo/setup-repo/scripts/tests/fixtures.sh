@@ -45,6 +45,16 @@ python_precommit_github() {
   commit_all "$1"
 }
 
+make_tool_pack() {
+  local setup
+  setup="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
+  mkdir -p "$1/repo/guard"
+  cp -R "$setup" "$1/repo/setup-repo"
+  rm -rf "$1/repo/setup-repo/scripts/tests"
+  cp -R "$setup/../../shared" "$1/shared"
+  cp "$setup/../guard/research-latest-main.md" "$1/repo/guard/"
+}
+
 go_bare() {
   new_fixture "$1"
   printf 'module example.test/demo\n' > "$1/go.mod"

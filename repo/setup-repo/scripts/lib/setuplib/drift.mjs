@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import { currentSource } from "./sources.mjs";
 import { STALE_COPY } from "./stale.mjs";
 
 export const CHANGED_UPSTREAM = "changed-upstream";
@@ -20,7 +21,7 @@ function entryStatus(places, file, entry) {
   const [root, sourceBase] = places;
   const installed = fileHash(path.join(root, file));
   if (installed === null) return MISSING;
-  const upstream = fileHash(path.join(sourceBase, entry.source));
+  const upstream = fileHash(currentSource(sourceBase, entry.source));
   if (installed === upstream) return null;
   if (installed !== entry.hash) return MODIFIED_LOCALLY;
   return upstream !== null ? CHANGED_UPSTREAM : REMOVED_UPSTREAM;
