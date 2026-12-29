@@ -9,7 +9,7 @@ Inherits [business-capability-structure](business-capability-structure.md): spok
 | `understand` | explain (`explain-code`, `explain-steps`, `flow-diagram`), search, track |
 | `writing` | outbound text, recorded speech |
 | `life` | personal planning, household |
-| `engineering` | design and debugging method; `outcome-billing`: price before the contract; `intern-train`: four intern steps; `dead-code`: unreachable, unused, dangling, test-only prod, unused deps |
+| `engineering` | design and debugging method; `outcome-billing`: price before the contract; `work-telemetry`: append-only actuals for dual-cost rollups; `intern-train`: four intern steps; `dead-code`: unreachable, unused, dangling, test-only prod, unused deps |
 | `experimental` | in development; not linked by `--skills all` |
 
 - `request` cleans messy intake into one request, then `align`. `plan` holds `align` → `write-plan`. No request → `request` creates one; align's first move does the same
@@ -22,7 +22,7 @@ Inherits [business-capability-structure](business-capability-structure.md): spok
 - File names start with the full skill name: [file-naming](file-naming.md)
 - Each group folder has a `README.md`: one line per child; `start-here` stays at the top (router, not a domain)
 - `development/shared/success`: shared predicate; callers are `build/verify-change` and `ship/monitor`
-- `development/shared/{ui,ui-craft,ui-interaction}`: UI bars; callers are `plan/ui-design`, `build/implement`, and `review/review-ui`. `plan/ui-design` owns design decisions; `discover` and `align` call it, `write-plan` and `implement` fall back to `ui-design quick`
+- `development/shared/{ui,ui-craft,ui-interaction,ui-config,ui-lovability}`: UI bars + per-app config + composable lovability critics (`critics` opt-in); callers are `plan/ui-design`, `build/implement`, `build/verify-ui`, and `review/review-ui`. `plan/ui-design` owns design decisions; `discover` and `align` call it, `write-plan` and `implement` fall back to `ui-design quick`
 - Lift candidate: `chains/plan-implement-review/scripts` (used by `plan`, `build`, `ship`)
 - Moves are their own commit; `shared/check-links.sh` must pass after
 - Enforced by: review; `check-links.sh`, `check-skill-catalog.sh`

@@ -91,6 +91,23 @@ Use obviously-fake versions in examples. Real ones — even as illustrations —
 General concepts, patterns, and language features are safe. Version numbers, lockfiles, dependency
 manifests, and build files copied from a work project are not.
 
+### Lessons from work: describe the step, not the stack
+
+A rule learned on a work task leaks the setup through clues, with no name in sight: exact flags,
+plugin or property names, env var names, CLI invocations, config keys, and the combination of tools
+they imply. Examples in this repo name the kind of clue, never a real one.
+
+| Not committable | Commit instead |
+|---|---|
+| the exact flags that skip tests | "the build tool's own skip options" |
+| the env var a CLI reads for its region | "the script sets the region and profile itself" |
+| a work task's exact command line | the behavior it achieves |
+
+Before committing a rule drawn from work: reread it as a stranger and ask what stack it implies.
+
+`check-privacy.sh` blocks the common kinds (test or coverage skip flags, coverage tool names, cloud
+provider env vars). It cannot catch a tool combination described in prose: that part stays review.
+
 ## Sanitization conventions
 
 | Sensitive value | Replacement |

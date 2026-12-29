@@ -40,7 +40,7 @@ export function setTotal(order: Order) {
   order.total = 9;
 }
 FIX
-assert_eq "property assignment and compound assignment found" "2" "$("$CQ" --all-lines "$TMPROOT/mutate.ts" 2>/dev/null | jq '[.findings[] | select(.rule == "param-mutation")] | length')"
+assert_eq "property assignment and compound assignment found" "2" "$(cq_json mutate.ts | jq '[.findings[] | select(.rule == "param-mutation")] | length')"
 
 fx idiom.ts <<'FIX'
 export function handler(req: Request, res: Response) {
@@ -54,7 +54,7 @@ export function attach(ref: Ref, ctx: Ctx) {
 }
 FIX
 assert_eq "framework idioms are warnings" "warn" "$(severity_of idiom.ts param-mutation)"
-assert_eq "four idiom mutations reported" "4" "$("$CQ" --all-lines "$TMPROOT/idiom.ts" 2>/dev/null | jq '[.findings[] | select(.rule == "param-mutation")] | length')"
+assert_eq "four idiom mutations reported" "4" "$(cq_json idiom.ts | jq '[.findings[] | select(.rule == "param-mutation")] | length')"
 
 fx plainref.ts <<'FIX'
 export function relabel(ref: Ref) {
@@ -67,7 +67,7 @@ export function stamp(order: Order) {
 }
 FIX
 assert_eq "non-idiom mutation stays an error" "error" "$(severity_of plainref.ts param-mutation)"
-assert_eq "only .current is the ref idiom" "2" "$("$CQ" --all-lines "$TMPROOT/plainref.ts" 2>/dev/null | jq '[.findings[] | select(.rule == "param-mutation" and .severity == "error")] | length')"
+assert_eq "only .current is the ref idiom" "2" "$(cq_json plainref.ts | jq '[.findings[] | select(.rule == "param-mutation" and .severity == "error")] | length')"
 
 fx pure.ts <<'FIX'
 export function total(order: Order) {
@@ -103,7 +103,7 @@ export function limit(x: number) {
 }
 FIX
 expect_rule "magic number" magic.ts magic-number
-assert_eq "only the bare literal is flagged" "1" "$("$CQ" --all-lines "$TMPROOT/magic.ts" 2>/dev/null | jq '[.findings[] | select(.rule == "magic-number")] | length')"
+assert_eq "only the bare literal is flagged" "1" "$(cq_json magic.ts | jq '[.findings[] | select(.rule == "magic-number")] | length')"
 
 fx tests/magic.test.ts <<'FIX'
 export function limit(x: number) {

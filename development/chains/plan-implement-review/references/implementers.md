@@ -60,10 +60,17 @@ Data: [implementer-profiles.psv](implementer-profiles.psv), read by `scripts/run
 
 ## Selection
 
-1. User set `implementer=<tier or id>` → use it; error if CLI or model missing
-2. Else tier and effort from [pick-model](../../../../shared/pick-model.md), mapped through the orchestrator host's adapter row; unknown host → first installed script profile for the tier
+1. User set `implementer=<tier or id>` → use it; error if CLI or model missing. An explicit profile id skips eco adjust
+2. Else tier and effort from [pick-model](../../../../shared/pick-model.md) (including [Eco mode](../../../../shared/pick-model.md#eco-mode)), mapped through the orchestrator host's adapter row; unknown host → first installed script profile for the tier
 3. Prefer background agent; script only as fallback
 4. Implementer is a separate agent or process from the orchestrator (isolation, resume)
+
+Eco modes via `AI_MODEL_MODE` or `.ai/model-mode` (`shared/resolve-model-tier.sh` before profile pick):
+
+- `eco-model` / `eco`: tier `smart`/`strong` → `standard`, `standard` → `fast`, `fast`/`cheap` → `fast`
+- `eco-effort`: tier unchanged; when the effective tier is `fast`, pick `fast-low`
+- `eco-full`: both (e.g. `standard` → `fast-low`)
+- Profile ids are unchanged
 
 ## Effort and context
 

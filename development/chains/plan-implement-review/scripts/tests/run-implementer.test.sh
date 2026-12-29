@@ -7,6 +7,7 @@ tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 pass=0
 fail=0
+unset AI_MODEL_MODE
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/eq.sh"
 
 tools="$tmp/tools"
@@ -128,6 +129,24 @@ out="$(withcli launch "$tmp/pir-tier-standard" "$tmp/prompt.md" standard 2>/dev/
 eq "tier standard profile" "$(jq -r .profile <<<"$out")" claude-sonnet
 out="$(onecli launch "$tmp/pir-tier-smart" "$tmp/prompt.md" smart 2>/dev/null)"
 eq "tier smart falls to installed CLI" "$(jq -r .profile <<<"$out")" claude-opus
+out="$(AI_MODEL_MODE=eco withcli launch "$tmp/pir-eco-smart" "$tmp/prompt.md" smart 2>/dev/null)"
+eq "eco alias smart steps to standard" "$(jq -r .profile <<<"$out")" claude-sonnet
+out="$(AI_MODEL_MODE=eco-model withcli launch "$tmp/pir-eco-model-standard" "$tmp/prompt.md" standard 2>/dev/null)"
+eq "eco-model standard steps to fast" "$(jq -r .profile <<<"$out")" composer-2.5
+out="$(AI_MODEL_MODE=eco-model withcli launch "$tmp/pir-eco-model-fast" "$tmp/prompt.md" fast 2>/dev/null)"
+eq "eco-model fast stays fast" "$(jq -r .profile <<<"$out")" composer-2.5
+out="$(AI_MODEL_MODE=eco-effort withcli launch "$tmp/pir-eco-effort-fast" "$tmp/prompt.md" fast 2>/dev/null)"
+eq "eco-effort fast to fast-low" "$(jq -r .profile <<<"$out")" grok-low
+out="$(AI_MODEL_MODE=eco-effort withcli launch "$tmp/pir-eco-effort-smart" "$tmp/prompt.md" smart 2>/dev/null)"
+eq "eco-effort keeps smart tier" "$(jq -r .profile <<<"$out")" grok-4.5
+out="$(AI_MODEL_MODE=eco-full withcli launch "$tmp/pir-eco-full-smart" "$tmp/prompt.md" smart 2>/dev/null)"
+eq "eco-full smart to standard" "$(jq -r .profile <<<"$out")" claude-sonnet
+out="$(AI_MODEL_MODE=eco-full withcli launch "$tmp/pir-eco-full-standard" "$tmp/prompt.md" standard 2>/dev/null)"
+eq "eco-full standard to fast-low" "$(jq -r .profile <<<"$out")" grok-low
+out="$(AI_MODEL_MODE=eco-full withcli launch "$tmp/pir-eco-full-fast" "$tmp/prompt.md" fast 2>/dev/null)"
+eq "eco-full fast to fast-low" "$(jq -r .profile <<<"$out")" grok-low
+out="$(AI_MODEL_MODE=eco withcli launch "$tmp/pir-eco-id" "$tmp/prompt.md" claude-opus 2>/dev/null)"
+eq "eco leaves profile id alone" "$(jq -r .profile <<<"$out")" claude-opus
 nocli launch "$tmp/pir-tier-none" "$tmp/prompt.md" cheap >/dev/null 2>&1
 eq "tier without any CLI rc" "$?" 127
 eq "tier without any CLI: no state" "$(ls "$tmp/pir-tier-none" 2>/dev/null | wc -l | tr -d ' ')" 0

@@ -3,6 +3,7 @@ set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 state="$here/pir-state.sh"
+resolve_tier="$(cd "$here/../../../.." && pwd)/shared/resolve-model-tier.sh"
 source "$here/lib-profiles.sh"
 
 main() {
@@ -34,10 +35,38 @@ parse_args() {
   [[ -f "$prompt_file" ]] || { echo "Prompt file not found: $prompt_file" >&2; exit 2; }
 }
 
+eco_tier_alias() {
+  case "$1" in
+    smart|strong) printf 'smart\n' ;;
+    standard) printf 'standard\n' ;;
+    fast|cheap) printf 'fast\n' ;;
+    *) return 1 ;;
+  esac
+}
+
+apply_eco_tier() {
+  local mapped root pair out_tier out_effort
+  mapped="$(eco_tier_alias "$1")" || { printf '%s\n' "$1"; return; }
+  root="$(cd "$(dirname "$resolve_tier")/.." && pwd)"
+  pair="$("$resolve_tier" --tier "$mapped" --effort medium --root "$root")" || exit 2
+  out_tier="${pair%% *}"
+  out_effort="${pair##* }"
+  if [[ "$out_tier" == fast && "$out_effort" == low ]]; then
+    printf 'fast-low\n'
+  else
+    printf '%s\n' "$out_tier"
+  fi
+}
+
 resolve_profile() {
-  select_profile "$profile" || {
-    tier_known "$profile" || { echo "Unknown profile: $profile (see references/implementers.md)" >&2; exit 2; }
-    echo "No CLI installed for tier $profile" >&2
+  local want
+  want="$(apply_eco_tier "$profile")"
+  select_profile "$want" || {
+    tier_known "$want" || tier_known "$profile" || {
+      echo "Unknown profile: $profile (see references/implementers.md)" >&2
+      exit 2
+    }
+    echo "No CLI installed for tier $want" >&2
     exit 127
   }
   if ! command -v "$P_CLI" >/dev/null 2>&1; then
@@ -127,7 +156,7 @@ Usage:
   run-implementer.sh resume <state-dir> <prompt-file> <profile> <session-id> [cwd]
 Fallback for hosts without subagents; prefer a connected background agent (see plan-implement-review.md).
 Profile: a tier (smart, standard, fast, fast-low; legacy strong, cheap, cheap-low) or a profile id/alias. Table: references/implementer-profiles.psv.
-A tier picks the first row whose CLI exists. Columns and tiers: references/implementers.md.
+A tier picks the first row whose CLI exists. Model modes (`AI_MODEL_MODE` / `.ai/model-mode`): eco-model/eco/eco-full step a tier down; eco-effort/eco-full map fast→fast-low; an explicit profile id is unchanged. Columns and tiers: references/implementers.md.
 Order: validate args and profile, check the CLI exists, then count the round via pir-state.sh.
 A bad profile or a missing CLI never burns a round. Each launch/resume is one implement attempt;
 exit 3 when that pool is spent (no extra attempt, CLI not started).

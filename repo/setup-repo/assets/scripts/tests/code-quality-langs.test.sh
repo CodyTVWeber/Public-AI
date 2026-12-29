@@ -68,7 +68,7 @@ expect_rule "java params" Runner.java param-count
 expect_rule "java nesting" Runner.java nesting-depth
 expect_rule "java empty catch" Runner.java empty-catch
 expect_rule "java magic number" Runner.java magic-number
-assert_eq "java constant not flagged" "2" "$("$CQ" --all-lines "$TMPROOT/Runner.java" 2>/dev/null | jq '[.findings[] | select(.rule == "magic-number")] | length')"
+assert_eq "java constant not flagged" "2" "$(cq_json Runner.java | jq '[.findings[] | select(.rule == "magic-number")] | length')"
 
 fx server.go <<'FIX'
 package main
@@ -129,7 +129,7 @@ expect_rule "python mutation" worker.py param-mutation
 expect_rule "python nesting" worker.py nesting-depth
 expect_rule "python empty except" worker.py empty-catch
 expect_rule "python flag default" worker.py bool-flag-param
-assert_eq "hash comment stays an error" "1" "$("$CQ" --all-lines "$TMPROOT/worker.py" 2>/dev/null | jq '[.findings[] | select(.rule == "added-comment")] | length')"
+assert_eq "hash comment stays an error" "1" "$(cq_json worker.py | jq '[.findings[] | select(.rule == "added-comment")] | length')"
 expect_rule "attached docstring is its own rule" worker.py docstring
 assert_eq "attached docstring is a warning" "warn" "$(severity_of worker.py docstring)"
 
@@ -146,7 +146,7 @@ class Box:
 FIX
 expect_rule "module, class and method docstrings warn" docs.py docstring
 expect_no_rule "attached docstrings are not errors" docs.py added-comment
-assert_eq "three docstrings" "3" "$("$CQ" --all-lines "$TMPROOT/docs.py" 2>/dev/null | jq '[.findings[] | select(.rule == "docstring")] | length')"
+assert_eq "three docstrings" "3" "$(cq_json docs.py | jq '[.findings[] | select(.rule == "docstring")] | length')"
 
 fx floating.py <<'FIX'
 def run(items):

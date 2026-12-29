@@ -2,10 +2,15 @@
 
 One model, many views. Knowledge spanning several artifacts (docs, contracts, plans, specs, diagrams) lives in one model; every artifact is generated from it. [source-of-truth](source-of-truth.md) at artifact scale.
 
+## Pack embodiment
+
+This pack is the canonical embodiment of how development works. Generified learnings from coaching and project work land here as structured subparts — rules, skills, references, scripts — not as chat leftovers or one-off project notes. [learn](../repo/learn/SKILL.md) ships them; consumers install the pack.
+
 ## Core: a generic reference system
 
 The referencing system is the product. Domain plugs in as reference kinds.
 - Kind: a typed thing that repeats, with a cardinality (`1:1`, `1:N`, `M:N`) and one canonical source
+- Subpart: a part may hold parts (a gap's steps), each with its own state and evidence; views show progress (`1 of 3 done`), and the parent's state follows from its parts
 - Id: stable, never renamed silently. Anchor: where defined. Mention: where used; check: OK, DANGLING (mention without anchor, or anchor never used), DUPLICATE (breaks cardinality)
 - Views: markdown, HTML, PDF, diagrams; each a pure function of the model. Never hand-edit a view; change the model or generator, rebuild. Click through: every mention links to its page; every page lists back-links; relative links so `file://` and HTTP both work
 

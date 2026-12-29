@@ -17,7 +17,7 @@ export async function runSteps(page, steps, timeout) {
   for (const step of steps) {
     const action = ACTIONS.find((name) => typeof step[name] === "string");
     try {
-      await perform(page, action, step, timeout);
+      await perform(page, { action, step, timeout });
     } catch (err) {
       failures.push({ step: action + " " + step[action], error: err.message.split("\n")[0] });
       break;
@@ -26,7 +26,7 @@ export async function runSteps(page, steps, timeout) {
   return failures;
 }
 
-async function perform(page, action, step, timeout) {
+async function perform(page, { action, step, timeout }) {
   const locator = page.locator(step[action]).first();
   if (action === "click") await locator.click({ timeout });
   if (action === "fill") await locator.fill(String(step.value ?? ""), { timeout });

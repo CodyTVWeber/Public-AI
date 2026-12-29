@@ -9,7 +9,7 @@
 - Fixed-fee contract packet: [contract-review](development/review/contract-review/)
 - Client contracting and AI disclosure: [contract-client](development/review/contract-review/contract-client.md)
 - Contract build (one source, HTML, Letter PDFs, skins, cross-references): [contract-build](development/contract-pipeline/)
-- Knowledge across several artifacts (one model, many click-through views): [knowledge-model](shared/knowledge-model.md)
+- Knowledge across several artifacts (one model, many click-through views); pack embodiment (learnings land as rules, skills, references, scripts): [knowledge-model](shared/knowledge-model.md)
 - Estimation calibration: [estimate-calibrate](development/estimate-calibrate/)
 - Outcome billing chain (price, contract gate, then delivery): [outcome-billing](engineering/outcome-billing/)
 - Dual-cost billing (truck and driver, two cost lines, industry references): [dual-cost](engineering/outcome-billing/references/outcome-billing_dual-cost.md)
@@ -32,7 +32,7 @@ No-risk repo (`.mr-size` `risk: none`, this repo): superset of `risk: low`. Comm
 
 - Run once per clone: `repo/install-hooks.sh`; Claude `SessionStart` warns when it is missing
 - CI backstop: `.github/workflows/privacy.yml` runs `repo/check-privacy.sh --range` on every push to main and pull request; set secret `PRIVACY_PATTERNS` (one regex per line) so employer and hostname checks run there
-- `repo/check-privacy.sh` fails commit on: internal hostnames/repo slugs, ticket ids, work email, account ids, version pins, secrets, binaries
+- `repo/check-privacy.sh` fails commit on: internal hostnames/repo slugs, ticket ids, work email, account ids, version pins, stack clues (test or coverage skip flags, cloud env vars), secrets, binaries
 - Commit messages: `<type>: <desc>`; in this repo never add a tracker key (`KEY-n` shape) to a subject or body, whatever the branch or other-repo habit says; `commit-msg` blocks it
 - Employer names and hostnames: user-level `${XDG_CONFIG_HOME:-$HOME/.config}/public-ai/privacy-patterns` (`PUBLIC_AI_PRIVACY_PATTERNS` adds a file, never replaces), shared by all clones; one extended regex per line
   - Per-clone `<git-dir>/info/privacy-patterns` still works; both apply when both exist
@@ -102,6 +102,8 @@ Never commit:
 - Secrets
 
 **Name the technology, never the version.** `React`, `Kotlin`, `Postgres`, `Spring Boot` are fine. `React 9.9`, `somedb:42.0`, `<version>9.9.9</version>` are the shape to avoid: a pinned version reveals which release an employer runs. Use obviously-fake versions in examples. Don't copy lockfiles, dependency manifests, or build files from a work project.
+
+**Lessons from work describe the step, not the stack.** Exact flags, plugin names, env vars, and tool combos fingerprint the setup with no name in sight: write "the build tool's skip options", not the flags ([PRIVACY.md](repo/PRIVACY.md#lessons-from-work-describe-the-step-not-the-stack)).
 
 Skill/tool source (like `understand/insights-dash/`) stays generic and reusable by anyone. Example data is fictional, never a real personal or work dashboard.
 

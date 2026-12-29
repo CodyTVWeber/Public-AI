@@ -6,7 +6,7 @@ argument-hint: "[window=1h] [cadence=10m] [env=prod] [plan=<path>] [baseline=<pa
 
 # Monitor
 
-Runs alone once PROD proof exists. A chain may place it in any order. [`deploy`](../deploy/deploy.md) is the usual source of that proof. Self-paced, read-only. Live checks start from the request `## Testing Strategy` deployed and external leaves, including UI screens and states when the request has them.
+Runs alone once PROD proof exists. A chain may place it in any order. [`deploy`](../deploy/deploy.md) is the usual source of that proof. Skip when `verify-change_resolve.sh` `default_chain` omits `monitor` (docs and static-site profiles). Self-paced, read-only. Live checks start from the request `## Testing Strategy` deployed and external leaves, including UI screens and states when the request has them.
 
 ## Args
 

@@ -24,7 +24,9 @@
     "ui-design",
     "ui",
     "ui-craft",
+    "ui-config",
     "ui-interaction",
+    "ui-lovability",
     "review-plan",
     "review-logic",
     "review-non-happy-logic",
@@ -83,6 +85,7 @@
   ],
   "other": [
     "ai-risk",
+    "audio-pipeline",
     "calendar-facts",
     "check-work",
     "clean-code",
@@ -125,7 +128,8 @@
     "setup-repo",
     "update-dependencies",
     "watch-mr-pipeline",
-    "weekend-list"
+    "weekend-list",
+    "work-telemetry"
   ],
   "all": "*",
   "bundles": {
@@ -137,6 +141,7 @@
         "outline-output",
         "presentation",
         "process-recording",
+        "audio-pipeline",
         "calendar-facts",
         "event-prep",
         "payments",

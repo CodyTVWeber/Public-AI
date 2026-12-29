@@ -2,13 +2,23 @@
 
 A request to make a change runs [request](../development/request/SKILL.md), then align through monitor. A shorter span runs only when the user names it. An existing request: align starts from it.
 
+Repo default chain and UI proof depth come from `.ai/verify.json` (`profile`, `ui_verify`), resolved by [verify-change_resolve.sh](../development/build/verify-change/scripts/verify-change_resolve.sh). `.mr-size` stays PR slicing and risk only. An explicit user request ("run full verify", `/align-to-monitor`, or a named shorter chain) overrides the repo default for that run. Declaration detail: [verify-change_repo-declaration](../development/build/verify-change/references/verify-change_repo-declaration.md).
+
 | Work | Run |
 |---|---|
-| A change, including a small one | [rapirvwdm](../development/chains/rapirvwdm/SKILL.md): request, align, plan, implement, review, verify, watch, deploy, monitor. An existing request: [apirvwdm](../development/chains/apirvwdm/SKILL.md) starts at align (long name: [align-to-monitor](../development/chains/align-to-monitor/SKILL.md)) |
-| Outcome is still open | [discover](../development/plan/discover/SKILL.md) or [align](../development/plan/align/SKILL.md). Align's first move is request when none exists, then [rapirvwdm](../development/chains/rapirvwdm/SKILL.md) |
-| No request yet | [rapirvwdm](../development/chains/rapirvwdm/SKILL.md) |
+| A change, including a small one | Repo `profile` default from resolve (`app` → [rapirvwdm](../development/chains/rapirvwdm/SKILL.md) / [apirvwdm](../development/chains/apirvwdm/SKILL.md); `docs` and `static-site` use the shorter `default_chain`). Absent declaration → `app`. An existing request: [apirvwdm](../development/chains/apirvwdm/SKILL.md) starts at align when the profile is `app` (long name: [align-to-monitor](../development/chains/align-to-monitor/SKILL.md)) |
+| Outcome is still open | [discover](../development/plan/discover/SKILL.md) or [align](../development/plan/align/SKILL.md). Align's first move is request when none exists, then the repo default chain |
+| No request yet | [rapirvwdm](../development/chains/rapirvwdm/SKILL.md) when profile is `app` (or absent); otherwise the resolved `default_chain` |
 | User named a shorter chain | That chain. [pirvwdm](../development/chains/pirvwdm/SKILL.md) is plan, implement, review, verify, watch, deploy, monitor |
 | Priced engagement | [outcome-billing](../engineering/outcome-billing/README.md) before `request`. Discovery, gap grades, and the estimator write `fixed_bill_usd` (`estimated`) into contract formation. `request` starts only after that contract is formed. `write-plan` and `implement` do not estimate or assemble that price |
+
+## Pipeline profiles
+
+| `profile` | Default chain | `ui_verify` | Notes |
+|---|---|---|---|
+| `docs` | align → plan → implement → review → verify (+ watch when `ci` is not `local`) | `none` | Docs, rules, notes. Skips `verify-ui`, `review-ui`, `deploy`, `monitor`. Docs-only verify: `kinds: []`, concise PR body, no behavior change |
+| `static-site` | align → implement → verify (+ watch when `ci` is not `local`) | `lite` | Static HTML/CSS/assets, no backend telemetry. Skips `deploy` and `monitor` |
+| `app` (default) | align → plan → implement → review → verify → watch → deploy → monitor | `full` | Live apps with backend/CI/prod |
 
 ## Testing strategy
 
@@ -31,11 +41,27 @@ The request `## Testing Strategy` is the starting test input for every later sta
 - A method skill (`speed-up`, `tdd`, `easy-to-change`) works inside the run. It does not replace the run
 - Each station is its own skill. A chain names an intended flow and adds no steps. Any subset or order of those skills is valid.
 
+## Learn from significant events
+
+Any station can raise one. The same turn, propose learnings with [learn](../repo/learn/SKILL.md); the run keeps going.
+
+| Event | Example |
+|---|---|
+| Human makes a significant decision | Picks against the recommendation; adds or changes a requirement |
+| Human makes a significant change | Rewrites or reverts the agent's work |
+| A later station catches an earlier miss | Review finds what implement passed; watch finds what review passed |
+| A station fails | Pipeline, deploy, or monitor verdict |
+
+- Propose: what happened, root cause, generic rule, destination. No person, employer, or product names
+- Apply only what the human picks, per learn's safety tiers. No pick yet → nothing is written
+- Correction, disagreement, frustration, rework: [frustration-fix-agent](frustration-fix-agent.md) still applies at once
+
 ## After `Aligned: yes`
 
 Align is the human's go. The run then does every agreed deliverable (the whole `spec.md` scope, not the first slice) through its remaining phases, and merges per repo policy ([commit-and-ship](commit-and-ship.md)).
 
 - Never end a turn asking go/no-go, "review and mark ready", or "start the next deliverable"; a draft PR or finished slice is a checkpoint, not a hand-back
+- A PR/MR that goes draft → ready is announced by a script, never by hand: [mr-notify](mr-notify.md)
 - Plan slices cover all agreed deliverables; the run ends when each is done or a stop below holds
 - Stop only for: a real blocker ([bias-to-action](bias-to-action.md#ask-only-on-a-real-blocker)), a required approval the repo or tier demands ([agent-stops](../repo/ai-risk/rules/agent-stops.md)), or an action only a human can do (meeting, access, account)
 - A client change that publishes production on merge stays unmerged while it calls a server change that is not deployed

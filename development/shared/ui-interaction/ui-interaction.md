@@ -17,7 +17,7 @@ How a person finishes the job. Order of work: [ui](../ui/ui.md). Look and motion
 ## Action
 
 - **One primary.** The label is the verb of the outcome, sentence case: "Save and continue", "Pay". Not "Submit" or "OK"
-- **Large and close** to where the thumb or pointer already is. Full width on a narrow screen. On a wide form, align it with the fields
+- **Large and close** to where the thumb or pointer already is. On a narrow screen, full width within side margins with centered text. On a wide form, align it with the fields
 - Secondary actions stay quiet. A warning style is only for serious harm that is hard to undo, plus a confirm step that names the object. Do not rely on color alone
 - **Press state** on every custom control. That control shows pending at once. Ignore a second press while the first is in flight, and still guard the server
 - Prefer a sentence that says why an action is unavailable over a disabled control that says nothing
@@ -28,12 +28,14 @@ How a person finishes the job. Order of work: [ui](../ui/ui.md). Look and motion
 - **The control sits by the thing it changes**
 - **Chunk** with headings. A rare path stays closed until asked
 - **Narrow first.** Compact header. Secondary controls in an expandable drawer so the canvas and hit targets get the vertical space
+- **Dynamic phone pagination.** Never hardcode fixed items or measures per page on narrow viewports; compute items per page from measured viewport height and recompute on resize or orientation change so small phones (`375×667`) paginate without clipping
 - **A familiar control** for a familiar job. Invent one only when the platform has none
 - Put unavoidable complexity in the system: defaults, computed values, fewer questions. Do not ask for a fact the screen already holds
 - **Accept messy input** when it is unambiguous. Be strict about what is stored and shown
 - A shortcut may exist for the expert. The visible path stays
 - **Keep what they typed** if they leave and come back
 - A job with steps shows progress
+- First-use, onboarding, and multi-step guidance: [ui_user-guidance-critic](../ui/references/ui_user-guidance-critic.md)
 
 ## Feedback
 

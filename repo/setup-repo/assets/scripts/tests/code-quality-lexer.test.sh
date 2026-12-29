@@ -4,7 +4,7 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$here/cc-lib.sh"
 new_tmp
 
-comment_count() { "$CQ" --all-lines "$TMPROOT/$1" 2>/dev/null | jq '[.findings[] | select(.rule == "added-comment")] | length'; }
+comment_count() { cq_json "$1" | jq '[.findings[] | select(.rule == "added-comment")] | length'; }
 
 fx lifetimes.rs <<'FIX'
 fn longest<'a>(left: &'a str, right: &'a str) -> &'a str {

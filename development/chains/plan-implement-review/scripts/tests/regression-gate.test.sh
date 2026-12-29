@@ -3,17 +3,26 @@ set -uo pipefail
 S="$(cd "$(dirname "$0")/.." && pwd)/regression-gate.sh"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
+export NODE_COMPILE_CACHE="${NODE_COMPILE_CACHE:-/tmp/public-ai-node-compile-cache}"
+export GIT_CONFIG_NOSYSTEM=1
+export GIT_CONFIG_GLOBAL=/dev/null
+export GIT_OPTIONAL_LOCKS=0
 pass=0
 fail=0
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/eq.sh"
 
 newrepo() {
-  local d="$tmp/$1"
-  mkdir -p "$d"
-  git -C "$d" init -q -b main
-  git -C "$d" config user.email tester
-  git -C "$d" config user.name Tester
-  git -C "$d" config commit.gpgsign false
+  local d="$tmp/$1" seed="$tmp/.seed"
+  if [ ! -d "$seed/.git" ]; then
+    mkdir -p "$seed"
+    git -C "$seed" init -q -b main
+    git -C "$seed" config user.email tester
+    git -C "$seed" config user.name Tester
+    git -C "$seed" config commit.gpgsign false
+    git -C "$seed" config core.fsync none
+    git -C "$seed" config gc.auto 0
+  fi
+  cp -a "$seed" "$d"
   echo "$d"
 }
 commit() { git -C "$1" add -A && git -C "$1" commit -qm "${2:-change}"; }
@@ -24,9 +33,9 @@ printf '# Rules\nSystem regression: `make slow`\nPIR end gate: `bash gate.sh`\n'
 printf 'echo gate-ran\n' >"$r/gate.sh"
 printf 'regression:\n\ttrue\n' >"$r/Makefile"
 commit "$r"
-eq "docs win over make" "$(disc "$r" | jq -r .command)" "make slow"
-eq "docs source" "$(disc "$r" | jq -r .source)" "AGENTS.md"
 out="$("$S" "$r" 2>/dev/null)"
+eq "docs win over make" "$(jq -r .command <<<"$out")" "make slow"
+eq "docs source" "$(jq -r .source <<<"$out")" "AGENTS.md"
 eq "docs pick make slow, not defined" "$(jq -r .status <<<"$out")" failed
 
 r="$(newrepo docsok)"
