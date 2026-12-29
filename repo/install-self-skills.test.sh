@@ -143,6 +143,17 @@ out="$(node "$tool" --check --root "$pack" 2>/dev/null)"; rc=$?
 assert_rc "this pack's discovery links match its skills" 0 "$rc"
 assert_eq "pack check is idle" "0" "$(jq -r '.create + .replace + .remove + .conflict' <<<"$out")"
 
+bare="$TMPROOT/bare"
+skill "$bare/development/one"
+node "$tool" --root "$bare" >/dev/null 2>&1
+rm -rf "$bare/.claude/skills"
+out="$(HOME="$TMPROOT/emptyhome-bare" node "$tool" --check --root "$bare" 2>/dev/null)"; rc=$?
+assert_rc "check skips missing pack claude root" 0 "$rc"
+assert_eq "missing claude root is not create drift" "0" "$(jq -r '.create' <<<"$out")"
+out="$(HOME="$TMPROOT/emptyhome-bare" node "$tool" --root "$bare" 2>/dev/null)"; rc=$?
+assert_rc "apply creates missing pack claude root" 0 "$rc"
+[ -L "$bare/.claude/skills/one" ] && ok || bad "apply creates claude link"
+
 home4="$TMPROOT/home4"
 mkdir -p "$home4/.claude/rules" "$home4/.gemini"
 printf 'theirs\n' > "$TMPROOT/theirs.md"
