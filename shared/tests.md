@@ -20,6 +20,7 @@ Counts are the whole suite. A case earns its place by failing for a reason no ot
 - Those few deployed cases cover all three. A common path that is already the happy case is not a second test. Common is not a reason to pass the cap
 - Integration does not replay the unit list on a real collaborator
 - Unit: one case per changed branch, plus the boundary values that select it. Stop when another case fails only when a kept case also fails
+- UI content that barely changes with input (copy, structure, classes, colors): one snapshot test of the small component, not an assertion per item. Cheap and covers the whole render. Behavior and branches keep explicit assertions
 
 ## Coverage
 
