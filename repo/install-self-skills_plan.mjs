@@ -29,9 +29,15 @@ function linkCtx(opts, skills) {
     rootsByName: skills.rootsByName,
     pack: opts.root,
     keepForeign: Boolean(opts.home),
-    skipClaude: !opts.home && userLevelCovers(userHome(), namesIn(skills, CLAUDE_ROOT)),
+    skipClaude: !opts.home && skipPackClaude(opts, skills),
     roots: opts.home ? HOME_SKILL_ROOTS : LINK_ROOTS,
   };
+}
+
+function skipPackClaude(opts, skills) {
+  const claudeSkills = namesIn(skills, CLAUDE_ROOT);
+  if (userLevelCovers(userHome(), claudeSkills)) return true;
+  return opts.check && !isDirectory(path.join(opts.root, CLAUDE_ROOT));
 }
 
 function namesFor(ctx, rel) {
