@@ -10,6 +10,13 @@ const SOFT_ID = "RFP-S02.2-002";
 const DOCS = `A=${join(EXAMPLES, "docs", "a.md")},B=${join(EXAMPLES, "docs", "b.md")}`;
 const read = (dir, path) => readFileSync(join(dir, path), "utf8");
 
+const sharedSites = new Map();
+function readSite(score = 6) {
+  const key = JSON.stringify([score]);
+  if (!sharedSites.has(key)) sharedSites.set(key, buildSite(score));
+  return sharedSites.get(key);
+}
+
 function buildSite(score, extra = [], docs = DOCS) {
   const { requirementsPath, doc } = dissected();
   const xref = readJson(join(EXAMPLES, "xref.json"));
@@ -32,7 +39,7 @@ function inOrder(source, page) {
 }
 
 test("web builds one continuous page per document plus xref and matrix pages", () => {
-  const { out, result, doc } = buildSite(6);
+  const { out, result, doc } = readSite();
   assert.equal(result.code, 0, result.stderr + result.stdout);
   for (const path of ["index.html", "matrix.html", "rfp.html", "style.css", "contracts/a.html", "contracts/b.html"]) assert.ok(existsSync(join(out, path)), path);
   assert.equal(readdirSync(join(out, "xref")).length, doc.requirements.length);
@@ -52,7 +59,7 @@ test("web builds one continuous page per document plus xref and matrix pages", (
 });
 
 test("document pages hold the full verbatim text", () => {
-  const { out } = buildSite(6);
+  const { out } = readSite();
   const rfpSource = tokens(readFileSync(SYNTHETIC_RFP, "utf8")).filter((t) => t !== "•");
   assert.ok(inOrder(rfpSource, tokens(legal(read(out, "rfp.html")))));
   const docSource = tokens(readFileSync(join(EXAMPLES, "docs", "a.md"), "utf8").replace(/^#+ \S+ ?/gm, "").replaceAll("```", "")).filter((t) => t !== "-");
@@ -63,7 +70,7 @@ test("document pages hold the full verbatim text", () => {
 });
 
 test("document pages carry no metadata; it lives in xref, matrix and index", () => {
-  const { out } = buildSite(6);
+  const { out } = readSite();
   for (const path of ["rfp.html", "contracts/a.html", "contracts/b.html"]) {
     const html = legal(read(out, path));
     assert.doesNotMatch(html, /HARD|MAY ·|score|Fulfills|requirement[s]? |waiver|linked/i, path);
@@ -77,7 +84,7 @@ test("document pages carry no metadata; it lives in xref, matrix and index", () 
 });
 
 test("three layers resolve and each link has a per-requirement back-link", () => {
-  const { out } = buildSite(6);
+  const { out } = readSite();
   const check = checkSite(out);
   assert.deepEqual(check.broken, []);
   assert.deepEqual(check.missingBack, []);
@@ -103,7 +110,7 @@ test("checker reports a removed back-link and a broken anchor", () => {
 });
 
 test("section view toggle defaults to full document and deep anchors auto-reveal", () => {
-  const { out } = buildSite(6);
+  const { out } = readSite();
   for (const path of ["rfp.html", "contracts/a.html"]) {
     const html = read(out, path);
     assert.match(html, /<option value="all" selected>Full continuous document \(all sections\)<\/option>/);
@@ -117,7 +124,7 @@ test("section view toggle defaults to full document and deep anchors auto-reveal
 });
 
 test("hard and soft markers, soft ratio and all-fail warning render in the xref layer", () => {
-  const scored = buildSite(6).out;
+  const scored = readSite().out;
   const xref = read(scored, `xref/${SOFT_ID}.html`);
   assert.match(xref, /Soft requirement 6\/10/);
   assert.match(read(scored, "xref/RFP-S02.1-001.html"), /class="badge hard" title="Hard requirement: mandatory[^"]*">Hard requirement</);
@@ -125,7 +132,7 @@ test("hard and soft markers, soft ratio and all-fail warning render in the xref 
   assert.match(read(scored, "matrix.html"), /Soft requirement 6\/10/);
   assert.match(read(scored, "matrix.html"), /6\/10 \(60%\)/);
   assert.doesNotMatch(read(scored, "matrix.html"), /class="warning"/);
-  const unscored = buildSite(null).out;
+  const unscored = readSite(null).out;
   assert.match(read(unscored, "matrix.html"), /<p class="warning">all 1 soft/);
   assert.doesNotMatch(read(unscored, "matrix.html"), /WARNING/);
   assert.match(read(unscored, `xref/${SOFT_ID}.html`), /0\/10 \(unscored\)/);
@@ -192,6 +199,6 @@ test("marker style is a one-flag switch and rejects unknown styles", () => {
     assert.match(read(out, "rfp.html"), new RegExp('<body class="mk-' + style + ' skin-legal rfp-page">'));
     assert.match(read(out, "contracts/a.html"), new RegExp('<body class="mk-' + style + ' skin-legal">'));
   }
-  assert.match(read(buildSite(6).out, "style.css"), /\.mk-a \.xr-refs::before\{content:"\["\}[\s\S]*\.mk-b \.xr-refs\{position:absolute[\s\S]*\.mk-c \.xr-refs::before\{content:"\("\}/);
+  assert.match(read(readSite().out, "style.css"), /\.mk-a \.xr-refs::before\{content:"\["\}[\s\S]*\.mk-b \.xr-refs\{position:absolute[\s\S]*\.mk-c \.xr-refs::before\{content:"\("\}/);
   assert.equal(buildSite(6, ["--markers", "z"]).result.code, 2);
 });

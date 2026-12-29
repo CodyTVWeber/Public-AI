@@ -2,7 +2,7 @@
 
 Sequenced chain of 10 skills. Price is estimated and assembled before the contract. [rapirvwdm](../../development/chains/rapirvwdm/SKILL.md) is product delivery after that contract is formed. This folder has no monitor file. Monitor stays the delivery station.
 
-Dual cost: [outcome-billing_dual-cost](references/outcome-billing_dual-cost.md). Flow: [outcome-billing_pipeline](references/outcome-billing_pipeline.md). Grades: [outcome-billing_grades](references/outcome-billing_grades.md). Assembly: [outcome-billing_cost-assembly](references/outcome-billing_cost-assembly.md). Contracts: [outcome-billing_stations](references/outcome-billing_stations.md). Pipeline: [change-pipeline](../../shared/change-pipeline.md).
+Dual cost: [outcome-billing_dual-cost](references/outcome-billing_dual-cost.md). Actuals telemetry: [work-telemetry](../work-telemetry/). Flow: [outcome-billing_pipeline](references/outcome-billing_pipeline.md). Grades: [outcome-billing_grades](references/outcome-billing_grades.md). Assembly: [outcome-billing_cost-assembly](references/outcome-billing_cost-assembly.md). Contracts: [outcome-billing_stations](references/outcome-billing_stations.md). Pipeline: [change-pipeline](../../shared/change-pipeline.md).
 
 ## Price before the contract
 

@@ -4,6 +4,7 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$here/test-lib.sh"
 new_tmp
 export HOME="$TMPROOT/nohome"
+export NODE_COMPILE_CACHE="${NODE_COMPILE_CACHE:-/tmp/public-ai-node-compile-cache}"
 
 tool="$here/install-self-skills.mjs"
 pack="$(cd "$here/.." && pwd)"

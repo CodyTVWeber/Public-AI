@@ -6,19 +6,20 @@ new_tmp
 
 tool="$here/../guard/research-ref.sh"
 adapter="$here/../guard/adapters/claude/research-ref.sh"
-origin="$TMPROOT/origin.git"
 work="$TMPROOT/work"
 clone="$TMPROOT/clone"
 
-git init -q --bare -b main "$origin"
 new_repo "$work"
 git -C "$work" checkout -q -b main
 printf 'one\n' > "$work/f.txt"
 git -C "$work" add -- f.txt
 git -C "$work" commit -q -m first
-git -C "$work" remote add origin "$origin"
-git -C "$work" push -q origin main
-git clone -q "$origin" "$clone"
+
+new_repo "$clone"
+git -C "$clone" remote add origin "$work"
+git -C "$clone" fetch -q origin main
+git -C "$clone" checkout -q -B main FETCH_HEAD
+git -C "$clone" branch -q --set-upstream-to=origin/main main
 
 out="$("$tool" "$clone")"; rc=$?
 assert_rc "up to date exits 0" 0 $rc
@@ -28,7 +29,6 @@ assert_eq "fetched" "true" "$(printf '%s' "$out" | jq -r .fetched)"
 
 printf 'two\n' >> "$work/f.txt"
 git -C "$work" commit -q -am second
-git -C "$work" push -q origin main
 
 out="$("$tool" "$clone")"; rc=$?
 assert_rc "behind still exits 0" 0 $rc
@@ -37,8 +37,6 @@ want="$(git -C "$work" rev-parse HEAD)"
 assert_eq "sha is remote head" "$want" "$(printf '%s' "$out" | jq -r .sha)"
 
 printf 'local\n' > "$clone/g.txt"
-git -C "$clone" config user.name tester
-git -C "$clone" config user.email tester.example
 git -C "$clone" add -- g.txt
 git -C "$clone" commit -q -m local
 out="$("$tool" "$clone")"
@@ -56,12 +54,11 @@ git -C "$clone" merge -q --no-edit origin/main
 out="$(printf '{"cwd":"%s"}' "$clone" | "$adapter")"
 assert_eq "hook silent when not behind" "" "$out"
 
-mv "$origin" "$origin.gone"
+git -C "$clone" remote set-url origin "$TMPROOT/missing.git"
 out="$("$tool" "$clone" 2>/dev/null)"; rc=$?
 assert_rc "fetch failure exits 3" 3 $rc
 assert_eq "fetched false" "false" "$(printf '%s' "$out" | jq -r .fetched)"
 out="$(printf '{"cwd":"%s"}' "$clone" | "$adapter" 2>/dev/null)"; assert_rc "hook fails open" 0 $?
-mv "$origin.gone" "$origin"
 
 lone="$TMPROOT/lone"
 new_repo "$lone"

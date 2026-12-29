@@ -8,6 +8,7 @@ import { gateBatch } from "../ai-health_gate.mjs";
 import { postingEnabled, postBatch } from "../ai-health_post.mjs";
 import { gitRoot } from "../ai-health_fs.mjs";
 import { appendEvent } from "../ai-health_store.mjs";
+import { writePack } from "./ai-health_fixture.mjs";
 
 test("C-16 weekId is stable for one instant", () => {
   const now = new Date("2026-12-20T00:00:00Z");
@@ -38,7 +39,9 @@ test("C-17 gateBatch rejects free text and unknown slugs", () => {
 
 test("C-17 gateBatch accepts a rendered pack batch", () => {
   const home = mkdtempSync(join(tmpdir(), "ai-health-batch-"));
+  const pack = mkdtempSync(join(tmpdir(), "ai-health-pack-"));
   try {
+    writePack(pack);
     appendEvent(home, {
       slug: "AGENTS.md",
       grade: 2,
@@ -47,11 +50,12 @@ test("C-17 gateBatch accepts a rendered pack batch", () => {
       weight: 1,
       at: Date.now(),
     });
-    const batch = buildBatch({ root: gitRoot(), home, week: "2026-51" });
+    const batch = buildBatch({ root: pack, home, week: "2026-51" });
     const body = renderBatch(batch);
     const gate = gateBatch({ root: gitRoot(), body });
     assert.equal(gate.ok, true, gate.reason);
   } finally {
     rmSync(home, { recursive: true, force: true });
+    rmSync(pack, { recursive: true, force: true });
   }
 });

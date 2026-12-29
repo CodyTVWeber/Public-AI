@@ -28,10 +28,10 @@ command -v jq >/dev/null 2>&1 || exit 0
 flags=()
 command_text="$input"
 cwd=""
-if jq -e 'type == "object"' <<<"$input" >/dev/null 2>&1; then
-  [ "$(jq -r '.tool_name // "Bash"' <<<"$input")" = Bash ] || exit 0
-  command_text="$(jq -r '.tool_input.command // ""' <<<"$input")"
-  cwd="$(jq -r '.cwd // empty' <<<"$input")"
+row="$(jq -r 'if type == "object" then [.tool_name // "Bash", .tool_input.command // "", .cwd // ""] | @tsv else empty end' <<<"$input" 2>/dev/null || true)"
+if [ -n "$row" ]; then
+  IFS=$'\t' read -r tool command_text cwd <<<"$row"
+  [ "$tool" = Bash ] || exit 0
 else
   flags+=(--unparsed)
 fi

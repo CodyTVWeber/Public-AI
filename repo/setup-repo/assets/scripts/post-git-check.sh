@@ -58,7 +58,7 @@ skipped() {
   [ "${POST_GIT_SKIP:-0}" = 1 ] || [ "${CLEAN_CODE_SKIP:-0}" = 1 ] || [ "${CC_SKIP:-0}" = 1 ]
 }
 
-has() { printf '%s\n' "$tags" | grep -qx -- "$1"; }
+has() { printf '%s\n' "$tags" | grep -x -- "$1" >/dev/null; }
 
 first_parent_base() {
   git rev-parse --verify --quiet HEAD^1 >/dev/null && { echo "HEAD^1"; return; }
@@ -108,7 +108,7 @@ check_size() {
   if [ "$rc" -eq 1 ]; then
     line="$(printf '%s\n' "$out" | grep -m1 '^BLOCKED ' || printf '%s\n' "$out" | head -1)"
     add_note "MR is over the hard size budget: $line. Split it before pushing."
-  elif [ "$rc" -eq 0 ] && printf '%s\n' "$out" | grep -q '^WARN '; then
+  elif [ "$rc" -eq 0 ] && printf '%s\n' "$out" | grep '^WARN ' >/dev/null; then
     line="$(printf '%s\n' "$out" | grep -m1 '^WARN ')"
     add_note "MR is over the soft size budget: $line. Say why it cannot be split, or split it."
   fi
@@ -169,7 +169,7 @@ skipped && exit 0
 [ -x "$here/git-scan.sh" ] || exit 0
 scan_flags=()
 [ "$unparsed" -eq 0 ] || scan_flags+=(--unparsed)
-tags="$("$here/git-scan.sh" "${scan_flags[@]+"${scan_flags[@]}"}" "$command_text" 2>/dev/null)" || exit 0
+tags="$(node "$here/gitscan/main.mjs" "${scan_flags[@]+"${scan_flags[@]}"}" "$command_text" 2>/dev/null)" || exit 0
 [ -n "$tags" ] || exit 0
 cd "${cwd:-.}" 2>/dev/null || exit 0
 git rev-parse --is-inside-work-tree >/dev/null 2>&1 || exit 0

@@ -35,7 +35,7 @@ run() {
   shift 3
   code=0
   out="$(printf '%s' "$payload" | gate "$@")" || code=$?
-  got="$(printf '%s' "$out" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const j=JSON.parse(s);const reason=j.reason?" :: "+j.reason:"";console.log(j.permission+"/"+j.decision+reason)}catch(e){console.log("BADJSON "+s)}})')"
+  got="$(printf '%s' "$out" | jq -r '(.permission|tostring) + "/" + (.decision|tostring) + (if .reason then " :: " + .reason else "" end)' 2>/dev/null || printf 'BADJSON %s' "$out")"
   want=0
   [ "$expect" = deny ] && want=2
   ok=0

@@ -13,6 +13,7 @@ Min tier is advisory: copied from each `SKILL.md` `min-tier` (`-` when absent); 
 | `apirvwdm` | core | - | Align through monitor. Default when a request already exists |
 | `align-to-monitor` | aliases | - | Same chain as apirvwdm: align through monitor |
 | `apirw` | aliases | - | Align, plan, implement, review, watch |
+| `audio-pipeline` | other | - | Local STT + diarization, scrub, policy gate, publish, specialist routing |
 | `calendar-facts` | other | - | Calendar events that carry their own facts |
 | `check-work` | other | - | A verification pass over a diff |
 | `clean-code` | other | - | Scan one area for clean-code misses; scheduled or triggered agent automation rules |
@@ -99,7 +100,7 @@ Min tier is advisory: copied from each `SKILL.md` `min-tier` (`-` when absent); 
 | `review-proof` | support | - | The PR description proves the change |
 | `review-security` | support | - | Auth, injection, secrets, crypto |
 | `review-tests` | support | - | Coverage and quality of tests |
-| `review-ui` | support | - | Design fidelity, accessibility, states, era and slop critics |
+| `review-ui` | support | - | Design fidelity, accessibility, states, and config-selected UI critics |
 | `review-watch` | aliases | - | Review, then watch the PR |
 | `rw` | aliases | - | Review, then watch the PR |
 | `scout` | other | - | Parallel search, then one answer |
@@ -111,7 +112,9 @@ Min tier is advisory: copied from each `SKILL.md` `min-tier` (`-` when absent); 
 | `ui` | support | - | A screen with one job |
 | `ui-design` | support | - | Design system, prototypes, and fidelity before a build |
 | `ui-craft` | support | - | How a screen looks and moves |
+| `ui-config` | support | - | Per-app UI config and pre-ship quality gate |
 | `ui-interaction` | support | - | How a person moves through a screen |
+| `ui-lovability` | support | - | Umbrella for composable lovability critics |
 | `update-dependencies` | other | - | Bump outdated packages on a cadence; scheduled or triggered agent automation rules |
 | `verify` | aliases | - | Prove the change on the pull request |
 | `verify-change` | support | - | Proof in the PR body |
@@ -121,6 +124,7 @@ Min tier is advisory: copied from each `SKILL.md` `min-tier` (`-` when absent); 
 | `watch` | core | - | Watch a PR before merge until the pipeline is green |
 | `watch-mr-pipeline` | other | - | Watch a PR pipeline on a schedule |
 | `weekend-list` | other | - | A printable weekend checklist |
+| `work-telemetry` | other | - | Capture and roll up dual-cost work actuals from JSONL events |
 | `write-plan` | core | - | Write the plan, then open the PR |
 
 ## Stations by zone
@@ -143,6 +147,6 @@ A bundle cuts across domains and classes; its members keep their own class. Memb
 | --- | --- |
 | Skills, writing | [email-style](writing/email-style/SKILL.md) · [feedback](writing/feedback/SKILL.md) · [outline-output](writing/outline-output/SKILL.md) · [presentation](writing/presentation/SKILL.md) · [process-recording](writing/process-recording/SKILL.md) |
 | Skills, understand | [explain-steps](understand/explain-steps/SKILL.md) |
-| Skills, life | [calendar-facts](life/calendar-facts/SKILL.md) · [event-prep](life/event-prep/SKILL.md) · [payments](life/payments/SKILL.md) · [weekend-list](life/weekend-list/SKILL.md) · [inbox-triage](life/inbox-triage/SKILL.md) · [morning-brief](life/morning-brief/SKILL.md) |
+| Skills, life | [audio-pipeline](life/audio-pipeline/SKILL.md) · [calendar-facts](life/calendar-facts/SKILL.md) · [event-prep](life/event-prep/SKILL.md) · [payments](life/payments/SKILL.md) · [weekend-list](life/weekend-list/SKILL.md) · [inbox-triage](life/inbox-triage/SKILL.md) · [morning-brief](life/morning-brief/SKILL.md) |
 | Rules (installed by the `rules` feature) | [teaching-mode](../rules/conversation/teaching-mode.md) · [external-system-writes](../rules/conversation/external-system-writes.md) · [density](../rules/density.md) · [outline-hierarchy](../rules/outline-hierarchy.md) · [frustration-fix-agent](../rules/frustration-fix-agent.md) |
 | Hooks | None |

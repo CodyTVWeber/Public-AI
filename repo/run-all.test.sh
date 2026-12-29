@@ -46,11 +46,11 @@ assert_contains "help documents changed" "$("$runner" --help)" "--changed"
 "$runner" --jobs 0 >/dev/null 2>&1; assert_rc "zero jobs is a usage error" 2 $?
 "$runner" --jobs x >/dev/null 2>&1; assert_rc "non-numeric jobs is a usage error" 2 $?
 
-out="$(RUN_ALL_LOAD=1000 "$runner" --fast 2>&1)"
+out="$(env -u RUN_ALL_JOBS RUN_ALL_LOAD=1000 "$runner" --fast 2>&1)"
 assert_contains "heavy load drops to one test file at a time" "$out" "running 1 test files at once"
 out="$(RUN_ALL_LOAD=1000 RUN_ALL_JOBS=3 "$runner" --fast 2>&1)"
 assert_not_contains "explicit jobs ignore load" "$out" "at once"
-out="$(RUN_ALL_LOAD=0 "$runner" --fast 2>&1)"
+out="$(env -u RUN_ALL_JOBS RUN_ALL_LOAD=0 "$runner" --fast 2>&1)"
 assert_not_contains "idle machine runs at full width" "$out" "at once"
 
 rm "$tree/development/demo/bad.test.mjs"
@@ -70,7 +70,6 @@ out="$("$runner" --fast -j 4 2>&1)"; rc=$?
 assert_rc "parallel failure fails the run" 1 $rc
 assert_contains "parallel failure is named" "$out" "FAIL"
 assert_contains "parallel failure counted" "$out" "1 failed"
-finish
 g="$TMPROOT/g"
 mkdir -p "$g/repo" "$g/repo/setup-repo/assets/scripts/tests" "$g/docs"
 cp "$here"/run-all.sh "$here"/activate-*.mjs "$here"/activate-ai.map "$here/test-lib.sh" "$g/repo/"
@@ -95,3 +94,4 @@ out="$("$g/repo/run-all.sh" --changed HEAD 2>&1)"
 assert_contains "base equal to HEAD warns" "$out" "WARNING base HEAD equals HEAD"
 assert_contains "docs-only run says nothing was checked" "$out" "nothing was checked"
 assert_contains "docs-only run selects 0" "$out" "0 test files"
+finish
