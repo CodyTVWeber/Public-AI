@@ -1,12 +1,14 @@
 ---
 name: learn
-description: Turn correction, frustration, disagreement, and rework signals into durable public AI artifacts. Consumes opportunity JSONL from any source, live harvest, or scheduled lookback findings.
+description: Turn correction, frustration, disagreement, rework, and significant human decisions or changes in a pipeline run into durable public AI artifacts. Use after a significant event in any station, or with opportunity JSONL, live harvest, or lookback findings.
 argument-hint: "[opportunity JSONL | transcript path | lookback JSON]"
 ---
 
 # Learn
 
 Input: opportunity JSONL, lookback JSON (`report`), or a live transcript. No file → `scripts/harvest.mjs` on the host transcript; wrap with `scripts/lib/opportunity.mjs`. Scheduled scan: `scripts/lookback.mjs` ([pipeline.md](references/pipeline.md)). Prompts: [cursor-automation.md](references/cursor-automation.md), [grok-bot-routine.md](references/grok-bot-routine.md).
+
+A run event ([change-pipeline](../../shared/change-pipeline.md#learn-from-significant-events)) is input too: harvest cannot see decisions, so read them from the thread, diff, or verdict. Propose before writing.
 
 ## 1. Prioritize
 
