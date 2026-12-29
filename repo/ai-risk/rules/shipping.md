@@ -9,7 +9,15 @@ How an agent ships. Tier: `risk-tiers.md`. Who merges: `merge-policy.md`. When t
 3. Search open PRs first. Task already has one → commit there
 4. Push feature branch; open PR with `verify-change` body; stop unless active policy lets you merge
 
-Migration or server code change: prove on a non-production preview before merge. Agent doesn't create previews or connect projects not already connected. Pipeline proves migration recorded and code deployed, not that it behaves: run the changed behavior on preview, write down what you saw.
+Migration or server code change: prove on an isolated non-production preview before merge. Agent doesn't create previews or connect projects not already connected.
+
+Test and prod use separate database projects and separate credentials. One application per project. Migrations apply from committed files only; dashboard, API, or manual remote applies break the single-writer rule.
+
+Preview pipeline: local database proof plus a read-only drift check → vendor creates the preview from test → pipeline verifies migration versions and deployed functions → exercise the changed behavior on the preview (write down what you saw) → backup → merge → read-only drift comparison on test and prod. The pipeline step verifies versions and deploy; the exercise step is the behavior proof. Only a successful isolated preview counts. Skipped, cancelled, or failed preview leaves the change unverified. Falling back to shared test is not proof.
+
+Preview slots: vendor removes a preview when its PR closes. Default TTL is 3h since the branch's last update; repo config can override. An hourly scheduled reaper deletes expired preview branches; a push recreates the branch; the default/persistent branch is never deleted; the reaper logs each deletion (branch, PR, last update, time). When every slot is occupied, report the PRs holding them and let the owner decide.
+
+Mock mode (optional): explicit opt-in with synthetic data and no hosted requests. Never counts as database or preview proof.
 
 Merge to default branch can apply to every environment connected to it. Merge only when every one of those should receive the change. Merge deploys to both test and prod. A preview or branch environment stands in for a test deploy before merge. No separate staging stage.
 
