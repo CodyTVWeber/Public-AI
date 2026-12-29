@@ -18,7 +18,7 @@ merging, applying changes to a live data store, or continuing past the slice it 
 | `rules/agent-stops.md` | Who may ask an agent to continue. One slice, then stop |
 | `rules/shipping.md` | Branch, pull request, local proof, controls that back the rules, and what an agent does not do to a live system |
 | [recoverable-change](../../shared/recoverable-change.md) | Medium and high sequence after tests pass: local bubble, evidence, backup, monitor |
-| [bias-to-action](../setup-repo/assets/rules/bias-to-action.md) | Low-risk or `yolo` repo: act, commit, merge, and push without a confirmation round; ask only on a real blocker |
+| [bias-to-action](../../shared/bias-to-action.md) | Low-risk or `yolo` repo: act, commit, merge, and push without a confirmation round; ask only on a real blocker |
 
 Merge profiles and who may approve each tier: `rules/merge-policy.md`.
 

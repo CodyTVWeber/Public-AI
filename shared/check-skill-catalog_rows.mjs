@@ -87,9 +87,7 @@ function arrayOf(value) {
 }
 
 function ruleExists(root, name) {
-  const shared = join(root, "shared", name);
-  const copied = join(root, "repo/setup-repo/assets/rules", name);
-  return regularFile(shared) || regularFile(copied);
+  return regularFile(join(root, "shared", name)) || regularFile(join(root, "repo/guard", name));
 }
 
 function regularFile(file) {

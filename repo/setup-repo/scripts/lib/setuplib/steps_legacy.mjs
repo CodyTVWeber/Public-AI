@@ -6,6 +6,7 @@ import { oldRulesDir, RENAMED_FILES } from "./legacy.mjs";
 import { Step } from "./plan_model.mjs";
 import { loadRecord } from "./record.mjs";
 import { legacyRegistered, migrateLegacy } from "./settings_merge.mjs";
+import { ruleSource } from "./sources.mjs";
 import { isFile } from "./util.mjs";
 const MANUAL = "manual";
 const LEGACY_RULES = "legacy-rules";
@@ -45,8 +46,8 @@ function unmodifiedCopy(ctx, record, rel) {
   const file = ctx.dest(rel);
   if (!fs.lstatSync(file).isFile()) return false;
   const recorded = record && record.files && record.files[rel] ? record.files[rel].hash : null;
-  const asset = path.join(ctx.assets, "rules", rel.slice(CLAUDE_RULES.length + 1));
-  return fileHash(file) === recorded || (isFile(asset) && fileHash(file) === fileHash(asset));
+  const asset = ruleSource(rel.slice(CLAUDE_RULES.length + 1));
+  return fileHash(file) === recorded || (asset !== null && fileHash(file) === fileHash(asset));
 }
 
 function rulesStep(ctx, record) {

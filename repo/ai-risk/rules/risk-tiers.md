@@ -32,4 +32,4 @@ Destructive data changes (drop, rename, top-level data write) are high and carry
 
 ## Stack order
 
-Order a stack safest-first: mechanical work, then inert or additive, then cutover. That order is the small-MR rule (`../../setup-repo/assets/rules/small-mrs.md`). It does not lower a tier: an additive migration is still high, and still lands before the migration that drops the column it replaces.
+Order a stack safest-first: mechanical work, then inert or additive, then cutover. That order is the small-MR rule (`../../../shared/small-mrs.md`). It does not lower a tier: an additive migration is still high, and still lands before the migration that drops the column it replaces.

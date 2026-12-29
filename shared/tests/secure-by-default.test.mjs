@@ -7,7 +7,6 @@ import { spawnSync } from "node:child_process";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const RULE = join(ROOT, "shared", "secure-by-default.md");
-const MIRROR = join(ROOT, "repo", "setup-repo", "assets", "rules", "secure-by-default.md");
 const README = join(ROOT, "shared", "README.md");
 const INDEX = join(ROOT, "shared", "pack-rules-index.md");
 const QUOTE =
@@ -47,9 +46,7 @@ test("AC-5 user-only callers keep verify_jwt = true", () => {
   assert.match(text, /verify_jwt\s*=\s*true/);
 });
 
-test("AC-6 mirror and indexes in sync", () => {
-  assert.ok(existsSync(MIRROR), "missing setup-repo mirror");
-  assert.equal(readFileSync(RULE, "utf8"), readFileSync(MIRROR, "utf8"));
+test("AC-6 indexes and copies in sync", () => {
   assert.match(readFileSync(README, "utf8"), /secure-by-default\.md/);
   assert.match(readFileSync(INDEX, "utf8"), /secure-by-default/);
   const check = spawnSync("bash", [join(ROOT, "repo", "setup-repo", "scripts", "check-copies.sh")], {

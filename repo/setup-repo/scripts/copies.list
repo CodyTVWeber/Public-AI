@@ -1,9 +1,5 @@
-shared/*.md	repo/setup-repo/assets/rules/
-!shared/README.md
-shared/conversation/*.md	repo/setup-repo/assets/rules/conversation/
 shared/lint-docs.sh	repo/setup-repo/assets/scripts/lint-docs.sh
 shared/lint/adapters/claude/lint-docs.sh	repo/setup-repo/assets/scripts/adapters/claude/lint-docs.sh
-repo/guard/research-latest-main.md	repo/setup-repo/assets/rules/research-latest-main.md
 CLAUDE.md	GEMINI.md
 CLAUDE.md	repo/ai-setup/CLAUDE.md
 CLAUDE.md	repo/ai-setup/GEMINI.md

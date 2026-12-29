@@ -22,6 +22,7 @@ const PACK_ROOT_SKIP = new Set([
 
 const SKIP_DIRS = new Set(["node_modules", ASSETS, "references", "scripts", "experimental"]);
 const SKILL_FILE = "SKILL.md";
+const GUARD_RULE = "research-latest-main.md";
 
 export function projectMissingPath(spec) {
   if (spec.rel === SKILLS) projectSkills(spec.from, join(spec.to, SKILLS));
@@ -55,24 +56,22 @@ function projectSkills(from, dest) {
 }
 
 function projectRules(from, dest) {
-  const image = join(from, "repo", "setup-repo", ASSETS, "rules");
-  if (existsSync(image)) {
-    copyTree(image, dest);
-    return;
-  }
-  const legacy = join(from, SKILLS, "repo", "setup-repo", ASSETS, "rules");
-  if (existsSync(legacy)) {
-    copyTree(legacy, dest);
+  const shared = join(from, "shared");
+  if (!existsSync(shared)) {
+    copyIfExists(join(from, SKILLS, "repo", "setup-repo", ASSETS, "rules"), dest);
+    mkdirSync(dest, { recursive: true });
     return;
   }
   mkdirSync(dest, { recursive: true });
-  const shared = join(from, "shared");
-  if (!existsSync(shared)) return;
   for (const entry of readdirSync(shared, { withFileTypes: true })) {
-    const src = join(shared, entry.name);
-    if (entry.isFile() && entry.name.endsWith(".md")) copyTree(src, join(dest, entry.name));
-    if (entry.isDirectory()) copyTree(src, join(dest, entry.name));
+    if (isRule(entry)) copyTree(join(shared, entry.name), join(dest, entry.name));
   }
+  copyIfExists(join(from, "repo", "guard", GUARD_RULE), join(dest, GUARD_RULE));
+}
+
+function isRule(entry) {
+  if (entry.isDirectory()) return entry.name === "conversation";
+  return entry.name.endsWith(".md") && entry.name !== "README.md";
 }
 
 function hasSkillFile(dir) {

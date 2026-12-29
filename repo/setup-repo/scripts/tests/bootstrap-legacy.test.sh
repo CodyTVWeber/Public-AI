@@ -5,12 +5,10 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 new_tmp
 unset PUBLIC_AI_DIR
 
-tool="$TMPROOT/tool"; mkdir -p "$tool"
-cp -R "$here/../.." "$tool/setup-repo"
-rm -rf "$tool/setup-repo/scripts/tests"
+tool="$TMPROOT/tool"; make_tool_pack "$tool"
 git -C "$tool" init -q; git -C "$tool" config user.name t; git -C "$tool" config user.email t.example
 git -C "$tool" add -- .; git -C "$tool" commit -qm tool
-BS="$tool/setup-repo/scripts/bootstrap.sh"; VR="$tool/setup-repo/scripts/verify-repo.sh"
+BS="$tool/repo/setup-repo/scripts/bootstrap.sh"; VR="$tool/repo/setup-repo/scripts/verify-repo.sh"
 hash_of() { shasum -a 256 "$1" | cut -d' ' -f1; }
 apply() { apply_skills_none "$@"; }
 cmds() { jq -c '[.hooks[][].hooks[].command]' "$1/.claude/settings.json"; }

@@ -14,7 +14,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const pack = path.resolve(here, "..");
 const mapText = readFileSync(path.join(here, "activate-ai.map"), "utf8");
 const map = parseMap(mapText);
-const copies = parseCopies("shared/*.md\trepo/setup-repo/assets/rules/\n!shared/README.md\n");
+const copies = parseCopies("shared/*.md\tmirror/rules/\n!shared/README.md\n");
 const gitEnv = {
   ...process.env,
   GIT_CONFIG_GLOBAL: "/dev/null",
@@ -38,8 +38,8 @@ function trackedFor() {
     "shared/lint-docs.test.sh",
     "shared/clean-code.md",
     "shared/README.md",
-    "repo/setup-repo/assets/rules/clean-code.md",
-    "repo/setup-repo/assets/rules/README.md",
+    "mirror/rules/clean-code.md",
+    "mirror/rules/README.md",
     "repo/run-all.sh",
     "demo/SKILL.md",
     "demo/scripts/widget.sh",
@@ -163,7 +163,7 @@ describe("select", () => {
       copies,
       skillDirs: [],
     });
-    assert.equal(report.impacted.includes("repo/setup-repo/assets/rules/clean-code.md"), true);
+    assert.equal(report.impacted.includes("mirror/rules/clean-code.md"), true);
     assert.equal(aiHas(report, "repo/setup-repo/scripts/check-copies.sh"), true);
   });
 
@@ -176,7 +176,7 @@ describe("select", () => {
       copies,
       skillDirs: [],
     });
-    assert.equal(report.impacted.includes("repo/setup-repo/assets/rules/README.md"), false);
+    assert.equal(report.impacted.includes("mirror/rules/README.md"), false);
   });
 
   test("a test change includes its script", () => {
