@@ -15,6 +15,7 @@ The human decides. The AI generates, weighs, and recommends once. It never recor
 ## Rules
 
 - Only the recommendation line carries judgment; the rest stays neutral
+- Every option offered, here or in a chat or thread, is feasible: check the code, data, or API it relies on before listing it. Unchecked → label it `unverified: <fact>`
 - Fewer than 3 real options → widen, never pad
 - The human's reply is the decision. The caller records it: an ADR in `align`, a solution in `bet.md` for `discover`
 - A changed criterion reruns steps 2 to 5

@@ -18,7 +18,7 @@ Resolve only simple-fixed threads, only after the push and the reply landed. Nev
 ## Hard flow
 
 - Reply on the thread, not only in chat. Allowed without asking by the standing exception in [external-system-writes](../../../../shared/conversation/external-system-writes.md)
-- Reply = attribution prefix (`🤖 _Posted by <AI assistant> (AI) on behalf of @<user>_`) · author · `file:line` · why hard · 2-3 options, one marked recommended · ask for a pick on the thread
+- Reply = attribution prefix (`🤖 _Posted by <AI assistant> (AI) on behalf of @<user>_`) · author · `file:line` · why hard · 2-3 options, one marked recommended, each checked feasible ([options-weighing](../../../../shared/options-weighing.md#rules)) · ask for a pick on the thread
 - No thread (general note, ambiguity, decision): same reply as a new note on that PR/MR
 - Chat gets one line linking the threads. Under `fix-comments=no` every thread takes this flow
 - Keep watching: a human note after ours is `triage_comments` again ([watch-changes](watch-changes.md)). Act on the answer by the fix flow; never resolve the thread
