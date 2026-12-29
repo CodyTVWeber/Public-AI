@@ -26,3 +26,7 @@ Follow [database](../monitor/references/database.md) for signal shape and fail r
 ## Cross-layer
 
 Record `cross_layer` from stdout. Do not reconcile layers here.
+
+## Drift
+
+Read-only drift check: [database](../../build/verify-change/references/database.md#drift).
