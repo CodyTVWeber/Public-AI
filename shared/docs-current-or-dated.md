@@ -23,6 +23,7 @@ A doc is for what code cannot hold. Third-party service config is the usual case
 - Prior state belongs in a historical doc, linked from here
 - A resolved gap, question, or TODO is deleted, not marked resolved. Its answer becomes one fact on the entity it describes; evidence is a link
 - Stale is wrong. On each edit, check claims against the code. Delete a stale sentence; do not annotate it
+- Removing a thing → delete its sections, rows, docs, and list entries. Never rewrite them to say it is absent
 
 ## Historical docs
 
