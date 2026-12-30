@@ -49,7 +49,7 @@ Structure to minimize reading, not only words. Complete result, no restating wha
 
 | Output | Cap |
 |---|---|
-| Chat reply | ≤ 8 lines, one table. Longer only when asked for detail. How-to / explain: numbered steps + one table |
+| Chat reply | ≤ 8 lines, one table. Longer only when asked for detail. How-to / explain: nested outline, numbered steps, no table |
 | MR/PR description | ≤ 20 lines: what changed · scope/risk · run order · checklist |
 | Commit subject / body | ≤ 72 chars / ≤ 3 lines or none |
 | Plan / design doc | Tables; reasoning only where it changes a decision |
@@ -60,4 +60,4 @@ Structure to minimize reading, not only words. Complete result, no restating wha
 - Never: restate a linked doc, ticket, or plan; verification narratives or evidence dumps in an MR; narrate intent or recap finished work unless asked; re-explain a correction beyond one line; closing offers; prose intro
 - Brief for updates; thorough for new or complex work = more structure, not more prose. Examples only if the concept fails without one
 - End every turn with one state line, first word fixed: `Working:` (who, what, next check) · `Waiting:` (external thing, e.g. pipeline or reviewer, and when you check next) · `Your move:` (the action, with its link; only a stop allowed by [change-pipeline](change-pipeline.md#after-aligned-yes), never a go/no-go or a mid-run review request; never pauses watch ticks or other running phases). Never end a turn with work still running and no state line. `Your move:` with a URL (MR, ticket, draft) → also open it for the human that turn (`open <url>` on macOS, `xdg-open` on Linux; skip when headless)
-- Self-check: over cap, or a paragraph a table would carry? Cut it
+- Self-check: over cap, or a paragraph an outline or table would carry? Cut it
