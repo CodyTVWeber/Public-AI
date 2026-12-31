@@ -65,7 +65,7 @@ Ladder advance triggers: [README](README.md#transcription-stage-a).
 
 ## Factory signal
 
-Published summaries and specialist routes stay local. When a scrubbed item asks for a codebase or AI-setup change, emit through `development/intake/scripts/emit-change-request.mjs` with generic facts only. Never queue raw or private transcript text. Contract: [Personal sources](../../development/intake/references/sub-intake.md#personal-sources).
+Published summaries and specialist routes stay local. When a scrubbed item asks for a codebase or AI-setup change, emit through `development/intake/change-request.mjs` with generic facts only. Never queue raw or private transcript text. Contract: [Personal sources](../../development/intake/references/sub-intake.md#personal-sources).
 
 ## Never
 
