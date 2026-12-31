@@ -1,0 +1,47 @@
+import { readdirSync, statSync } from "node:fs";
+import { join, relative } from "node:path";
+import { runArgv } from "./run-bash.mjs";
+
+export function lintShell(root, paths) {
+  const files = paths.length ? paths : listShell(root);
+  const syntax = files.flatMap((file) => bashSyntax(root, file));
+  if (syntax.length) return { ok: false, errors: syntax };
+  const scanned = files.flatMap((file) => shellcheckFile(root, file));
+  return { ok: scanned.length === 0, errors: scanned };
+}
+
+export function formatLint(report) {
+  if (report.ok) return "lint-shell ok\n";
+  return `${report.errors.join("\n")}\n`;
+}
+
+function bashSyntax(root, file) {
+  const ran = runArgv(root, ["bash", "-n", file]);
+  if (ran.status === 0) return [];
+  return [`${file}: ${(ran.stderr || "bash syntax failed").trim()}`];
+}
+
+function shellcheckFile(root, file) {
+  const ran = runArgv(root, ["shellcheck", "-x", file]);
+  if (ran.error && ran.error.code === "ENOENT") return [`shellcheck is not installed`];
+  if (ran.status === 0) return [];
+  return [`${file}: ${(ran.stdout || ran.stderr || "shellcheck failed").trim()}`];
+}
+
+function listShell(root) {
+  return walk(root, root).filter((file) => file.endsWith(".sh"));
+}
+
+function walk(root, dir) {
+  const out = [];
+  for (const name of readdirSync(dir)) {
+    if (SKIP.has(name)) continue;
+    const full = join(dir, name);
+    const stat = statSync(full);
+    if (stat.isDirectory()) out.push(...walk(root, full));
+    else out.push(relative(root, full));
+  }
+  return out;
+}
+
+const SKIP = new Set([".git", "node_modules", ".public-ai"]);

@@ -35,10 +35,17 @@ Config holds variable names, never secret values.
 
 These keys are the schema names. Nested `gate.approver_roles` remains the role list.
 
+## Checks
+
+`checks` runs the configured command list in order and stops on the first failure.
+
+Built-in commands: `lint-shell` (Bash syntax, then shellcheck), `lint-clean-code` and `lint-docs` (the synced tools, never copies), `db-ephemeral` (throwaway container from `database.ephemeral_image`).
+
 ## CLI
 
 ```sh
 bash shared/release-pipeline/release-pipeline.sh config-check
+bash shared/release-pipeline/release-pipeline.sh checks
 ```
 
 After sync, consumers run `bash .public-ai/shared/release-pipeline/release-pipeline.sh <command>`.

@@ -1,0 +1,33 @@
+import assert from "node:assert/strict";
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { spawnSync } from "node:child_process";
+import test from "node:test";
+
+const cli = join(dirname(fileURLToPath(import.meta.url)), "release-pipeline.sh");
+
+test("cli checks runs configured commands", () => {
+  const root = mkdtempSync(join(tmpdir(), "rp-cli-checks-"));
+  writeFileSync(join(root, "release-pipeline.json"), JSON.stringify({
+    checks: [{ name: "ok", run: "true", required: true }],
+  }));
+  const ran = spawnSync("bash", [cli, "checks"], {
+    encoding: "utf8",
+    env: { ...process.env, RELEASE_PIPELINE_ROOT: root },
+  });
+  assert.equal(ran.status, 0, ran.stderr);
+  assert.match(ran.stdout, /pass ok/);
+});
+
+test("cli lint-shell fails a bad script", () => {
+  const root = mkdtempSync(join(tmpdir(), "rp-cli-lint-"));
+  writeFileSync(join(root, "release-pipeline.json"), "{}\n");
+  writeFileSync(join(root, "bad.sh"), "if then\n");
+  const ran = spawnSync("bash", [cli, "lint-shell", "bad.sh"], {
+    encoding: "utf8",
+    env: { ...process.env, RELEASE_PIPELINE_ROOT: root },
+  });
+  assert.equal(ran.status, 1);
+});
