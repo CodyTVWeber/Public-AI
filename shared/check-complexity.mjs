@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import { exitUsage } from "./exit-usage.mjs";
+import { gitRoot } from "./git-root.mjs";
 import { listSourceFiles } from "./list-source-files.mjs";
 import {
   DEFAULT_THRESHOLDS,
@@ -100,15 +101,6 @@ function fileRow(row) {
 function folderRow(row) {
   const reasons = row.reasons.join(",") || "-";
   return `${row.hotspot_score}\t${row.path}\tfiles=${row.files}\tlines=${row.source_lines}\tbranches=${row.branches}\treasons=${reasons}`;
-}
-
-function gitRoot() {
-  const ran = spawnSync("git", ["rev-parse", "--show-toplevel"], {
-    encoding: "utf8",
-    stdio: ["ignore", "pipe", "ignore"],
-  });
-  if (ran.status !== 0) return "";
-  return ran.stdout.trim();
 }
 
 function defaultGitRun(repoRoot, args) {

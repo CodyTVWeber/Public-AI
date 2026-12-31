@@ -28,7 +28,6 @@ export function analyzeRepo(repoRoot, config, opts = {}) {
   const folders = folderRollup(fileRows, config.depth);
   const scoredFiles = scoreFiles(fileRows, config.thresholds);
   const scoredFolders = scoreFolders(folders, config.thresholds);
-  const exceeded = collectExceeded(scoredFiles, scoredFolders, config.thresholds);
   return {
     files: scoredFiles,
     folders: scoredFolders,
@@ -36,7 +35,7 @@ export function analyzeRepo(repoRoot, config, opts = {}) {
       files: topRows(scoredFiles, config.top),
       folders: topRows(scoredFolders, config.top),
     },
-    exceeded,
+    exceeded: collectExceeded(scoredFiles, scoredFolders),
   };
 }
 
@@ -72,62 +71,21 @@ export function folderRollup(files, depth) {
 }
 
 export function scoreFiles(files, thresholds) {
-  const maxBranches = Math.max(1, ...files.map((row) => row.branches), thresholds.file_branches);
-  const maxLines = Math.max(1, ...files.map((row) => row.lines), thresholds.file_lines);
-  const maxChurn = Math.max(1, ...files.map((row) => row.churn));
-  return files.map((row) => {
-    const testsPer100 = testsPerHundred(row.test_cases, row.branches);
-    const score = hotspotScore({
-      branches: row.branches,
-      lines: row.lines,
-      testsPer100,
-      churn: row.churn,
-      maxBranches,
-      maxLines,
-      maxChurn,
-      minTests: thresholds.tests_per_100_branches,
-    });
-    return {
-      ...row,
-      tests_per_100_branches: testsPer100,
-      hotspot_score: score,
-      reasons: fileReasons(row, thresholds, testsPer100),
-    };
+  return scoreRows(files, thresholds, {
+    lineKey: "lines",
+    maxLineFloor: thresholds.file_lines,
+    maxBranchFloor: thresholds.file_branches,
+    reasons: fileReasons,
   });
 }
 
 export function scoreFolders(folders, thresholds) {
-  const maxBranches = Math.max(1, ...folders.map((row) => row.branches), 1);
-  const maxLines = Math.max(1, ...folders.map((row) => row.source_lines), thresholds.folder_source_lines);
-  const maxChurn = Math.max(1, ...folders.map((row) => row.churn));
-  return folders.map((row) => {
-    const testsPer100 = testsPerHundred(row.test_cases, row.branches);
-    const score = hotspotScore({
-      branches: row.branches,
-      lines: row.source_lines,
-      testsPer100,
-      churn: row.churn,
-      maxBranches,
-      maxLines,
-      maxChurn,
-      minTests: thresholds.tests_per_100_branches,
-    });
-    return {
-      ...row,
-      tests_per_100_branches: testsPer100,
-      hotspot_score: score,
-      reasons: folderReasons(row, thresholds, testsPer100),
-    };
+  return scoreRows(folders, thresholds, {
+    lineKey: "source_lines",
+    maxLineFloor: thresholds.folder_source_lines,
+    maxBranchFloor: 1,
+    reasons: folderReasons,
   });
-}
-
-export function hotspotScore(ctx) {
-  const normBranches = ctx.branches / ctx.maxBranches;
-  const normLines = ctx.lines / ctx.maxLines;
-  const lowTests = ctx.testsPer100 < ctx.minTests;
-  const testFactor = lowTests ? ctx.minTests / Math.max(ctx.testsPer100, 1) : 1;
-  const churnFactor = 1 + ctx.churn / ctx.maxChurn;
-  return round4(normBranches * normLines * testFactor * churnFactor);
 }
 
 export function collectChurn(repoRoot, files, commitLimit, gitRun) {
@@ -144,7 +102,49 @@ export function collectChurn(repoRoot, files, commitLimit, gitRun) {
   return map;
 }
 
-function collectExceeded(files, folders, thresholds) {
+function scoreRows(rows, thresholds, opts) {
+  const scale = scoreScale(rows, opts);
+  return rows.map((row) => scoredRow({ row, thresholds, opts, scale }));
+}
+
+function scoreScale(rows, opts) {
+  return {
+    maxBranches: Math.max(1, ...rows.map((row) => row.branches), opts.maxBranchFloor),
+    maxLines: Math.max(1, ...rows.map((row) => row[opts.lineKey]), opts.maxLineFloor),
+    maxChurn: Math.max(1, ...rows.map((row) => row.churn)),
+  };
+}
+
+function scoredRow(ctx) {
+  const testsPer100 = testsPerHundred(ctx.row.test_cases, ctx.row.branches);
+  const score = hotspotScore({
+    branches: ctx.row.branches,
+    lines: ctx.row[ctx.opts.lineKey],
+    testsPer100,
+    churn: ctx.row.churn,
+    maxBranches: ctx.scale.maxBranches,
+    maxLines: ctx.scale.maxLines,
+    maxChurn: ctx.scale.maxChurn,
+    minTests: ctx.thresholds.tests_per_100_branches,
+  });
+  return {
+    ...ctx.row,
+    tests_per_100_branches: testsPer100,
+    hotspot_score: score,
+    reasons: ctx.opts.reasons(ctx.row, ctx.thresholds, testsPer100),
+  };
+}
+
+export function hotspotScore(ctx) {
+  const normBranches = ctx.branches / ctx.maxBranches;
+  const normLines = ctx.lines / ctx.maxLines;
+  const lowTests = ctx.testsPer100 < ctx.minTests;
+  const testFactor = lowTests ? ctx.minTests / Math.max(ctx.testsPer100, 1) : 1;
+  const churnFactor = 1 + ctx.churn / ctx.maxChurn;
+  return round4(normBranches * normLines * testFactor * churnFactor);
+}
+
+function collectExceeded(files, folders) {
   const rows = [];
   for (const file of files) {
     for (const reason of file.reasons) rows.push({ kind: "file", path: file.path, reason });
