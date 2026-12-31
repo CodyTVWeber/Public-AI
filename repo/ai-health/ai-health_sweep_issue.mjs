@@ -1,6 +1,11 @@
 import { signal, sourceId } from "../../development/intake/scripts/lib/signal.mjs";
 import { sizeBodyParts, slimSize } from "./ai-health_sweep_size.mjs";
 import { issuesBodyParts, slimIssues } from "./ai-health_issues.mjs";
+import {
+  cleanupOpen,
+  complexityBodyParts,
+  slimComplexityPayload,
+} from "./ai-health_sweep_complexity.mjs";
 
 export const ISSUE_TITLE = "repo-health: weekly sweep";
 export const ISSUE_LABEL = "repo-health";
@@ -9,7 +14,9 @@ export const INTAKE_LINE =
 
 export function decideIssueAction(job) {
   const open = job.openIssue || null;
-  const red = job.checks.some(isRedOrWarn) || scrutinizeOpen(job.size);
+  const red = job.checks.some(isRedOrWarn)
+    || scrutinizeOpen(job.size)
+    || cleanupOpen(job.complexity);
   const fps = fingerprintSet(job.checks);
   const priorFps = priorFingerprints(job.priorBody || "");
   if (!red) return redClearAction(open, fps);
@@ -65,6 +72,7 @@ function bodyParts(report, base) {
   return [
     `# ${ISSUE_TITLE}`, "", INTAKE_LINE, "",
     ...sizeBodyParts(report.size, base.size || base), "",
+    ...complexityBodyParts(report.complexity), "",
     ...issuesBodyParts(report.issues), "",
     ...checkSections(report, base), "",
     priorBlock(report), "",
@@ -141,6 +149,7 @@ function priorBlock(report) {
     checks: (report.checks || []).map(slimCheck),
     sprawl: report.sprawl || {},
     size: slimSize(report.size),
+    complexity: slimComplexityPayload(report.complexity),
     issues: slimIssues(report.issues),
   };
   return ["<!-- repo-health-json", JSON.stringify(slim), "-->"].join("\n");

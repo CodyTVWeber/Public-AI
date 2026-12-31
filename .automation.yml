@@ -52,6 +52,8 @@ checks:
     run: node shared/check-architecture.mjs --json
   stability:
     run: node shared/check-stability.mjs --json
+  complexity:
+    run: node shared/check-complexity.mjs --config shared/complexity.json --json
   release_age:
     run: node shared/check-release-age.mjs --json
   npm_audit:
@@ -114,6 +116,7 @@ jobs:
       - import_cycles
       - architecture
       - stability
+      - complexity
       - release_age
       - npm_audit
       - cross_1k

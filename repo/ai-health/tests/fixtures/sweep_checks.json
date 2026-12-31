@@ -18,6 +18,7 @@
     "import_cycles",
     "architecture",
     "stability",
+    "complexity",
     "release_age",
     "npm_audit",
     "cross_1k",
