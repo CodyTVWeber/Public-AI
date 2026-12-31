@@ -91,4 +91,12 @@ bash shared/release-pipeline/release-pipeline.sh config-check
 bash shared/release-pipeline/release-pipeline.sh checks
 ```
 
-After sync, consumers run `bash .public-ai/shared/release-pipeline/release-pipeline.sh <command>`.
+After sync, consumers run `bash .public-ai/shared/release-pipeline/release-pipeline.sh <command>`. The sync tool table also maps `release-pipeline`, so `npx public-ai-sync release-pipeline <command>` runs the same script.
+
+## Offline install
+
+Mirror the pack repository to the self-hosted Git host and tag the pinned release there. Point `publicAiSync.source` at that mirror. Set `publicAiSync.ref` to the tag name. Sync clones with `--branch`, so `ref` must be a tag or branch name. A bare commit id fails with a clear message. Record the tag commit id in `release-pipeline.pin`. Sync writes `.public-ai/SYNC_COMMIT`. `pin-check` compares those two files.
+
+Install the sync package from the same mirror, or vendor the tarball, so install needs no outside network. CI runs `npm ci`, then `pin-check`.
+
+`shared/` is in the public-ai-sync core path list, so a default sync installs `shared/release-pipeline/`. A local directory that is not a Git checkout still copies in place, which keeps existing local-source installs working. A local Git mirror clones at the named tag.
