@@ -6,7 +6,7 @@ argument-hint: "[consumer=] [pack_ref=main]"
 
 # Post-merge monitor
 
-Standing GitHub Actions path for the factory stages **deploy → monitor** after merge. Complements the read-only agent skills [`deploy`](../deploy/deploy.md) and [`monitor`](../monitor/monitor.md). Provider-specific deploy and health checks stay in the consumer; this pack owns the stage chain and thresholds. Device-integration consumers: synthetic probe rules in [`device-emulator`](../../build/verify-change/references/device-emulator.md).
+Standing GitHub Actions path for the factory stages **deploy → monitor** after merge. Complements the read-only agent skills [`deploy`](../deploy/deploy.md) and [`monitor`](../monitor/monitor.md). Provider-specific deploy and health checks stay in the consumer; this pack owns the stage chain and thresholds.
 
 ## Factory chain
 
