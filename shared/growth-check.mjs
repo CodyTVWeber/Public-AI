@@ -143,7 +143,7 @@ const EXIT_OK = 0;
 const EXIT_GREW = 1;
 const EXIT_RESOLVE = 3;
 const GIT_MAX_BUFFER = 64 * 1024 * 1024;
-const SKIP_DIRS = [".git", "node_modules"];
+const SKIP_DIRS = [".git", "node_modules", ".agents", ".cursor", ".public-ai"];
 const USAGE = `Usage: growth-check.sh snapshot <out.json> <path>...
        growth-check.sh check <base> <path>... [--allow N] [--json] [-h|--help]
 
@@ -151,7 +151,8 @@ Net word growth of the text files under <path>... vs a baseline; exit 1 when net
   snapshot  write {path: words} to <out.json> before a fold, rewrite, or "add findings" step
   check     <base> is a snapshot file or a git ref; prints per-file delta and the net
   --allow N tolerated net growth; a bigger one needs a stated reason in the report
-Paths are relative to the cwd. Pass source paths only. Binary files, .git, node_modules, and gitignored files (build outputs) are skipped.
+Paths are relative to the cwd. Pass source paths only. Binary files, .git, node_modules,
+.agents, .cursor, .public-ai, and gitignored files (build outputs) are skipped.
 Exit: 0 within allow, 1 grew, 2 usage, 3 base not a snapshot file or git ref`;
 
 main();
