@@ -1,0 +1,17 @@
+{
+  "name": "fixture-v3",
+  "version": "1.0.0",
+  "lockfileVersion": 3,
+  "packages": {
+    "": {
+      "name": "fixture-v3",
+      "version": "1.0.0"
+    },
+    "node_modules/ms": {
+      "version": "2.1.3"
+    },
+    "node_modules/file-pkg": {
+      "version": "file:../file-pkg"
+    }
+  }
+}

@@ -21,13 +21,6 @@ check_topic() {
   valid_name "$1" || die 2 "invalid topic: $1"
 }
 
-check_mode() {
-  case "$1" in
-    worktree | clone) ;;
-    *) die 2 "invalid mode: $1" ;;
-  esac
-}
-
 load_slices() {
   local name seen=" "
   [ -n "$1" ] || die 2 "--slices is required"
@@ -40,9 +33,7 @@ load_slices() {
 }
 
 default_root() {
-  local base=${TMPDIR:-/tmp}
-  if [ "${2:-worktree}" = clone ]; then base=${XDG_CACHE_HOME:-${HOME:?}/.cache}; fi
-  printf '%s/pir-%s/wt\n' "${base%/}" "$1"
+  printf '%s/pir-%s/wt\n' "${XDG_CACHE_HOME:-${HOME:?}/.cache}" "$1"
 }
 
 abs_path() {
@@ -97,10 +88,6 @@ manifest_get() {
   file=$(manifest_path "$1")
   [ -f "$file" ] || return 0
   jq -r "$2 // empty" "$file"
-}
-
-topic_worktrees() {
-  git worktree list --porcelain | awk -v root="$1/" 'index($0, "worktree " root) == 1'
 }
 
 json_array() {

@@ -2,12 +2,11 @@
 
 Prompt for a fresh, read-only critic: any AI. Pixels first; this covers what scripts cannot. Decade names (1980s–2020s) are style labels.
 
+Shared rules: [ui_critic-rules](ui_critic-rules.md).
+
 ## Brief the critic
 
 - Give: PNG paths (verify capture, PR shots) or, at review with no PNG, the UI diff
-- Rules: read and report only. Never edit product files. Cite screen, viewport, scheme
-- A look that matches a named token in the plan's design system: list it, mark `system`. Callers do not raise `system` rows
-- Judge what the frame shows. Code is a lead, not a verdict
 
 ## Eras
 
@@ -50,8 +49,3 @@ Return only this table, then 2 lines: primary era, the single biggest 2020s fix.
 | checkout | desktop/light | 2010s | 2020s type | type: Roboto Light 16/300; depth: same shadow on every card | 2 weights, optical size; one overlay elevation | mix |
 
 - Reason lives in Clunky and 2020s fixes. Each ≤ 12 words per flag
-- No finding is not "looks good": a `pass` still fills every column (`Clunky` = `none`)
-
-## Callers
-
-[review-ui](../../../review/review-ui/review-ui.md) · [verify-ui](../../../build/verify-ui/verify-ui.md). Skip this critic = bug.

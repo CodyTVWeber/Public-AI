@@ -7,6 +7,8 @@
     { "name": "import-cycles", "run": "release-pipeline import-cycles", "required": false },
     { "name": "architecture", "run": "release-pipeline architecture", "required": false },
     { "name": "stability", "run": "release-pipeline stability", "required": false },
+    { "name": "release-age", "run": "release-pipeline release-age", "required": false },
+    { "name": "npm-audit", "run": "release-pipeline npm-audit", "required": false },
     { "name": "database", "run": "release-pipeline db-checks", "required": true }
   ],
   "database": {

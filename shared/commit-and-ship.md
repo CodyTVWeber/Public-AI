@@ -8,7 +8,7 @@ Default unless the user says otherwise: finished work is committed, pushed, and 
 | Commit | Every green logical change, one concern per commit |
 | Push | Right after the commit; `risk: none` repo: always, no batching, no asking |
 | MR/PR | Open or update one per branch |
-| Merge PR into default | Same strategy default. Low-risk (`.mr-size` `risk: low` or `none`): when the user asked for the work, no extra approval; else repo's normal approval and checks |
+| Merge PR into default | Same strategy default. Approval and unattended merge: [merge-policy](../repo/ai-risk/rules/merge-policy.md) |
 
 ## Never
 
@@ -19,7 +19,7 @@ Default unless the user says otherwise: finished work is committed, pushed, and 
 
 ## Parallel workers
 
-- Each worker commits on its own branch or worktree ([implement §Parallel slices](../development/build/implement/implement.md))
+- Each worker commits on its own branch ([implement §Parallel slices](../development/build/implement/implement.md))
 - Lead merges slices, then pushes and ships per the table
 
 ## Enforcement

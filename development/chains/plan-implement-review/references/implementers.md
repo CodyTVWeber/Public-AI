@@ -30,8 +30,8 @@ Persist `subagent_id` (agent) and/or `session_id` (script) with `scripts/pir-sta
 
 | Host | Plan surface | Delegation | Status |
 |---|---|---|---|
-| Cursor | Projects (inner loop); Plan mode writes Markdown plans; host store `.cursor/plans/` | async, nestable subagents; `/worktree`, CLI `--worktree` | claimed, not verified |
-| Claude Code | plan mode; plan written to a file on request | subagents, background agents, worktrees | claimed, not verified |
+| Cursor | Projects (inner loop); Plan mode writes Markdown plans; host store `.cursor/plans/` | async, nestable subagents | claimed, not verified |
+| Claude Code | plan mode; plan written to a file on request | subagents, background agents | claimed, not verified |
 | OpenAI Codex | plan in the task before edits | parallel cloud tasks, one sandbox each | claimed, not verified |
 | Google Jules | plan shown for approval before coding | async tasks in cloud VMs | claimed, not verified |
 | Other / unknown | ask the agent to write the plan file | separate background process per implementer | n/a |
@@ -79,9 +79,9 @@ Eco modes via `AI_MODEL_MODE` or `.ai/model-mode` (`shared/resolve-model-tier.sh
 | Effort | per [pick-model](../../../../shared/pick-model.md); host default where the host sets none |
 | Context cap | 200k tokens per implementer agent. `implement` §Budget defines checkpoint |
 
-## Worktrees
+## Checkouts
 
-Single implementer: no `--worktree`. It works on the plan/feature branch in the main checkout; the orchestrator never hard-resets that branch mid-run. Worktrees only for parallel implement slices (implement §Parallel slices), merged and removed before the phase ends. Repo forbidding worktrees → `--mode clone`.
+Single implementer: plan/feature branch in the main checkout; the orchestrator never hard-resets that branch mid-run. Parallel slices use local clones only (implement §Parallel slices; [ban-worktrees](../../../../shared/ban-worktrees.md)), merged and removed before the phase ends.
 
 ## Permissions
 

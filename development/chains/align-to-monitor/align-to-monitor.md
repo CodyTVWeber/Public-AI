@@ -1,13 +1,13 @@
 ---
 name: align-to-monitor
-description: Default when asked to make a change. Intended flow: align, then plan, then implement, then review, then verify, then watch, then deploy, then monitor. Any subset or order is valid. A named shorter chain runs instead. Same chain as apirvwdm. Use when the user says "align to monitor", "align-to-monitor", or /align-to-monitor.
+description: Same chain as apirvwdm. Intended flow: align, then plan, then implement, then review, then verify, then watch, then deploy, then monitor. Any subset or order is valid. A named shorter chain runs instead. Default chain: change-pipeline. Use when the user says "align to monitor", "align-to-monitor", or /align-to-monitor.
 argument-hint: "<task>"
 disable-model-invocation: true
 ---
 
 # align-to-monitor
 
-Intended flow: align, then plan, then implement, then review, then verify, then watch, then deploy, then monitor. Any subset or order of these skills is valid. A named shorter chain runs instead. Follow each skill; this chain adds no steps.
+Same chain as [apirvwdm](../apirvwdm/SKILL.md). When to run: [change-pipeline](../../../shared/change-pipeline.md). Follow each skill; this chain adds no steps.
 
 Factory after merge: intake → align → implement → review → merge → deploy → monitor. Standing CI for deploy/monitor: [`post-merge-monitor`](../../ship/post-merge-monitor/SKILL.md).
 

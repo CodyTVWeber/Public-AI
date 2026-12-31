@@ -7,6 +7,8 @@ import {
   lintCleanCode,
   lintDocs,
   lintImportCycles,
+  lintNpmAudit,
+  lintReleaseAge,
   lintStability,
 } from "./lint-tools.mjs";
 
@@ -36,4 +38,14 @@ test("stability calls the synced tool", () => {
   const ran = lintStability(root, ["--config", "shared/stability.json", "--json"]);
   assert.ok(ran.status === 0 || ran.status === 1, ran.stderr);
   assert.match(ran.stdout, /"units"/);
+});
+
+test("release-age tool is installed", () => {
+  const ran = lintReleaseAge(root, ["--help"]);
+  assert.equal(ran.status, 0, ran.stderr);
+});
+
+test("npm-audit tool is installed", () => {
+  const ran = lintNpmAudit(root, ["--help"]);
+  assert.equal(ran.status, 0, ran.stderr);
 });
