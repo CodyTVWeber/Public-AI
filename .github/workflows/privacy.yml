@@ -40,3 +40,20 @@ jobs:
           PUBLIC_AI_PRIVACY_PATTERNS="$patterns" repo/check-privacy.sh --range "$range"
       - name: Vendor-specificity scan (whole tree)
         run: repo/check-vendor-specificity.sh --all
+      - name: Risk restriction ratchet
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.event.after }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ "$EVENT" = pull_request ]; then
+            base="$BASE_SHA"
+          elif [ -n "${BEFORE//0/}" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            base="$BEFORE"
+          elif git rev-parse -q --verify "$AFTER^" >/dev/null; then
+            base="$AFTER^"
+          else
+            base="$AFTER"
+          fi
+          node repo/ai-risk/scripts/check-restrictions.mjs "$base"
