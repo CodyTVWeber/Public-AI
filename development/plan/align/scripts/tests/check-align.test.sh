@@ -116,5 +116,11 @@ assert_rc "missing dir" 3 $?
 assert_rc "two args" 2 $?
 "$tool" -h >/dev/null 2>&1
 assert_rc "help" 0 $?
+help="$("$tool" -h)"
+assert_contains "help names the script" "$help" "check-align.sh"
+d="$(case_dir)"; sed -i.bak 's#(https://example.com/frame)#(mailto:design-board)#' "$d/spec.md"; rm "$d/spec.md.bak"
+assert_eq "mailto design source ok" "" "$(rules_for "$d")"
+d="$(case_dir)"; printf '\nSee [docs](https://example.com/x).\n' >> "$d/alignment.md"
+assert_eq "http links skipped" "" "$(rules_for "$d")"
 
 finish
