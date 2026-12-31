@@ -74,24 +74,34 @@ function walkDir(ctx) {
   }
 }
 
-function resolveSpecifier(ctx) {
+export function resolveRelative(ctx) {
   if (!ctx.spec.startsWith("./") && !ctx.spec.startsWith("../")) return "";
   const base = resolve(dirname(join(ctx.repoRoot, ctx.fromRel)), ctx.spec);
-  const hit = tryResolve(ctx.repoRoot, base, ctx.fileSet);
+  const hit = tryResolve({
+    repoRoot: ctx.repoRoot,
+    base,
+    fileSet: ctx.fileSet,
+    extTries: ctx.extTries,
+  });
   if (hit) return hit;
-  ctx.warnings.push(`unresolved: ${ctx.fromRel} -> ${ctx.spec}`);
+  if (ctx.warnings) ctx.warnings.push(`unresolved: ${ctx.fromRel} -> ${ctx.spec}`);
   return "";
 }
 
-function tryResolve(repoRoot, base, fileSet) {
-  for (const ext of EXT_TRIES) {
-    const rel = toRel(repoRoot, base + ext);
-    if (rel && fileSet.has(rel)) return rel;
+function resolveSpecifier(ctx) {
+  return resolveRelative(ctx);
+}
+
+function tryResolve(opts) {
+  const extTries = opts.extTries || EXT_TRIES;
+  for (const ext of extTries) {
+    const rel = toRel(opts.repoRoot, opts.base + ext);
+    if (rel && opts.fileSet.has(rel)) return rel;
   }
-  if (existsSync(base) && statSync(base).isDirectory()) {
+  if (existsSync(opts.base) && statSync(opts.base).isDirectory()) {
     for (const name of INDEX_TRIES) {
-      const rel = toRel(repoRoot, join(base, name));
-      if (rel && fileSet.has(rel)) return rel;
+      const rel = toRel(opts.repoRoot, join(opts.base, name));
+      if (rel && opts.fileSet.has(rel)) return rel;
     }
   }
   return "";

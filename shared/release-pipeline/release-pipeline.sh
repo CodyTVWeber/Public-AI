@@ -7,7 +7,7 @@ root="${RELEASE_PIPELINE_ROOT:-$(pwd)}"
 usage() {
   cat <<'EOF'
 Usage: release-pipeline.sh <command> [args]
-Commands: config-check checks lint-shell lint-clean-code lint-docs import-cycles release-age npm-audit db-ephemeral db-checksums db-migrate db-checks verify-structure promote staging-deploy staging-tests approval-check gate bypass-audit pre-deploy-report auto-deploy runner-audit packet packet-check rollback monitor rehearse exec-guard commission pin-check production-deploy
+Commands: config-check checks lint-shell lint-clean-code lint-docs import-cycles architecture release-age npm-audit db-ephemeral db-checksums db-migrate db-checks verify-structure promote staging-deploy staging-tests approval-check gate bypass-audit pre-deploy-report auto-deploy runner-audit packet packet-check rollback monitor rehearse exec-guard commission pin-check production-deploy
 EOF
 }
 
@@ -18,7 +18,7 @@ shift || true
 case "$cmd" in
   -h|--help) usage; exit 0 ;;
   config-check) node "$here/config-check.mjs" "$root" "$@" ;;
-  checks|lint-shell|lint-clean-code|lint-docs|import-cycles|release-age|npm-audit|db-ephemeral)
+  checks|lint-shell|lint-clean-code|lint-docs|import-cycles|architecture|release-age|npm-audit|db-ephemeral)
     node "$here/checks.mjs" "$root" "$cmd" "$@"
     ;;
   db-checksums|db-migrate|db-checks|verify-structure)

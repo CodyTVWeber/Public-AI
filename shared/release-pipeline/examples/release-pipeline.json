@@ -5,6 +5,7 @@
     { "name": "shell", "run": "release-pipeline lint-shell", "required": true },
     { "name": "clean-code", "run": "npx public-ai-sync lint", "required": true },
     { "name": "import-cycles", "run": "release-pipeline import-cycles", "required": false },
+    { "name": "architecture", "run": "release-pipeline architecture", "required": false },
     { "name": "database", "run": "release-pipeline db-checks", "required": true }
   ],
   "database": {

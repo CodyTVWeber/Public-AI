@@ -3,6 +3,7 @@ import { loadConfig } from "./lib/load-config.mjs";
 import { formatChecks, runChecks } from "./lib/checks-run.mjs";
 import { formatLint, lintShell } from "./lib/lint-shell.mjs";
 import {
+  lintArchitecture,
   lintCleanCode,
   lintDocs,
   lintImportCycles,
@@ -17,6 +18,7 @@ export function dispatch(root, command, args) {
   if (command === "lint-clean-code") return lintCleanMain(root, args);
   if (command === "lint-docs") return lintDocsMain(root, args);
   if (command === "import-cycles") return importCyclesMain(root, args);
+  if (command === "architecture") return architectureMain(root, args);
   if (command === "release-age") return releaseAgeMain(root, args);
   if (command === "npm-audit") return npmAuditMain(root, args);
   if (command === "db-ephemeral") return ephemeralMain(root, args);
@@ -51,6 +53,12 @@ function lintDocsMain(root, args) {
 
 function importCyclesMain(root, args) {
   const ran = lintImportCycles(root, args);
+  writeRan(ran);
+  return ran.status === 0 ? 0 : ran.status || 1;
+}
+
+function architectureMain(root, args) {
+  const ran = lintArchitecture(root, args);
   writeRan(ran);
   return ran.status === 0 ? 0 : ran.status || 1;
 }

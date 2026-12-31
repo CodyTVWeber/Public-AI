@@ -3,6 +3,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
 import {
+  lintArchitecture,
   lintCleanCode,
   lintDocs,
   lintImportCycles,
@@ -24,6 +25,11 @@ test("docs lint calls the synced tool", () => {
 
 test("import-cycles calls the synced tool", () => {
   const ran = lintImportCycles(root, ["--config", "shared/import-cycles.json"]);
+  assert.equal(ran.status, 0, ran.stderr);
+});
+
+test("architecture calls the synced tool", () => {
+  const ran = lintArchitecture(root, ["--config", "shared/architecture.json"]);
   assert.equal(ran.status, 0, ran.stderr);
 });
 

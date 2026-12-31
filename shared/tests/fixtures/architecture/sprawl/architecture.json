@@ -1,0 +1,8 @@
+{
+  "roots": ["shared/tests/fixtures/architecture/sprawl"],
+  "groups": [
+    { "name": "parts", "paths": ["**/sprawl/parts/**"], "layer": 0, "kind": "part" }
+  ],
+  "rules": { "max_loose_shared": 2, "min_cohesion": 0.5, "together_threshold": 0.8, "single_user_ok": ["parts"] },
+  "exclude": ["**/node_modules/**"]
+}

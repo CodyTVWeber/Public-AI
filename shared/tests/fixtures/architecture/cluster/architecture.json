@@ -1,0 +1,11 @@
+{
+  "roots": ["shared/tests/fixtures/architecture/cluster"],
+  "groups": [
+    { "name": "p1", "paths": ["**/cluster/parts/p1.mjs"], "layer": 0, "kind": "part" },
+    { "name": "p2", "paths": ["**/cluster/parts/p2.mjs"], "layer": 0, "kind": "part" },
+    { "name": "fa", "paths": ["**/cluster/features/a/**"], "layer": 1, "kind": "feature" },
+    { "name": "fb", "paths": ["**/cluster/features/b/**"], "layer": 1, "kind": "feature" }
+  ],
+  "rules": { "max_loose_shared": 10, "min_cohesion": 0.5, "together_threshold": 0.8, "single_user_ok": ["p1", "p2"] },
+  "exclude": ["**/node_modules/**"]
+}
