@@ -67,6 +67,12 @@ A record is a `key=value` file in the approvals folder plus the written approval
 
 `runner-audit` lists runners read-only and checks every `runs-on` label. A production-only label with no runner on the test host passes with a note. The same label served by a test runner fails. An unserved label that is not production-only fails.
 
+## Packet, rollback, monitor, rehearsal
+
+`packet` seals only after the gate decision is `deploy`. The packet holds instructions, variable names, staging evidence marked not production verification, migration hashes, rollback steps, and copies of the approval, evidence, and report. `manifest.sha256` covers every packet file. Later steps refuse a changed packet.
+
+`rollback` is plan-only by default. Execute restores a scratch database and swaps only with `--swap`. The failed database is renamed and kept. `monitor` is read-only and prints `ROLLBACK REQUIRED` on failure. `rehearse` runs the stand-in path; a rehearsal approval cannot open production.
+
 ## CLI
 
 ```sh
