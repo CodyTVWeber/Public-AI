@@ -51,6 +51,24 @@ async function run(opts) {
   return { code, ...io };
 }
 
+function writeLock(cwd, versions) {
+  writeFileSync(join(cwd, "package-lock.json"), lockPackages(versions));
+  return cwd;
+}
+
+function writeSupplyChain(cwd, body) {
+  mkdirSync(join(cwd, ".ai"), { recursive: true });
+  writeFileSync(join(cwd, ".ai", "supply-chain.json"), JSON.stringify(body));
+}
+
+function lockPackages(versions) {
+  const packages = { "": { name: "fixture", version: "1.0.0" } };
+  for (const [name, version] of Object.entries(versions)) {
+    packages[`node_modules/${name}`] = { version };
+  }
+  return JSON.stringify({ name: "fixture", version: "1.0.0", lockfileVersion: 3, packages });
+}
+
 test("lockfile v1 parses nested packages and skips local entries", () => {
   const list = packagesFromLockfile(readFileSync(join(FIX, "lock-v1.json"), "utf8"));
   const keys = list.map((pkg) => `${pkg.name}@${pkg.version}`).sort();
@@ -103,6 +121,84 @@ test("too-young version fails", async () => {
   assert.equal(result.code, 1);
   assert.match(result.out, /ms@2\.1\.3 published/);
   assert.match(result.out, /1d < 3d/);
+});
+
+test("default first-party public-ai-sync skips age", async () => {
+  const cwd = writeLock(mkdtempSync(join(tmpdir(), "release-age-fp-default-")), {
+    "public-ai-sync": "9.9.9",
+  });
+  const now = Date.parse("2026-06-01T00:00:00.000Z");
+  const seen = [];
+  const result = await run({
+    cwd,
+    argv: ["--days", "3"],
+    now: () => now,
+    fetchImpl: async (url) => {
+      seen.push(String(url));
+      throw new Error(`should not fetch ${url}`);
+    },
+  });
+  assert.equal(result.code, 0, result.err);
+  assert.deepEqual(seen, []);
+  assert.match(result.out, /0 violation/);
+});
+
+test("configured first-party name skips age", async () => {
+  const cwd = writeLock(mkdtempSync(join(tmpdir(), "release-age-fp-name-")), {
+    "acme-kit": "1.0.0",
+  });
+  writeSupplyChain(cwd, { first_party: ["acme-kit"] });
+  const now = Date.parse("2026-06-01T00:00:00.000Z");
+  const result = await run({
+    cwd,
+    argv: ["--days", "3"],
+    now: () => now,
+    fetchImpl: async () => {
+      throw new Error("should not fetch first-party");
+    },
+  });
+  assert.equal(result.code, 0, result.err);
+  assert.match(result.out, /0 violation/);
+});
+
+test("configured first-party scope skips age", async () => {
+  const cwd = writeLock(mkdtempSync(join(tmpdir(), "release-age-fp-scope-")), {
+    "@acme/kit": "2.0.0",
+  });
+  writeSupplyChain(cwd, { first_party: ["@acme/*"] });
+  const now = Date.parse("2026-06-01T00:00:00.000Z");
+  const result = await run({
+    cwd,
+    argv: ["--days", "3"],
+    now: () => now,
+    fetchImpl: async () => {
+      throw new Error("should not fetch scoped first-party");
+    },
+  });
+  assert.equal(result.code, 0, result.err);
+  assert.match(result.out, /0 violation/);
+});
+
+test("non-exempt too-new package still fails beside first-party", async () => {
+  const cwd = writeLock(mkdtempSync(join(tmpdir(), "release-age-fp-mix-")), {
+    "public-ai-sync": "9.9.9",
+    ms: "2.1.3",
+  });
+  const now = Date.parse("2026-06-01T00:00:00.000Z");
+  const result = await run({
+    cwd,
+    argv: ["--days", "3"],
+    now: () => now,
+    fetchImpl: fakeFetch({
+      "https://registry.npmjs.org/ms": {
+        status: 200,
+        body: { time: { "2.1.3": new Date(now - DAY).toISOString() } },
+      },
+    }),
+  });
+  assert.equal(result.code, 1);
+  assert.match(result.out, /ms@2\.1\.3 published/);
+  assert.doesNotMatch(result.out, /public-ai-sync/);
 });
 
 test("missing publish time fails", async () => {
@@ -252,4 +348,15 @@ test("usage error exits 2", async () => {
   });
   assert.equal(result.code, 2);
   assert.match(result.err, /Usage:/);
+});
+
+test("help prints usage and exits 0", async () => {
+  const result = await run({
+    cwd: FIX,
+    argv: ["--help"],
+    fetchImpl: fakeFetch({}),
+  });
+  assert.equal(result.code, 0);
+  assert.match(result.out, /Usage:/);
+  assert.match(result.out, /first_party/);
 });

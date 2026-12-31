@@ -5,7 +5,7 @@ import { parseJson } from "./parse-json.mjs";
 import { packagesFromLockfile } from "./supply-chain-lockfile.mjs";
 import { mapPool } from "./supply-chain-pool.mjs";
 import { packumentUrl } from "./supply-chain-registry.mjs";
-import { resolveBase } from "./check-release-age_args.mjs";
+import { isFirstParty, resolveBase } from "./check-release-age_args.mjs";
 
 const EXIT_OK = 0;
 const EXIT_FAIL = 1;
@@ -72,12 +72,13 @@ function readLockText(path) {
 }
 
 async function onlinePath(ctx, packages) {
+  const checked = packages.filter((pkg) => !isFirstParty(pkg.name, ctx.config.first_party));
   const times = await mapPool({
-    items: packages,
+    items: checked,
     limit: FETCH_CONCURRENCY,
     mapper: (pkg) => fetchPublishTime(ctx, pkg),
   });
-  return publishResult(ctx, collectReport({ ctx, packages, times }));
+  return publishResult(ctx, collectReport({ ctx, packages: checked, times }));
 }
 
 function collectReport(opts) {
