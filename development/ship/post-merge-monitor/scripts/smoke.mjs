@@ -16,6 +16,17 @@ export async function runSmokeChecks(input = {}) {
   return smokeOutcome(results);
 }
 
+export function joinSmokeUrl(baseUrl, path) {
+  const root = String(baseUrl || "").replace(/\/+$/, "");
+  const route = normalizeRoutePath(path);
+  if (!root) return route;
+  if (route === "/") return `${root}/`;
+  if (baseAlreadyHasRoute(root, route)) {
+    return route.endsWith("/") ? `${root}/` : root;
+  }
+  return `${root}${route}`;
+}
+
 export function evaluateSmokeBody(body, status, markers = {}) {
   if (status !== HTTP_OK) return { ok: false, reason: `HTTP ${status}` };
   const text = String(body || "");
@@ -39,7 +50,7 @@ function smokeOutcome(results) {
 }
 
 async function checkRoute({ baseUrl, route, fetchImpl, cfg }) {
-  const url = `${baseUrl}${route.path}`;
+  const url = joinSmokeUrl(baseUrl, route.path);
   const fetched = await readSmokeResponse({ url, fetchImpl, timeoutMs: cfg.httpTimeoutMs });
   if (!fetched.ok) {
     return { id: route.id, path: route.path, url, ok: false, reason: fetched.reason };
@@ -64,4 +75,21 @@ async function requestSmokePage({ url, fetchImpl, timeoutMs }) {
     headers: { Accept: "text/html", "User-Agent": USER_AGENT },
   });
   return { ok: true, status: response.status, body: await response.text() };
+}
+
+function normalizeRoutePath(path) {
+  const raw = String(path || "");
+  if (!raw || raw === "/") return "/";
+  return raw.startsWith("/") ? raw : `/${raw}`;
+}
+
+function baseAlreadyHasRoute(root, route) {
+  try {
+    const basePath = new URL(root).pathname.replace(/\/+$/, "") || "/";
+    const routePath = route.replace(/\/+$/, "") || "/";
+    if (routePath === "/") return false;
+    return basePath === routePath || basePath.endsWith(routePath);
+  } catch {
+    return false;
+  }
 }

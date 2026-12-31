@@ -16,6 +16,7 @@ on:
         type: string
         default: "20"
 
+# Required for failure revert branch + PR. Reusable workflow declares the same; callers must not drop them.
 permissions:
   contents: write
   pull-requests: write

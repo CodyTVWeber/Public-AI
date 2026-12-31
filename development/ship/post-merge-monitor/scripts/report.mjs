@@ -24,7 +24,10 @@ export function prCommentBody(input) {
   const signalLine = input.signal
     ? `\nSignal: \`${input.signal}\` appended to \`.ai/intake/signals.jsonl\`.`
     : "";
-  return `${header}\n\n${stageSummaryMarkdown(input.stages)}${signalLine}\n`;
+  const revertLine = input.revertUrl
+    ? `\nOpened revert PR: ${input.revertUrl} (label \`monitor-revert\`; will not auto-merge).`
+    : "";
+  return `${header}\n\n${stageSummaryMarkdown(input.stages)}${signalLine}${revertLine}\n`;
 }
 
 function formatSeconds(durationMs) {
