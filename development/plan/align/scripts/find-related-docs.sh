@@ -3,6 +3,8 @@ set -euo pipefail
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)/../../../shared/scripts/die.sh"
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)/../../../shared/scripts/repo-root.sh"
 
+fail() { die "${2:-2}" "find-related-docs: $1"; }
+
 usage() {
   cat <<'USAGE'
 Usage: find-related-docs.sh <topic words...> [--root DIR]   (-h|--help)
@@ -90,15 +92,15 @@ main() {
   while [[ $# -gt 0 ]]; do
     case "$1" in
       -h|--help) usage; exit 0 ;;
-      --root) [[ $# -ge 2 ]] || die 2 "--root needs a directory"; ROOT="$2"; shift 2 ;;
-      -*) die 2 "unknown option: $1" ;;
+      --root) [[ $# -ge 2 ]] || fail "--root needs a directory"; ROOT="$2"; shift 2 ;;
+      -*) fail "unknown option: $1" ;;
       *) words+=("$1"); shift ;;
     esac
   done
   ROOT="${ROOT:-$(repo_root)}"
-  [[ -d "$ROOT" ]] || die 3 "not a directory: $ROOT"
+  [[ -d "$ROOT" ]] || fail "not a directory: $ROOT" 3
   TERMS="$(normalize_terms ${words[@]+"${words[@]}"} | tr '\n' ' ')"
-  [[ -n "${TERMS// /}" ]] || die 2 "no usable topic words"
+  [[ -n "${TERMS// /}" ]] || fail "no usable topic words"
   list_candidates "$ROOT" | while IFS= read -r rel; do describe "$rel"; done |
     jq -s --argjson max "$MAX_RESULTS" --arg terms "$TERMS" \
       '{terms: ($terms | split(" ") | map(select(. != ""))),

@@ -3,6 +3,8 @@ set -euo pipefail
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)/../../../shared/scripts/die.sh"
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)/../../../shared/scripts/repo-root.sh"
 
+fail() { die "${2:-2}" "new-doc: $1"; }
+
 usage() {
   cat <<'USAGE'
 Usage: new-doc.sh spec|adr|glossary|alignment|architecture|bug <topic> [--slug S] [--date YYYY-MM-DD] [--root DIR]
@@ -67,7 +69,7 @@ write_new() {
   local target="$1" content="$2"
   mkdir -p "$(dirname "$target")"
   if ! (set -o noclobber; printf '%s' "$content" > "$target") 2>/dev/null; then
-    die 3 "exists, not overwriting: $target"
+    fail "exists, not overwriting: $target" 3
   fi
 }
 
@@ -88,14 +90,14 @@ target_of() {
 }
 
 set_option() {
-  [[ -n "${2:-}" ]] || die 2 "$1 needs a value"
+  [[ -n "${2:-}" ]] || fail "$1 needs a value"
   case "$1" in --slug) SLUG="$2" ;; --date) DATE="$2" ;; *) ROOT="$2" ;; esac
 }
 
 set_positional() {
   if [[ -z "$KIND" ]]; then KIND="$1"
   elif [[ -z "$TOPIC" ]]; then TOPIC="$1"
-  else die 2 "extra argument: $1"
+  else fail "extra argument: $1"
   fi
 }
 
@@ -105,7 +107,7 @@ parse_args() {
     case "$1" in
       -h|--help) usage; exit 0 ;;
       --slug|--date|--root) set_option "$1" "${2:-}"; shift 2 ;;
-      -*) die 2 "unknown option: $1" ;;
+      -*) fail "unknown option: $1" ;;
       *) set_positional "$1"; shift ;;
     esac
   done
@@ -113,15 +115,14 @@ parse_args() {
 
 validate() {
   [[ "$KIND" =~ ^($KINDS)$ ]] || { usage >&2; exit 2; }
-  [[ -n "$TOPIC" && -n "$(slugify "$TOPIC")" ]] || die 2 "topic needed"
-  [[ "$DATE" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || die 2 "bad --date: $DATE"
+  [[ -n "$TOPIC" && -n "$(slugify "$TOPIC")" ]] || fail "topic needed"
+  [[ "$DATE" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || fail "bad --date: $DATE"
   ROOT="${ROOT:-$(repo_root)}"
-  [[ -d "$ROOT" ]] || die 3 "not a directory: $ROOT"
+  [[ -d "$ROOT" ]] || fail "not a directory: $ROOT" 3
   ROOT="$(cd "$ROOT" && pwd)"
-  [[ -f "$(template_of)" ]] || die 3 "missing template: $KIND"
+  [[ -f "$(template_of)" ]] || fail "missing template: $KIND" 3
   SLUG="$(slugify "${SLUG:-$TOPIC}")"
 }
-
 main() {
   parse_args "$@"
   validate
