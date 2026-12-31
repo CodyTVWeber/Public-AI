@@ -9,6 +9,7 @@ const PACK_ARCHITECTURE = "shared/architecture.json";
 const DEFAULT_INCLUDE = ["**/*.{mjs,js,cjs}"];
 const DEFAULT_EXCLUDE = [
   "**/node_modules/**",
+  "**/vendor/**",
   "**/.git/**",
   "**/dist/**",
   "**/build/**",
