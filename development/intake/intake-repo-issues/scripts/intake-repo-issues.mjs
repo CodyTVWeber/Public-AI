@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 import { pathToFileURL } from "node:url";
 import { buildDigest, digestContext, digestSourceId, digestTitle } from "../../../../shared/repo-issues/digest.mjs";
-import { normalizeMany } from "../../../../shared/repo-issues/normalize.mjs";
 import { signal } from "../../scripts/lib/signal.mjs";
 import { writeUnparsed } from "../../scripts/lib/unparsed.mjs";
 import { parseArgs } from "./intake-repo-issues_args.mjs";
@@ -39,25 +38,11 @@ async function runRepoIssues(opts) {
 }
 
 function emitJob(job, opts) {
-  const normalized = normalizeMany(job.issues, job);
-  for (const item of normalized.malformed) {
+  const digest = buildDigest({ ...job, now: opts.now });
+  for (const item of digest.malformed || []) {
     writeUnparsed({ root: opts.root, source: SOURCE, item });
   }
-  process.stdout.write(`${JSON.stringify(signalFrom({ job, issues: normalized.issues, now: opts.now }))}\n`);
-}
-
-function signalFrom(parts) {
-  const digest = buildDigest({
-    host: parts.job.host,
-    owner: parts.job.owner,
-    repo: parts.job.repo,
-    schedule: parts.job.schedule,
-    now: parts.now,
-    stale_days: parts.job.stale_days,
-    hotspots: parts.job.hotspots,
-    issues: parts.issues,
-  });
-  return digestSignal(digest, parts.now);
+  process.stdout.write(`${JSON.stringify(digestSignal(digest, opts.now))}\n`);
 }
 
 function digestSignal(digest, now) {

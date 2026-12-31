@@ -40,7 +40,7 @@ test("window aggregation emits one digest signal per repo", () => {
     assert.match(row.context, /themes:/);
     assert.match(row.context, /#12/);
     assert.match(row.context, /duplicates: #10 #11/);
-    assert.match(row.context, /stale: #10 #11 #14/);
+    assert.match(row.context, /stale: #14 #10 #11/);
     assert.match(row.context, /hotspots:.*plan-implement-review #12/);
     assert.match(row.context, /repo\/setup-repo #13/);
     assert.equal(row.fingerprint, fingerprintOf(row));

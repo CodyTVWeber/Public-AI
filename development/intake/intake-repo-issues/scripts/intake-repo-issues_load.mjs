@@ -1,9 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseJson } from "../../../../shared/parse-json.mjs";
-import { fetchGithubIssues } from "../../../../shared/repo-issues/fetch-github.mjs";
-import { fetchGitlabIssues } from "../../../../shared/repo-issues/fetch-gitlab.mjs";
-import { previousWindow, windowFor } from "../../../../shared/repo-issues/window.mjs";
+import { fetchAllIssues } from "../../../../shared/repo-issues/fetch.mjs";
 import { writeUnparsed } from "../../scripts/lib/unparsed.mjs";
 
 const SOURCE = "repo-issues";
@@ -40,13 +38,14 @@ async function jobsFromConfig(opts) {
 async function jobFromRemote(parts) {
   const includePrs = parts.config.include_prs === true || parts.repo.include_prs === true;
   const labels = parts.config.labels || parts.repo.labels || [];
-  const window = windowFor(parts.opts.now, parts.config.schedule || parts.repo.schedule);
-  const issues = await fetchHostIssues({
-    ...parts.repo,
-    since: previousWindow(window).start,
+  const fetched = await fetchAllIssues({
+    repo: { owner: parts.repo.owner, name: parts.repo.repo },
+    tokenEnv: parts.repo.tokenEnv || parts.repo.token_env,
     include_prs: includePrs,
-    fetch: parts.opts.fetch,
+    fetchImpl: parts.opts.fetch,
+    root: parts.opts.root,
   });
+  if (!fetched.ok) throw new Error(fetched.reason || "fetch-failed");
   return jobFromRow({
     ...parts.repo,
     schedule: parts.config.schedule || parts.repo.schedule,
@@ -54,20 +53,12 @@ async function jobFromRemote(parts) {
     labels,
     include_prs: includePrs,
     hotspots: parts.hotspots,
-    issues: filterLabels(issues, labels),
+    issues: filterLabels(fetched.issues, labels),
   }, parts.hotspots);
 }
 
-async function fetchHostIssues(repo) {
-  const job = {
-    ...repo,
-    tokenEnv: repo.tokenEnv || repo.token_env,
-  };
-  if (repo.host === "gitlab") return fetchGitlabIssues(job);
-  return fetchGithubIssues(job);
-}
-
 function jobFromRow(row, hotspots) {
+  const folders = row.hotspots || hotspots || [];
   return {
     host: row.host || "github",
     owner: row.owner,
@@ -76,9 +67,18 @@ function jobFromRow(row, hotspots) {
     stale_days: row.stale_days ?? DEFAULT_STALE_DAYS,
     include_prs: row.include_prs === true,
     labels: row.labels || [],
-    hotspots: row.hotspots || hotspots || [],
+    hotspots: folders,
+    areas: row.areas || areasFromHotspots(folders),
     issues: row.issues || [],
   };
+}
+
+function areasFromHotspots(folders) {
+  return folders.map((path) => ({
+    name: String(path),
+    kind: "folder",
+    tokens: [String(path), `${path}/`],
+  }));
 }
 
 function filterLabels(issues, labels) {

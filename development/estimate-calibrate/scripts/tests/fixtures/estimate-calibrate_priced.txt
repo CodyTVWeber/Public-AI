@@ -1,0 +1,5 @@
+scale 1
+hours-per-item 6
+anchor priced-a 10
+anchor priced-b 20
+capability search | Search | search, index | finds records

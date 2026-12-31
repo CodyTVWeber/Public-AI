@@ -8,7 +8,7 @@ unset PRIVACY_REQUIRE_PATTERNS
 repo="$TMPROOT/repo"
 new_repo "$repo"
 mkdir -p "$repo/repo"
-cp "$here/check-privacy.sh" "$here/lib-privacy.sh" "$here/install-hooks.sh" "$repo/repo/"
+cp "$here/check-privacy.sh" "$here/lib-privacy.sh" "$here/lib-privacy-scan.sh" "$here/install-hooks.sh" "$repo/repo/"
 : > "$repo/.privacyallow"
 ticket="AB""C-12"
 
@@ -62,7 +62,7 @@ block_repo2() {
   repo2="$TMPROOT/repo2"
   new_repo "$repo2"
   mkdir -p "$repo2/repo" "$repo2/.git/hooks"
-  cp "$here/check-privacy.sh" "$here/lib-privacy.sh" "$here/install-hooks.sh" "$repo2/repo/"
+  cp "$here/check-privacy.sh" "$here/lib-privacy.sh" "$here/lib-privacy-scan.sh" "$here/install-hooks.sh" "$repo2/repo/"
   printf '#!/bin/sh\necho foreign-ran >&2\n' > "$repo2/.git/hooks/pre-commit"
   chmod +x "$repo2/.git/hooks/pre-commit"
   out="$(cd "$repo2" && repo/install-hooks.sh 2>&1)"; assert_rc "install over foreign hook" 0 $?
@@ -82,8 +82,8 @@ block_repo10() {
   repo10="$TMPROOT/repo10"
   new_repo "$repo10"
   mkdir -p "$repo10/repo" "$repo10/shared/g"
-  cp "$here/check-privacy.sh" "$here/lib-privacy.sh" "$here/install-hooks.sh" "$repo10/repo/"
-  cp "$here/../shared/check-links.sh" "$here/../shared/check-links.mjs" "$repo10/shared/"
+  cp "$here/check-privacy.sh" "$here/lib-privacy.sh" "$here/lib-privacy-scan.sh" "$here/install-hooks.sh" "$repo10/repo/"
+  cp "$here/../shared/check-links.sh" "$here/../shared/check-links.mjs" "$here/../shared/git-root.mjs" "$repo10/shared/"
   chmod +x "$repo10/shared/check-links.sh"
   : > "$repo10/.privacyallow"
   (cd "$repo10" && repo/install-hooks.sh >/dev/null 2>&1)
@@ -100,7 +100,7 @@ block_repo3() {
   repo3="$TMPROOT/repo3"
   new_repo "$repo3"
   mkdir -p "$repo3/repo" "$repo3/scripts/clean-code"
-  cp "$here/check-privacy.sh" "$here/lib-privacy.sh" "$here/install-hooks.sh" "$repo3/repo/"
+  cp "$here/check-privacy.sh" "$here/lib-privacy.sh" "$here/lib-privacy-scan.sh" "$here/install-hooks.sh" "$repo3/repo/"
   : > "$repo3/.privacyallow"
   printf '#!/usr/bin/env bash\necho clean-code-ran >&2\nexit 1\n' > "$repo3/scripts/clean-code/check-clean-code.sh"
   printf '#!/usr/bin/env bash\nexit 1\n' > "$repo3/scripts/clean-code/check-mr-size.sh"
@@ -122,7 +122,7 @@ block_repo4() {
   repo4="$TMPROOT/repo4"
   new_repo "$repo4"
   mkdir -p "$repo4/repo"
-  cp "$here/check-privacy.sh" "$here/lib-privacy.sh" "$here/install-hooks.sh" "$repo4/repo/"
+  cp "$here/check-privacy.sh" "$here/lib-privacy.sh" "$here/lib-privacy-scan.sh" "$here/install-hooks.sh" "$repo4/repo/"
   printf '#!/usr/bin/env bash\nexec "$(git rev-parse --show-toplevel)/scripts/check-privacy.sh"\n' > "$repo4/.git/hooks/pre-commit"
   chmod +x "$repo4/.git/hooks/pre-commit"
   out="$(cd "$repo4" && repo/install-hooks.sh 2>&1)"; assert_rc "legacy privacy hook replaced" 0 $?
@@ -134,7 +134,7 @@ block_repo5() {
   repo5="$TMPROOT/repo5"
   new_repo "$repo5"
   mkdir -p "$repo5/repo" "$repo5/scripts" "$repo5/repo/setup-repo/assets/scripts"
-  cp "$here/check-privacy.sh" "$here/lib-privacy.sh" "$here/install-hooks.sh" "$repo5/repo/"
+  cp "$here/check-privacy.sh" "$here/lib-privacy.sh" "$here/lib-privacy-scan.sh" "$here/install-hooks.sh" "$repo5/repo/"
   : > "$repo5/.privacyallow"
   printf '#!/usr/bin/env bash\necho canonical-ran >&2\nexit 1\n' > "$repo5/repo/setup-repo/assets/scripts/check-clean-code.sh"
   chmod +x "$repo5/repo/setup-repo/assets/scripts/check-clean-code.sh"
@@ -157,7 +157,7 @@ block_repo6() {
   repo6="$TMPROOT/repo6"
   new_repo "$repo6"
   mkdir -p "$repo6/repo"
-  cp "$here/check-privacy.sh" "$here/lib-privacy.sh" "$here/install-hooks.sh" "$repo6/repo/"
+  cp "$here/check-privacy.sh" "$here/lib-privacy.sh" "$here/lib-privacy-scan.sh" "$here/install-hooks.sh" "$repo6/repo/"
   : > "$repo6/.privacyallow"
   (cd "$repo6" && repo/install-hooks.sh >/dev/null 2>&1)
   assert_not_contains "no require env without a patterns file" "$(cat "$repo6/.git/hooks/pre-commit")" "PRIVACY_REQUIRE_PATTERNS"
@@ -177,7 +177,7 @@ block_repo7() {
   repo7="$TMPROOT/repo7"
   new_repo "$repo7"
   mkdir -p "$repo7/repo" "$repo7/repo/setup-repo/assets/scripts" "$repo7/repo/setup-repo/assets/scripts"
-  cp "$here/check-privacy.sh" "$here/lib-privacy.sh" "$here/install-hooks.sh" "$repo7/repo/"
+  cp "$here/check-privacy.sh" "$here/lib-privacy.sh" "$here/lib-privacy-scan.sh" "$here/install-hooks.sh" "$repo7/repo/"
   printf '#!/usr/bin/env bash\nexit 1\n' > "$repo7/repo/setup-repo/assets/scripts/check-mr-size.sh"
   chmod +x "$repo7/repo/setup-repo/assets/scripts/check-mr-size.sh"
   (cd "$repo7" && repo/install-hooks.sh >/dev/null 2>&1)
@@ -188,7 +188,7 @@ block_repo8() {
   repo8="$TMPROOT/repo8"
   new_repo "$repo8"
   mkdir -p "$repo8/repo" "$repo8/.git/info"
-  cp "$here/check-privacy.sh" "$here/lib-privacy.sh" "$here/install-hooks.sh" "$repo8/repo/"
+  cp "$here/check-privacy.sh" "$here/lib-privacy.sh" "$here/lib-privacy-scan.sh" "$here/install-hooks.sh" "$repo8/repo/"
   : > "$repo8/.privacyallow"
   printf 'zorb''co[a-z]*\n' > "$repo8/.git/info/privacy-patterns"
   (cd "$repo8" && repo/install-hooks.sh >/dev/null 2>&1)
@@ -210,7 +210,7 @@ block_repo8u() {
   repo8u="$TMPROOT/repo8u"
   new_repo "$repo8u"
   mkdir -p "$repo8u/repo" "$XDG_CONFIG_HOME/public-ai"
-  cp "$here/check-privacy.sh" "$here/lib-privacy.sh" "$here/install-hooks.sh" "$repo8u/repo/"
+  cp "$here/check-privacy.sh" "$here/lib-privacy.sh" "$here/lib-privacy-scan.sh" "$here/install-hooks.sh" "$repo8u/repo/"
   : > "$repo8u/.privacyallow"
   user_file="$XDG_CONFIG_HOME/public-ai/privacy-patterns"
   printf 'zorb''co[a-z]*\n' > "$user_file"
@@ -233,7 +233,7 @@ block_repo9() {
   repo9="$TMPROOT/repo9"
   new_repo "$repo9"
   mkdir -p "$repo9/repo"
-  cp "$here/check-privacy.sh" "$here/lib-privacy.sh" "$here/install-hooks.sh" "$repo9/repo/"
+  cp "$here/check-privacy.sh" "$here/lib-privacy.sh" "$here/lib-privacy-scan.sh" "$here/install-hooks.sh" "$repo9/repo/"
   git -C "$repo9" config core.hooksPath custom-hooks
   out="$(cd "$repo9" && repo/install-hooks.sh 2>&1)"; assert_rc "install with core.hooksPath" 0 $?
   assert_contains "core.hooksPath warned" "$out" "core.hooksPath"

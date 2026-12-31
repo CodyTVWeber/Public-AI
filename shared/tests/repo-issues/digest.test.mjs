@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { buildDigest } from "../../repo-issues/digest.mjs";
-import { normalizeMany } from "../../repo-issues/normalize.mjs";
+import { excludePullRequests } from "../../repo-issues/fetch.mjs";
 import { windowFor, previousWindow } from "../../repo-issues/window.mjs";
 
 const NOW = "2026-12-31T15:00:00Z";
@@ -15,12 +15,12 @@ test("weekly window id is stable for mid-week now", () => {
 });
 
 test("trend deltas compare adjacent windows", () => {
-  const { issues } = normalizeMany([
+  const issues = [
     { number: 1, title: "a", state: "open", created_at: "2026-12-30T00:00:00Z", updated_at: "2026-12-30T00:00:00Z" },
     { number: 2, title: "b", state: "open", created_at: "2026-12-22T00:00:00Z", updated_at: "2026-12-22T00:00:00Z" },
     { number: 3, title: "c", state: "closed", created_at: "2026-12-01T00:00:00Z", closed_at: "2026-12-30T00:00:00Z", updated_at: "2026-12-30T00:00:00Z" },
     { number: 4, title: "d", state: "closed", created_at: "2026-12-01T00:00:00Z", closed_at: "2026-12-23T00:00:00Z", updated_at: "2026-12-23T00:00:00Z" },
-  ], { host: "github", owner: "acme", repo: "app" });
+  ];
   const digest = buildDigest({
     host: "github",
     owner: "acme",
@@ -35,14 +35,11 @@ test("trend deltas compare adjacent windows", () => {
   assert.equal(digest.closed_delta, 0);
 });
 
-test("normalize drops pull requests unless include_prs", () => {
-  const skipped = normalizeMany([
-    { number: 9, title: "pr", pull_request: {}, created_at: "2026-12-30T00:00:00Z" },
-  ], { include_prs: false });
-  assert.equal(skipped.issues.length, 0);
-  assert.equal(skipped.skipped[0].skip, "pr");
-  const kept = normalizeMany([
-    { number: 9, title: "pr", pull_request: {}, created_at: "2026-12-30T00:00:00Z" },
-  ], { include_prs: true });
-  assert.equal(kept.issues.length, 1);
+test("excludePullRequests drops pull requests", () => {
+  const kept = excludePullRequests([
+    { number: 9, title: "pr", pull_request: {} },
+    { number: 10, title: "issue" },
+  ]);
+  assert.equal(kept.length, 1);
+  assert.equal(kept[0].number, 10);
 });

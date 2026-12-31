@@ -1,28 +1,27 @@
+import { analyzeIssues } from "./analyze.mjs";
+import { excludePullRequests } from "./fetch.mjs";
 import { inWindow, previousWindow, windowFor } from "./window.mjs";
 
-const TITLE_WORDS = 8;
-const STALE_DAYS_DEFAULT = 21;
-const DAY_MS = 24 * 60 * 60 * 1000;
 const TOP_THEMES = 5;
 const NONE = "(none)";
-const NON_WORD = /[^a-z0-9\s]+/g;
 
 export function buildDigest(job) {
   const window = windowFor(job.now, job.schedule);
   const prev = previousWindow(window);
-  const issues = job.issues || [];
-  const counts = windowCounts({ issues, window, prev });
+  const { issues, malformed } = prepareIssues(job);
+  const analysis = analyzeIssues(issues, { now: stampMs(job.now), areas: job.areas || [] });
   return {
     host: job.host,
     owner: job.owner,
     repo: job.repo,
     window,
     previous_window: prev,
-    ...counts,
-    themes: topThemes(issues, window),
-    duplicates: duplicateGroups(issues),
-    stale: staleOpen({ issues, now: job.now, stale_days: job.stale_days }),
-    hotspot_overlap: hotspotOverlap(issues, job.hotspots || []),
+    ...windowCounts({ issues, window, prev }),
+    themes: analysis.areas.slice(0, TOP_THEMES),
+    duplicates: analysis.duplicates,
+    stale: analysis.stale.map((row) => row.number),
+    hotspot_overlap: hotspotOverlap(analysis.areas, job.hotspots || []),
+    malformed,
   };
 }
 
@@ -45,6 +44,24 @@ export function digestContext(digest) {
   ].join("\n");
 }
 
+function prepareIssues(job) {
+  const raw = job.include_prs === true ? job.issues || [] : excludePullRequests(job.issues || []);
+  return splitIssues(raw);
+}
+
+function splitIssues(rows) {
+  const issues = [];
+  const malformed = [];
+  for (const row of rows || []) {
+    if (!row || typeof row !== "object" || !row.number || !String(row.title || "").trim()) {
+      malformed.push(row);
+      continue;
+    }
+    issues.push(row);
+  }
+  return { issues, malformed };
+}
+
 function windowCounts(parts) {
   const opened = countOpened(parts.issues, parts.window);
   const closed = countClosed(parts.issues, parts.window);
@@ -64,98 +81,25 @@ function countClosed(issues, window) {
   return issues.filter((issue) => issue.state === "closed" && inWindow(issue.closed_at || issue.updated_at, window)).length;
 }
 
-function topThemes(issues, window) {
-  const counts = new Map();
-  for (const issue of issues) {
-    if (!touchedWindow(issue, window)) continue;
-    for (const area of issue.areas.length ? issue.areas : [NONE]) {
-      bumpTheme(counts, { theme: area, number: issue.number });
-    }
+function hotspotOverlap(areas, hotspots) {
+  const set = new Set((hotspots || []).map(String));
+  if (!set.size) return [];
+  return rankedHotspots((areas || []).filter((area) => area.kind === "folder" && set.has(area.name)));
+}
+
+function rankedHotspots(areas) {
+  return areas
+    .map((area) => ({ folder: area.name, numbers: area.issues || [] }))
+    .sort((a, b) => b.numbers.length - a.numbers.length || a.folder.localeCompare(b.folder));
+}
+
+function stampMs(now) {
+  if (typeof now === "number" && Number.isFinite(now)) return now;
+  if (typeof now === "string" && now !== "") {
+    const ms = Date.parse(now);
+    if (Number.isFinite(ms)) return ms;
   }
-  return rankedThemes(counts);
-}
-
-function touchedWindow(issue, window) {
-  return inWindow(issue.created_at, window)
-    || inWindow(issue.updated_at, window)
-    || inWindow(issue.closed_at, window);
-}
-
-function bumpTheme(counts, part) {
-  const row = counts.get(part.theme) || { theme: part.theme, count: 0, numbers: [] };
-  row.count += 1;
-  row.numbers.push(part.number);
-  counts.set(part.theme, row);
-}
-
-function rankedThemes(counts) {
-  return [...counts.values()]
-    .sort((a, b) => b.count - a.count || a.theme.localeCompare(b.theme))
-    .slice(0, TOP_THEMES);
-}
-
-function duplicateGroups(issues) {
-  const groups = new Map();
-  for (const issue of issues) {
-    const key = titleKey(issue.title);
-    if (!key) continue;
-    const row = groups.get(key) || { key, numbers: [] };
-    row.numbers.push(issue.number);
-    groups.set(key, row);
-  }
-  return rankedDuplicates(groups);
-}
-
-function rankedDuplicates(groups) {
-  const rows = [...groups.values()].filter((row) => row.numbers.length > 1);
-  const mapped = rows.map((row) => ({ key: row.key, numbers: uniqueSorted(row.numbers) }));
-  return mapped.sort((a, b) => b.numbers.length - a.numbers.length || a.key.localeCompare(b.key));
-}
-
-function titleKey(title) {
-  return titleWords(title).join(" ");
-}
-
-function titleWords(title) {
-  const cleaned = String(title || "").toLowerCase().replace(NON_WORD, " ").trim();
-  const words = cleaned.split(/\s+/).filter(Boolean);
-  return words.slice(0, TITLE_WORDS);
-}
-
-function staleOpen(job) {
-  const nowMs = Date.parse(stampOf(job.now));
-  const days = Number.isFinite(job.stale_days) ? job.stale_days : STALE_DAYS_DEFAULT;
-  const cutoff = nowMs - days * DAY_MS;
-  const open = job.issues.filter((issue) => issue.state === "open");
-  const old = open.filter((issue) => isOlder(issue, cutoff));
-  return old.map((issue) => issue.number).sort((a, b) => a - b);
-}
-
-function isOlder(issue, cutoff) {
-  const stamp = Date.parse(issue.updated_at || issue.created_at || "");
-  return Number.isFinite(stamp) && stamp < cutoff;
-}
-
-function stampOf(nowInput) {
-  if (typeof nowInput === "string") return nowInput;
-  return new Date(nowInput || Date.now()).toISOString();
-}
-
-function hotspotOverlap(issues, hotspots) {
-  const folders = hotspots.map(String).filter(Boolean);
-  if (folders.length === 0) return [];
-  return folders.map((folder) => overlapRow(issues, folder)).filter((row) => row.numbers.length);
-}
-
-function overlapRow(issues, folder) {
-  const numbers = issues
-    .filter((issue) => issue.areas.some((area) => area === folder || area.startsWith(`${folder}/`)))
-    .map((issue) => issue.number);
-  return { folder, numbers: uniqueSorted(numbers) };
-}
-
-function uniqueSorted(numbers) {
-  return [...new Set(numbers)].sort((a, b) => a - b);
+  return Date.now();
 }
 
 function signed(n) {
@@ -164,7 +108,7 @@ function signed(n) {
 
 function formatThemes(themes) {
   if (!themes.length) return NONE;
-  return themes.map((row) => `${row.theme} ${formatNumbers(row.numbers)}`).join("; ");
+  return themes.map((row) => `${row.name} ${formatNumbers(row.issues || [])}`).join("; ");
 }
 
 function formatGroups(groups) {

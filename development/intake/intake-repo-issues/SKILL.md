@@ -21,4 +21,4 @@ One run, one signal per watched repo. The signal is a window digest: opened/clos
 
 `source` is `repo-issues`. `kind` is `bug`. `source_id` is `host/owner/repo/window`. Fingerprint follows that id and the stable digest title, so a re-run in the same window updates instead of duplicating.
 
-`scripts/intake-repo-issues.mjs [--config FILE] [--input FILE] [--root DIR] [--now ISO] [--hotspots FILE]`. Offline fixtures use `--input`. Live pull reads `.ai/intake/repo-issues.json` (see `config.example.json`). Shared fetch and digest: [shared/repo-issues](../../../shared/repo-issues/README.md). GitLab fetch is a stub with the same call shape.
+`scripts/intake-repo-issues.mjs [--config FILE] [--input FILE] [--root DIR] [--now ISO] [--hotspots FILE]`. Offline fixtures use `--input`. Live pull reads `.ai/intake/repo-issues.json` (see `config.example.json`). Shared fetch and analysis: [shared/repo-issues](../../../shared/repo-issues/README.md) (also used by the ai-health issue sweep).

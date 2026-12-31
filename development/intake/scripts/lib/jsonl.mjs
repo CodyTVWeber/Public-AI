@@ -1,4 +1,5 @@
 import { readInput } from './read-input.mjs';
+import { writeUnparsed } from './unparsed.mjs';
 
 export function runJsonl(argv, job) {
   const opts = parseInputArgs(argv);
@@ -7,7 +8,7 @@ export function runJsonl(argv, job) {
     process.exit(0);
   }
   if (opts.bad) process.exit(2);
-  for (const line of readInput(opts).split('\n')) emit(job.admit(line, opts));
+  for (const line of readInput(opts).split('\n')) emit(admitOrSkip({ line, opts, job }));
 }
 
 export function parseInputArgs(argv) {
@@ -29,13 +30,27 @@ export function emit(row) {
 
 export function parseRow(trimmed) {
   if (!trimmed) return null;
+  return parseJsonObject(trimmed);
+}
+
+export function text(value) {
+  return typeof value === 'string' ? value.trim() : '';
+}
+
+function admitOrSkip(ctx) {
+  const trimmed = ctx.line.trim();
+  if (!trimmed) return null;
+  if (!parseJsonObject(trimmed)) {
+    if (ctx.job.source) writeUnparsed({ root: ctx.opts.root, source: ctx.job.source, item: trimmed });
+    return null;
+  }
+  return ctx.job.admit(ctx.line, ctx.opts);
+}
+
+function parseJsonObject(trimmed) {
   try {
     return JSON.parse(trimmed);
   } catch {
     return null;
   }
-}
-
-export function text(value) {
-  return typeof value === 'string' ? value.trim() : '';
 }
