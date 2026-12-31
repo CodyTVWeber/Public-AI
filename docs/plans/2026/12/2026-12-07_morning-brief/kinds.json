@@ -1,4 +1,0 @@
-{
-  "kinds": ["script"],
-  "reason": "AC-3 check drift and AC-6 example JSON privacy are shell observables on the pack tree"
-}
