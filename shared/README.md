@@ -69,6 +69,9 @@ Canonical, repo-independent rules. Copy into any project's `.ai/rules/`, or boot
 | Tool | Role |
 | --- | --- |
 | [check-import-cycles.sh](check-import-cycles.sh) | Relative JS import cycles. Sync ships `shared/`. Consumers: `npx public-ai-sync check-import-cycles` or `release-pipeline import-cycles` |
+| [check-complexity.sh](check-complexity.sh) | Lines, branches, test cases, folder rollups, hotspot scores. Consumers: `npx public-ai-sync check-complexity` or `release-pipeline complexity` |
+
+### Import cycles
 
 Flags: `--root` (repeatable), `--include`, `--exclude`, `--config`, `--json`. Config file (default `.ai/import-cycles.json` when present): `roots`, `include`, `exclude` (string arrays). CLI overrides the same keys. Defaults: include `**/*.{mjs,js,cjs}`; exclude `node_modules`, `.git`, `dist`, `build`, `coverage`, `.public-ai`.
 
@@ -77,3 +80,17 @@ Resolves only `./` and `../` (exact, then `.mjs`/`.js`/`.cjs`, then `index.*`). 
 Scanner limits: not a full parser; skips line and block comments and string or template interiors where feasible; misses concatenated paths, non-literal `import()`, and `import.meta.resolve`.
 
 This pack's self-check config: [import-cycles.json](import-cycles.json) (scoped roots; excludes fixtures). A cycle under `life/morning-brief/` stays outside that scope.
+
+### Complexity hotspots
+
+Flags: `--root`, `--include`, `--exclude`, `--config`, `--depth` (default 3), `--top` (default 15), `--churn` (default 200), `--strict`, `--json`. Config (default `.ai/complexity.json` when present): same list keys plus `thresholds`, `depth`, `top`, `churn`. Unknown keys fail.
+
+File metrics: non-blank lines, bytes, branch tokens, optional JS/TS/sh function max branches, test-file flag, test-case counts. Folder rollups: files, source lines, test lines, branches, test cases, tests per 100 branches, largest file, max-branch file.
+
+Hotspot score: `(branches/max) * (lines/max) * test_factor * churn_factor`. `test_factor` rises when tests per 100 branches sit below threshold. Optional git churn multiplies when history is available.
+
+Threshold defaults: file lines 300 (between [clean-code](clean-code.md) file warn 200 / hard 400), file branches 40, function branches 10, folder files 25, folder source lines 1500, tests per 100 branches 20. Advisory exit 0; `--strict` exits 1 on any exceeded threshold; usage exits 2.
+
+Branch scanner limits: not a full parser; skips comments and string interiors where feasible; shell case arms via `;;`; function branch max is JS/TS/sh only.
+
+This pack's config: [complexity.json](complexity.json) (excludes fixtures and setup-repo assets).

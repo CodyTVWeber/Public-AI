@@ -10,7 +10,7 @@ Project rules may extend this; this is the floor.
 ## Self-check before every commit (touched files)
 
 1. No added comments ([ban-comments.md](ban-comments.md)); moved code carries fewer than before
-2. File ≤ ~200 lines (hard stop ~400); one responsibility; extract before growing
+2. File ≤ ~200 lines (hard stop ~400); one responsibility; extract before growing. Hotspot scan: [check-complexity.sh](check-complexity.sh) (default file-lines threshold 300 sits between warn and hard)
 3. Function body ≤ the `CC_FUNC_SIZE` warn cap (default `b`: ~20 lines of logic)
 4. Params: 0-1 ideal, 2 ok, 3 painful, 4+ → options object or split. Component props are params: past 4, group related ones or split
 5. Nesting ≤ 2-3; early return / guard clause over pyramids. No nested ternaries: a named function with early returns

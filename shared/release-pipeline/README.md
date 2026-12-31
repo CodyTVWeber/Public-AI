@@ -40,13 +40,17 @@ These keys are the schema names. Nested `gate.approver_roles` remains the role l
 
 `checks` runs the configured command list in order and stops on the first failure.
 
-Built-in commands: `lint-shell` (Bash syntax, then shellcheck), `lint-clean-code` and `lint-docs` (the synced tools, never copies), `import-cycles` (optional; runs `shared/check-import-cycles.mjs`, config via `.ai/import-cycles.json` or flags), `db-ephemeral` (throwaway container from `database.ephemeral_image`).
+Built-in commands: `lint-shell` (Bash syntax, then shellcheck), `lint-clean-code` and `lint-docs` (the synced tools, never copies), `import-cycles` (optional; runs `shared/check-import-cycles.mjs`, config via `.ai/import-cycles.json` or flags), `complexity` (optional; runs `shared/check-complexity.mjs`, config via `.ai/complexity.json` or flags), `db-ephemeral` (throwaway container from `database.ephemeral_image`).
 
 Optional checks entry:
 
 ```json
-{ "name": "import-cycles", "run": "release-pipeline import-cycles", "required": false }
+[
+  { "name": "import-cycles", "run": "release-pipeline import-cycles", "required": false },
+  { "name": "complexity", "run": "release-pipeline complexity", "required": false }
+]
 ```
+
 
 
 ## Database
