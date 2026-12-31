@@ -1,9 +1,10 @@
-import { append, queuePath, signal, sourceId } from '../../../intake/signal.mjs';
+import { writeSignal } from '../../../intake/emit.mjs';
+import { sourceId } from '../../../intake/signal.mjs';
 
 export function emitMonitorFailure(job) {
   const sha = String(job.sha || '');
   const reason = String(job.reason || 'monitor failed');
-  const body = signal({
+  return writeSignal(job.root, {
     source: 'monitor',
     source_id: sourceId([sha || 'post-merge']),
     kind: 'bug',
@@ -13,5 +14,4 @@ export function emitMonitorFailure(job) {
     context: `sha=${sha}`,
     tier: 'parse',
   });
-  return append(queuePath(job.root), body);
 }

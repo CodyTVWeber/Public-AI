@@ -12,7 +12,7 @@ Read from `CodyTVWeber/Public-AI`: `shared/clean-code.md`, `shared/easy-to-chang
 
 1. Validate the config. Take the next area from memory (`areas`, else top-level folders).
 2. Run `scan_check` when named. Collect each error as a finding: `source` `clean-code`, `kind` `debt`, `title` the miss, `source_id` the path plus rule.
-3. Pipe JSON lines to `node development/intake/scripts/emit-findings.mjs --root .`.
+3. Pipe JSON lines to `node development/intake/emit-findings.mjs --root .`.
 4. Stop. Full chain starts at `request`.
 
 ## Memory

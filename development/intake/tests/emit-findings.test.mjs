@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { queuePath, readQueue } from '../../signal.mjs';
+import { queuePath, readQueue } from '../signal.mjs';
 
 const tool = join(dirname(fileURLToPath(import.meta.url)), '..', 'emit-findings.mjs');
 

@@ -1,38 +1,19 @@
 #!/usr/bin/env node
-import { readFileSync } from 'node:fs';
-import { append, queuePath, signal, sourceId } from '../../../development/intake/signal.mjs';
+import { contentFingerprint } from '../../../shared/fingerprint.mjs';
+import { parseEmitArgs, parseJsonObject, printSignal, writeSignal } from '../../../development/intake/emit.mjs';
+import { readInput } from '../../../development/intake/scripts/lib/read-input.mjs';
+import { sourceId } from '../../../development/intake/signal.mjs';
 
 const HELP = 'Usage: emit-retro.mjs [--input FILE] [--root DIR]';
 
 function main() {
-  const opts = parseArgs(process.argv.slice(2));
+  const opts = parseEmitArgs(process.argv.slice(2));
   if (opts.help) {
     console.log(HELP);
     process.exit(0);
   }
   if (opts.bad) process.exit(2);
-  emitFindings(readBody(opts), opts);
-}
-
-function parseArgs(argv) {
-  const opts = {};
-  for (let i = 0; i < argv.length; i++) {
-    const arg = argv[i];
-    if (arg === '-h' || arg === '--help') opts.help = true;
-    else if (arg === '--input' && argv[i + 1]) opts.input = argv[++i];
-    else if (arg === '--root' && argv[i + 1]) opts.root = argv[++i];
-    else opts.bad = true;
-  }
-  return opts;
-}
-
-function readBody(opts) {
-  if (opts.input) return readFileSync(opts.input, 'utf8');
-  try {
-    return readFileSync(0, 'utf8');
-  } catch {
-    return '';
-  }
+  emitFindings(readInput(opts), opts);
 }
 
 function emitFindings(text, opts) {
@@ -41,12 +22,7 @@ function emitFindings(text, opts) {
 }
 
 function parseReport(text) {
-  try {
-    const row = JSON.parse(String(text || '').trim() || '{}');
-    return row && typeof row === 'object' ? row : {};
-  } catch {
-    return {};
-  }
+  return parseJsonObject(String(text || '').trim() || '{}') || {};
 }
 
 function findingsOf(row) {
@@ -56,12 +32,12 @@ function findingsOf(row) {
 }
 
 function emitOne(job) {
-  const key = text(job.finding.fingerprint) || text(job.finding.title);
+  const key = keyOf(job.finding);
   if (!key || job.seen.has(key)) return;
   job.seen.add(key);
   const title = titleOf(job.finding, key);
   const actual = actualOf(job.finding, title);
-  const body = signal({
+  printSignal(writeSignal(job.opts.root, {
     source: 'retro',
     source_id: sourceId([key]),
     kind: 'chore',
@@ -69,9 +45,14 @@ function emitOne(job) {
     summary: actual,
     actual,
     tier: 'parse',
-  });
-  append(queuePath(job.opts.root), body);
-  process.stdout.write(`${JSON.stringify(body)}\n`);
+  }));
+}
+
+function keyOf(finding) {
+  const given = text(finding.fingerprint);
+  if (given) return given;
+  const kind = Array.isArray(finding.kinds) && text(finding.kinds[0]) ? text(finding.kinds[0]) : 'chore';
+  return contentFingerprint(actualOf(finding, titleOf(finding, 'retro')), kind);
 }
 
 function titleOf(finding, key) {

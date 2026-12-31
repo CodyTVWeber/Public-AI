@@ -24,7 +24,7 @@ Job prompt vs the job file → the job file wins. Unreadable job file or this fi
 ## Emit
 
 - One finding, one signal. `append` in `signal.mjs` dedupes by fingerprint and updates the existing queue line.
-- Scripts: log window `development/intake/intake-logs/scripts/detect-window.mjs`; red checks `development/intake/intake-ci/scripts/detect-checks.mjs`; generic findings `development/intake/scripts/emit-findings.mjs`; retro `repo/learn/scripts/emit-retro.mjs`; monitor verdict `development/ship/monitor/scripts/emit-verdict.mjs`.
+- Scripts: log window `development/intake/intake-logs/scripts/detect-window.mjs`; red checks `development/intake/intake-ci/scripts/detect-checks.mjs`; generic findings `development/intake/emit-findings.mjs`; retro `repo/learn/scripts/emit-retro.mjs`; monitor verdict `development/ship/monitor/scripts/emit-verdict.mjs`.
 - `request` reads the queue. The automation does not call `request`.
 
 ## Never

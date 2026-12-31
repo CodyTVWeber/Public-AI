@@ -81,14 +81,32 @@ test('an input file is read when --input is set', () => {
   }
 });
 
-test('a title without a fingerprint still emits', () => {
+test('a title without a fingerprint uses contentFingerprint', () => {
   const root = mkdtempSync(join(tmpdir(), 'retro-'));
   try {
     const got = run(['--root', root], JSON.stringify({
-      findings: [{ title: 'missed test' }],
+      findings: [{ title: 'missed test', excerpt: 'No, use the other branch.' }],
     }));
     assert.equal(got.status, 0);
-    assert.equal(readQueue(queuePath(root))[0].title, 'missed test');
+    const row = readQueue(queuePath(root))[0];
+    assert.equal(row.title, 'missed test');
+    assert.equal(row.payload.source_id.length, 64);
+  } finally {
+    rmSync(root, { recursive: true });
+  }
+});
+
+test('two findings that share a content fingerprint emit once', () => {
+  const root = mkdtempSync(join(tmpdir(), 'retro-'));
+  try {
+    const got = run(['--root', root], JSON.stringify({
+      findings: [
+        { excerpt: 'No, use the other branch.', kinds: ['correction'] },
+        { excerpt: 'No, use the other branch.', kinds: ['correction'] },
+      ],
+    }));
+    assert.equal(got.status, 0);
+    assert.equal(readQueue(queuePath(root)).length, 1);
   } finally {
     rmSync(root, { recursive: true });
   }
