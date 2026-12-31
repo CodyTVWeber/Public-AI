@@ -19,9 +19,9 @@ A PR takes the **highest** tier it touches.
 
 A migration-only change is Low when every statement is on the additive allow list and every guardrail holds. Unknown SQL is not Low. Parse is conservative.
 
-Allow list: CREATE TABLE, VIEW, INDEX, FUNCTION, TYPE, SCHEMA; ADD COLUMN that is nullable or has a constant default; policies that restrict rows on a table created in the same change; COMMENT; seed INSERT into a table created in the same change; ALTER TABLE ENABLE or FORCE ROW LEVEL SECURITY on a table created in the same change; REVOKE that keeps access closed; GRANT to authenticated or a privileged server role is Low when ROW LEVEL SECURITY is on.
+Allow list: CREATE TABLE, VIEW, INDEX, FUNCTION, TYPE, SCHEMA; ADD COLUMN that is nullable or has a constant default; policies that restrict rows on a table created in the same change; COMMENT; seed INSERT into a table created in the same change; ALTER TABLE ENABLE or FORCE ROW LEVEL SECURITY on a table created in the same change; REVOKE that keeps access closed, including FROM public or anon; GRANT on a table to authenticated or a privileged server role is Low when ROW LEVEL SECURITY is on; GRANT EXECUTE on a function created in the same change to authenticated or a privileged server role.
 
-Guardrails: every created table enables ROW LEVEL SECURITY in the same change. No DROP, RENAME, ALTER TYPE, or other ALTER of an existing object. No CREATE OR REPLACE. No DELETE, UPDATE, or TRUNCATE. GRANT or policy that opens anon, public, or `USING (true)` stays not Low. `WITH CHECK (true)` is not Low. No SECURITY DEFINER. No change to auth or storage schemas. CREATE TRIGGER is unknown SQL.
+Guardrails: every created table enables ROW LEVEL SECURITY in the same change. No DROP, RENAME, ALTER TYPE, or other ALTER of an existing object. No CREATE OR REPLACE. No DELETE, UPDATE, or TRUNCATE. GRANT or policy that opens anon, public, or `USING (true)` stays not Low. `WITH CHECK (true)` is not Low. GRANT EXECUTE on a function not created in the same change is not Low. No SECURITY DEFINER. No change to auth or storage schemas. CREATE TRIGGER is unknown SQL.
 
 Path fallback still marks a migration path High until the shape classifier rates the SQL. A consumer risk-tiers file that marks every migration path High stays High until that file records an opt-in and lets classifier shape decide.
 

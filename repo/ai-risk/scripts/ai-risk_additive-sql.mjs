@@ -5,13 +5,15 @@ export { sqlFromDiff } from "./ai-risk_sql-scan.mjs";
 export function additiveChangeState(sqlTexts) {
   const created = new Set();
   const rls = new Set();
+  const functions = new Set();
   for (const text of sqlTexts) {
     for (const stmt of statementsOf(text)) {
       noteCreated(stmt, created);
+      noteFunction(stmt, functions);
       noteRls(stmt, rls);
     }
   }
-  return { created, rls };
+  return { created, rls, functions };
 }
 
 export function additiveSqlShape(sqlText, state) {
@@ -35,6 +37,7 @@ function statementVerdict(stmt, state) {
   if (ADD_COLUMN.test(sql)) return addColumnVerdict(sql);
   if (RLS_TOGGLE.test(sql)) return createdOnly(sql, RLS_TOGGLE, state);
   if (CREATE_POLICY.test(sql)) return policyVerdict(sql, state);
+  if (GRANT_FUNCTION.test(sql)) return functionGrantVerdict(sql, state);
   if (GRANT.test(sql)) return grantVerdict(sql, state);
   if (REVOKE.test(sql) || COMMENT.test(sql)) return null;
   if (INSERT.test(sql)) return insertVerdict(sql, state);
@@ -79,6 +82,13 @@ function grantVerdict(sql, state) {
   return null;
 }
 
+function functionGrantVerdict(sql, state) {
+  if (OPEN_ROLE.test(sql)) return high("grant");
+  const fn = tableKey(GRANT_FUNCTION.exec(sql));
+  if (!fn || !state.functions.has(fn)) return high("grant");
+  return null;
+}
+
 function targetsLockedSchema(sql) {
   return LOCKED_TARGET.test(sql) || LOCKED_SCHEMA.test(sql);
 }
@@ -92,6 +102,11 @@ function insertVerdict(sql, state) {
 function noteCreated(stmt, created) {
   const table = tableKey(CREATE_TABLE.exec(stmt.replace(/\s+/g, " ")));
   if (table) created.add(table);
+}
+
+function noteFunction(stmt, functions) {
+  const fn = tableKey(CREATE_FUNCTION.exec(stmt.replace(/\s+/g, " ")));
+  if (fn) functions.add(fn);
 }
 
 function noteRls(stmt, rls) {
@@ -114,6 +129,7 @@ const UNKNOWN = "unknown sql";
 const IDENT = String.raw`(?:"[^"]+"|[A-Za-z_][\w$]*)`;
 const QUALIFIED = String.raw`(?:(${IDENT})\.)?(${IDENT})`;
 const CREATE_TABLE = new RegExp(String.raw`\bCREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?${QUALIFIED}`, "i");
+const CREATE_FUNCTION = new RegExp(String.raw`\bCREATE\s+FUNCTION\s+(?:IF\s+NOT\s+EXISTS\s+)?${QUALIFIED}`, "i");
 const CREATE_OTHER = /\bCREATE\s+(?:UNIQUE\s+)?(?:INDEX(?:\s+CONCURRENTLY)?|VIEW|FUNCTION|TYPE|SCHEMA)\b/i;
 const ADD_COLUMN = /\bALTER\s+TABLE\b[\s\S]*\bADD\s+COLUMN\b/i;
 const RLS_TOGGLE = new RegExp(
@@ -121,6 +137,7 @@ const RLS_TOGGLE = new RegExp(
   "i",
 );
 const CREATE_POLICY = new RegExp(String.raw`\bCREATE\s+POLICY\s+${IDENT}\s+ON\s+${QUALIFIED}`, "i");
+const GRANT_FUNCTION = new RegExp(String.raw`\bGRANT\b[\s\S]*?\bON\s+FUNCTION\s+${QUALIFIED}`, "i");
 const GRANT = new RegExp(String.raw`\bGRANT\b[\s\S]*\bON\s+(?:TABLE\s+)?${QUALIFIED}\s+TO\b`, "i");
 const REVOKE = /\bREVOKE\b/i;
 const COMMENT = /\bCOMMENT\s+ON\b/i;
