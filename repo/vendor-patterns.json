@@ -163,7 +163,7 @@
     },
     {
       "id": "baas-edge-scope",
-      "path": "^development/chains/plan-implement-review/scripts/(diff-scope\\.sh|tests/diff-scope\\.test\\.sh)$",
+      "path": "^development/shared/forge/scripts/(diff-scope\\.sh|tests/diff-scope\\.test\\.sh)$",
       "rules": ["vendor-name-baas"],
       "reason": "Edge platter path hints include a common BaaS functions directory layout"
     },
