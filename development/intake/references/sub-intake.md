@@ -47,6 +47,6 @@ AI output enters only as a standard signal object. `scripts/check-signal.mjs` st
 - Queue: `.ai/intake/signals.jsonl` is the one intake output. `append` validates, dedupes by fingerprint, and updates the existing line instead of duplicating. `request` reads this queue.
 - Unparsed: a sub-intake that cannot map a raw item, or any lane that cannot parse a non-empty line, writes it to `.ai/intake/unparsed/<source>.jsonl`. An AI fallback maps each unparsed item into a signal with `tier: ai`, then `check-signal` admits or rejects it.
 
-## Output choice
+## Output
 
-`request` reads `.ai/intake/signals.jsonl`. It does not read `docs/intake/<date>-<source>-<slug>.md`. Intake therefore ends at the queue.
+Intake ends at `.ai/intake/signals.jsonl`. `request` reads that queue. Intake does not write dated markdown issues or route to pipeline stages.
