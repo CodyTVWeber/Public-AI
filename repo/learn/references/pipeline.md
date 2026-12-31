@@ -1,6 +1,6 @@
 # Learn retro pipeline
 
-Harvest detects correction, frustration, disagreement, and rework. Adapters turn dumps into envelopes; `opportunity.mjs` wraps hits; `aggregate.mjs` clusters by fingerprint; `lookback.mjs` scans on a cadence and prints a findings report.
+Harvest detects correction, frustration, disagreement, and rework. Adapters turn dumps into envelopes; `opportunity.mjs` wraps hits with `contentFingerprint` ([fingerprint](../../../shared/fingerprint.md)); `aggregate.mjs` clusters by fingerprint; `lookback.mjs` scans on a cadence and prints a findings report.
 
 ## Architecture
 

@@ -95,6 +95,15 @@ Misleading names: **estimate** for a contract price inside `write-plan` or `impl
 
 Misleading names: **explainer** for a talk deck ([presentation](../writing/presentation/SKILL.md)) or for `explain-code` when the ask is a how-to PDF.
 
+## Fingerprint
+
+| Scope | Means |
+|---|---|
+| Intake / signal | sha256 of `source` + `source_id` + space-normalized title (`signalFingerprint`) |
+| Learn / retro | stopword-normalized excerpt; readable or sha256 prefix (`contentFingerprint`) |
+
+Module: [fingerprint](../shared/fingerprint.md). Misleading names: calling a morning-brief or process-recording normalize key a fingerprint — those are `normalizeText` dedupe keys.
+
 ## Intern train
 
 | Scope | Means |

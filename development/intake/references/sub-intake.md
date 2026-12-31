@@ -6,7 +6,7 @@ A sub-intake reads its own input and prints one JSON object per admitted item. I
 
 | Field | Required | Meaning |
 | --- | --- | --- |
-| `id` / `fingerprint` | yes | sha256 of `source` + `payload.source_id` + normalized `title`. `id` equals `fingerprint` |
+| `id` / `fingerprint` | yes | `signalFingerprint` in [fingerprint](../../../shared/fingerprint.md): sha256 of `source` + `payload.source_id` + space-normalized `title`. `id` equals `fingerprint` |
 | `source` | yes | Stable non-empty name (`logs`, `bug-form`, `ci`, `email`, …) |
 | `kind` | yes | `bug`, `feature`, `chore`, `security`, `debt` |
 | `title` | yes | One line |
