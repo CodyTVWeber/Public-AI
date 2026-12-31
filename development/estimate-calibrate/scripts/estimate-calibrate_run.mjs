@@ -3,7 +3,6 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { exitUsage } from "../../../shared/exit-usage.mjs";
 import { parseJson } from "../../../shared/parse-json.mjs";
 import { splitLines } from "../../../shared/split-lines.mjs";
-
 const main = () => {
   const args = parseArgs(process.argv.slice(2));
   if (args.help) return void process.stdout.write(USAGE + "\n");
@@ -13,8 +12,8 @@ const main = () => {
   if (!items.length) exitUsage("Scope has no items");
   const capabilities = asList(manifest.capabilities);
   const classified = classify(items, capabilities);
-  const result = calibrate({ classified, manifest, scale: scaleOf(args, manifest) });
-  const out = report({ id: args.id, classified, capabilities, result });
+  const scale = nonNeg([args.scale, manifest.scale, 1].find((v) => v !== undefined), "scale");
+  const out = report({ id: args.id, classified, capabilities, result: calibrate({ classified, manifest, scale }) });
   process.stdout.write([renderText(out), JSON.stringify(out, null, 2) + "\n"][Number(Boolean(args.json))]);
 };
 const parseArgs = (argv) => {
@@ -118,7 +117,7 @@ const band = ({ hours, avg, scale, total, coveredItems, overlap, standaloneMid, 
     scale, items: total, coveredItems, netNewItems: total - coveredItems,
     overlapRatio: Math.round(overlap * 100) / 100,
     standaloneHours: round1(standaloneMid), scaledStandaloneHours: round1(scaled),
-    low: round1(mid * (min / avg)), mid: round1(mid), high: round1(Math.min(mid * (max / avg) * HIGH_FACTOR, scaled)),
+    low: round1(mid * (min / avg)), mid: round1(mid), high: round1(Math.min(mid * (max / avg) * 1.15, scaled)),
   };
 };
 const report = ({ id, classified, capabilities, result }) => {
@@ -157,7 +156,6 @@ const renderText = (out) => {
       ["", " (" + c.covers.length + " scope item" + ["", "s"][Number(c.covers.length !== 1)] + ")"][Number(c.covers.length > 0)]),
   ].join("\n") + "\n";
 };
-const scaleOf = (args, manifest) => nonNeg([args.scale, manifest.scale, 1].find((v) => v !== undefined), "scale");
 const nonNeg = (value, label) => {
   const n = Number(value);
   if (Number.isFinite(n) * Number(n >= 0)) return n;
@@ -175,7 +173,6 @@ const BASIS = ["priced", "mixed", "actual"];
 const OVERLAP = ["partial", "direct"];
 const MARK = [" ", "x"];
 const PARTIAL = 0.5;
-const HIGH_FACTOR = 1.15;
 const DIRECTIVES = {
   scale: (m, body) => { m.scale = nonNeg(body, "scale"); },
   "hours-per-item": (m, body) => { m.hoursPerItem = nonNeg(body, "hours-per-item"); },
