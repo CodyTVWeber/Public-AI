@@ -1,3 +1,5 @@
+import { filterAsks } from '../../../shared/bias-to-action_filter-asks.mjs';
+
 const OPEN = 'Open questions';
 
 export function sections(text) {
@@ -27,7 +29,7 @@ export function criteria(lines) {
 
 export function questions(parts) {
   const all = parts.flatMap((p) => bullets(p[OPEN]));
-  return [...new Set(all)];
+  return filterAsks([...new Set(all)]).open;
 }
 
 export function blocking(parts) {

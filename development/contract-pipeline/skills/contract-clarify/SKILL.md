@@ -20,7 +20,7 @@ vague (appropriate, reasonable, sufficient…) · deferral (future, optional, se
 `defer`/`na` decisions move the requirement to DEFERRED/NA chunks in plan.
 
 ## Rules
-- Before asking a human, check whether prior decisions or the source text already answer the question; state the default instead.
+- Ask per [bias-to-action](../../../../shared/bias-to-action.md#ask-only-on-a-real-blocker); prior decisions or source text that answer → state the default.
 - `questions.md` ends with skipped non-binding prose; confirm none is binding.
 
 ## Handoff
