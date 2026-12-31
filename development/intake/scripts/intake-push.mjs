@@ -10,19 +10,26 @@ const STATUS_OK = 200;
 const STATUS_UNAUTHORIZED = 401;
 
 export function handlePush(job) {
-  const secret = process.env[job.secretEnv];
-  if (!secret || !job.signature || !signatureMatches(job, secret)) {
+  const shared = process.env[job.secretEnv];
+  if (!shared || !job.signature || !signatureMatches(job, shared)) {
     return { ok: false, status: STATUS_UNAUTHORIZED };
   }
   appendSpool(job);
   return { ok: true, status: STATUS_OK };
 }
 
-export function signatureMatches(job, secret) {
-  const expected = createHmac('sha256', secret).update(job.body).digest('hex');
+export function signatureMatches(job, shared) {
+  const expected = createHmac('sha256', shared).update(job.body).digest('hex');
   const got = String(job.signature).replace(/^sha256=/i, '');
   if (got.length !== expected.length) return false;
   return timingSafeEqual(Buffer.from(got, 'utf8'), Buffer.from(expected, 'utf8'));
+}
+
+function appendSpool(job) {
+  const dir = join(intakeRoot(job.root), 'spool');
+  mkdirSync(dir, { recursive: true });
+  const line = job.body.endsWith('\n') ? job.body : `${job.body}\n`;
+  appendFileSync(join(dir, `${job.source}.jsonl`), line);
 }
 
 function main() {
@@ -32,10 +39,6 @@ function main() {
     process.exit(0);
   }
   if (opts.bad || !opts.source || !opts.secretEnv || !opts.signature) process.exit(2);
-  finishPush(opts);
-}
-
-function finishPush(opts) {
   const result = handlePush({
     source: opts.source,
     secretEnv: opts.secretEnv,
@@ -48,13 +51,6 @@ function finishPush(opts) {
     process.exit(1);
   }
   process.stdout.write('{"ok":true}\n');
-}
-
-function appendSpool(job) {
-  const dir = join(intakeRoot(job.root), 'spool');
-  mkdirSync(dir, { recursive: true });
-  const line = job.body.endsWith('\n') ? job.body : `${job.body}\n`;
-  appendFileSync(join(dir, `${job.source}.jsonl`), line);
 }
 
 function parseArgs(argv) {

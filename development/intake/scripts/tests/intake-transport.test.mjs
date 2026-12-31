@@ -18,24 +18,30 @@ function tempRoot() {
   return mkdtempSync(join(tmpdir(), 'intake-root-'));
 }
 
-function runNode(script, args, opts = {}) {
-  return spawnSync(process.execPath, [script, ...args], {
+function runNode(job) {
+  return spawnSync(process.execPath, [job.script, ...job.args], {
     encoding: 'utf8',
-    input: opts.input || '',
-    env: Object.assign({}, process.env, opts.env || {}),
+    input: job.input || '',
+    env: Object.assign({}, process.env, job.env || {}),
   });
 }
 
 test('pull advances the cursor and stays empty when nothing is new', () => {
   const root = tempRoot();
   try {
-    const first = runNode(pull, ['--source', 'demo', '--root', root, '--', process.execPath, echoNewer]);
+    const first = runNode({
+      script: pull,
+      args: ['--source', 'demo', '--root', root, '--', process.execPath, echoNewer],
+    });
     assert.equal(first.status, 0);
     const row = JSON.parse(first.stdout.trim());
     assert.equal(row.occurred_at, '2026-01-02T00:00:00Z');
     const cursor = JSON.parse(readFileSync(join(root, '.ai/intake/cursor/demo.json'), 'utf8'));
     assert.equal(cursor.position, '2026-01-02T00:00:00Z');
-    const second = runNode(pull, ['--source', 'demo', '--root', root, '--', process.execPath, echoNewer]);
+    const second = runNode({
+      script: pull,
+      args: ['--source', 'demo', '--root', root, '--', process.execPath, echoNewer],
+    });
     assert.equal(second.status, 0);
     assert.equal(second.stdout, '');
   } finally {
@@ -49,32 +55,29 @@ test('push rejects a bad signature, spools a good one, and pull drains the spool
   const hmacKey = 'fixture-hmac-key';
   const envName = 'INTAKE_PUSH_HMAC';
   try {
-    const bad = runNode(
-      push,
-      ['--source', 'bug-form', '--secret-env', envName, '--signature', '00'.repeat(32), '--root', root],
-      { input: body, env: { [envName]: hmacKey } },
-    );
+    const bad = runNode({
+      script: push,
+      args: ['--source', 'bug-form', '--secret-env', envName, '--signature', '00'.repeat(32), '--root', root],
+      input: body,
+      env: { [envName]: hmacKey },
+    });
     assert.equal(bad.status, 1);
     assert.equal(existsSync(join(root, '.ai/intake/spool/bug-form.jsonl')), false);
 
     const signature = createHmac('sha256', hmacKey).update(body).digest('hex');
-    const good = runNode(
-      push,
-      ['--source', 'bug-form', '--secret-env', envName, '--signature', signature, '--root', root],
-      { input: body, env: { [envName]: hmacKey } },
-    );
+    const good = runNode({
+      script: push,
+      args: ['--source', 'bug-form', '--secret-env', envName, '--signature', signature, '--root', root],
+      input: body,
+      env: { [envName]: hmacKey },
+    });
     assert.equal(good.status, 0);
     assert.match(readFileSync(join(root, '.ai/intake/spool/bug-form.jsonl'), 'utf8'), /Save fails/);
 
-    const drained = runNode(pull, [
-      '--source',
-      'bug-form',
-      '--root',
-      root,
-      '--',
-      process.execPath,
-      bug,
-    ]);
+    const drained = runNode({
+      script: pull,
+      args: ['--source', 'bug-form', '--root', root, '--', process.execPath, bug],
+    });
     assert.equal(drained.status, 0);
     const row = JSON.parse(drained.stdout.trim());
     assert.equal(row.source, 'bug-form');
@@ -102,9 +105,9 @@ test('a duplicate fingerprint is dropped', () => {
     context: '',
   };
   try {
-    const first = runNode(check, ['--seen', seen], { input: `${JSON.stringify(signal)}\n` });
+    const first = runNode({ script: check, args: ['--seen', seen], input: `${JSON.stringify(signal)}\n` });
     assert.equal(first.status, 0);
-    const second = runNode(check, ['--seen', seen], { input: `${JSON.stringify(signal)}\n` });
+    const second = runNode({ script: check, args: ['--seen', seen], input: `${JSON.stringify(signal)}\n` });
     assert.equal(second.status, 1);
     assert.match(second.stderr, /fingerprint/);
   } finally {
@@ -115,7 +118,7 @@ test('a duplicate fingerprint is dropped', () => {
 test('an unmappable item goes to unparsed', () => {
   const root = tempRoot();
   try {
-    const got = runNode(bug, ['--root', root], { input: '{"title":"Save fails"}\n' });
+    const got = runNode({ script: bug, args: ['--root', root], input: '{"title":"Save fails"}\n' });
     assert.equal(got.status, 0);
     assert.equal(got.stdout, '');
     const path = join(root, '.ai/intake/unparsed/bug-form.jsonl');

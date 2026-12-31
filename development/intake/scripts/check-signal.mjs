@@ -14,19 +14,28 @@ function main() {
     process.exit(0);
   }
   if (opts.bad) process.exit(2);
+  decide(opts);
+}
+
+function decide(opts) {
   const row = parseJson(readFileOrStdin(opts));
   const found = problems(row);
   if (found.length) {
     process.stderr.write(`check-signal: ${found.join(',')}\n`);
     process.exit(1);
   }
+  enforceSeen(opts, row);
+  process.stdout.write('{"ok":true}\n');
+}
+
+function enforceSeen(opts, row) {
+  if (!opts.seen) return;
   const fingerprint = row.fingerprint || fingerprintOf(row);
-  if (opts.seen && seenHas(opts.seen, fingerprint)) {
+  if (seenHas(opts.seen, fingerprint)) {
     process.stderr.write('check-signal: fingerprint\n');
     process.exit(1);
   }
-  if (opts.seen) appendSeen(opts.seen, fingerprint);
-  process.stdout.write('{"ok":true}\n');
+  appendSeen(opts.seen, fingerprint);
 }
 
 function parseArgs(argv) {
