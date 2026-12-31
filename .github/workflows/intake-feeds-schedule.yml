@@ -1,0 +1,16 @@
+name: intake-feeds-schedule
+
+on:
+  schedule:
+    - cron: '15 14 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  feeds:
+    uses: ./.github/workflows/intake-feeds.yml
+    with:
+      config_path: development/intake/assets/config.consumer.json
+      pack_ref: main
