@@ -1,0 +1,16 @@
+{
+  "roots": ["shared/tests/fixtures/complexity/hotspot"],
+  "include": ["**/*.mjs"],
+  "exclude": [],
+  "thresholds": {
+    "file_lines": 5,
+    "file_branches": 3,
+    "function_branches": 2,
+    "folder_files": 1,
+    "folder_source_lines": 5,
+    "tests_per_100_branches": 50
+  },
+  "depth": 3,
+  "top": 5,
+  "churn": 0
+}

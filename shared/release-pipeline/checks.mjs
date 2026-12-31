@@ -5,6 +5,7 @@ import { formatLint, lintShell } from "./lib/lint-shell.mjs";
 import {
   lintArchitecture,
   lintCleanCode,
+  lintComplexity,
   lintDocs,
   lintImportCycles,
   lintNpmAudit,
@@ -19,6 +20,7 @@ export function dispatch(root, command, args) {
   if (command === "lint-clean-code") return lintCleanMain(root, args);
   if (command === "lint-docs") return lintDocsMain(root, args);
   if (command === "import-cycles") return importCyclesMain(root, args);
+  if (command === "complexity") return complexityMain(root, args);
   if (command === "architecture") return architectureMain(root, args);
   if (command === "stability") return stabilityMain(root, args);
   if (command === "release-age") return releaseAgeMain(root, args);
@@ -55,6 +57,12 @@ function lintDocsMain(root, args) {
 
 function importCyclesMain(root, args) {
   const ran = lintImportCycles(root, args);
+  writeRan(ran);
+  return ran.status === 0 ? 0 : ran.status || 1;
+}
+
+function complexityMain(root, args) {
+  const ran = lintComplexity(root, args);
   writeRan(ran);
   return ran.status === 0 ? 0 : ran.status || 1;
 }

@@ -13,6 +13,7 @@ export const TOOLS = {
   "check-languages": "shared/check-languages.sh",
   "check-db-outcome": "shared/check-db-outcome.sh",
   "check-import-cycles": "shared/check-import-cycles.sh",
+  "check-complexity": "shared/check-complexity.sh",
   "check-architecture": "shared/check-architecture.sh",
   "check-stability": "shared/check-stability.sh",
   "check-release-age": "shared/check-release-age.sh",

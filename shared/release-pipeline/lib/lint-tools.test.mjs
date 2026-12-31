@@ -5,6 +5,7 @@ import test from "node:test";
 import {
   lintArchitecture,
   lintCleanCode,
+  lintComplexity,
   lintDocs,
   lintImportCycles,
   lintNpmAudit,
@@ -26,6 +27,11 @@ test("docs lint calls the synced tool", () => {
 
 test("import-cycles calls the synced tool", () => {
   const ran = lintImportCycles(root, ["--config", "shared/import-cycles.json"]);
+  assert.equal(ran.status, 0, ran.stderr);
+});
+
+test("complexity calls the synced tool", () => {
+  const ran = lintComplexity(root, ["--config", "shared/complexity.json", "--churn", "0", "--top", "1"]);
   assert.equal(ran.status, 0, ran.stderr);
 });
 

@@ -1,0 +1,17 @@
+{
+  "roots": ["."],
+  "include": ["**/*.{mjs,js,cjs,ts,tsx,sh,py,kt,java,go,rs,rb}"],
+  "exclude": [
+    "**/node_modules/**",
+    "**/.git/**",
+    "**/dist/**",
+    "**/build/**",
+    "**/coverage/**",
+    "**/.public-ai/**",
+    "**/tests/fixtures/**",
+    "**/setup-repo/assets/**"
+  ],
+  "depth": 3,
+  "top": 15,
+  "churn": 200
+}
