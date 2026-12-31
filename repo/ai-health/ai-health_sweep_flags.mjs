@@ -35,11 +35,15 @@ function lowTestRatio(row, limits) {
 
 function maybeFlag(job) {
   if (!job.hit) return [];
-  return [{
+  return [flagRow(job)];
+}
+
+function flagRow(job) {
+  return {
     folder: job.row.folder,
     reason: job.reason,
     value: job.value,
     limit: job.limit,
     largest_file: job.row.largest_file,
-  }];
+  };
 }
