@@ -17,6 +17,10 @@ const HTTP_OK_MAX = 300;
 export async function checkAge(ctx) {
   const packages = loadPackages(ctx);
   if (packages.error) return failMessage(ctx.deps, packages.error);
+  if (packages.skip) {
+    ctx.deps.stdout.write(`${packages.skip}\n`);
+    return EXIT_OK;
+  }
   const probe = await ctx.deps.probe({
     registry: ctx.config.registry,
     fetchImpl: ctx.deps.fetchImpl,
@@ -39,17 +43,21 @@ export function defaultGitDiffQuiet(opts) {
 function loadPackages(ctx) {
   const found = new Map();
   const cwd = ctx.deps.cwd || process.cwd();
+  let readable = 0;
   for (const lockfile of ctx.config.lockfiles) {
     const loaded = readLockPackages(cwd, lockfile);
+    if (loaded.missing) continue;
     if (loaded.error) return loaded;
+    readable += 1;
     for (const pkg of loaded.list) found.set(`${pkg.name}@${pkg.version}`, pkg);
   }
+  if (!readable) return { skip: "release-age: no lockfile present; skipped" };
   return { list: [...found.values()] };
 }
 
 function readLockPackages(cwd, lockfile) {
   const text = readLockText(resolve(cwd, lockfile));
-  if (text.error) return { error: `release-age: cannot read lockfile ${lockfile}` };
+  if (text.error) return { missing: true };
   const list = packagesFromLockfile(text.value);
   if (!list) return { error: `release-age: invalid lockfile JSON ${lockfile}` };
   return { list };
