@@ -58,3 +58,28 @@ test('help exits 0 and bad flag exits 2', () => {
   assert.equal(run(['--help']).status, 0);
   assert.equal(run(['--nope']).status, 2);
 });
+
+test('an error with no service uses the message as the title', () => {
+  const root = mkdtempSync(join(tmpdir(), 'intake-'));
+  try {
+    const got = run(['--root', root], '\n{"level":"error","message":"unhandled boom"}\n');
+    assert.equal(got.status, 0);
+    assert.equal(JSON.parse(got.stdout.trim()).title, 'unhandled boom');
+  } finally {
+    rmSync(root, { recursive: true });
+  }
+});
+
+test('the default pattern admits a matching error line', () => {
+  const root = mkdtempSync(join(tmpdir(), 'intake-'));
+  try {
+    const got = spawnSync(process.execPath, [tool, '--root', root], {
+      encoding: 'utf8',
+      input: '{"level":"error","message":"unhandled boom","service":"api"}\n',
+    });
+    assert.equal(got.status, 0);
+    assert.equal(JSON.parse(got.stdout.trim()).title, 'api: unhandled boom');
+  } finally {
+    rmSync(root, { recursive: true });
+  }
+});

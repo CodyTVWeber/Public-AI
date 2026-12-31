@@ -25,3 +25,8 @@ test('a form without actual prints nothing', () => {
   assert.equal(got.status, 0);
   assert.equal(got.stdout, '');
 });
+
+test('help exits 0 and a bad flag exits 2', () => {
+  assert.equal(spawnSync(process.execPath, [tool, '--help'], { encoding: 'utf8' }).status, 0);
+  assert.equal(spawnSync(process.execPath, [tool, '--nope'], { encoding: 'utf8' }).status, 2);
+});

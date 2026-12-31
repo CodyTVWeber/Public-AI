@@ -1,9 +1,9 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { append, queuePath, signal, validate } from '../../signal.mjs';
+import { append, problems, queuePath, readQueue, signal, validate } from '../../signal.mjs';
 
 function sample(over = {}) {
   return signal({
@@ -40,6 +40,58 @@ describe('validate', () => {
 
   test('accepts any non-empty source and the widened kinds', () => {
     assert.deepEqual(validate(sample({ source: 'email', kind: 'chore' })), []);
+  });
+
+  test('rejects a non-object and an unknown kind', () => {
+    assert.deepEqual(validate(null), ['shape']);
+    assert.deepEqual(validate(sample({ kind: 'task' })), ['kind']);
+  });
+
+  test('rejects a bad refs list and a missing source_id', () => {
+    assert.deepEqual(validate({ ...sample(), refs: 'form://save' }), ['refs']);
+    assert.deepEqual(validate({ ...sample(), payload: { actual: 'row missing' } }), ['source_id']);
+  });
+
+  test('rejects a non-string fingerprint', () => {
+    assert.deepEqual(validate({ ...sample(), fingerprint: 1 }), ['fingerprint']);
+  });
+
+  test('rejects a missing source, payload, and summary', () => {
+    assert.deepEqual(validate({ ...sample(), source: '' }), ['source']);
+    assert.deepEqual(validate({ ...sample(), payload: null }), ['payload']);
+    assert.deepEqual(validate({ ...sample(), summary: 1 }), ['shape']);
+  });
+});
+
+describe('problems', () => {
+  test('rejects a non-object', () => {
+    assert.deepEqual(problems(null), ['shape']);
+  });
+
+  test('maps a raw_ref into refs and ai-fallback into ai', () => {
+    const row = signal({ ...sample(), refs: undefined, raw_ref: 'form://save', tier: 'ai-fallback', why_no_script: 'no parser' });
+    assert.deepEqual(row.refs, ['form://save']);
+    assert.equal(row.tier, 'ai');
+    assert.deepEqual(problems(row), []);
+  });
+});
+
+describe('readQueue', () => {
+  test('returns an empty list when the queue is missing', () => {
+    assert.deepEqual(readQueue(join(tmpdir(), 'missing-signals.jsonl')), []);
+  });
+
+  test('skips blank and unparsable lines', () => {
+    const root = mkdtempSync(join(tmpdir(), 'queue-'));
+    const path = queuePath(root);
+    try {
+      append(path, sample());
+      const kept = readFileSync(path, 'utf8').trim();
+      writeFileSync(path, `\nnot-json\n${kept}\n`);
+      assert.equal(readQueue(path).length, 1);
+    } finally {
+      rmSync(root, { recursive: true });
+    }
   });
 });
 

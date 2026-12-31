@@ -2,12 +2,11 @@ import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fingerprintOf, KINDS, problems, signal, TIERS } from '../../signal.mjs';
-
 const here = dirname(fileURLToPath(import.meta.url));
 const check = join(here, '..', 'check-signal.mjs');
 const bug = join(here, '..', '..', 'intake-bugs', 'scripts', 'intake-bug.mjs');
@@ -68,6 +67,55 @@ describe('check-signal pin', () => {
       assert.equal(got.stdout, '{"ok":true}\n');
       const row = JSON.parse(readFileSync(join(root, '.ai/intake/signals.jsonl'), 'utf8').trim());
       assert.equal(row.title, 'Save fails');
+    } finally {
+      rmSync(root, { recursive: true });
+    }
+  });
+
+  test('help exits 0 and a bad flag exits 2', () => {
+    assert.equal(run({ script: check, args: ['--help'] }).status, 0);
+    assert.equal(run({ script: check, args: ['--nope'] }).status, 2);
+    assert.equal(run({ script: check, args: ['--root'] }).status, 2);
+  });
+  test('rejects an empty title', () => {
+    const root = mkdtempSync(join(tmpdir(), 'reject-'));
+    try {
+      const got = run({
+        script: check,
+        args: ['--root', root],
+        input: `${JSON.stringify({ ...bugForm(), title: '' })}\n`,
+      });
+      assert.equal(got.status, 1);
+      assert.match(got.stderr, /title/);
+    } finally {
+      rmSync(root, { recursive: true });
+    }
+  });
+
+  test('reads a signal from FILE', () => {
+    const root = mkdtempSync(join(tmpdir(), 'file-'));
+    const path = join(root, 'signal.json');
+    try {
+      writeFileSync(path, `${JSON.stringify(bugForm())}\n`);
+      const got = run({ script: check, args: ['--root', root, path] });
+      assert.equal(got.status, 0);
+      assert.equal(JSON.parse(readFileSync(join(root, '.ai/intake/signals.jsonl'), 'utf8').trim()).title, 'Save fails');
+    } finally {
+      rmSync(root, { recursive: true });
+    }
+  });
+
+  test('writes the queue path named by --queue', () => {
+    const root = mkdtempSync(join(tmpdir(), 'queue-'));
+    const path = join(root, 'named.jsonl');
+    try {
+      const got = run({
+        script: check,
+        args: ['--queue', path],
+        input: `${JSON.stringify(bugForm())}\n`,
+      });
+      assert.equal(got.status, 0);
+      assert.equal(JSON.parse(readFileSync(path, 'utf8').trim()).title, 'Save fails');
     } finally {
       rmSync(root, { recursive: true });
     }
