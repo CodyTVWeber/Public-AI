@@ -11,7 +11,7 @@ Boundary: [Flow](../chains/README.md#flow). Ends at `.ai/intake/signals.jsonl`. 
 | Source | Path |
 |---|---|
 | Text, file, report (a person is here) | Hand to [`request`](../request/request.md) (triage + create) |
-| `discover` cards, RFP file, sub-intake (log, bug form, CI) | Their emit script appends `.ai/intake/signals.jsonl`; then `request` |
+| `discover` cards, RFP file, sub-intake (log, bug form, CI, repo-issues digest) | Their emit script appends `.ai/intake/signals.jsonl`; then `request` |
 
 ## Signal steps
 
