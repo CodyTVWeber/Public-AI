@@ -26,6 +26,7 @@ Runs alone once PROD proof exists. A chain may place it in any order. [`deploy`]
 
 - Write nothing: no rollback, flag flip, redeploy, data fix, ticket, or message. Observing is the whole job.
 - Medium and high: [recoverable-change](../../../shared/recoverable-change.md). Stay read-only unless a safe fake path exists: a fake or test account in prod, isolated from real data, that acts like a user to prove prod is up.
+- Device-integration: scheduled E2E probe uses a dedicated **test device identity** that never displaces a real device; alert on failure ([device-emulator](../../build/verify-change/references/device-emulator.md)).
 - Databases: read-only connections, `SELECT` only.
 - Cloud CLIs: verify identity/role is read-only before each command. Any other role → stop, report it.
 - HTTP checks: repo's approved tool or a script's own HTTP client. Never `curl`/`wget` (they prompt).
