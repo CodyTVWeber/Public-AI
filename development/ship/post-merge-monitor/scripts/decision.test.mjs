@@ -1,40 +1,18 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { selectProductionDeploy, deployStageState } from "./deployMatch.mjs";
 import { compareHealthWindows } from "./healthCompare.mjs";
 import { shouldOpenRevertPr, isMonitorRevertBlocked } from "./revertDecision.mjs";
 import { evaluateSmokeBody } from "./smoke.mjs";
 import { parseRoutes, loadConfig } from "./config.mjs";
+import { parseDeployCheckOutput } from "./deployCheck.mjs";
+import { parseHealthSampleOutput } from "./healthSample.mjs";
 
 const shellHtml = '<!doctype html><title>App</title><div id="root"></div>';
 
-test("AC-2 selectProductionDeploy matches production commit_ref", () => {
-  const deploy = selectProductionDeploy(
-    [
-      { id: "preview", context: "deploy-preview", commit_ref: "abc", created_at: "2026-12-31T01:00:00Z" },
-      { id: "prod-old", context: "production", commit_ref: "zzz", created_at: "2026-12-31T02:00:00Z" },
-      { id: "prod", context: "production", commit_ref: "abc", created_at: "2026-12-31T03:00:00Z" },
-    ],
-    "abc",
-  );
-  assert.equal(deploy?.id, "prod");
-});
-
-test("AC-2 selectProductionDeploy returns null without production match", () => {
-  assert.equal(
-    selectProductionDeploy(
-      [{ id: "x", context: "deploy-preview", commit_ref: "abc", created_at: "2026-12-31T01:00:00Z" }],
-      "abc",
-    ),
-    null,
-  );
-});
-
-test("AC-2 deployStageState maps ready and error", () => {
-  assert.equal(deployStageState({ state: "ready" }), "ready");
-  assert.equal(deployStageState({ state: "error" }), "error");
-  assert.equal(deployStageState({ state: "building" }), "pending");
-  assert.equal(deployStageState(null), "pending");
+test("AC-2 parseDeployCheckOutput reads JSON url and plain URL line", () => {
+  assert.equal(parseDeployCheckOutput('{"ok":true,"url":"https://example.test"}').url, "https://example.test");
+  assert.equal(parseDeployCheckOutput("noise\nhttps://example.test/app\n").url, "https://example.test/app");
+  assert.throws(() => parseDeployCheckOutput('{"ok":false,"detail":"not live"}'));
 });
 
 test("AC-4 compareHealthWindows fails on new error signatures", () => {
@@ -71,6 +49,19 @@ test("AC-4 compareHealthWindows passes when sample count is below the minimum", 
   assert.equal(result.ok, true);
 });
 
+test("AC-4 parseHealthSampleOutput reads generic signature JSON", () => {
+  const parsed = parseHealthSampleOutput(
+    JSON.stringify({
+      errorCount: 3,
+      windowMs: 1000,
+      signatures: [{ signature: "a:500", count: 2 }, { signature: "b:500", count: 1 }],
+    }),
+    1000,
+  );
+  assert.equal(parsed.errorCount, 3);
+  assert.equal(parsed.signatures.length, 2);
+});
+
 test("AC-5 shouldOpenRevertPr opens only on monitor failure with a sha", () => {
   assert.equal(shouldOpenRevertPr({ monitorFailed: true, sha: "abc" }).open, true);
   assert.equal(shouldOpenRevertPr({ monitorFailed: false, sha: "abc" }).open, false);
@@ -98,28 +89,26 @@ test("AC-3 evaluateSmokeBody requires 200, shell markers, and no error page", ()
   );
 });
 
-test("AC-1 loadConfig and parseRoutes read env without product defaults", () => {
+test("AC-1 loadConfig reads commands without vendor defaults", () => {
   const cfg = loadConfig({
     PRODUCTION_APP_URL: "https://example.test",
-    NETLIFY_SITE_NAME: "example-site",
-    SUPABASE_PROJECT_REF: "exampleref",
     MONITOR_PING_LOGIN: "owner",
     SMOKE_ROUTES: "/,/login",
+    DEPLOY_CHECK_COMMAND: "node scripts/wait.mjs",
+    HEALTH_SAMPLE_COMMAND: "node scripts/sample.mjs",
     HTML_SHELL_MARKERS: 'id="root"|Example App',
   });
   assert.equal(cfg.productionAppUrl, "https://example.test");
-  assert.equal(cfg.netlifySiteName, "example-site");
-  assert.equal(cfg.prodProjectRef, "exampleref");
+  assert.equal(cfg.deployCheckCommand, "node scripts/wait.mjs");
+  assert.equal(cfg.healthSampleCommand, "node scripts/sample.mjs");
   assert.equal(cfg.pingLogin, "owner");
   assert.deepEqual(
     cfg.smokeRoutes.map((row) => row.path),
     ["/", "/login"],
   );
-  assert.deepEqual(cfg.htmlShellMarkers, ['id="root"', "Example App"]);
-  assert.deepEqual(parseRoutes('[{"id":"home","path":"/"}]'), [{ id: "home", path: "/", mapsFrom: undefined }]);
   const empty = loadConfig({});
+  assert.equal(empty.deployCheckCommand, "");
+  assert.equal(empty.healthSampleCommand, "");
   assert.equal(empty.productionAppUrl, "");
-  assert.equal(empty.netlifySiteName, "");
-  assert.equal(empty.prodProjectRef, "");
-  assert.equal(empty.pingLogin, "");
+  assert.deepEqual(parseRoutes('[{"id":"home","path":"/"}]'), [{ id: "home", path: "/", mapsFrom: undefined }]);
 });

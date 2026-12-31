@@ -1,26 +1,23 @@
 import { loadConfig } from "./config.mjs";
-import { waitForProductionDeploy } from "./netlifyDeploy.mjs";
+import { runDeployCheck } from "./deployCheck.mjs";
+import { runHealthCompareStage } from "./healthSample.mjs";
 import { runSmokeChecks } from "./smoke.mjs";
-import { runProdHealthStage } from "./supabaseHealth.mjs";
 
 export async function runDeployStage(ctx) {
   const cfg = ctx.config || loadConfig(ctx.env);
-  if (cfg.skipDeploy || !ctx.env.NETLIFY_AUTH_TOKEN) {
-    return skippedStage(ctx.stages, "deploy", "deploy skipped (no Netlify token or SKIP_DEPLOY)");
+  if (cfg.skipDeploy || !cfg.deployCheckCommand) {
+    return skippedStage(ctx.stages, "deploy", "deploy skipped (no DEPLOY_CHECK_COMMAND or SKIP_DEPLOY)");
   }
   return captureStage({
     stages: ctx.stages,
     name: "deploy",
     run: () =>
-      waitForProductionDeploy({
-        token: ctx.env.NETLIFY_AUTH_TOKEN,
-        siteId: cfg.netlifySiteId || ctx.env.NETLIFY_SITE_ID,
-        sha: ctx.sha,
-        config: cfg,
-        fetch: ctx.deps.fetch,
-        sleep: ctx.deps.sleep,
-        now: ctx.deps.now,
-        waitMs: cfg.deployWaitMs,
+      runDeployCheck({
+        command: cfg.deployCheckCommand,
+        cwd: ctx.deps.cwd,
+        env: { ...ctx.env, MONITOR_SHA: ctx.sha },
+        runCommand: ctx.deps.runCommand,
+        spawnImpl: ctx.deps.spawnImpl,
       }),
   });
 }
@@ -51,24 +48,27 @@ export async function runSmokeStage(ctx) {
 
 export async function runHealthStage(ctx) {
   const cfg = ctx.config || loadConfig(ctx.env);
-  if (cfg.skipHealth || !ctx.env.SUPABASE_ACCESS_TOKEN || !cfg.prodProjectRef) {
-    skippedStage(ctx.stages, "prod-health", "prod-health skipped (missing token/ref or SKIP_HEALTH)");
+  if (cfg.skipHealth || !cfg.healthSampleCommand) {
+    skippedStage(ctx.stages, "prod-health", "prod-health skipped (no HEALTH_SAMPLE_COMMAND or SKIP_HEALTH)");
     return true;
   }
   const result = await captureStage({
     stages: ctx.stages,
     name: "prod-health",
     run: () =>
-      runProdHealthStage({
-        token: ctx.env.SUPABASE_ACCESS_TOKEN,
-        projectRef: cfg.prodProjectRef,
+      runHealthCompareStage({
+        command: cfg.healthSampleCommand,
         config: cfg,
+        sha: ctx.sha,
+        env: ctx.env,
+        cwd: ctx.deps.cwd,
         mergeAtMs: Number(ctx.env.MERGE_AT_MS || ctx.started),
         deployedAtMs: ctx.deps.now?.() ?? Date.now(),
         sampleDelayMs: cfg.healthSampleDelayMs,
         nowMs: ctx.deps.now?.(),
-        fetch: ctx.deps.fetch,
         sleep: ctx.deps.sleep,
+        runCommand: ctx.deps.runCommand,
+        spawnImpl: ctx.deps.spawnImpl,
       }),
   });
   return result.ok;
@@ -103,7 +103,7 @@ function stageSuccess(value) {
   return {
     ok: value.ok !== false,
     value,
-    detail: value.detail || value.reason || value.deployId || value.url || "",
+    detail: value.detail || value.reason || value.url || "",
   };
 }
 

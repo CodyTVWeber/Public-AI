@@ -7,13 +7,11 @@
 
 ## Context
 
-Kickoff: lift bolt-jojos PR #548 post-merge monitor into Public-AI as a generic piece consumers pull through the existing dependency/library path. Align: `docs/align/post-merge-monitor/` (scratch). `Aligned: yes`. `Confirmed by:` kickoff author. `assess.sh` → `suggest_align: false`.
-
-Consumer delivery today: `public-ai-sync` fills gitignored `.public-ai/` and links skills/docs; CI templates live under `repo/setup-repo/assets/ci/` for copy-in. Reusable GitHub workflows run from this pack repo via `uses:`.
+Kickoff: lift bolt-jojos PR #548 post-merge monitor into Public-AI as a generic piece. Correction: pack must stay vendor-agnostic (no host vendor names, APIs, or vendor secret names). Deploy and health are consumer-supplied commands with documented JSON contracts. Align scratch remains uncommitted.
 
 ## Why this approach
 
-Reusable `workflow_call` + env-driven Node scripts under `development/ship/post-merge-monitor/` match the spoken ship domain and keep product identifiers out of the pack. Caller template copies like other CI assets. Skills/docs update on the next `public-ai-sync` bump; the Actions `uses:` pin delivers the workflow/scripts revision.
+Reusable `workflow_call` + env-driven Node scripts under `development/ship/post-merge-monitor/` own the stage chain, smoke, thresholds, report, and revert. Consumers plug `deploy_check_command` / `health_sample_command` and map credentials to generic `DEPLOY_TOKEN` / `HEALTH_TOKEN`. Skills/docs update on the next `public-ai-sync` bump; the Actions `uses:` pin delivers the workflow/scripts revision.
 
 ## Slices
 

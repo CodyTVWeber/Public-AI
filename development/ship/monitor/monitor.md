@@ -119,7 +119,7 @@ All print JSON on stdout and take `-h`.
 
 ## Post-merge Actions path
 
-After merge, apps that deploy via Netlify (and optionally read Supabase PROD logs) run the reusable [`post-merge-monitor`](../post-merge-monitor/SKILL.md) workflow: deploy wait → smoke → optional PROD health → report → labeled `monitor-revert` on failure. That workflow is the factory **deploy → monitor** stage when production never posts GitHub commit statuses. This skill stays the agent read-only window; the workflow is the standing CI path. Chain: intake → align → implement → review → merge → deploy → monitor.
+After merge, apps run the reusable [`post-merge-monitor`](../post-merge-monitor/SKILL.md) workflow: pluggable deploy check → smoke → optional health sample compare → report → labeled `monitor-revert` on failure. Provider adapters stay in the consumer. This skill stays the agent read-only window; the workflow is the standing CI path. Chain: intake → align → implement → review → merge → deploy → monitor.
 
 ## Never
 

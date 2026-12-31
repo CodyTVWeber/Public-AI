@@ -1,13 +1,10 @@
 export const MONITOR_REVERT_LABEL = "monitor-revert";
 export const USER_AGENT = "public-ai-post-merge-monitor";
 
-export const DEPLOY_WAIT_MS = 15 * 60 * 1000;
-export const DEPLOY_POLL_MS = 15_000;
 export const HEALTH_SAMPLE_DELAY_MS = 20 * 60 * 1000;
 export const BASELINE_WINDOW_MS = 60 * 60 * 1000;
 export const SAMPLE_WINDOW_MS = 20 * 60 * 1000;
 export const HTTP_TIMEOUT_MS = 30_000;
-
 export const ERROR_RATE_MULTIPLIER = 2;
 export const MIN_ERROR_COUNT = 5;
 
@@ -23,6 +20,7 @@ export const DEFAULT_ERROR_PAGE_MARKERS = Object.freeze([
 export function loadConfig(env = process.env) {
   return {
     ...identityConfig(env),
+    ...commandConfig(env),
     ...timingConfig(env),
     ...thresholdConfig(env),
     ...markerConfig(env),
@@ -37,9 +35,6 @@ export function parseRoutes(raw) {
 function identityConfig(env) {
   return {
     productionAppUrl: str(env.PRODUCTION_APP_URL),
-    netlifySiteName: str(env.NETLIFY_SITE_NAME),
-    netlifySiteId: str(env.NETLIFY_SITE_ID),
-    prodProjectRef: str(env.SUPABASE_PROJECT_REF),
     pingLogin: str(env.MONITOR_PING_LOGIN),
     skipDeploy: truthy(env.SKIP_DEPLOY),
     skipHealth: truthy(env.SKIP_HEALTH),
@@ -47,10 +42,15 @@ function identityConfig(env) {
   };
 }
 
+function commandConfig(env) {
+  return {
+    deployCheckCommand: str(env.DEPLOY_CHECK_COMMAND),
+    healthSampleCommand: str(env.HEALTH_SAMPLE_COMMAND),
+  };
+}
+
 function timingConfig(env) {
   return {
-    deployWaitMs: num(env.DEPLOY_WAIT_MS, DEPLOY_WAIT_MS),
-    deployPollMs: num(env.DEPLOY_POLL_MS, DEPLOY_POLL_MS),
     healthSampleDelayMs: num(env.HEALTH_SAMPLE_DELAY_MS, HEALTH_SAMPLE_DELAY_MS),
     baselineWindowMs: num(env.BASELINE_WINDOW_MS, BASELINE_WINDOW_MS),
     sampleWindowMs: num(env.SAMPLE_WINDOW_MS, SAMPLE_WINDOW_MS),
