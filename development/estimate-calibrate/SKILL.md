@@ -9,7 +9,7 @@ min-tier: standard
 Rule: [estimate-calibrate](estimate-calibrate.md).
 
 ```
-node development/estimate-calibrate/scripts/estimate-calibrate_run.mjs --id <chunk> --scope <text|file> --core <file> [--scale <n>] [--standalone <h>] [--json]
+node development/estimate-calibrate/scripts/estimate-calibrate_run.mjs --id <chunk> --scope <text|file> --core <file> [--scale <n>] [--json]
 ```
 
 Run this before a quote. The script prints the overlap checklist and the low / mid / high band. The rule covers TBD add-ons and hours back-calculated from a fixed fee.
