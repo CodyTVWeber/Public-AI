@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { parseRow as parseJsonRow } from './lib/jsonl.mjs';
 import { readInput } from './lib/read-input.mjs';
 import { append, problems, queuePath, signal } from '../signal.mjs';
 
@@ -44,12 +45,8 @@ function emitLine(line, opts) {
 }
 
 function parseRow(trimmed) {
-  try {
-    const row = JSON.parse(trimmed);
-    return row && typeof row === 'object' && !Array.isArray(row) ? row : null;
-  } catch {
-    return null;
-  }
+  const row = parseJsonRow(trimmed);
+  return row && typeof row === 'object' && !Array.isArray(row) ? row : null;
 }
 
 function fail(reason) {

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { parseRow as parseJsonRow, text } from '../../scripts/lib/jsonl.mjs';
 import { readInput } from '../../scripts/lib/read-input.mjs';
 import { writeUnparsed } from '../../scripts/lib/unparsed.mjs';
 import { append, queuePath, signal, sourceId } from '../../signal.mjs';
@@ -53,12 +54,8 @@ function admitLine(job) {
 }
 
 function parseRow(trimmed) {
-  try {
-    const row = JSON.parse(trimmed);
-    return row && typeof row === 'object' && !Array.isArray(row) ? row : null;
-  } catch {
-    return null;
-  }
+  const row = parseJsonRow(trimmed);
+  return row && typeof row === 'object' && !Array.isArray(row) ? row : null;
 }
 
 function isFailed(row) {
@@ -84,10 +81,6 @@ function emitOne(job) {
   });
   append(queuePath(job.root), body);
   process.stdout.write(`${JSON.stringify(body)}\n`);
-}
-
-function text(value) {
-  return typeof value === 'string' ? value.trim() : '';
 }
 
 main();

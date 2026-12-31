@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { parseRow as parseJsonRow, text } from '../../scripts/lib/jsonl.mjs';
 import { readInput } from '../../scripts/lib/read-input.mjs';
 import { writeUnparsed } from '../../scripts/lib/unparsed.mjs';
 import { append, queuePath, signal, sourceId } from '../../signal.mjs';
@@ -71,12 +72,8 @@ function admitLine(job) {
 }
 
 function parseRow(trimmed) {
-  try {
-    const row = JSON.parse(trimmed);
-    return row && typeof row === 'object' && !Array.isArray(row) ? row : null;
-  } catch {
-    return null;
-  }
+  const row = parseJsonRow(trimmed);
+  return row && typeof row === 'object' && !Array.isArray(row) ? row : null;
 }
 
 function inWindow(row, since) {
@@ -172,10 +169,6 @@ function hoursAgo(hours) {
 function stampOf(row) {
   const raw = row.occurred_at || row.timestamp || row.time || row.ts;
   return typeof raw === 'string' ? raw : '';
-}
-
-function text(value) {
-  return typeof value === 'string' ? value.trim() : '';
 }
 
 main();
