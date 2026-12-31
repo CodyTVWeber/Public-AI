@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { commentOnMergedPr, findMergedPullNumber } from './githubActions.mjs';
+import { commentOnMergedPr, findMergedPullNumber, openMonitorRevertPr } from './githubActions.mjs';
 
 test('findMergedPullNumber returns the first pull number', async () => {
   const number = await findMergedPullNumber({
@@ -94,4 +94,30 @@ test('commentOnMergedPr posts the signal body', async () => {
   });
   assert.equal(result.commented, true);
   assert.match(calls[1].init.body, /deadbeef/);
+});
+
+test('openMonitorRevertPr creates when the decision opens', async () => {
+  const result = await openMonitorRevertPr({
+    monitorFailed: true,
+    sha: 'abc1234',
+    reason: 'smoke down',
+    createRevertPr: async (payload) => {
+      assert.match(payload.title, /Revert merge/);
+      return { url: 'https://example.test/pr/2', number: 2 };
+    },
+  });
+  assert.equal(result.opened, true);
+  assert.equal(result.url, 'https://example.test/pr/2');
+});
+
+test('openMonitorRevertPr skips when already open', async () => {
+  const result = await openMonitorRevertPr({
+    monitorFailed: true,
+    sha: 'abc1234',
+    alreadyOpen: true,
+    createRevertPr: async () => {
+      throw new Error('must not create');
+    },
+  });
+  assert.equal(result.opened, false);
 });

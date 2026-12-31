@@ -120,7 +120,7 @@ All print JSON on stdout and take `-h`.
 
 ## Post-merge Actions path
 
-After merge, apps run the reusable [`post-merge-monitor`](../post-merge-monitor/SKILL.md) workflow: pluggable deploy check → smoke → optional health sample compare → report → one monitor signal on failure. Provider adapters stay in the consumer. This skill stays the agent read-only window; the workflow is the standing CI path. Boundary: [Flow](../../chains/README.md#flow). Monitor is out of scope for the full chain.
+After merge, apps run the reusable [`post-merge-monitor`](../post-merge-monitor/SKILL.md) workflow: pluggable deploy check → smoke → optional health sample compare → report → one monitor signal and a labeled `monitor-revert` PR on failure. Provider adapters stay in the consumer. This skill stays the agent read-only window; the workflow is the standing CI path. Boundary: [Flow](../../chains/README.md#flow). Monitor is out of scope for the full chain.
 
 ## Never
 

@@ -28,15 +28,17 @@ test('a pass comment omits ping and signal', () => {
   assert.doesNotMatch(body, /Signal:/);
 });
 
-test('a failed comment names the signal and omits a revert PR', () => {
+test('a failed comment names the signal and a revert PR when present', () => {
   const body = prCommentBody({
     ok: false,
     sha: 'abc1234',
     pingLogin: 'owner',
     stages: [{ name: 'smoke', ok: false, durationMs: 10, detail: 'down' }],
     signal: 'deadbeef',
+    revertUrl: 'https://example.test/pr/9',
   });
   assert.match(body, /fail/);
   assert.match(body, /deadbeef/);
-  assert.doesNotMatch(body, /revert PR/);
+  assert.match(body, /revert PR/);
+  assert.match(body, /example\.test\/pr\/9/);
 });

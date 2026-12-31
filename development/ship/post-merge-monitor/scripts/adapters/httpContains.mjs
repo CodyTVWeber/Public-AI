@@ -19,11 +19,18 @@ export async function waitUntilBodyContains(input = {}) {
   while (now() - started < waitMs) {
     const hit = await probeOnce({ url, needle, fetchImpl, timeoutMs: cfg.httpTimeoutMs });
     if (hit) {
-      return printDeployResult({ url, detail: `body contains ${needle}` });
+      return printDeployResult({
+        url: siteRootUrl(env, cfg) || url,
+        detail: `body contains ${needle} at ${url}`,
+      });
     }
     await sleep(Math.min(pollMs, waitMs - (now() - started)));
   }
   throw new Error(`Timed out waiting for ${url} to contain ${needle}`);
+}
+
+function siteRootUrl(env, cfg) {
+  return String(env.PRODUCTION_APP_URL || cfg.productionAppUrl || "").replace(/\/$/, "");
 }
 
 async function probeOnce({ url, needle, fetchImpl, timeoutMs }) {

@@ -15,6 +15,7 @@ const EXPECTED_SCRIPT_FILES = new Set([
   "healthCompare.mjs",
   "healthSample.mjs",
   "emit-failure.mjs",
+  "openRevert.mjs",
   "report.mjs",
   "revertDecision.mjs",
   "run.mjs",
@@ -31,6 +32,7 @@ const HOST_API_PATTERNS = [
 test("AC-1 reusable workflow declares workflow_call and pluggable commands", () => {
   const yaml = readFileSync(join(root, ".github", "workflows", "post-merge-monitor.yml"), "utf8");
   assertGenericContract(yaml);
+  assertWritePermissions(yaml);
   assert.match(yaml, /workflow_call:/);
   assert.match(yaml, /post-merge-monitor\/scripts\/run\.mjs/);
   assertNoHostApis(yaml);
@@ -43,7 +45,15 @@ test("AC-7 caller template uses reusable workflow and generic contract", () => {
   );
   assert.match(yaml, /uses:\s*CodyTVWeber\/Public-AI\/\.github\/workflows\/post-merge-monitor\.yml@/);
   assertGenericContract(yaml);
+  assertWritePermissions(yaml);
   assertNoHostApis(yaml);
+});
+
+test("AC-1 openRevert sets the Actions bot identity before revert", () => {
+  const source = readFileSync(join(scriptsDir, "openRevert.mjs"), "utf8");
+  assert.match(source, /github-actions\[bot\]/);
+  assert.match(source, /41898282\+github-actions\[bot\]@users\.noreply\.github\.com/);
+  assert.match(source, /ensureGitAuthor/);
 });
 
 test("AC-7 pack scripts stay on the generic module set", () => {
@@ -84,6 +94,11 @@ function assertGenericContract(text) {
   assert.match(text, /production_app_url:/);
   assert.match(text, /smoke_routes:/);
   assert.match(text, /monitor_ping_login:/);
+}
+
+function assertWritePermissions(text) {
+  assert.match(text, /contents:\s*write/);
+  assert.match(text, /pull-requests:\s*write/);
 }
 
 function assertNoHostApis(text) {

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { compareHealthWindows } from "./healthCompare.mjs";
 import { isMonitorRevertBlocked } from "./revertDecision.mjs";
-import { evaluateSmokeBody } from "./smoke.mjs";
+import { evaluateSmokeBody, joinSmokeUrl } from "./smoke.mjs";
 import { parseRoutes, loadConfig } from "./config.mjs";
 import { parseDeployCheckOutput } from "./deployCheck.mjs";
 import { parseHealthSampleOutput } from "./healthSample.mjs";
@@ -67,6 +67,18 @@ test("AC-5 isMonitorRevertBlocked blocks labeled PRs", () => {
   assert.equal(blocked?.eligible, false);
   assert.match(blocked.reason, /monitor-revert/);
   assert.equal(isMonitorRevertBlocked({ labels: ["other"] }), null);
+});
+
+test("AC-4 joinSmokeUrl treats url as site root and avoids doubling a route", () => {
+  assert.equal(
+    joinSmokeUrl("https://example.test/app", "/homeschool/"),
+    "https://example.test/app/homeschool/",
+  );
+  assert.equal(
+    joinSmokeUrl("https://example.test/app/homeschool", "/homeschool/"),
+    "https://example.test/app/homeschool/",
+  );
+  assert.equal(joinSmokeUrl("https://example.test/app", "/"), "https://example.test/app/");
 });
 
 test("AC-3 evaluateSmokeBody requires 200, shell markers, and no error page", () => {

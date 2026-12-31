@@ -109,6 +109,7 @@ concurrency:
   group: post-merge-monitor-${{ inputs.sha || github.event.inputs.sha || github.sha }}
   cancel-in-progress: false
 
+# Callers must grant contents:write + pull-requests:write; Actions will not escalate.
 permissions:
   contents: write
   pull-requests: write
