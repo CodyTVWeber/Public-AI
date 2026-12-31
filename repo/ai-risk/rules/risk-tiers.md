@@ -13,14 +13,20 @@ A PR takes the **highest** tier it touches.
 
 | Tier | Shape |
 | --- | --- |
-| Low | Additive or inert. Additive table. Nullable column with no default backfill. Function or endpoint with no callers. Code behind an off flag. Flag flip with instant revert. Removal of a path nothing uses |
+| Low | Additive or inert. Additive SQL with ROW LEVEL SECURITY on every created table and locked-down grants. Nullable column or constant default. Function or endpoint with no callers. Code behind an off flag. Flag flip with instant revert. Removal of a path nothing uses |
 | Medium | Changes behavior existing callers rely on and cannot be split |
 | High | Destructive or tightening: drop, rename, NOT NULL, stricter constraint, data rewrite |
 
-A low migration also needs one migration in the PR and a rollback or down step.
+A migration-only change is Low when every statement is on the additive allow list and every guardrail holds. Unknown SQL is not Low. Parse is conservative.
+
+Allow list: CREATE TABLE, VIEW, INDEX, FUNCTION, TYPE, SCHEMA; ADD COLUMN that is nullable or has a constant default; policies that restrict rows on a table created in the same change; COMMENT; seed INSERT into a table created in the same change; ALTER TABLE ENABLE or FORCE ROW LEVEL SECURITY on a table created in the same change; REVOKE that keeps access closed; GRANT only to a privileged server role when ROW LEVEL SECURITY is on.
+
+Guardrails: every created table enables ROW LEVEL SECURITY in the same change. No DROP, RENAME, ALTER TYPE, or other ALTER of an existing object. No CREATE OR REPLACE. No DELETE, UPDATE, or TRUNCATE. No GRANT or policy that opens anon, public, or a broad role. `USING (true)` or `WITH CHECK (true)` is not Low. No SECURITY DEFINER. No change to auth or storage schemas. CREATE TRIGGER is unknown SQL.
+
+Path fallback still marks a migration path High until the shape classifier rates the SQL. A consumer risk-tiers file that marks every migration path High stays High until that file records an opt-in and lets classifier shape decide.
 
 Path fallback still marks tests, docs, and copy low; application code medium; manifests, data-store scripts, scheduled jobs, and production config high.
 
-Medium and high concerns: data loss, other irreversible actions, and costly reversible actions (placeholder overwrite of user-entered data; an email that cannot be recalled). Split high work with [graceful-change](../../../shared/graceful-change.md). After tests and deterministic checks pass, medium and high follow [recoverable-change](../../../shared/recoverable-change.md).
+Medium and high concerns: data loss, other irreversible actions, and costly reversible actions (placeholder overwrite of user-entered data; an email that cannot be recalled). Split high work with the graceful approach in [graceful-change](../../../shared/graceful-change.md). After tests and deterministic checks pass, medium and high follow [recoverable-change](../../../shared/recoverable-change.md).
 
 Stack order stays safest-first ([small-mrs](../../../shared/small-mrs.md)).

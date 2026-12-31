@@ -13,7 +13,7 @@ merging, applying changes to a live data store, or continuing past the slice it 
 
 | File | Decides |
 | --- | --- |
-| `rules/risk-tiers.md` | Protected paths stay high. Other files take the diff shape. Graceful steps: `shared/graceful-change.md` |
+| `rules/risk-tiers.md` | Protected paths stay high. Other files take the diff shape. Additive SQL can be Low. Graceful approach: `shared/graceful-change.md` |
 | `rules/merge-policy.md` | **The organization's choice.** Who may merge each tier under `conservative`, `balanced` and `yolo`, and how a repo declares its profile |
 | `rules/agent-stops.md` | Who may ask an agent to continue. One slice, then stop |
 | `rules/shipping.md` | Branch, pull request, local proof, controls that back the rules, and what an agent does not do to a live system |
