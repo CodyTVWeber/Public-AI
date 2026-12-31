@@ -35,6 +35,8 @@ test("js branch count skips strings and comments", () => {
   const funcs = functionStats(source, "js");
   assert.equal(funcs.count, 1);
   assert.equal(funcs.maxBranches, 11);
+  const withComment = "if (a) return 1;\n" + "/" + "/ if for while && ||\n";
+  assert.equal(countBranches(withComment, "js"), 1);
 });
 
 test("shell branch count skips comments and counts case arms", () => {
@@ -43,6 +45,8 @@ test("shell branch count skips comments and counts case arms", () => {
   const funcs = functionStats(source, "sh");
   assert.equal(funcs.count, 1);
   assert.equal(funcs.maxBranches, 8);
+  const withComment = "if true; then\n" + "# if elif && ||\n" + "true\nfi\n";
+  assert.equal(countBranches(withComment, "sh"), 1);
 });
 
 test("test case counting for js and shell fixtures", () => {
