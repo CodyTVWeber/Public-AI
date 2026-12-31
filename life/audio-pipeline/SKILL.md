@@ -44,7 +44,7 @@ Failure fallback ladder (same pipeline, not a second path):
 4. 15s chunks
 5. `faster-whisper` small only (`Systran/faster-whisper-small`, `int8` CPU via `ctranslate2`, `word_timestamps=True`) — rare last step. `FW_MODEL`: `base` / `medium` / `large-v3` by hardware
 
-Triggers that advance the ladder: Cohere 512-token cap, CTC alignment failure, repetition loop.
+Ladder advance triggers: [README](README.md#transcription-stage-a).
 
 ## Playbook
 
