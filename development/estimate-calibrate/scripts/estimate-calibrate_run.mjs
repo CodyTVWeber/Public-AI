@@ -13,7 +13,13 @@ const main = () => {
   const capabilities = asList(manifest.capabilities);
   const classified = classify(items, capabilities);
   const scale = nonNeg([args.scale, manifest.scale, 1].find((v) => v !== undefined), "scale");
-  const out = report({ id: args.id, classified, capabilities, result: calibrate({ classified, manifest, scale }) });
+  const standalone = args.standalone !== undefined ? nonNeg(args.standalone, "--standalone") : undefined;
+  const out = report({
+    id: args.id,
+    classified,
+    capabilities,
+    result: calibrate({ classified, manifest, scale, standalone }),
+  });
   process.stdout.write([renderText(out), JSON.stringify(out, null, 2) + "\n"][Number(Boolean(args.json))]);
 };
 const parseArgs = (argv) => {
@@ -92,7 +98,7 @@ const tokens = (text) =>
 const stem = (word) =>
   word.replace(/(ies)$/, "y").replace(/(sses|s)$/, (m) => ["", "ss"][Number(m === "sses")]).replace(/(ing|ed)$/, "");
 const normalize = (text) => " " + text.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim() + " ";
-const calibrate = ({ classified, manifest, scale }) => {
+const calibrate = ({ classified, manifest, scale, standalone }) => {
   const anchors = asList(manifest.anchors);
   const hours = anchors.map((a) => Number([a.hours, a.actual][Number(a.actual !== undefined)])).filter(Number.isFinite);
   if (!hours.length) exitUsage("Core manifest needs at least one anchor with hours");
@@ -101,7 +107,8 @@ const calibrate = ({ classified, manifest, scale }) => {
   const total = classified.length;
   const overlap = covered.reduce((sum, entry) => sum + entry.matches[0].hit.strength, 0) / Math.max(total, 1) * Number(total > 0);
   const hoursPerItem = [avg / 3, Number(manifest.hoursPerItem)][Number(manifest.hoursPerItem !== undefined)];
-  return band({ hours, avg, scale, total, coveredItems: covered.length, overlap, standaloneMid: total * hoursPerItem / scale, anchors });
+  const standaloneMid = [total * hoursPerItem / scale, standalone][Number(standalone !== undefined)];
+  return band({ hours, avg, scale, total, coveredItems: covered.length, overlap, standaloneMid, anchors });
 };
 const band = ({ hours, avg, scale, total, coveredItems, overlap, standaloneMid, anchors }) => {
   const min = Math.min(...hours);
@@ -164,11 +171,11 @@ const nonNeg = (value, label) => {
 const asList = (value) => Array.isArray(value) ? value : [];
 const or = (value, alt) => [alt, value][Number(Boolean(value))];
 const round1 = (n) => Math.round(n * 10) / 10;
-const USAGE = "Usage: node estimate-calibrate_run.mjs --id <chunk> --scope <text|file> --core <file> [--scale <n>] [--json]";
+const USAGE = "Usage: node estimate-calibrate_run.mjs --id <chunk> --scope <text|file> --core <file> [--scale <n>] [--standalone <h>] [--json]";
 const REQUIRED = ["id", "scope", "core"];
 const STOP = new Set("a an and the of for to in on by with or is are be as at from that this its it their each per when into any all not no only can".split(" "));
 const BOOL_FLAGS = { "--json": "json", "--help": "help", "-h": "help" };
-const VALUE_FLAGS = { "--id": "id", "--scope": "scope", "--core": "core", "--scale": "scale" };
+const VALUE_FLAGS = { "--id": "id", "--scope": "scope", "--core": "core", "--scale": "scale", "--standalone": "standalone" };
 const BASIS = ["priced", "mixed", "actual"];
 const OVERLAP = ["partial", "direct"];
 const MARK = [" ", "x"];
