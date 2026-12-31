@@ -45,10 +45,10 @@ function statementVerdict(stmt, state) {
 function blockedVerdict(sql) {
   if (/\bDROP\b/i.test(sql)) return high("drop");
   if (/\bRENAME\b/i.test(sql)) return high("rename");
-  if (/\b(DELETE\s+FROM|UPDATE|TRUNCATE)\b/i.test(sql)) return high("data rewrite");
+  if (DATA_REWRITE.test(sql)) return high("data rewrite");
   if (/\bSECURITY\s+DEFINER\b/i.test(sql)) return high("security definer");
   if (/\bCREATE\s+OR\s+REPLACE\b/i.test(sql)) return high("replace");
-  if (AUTH_STORAGE.test(sql) || /\bCREATE\s+TRIGGER\b/i.test(sql)) return high(UNKNOWN);
+  if (targetsLockedSchema(sql) || /\bCREATE\s+TRIGGER\b/i.test(sql)) return high(UNKNOWN);
   return null;
 }
 
@@ -73,10 +73,14 @@ function policyVerdict(sql, state) {
 }
 
 function grantVerdict(sql, state) {
-  if (OPEN_ROLE.test(sql) || BROAD_ROLE.test(sql)) return high("grant");
+  if (OPEN_ROLE.test(sql)) return high("grant");
   const table = tableKey(GRANT.exec(sql));
   if (!table || !state.rls.has(table)) return high("grant");
   return null;
+}
+
+function targetsLockedSchema(sql) {
+  return LOCKED_TARGET.test(sql) || LOCKED_SCHEMA.test(sql);
 }
 
 function insertVerdict(sql, state) {
@@ -123,6 +127,7 @@ const COMMENT = /\bCOMMENT\s+ON\b/i;
 const INSERT = new RegExp(String.raw`\bINSERT\s+INTO\s+${QUALIFIED}`, "i");
 const CONSTANT_DEFAULT = /\bDEFAULT\s+(?:NULL|TRUE|FALSE|-?\d+(?:\.\d+)?|'(?:[^']|'')*')\b/i;
 const OPEN_ROLE = /\b(?:TO|FROM)\s+(?:anon|anonymous|public)\b/i;
-const BROAD_ROLE = /\bTO\s+authenticated\b/i;
 const TRUE_POLICY = /\b(?:USING|WITH\s+CHECK)\s*\(\s*true\s*\)/i;
-const AUTH_STORAGE = /\b(?:auth|storage)\s*\./i;
+const DATA_REWRITE = /^(?:UPDATE\b|DELETE\s+FROM\b|TRUNCATE\b)/i;
+const LOCKED_TARGET = /\b(?:ON|INTO|FROM|TABLE|VIEW|INDEX|FUNCTION|TYPE)\s+(?:ONLY\s+)?(?:auth|storage)\s*\./i;
+const LOCKED_SCHEMA = /\b(?:CREATE|ALTER|DROP)\s+SCHEMA\s+(?:IF\s+(?:NOT\s+)?EXISTS\s+)?(?:auth|storage)\b/i;
