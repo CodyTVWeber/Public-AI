@@ -1,10 +1,11 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
+import { gitRoot } from "./git-root.mjs";
 
 function main(argv) {
   const selection = parseMode(argv);
-  const root = gitRoot();
+  const root = gitRoot() || process.exit(2);
   const files = selectFiles(root, selection).filter(Boolean);
   if (files.length === 0) process.exit(0);
   const findings = scan(root, files);
@@ -59,12 +60,6 @@ function parseMode(argv) {
   if (argv[0].startsWith("-")) process.exit(2);
   if (argv.length !== 1) process.exit(2);
   return { mode: "base", base: argv[0] };
-}
-
-function gitRoot() {
-  const run = spawnSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8" });
-  if (run.status !== 0) process.exit(2);
-  return run.stdout.trim();
 }
 
 function gitLines(args, root) {

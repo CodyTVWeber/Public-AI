@@ -9,7 +9,7 @@ import { buildQueue } from "../../morning-brief_queue.mjs";
 import { buildLedgerPdf, renderLedgerPng, writeLedgerPdf } from "../../morning-brief_ledger-pdf.mjs";
 
 const PACK = join(dirname(fileURLToPath(import.meta.url)), "../..");
-const QUEUE = join(PACK, "morning-brief_queue.mjs");
+const QUEUE = join(PACK, "morning-brief_queue-cli.mjs");
 const TODOS = JSON.parse(readFileSync(join(PACK, "fixtures/morning-brief_queue.json"), "utf8"));
 const CONFIG = JSON.parse(readFileSync(join(PACK, "fixtures/morning-brief_queue-config.json"), "utf8"));
 const TODAY = "2026-12-12";
