@@ -219,3 +219,6 @@ is_binary() {
   ext="$(printf '%s' "${path##*.}" | tr '[:upper:]' '[:lower:]')"
   printf '%s' "$ext" | grep -Eq "^($BINARY_EXT)$"
 }
+listing() {
+  "${source_cmd[@]}" --no-renames --diff-filter=ACMR -z "$@"
+}
