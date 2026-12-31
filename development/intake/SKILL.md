@@ -35,3 +35,4 @@ Boundary: [Flow](../chains/README.md#flow). Ends at `.ai/intake/signals.jsonl`. 
 | `scripts/intake-push.mjs` | Verify HMAC and append raw event to the push spool |
 | `scripts/intake-webhook.mjs` | HTTP front for `intake-push` (`POST /intake/push?source=NAME`) |
 | `scripts/intake-pull.mjs` | Run a sub-intake with a cursor, drain the spool, append newer items |
+| `scripts/intake-run.mjs` | Config-driven runner: pull (or check-signal) each listed source onto the queue |
