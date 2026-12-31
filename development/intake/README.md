@@ -10,4 +10,4 @@ Ends at `.ai/intake/signals.jsonl`. Ranking and the tracker request live in [`re
 | [intake-ci](intake-ci/SKILL.md) | Admit a failed check as a signal |
 | [intake-repo-issues](intake-repo-issues/SKILL.md) | Admit one issue-window digest signal per watched repo |
 
-Tiers and transport: [Deterministic first](references/sub-intake.md#deterministic-first) · [Transport](references/sub-intake.md#transport) · `signal.mjs` · `scripts/intake-push.mjs` · `scripts/intake-pull.mjs` · `scripts/check-signal.mjs`
+Tiers and transport: [Deterministic first](references/sub-intake.md#deterministic-first) · [Transport](references/sub-intake.md#transport) · [Personal sources](references/sub-intake.md#personal-sources) · `signal.mjs` · `change-request.mjs` · `scripts/intake-push.mjs` · `scripts/intake-pull.mjs` · `scripts/check-signal.mjs` · `scripts/emit-change-request.mjs`

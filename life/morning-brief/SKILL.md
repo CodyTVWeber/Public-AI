@@ -198,4 +198,8 @@ Fixtures: [`fixtures/morning-brief_queue.json`](fixtures/morning-brief_queue.jso
 
 Filtered list, weather, today's calendar. Omit scores, placement tags, overdue badges, and hire-out. US Letter. Overflow onto another page is allowed.
 
+## Factory signal
+
+The sheet and queue stay local. When a to-do asks for a codebase or AI-setup change, emit through `development/intake/scripts/emit-change-request.mjs` with a generic title. Otherwise never touch `.ai/intake/signals.jsonl`. Contract: [Personal sources](../../development/intake/references/sub-intake.md#personal-sources).
+
 Related: [`weekend-list`](../weekend-list/SKILL.md), [`calendar-facts`](../calendar-facts/SKILL.md).
