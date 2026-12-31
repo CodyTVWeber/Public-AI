@@ -59,6 +59,10 @@ A record is a `key=value` file in the approvals folder plus the written approval
 
 `gate` reads the committed bypass flag file only. Environment and CI variables with the same name are ignored. The command always exits 0 and writes `decision` and `reason`. A gated run ends cleanly. `bypass-audit` fails when a CI or repository variable with the flag name exists.
 
+## Pre-deploy report
+
+`pre-deploy-report` runs the configured read-only command, saves the report, and blocks when a required report is missing or fails. `auto-deploy` proceeds without a person only when `auto_deploy` is `when_idle`, the gate decision is `deploy`, and `active_sessions` is `0`. An unknown count stops. `off` never auto-deploys.
+
 ## CLI
 
 ```sh
