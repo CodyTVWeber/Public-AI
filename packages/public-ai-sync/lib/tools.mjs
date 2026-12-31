@@ -12,6 +12,7 @@ export const TOOLS = {
   lint: "shared/lint-clean-code.sh",
   "check-languages": "shared/check-languages.sh",
   "check-db-outcome": "shared/check-db-outcome.sh",
+  "check-import-cycles": "shared/check-import-cycles.sh",
   "check-copies": "repo/setup-repo/scripts/check-copies.sh",
   "check-duplicates": "shared/check-duplicates.sh",
   "check-skill-catalog": "shared/check-skill-catalog.sh",

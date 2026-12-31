@@ -31,3 +31,13 @@ test("cli lint-shell fails a bad script", () => {
   });
   assert.equal(ran.status, 1);
 });
+
+test("cli import-cycles accepts an empty tree", () => {
+  const root = mkdtempSync(join(tmpdir(), "rp-cli-cycles-"));
+  writeFileSync(join(root, "release-pipeline.json"), "{}\n");
+  const ran = spawnSync("bash", [cli, "import-cycles", "--root", root], {
+    encoding: "utf8",
+    env: { ...process.env, RELEASE_PIPELINE_ROOT: root },
+  });
+  assert.equal(ran.status, 0, ran.stderr);
+});
