@@ -46,7 +46,7 @@ AI output enters only as a standard signal object. `scripts/check-signal.mjs` st
 
 ## Transport
 
-- Push: `scripts/intake-push.mjs` verifies an HMAC signature and appends the raw event to `.ai/intake/spool/<source>.jsonl`. No parse. No route. The parser that drains the spool writes the signal.
+- Push: `scripts/intake-push.mjs` verifies an HMAC signature and appends the raw event to `.ai/intake/spool/<source>.jsonl`. No parse. No route. The parser that drains the spool writes the signal. HTTP front: `scripts/intake-webhook.mjs` (`POST /intake/push?source=NAME`, headers `x-intake-signature` or `x-hub-signature-256`).
 - Pull: `scripts/intake-pull.mjs` runs the sub-intake with a cursor from `.ai/intake/cursor/<source>.json` (`position` = latest `occurred_at`, `seen` = emitted fingerprints), emits items that are newer by timestamp or unseen by fingerprint, appends each admitted signal to `.ai/intake/signals.jsonl`, advances the cursor after a successful emit, and drains the push spool into the same stream. Empty stdout when nothing is new. A schedule triggers it; it never busy-polls.
 - Queue: `.ai/intake/signals.jsonl` is the one intake output. `append` validates, dedupes by fingerprint, and updates the existing line instead of duplicating. `request` reads this queue.
 - Unparsed: a sub-intake that cannot map a raw item, or any lane that cannot parse a non-empty line, writes it to `.ai/intake/unparsed/<source>.jsonl`. An AI fallback maps each unparsed item into a signal with `tier: ai`, then `check-signal` admits or rejects it.
