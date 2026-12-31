@@ -1,3 +1,4 @@
+import { ALNUM, normalizeText } from "../../shared/fingerprint.mjs";
 import { countUrgency, fillSections, footerOf } from "./morning-brief_queue-route.mjs";
 import { classifyUrgency, epochDay, formatQueueDate, urgencyLabel } from "./morning-brief_queue-time.mjs";
 
@@ -64,15 +65,7 @@ function pushUnique(state, todo) {
 }
 
 function normalizeTitle(text) {
-  return collapseSpace(stripPunct(String(text ?? "").toLowerCase()).trim());
-}
-
-function stripPunct(text) {
-  return text.replace(/[^a-z\d]+/g, " ");
-}
-
-function collapseSpace(text) {
-  return text.replace(/\s+/g, " ");
+  return normalizeText(text, ALNUM);
 }
 
 function mergedTodo(first, later) {

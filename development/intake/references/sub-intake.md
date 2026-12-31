@@ -6,7 +6,7 @@ One parser owns the mapping table: `scripts/lib/parse.mjs`. Thin CLIs (`intake-b
 
 | Field | Required | Meaning |
 | --- | --- | --- |
-| `id` / `fingerprint` | yes | sha256 of `source` + `payload.source_id` + normalized `title`. `id` equals `fingerprint` |
+| `id` / `fingerprint` | yes | `signalFingerprint` ([Fingerprint](../../../docs/glossary.md#fingerprint)): sha256 of `source` + `payload.source_id` + space-normalized `title`. `id` equals `fingerprint` |
 | `source` | yes | Stable non-empty name (`logs`, `bug-form`, `ci`, `email`, …) |
 | `kind` | yes | `bug`, `feature`, `chore`, `security`, `debt` |
 | `title` | yes | One line |

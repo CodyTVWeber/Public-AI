@@ -1,9 +1,9 @@
-import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { hashParts, normalizeText, signalFingerprint, SPACE } from '../../shared/fingerprint.mjs';
 
 export function sourceId(parts) {
-  return hashText(parts.join('\n'));
+  return hashParts(parts);
 }
 
 export function queuePath(root) {
@@ -53,13 +53,11 @@ export function readQueue(path) {
 }
 
 export function fingerprintOf(fields) {
-  const nested = fields.payload && fields.payload[SOURCE_ID];
-  const sourceIdValue = text(nested) || text(fields[SOURCE_ID]);
-  return hashText([fields.source, sourceIdValue, normalizeTitle(fields.title || '')].join('\n'));
+  return signalFingerprint(fields);
 }
 
 export function normalizeTitle(title) {
-  return collapseSpaces(String(title).trim().toLowerCase());
+  return normalizeText(title, SPACE);
 }
 
 function store(path, row) {
@@ -146,14 +144,6 @@ function firstText(...values) {
     if (got) return got;
   }
   return '';
-}
-
-function hashText(value) {
-  return createHash('sha256').update(value).digest('hex');
-}
-
-function collapseSpaces(value) {
-  return value.replace(/\s+/g, ' ');
 }
 
 function isObject(value) {

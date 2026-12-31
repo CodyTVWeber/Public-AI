@@ -1,10 +1,10 @@
+import { ALNUM, normalizeText } from "../fingerprint.mjs";
+
 export const TITLE_SIM_MIN = 0.6;
 export const SCORE_SCALE = 1000;
 
 export function normalizeTitle(title) {
-  const raw = String(title || "").toLowerCase();
-  const stripped = stripTypePrefix(raw);
-  return stripped.replace(/[^a-z0-9]+/g, " ").trim().replace(/\s+/g, " ");
+  return normalizeText(stripTypePrefix(String(title || "")), ALNUM);
 }
 
 export function titleSimilarity(a, b) {
