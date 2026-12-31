@@ -10,7 +10,7 @@ Findings format: [review](../review/review.md). Read-only. Never edit code.
 
 ## Check
 
-- Migration reversible, or expand then contract. Destructive step = its own change
+- Migration follows [graceful-change](../../../shared/graceful-change.md). Destructive step = its own change
 - Locks and runtime on large tables. Backfill batched and safe to re-run
 - Nullability, defaults, constraints, indexes match read and write patterns
 - Transactions cover writes that must succeed together. Queries parameterized
