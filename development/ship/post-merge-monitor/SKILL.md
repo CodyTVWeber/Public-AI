@@ -10,7 +10,7 @@ Standing GitHub Actions path for the factory stages **deploy → monitor** after
 
 ## Factory chain
 
-intake → align → implement → review → merge → **deploy** → **monitor**
+Boundary: [Flow](../../chains/README.md#flow). This skill covers **deploy** → **monitor** after merge.
 
 ## Ship shape
 

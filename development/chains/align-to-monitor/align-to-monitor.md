@@ -9,4 +9,4 @@ disable-model-invocation: true
 
 Alias. Load `apirvwdm` with user args. Follow unchanged.
 
-Same chain as [apirvwdm](../apirvwdm/SKILL.md). When to run: [change-pipeline](../../../shared/change-pipeline.md).
+Same chain as [apirvwdm](../apirvwdm/SKILL.md). Boundary: [Flow](../README.md#flow). When to run: [change-pipeline](../../../shared/change-pipeline.md).

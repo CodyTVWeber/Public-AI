@@ -2,11 +2,13 @@ import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { exitUsage } from "./exit-usage.mjs";
 import { parseJson } from "./parse-json.mjs";
+import { applyGraphConfig, defaultExtensions } from "./code-graph_config.mjs";
 
 const DEFAULT_CONFIG = ".ai/architecture.json";
-const DEFAULT_INCLUDE = ["**/*.{mjs,js,cjs,md}"];
+const DEFAULT_INCLUDE = includeFrom(defaultExtensions());
 const DEFAULT_EXCLUDE = [
   "**/node_modules/**",
+  "**/vendor/**",
   "**/.git/**",
   "**/dist/**",
   "**/build/**",
@@ -22,7 +24,17 @@ const DEFAULT_RULES = {
 };
 const DEFAULT_EDGES = { import: true, link: true };
 const GROUP_KINDS = new Set(["part", "feature-group", "feature", "entry"]);
-const TOP_KEYS = new Set(["groups", "rules", "exclude", "include", "roots", "edges", "advisory"]);
+const TOP_KEYS = new Set([
+  "groups",
+  "rules",
+  "exclude",
+  "include",
+  "roots",
+  "edges",
+  "advisory",
+  "languages",
+  "extensions",
+]);
 const RULE_KEYS = new Set(["max_loose_shared", "min_cohesion", "together_threshold", "single_user_ok"]);
 const GROUP_KEYS = new Set(["name", "paths", "layer", "kind"]);
 const EDGE_KEYS = new Set(["import", "link"]);
@@ -30,16 +42,24 @@ const EDGE_KEYS = new Set(["import", "link"]);
 export function loadArchitectureConfig(repoRoot, args) {
   const file = resolveConfigPath(repoRoot, args.config);
   const raw = file ? readConfigObject(file) : {};
+  const graph = applyGraphConfig(raw, "check-architecture");
   return {
     roots: pickList(args.roots, raw.roots, ["."]),
-    include: pickList(args.include, raw.include, DEFAULT_INCLUDE),
+    include: pickList(args.include, raw.include, includeFrom(graph.extensions)),
     exclude: pickList(args.exclude, raw.exclude, DEFAULT_EXCLUDE),
+    languages: graph.languages,
+    extensions: graph.extensions,
     groups: asGroups(raw.groups),
     rules: asRules(raw.rules),
     edges: asEdges(raw.edges),
     advisory: Boolean(raw.advisory),
     configPath: file,
   };
+}
+
+function includeFrom(extensions) {
+  const bare = extensions.map((ext) => ext.slice(1));
+  return [`**/*.{${bare.join(",")}}`, "**/*.md"];
 }
 
 export { DEFAULT_CONFIG, DEFAULT_INCLUDE, DEFAULT_EXCLUDE, DEFAULT_RULES, DEFAULT_EDGES };

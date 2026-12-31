@@ -6,6 +6,7 @@ import { spawnSync } from 'node:child_process';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const harvest = join(here, '..', 'harvest.mjs');
+const fixture = join(here, 'fixtures', 'harvest', 'noise-and-human.jsonl');
 
 function run(lines, args = []) {
   const input = lines.map((line) => (typeof line === 'string' ? line : JSON.stringify(line))).join('\n');
@@ -18,8 +19,8 @@ function failedTool(text) {
   return user([{ type: 'tool_result', content: [{ type: 'text', text }], is_error: true }]);
 }
 
-function user(content) {
-  return { type: 'user', message: { role: 'user', content } };
+function user(content, extra = {}) {
+  return { type: 'user', ...extra, message: { role: 'user', content } };
 }
 
 test('flags user correction, frustration, and preference', () => {
@@ -66,10 +67,35 @@ test('flags disagreement and rework on user turns', () => {
   const split = run([user('I disagree with that split.')]);
   const again = run([user('Do it again.')]);
   assert.deepEqual(split.hits.map((hit) => hit.kind), ['disagreement']);
-  assert.deepEqual(again.hits.map((hit) => hit.kind), ['rework', 'frustration']);
+  assert.deepEqual(again.hits.map((hit) => hit.kind), ['rework']);
 });
 
 test('thanks-only turn stays quiet', () => {
   const { hits } = run([user('Thanks, that works.')]);
+  assert.deepEqual(hits, []);
+});
+
+test('fixture noise stays quiet and human correction still harvests', () => {
+  const result = spawnSync('node', [harvest, fixture], { encoding: 'utf8' });
+  assert.equal(result.status, 0);
+  const hits = result.stdout.split('\n').filter(Boolean).map((line) => JSON.parse(line));
+  assert.deepEqual(
+    hits.map((hit) => [hit.turn, hit.kind]),
+    [
+      [7, 'correction'],
+      [7, 'frustration'],
+      [7, 'preference'],
+      [8, 'disagreement'],
+    ],
+  );
+});
+
+test('bare always or never in a routine prompt does not preference', () => {
+  const { hits } = run([user('Please ship the change. Never push to main unless asked.')]);
+  assert.deepEqual(hits.map((hit) => hit.kind), []);
+});
+
+test('start over alone is not rework', () => {
+  const { hits } = run([user('When the list is empty, start over from the top.')]);
   assert.deepEqual(hits, []);
 });

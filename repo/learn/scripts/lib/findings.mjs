@@ -3,6 +3,8 @@ import { sampleExcerpts } from './sanitize.mjs';
 
 const ISO_DATE_LEN = 10;
 
+export const RETRO_TITLE = 'Retro findings (rolling)';
+
 export const DESTINATIONS = {
   local: 'Install in the consuming repo or user setup (AGENTS.md, .ai/rules)',
   public_ai: 'Contribute to Public-AI as an issue (complex) or a PR (safe; draft if complex)',
@@ -13,10 +15,10 @@ export function buildReport(lookback, opts) {
   const items = lookback.clusters
     .filter((cluster) => cluster.proposal)
     .map((cluster) => findingOf(cluster, lookback.opportunities));
-  const title = `Retro findings: ${day(range.start)} to ${day(range.end)}`;
   return {
-    title,
+    title: RETRO_TITLE,
     window: range.spec,
+    window_label: `${day(range.start)} to ${day(range.end)}`,
     cadence: opts.cadence,
     ship: shipMode(items),
     destinations: DESTINATIONS,
@@ -28,7 +30,7 @@ export function reportMarkdown(report) {
   const lines = [
     `# ${report.title}`,
     '',
-    `Cadence: ${report.cadence}. Window: ${report.window}. Ship: ${report.ship}.`,
+    `Cadence: ${report.cadence}. Window: ${report.window_label || report.window}. Ship: ${report.ship}.`,
     '',
     `Local: ${report.destinations.local}`,
     `Public-AI: ${report.destinations.public_ai}`,

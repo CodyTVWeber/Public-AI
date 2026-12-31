@@ -1,0 +1,4 @@
+scale 1
+hours-per-item 6
+anchor a 10
+capability widget | Widget Builder | build, widget | builds UI

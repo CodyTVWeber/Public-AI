@@ -13,10 +13,10 @@ Admit a JSON object when `conclusion` is `failure` and `name` is a non-empty str
 | Check field | Signal |
 | --- | --- |
 | `name` | `title` |
-| `log_tail` | `actual` |
+| `log_tail` | `summary`, `payload.actual` |
 
-`source` is `ci`. `kind` is `bug`. `source_id` is the sha256 of the name and the log tail. `greenfield` is false.
+`source` is `ci`. `kind` is `bug`. `tier` is `parse`. `payload.source_id` is the sha256 of the name and the log tail. `payload.greenfield` is false.
 
-`scripts/intake-ci.mjs [--input FILE]`. No `--input` reads stdin. One object per admitted line.
+`scripts/intake-ci.mjs [--input FILE] [--root DIR]`. No `--input` reads stdin. One object per admitted line. Each admitted line appends `.ai/intake/signals.jsonl`.
 
 Automation rules (health sweep): [cursor-automation](references/cursor-automation.md). Shared: [automations](../../../shared/automations.md).

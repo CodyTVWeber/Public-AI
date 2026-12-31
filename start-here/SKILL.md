@@ -8,11 +8,7 @@ argument-hint: "[task]"
 
 Front door: root [README](../README.md). Read it first. This skill routes.
 
-Say `/rapirvwdm` and the idea when no request exists. The name spells one full turn: request, align, plan, implement, review, verify, watch, deploy, monitor. An existing request: `/apirvwdm` starts at align. An idea comes in, the stages make the change, results come out, and those results feed the next turn. A request to make a change runs that line ([change-pipeline](../shared/change-pipeline.md)). A named shorter chain, including `/pirvwdm`, runs instead.
-
-Three zones. Upstream: `/discover`, `/intake` (triage), `/request`, `/align`; ends at one request. Kanban: `/plan` (pulls the top Ready card under the board's WIP limit) through `/deploy`. Bridge: `/monitor`; results feed `discover` and `intake`.
-
-Stages one at a time: `/request`, `/align` (A), `/plan` (P), `/implement` (I), `/review` (R), `/verify` (V), `/watch` (W), `/deploy` (D), `/monitor` (M). `/apirvw` is align through watch. `/rapirvwdm` is request through monitor.
+Flow: [chains](../development/chains/README.md#flow). No request → `/rapirvwdm`; existing request → `/apirvwdm` at align. Named shorter chain runs instead ([change-pipeline](../shared/change-pipeline.md)).
 
 Then run one skill.
 
@@ -21,12 +17,12 @@ Then run one skill.
 | Repo has no guardrails | `setup-repo` |
 | Outcome is fuzzy, or what to build is open | `discover` (`discover quick` when new to it) |
 | A choice between options, or ADR alternatives to weigh | `propose` (the human decides) |
-| Notes, complaints, bugs, or a `monitor` report to turn into cards | `intake` — triage, then `request`, then `align` |
+| Notes, complaints, bugs, or a report to turn into a request | `request` (triage + create). Machine signals: `intake` |
 | Task is vague or large | `align` (first move creates a request when none exists), then `apirvwdm` |
 | Asked to make a change | `/rapirvwdm` when no request exists; `/apirvwdm` when one does. A named shorter chain runs instead |
 | Diff needs a verdict | `review` |
 | PR is open | `watch` |
-| PR is merged | `deploy`, then `monitor` |
+| PR is merged | `deploy` |
 | Bug will not stay reproduced | `diagnosing-bugs` |
 | Script, test, startup, pipeline, build, deploy, query, or hook is slow | `speed-up` |
 | Behavior change needs tests | `tdd` |

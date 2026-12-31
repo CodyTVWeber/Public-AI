@@ -6,7 +6,7 @@ argument-hint: "<task>"
 
 # plan-implement-review
 
-Intended flow: plan, then implement, then review. Any subset or order of these skills is valid. Follow each skill; this chain adds no steps.
+Intended flow: plan, then implement, then review. Any subset or order of these skills is valid. Follow each skill; this chain adds no steps. Before relaying an ask or "X decides" list, filter per [bias-to-action](../../../shared/bias-to-action.md#ask-only-on-a-real-blocker).
 
 - [plan](../../plan/plan/SKILL.md)
 - [implement](../../build/implement/SKILL.md)

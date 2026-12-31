@@ -91,7 +91,7 @@ The automation (the parent) and the subagents it launches do all the work, from 
 ## Checks
 
 - Run the repo's checks for the job in the run's own environment. The gate never reads a GitHub-side run.
-- Refactors keep behavior identical: same assertions, same outputs; count assertions before and after.
+- Refactors and simplify work: [Coverage before simplify](tests.md#coverage-before-simplify) first; then keep behavior identical (same assertions and outputs; count before and after).
 - A tool a test requires is missing → install it, rerun.
 
 ## Privacy

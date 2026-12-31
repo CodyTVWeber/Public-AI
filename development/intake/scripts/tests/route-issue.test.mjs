@@ -8,9 +8,9 @@ import { spawnSync } from 'node:child_process';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const route = join(here, '..', 'route-issue.mjs');
-const mock = join(here, '..', 'check-mock.mjs');
+const mock = join(here, '..', '..', '..', 'plan', 'align', 'scripts', 'check-mock.mjs');
 const writeIssue = join(here, '..', 'write-issue.mjs');
-const shape = join(here, '..', '..', 'assets', 'mock');
+const shape = join(here, '..', '..', '..', 'plan', 'align', 'assets', 'mock');
 
 function issue(fields) {
   return [
@@ -94,7 +94,7 @@ test('an empty expected outcome routes to align', () => {
   assert.equal(JSON.parse(got.stdout).route, 'align');
 });
 
-test('the mock shape passes and a missing script does not route to plan', () => {
+test('the mock shape passes and a missing script routes to align', () => {
   const shapeRun = spawnSync(process.execPath, [mock, shape], { encoding: 'utf8' });
   assert.equal(shapeRun.status, 0);
   const dir = mkdtempSync(join(tmpdir(), 'issue-'));
@@ -106,8 +106,8 @@ test('the mock shape passes and a missing script does not route to plan', () => 
   cpSync(join(shape, 'app.css'), join(folder, 'app.css'));
   const got = spawnSync(process.execPath, [route, file], { encoding: 'utf8' });
   rmSync(dir, { recursive: true });
-  assert.equal(got.status, 3);
-  assert.equal(JSON.parse(got.stdout).route, 'blocked');
+  assert.equal(got.status, 0);
+  assert.equal(JSON.parse(got.stdout).route, 'align');
 });
 
 test('write-issue leaves a thin issue on the align route', () => {

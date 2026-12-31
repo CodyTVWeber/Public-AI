@@ -137,11 +137,11 @@
       {
         "rule": "loop-limits",
         "kind": "script",
-        "cell": "`pir-args.sh`, `pir-state.sh`, `window.sh`",
+        "cell": "`chains_args.sh`, `chains_state.sh`, `window.sh`",
         "scripts": [],
         "named": [
-          "pir-args.sh",
-          "pir-state.sh",
+          "chains_args.sh",
+          "chains_state.sh",
           "window.sh"
         ]
       },

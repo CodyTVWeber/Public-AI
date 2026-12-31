@@ -4,36 +4,39 @@ import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { exitUsage } from "./exit-usage.mjs";
 import { parseJson } from "./parse-json.mjs";
-import { collectGraph, findCycles } from "./check-import-cycles_graph.mjs";
+import { collectGraph, findCycles } from "./code-graph.mjs";
+import { applyGraphConfig, defaultExtensions } from "./code-graph_config.mjs";
 import { gitRoot } from "./git-root.mjs";
 
 const EXIT_OK = 0;
 const EXIT_CYCLES = 1;
 const DEFAULT_CONFIG = ".ai/import-cycles.json";
-const DEFAULT_EXTENSIONS = [".mjs", ".js", ".cjs", ".jsx", ".ts", ".tsx"];
+const DEFAULT_EXTENSIONS = defaultExtensions();
 const DEFAULT_EXCLUDE = [
   "**/node_modules/**",
+  "**/vendor/**",
   "**/.git/**",
   "**/dist/**",
   "**/build/**",
   "**/coverage/**",
   "**/.public-ai/**",
 ];
-const CONFIG_KEYS = new Set(["roots", "include", "exclude", "extensions"]);
+const CONFIG_KEYS = new Set(["roots", "include", "exclude", "extensions", "languages"]);
 const USAGE = `Usage: check-import-cycles.mjs [options]
-Detect circular relative imports among JS modules.
+Detect circular code-file imports. External packages are ignored.
 
 Options:
   --root <dir>       Scan root (repeatable; default .)
   --include <glob>   Include glob (repeatable; default from --ext)
   --exclude <glob>   Exclude glob (repeatable; defaults skip node_modules, .git, dist, build, coverage, .public-ai)
-  --ext <list>       Extensions (comma-separated or repeatable; default .mjs,.js,.cjs,.jsx,.ts,.tsx)
+  --ext <list>       Extensions (comma-separated or repeatable; default all adapter extensions)
   --config <file>    JSON config (default .ai/import-cycles.json when present)
   --json             Machine output: {cycles,warnings}
   -h, --help         Show this help
 
-Config keys: roots, include, exclude, extensions (arrays of strings). CLI flags override the same keys.
-Relative specifiers only (./ ../). Tries exact, then each <ext>, then index<ext>.
+Config keys: roots, include, exclude, extensions, languages (arrays of strings). CLI flags override the same keys.
+Languages default to every adapter: js, kotlin, java, python, csharp. Auto-detect by file extension.
+JS/TS: relative specifiers only (./ ../). Tries exact, then each <ext>, then index<ext>.
 Bare and package specifiers are ignored. Unresolved relative paths warn, never fail.
 
 Scanner limits: not a full parser. Skips line and block comments and string or template interiors
@@ -116,13 +119,24 @@ function pushExt(ctx) {
 function loadConfig(repoRoot, args) {
   const file = resolveConfigPath(repoRoot, args.config);
   const fromFile = file ? readConfigFile(file) : {};
-  const extensions = pickList(args.extensions, fromFile.extensions, DEFAULT_EXTENSIONS);
+  const graph = applyGraphConfig(
+    { languages: fromFile.languages, extensions: pickExt(args.extensions, fromFile.extensions) },
+    "check-import-cycles",
+  );
+  const extensions = graph.extensions.length ? graph.extensions : DEFAULT_EXTENSIONS;
   return {
     roots: pickList(args.roots, fromFile.roots, ["."]),
     include: pickList(args.include, fromFile.include, defaultInclude(extensions)),
     exclude: pickList(args.exclude, fromFile.exclude, DEFAULT_EXCLUDE),
     extensions,
+    languages: graph.languages,
   };
+}
+
+function pickExt(cli, file) {
+  if (cli.length) return cli;
+  if (file && file.length) return file;
+  return null;
 }
 
 function resolveConfigPath(repoRoot, explicit) {
@@ -144,6 +158,7 @@ function readConfigFile(file) {
     include: asStringList(parsed.include),
     exclude: asStringList(parsed.exclude),
     extensions: asExtList(parsed.extensions),
+    languages: asStringList(parsed.languages),
   };
 }
 

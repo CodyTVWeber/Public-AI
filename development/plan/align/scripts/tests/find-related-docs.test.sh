@@ -65,9 +65,12 @@ assert_rc "no topic words" 2 $?
 assert_rc "only stop words" 2 $?
 "$tool" gallery --root "$TMPROOT/missing" >/dev/null 2>&1
 assert_rc "missing root" 3 $?
-"$tool" gallery --bogus >/dev/null 2>&1
-assert_rc "unknown option" 2 $?
+err="$("$tool" gallery --bogus 2>&1 >/dev/null)" || rc=$?
+assert_rc "unknown option" 2 "$rc"
+assert_contains "stderr names the script" "$err" "find-related-docs:"
 "$tool" -h >/dev/null 2>&1
 assert_rc "help" 0 $?
+"$tool" --help >/dev/null 2>&1
+assert_rc "long help" 0 $?
 
 finish

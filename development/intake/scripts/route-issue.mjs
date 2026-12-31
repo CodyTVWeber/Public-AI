@@ -8,8 +8,8 @@ import { fileURLToPath } from 'node:url';
 const HELP = 'Usage: route-issue.mjs ISSUE.md';
 const PLAN = { route: 'plan', flow: 'plan-implement-review', phases: ['plan', 'implement', 'review'] };
 const ALIGN = { route: 'align', flow: 'align' };
-const BLOCKED = { route: 'blocked' };
 const FILLED = ['Expected behavior', 'Actual behavior', 'Desired behavior', 'Should happen', 'Did happen'];
+const ALIGN_SCRIPTS = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'plan', 'align', 'scripts');
 
 function main() {
   const opts = parseFileArgs(process.argv.slice(2));
@@ -19,10 +19,6 @@ function main() {
   }
   if (opts.bad || !opts.file) process.exit(2);
   const blocks = sections(readFileSync(opts.file, 'utf8'));
-  if (greenfield(blocks) && !mockOk(opts.file)) {
-    process.stdout.write(`${JSON.stringify(BLOCKED)}\n`);
-    process.exit(3);
-  }
   const route = ready(blocks, opts.file) ? PLAN : ALIGN;
   process.stdout.write(`${JSON.stringify(route)}\n`);
 }
@@ -48,15 +44,16 @@ function sections(text) {
   return out;
 }
 
-function greenfield(blocks) {
-  return /^[-*] greenfield: yes$/m.test(blocks.Source || '');
-}
-
 function ready(blocks, file) {
+  if (greenfield(blocks) && !mockOk(file)) return false;
   if (kindOf(blocks) === 'bug') return bugReady(file);
   if ((blocks.Recreate || '') !== 'possible') return false;
   if ((blocks.Gaps || '') !== 'none') return false;
   return FILLED.every((name) => (blocks[name] || '').trim() !== '');
+}
+
+function greenfield(blocks) {
+  return /^[-*] greenfield: yes$/m.test(blocks.Source || '');
 }
 
 function kindOf(blocks) {
@@ -65,14 +62,14 @@ function kindOf(blocks) {
 }
 
 function bugReady(file) {
-  const checker = join(dirname(fileURLToPath(import.meta.url)), 'check-bug-writeup.sh');
+  const checker = join(ALIGN_SCRIPTS, 'check-bug-writeup.sh');
   const result = spawnSync('bash', [checker, file, '--ready'], { encoding: 'utf8' });
   return result.status === 0;
 }
 
 function mockOk(issuePath) {
   const dir = issuePath.replace(/\.md$/, '');
-  const checker = join(dirname(fileURLToPath(import.meta.url)), 'check-mock.mjs');
+  const checker = join(ALIGN_SCRIPTS, 'check-mock.mjs');
   const result = spawnSync(process.execPath, [checker, dir], { encoding: 'utf8' });
   return result.status === 0;
 }

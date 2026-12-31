@@ -1,6 +1,7 @@
 ^packages/public-ai-python/.*\.py$
+^shared/tests/fixtures/code-graph/.*\.(kt|java|py)$
 ^understand/explain-steps/.*\.py$
-^life/morning-brief/vendor/.*\.py$
+(^|/)vendor/
 ^packages/public-ai-go/.*\.go$
 ^packages/public-ai-cargo/.*\.rs$
 ^packages/public-ai-gem/bin/public-ai-install$

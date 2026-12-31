@@ -4,6 +4,7 @@
   "include": ["**/*.{mjs,js,cjs,md}"],
   "exclude": [
     "**/node_modules/**",
+    "**/vendor/**",
     "**/.git/**",
     "**/dist/**",
     "**/build/**",

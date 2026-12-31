@@ -1,5 +1,6 @@
-import { signal, sourceId } from "../../development/intake/scripts/lib/signal.mjs";
+import { signal, sourceId } from "../../development/intake/signal.mjs";
 import { sizeBodyParts, slimSize } from "./ai-health_sweep_size.mjs";
+import { issuesBodyParts, slimIssues } from "./ai-health_issues.mjs";
 
 export const ISSUE_TITLE = "repo-health: weekly sweep";
 export const ISSUE_LABEL = "repo-health";
@@ -64,6 +65,7 @@ function bodyParts(report, base) {
   return [
     `# ${ISSUE_TITLE}`, "", INTAKE_LINE, "",
     ...sizeBodyParts(report.size, base.size || base), "",
+    ...issuesBodyParts(report.issues), "",
     ...checkSections(report, base), "",
     priorBlock(report), "",
   ];
@@ -139,6 +141,7 @@ function priorBlock(report) {
     checks: (report.checks || []).map(slimCheck),
     sprawl: report.sprawl || {},
     size: slimSize(report.size),
+    issues: slimIssues(report.issues),
   };
   return ["<!-- repo-health-json", JSON.stringify(slim), "-->"].join("\n");
 }

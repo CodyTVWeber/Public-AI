@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-. "$here/../../../chains/plan-implement-review/scripts/lib-forge.sh"
+. "$here/../../../shared/forge/scripts/lib-forge.sh"
 
 body=""
 scope=""

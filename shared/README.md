@@ -33,9 +33,9 @@ Canonical, repo-independent rules. Copy into any project's `.ai/rules/`, or boot
 | [db-outcome-tests.md](db-outcome-tests.md) | Database tests query after every migration; not one migration file quote. | `shared/check-db-outcome.sh` (git `pre-commit`, CI) |
 | [test-names.md](test-names.md) | Group tests by the thing under test; short case names that never repeat the group. | review (`review-tests`) |
 | [tests.md](tests.md) | Suite shape, branch coverage, boundary values, and speed. | review (`review-tests`); plan case words in `check-pyramid.sh` |
-| [bug-repro.md](bug-repro.md) | Bug writeup, Evidence location, read-before-fix, re-run at verify. | `development/intake/scripts/check-bug-writeup.sh`; intake, align, write-plan, implement, verify-change |
+| [bug-repro.md](bug-repro.md) | Bug writeup, Evidence location, read-before-fix, re-run at verify. | `development/plan/align/scripts/check-bug-writeup.sh`; align, write-plan, implement, verify-change |
 | [delegate-work.md](delegate-work.md) | Plan, then hand off via `implement` (spawns) or `write-plan` / `plan`. Lead does not implement inline. Low-urgency bot-to-bot notices queue until wake. | review |
-| [change-pipeline.md](change-pipeline.md) | A change runs align through monitor. Repo `profile` on `.ai/verify.json` sets the default chain; shorter only when named. | agent judgment; `verify-change_resolve.sh` |
+| [change-pipeline.md](change-pipeline.md) | A change runs align through deploy ([Flow](../development/chains/README.md#flow)). Repo `profile` on `.ai/verify.json` sets the default chain; shorter only when named. | agent judgment; `verify-change_resolve.sh` |
 | [intern-train.md](intern-train.md) | Four intern steps to train the AI; verify first locally and after deploy. | agent judgment; `intern-train` skill |
 | [local-stack.md](local-stack.md) | Building and running a multi-service app locally: skip tests in run builds, one build owner, durable scripts, paired start and stop. | agent judgment |
 | [pick-model.md](pick-model.md) | Before every spawn, pick a generic tier (`smart`, `standard`, `fast`) and effort by job; never inherit the parent's model. Modes: `eco-model` (tier down), `eco-effort` (effort down), `eco-full` (both). | agent judgment; `shared/resolve-model-tier.sh`; `shared/check-min-tier.sh` |
@@ -45,15 +45,15 @@ Canonical, repo-independent rules. Copy into any project's `.ai/rules/`, or boot
 | [skills-tree.md](skills-tree.md) | Skill domains, nodes, edges at the pack root; inherits the parent rule. | review, `shared/check-links.sh` |
 | [automations.md](automations.md) | Shared scheduled or triggered agent automation workers, ladder shape, PR storage, notify. Job file links here. | agent judgment |
 | [conversation.md](conversation.md) | Human interaction on every channel; index into `conversation/`. Not PR-body-only. | agent judgment |
-| [bias-to-action.md](bias-to-action.md) | Low-risk or `yolo` repo: change, commit, merge, push without a confirmation round; ask only on a real blocker. | agent judgment |
+| [bias-to-action.md](bias-to-action.md) | Low-risk or `yolo` repo: ship without confirmation; search context before any ask; ask only on a real blocker; filter answered asks. | agent judgment; `bias-to-action_filter-asks.mjs` |
 | [data-sufficiency.md](data-sufficiency.md) | Id `data-sufficiency` v1: valid and sufficient data → act; verification scales with risk (low: as-is; high: one pass, never a loop). | agent judgment |
 | [layered-judgment.md](layered-judgment.md) | Id `layered-judgment` v3: any checking/processing — skeleton → connector → cheaper model → expensive/human; experiment every layer on a sample before rely (incl. deterministic and weaker models; false calls); keep only when helpful; then codify. | agent judgment |
 | [secure-by-default.md](secure-by-default.md) | Resources default private / secure settings on; public or anonymous access needs a documented opt-in (named caller, why default auth/privacy cannot apply, compensating control). Includes Edge Functions service-to-service opaque `sb_secret_…` (`verify_jwt = false` + handler secret check) and user-JWT default. | `shared/check-default-deny.sh`; agent judgment; `review-security` |
 | [recoverable-change.md](recoverable-change.md) | Medium and high changes, after tests pass: isolated local bubble, evidence, backup of each deployed environment, then read-only monitor. | `repo/ai-risk/scripts/check-backup-evidence.sh`; `verify-change`; `monitor` |
 | [memory-hygiene.md](memory-hygiene.md) | Cleanup kinds: memory files, AI files (bots and other AI files), short-lived rules. Occasion-end rule cleanup; periodic removal of anything irrelevant. | agent judgment |
 | [chase-root-cause.md](chase-root-cause.md) | Follow an issue to the root cause; fix what this agent can; exact human steps for the rest. | agent judgment |
-| [loop-limits.md](loop-limits.md) | Every loop has an end time; `forever` only when said twice. | `pir-args.sh`, `pir-state.sh`, `window.sh` |
-| [criteria-list.md](criteria-list.md) | Incoming criteria list: scan every source type, map each item, review cites `file:line`; large list raises PIR rounds. | `write-plan_check-criteria.sh`, `review_check-criteria.sh`, `plan-implement-review_defaults.sh` |
+| [loop-limits.md](loop-limits.md) | Every loop has an end time; `forever` only when said twice. | `chains_args.sh`, `chains_state.sh`, `window.sh` |
+| [criteria-list.md](criteria-list.md) | Incoming criteria list: scan every source type, map each item, review cites `file:line`; large list raises PIR rounds. | `write-plan_check-criteria.sh`, `review_check-criteria.sh`, `chains_defaults.sh` |
 | [strict-requirements.md](strict-requirements.md) | Numbered requirements: sidecar, one test per id before product code, verify pass/fail with `file:line`. | `verify-change_check-requirements.sh` |
 | [work-as-unto-the-lord.md](work-as-unto-the-lord.md) | Work as worship: excellence, honest reports, service, humility, diligence, kindness. No preaching in work output. | agent judgment |
 
@@ -68,8 +68,9 @@ Canonical, repo-independent rules. Copy into any project's `.ai/rules/`, or boot
 
 | Tool | Role |
 | --- | --- |
-| [check-import-cycles.sh](check-import-cycles.sh) | Relative JS import cycles. Sync ships `shared/`. Consumers: `npx public-ai-sync check-import-cycles` or `release-pipeline import-cycles` |
+| [check-import-cycles.sh](check-import-cycles.sh) | Code-file import cycles (JS/TS, Kotlin, Java, Python, C#). Sync ships `shared/`. Consumers: `npx public-ai-sync check-import-cycles` or `release-pipeline import-cycles` |
 | [check-complexity.sh](check-complexity.sh) | Lines, branches, test cases, folder rollups, hotspot scores. Consumers: `npx public-ai-sync check-complexity` or `release-pipeline complexity` |
+| [check-coverage.sh](check-coverage.sh) | Target-file coverage before simplify/refactor; gap JSON + agent prompt. See [Coverage before simplify](tests.md#coverage-before-simplify) |
 | [check-architecture.sh](check-architecture.sh) | Layered feature-group graph (imports + markdown links). Consumers: `npx public-ai-sync check-architecture` or `release-pipeline architecture` |
 | [check-stability.sh](check-stability.sh) | Stable Dependencies Principle (Ca/Ce/I). Consumers: `npx public-ai-sync check-stability` or `release-pipeline stability` |
 | [check-release-age.sh](check-release-age.sh) | Lockfile package publish age vs a minimum day count. Sync ships `shared/`. Consumers: `npx public-ai-sync check-release-age` or `release-pipeline release-age` |
@@ -77,17 +78,31 @@ Canonical, repo-independent rules. Copy into any project's `.ai/rules/`, or boot
 
 ### Import cycles
 
-Flags: `--root` (repeatable), `--include`, `--exclude`, `--ext` (comma-separated or repeatable), `--config`, `--json`. Config file (default `.ai/import-cycles.json` when present): `roots`, `include`, `exclude`, `extensions` (string arrays). CLI overrides the same keys. Defaults: extensions `.mjs,.js,.cjs,.jsx,.ts,.tsx`; include from that list; exclude `node_modules`, `.git`, `dist`, `build`, `coverage`, `.public-ai`.
+Flags: `--root` (repeatable), `--include`, `--exclude`, `--ext` (comma-separated or repeatable), `--config`, `--json`. Config file (default `.ai/import-cycles.json` when present): `roots`, `include`, `exclude`, `extensions`, `languages` (string arrays). CLI overrides the same keys. Defaults: languages `js`, `kotlin`, `java`, `python`, `csharp`; extensions from those adapters; include from that list; exclude `node_modules`, `.git`, `dist`, `build`, `coverage`, `.public-ai`. Auto-detect by file extension. Unknown keys fail.
 
-Resolves only `./` and `../` (exact, then each `<ext>`, then `index<ext>`). Bare and package specifiers ignored. Unresolved relative paths warn. Exit: 0 none, 1 cycles, 2 usage.
+Graph: [code-graph.mjs](code-graph.mjs). Edges count only files inside the scan. External packages ignored.
+
+JS/TS: resolves only `./` and `../` (exact, then each `<ext>`, then `index<ext>`). Bare and package specifiers ignored. Unresolved relative paths warn.
+
+Kotlin/Java: `package` and `import` (wildcard, alias, Java static). Index of top-level declarations. Same-package simple-name match is an approximation. Gradle `src/main` and `src/test` roots work.
+
+Python: relative and absolute module imports. C#: `using` via namespace declarations, same-namespace names.
+
+Skipped: nested JVM types, generated sources, Python namespace packages, C# project files and global usings outside the scan.
+
+Exit: 0 none, 1 cycles, 2 usage.
 
 Scanner limits: not a full parser; skips line and block comments and string or template interiors where feasible; misses concatenated paths, non-literal `import()`, and `import.meta.resolve`.
 
 This pack's self-check config: [import-cycles.json](import-cycles.json) (scoped roots; excludes fixtures). A cycle under `life/morning-brief/` stays outside that scope.
 
+### Coverage before simplify
+
+`check-coverage.sh <paths...>`. Gate before simplify/refactor ([tests.md](tests.md#coverage-before-simplify)). JS/TS/MJS: `node --test --experimental-test-coverage` on colocated tests; reports line and branch %. Shell and other languages: colocated tests must exist and exercise the file. Default threshold 80 (`--threshold`, `--lines`, `--branches`, `.ai/coverage.json`). `--json` emits targets, uncovered lines/branches, test files, runner convention, and a telegraphic prompt for any agent. Exit 0 pass, 1 below threshold, 2 usage. No AI CLI inside the script.
+
 ### Complexity hotspots
 
-Flags: `--root`, `--include`, `--exclude`, `--config`, `--depth` (default 3), `--top` (default 15), `--churn` (default 200), `--strict`, `--json`. Config (default `.ai/complexity.json` when present): same list keys plus `thresholds`, `depth`, `top`, `churn`. Unknown keys fail.
+Flags: `--root`, `--include`, `--exclude`, `--config`, `--depth` (default 3), `--top` (default 15), `--churn` (default 200), `--strict`, `--json`. Config (default `.ai/complexity.json` when present): same list keys plus `thresholds`, `depth`, `top`, `churn`. Unknown keys fail. Before cutting a hotspot file: [Coverage before simplify](tests.md#coverage-before-simplify).
 
 File metrics: non-blank lines, bytes, branch tokens, optional JS/TS/sh function max branches, test-file flag, test-case counts. Folder rollups: files, source lines, test lines, branches, test cases, tests per 100 branches, largest file, max-branch file.
 
@@ -103,11 +118,11 @@ This pack's config: [complexity.json](complexity.json) (excludes fixtures and se
 
 Principle: extract reusable parts; when parts travel together, promote them to a shared feature-group; keep layers acyclic; loose shared sprawl hides problem areas. Extraction floors stay in [clean-code.md](clean-code.md) and [easy-to-change.md](easy-to-change.md) / [business-capability-structure.md](business-capability-structure.md) (facts at 2nd occurrence, code at 3rd).
 
-Usage: `shared/check-architecture.sh [--config FILE] [--json] [--strict] [--advisory]`. Consumer default config `.ai/architecture.json`; this pack uses [architecture.json](architecture.json) (`advisory: true` until findings are cleared). Edge kinds `import` and `link` toggle under `edges`. Reports group cycles, upward deps, single-user parts, co-used clusters, loose sprawl, unused units.
+Usage: `shared/check-architecture.sh [--config FILE] [--json] [--strict] [--advisory]`. Consumer default config `.ai/architecture.json`; this pack uses [architecture.json](architecture.json) (`advisory: true` until findings are cleared). Edge kinds `import` and `link` toggle under `edges`. Import edges use [code-graph.mjs](code-graph.mjs). Config may set `languages` and `extensions`. Reports group cycles, upward deps, single-user parts, co-used clusters, loose sprawl, unused units.
 
 ### Stability
 
-Count afferent (Ca) and efferent (Ce) unit deps; `I = Ce/(Ca+Ce)` (0 stable, 1 unstable). Dependencies should point toward lower I; stable units must not depend on less-stable ones. Units: `file`, `folder` (`--depth`, default 2), or `group` (from [architecture.json](architecture.json) / `.ai/architecture.json` `groups[].paths`). Feature-group layering: [check-architecture.sh](check-architecture.sh). Optional `--links` adds relative Markdown edges. Config: [stability.json](stability.json) / `.ai/stability.json` (`unit`, `depth`, `margin`, `hub_ca`, `hub_ce`, `include`, `exclude`, `roots`). Exit: 0 ok/warnings, 1 unit cycles (always) or violations with `--strict`, 2 usage. Abstractness (A) is out of scope; a future extension may add it.
+Count afferent (Ca) and efferent (Ce) unit deps; `I = Ce/(Ca+Ce)` (0 stable, 1 unstable). Dependencies should point toward lower I; stable units must not depend on less-stable ones. Units: `file`, `folder` (`--depth`, default 2), or `group` (from [architecture.json](architecture.json) / `.ai/architecture.json` `groups[].paths`). Feature-group layering: [check-architecture.sh](check-architecture.sh). Optional `--links` adds relative Markdown edges. Import edges use [code-graph.mjs](code-graph.mjs). Config: [stability.json](stability.json) / `.ai/stability.json` (`unit`, `depth`, `margin`, `hub_ca`, `hub_ce`, `include`, `exclude`, `roots`, `languages`, `extensions`). Exit: 0 ok/warnings, 1 unit cycles (always) or violations with `--strict`, 2 usage. Abstractness (A) is out of scope; a future extension may add it.
 
 ### Supply chain
 

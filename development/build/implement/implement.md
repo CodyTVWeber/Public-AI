@@ -14,7 +14,7 @@ Runs alone from a plan, request, or fix list. A chain may place it in any order.
 Lead hands off here ([delegate-work](../../../shared/delegate-work.md)). Workers edit, test, commit, push, **ensure PR exists** (create only if none).
 
 - AI-agnostic: any agent that edits files and runs `git`, `gh` or `glab`.
-- Helpers: `development/chains/plan-implement-review/scripts/` (repo-root-relative). Each has `--help`.
+- Helpers: `development/shared/forge/scripts/` (repo-root-relative). Each has `--help`.
 
 ## Who
 
@@ -26,7 +26,7 @@ Lead hands off here ([delegate-work](../../../shared/delegate-work.md)). Workers
 
 ## Spawn
 
-Default: one worker per role the plan names (`feature`; plus `atdd` / `script` when those rows exist). This skill spawns the implementer and the fixer, not the planner or the reviewer. Tier and effort: [pick-model](../../../shared/pick-model.md); host slugs: [adapters](../../chains/plan-implement-review/references/implementers.md#host-adapters).
+Default: one worker per role the plan names (`feature`; plus `atdd` / `script` when those rows exist). This skill spawns the implementer and the fixer, not the planner or the reviewer. Tier and effort: [pick-model](../../../shared/pick-model.md); host slugs: [adapters](../implement/references/implementers.md#host-adapters).
 
 1. Resolve inputs (§0) enough to brief: plan path, branch, roles
 2. Run the pre-spawn check in [pick-model](../../../shared/pick-model.md#before-every-spawn). Spawn a background agent per role with that tier and effort set explicitly. Prompt: this file, `role=…`, plan path, branch, owned paths, `/tmp/pir-<topic>/bin/run-env.sh` (see [Env](#env)), and the line "follow shared/avoid-approval-commands.md: no `xargs`, `tar`, `curl`, `kill`, `env`, or a script, function, or variable named `snap`; no bulk deletes". Pre-authorize feature-branch git when the parent run allows. A fold or "add findings" slice adds the four lines of [edit-reduce-add](../../../shared/edit-reduce-add.md#fold-findings) and a `growth-check.sh` snapshot path
@@ -39,7 +39,7 @@ Default: one worker per role the plan names (`feature`; plus `atdd` / `script` w
    - writes `before.json` `{base_sha, captured_at, files[]}` there; stops its servers
 6. Stack of PRs: one worker per PR for conflicts and verify; watch starts per MR once it verifies. Brief: "you are the one worker for this PR; do the whole job; do not ask for a further split". Resume that same worker for the PR.
 
-Host cannot spawn → `development/chains/plan-implement-review/scripts/run-implementer.sh`. Still not inline.
+Host cannot spawn → `development/build/implement/scripts/run-implementer.sh`. Still not inline.
 This run is the only agent (cloud, no spawn API, and that script cannot start a worker) → this agent is the worker: skip Spawn, run §0 onward covering every named role.
 
 Tiny lead writes stay in [delegate-work](../../../shared/delegate-work.md). They are not this skill.
@@ -57,26 +57,26 @@ Not for: investigation with no code change; plan-only docs (`/write-plan`).
 | Input | Resolve |
 |---|---|
 | Plan path | User path, open PR plan file, or `docs/plans/YYYY/MM/*` matching topic |
-| Bug writeup | Plan **Bug** link, else align `bug.md`, else intake issue. `development/intake/scripts/check-bug-writeup.sh --ready`. Open every Evidence ref before a product edit. Missing → stop |
+| Bug writeup | Plan **Bug** link, else align `bug.md`, else intake issue. `development/plan/align/scripts/check-bug-writeup.sh --ready`. Open every Evidence ref before a product edit. Missing → stop |
 | Asana / ticket | Fetch notes; map to plan or Concrete steps. Not yet in progress → move it before the first product edit ([write-plan](../../plan/write-plan/write-plan.md#pull-first-kanban) step 3) |
 | Feature branch | See §1. Open plan/topic PR → **reuse its head branch**, don't rename. Fresh branch, no open plan PR → plan header `**Branch:**` as-is, or `fix/<topic>` / `feat/<topic>`. Never invent a parallel `fix/` branch that orphans a plan PR |
 | Base | Always `origin/main` (or project default base) |
 
 - Plan missing or steps ambiguous → **stop**, ask. Never invent scope.
-- Tracker task → read its comments **before starting**; reuse plan/PR they point to. Format: [`tracker-comments.md`](../../chains/plan-implement-review/references/tracker-comments.md).
+- Tracker task → read its comments **before starting**; reuse plan/PR they point to. Format: [`tracker-comments.md`](../../shared/references/tracker-comments.md).
 
 ## 1. Git start (non-negotiable)
 
-1. `development/chains/plan-implement-review/scripts/forge-ctx.sh` → `clean`, `branch`.
+1. `development/shared/forge/scripts/forge-ctx.sh` → `clean`, `branch`.
    - Not clean → **stop, ask** how to handle WIP before any checkout/pull.
    - Never stash, discard, or mix WIP into implement branch without approval.
-2. `development/chains/plan-implement-review/scripts/pr-find.sh <planned-branch> <topic-token>` (planned branch per §0; token = kebab topic slug or task id). Verify returned title/URL before checkout. Act on `action`:
+2. `development/shared/forge/scripts/pr-find.sh <planned-branch> <topic-token>` (planned branch per §0; token = kebab topic slug or task id). Verify returned title/URL before checkout. Act on `action`:
    - `reuse` → check out `head_pr.branch`, pull, implement there (add commits). No second PR.
    - `conflict` (exit 1) → same-topic PR on another head, e.g. plan-only.
      - **Preferred:** check out `topic_prs[0].branch`, implement there (plan + code, one PR).
      - Alt: branch from default, include plan commit, close plan-only PR as consolidated.
      - Never leave plan-only + fix both open.
-   - `create` → `development/chains/plan-implement-review/scripts/fresh-branch.sh <feat-branch>` (fetches, branches from `origin/<default>`; exit 3 → stop).
+   - `create` → `development/shared/forge/scripts/fresh-branch.sh <feat-branch>` (fetches, branches from `origin/<default>`; exit 3 → stop).
 3. Never implement on top of unrelated feature branch.
 
 ## 2. Implement
@@ -109,7 +109,7 @@ Pyramid rows are observables, not internals ([pyramid](../verify-change/referenc
 5. **Push: less often, often never mid-PIR.**
    - Batch checkpoints locally. Don't push after every commit.
    - Push only when user/orchestrator asks, or at clear end milestone if pre-authorized.
-   - Before pushing a fix round: `development/chains/plan-implement-review/scripts/integrate-plan.sh origin/<base>` (strategy order: `--strategy`, `PIR_INTEGRATE`, `.ai/integrate`, user `public-ai/integrate`, default merge). Merge strategy: run its `command`; rebase: ask first. Stacked branch: merge the parent into the child. Stack: `integrate-plan.sh` reads it from the forge via `stack-discover.sh` (pass `--stack b1,b2,...` only to override); plans only the bottom N (default 3); the rest come back as `deferred`, left alone (deep stacks burn tokens; the parent merges up when the lower MRs land)
+   - Before pushing a fix round: `development/shared/forge/scripts/integrate-plan.sh origin/<base>` (strategy order: `--strategy`, `PIR_INTEGRATE`, `.ai/integrate`, user `public-ai/integrate`, default merge). Merge strategy: run its `command`; rebase: ask first. Stacked branch: merge the parent into the child. Stack: `integrate-plan.sh` reads it from the forge via `stack-discover.sh` (pass `--stack b1,b2,...` only to override); plans only the bottom N (default 3); the rest come back as `deferred`, left alone (deep stacks burn tokens; the parent merges up when the lower MRs land)
    - Stack fix round: gather every finding first, fix bottom-up, merge each parent into its child once after all fixes land on the parent. A late fix to a lower branch re-merges every child and re-conflicts shared files
    - Merge-up conflict in generated output (API clients, schemas, lockfiles; `@generated` or `@ts-nocheck` header, or the repo's generator output dir): never hand-merge or pick a side as final. Take either side, rerun the repo's generator, then its sync check (CI usually names it, e.g. `verify-api-sync`); commit only when that passes. Do this on every branch the merge passes through, bottom-up
    - Pre-push checks at each tip = the commands of the CI jobs that gate the MR (read the pipeline config; lint and format included), never a hand-picked list. Do a clean build (no stale output after a branch switch) before any codegen or sync check, or it compares against stale output. Include the app's production build or typecheck: unit tests never link the whole app, so renamed or duplicate exports pass lint and tests and fail CI. A generator that suffixes names (`name1`) signals duplicate ids in the source; fix the ids there, never accept the suffix
@@ -221,7 +221,7 @@ Report: changed files, slice test/lint result, anything outside your paths you n
 
 ## 3. PR: check before create (never open a second PR)
 
-Re-run `development/chains/plan-implement-review/scripts/pr-find.sh "$(git branch --show-current)" <topic-token>` (state may have changed since §1). Act on `action`:
+Re-run `development/shared/forge/scripts/pr-find.sh "$(git branch --show-current)" <topic-token>` (state may have changed since §1). Act on `action`:
 
 - `reuse` → push there. Refresh body via `development/build/verify-change/scripts/post-description.sh` (never bare `glab mr update --description` / `gh pr edit --body`); title via `gh pr edit --title` / `glab mr update --title`. Refresh when plan-only became code.
 - `conflict` (exit 1) → wrong head for same topic. Implement on that head. Do NOT create.
@@ -240,7 +240,7 @@ Rules:
 - [ ] Pushed (after approval when required)
 - [ ] **Exactly one** open PR for this work; URL reported
 - [ ] PR/MR description has Build, Proof, Try it from `verify-change` for the kinds this change needs (or a **no behavior change** line when it has none)
-- [ ] **Tracker comment** if from a task: one **Implement rN** milestone after the round (PR link + human action if any). Format: [`tracker-comments.md`](../../chains/plan-implement-review/references/tracker-comments.md). Comments only, never otherwise edit the task
+- [ ] **Tracker comment** if from a task: one **Implement rN** milestone after the round (PR link + human action if any). Format: [`tracker-comments.md`](../../shared/references/tracker-comments.md). Comments only, never otherwise edit the task
 
 ## Integration with plan-implement-review
 

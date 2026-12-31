@@ -1,22 +1,20 @@
 import { readFileSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import {
+  collectFileEdges,
   findCycles,
-  listSourceFiles,
   matchGlob,
   resolveRelative,
-} from "./check-import-cycles_graph.mjs";
-import { importSpecifiers } from "./check-import-cycles_parse.mjs";
+} from "./code-graph.mjs";
 import { markdownLinkTargets } from "./check-stability_links.mjs";
 
-const JS_EXT = ["", ".mjs", ".js", ".cjs"];
-const MD_EXT = ["", ".md"];
-
 export function buildStability(repoRoot, config) {
-  const files = listSourceFiles(repoRoot, config);
+  const collected = collectFileEdges(repoRoot, config);
+  const files = collected.files;
   const fileSet = new Set(files);
-  const warnings = [];
-  const fileEdges = collectFileEdges({ repoRoot, files, fileSet, config, warnings });
+  const warnings = collected.warnings;
+  const fileEdges = collected.edges;
+  if (config.links) pushAllLinks({ repoRoot, files, fileSet, warnings, fileEdges });
   const rootPrefixes = rootRelPaths(repoRoot, config.roots);
   const membership = mapUnits(files, config, rootPrefixes);
   const unitEdges = collapseUnits(fileEdges, membership);
@@ -34,27 +32,11 @@ export function buildStability(repoRoot, config) {
 
 export { findCycles, matchGlob };
 
-function collectFileEdges(ctx) {
-  const edges = [];
+function pushAllLinks(ctx) {
   for (const from of ctx.files) {
+    if (!isMd(from)) continue;
     const source = readFileSync(join(ctx.repoRoot, from), "utf8");
-    if (isJs(from)) pushImportEdges({ ...ctx, from, source, edges });
-    if (ctx.config.links && isMd(from)) pushLinkEdges({ ...ctx, from, source, edges });
-  }
-  return edges;
-}
-
-function pushImportEdges(ctx) {
-  for (const spec of importSpecifiers(ctx.source)) {
-    const to = resolveRelative({
-      repoRoot: ctx.repoRoot,
-      fromRel: ctx.from,
-      spec,
-      fileSet: ctx.fileSet,
-      warnings: ctx.warnings,
-      extTries: JS_EXT,
-    });
-    if (to) ctx.edges.push({ from: ctx.from, to, kind: "import" });
+    pushLinkEdges({ ...ctx, from, source, edges: ctx.fileEdges });
   }
 }
 
@@ -161,10 +143,8 @@ function toAdj(unitEdges, membership) {
   return adj;
 }
 
-function isJs(file) {
-  return /\.(mjs|js|cjs)$/.test(file);
-}
-
 function isMd(file) {
   return file.endsWith(".md");
 }
+
+const MD_EXT = ["", ".md"];

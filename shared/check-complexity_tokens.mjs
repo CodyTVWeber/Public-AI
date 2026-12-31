@@ -1,5 +1,3 @@
-const CODE_A = 65;
-const CODE_Z = 90;
 const CODE_a = 97;
 const CODE_z = 122;
 const CODE_0 = 48;
@@ -7,14 +5,41 @@ const CODE_9 = 57;
 const CODE_UNDERSCORE = 95;
 const CODE_DOLLAR = 36;
 
+const SLASH = { line: "//", block: true, quotes: "'\"", escape: true, template: false };
+const HASH = { line: "#", block: false, quotes: "'\"", escape: true, template: false };
+const LANG = {
+  js: { line: "//", block: true, quotes: "'\"`", escape: true, template: true },
+  jvm: SLASH,
+  go: SLASH,
+  rs: SLASH,
+  other: SLASH,
+  sh: { line: "#", block: false, quotes: "'\"", escape: false, template: false },
+  py: HASH,
+  rb: HASH,
+};
+
+export function langSpec(language) {
+  return LANG[language] || LANG.other;
+}
+
 export function lineCommentAt(source, index, language) {
-  if (language === "sh" || language === "py" || language === "rb") return source[index] === "#";
-  return source[index] === "/" && source[index + 1] === "/";
+  const line = langSpec(language).line;
+  return Boolean(line) && source.startsWith(line, index);
 }
 
 export function blockCommentAt(source, index, language) {
-  if (language === "sh" || language === "py" || language === "rb") return false;
-  return source[index] === "/" && source[index + 1] === "*";
+  return langSpec(language).block && source.startsWith("/*", index);
+}
+
+export function isQuote(ch, language) {
+  return langSpec(language).quotes.includes(ch);
+}
+
+export function skipNonCode(source, index, language) {
+  if (lineCommentAt(source, index, language)) return endOfLine(source, index);
+  if (blockCommentAt(source, index, language)) return endOfBlock(source, index);
+  if (isQuote(source[index], language)) return endOfString(source, index, language);
+  return -1;
 }
 
 export function endOfLine(source, index) {
@@ -27,26 +52,13 @@ export function endOfBlock(source, index) {
   return at < 0 ? source.length : at + 2;
 }
 
-export function isQuote(ch, language) {
-  if (ch === "'" || ch === '"') return true;
-  if (language === "js" && ch === "`") return true;
-  return false;
-}
-
 export function endOfString(source, start, language) {
+  const spec = langSpec(language);
   const quote = source[start];
   let index = start + 1;
   while (index < source.length) {
-    if (quote === "`" && source[index] === "$" && source[index + 1] === "{") {
-      index = endOfTemplateExpr(source, index + 2);
-      continue;
-    }
-    if (source[index] === "\\" && language !== "sh") {
-      index += 2;
-      continue;
-    }
-    if (source[index] === quote) return index + 1;
-    index += 1;
+    index = stringAdvance({ source, index, quote, spec });
+    if (index < 0) return -index;
   }
   return source.length;
 }
@@ -74,20 +86,13 @@ export function skipSpace(source, index) {
   return at;
 }
 
-export function endOfBrace(source, start) {
+export function endOfBrace(source, start, language = "js") {
   let depth = 0;
   let index = start;
   while (index < source.length) {
-    if (lineCommentAt(source, index, "js")) {
-      index = endOfLine(source, index);
-      continue;
-    }
-    if (blockCommentAt(source, index, "js")) {
-      index = endOfBlock(source, index);
-      continue;
-    }
-    if (isQuote(source[index], "js") || isQuote(source[index], "sh")) {
-      index = endOfString(source, index, "js");
+    const skipped = skipNonCode(source, index, language);
+    if (skipped >= 0) {
+      index = skipped;
       continue;
     }
     if (source[index] === "{") depth += 1;
@@ -98,6 +103,15 @@ export function endOfBrace(source, start) {
     index += 1;
   }
   return source.length;
+}
+
+function stringAdvance(ctx) {
+  if (ctx.spec.template && ctx.quote === "`" && ctx.source.startsWith("${", ctx.index)) {
+    return endOfTemplateExpr(ctx.source, ctx.index + 2);
+  }
+  if (ctx.spec.escape && ctx.source[ctx.index] === "\\") return ctx.index + 2;
+  if (ctx.source[ctx.index] === ctx.quote) return -(ctx.index + 1);
+  return ctx.index + 1;
 }
 
 function endOfTemplateExpr(source, start) {
@@ -116,9 +130,11 @@ function endOfTemplateExpr(source, start) {
 }
 
 function identContinue(code) {
-  return letterCode(code) || (code >= CODE_0 && code <= CODE_9) || code === CODE_UNDERSCORE || code === CODE_DOLLAR;
+  return letterCode(code) || (code >= CODE_0 && code <= CODE_9)
+    || code === CODE_UNDERSCORE || code === CODE_DOLLAR;
 }
 
 function letterCode(code) {
-  return (code >= CODE_A && code <= CODE_Z) || (code >= CODE_a && code <= CODE_z);
+  const folded = code | 32;
+  return folded >= CODE_a && folded <= CODE_z;
 }
