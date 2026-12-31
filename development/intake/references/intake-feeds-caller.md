@@ -21,4 +21,14 @@ jobs:
       pack_ref: main
 ```
 
-Optional inputs: `extra_feeds_command` (vendor adapters), `measure_command` (perf feed), `pack_repository` (default `CodyTVWeber/Public-AI`). Permissions stay `contents: read`. No secrets. Row shapes: [pull-adapters](pull-adapters.md).
+Optional inputs: `roots` (comma-separated package dirs; omit to discover all), `extra_feeds_command`, `measure_command`, `pack_repository` (default `CodyTVWeber/Public-AI`). Permissions stay `contents: read`. No secrets. Row shapes: [pull-adapters](pull-adapters.md).
+
+## Roots advice
+
+| Repo | Advice |
+| --- | --- |
+| tech-learning | Omit `roots` (nested npm apps + `tools/anki` pip). |
+| WeberFamily | Prefer `roots: _System/value-scorer/placement,_System/value-scorer/tools` to skip incidental Logs package trees. |
+| NothingHiddenMinistry | Omit `roots` (composer at `.` plus `scripts/deployed-check` pip). |
+| NothingHiddenMinistryChildTheme | Omit `roots` (same shape as NothingHiddenMinistry). |
+| Private-AI | Omit `roots`, or set `tools/habitica-todos,localvoice,trail-life-recon` to pin the three package dirs. |
