@@ -82,4 +82,47 @@ SQL
 out="$(classify_main "$storage_ddl")"
 assert_eq "alter storage.objects is not low" true "$(field "$out" '.tier != "low"')"
 
+schema_from="$TMPROOT/schema-from"
+shape_repo "$schema_from"
+commit_sql "$schema_from" "001_items.sql" <<'SQL'
+CREATE TABLE items (id integer, owner uuid);
+ALTER TABLE items ENABLE ROW LEVEL SECURITY;
+CREATE POLICY items_select ON items FOR SELECT TO authenticated
+  USING (EXISTS (SELECT 1 FROM public.profile_roles WHERE profile_id = auth.uid()));
+GRANT SELECT ON items TO authenticated;
+SQL
+out="$(classify_main "$schema_from")"
+assert_eq "policy FROM public.profile_roles is low" low "$(field "$out" .tier)"
+assert_contains "policy FROM public.profile_roles why additive" "$(why_of "$out" db/migrations/001_items.sql)" "additive"
+
+policy_public="$TMPROOT/policy-public"
+shape_repo "$policy_public"
+commit_sql "$policy_public" "001_items.sql" <<'SQL'
+CREATE TABLE items (id integer);
+ALTER TABLE items ENABLE ROW LEVEL SECURITY;
+CREATE POLICY items_open ON items FOR SELECT TO public USING (owner = auth.uid());
+SQL
+out="$(classify_main "$policy_public")"
+assert_eq "policy TO public is not low" true "$(field "$out" '.tier != "low"')"
+
+grant_public="$TMPROOT/grant-public"
+shape_repo "$grant_public"
+commit_sql "$grant_public" "001_items.sql" <<'SQL'
+CREATE TABLE items (id integer);
+ALTER TABLE items ENABLE ROW LEVEL SECURITY;
+GRANT SELECT ON items TO public;
+SQL
+out="$(classify_main "$grant_public")"
+assert_eq "grant TO public is not low" true "$(field "$out" '.tier != "low"')"
+
+grant_anon="$TMPROOT/grant-anon"
+shape_repo "$grant_anon"
+commit_sql "$grant_anon" "001_items.sql" <<'SQL'
+CREATE TABLE items (id integer);
+ALTER TABLE items ENABLE ROW LEVEL SECURITY;
+GRANT SELECT ON items TO anon;
+SQL
+out="$(classify_main "$grant_anon")"
+assert_eq "grant TO anon is not low" true "$(field "$out" '.tier != "low"')"
+
 finish
