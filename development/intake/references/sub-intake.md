@@ -2,7 +2,7 @@
 
 A sub-intake reads its own input and prints one JSON object per admitted item. It appends that object to `.ai/intake/signals.jsonl`. It does not triage, rank, plan, write a tracker issue, or route. Empty stdout means nothing was admitted. Exit 0 on a clean drop. Exit 2 on bad args.
 
-One parser owns the mapping table: `scripts/lib/parse.mjs`. Thin CLIs (`intake-bugs`, `intake-ci`, `intake-logs`) call it with a source name. Failures that cannot map go to `.ai/intake/unparsed/<source>.jsonl`. `signal.mjs` builds, validates, and appends the object. `scripts/check-signal.mjs` admits one object onto the same queue.
+One parser owns the mapping table: `scripts/lib/parse.mjs` (rules in `scripts/lib/parse-rules.mjs`). Thin CLIs (`intake-bugs`, `intake-ci`, `intake-logs`, `intake-vuln`, `intake-perf`, `intake-deps`, `intake-clean-code`) call it with a source name. Failures that cannot map go to `.ai/intake/unparsed/<source>.jsonl`. `signal.mjs` builds, validates, and appends the object. `scripts/check-signal.mjs` admits one object onto the same queue.
 
 | Field | Required | Meaning |
 | --- | --- | --- |
@@ -25,11 +25,13 @@ One parser owns the mapping table: `scripts/lib/parse.mjs`. Thin CLIs (`intake-b
 | [discover](../../plan/discover/discover.md) | Confirmed `bet.md` Draft cards | `source` `discover`. One signal per card. `kind` `feature`. `tier` `parse`. Script `emit-cards.mjs` |
 | [contract-pipeline](../../contract-pipeline/README.md) | An RFP file is ready for work | `source` `rfp`. One signal per file. `kind` `feature`. `payload.greenfield` true. `tier` `parse`. Script `emit-rfp.mjs` |
 | feature-form | `title` and `desired` are set | `kind` `feature`. `payload.greenfield` true. `payload.desired` is the ask |
-| vuln | An identifier and a package are set | `title` is the identifier. `payload.actual` is the advisory. `kind` `bug` |
-| perf | A metric crosses a stated line | `payload.actual` is the metric. `payload.context` is the baseline. `kind` `bug` |
+| [intake-vuln](../intake-vuln/SKILL.md) | An identifier and a package are set | `title` is the identifier. `payload.actual` is the advisory. `payload.context` is the package. `kind` `bug`. `tier` `parse` |
+| [intake-perf](../intake-perf/SKILL.md) | A metric crosses a stated line | `payload.actual` is the metric. `payload.context` is the baseline. `kind` `bug`. `tier` `parse` |
+| [intake-deps](../intake-deps/SKILL.md) | A package and a wanted/current/actual value are set | `title` is the package. `payload.actual` is the wanted or current value. `kind` `chore`. `tier` `parse` |
+| [intake-clean-code](../intake-clean-code/SKILL.md) | A path and a finding or rule are set | `title` is the path. `payload.actual` is the finding. `kind` `debt`. `tier` `parse` |
 | replay | A session id and a failing step are set | `payload.context` is the steps. `payload.actual` is the last step. `kind` `bug` |
 
-feature-form, vuln, perf, and replay are rows in this table. They have no script.
+feature-form and replay are rows in this table. They have no script.
 
 ## Deterministic first
 

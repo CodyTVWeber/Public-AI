@@ -1,8 +1,8 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { append, queuePath, signal, sourceId } from '../../signal.mjs';
-import { parseRow, text } from './jsonl.mjs';
+import { join } from 'node:path';
+import { append, queuePath, signal } from '../../signal.mjs';
+import { parseRow } from './jsonl.mjs';
+import { ADMIT, defaultLogConfig, FLAG_CONFIG, FLAG_OUT, RULES, SKIP, UNPARSED } from './parse-rules.mjs';
 import { readInput } from './read-input.mjs';
 import { writeUnparsed } from './unparsed.mjs';
 
@@ -54,6 +54,7 @@ function admitRow(row, job) {
     writeUnparsed({ root: job.root, source: job.source, item: row });
     return null;
   }
+  if (verdict !== ADMIT) return null;
   return job.rule.fields(row, job);
 }
 
@@ -109,101 +110,5 @@ function loadConfig(path) {
   return JSON.parse(readFileSync(path, 'utf8'));
 }
 
-function defaultLogConfig() {
-  return join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'intake-logs', 'pattern.json');
-}
-
-function bugFields(row) {
-  const title = text(row.title);
-  const actual = text(row.actual);
-  return {
-    source: 'bug-form',
-    source_id: sourceId([title, actual]),
-    kind: 'bug',
-    title,
-    summary: actual,
-    greenfield: row.greenfield === true,
-    expected: text(row.expected),
-    actual,
-    desired: text(row.desired),
-    context: text(row.steps),
-    occurred_at: text(row.occurred_at),
-    tier: 'parse',
-  };
-}
-
-function ciFields(row) {
-  const title = text(row.name);
-  const actual = text(row.log_tail);
-  return {
-    source: 'ci',
-    source_id: sourceId([title, actual]),
-    kind: 'bug',
-    title,
-    summary: actual,
-    actual,
-    occurred_at: text(row.occurred_at),
-    tier: 'parse',
-  };
-}
-
-function logFields(row, job) {
-  const message = row.message;
-  const service = typeof row.service === 'string' ? row.service : '';
-  return {
-    source: 'logs',
-    source_id: sourceId([row.level, message, service]),
-    kind: 'bug',
-    title: service ? `${service}: ${message}` : message,
-    summary: message,
-    actual: message,
-    context: `level=${row.level}\nservice=${service}`,
-    raw_ref: `message~${job.config.message}`,
-    tier: 'parse',
-  };
-}
-
-function bugVerdict(row) {
-  return text(row.title) && text(row.actual) ? ADMIT : UNPARSED;
-}
-
-function ciVerdict(row) {
-  if (row.conclusion !== FAILURE) return SKIP;
-  return text(row.name) ? ADMIT : UNPARSED;
-}
-
-function logVerdict(row, job) {
-  if (row.level !== job.config.level) return SKIP;
-  if (typeof row.message !== 'string') return SKIP;
-  if (!row.message.includes(job.config.message)) return SKIP;
-  return ADMIT;
-}
-
 const EXIT_OK = 0;
 const EXIT_USAGE = 2;
-const SKIP = 'skip';
-const UNPARSED = 'unparsed';
-const ADMIT = 'admit';
-const FAILURE = 'failure';
-const FLAG_CONFIG = 'config';
-const FLAG_OUT = 'out';
-
-const RULES = {
-  'bug-form': {
-    help: 'Usage: intake-bug.mjs [--input FILE] [--root DIR] [--cursor POS]',
-    verdict: bugVerdict,
-    fields: bugFields,
-  },
-  ci: {
-    help: 'Usage: intake-ci.mjs [--input FILE] [--root DIR] [--cursor POS]',
-    verdict: ciVerdict,
-    fields: ciFields,
-  },
-  logs: {
-    help: 'Usage: intake-log.mjs [--config FILE] [--input FILE] [--out DIR] [--root DIR] [--cursor POS]',
-    flags: [FLAG_CONFIG, FLAG_OUT],
-    needsConfig: true,
-    verdict: logVerdict,
-    fields: logFields,
-  },
-};

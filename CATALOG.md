@@ -48,8 +48,12 @@ Min tier is advisory: copied from each `SKILL.md` `min-tier` (`-` when absent); 
 | `intake` | experimental | - | Admit signals (tiers push → pull → parse → AI fallback) into `.ai/intake/signals.jsonl`; triage and create live in `request` |
 | `intake-bugs` | experimental | - | Turn a bug form into an intake signal |
 | `intake-ci` | experimental | - | Turn a failed check into an intake signal |
+| `intake-clean-code` | experimental | - | Turn a clean-code finding into an intake signal |
+| `intake-deps` | experimental | - | Turn an outdated package row into an intake signal |
 | `intake-logs` | experimental | - | Turn a matching error log into an intake signal |
+| `intake-perf` | experimental | - | Turn a metric past its line into an intake signal |
 | `intake-repo-issues` | experimental | - | Turn a scheduled code-repo issue window into one digest signal per repo |
+| `intake-vuln` | experimental | - | Turn an advisory row into an intake signal |
 | `intern-train` | support | - | Train the AI like an intern in four steps |
 | `ir` | aliases | - | Implement, then review |
 | `irw` | aliases | - | Implement, review, then watch the PR |
