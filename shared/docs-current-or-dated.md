@@ -13,7 +13,7 @@ Default: **Current**. History, decisions, postmortems, meeting notes, reviews, b
 
 Code wins. Self-documentation is absolute ([ban-comments](ban-comments.md)): err toward another name, constant, function, or test.
 
-A doc is for what code cannot hold. Third-party service config is the usual case: console settings, webhook URLs, sender ids (Twilio). Point at the code that calls the service.
+A doc is for what code cannot hold. Third-party service config is the usual case: console settings, webhook URLs, sender ids (email or SMS provider). Point at the code that calls the service.
 
 ## Current docs
 

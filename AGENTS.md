@@ -28,11 +28,12 @@ Read this tree before creating, moving, or writing a file. Detail: [business-cap
 No-risk repo (`.mr-size` `risk: none`, this repo): superset of `risk: low`. Commit, push, and merge finished work without asking, per [commit-and-ship](shared/commit-and-ship.md); push after every green commit, no batching. The privacy check is the gate and runs strict (no patterns file blocks). Never bypass hooks or force-push.
 
 - Public repo: git history is permanent; deleted files stay recoverable; pushed commits may stay cached or indexed after removal. Privacy checks below run on every commit and push
+- Vendor-neutral: pack text stays free of host/BaaS/payments/messaging/analytics product names, vendor API hosts, vendor-prefixed secrets, vendor SDKs, and consumer project ids. Adapters live in consumer repos. Gate: [vendor-neutral](shared/vendor-neutral.md); `repo/check-vendor-specificity.sh` (patterns only in `repo/vendor-patterns.json`)
 
 ### Privacy backstop
 
 - Run once per clone: `repo/install-hooks.sh`; Claude `SessionStart` warns when it is missing
-- CI backstop: `.github/workflows/privacy.yml` runs `repo/check-privacy.sh --range` on every push to main and pull request; set secret `PRIVACY_PATTERNS` (one regex per line) so employer and hostname checks run there
+- CI backstop: `.github/workflows/privacy.yml` runs `repo/check-privacy.sh --range` and `repo/check-vendor-specificity.sh --all` on every push to main and pull request; set secret `PRIVACY_PATTERNS` (one regex per line) so employer and hostname checks run there
 - `repo/check-privacy.sh` fails commit on: internal hostnames/repo slugs, ticket ids, work email, account ids, version pins, stack clues (test or coverage skip flags, cloud env vars), secrets, binaries
 - Commit messages: `<type>: <desc>`; in this repo never add a tracker key (`KEY-n` shape) to a subject or body, whatever the branch or other-repo habit says; `commit-msg` blocks it
 - Employer names and hostnames: user-level `${XDG_CONFIG_HOME:-$HOME/.config}/public-ai/privacy-patterns` (`PUBLIC_AI_PRIVACY_PATTERNS` adds a file, never replaces), shared by all clones; one extended regex per line
@@ -56,11 +57,12 @@ No-risk repo (`.mr-size` `risk: none`, this repo): superset of `risk: low`. Comm
 
 ## Rules
 
-[shared/](shared/README.md) holds repo-independent rules. Apply to every change. Write to these floors on every touched line, before a check runs. Analyzer, docs lint, language check, privacy check, and git hooks fail the edit, commit, or push on a miss. Fix the code; never skip the check.
+[shared/](shared/README.md) holds repo-independent rules. Apply to every change. Write to these floors on every touched line, before a check runs. Analyzer, docs lint, language check, privacy check, vendor-specificity check, and git hooks fail the edit, commit, or push on a miss. Fix the code; never skip the check.
 
 - No comments: [ban-comments](shared/ban-comments.md)
 - No worktrees: [ban-worktrees](shared/ban-worktrees.md). Merging them drops changes; use stacked branches and PRs, and split agents to minimize conflicts
 - Docs are current or historical: [docs-current-or-dated](shared/docs-current-or-dated.md); historical ids are a date file, `doc-<n>.md`, or a `YYYY-MM-DD` folder; `docs/plans/` stays editable
+- Vendor-neutral pack: [vendor-neutral](shared/vendor-neutral.md); agent asset names: [agent-neutral-names](shared/agent-neutral-names.md)
 - Floors: [clean-code](shared/clean-code.md), [easy-to-change](shared/easy-to-change.md), [small-mrs](shared/small-mrs.md), [research-latest-main](shared/research-latest-main.md), [glossary-overloaded-terms](shared/glossary-overloaded-terms.md), [delegate-work](shared/delegate-work.md)
 - Hidden UI rollout: [dark-page](shared/dark-page.md). Hidden endpoint rollout: [dark-endpoint](shared/dark-endpoint.md)
 - `.mr-size` `repo_type` and `risk_tolerance`: [small-mrs](shared/small-mrs.md#slicing-config). Output contract: [density](shared/density.md#handoff-and-report). Raw collector handoff: [delegate-work](shared/delegate-work.md). Cloud model speed: [pick-model](shared/pick-model.md#cloud-agents). Change-risk merge gate: [merge-policy](repo/ai-risk/rules/merge-policy.md#change-risk-gate)
