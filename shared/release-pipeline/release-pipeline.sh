@@ -7,7 +7,7 @@ root="${RELEASE_PIPELINE_ROOT:-$(pwd)}"
 usage() {
   cat <<'EOF'
 Usage: release-pipeline.sh <command> [args]
-Commands: config-check
+Commands: config-check checks lint-shell lint-clean-code lint-docs db-ephemeral
 EOF
 }
 
@@ -18,5 +18,8 @@ shift || true
 case "$cmd" in
   -h|--help) usage; exit 0 ;;
   config-check) node "$here/config-check.mjs" "$root" "$@" ;;
+  checks|lint-shell|lint-clean-code|lint-docs|db-ephemeral)
+    node "$here/checks.mjs" "$root" "$cmd" "$@"
+    ;;
   *) usage >&2; exit 2 ;;
 esac
