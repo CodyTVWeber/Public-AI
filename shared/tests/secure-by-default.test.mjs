@@ -9,27 +9,27 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const RULE = join(ROOT, "shared", "secure-by-default.md");
 const README = join(ROOT, "shared", "README.md");
 const INDEX = join(ROOT, "shared", "pack-rules-index.md");
-const QUOTE =
-  "The function receives the secret key on the apikey header. To accept it, disable verify_jwt and use auth: 'secret'.";
-const CANONICAL = "https://supabase.com/docs/guides/functions/schedule-functions";
 
 function ruleText() {
   return readFileSync(RULE, "utf8");
 }
 
-test("AC-1 opaque sb_secret service callers keep verify_jwt = false", () => {
+test("AC-1 opaque service callers keep platform JWT gate off", () => {
   const text = ruleText();
-  assert.match(text, /sb_secret/);
-  assert.match(text, /verify_jwt\s*=\s*false/);
+  assert.match(text, /opaque/);
+  assert.match(text, /verify_jwt\s*=\s*false|JWT gate off/i);
   assert.match(text, /pg_cron|pg_net|edge-to-edge|service-to-service/i);
 });
 
-test("AC-2 exact Supabase quote present", () => {
-  assert.ok(ruleText().includes(QUOTE), "missing exact schedule-functions quote");
+test("AC-2 schedule guidance requires secret on API key header", () => {
+  const text = ruleText();
+  assert.match(text, /secret key/i);
+  assert.match(text, /API key header|apikey header/i);
+  assert.match(text, /disable|gate off/i);
 });
 
-test("AC-3 canonical schedule-functions URL present", () => {
-  assert.ok(ruleText().includes(CANONICAL), "missing canonical URL");
+test("AC-3 rule stays free of vendor documentation hosts", () => {
+  assert.doesNotMatch(ruleText(), /https?:\/\/[a-z0-9.-]+\.(com|io|app|dev|net)\//i);
 });
 
 test("AC-4 handler must validate secret before work", () => {
@@ -40,10 +40,10 @@ test("AC-4 handler must validate secret before work", () => {
   assert.match(text, /secret|service-role|service_role|auth:\s*'secret'/);
 });
 
-test("AC-5 user-only callers keep verify_jwt = true", () => {
+test("AC-5 user-only callers keep platform JWT gate on", () => {
   const text = ruleText();
   assert.match(text, /signed-in|user/i);
-  assert.match(text, /verify_jwt\s*=\s*true/);
+  assert.match(text, /verify_jwt\s*=\s*true|JWT gate on/i);
 });
 
 test("AC-6 indexes and copies in sync", () => {

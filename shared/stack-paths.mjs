@@ -1,0 +1,47 @@
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+
+export const STACK_PATHS_FILE = ".ai/stack-paths.json";
+
+export const DEFAULT_STACK_PATHS = {
+  migrationDirs: ["db/migrations", "db/migrate", "prisma/migrations"],
+  edgeGlobs: ["edge-functions/*", "*/edge-functions/*"],
+  migrationHistoryTable: "schema_migrations",
+  supportPathGlobs: [".github/*", ".gitlab/*"],
+  ciFiles: [["gitlab", ".gitlab-ci.yml"]],
+};
+
+export function loadStackPaths(root, rel = STACK_PATHS_FILE) {
+  const defaults = structuredClone(DEFAULT_STACK_PATHS);
+  const full = join(root, rel);
+  if (!existsSync(full)) return defaults;
+  const raw = JSON.parse(readFileSync(full, "utf8"));
+  return mergeStackPaths(defaults, raw);
+}
+
+export function mergeStackPaths(defaults, raw) {
+  return {
+    migrationDirs: listOr(defaults.migrationDirs, raw.migrationDirs),
+    edgeGlobs: listOr(defaults.edgeGlobs, raw.edgeGlobs),
+    migrationHistoryTable: stringOr(defaults.migrationHistoryTable, raw.migrationHistoryTable),
+    supportPathGlobs: listOr(defaults.supportPathGlobs, raw.supportPathGlobs),
+    ciFiles: ciFilesOr(defaults.ciFiles, raw.ciFiles),
+  };
+}
+
+function listOr(fallback, value) {
+  if (!Array.isArray(value)) return [...fallback];
+  return value.map((row) => String(row)).filter(Boolean);
+}
+
+function stringOr(fallback, value) {
+  if (typeof value !== "string" || !value.trim()) return fallback;
+  return value.trim();
+}
+
+function ciFilesOr(fallback, value) {
+  if (!Array.isArray(value)) return fallback.map((row) => [...row]);
+  return value
+    .filter((row) => Array.isArray(row) && row.length >= 2)
+    .map((row) => [String(row[0]), String(row[1])]);
+}
