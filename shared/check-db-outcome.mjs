@@ -2,13 +2,8 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { gitRoot } from "./git-root.mjs";
+import { loadStackPaths } from "./stack-paths.mjs";
 
-const MIGRATION_DIRS = [
-  "supabase/migrations",
-  "db/migrations",
-  "db/migrate",
-  "prisma/migrations",
-];
 const TEST_EXT = new Set(["js", "jsx", "ts", "tsx", "mjs", "cjs", "go", "py"]);
 const SKIP_SEGMENTS = /(^|\/)(node_modules|\.git|\.public-ai|dist|coverage)(\/|$)/;
 const BARE_MIGRATION = /^\d{8,}[_-][^*?\s/]+\.sql$/;
@@ -56,35 +51,34 @@ function listAgainstBase(root, base) {
   return [...paths];
 }
 
-function scanFile(root, rel) {
-  const full = join(root, rel);
+function scanFile(spec) {
   let hits = 0;
-  const content = readFileSync(full, "utf8");
+  const content = readFileSync(join(spec.root, spec.rel), "utf8");
   for (const lit of quotedLiterals(content)) {
-    const name = migrationNameFromLiteral(lit);
+    const name = migrationNameFromLiteral(lit, spec.migrationDirs);
     if (!name) continue;
     console.error(
-      `check-db-outcome: ${rel}: quotes migration file ${name}. Assert the database after every migration, not this file.`,
+      `check-db-outcome: ${spec.rel}: quotes migration file ${name}. Assert the database after every migration, not this file.`,
     );
     hits += 1;
   }
   return hits;
 }
 
-function migrationNameFromLiteral(lit) {
+function migrationNameFromLiteral(lit, migrationDirs) {
   const normalized = lit.replace(/\\/g, "/");
   if (normalized.includes("*") || normalized.includes("?")) return null;
   if (BARE_MIGRATION.test(normalized)) return normalized;
-  const pathHit = pathMigrationLiteral(normalized);
+  const pathHit = pathMigrationLiteral(normalized, migrationDirs);
   if (!pathHit) return null;
   return pathHit.split("/").pop() ?? pathHit;
 }
 
-function pathMigrationLiteral(lit) {
+function pathMigrationLiteral(lit, migrationDirs) {
   const normalized = lit.replace(/\\/g, "/");
   if (normalized.includes("*") || normalized.includes("?")) return null;
   if (!normalized.endsWith(".sql")) return null;
-  for (const dir of MIGRATION_DIRS) {
+  for (const dir of migrationDirs) {
     const needle = `${dir}/`;
     let from = 0;
     while (from < normalized.length) {
@@ -163,9 +157,10 @@ function isExempt(rel, patterns) {
 const { mode, base } = parseMode(process.argv.slice(2));
 const root = gitRoot() || process.exit(2);
 const exempt = loadExempt(root);
+const { migrationDirs } = loadStackPaths(root);
 let violations = 0;
 for (const rel of selectFiles({ root, mode, base })) {
   if (isExempt(rel, exempt)) continue;
-  violations += scanFile(root, rel);
+  violations += scanFile({ root, rel, migrationDirs });
 }
 process.exit(violations > 0 ? 1 : 0);
