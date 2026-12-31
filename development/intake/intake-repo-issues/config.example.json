@@ -1,0 +1,15 @@
+{
+  "schedule": "weekly",
+  "stale_days": 21,
+  "include_prs": false,
+  "labels": [],
+  "repos": [
+    {
+      "host": "github",
+      "owner": "example",
+      "repo": "app",
+      "token_env": "GITHUB_TOKEN"
+    }
+  ],
+  "hotspots": []
+}

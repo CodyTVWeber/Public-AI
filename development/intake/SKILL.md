@@ -11,7 +11,7 @@ One layer in front of `request` and align. Intakes are messy. `request` cleans t
 | Source | Path |
 |---|---|
 | Text, file, `monitor` final report, `discover` cards (a person is here) | **Triage**: [references/triage.md](references/triage.md). Dedupe, classify, rank, read-back, explicit yes, then `request`, then align |
-| Sub-intake signal (log, bug form, CI) | Signal steps below. Writes one dated issue, recreates it, routes. Does not ask a person |
+| Sub-intake signal (log, bug form, CI, repo-issues digest) | Signal steps below. Writes one dated issue, recreates it, routes. Does not ask a person |
 
 ## Signal steps
 

@@ -6,7 +6,7 @@ A sub-intake reads its own input and prints one JSON object per admitted item. I
 
 | Field | Required | Meaning |
 | --- | --- | --- |
-| `source` | yes | `logs`, `bug-form`, `feature-form`, `ci`, `vuln`, `perf`, `replay` |
+| `source` | yes | `logs`, `bug-form`, `feature-form`, `ci`, `vuln`, `perf`, `replay`, `repo-issues` |
 | `source_id` | yes | Stable id from the source |
 | `kind` | yes | `bug` or `feature` |
 | `title` | yes | One line |
@@ -26,6 +26,7 @@ A sub-intake reads its own input and prints one JSON object per admitted item. I
 | [intake-logs](../intake-logs/SKILL.md) | `level` is `error` and `message` contains the pattern | `actual` is the message. `context` is level and service. `kind` `bug` |
 | [intake-bugs](../intake-bugs/SKILL.md) | Form has `title` and `actual` | `expected`, `actual`, `desired`. `context` is `steps`. `kind` `bug` |
 | [intake-ci](../intake-ci/SKILL.md) | `conclusion` is `failure` | `title` is the check name. `actual` is `log_tail`. `kind` `bug` |
+| [intake-repo-issues](../intake-repo-issues/SKILL.md) | Scheduled window pull for a watched repo | One digest signal per repo per window. Counts, trend, themes, duplicates, stale, hotspot overlap. `kind` `bug` |
 | feature-form | `title` and `desired` are set | `kind` `feature`. `greenfield` true. `desired` is the ask |
 | vuln | An identifier and a package are set | `title` is the identifier. `actual` is the advisory. `kind` `bug` |
 | perf | A metric crosses a stated line | `actual` is the metric. `context` is the baseline. `kind` `bug` |

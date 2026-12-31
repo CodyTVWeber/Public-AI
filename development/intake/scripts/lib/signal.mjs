@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 
-export const SOURCES = ['logs', 'bug-form', 'feature-form', 'ci', 'vuln', 'perf', 'replay'];
+export const SOURCES = ['logs', 'bug-form', 'feature-form', 'ci', 'vuln', 'perf', 'replay', 'repo-issues'];
 export const KINDS = ['bug', 'feature'];
 
 const TEXT = ['occurred_at', 'raw_ref', 'expected', 'actual', 'desired', 'context'];
