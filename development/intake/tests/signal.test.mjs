@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { append, problems, queuePath, readQueue, signal, validate } from '../../signal.mjs';
+import { append, problems, queuePath, readQueue, signal, validate } from '../signal.mjs';
 
 function sample(over = {}) {
   return signal({

@@ -17,7 +17,6 @@ USAGE
 KIND="" TOPIC="" SLUG="" DATE="" ROOT="" DOCS_ROOT="" TOPIC_DIR="" ADR_DIR=""
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TEMPLATES="$here/../assets/templates"
-INTAKE_TEMPLATES="$here/../../../intake/assets/templates"
 KINDS='spec|adr|glossary|alignment|architecture|bug'
 
 slugify() {
@@ -60,9 +59,7 @@ render() {
 }
 
 template_of() {
-  if [[ "$KIND" == bug ]]; then echo "$INTAKE_TEMPLATES/bug.md"
-  else echo "$TEMPLATES/$KIND.md"
-  fi
+  echo "$TEMPLATES/$KIND.md"
 }
 
 write_new() {

@@ -40,7 +40,7 @@ Measure, classify, fix the biggest unit, re-measure, lock. Never tune a guess. T
    | Batch, debounce, cache by latency, cost, freshness | [batching](references/batching.md) |
    | Perceived wait | [perceived-wait](references/perceived-wait.md) |
 
-4. **Keep behavior identical.** Same assertions and outputs. Count assertions before and after. Test count: [tests](references/tests.md)
+4. **Coverage, then identical behavior.** [Coverage before simplify](../../shared/tests.md#coverage-before-simplify) on the files about to change. Then same assertions and outputs; count before and after. Test count: [tests](references/tests.md)
 5. **Re-measure.** Report a before/after table per unit plus total
 6. **Lock it in.** Budget rule: [tests](../../shared/tests.md#speed). Worked example: `repo/check-test-time.sh` and `repo/run-all.sh --timings`
 

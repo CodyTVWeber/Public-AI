@@ -1,10 +1,10 @@
 # Bug repro
 
-When the task is a bug (`kind` bug, triage class bug, or a fix), reproduce it and record one writeup before plan or product edits. Template: [bug.md](../development/intake/assets/templates/bug.md). Checker: `development/intake/scripts/check-bug-writeup.sh`.
+When the task is a bug (`kind` bug, triage class bug, or a fix), reproduce it and record one writeup before plan or product edits. Template: [bug.md](../development/plan/align/assets/templates/bug.md). Checker: `development/plan/align/scripts/check-bug-writeup.sh`. Align owns reproduction; intake only admits the signal.
 
 ## Writeup
 
-One owner file: the intake issue or align `bug.md`. Plans, tickets, and PRs link it; they do not paste the seven sections ([source-of-truth](source-of-truth.md)). Headings in this order:
+One owner file: align `bug.md` (or a dated intake issue until that path is removed). Plans, tickets, and PRs link it; they do not paste the seven sections ([source-of-truth](source-of-truth.md)). Headings in this order:
 
 1. Issue description
 2. Steps to reproduce
@@ -22,7 +22,7 @@ Binaries stay out of git ([privacy](../repo/PRIVACY.md); plan-folder cap in [ver
 
 | Kind | Lives | Ref in the Evidence table |
 |---|---|---|
-| Script or step list | Issue sibling `docs/intake/<stem>/repro.sh` (or `repro.md` when a script cannot); copy into the plan folder when planning | repo path |
+| Script or step list | Topic sibling `docs/align/<topic>/repro.sh` (or `repro.md` when a script cannot); copy into the plan folder when planning | repo path |
 | Screenshot, video | Tracker ticket attachment when a tracker is used; else upload (`verify-change_upload-evidence.mjs`) and inline `![alt](url)` on the PR | URL |
 | Log, trace, query excerpt | Text in Actual outcome and What to monitor; optional sibling `.txt` under the evidence size cap | path |
 

@@ -33,7 +33,7 @@ Canonical, repo-independent rules. Copy into any project's `.ai/rules/`, or boot
 | [db-outcome-tests.md](db-outcome-tests.md) | Database tests query after every migration; not one migration file quote. | `shared/check-db-outcome.sh` (git `pre-commit`, CI) |
 | [test-names.md](test-names.md) | Group tests by the thing under test; short case names that never repeat the group. | review (`review-tests`) |
 | [tests.md](tests.md) | Suite shape, branch coverage, boundary values, and speed. | review (`review-tests`); plan case words in `check-pyramid.sh` |
-| [bug-repro.md](bug-repro.md) | Bug writeup, Evidence location, read-before-fix, re-run at verify. | `development/intake/scripts/check-bug-writeup.sh`; intake, align, write-plan, implement, verify-change |
+| [bug-repro.md](bug-repro.md) | Bug writeup, Evidence location, read-before-fix, re-run at verify. | `development/plan/align/scripts/check-bug-writeup.sh`; align, write-plan, implement, verify-change |
 | [delegate-work.md](delegate-work.md) | Plan, then hand off via `implement` (spawns) or `write-plan` / `plan`. Lead does not implement inline. Low-urgency bot-to-bot notices queue until wake. | review |
 | [change-pipeline.md](change-pipeline.md) | A change runs align through deploy ([Flow](../development/chains/README.md#flow)). Repo `profile` on `.ai/verify.json` sets the default chain; shorter only when named. | agent judgment; `verify-change_resolve.sh` |
 | [intern-train.md](intern-train.md) | Four intern steps to train the AI; verify first locally and after deploy. | agent judgment; `intern-train` skill |
@@ -70,6 +70,7 @@ Canonical, repo-independent rules. Copy into any project's `.ai/rules/`, or boot
 | --- | --- |
 | [check-import-cycles.sh](check-import-cycles.sh) | Code-file import cycles (JS/TS, Kotlin, Java, Python, C#). Sync ships `shared/`. Consumers: `npx public-ai-sync check-import-cycles` or `release-pipeline import-cycles` |
 | [check-complexity.sh](check-complexity.sh) | Lines, branches, test cases, folder rollups, hotspot scores. Consumers: `npx public-ai-sync check-complexity` or `release-pipeline complexity` |
+| [check-coverage.sh](check-coverage.sh) | Target-file coverage before simplify/refactor; gap JSON + agent prompt. See [Coverage before simplify](tests.md#coverage-before-simplify) |
 | [check-architecture.sh](check-architecture.sh) | Layered feature-group graph (imports + markdown links). Consumers: `npx public-ai-sync check-architecture` or `release-pipeline architecture` |
 | [check-stability.sh](check-stability.sh) | Stable Dependencies Principle (Ca/Ce/I). Consumers: `npx public-ai-sync check-stability` or `release-pipeline stability` |
 | [check-release-age.sh](check-release-age.sh) | Lockfile package publish age vs a minimum day count. Sync ships `shared/`. Consumers: `npx public-ai-sync check-release-age` or `release-pipeline release-age` |
@@ -95,9 +96,13 @@ Scanner limits: not a full parser; skips line and block comments and string or t
 
 This pack's self-check config: [import-cycles.json](import-cycles.json) (scoped roots; excludes fixtures). A cycle under `life/morning-brief/` stays outside that scope.
 
+### Coverage before simplify
+
+`check-coverage.sh <paths...>`. Gate before simplify/refactor ([tests.md](tests.md#coverage-before-simplify)). JS/TS/MJS: `node --test --experimental-test-coverage` on colocated tests; reports line and branch %. Shell and other languages: colocated tests must exist and exercise the file. Default threshold 80 (`--threshold`, `--lines`, `--branches`, `.ai/coverage.json`). `--json` emits targets, uncovered lines/branches, test files, runner convention, and a telegraphic prompt for any agent. Exit 0 pass, 1 below threshold, 2 usage. No AI CLI inside the script.
+
 ### Complexity hotspots
 
-Flags: `--root`, `--include`, `--exclude`, `--config`, `--depth` (default 3), `--top` (default 15), `--churn` (default 200), `--strict`, `--json`. Config (default `.ai/complexity.json` when present): same list keys plus `thresholds`, `depth`, `top`, `churn`. Unknown keys fail.
+Flags: `--root`, `--include`, `--exclude`, `--config`, `--depth` (default 3), `--top` (default 15), `--churn` (default 200), `--strict`, `--json`. Config (default `.ai/complexity.json` when present): same list keys plus `thresholds`, `depth`, `top`, `churn`. Unknown keys fail. Before cutting a hotspot file: [Coverage before simplify](tests.md#coverage-before-simplify).
 
 File metrics: non-blank lines, bytes, branch tokens, optional JS/TS/sh function max branches, test-file flag, test-case counts. Folder rollups: files, source lines, test lines, branches, test cases, tests per 100 branches, largest file, max-branch file.
 

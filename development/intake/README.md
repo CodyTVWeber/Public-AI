@@ -1,6 +1,6 @@
 # Intake
 
-Ends at `.ai/intake/signals.jsonl`. Ranking and the tracker request live in [`request`](../request/README.md). Full chain: [Flow](../chains/README.md#flow).
+Ends at `.ai/intake/signals.jsonl`. Ranking and the tracker request live in [`request`](../request/README.md). Bug recreate and greenfield mocks live in [`align`](../plan/align/README.md). Full chain: [Flow](../chains/README.md#flow).
 
 | Skill | Does |
 | --- | --- |

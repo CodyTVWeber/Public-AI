@@ -122,7 +122,6 @@ assert_eq "violation shape keys" '["detail","file","line","rule"]' "$(jq -c '.vi
 d="$(case_dir)"
 printf '# Bug: x\n\n## Issue description\n\nx\n' > "$d/bug.md"
 expect_rule bug-writeup "$d"
-
 d="$(case_dir)"; printf '\n```\n[x](missing.md) [[nope]]\n```\n' >> "$d/spec.md"
 assert_eq "fenced examples ignored" "" "$(rules_for "$d")"
 

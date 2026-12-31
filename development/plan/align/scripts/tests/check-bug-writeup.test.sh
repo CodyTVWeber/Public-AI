@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -uo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-. "$here/../../../../repo/test-lib.sh"
+. "$here/../../../../../repo/test-lib.sh"
 new_tmp
 
 tool="$here/../check-bug-writeup.sh"
@@ -58,7 +58,7 @@ UI: chosen row still selected after Save. Logs: save handler errors.
 
 | Kind | Ref |
 | --- | --- |
-| script | docs/intake/2026-12-05-bug-form-save/repro.sh |
+| script | docs/align/save-drops/repro.sh |
 | screenshot | https://example.com/ticket/attach/save.png |
 
 ## Recreate
@@ -97,6 +97,22 @@ assert_contains "no evidence ref" "$(rules_of "$f" --ready)" "evidence"
 write_ready
 sed -i.bak '/Fix:/d' "$f"; rm "$f.bak"
 assert_contains "no fix" "$(rules_of "$f" --ready)" "hypothesis-fix"
+
+write_ready
+sed -i.bak 's/^possible/maybe/' "$f"; rm "$f.bak"
+assert_contains "bad recreate" "$(rules_of "$f")" "recreate"
+
+write_ready
+sed -i.bak 's/^none/open: need stack/' "$f"; rm "$f.bak"
+assert_contains "gaps block ready" "$(rules_of "$f" --ready)" "gaps"
+
+write_ready
+awk '
+  /^## Impact of the issue$/ { print "## Root-cause hypotheses"; next }
+  /^## Root-cause hypotheses$/ { print "## Impact of the issue"; next }
+  { print }
+' "$f" > "$f.out" && mv "$f.out" "$f"
+assert_contains "heading order" "$(rules_of "$f")" "missing-heading"
 
 "$tool" >/dev/null 2>&1
 assert_rc "no file" 2 $?
