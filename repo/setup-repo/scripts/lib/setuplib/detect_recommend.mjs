@@ -33,7 +33,7 @@ function ciFlag(parts) {
   if (hosted.includes(forge) && hosted.includes(ci.provider)) {
     return ["--with ci", "existing " + ci.provider + " CI: the adapter adds one separate job file, never edits existing ones"];
   }
-  if (["jenkins", "circleci", "azure"].includes(ci.provider)) {
+  if (ci.provider && ci.provider !== "none" && !hosted.includes(ci.provider)) {
     return [WITHOUT_CI, ci.provider + " has no adapter: the plan lists the commands as a manual step"];
   }
   if (!hosted.includes(forge)) return [WITHOUT_CI, "no GitLab or GitHub remote: local and Claude hooks are the guardrails"];

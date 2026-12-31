@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const script = join(dirname(fileURLToPath(import.meta.url)), '..', 'emit-change-request.mjs');
+const script = join(dirname(fileURLToPath(import.meta.url)), '..', 'change-request.mjs');
 
 test('help exits 0 and a bad flag exits 2', () => {
   assert.equal(run({ args: ['--help'] }).status, 0);
@@ -23,7 +23,7 @@ test('rejects an invalid signal', () => {
       input: `${JSON.stringify({ source: 'email', kind: 'feature', title: 'this skill should list cards' })}\n`,
     });
     assert.equal(got.status, 1);
-    assert.match(got.stderr, /source_id|emit-change-request/);
+    assert.match(got.stderr, /source_id|change-request/);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

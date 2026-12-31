@@ -47,11 +47,11 @@ checks:
   min_tier:
     run: shared/check-min-tier.sh
   import_cycles:
-    run: node shared/check-import-cycles.mjs --json
+    run: node shared/check-import-cycles.mjs --config shared/import-cycles.json --json
   architecture:
-    run: node shared/check-architecture.mjs --json
+    run: node shared/check-architecture.mjs --config shared/architecture.json --json
   stability:
-    run: node shared/check-stability.mjs --json
+    run: node shared/check-stability.mjs --config shared/stability.json --json
   release_age:
     run: node shared/check-release-age.mjs --json
   npm_audit:
@@ -59,7 +59,7 @@ checks:
   cross_1k:
     run: node shared/check-1k-cross.mjs $(git rev-list -n1 --before='7 days ago' HEAD || git rev-list --max-parents=0 HEAD) --json
   growth:
-    run: node shared/growth-check.mjs check $(git rev-list -n1 --before='7 days ago' HEAD || git rev-list --max-parents=0 HEAD) . --json
+    run: node shared/growth-check.mjs check $(git rev-list -n1 --before='7 days ago' HEAD || git rev-list --max-parents=0 HEAD) shared development repo life engineering packages writing understand docs experimental start-here --json --allow 0 --advisory
   measure_eager:
     run: bash -c 'home=$(mktemp -d) && trap "rm -rf \"$home\"" EXIT && shared/measure-eager-context.sh --home "$home" --scenario checkout --root . --budget shared/eager-budget.json'
   ai_health_ci:

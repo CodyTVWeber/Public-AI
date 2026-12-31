@@ -5,8 +5,7 @@ const CLAUDE_MD = "CLAUDE.md";
 
 const COMMENT_RULE = /\b(always|must|should|every)\b[^.\n]*\b(comments?|javadoc|docstrings?|jsdoc)\b/i;
 const POINTER_LINE = /^\s*@AGENTS\.md\s*$/;
-const CI_FILES = [["gitlab", GITLAB_CI_YML], ["jenkins", "Jenkinsfile"], ["azure", "azure-pipelines.yml"],
-  ["circleci", ".circleci/config.yml"]];
+const CI_FILES = [["gitlab", GITLAB_CI_YML], ["jenkins", "Jenkinsfile"], ["azure", "azure-pipelines.yml"]];
 const INCLUDE_ITEM = /^\s*-\s*(?:local|project|remote|template)\s*:\s*(\S+)/;
 const INCLUDE_BARE = /^\s*-\s+(\S+\.ya?ml)\s*$/;
 const POINTER_MAX_LINES = 3;

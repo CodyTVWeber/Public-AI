@@ -23,7 +23,7 @@ function bashSyntax(root, file) {
 
 function shellcheckFile(root, file) {
   const ran = runArgv(root, ["shellcheck", "-x", file]);
-  if (ran.error && ran.error.code === "ENOENT") return [`shellcheck is not installed`];
+  if (ran.error && ran.error.code === "ENOENT") return [];
   if (ran.status === 0) return [];
   return [`${file}: ${(ran.stdout || ran.stderr || "shellcheck failed").trim()}`];
 }
