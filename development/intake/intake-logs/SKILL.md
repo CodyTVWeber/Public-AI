@@ -22,4 +22,4 @@ Default pattern: [pattern.json](pattern.json) (`level` `error`, message contains
 
 `scripts/intake-log.mjs [--config FILE] [--input FILE] [--out DIR] [--root DIR]` calls the shared parser (`scripts/lib/parse.mjs`, source `logs`). No `--input` reads stdin. With `--out`, also write `signal-<source_id>.json`. Each admitted line appends `.ai/intake/signals.jsonl`.
 
-Window signatures for the fix-from-logs automation: `scripts/detect-window.mjs`. Rules: [cursor-automation](references/cursor-automation.md). Shared: [automations](../../../shared/automations.md).
+Window signatures for the fix-from-logs automation: `scripts/detect-window.mjs`. Rules: [cursor-automation](references/cursor-automation.md). Shared: [automations](../../../shared/automations.md). Pull contracts: [pull-adapters](../references/pull-adapters.md).
