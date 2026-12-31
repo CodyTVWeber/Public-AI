@@ -18,7 +18,7 @@ Findings format: [review](../review/review.md). Read-only. Never edit code.
 - Structural gaps the script cannot see: a reframe that deletes branches, layers, or helpers; ad-hoc conditionals on unrelated paths; thin wrappers or identity abstractions; casts, `any`, or optionality that obscures a boundary; feature logic in a shared path or wrong layer when a canonical helper exists; serialized independent work or non-atomic related updates when a cleaner structure is obvious ([clean-code](../../../shared/clean-code.md), [easy-to-change](../../../shared/easy-to-change.md)). Delete complexity over rearrange it. Same behavior + cleaner structure → the cleaner version
 - Depth, seam, and interface the script cannot see: load `codebase-design` when that skill is installed. One reason in two places, a 2-hop walk, a duplicated variant list: load `easy-to-change` ([easy-to-change](../../../shared/easy-to-change.md))
 - Docs: current or historical ([docs-current-or-dated](../../../shared/docs-current-or-dated.md)). A current doc whose claim contradicts the code is a finding; a current doc that reads like a changelog is a historical doc in the wrong place
-- Tracker task: one Review rN comment per [tracker-comments](../../chains/plan-implement-review/references/tracker-comments.md). No task → no comments
+- Tracker task: one Review rN comment per [tracker-comments](../../shared/references/tracker-comments.md). No task → no comments
 
 ## Not here
 

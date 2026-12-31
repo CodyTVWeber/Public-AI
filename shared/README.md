@@ -52,8 +52,8 @@ Canonical, repo-independent rules. Copy into any project's `.ai/rules/`, or boot
 | [recoverable-change.md](recoverable-change.md) | Medium and high changes, after tests pass: isolated local bubble, evidence, backup of each deployed environment, then read-only monitor. | `repo/ai-risk/scripts/check-backup-evidence.sh`; `verify-change`; `monitor` |
 | [memory-hygiene.md](memory-hygiene.md) | Cleanup kinds: memory files, AI files (bots and other AI files), short-lived rules. Occasion-end rule cleanup; periodic removal of anything irrelevant. | agent judgment |
 | [chase-root-cause.md](chase-root-cause.md) | Follow an issue to the root cause; fix what this agent can; exact human steps for the rest. | agent judgment |
-| [loop-limits.md](loop-limits.md) | Every loop has an end time; `forever` only when said twice. | `pir-args.sh`, `pir-state.sh`, `window.sh` |
-| [criteria-list.md](criteria-list.md) | Incoming criteria list: scan every source type, map each item, review cites `file:line`; large list raises PIR rounds. | `write-plan_check-criteria.sh`, `review_check-criteria.sh`, `plan-implement-review_defaults.sh` |
+| [loop-limits.md](loop-limits.md) | Every loop has an end time; `forever` only when said twice. | `chains_args.sh`, `chains_state.sh`, `window.sh` |
+| [criteria-list.md](criteria-list.md) | Incoming criteria list: scan every source type, map each item, review cites `file:line`; large list raises PIR rounds. | `write-plan_check-criteria.sh`, `review_check-criteria.sh`, `chains_defaults.sh` |
 | [strict-requirements.md](strict-requirements.md) | Numbered requirements: sidecar, one test per id before product code, verify pass/fail with `file:line`. | `verify-change_check-requirements.sh` |
 | [work-as-unto-the-lord.md](work-as-unto-the-lord.md) | Work as worship: excellence, honest reports, service, humility, diligence, kindness. No preaching in work output. | agent judgment |
 

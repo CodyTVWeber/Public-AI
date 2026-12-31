@@ -5,7 +5,7 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 new_tmp
 
 tool="$here/../write-plan_check-criteria.sh"
-defaults="$(cd "$here/../../../../chains/plan-implement-review/scripts" && pwd)/plan-implement-review_defaults.sh"
+defaults="$(cd "$here/../../../../chains/scripts" && pwd)/chains_defaults.sh"
 plan="$TMPROOT/plan.md"
 fixtures="$here/fixtures"
 header='| Id | Criterion | Change | Source |

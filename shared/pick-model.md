@@ -33,7 +33,7 @@ Effort: `low` · `medium` · `high` · `xhigh` · `max`. Always set it: Claude C
 |---|---|---|
 | `standard` | Plan, review, research synthesis, root cause. Plan → implement → review: one long-lived agent (`smart` with a stated reason) plans and reviews, resumed to keep the plan | high |
 | `smart` | Hard debugging, cross-system design, security-sensitive review | high |
-| `fast` | Implement from a clear plan; in plan → implement → review a separate agent implements and fixes, never the planner ([implementers](../development/chains/plan-implement-review/references/implementers.md)) | medium |
+| `fast` | Implement from a clear plan; in plan → implement → review a separate agent implements and fixes, never the planner ([implementers](../development/build/implement/references/implementers.md)) | medium |
 | `standard` | Implement where the plan leaves choices, or multi-file logic in unfamiliar code | medium |
 | `fast` | Mechanical edit: number bump, rename, docs, config, find/replace | low |
 | `fast` | Read-only search, exploration; external tool or MCP call | low |

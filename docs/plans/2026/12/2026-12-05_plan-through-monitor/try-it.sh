@@ -36,14 +36,14 @@ fi
 
 wait_ready() {
   local i=0
-  until [ -x "$SRC/development/chains/plan-implement-review/scripts/pir-args.sh" ]; do
+  until [ -x "$SRC/development/chains/scripts/chains_args.sh" ]; do
     i=$((i + 1))
     [ "$i" -lt 5 ] || { echo "FAIL not ready"; exit 1; }
   done
 }
 wait_ready
 
-ARGS="$SRC/development/chains/plan-implement-review/scripts/pir-args.sh"
+ARGS="$SRC/development/chains/scripts/chains_args.sh"
 FULL="plan,implement,review,verify,watch,deploy,monitor"
 WATCH="plan,implement,review,verify,watch"
 got="$( "$ARGS" "x phases=pirvwdm" | jq -r '.phases | join(",")' )"
