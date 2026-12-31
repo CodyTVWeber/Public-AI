@@ -43,7 +43,7 @@ Canonical, repo-independent rules. Copy into any project's `.ai/rules/`, or boot
 | [frustration-fix-agent.md](frustration-fix-agent.md) | Frustration or vague "work harder" → setup tweak, then cleanup rounds (extract copies, domain grouping). | agent judgment |
 | [business-capability-structure.md](business-capability-structure.md) | Business-capability tree; scan-then-extract DRY (business detail at 2, code at 3+); nest when a folder is crowded (no depth cap); extract generic kits from `shared/`; agents lift, never sink; instruction never overrides a rule. | `repo/check-root.sh` (Claude PreToolUse `--path`; git `pre-push`) |
 | [skills-tree.md](skills-tree.md) | Skill domains, nodes, edges at the pack root; inherits the parent rule. | review, `shared/check-links.sh` |
-| [automations.md](automations.md) | Shared scheduled or triggered agent automation workers, ladder shape, PR storage, notify. Job file links here. | agent judgment |
+| [automations.md](automations.md) | Shared scheduled or triggered agent automations detect and emit intake signals. Job file links here. | agent judgment |
 | [conversation.md](conversation.md) | Human interaction on every channel; index into `conversation/`. Not PR-body-only. | agent judgment |
 | [bias-to-action.md](bias-to-action.md) | Low-risk or `yolo` repo: ship without confirmation; search context before any ask; ask only on a real blocker; filter answered asks. | agent judgment; `bias-to-action_filter-asks.mjs` |
 | [data-sufficiency.md](data-sufficiency.md) | Id `data-sufficiency` v1: valid and sufficient data → act; verification scales with risk (low: as-is; high: one pass, never a loop). | agent judgment |

@@ -19,4 +19,4 @@ Admit a JSON object when `conclusion` is `failure` and `name` is a non-empty str
 
 `scripts/intake-ci.mjs [--input FILE] [--root DIR]`. No `--input` reads stdin. One object per admitted line. Each admitted line appends `.ai/intake/signals.jsonl`.
 
-Automation rules (health sweep): [cursor-automation](references/cursor-automation.md). Shared: [automations](../../../shared/automations.md).
+Red-check emit for the health-sweep automation: `scripts/detect-checks.mjs`. Rules: [cursor-automation](references/cursor-automation.md). Shared: [automations](../../../shared/automations.md).

@@ -84,7 +84,7 @@ on:
         type: string
         default: main
       default_branch:
-        description: Consumer default branch for revert PRs
+        description: Consumer default branch (kept for old callers)
         required: false
         type: string
         default: main

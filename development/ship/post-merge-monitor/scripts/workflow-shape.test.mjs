@@ -14,7 +14,7 @@ const EXPECTED_SCRIPT_FILES = new Set([
   "githubActions.mjs",
   "healthCompare.mjs",
   "healthSample.mjs",
-  "openRevert.mjs",
+  "emit-failure.mjs",
   "report.mjs",
   "revertDecision.mjs",
   "run.mjs",

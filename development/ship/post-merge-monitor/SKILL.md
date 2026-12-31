@@ -1,6 +1,6 @@
 ---
 name: post-merge-monitor
-description: Wire or run the reusable post-merge deploy, smoke, and optional health Actions workflow after a merge to the default branch. Use when adding post-merge monitor to a consumer, when a chain reaches deploy/monitor, or when asked about monitor-revert.
+description: Wire or run the reusable post-merge deploy, smoke, and optional health Actions workflow after a merge to the default branch. Use when adding post-merge monitor to a consumer, or when a chain reaches deploy/monitor.
 argument-hint: "[consumer=] [pack_ref=main]"
 ---
 
@@ -36,7 +36,7 @@ Boundary: [Flow](../../chains/README.md#flow). This skill covers **deploy** → 
 2. **Smoke** — GET configured routes on the deploy URL (or `production_app_url`); require HTTP 200, HTML shell markers, no error-page markers.
 3. **Health** — run `HEALTH_SAMPLE_COMMAND` twice with `WINDOW_START_MS` / `WINDOW_END_MS` (and ISO twins) for baseline (before merge) and sample (after deploy + delay). Stdout JSON: `{"errorCount":N,"windowMs":N,"signatures":[{"signature":"…","count":N}]}`. Fail on new signatures or rate over multiplier with min count. Skip when the command is empty or `skip_health`.
 4. **Report** — `$GITHUB_STEP_SUMMARY` table; comment the merged PR.
-5. **Revert** — on failure, open a PR labeled `monitor-revert` and ping `monitor_ping_login`. Never auto-merge. Consumers exclude that label via `isMonitorRevertBlocked`.
+5. **Signal** — on failure, append one monitor signal to `.ai/intake/signals.jsonl` through `development/intake/signal.mjs` and ping `monitor_ping_login` on the merged PR comment. Full chain starts at `request`.
 
 ## Rules
 
