@@ -1,13 +1,12 @@
-import { existsSync } from "node:fs";
-import { join } from "node:path";
 import { gitFiles } from "./ai-health_fs.mjs";
 import { fetchAllIssues } from "./ai-health_issues_fetch.mjs";
 import { analyzeIssues, buildAreaCatalog } from "./ai-health_issues_analyze.mjs";
+import { complexityReport } from "./ai-health_sweep_complexity.mjs";
+import { mdTable, NONE } from "./ai-health_md-table.mjs";
 
 export const TOP_AREAS = 10;
 export const TOP_STALE = 15;
 export const TOP_DUPES = 10;
-const NONE = "_none_";
 
 export async function issuesReport(opts = {}) {
   const fetched = opts.issues
@@ -49,7 +48,7 @@ export function slimIssues(issues) {
 export async function loadHotspotFolders(root) {
   if (!root) return [];
   try {
-    return await hotspotFoldersFromComplexity(root);
+    return complexityReport(root).folder_paths || [];
   } catch {
     return [];
   }
@@ -97,27 +96,6 @@ function skippedReport(reason) {
   };
 }
 
-async function hotspotFoldersFromComplexity(root) {
-  const configPath = complexityConfigPath(root);
-  if (!configPath) return [];
-  const { analyzeRepo } = await import("../../shared/check-complexity_report.mjs");
-  const { loadConfig } = await import("../../shared/check-complexity_config.mjs");
-  const config = loadConfig(root, { config: configPath, churn: 0 });
-  const report = analyzeRepo(root, config, { churnMap: new Map() });
-  return folderPaths(report);
-}
-
-function complexityConfigPath(root) {
-  const pack = join(root, "shared", "complexity.json");
-  if (existsSync(pack)) return pack;
-  const local = join(root, ".ai", "complexity.json");
-  return existsSync(local) ? local : "";
-}
-
-function folderPaths(report) {
-  return (report.hotspots?.folders || []).map((row) => row.path).filter(Boolean);
-}
-
 function hotspotOverlap(areas, hotspots) {
   const set = new Set((hotspots || []).map((path) => String(path)));
   if (!set.size) return [];
@@ -148,49 +126,43 @@ function countsLine(report) {
 }
 
 function areasTable(rows) {
-  const top = rows.slice(0, TOP_AREAS);
-  if (!top.length) return NONE;
-  return mdTable(
-    ["area", "kind", "count", "issues"],
-    top.map((row) => [row.name, row.kind, row.count, (row.issues || []).join(", ")]),
-  );
+  return mdTable({
+    headers: ["area", "kind", "count", "issues"],
+    rows: rows.slice(0, TOP_AREAS).map((row) => [
+      row.name, row.kind, row.count, (row.issues || []).join(", "),
+    ]),
+    right: ["count"],
+    empty: NONE,
+  });
 }
 
 function staleTable(rows) {
-  const top = rows.slice(0, TOP_STALE);
-  if (!top.length) return NONE;
-  return mdTable(
-    ["#", "days", "title"],
-    top.map((row) => [row.number, row.days, esc(row.title)]),
-  );
+  return mdTable({
+    headers: ["#", "days", "title"],
+    rows: rows.slice(0, TOP_STALE).map((row) => [row.number, row.days, esc(row.title)]),
+    right: ["#", "days"],
+    empty: NONE,
+  });
 }
 
 function dupesTable(rows) {
-  const top = rows.slice(0, TOP_DUPES);
-  if (!top.length) return NONE;
-  return mdTable(
-    ["numbers", "score", "titles"],
-    top.map((row) => [row.numbers.join(", "), row.score, esc((row.titles || []).join(" / "))]),
-  );
+  return mdTable({
+    headers: ["numbers", "score", "titles"],
+    rows: rows.slice(0, TOP_DUPES).map((row) => [
+      row.numbers.join(", "), row.score, esc((row.titles || []).join(" / ")),
+    ]),
+    right: ["score"],
+    empty: NONE,
+  });
 }
 
 function overlapTable(rows) {
-  if (!rows.length) return NONE;
-  return mdTable(
-    ["folder", "issues", "count"],
-    rows.map((row) => [row.folder, (row.issues || []).join(", "), row.issue_count]),
-  );
-}
-
-function mdTable(headers, rows) {
-  const head = `| ${headers.join(" | ")} |`;
-  const sep = `| ${headers.map((name) => (isNumericHeader(name) ? "---:" : "---")).join(" | ")} |`;
-  const body = rows.map((cols) => `| ${cols.join(" | ")} |`);
-  return [head, sep, ...body].join("\n");
-}
-
-function isNumericHeader(name) {
-  return name === "#" || name === "days" || name === "count" || name === "score";
+  return mdTable({
+    headers: ["folder", "issues", "count"],
+    rows: rows.map((row) => [row.folder, (row.issues || []).join(", "), row.issue_count]),
+    right: ["count"],
+    empty: NONE,
+  });
 }
 
 function esc(text) {

@@ -72,8 +72,7 @@ function main(argv, deps = {}) {
   const churnMap = collectChurn(names, config.churn, (args) => gitRun(repoRoot, args));
   const report = analyzeRepo(repoRoot, config, { churnMap });
   publish(report, args);
-  if (args.strict && report.exceeded.length) process.exit(EXIT_THRESHOLDS);
-  process.exit(EXIT_OK);
+  process.exitCode = args.strict && report.exceeded.length ? EXIT_THRESHOLDS : EXIT_OK;
 }
 
 function publish(report, args) {

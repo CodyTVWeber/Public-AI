@@ -1,6 +1,12 @@
 import { signal, sourceId } from "../../development/intake/signal.mjs";
 import { sizeBodyParts, slimSize } from "./ai-health_sweep_size.mjs";
 import { issuesBodyParts, slimIssues } from "./ai-health_issues.mjs";
+import {
+  cleanupOpen,
+  complexityBodyParts,
+  complexityPayload,
+} from "./ai-health_sweep_complexity.mjs";
+import { mdTable } from "./ai-health_md-table.mjs";
 
 export const ISSUE_TITLE = "repo-health: weekly sweep";
 export const ISSUE_LABEL = "repo-health";
@@ -9,7 +15,9 @@ export const INTAKE_LINE =
 
 export function decideIssueAction(job) {
   const open = job.openIssue || null;
-  const red = job.checks.some(isRedOrWarn) || scrutinizeOpen(job.size);
+  const red = job.checks.some(isRedOrWarn)
+    || scrutinizeOpen(job.size)
+    || cleanupOpen(job.complexity);
   const fps = fingerprintSet(job.checks);
   const priorFps = priorFingerprints(job.priorBody || "");
   if (!red) return redClearAction(open, fps);
@@ -54,17 +62,20 @@ export function priorFingerprints(body) {
 }
 
 export function summaryTable(checks) {
-  const head = "| check | exit | fail | warn | duration_ms |";
-  const sep = "| --- | ---: | ---: | ---: | ---: |";
-  const rows = checks.map((row) =>
-    `| ${row.name} | ${row.exit} | ${row.fail_count} | ${row.warn_count} | ${row.duration} |`);
-  return [head, sep, ...rows].join("\n");
+  return mdTable({
+    headers: ["check", "exit", "fail", "warn", "duration_ms"],
+    rows: (checks || []).map((row) => [
+      row.name, row.exit, row.fail_count, row.warn_count, row.duration,
+    ]),
+    right: ["exit", "fail", "warn", "duration_ms"],
+  });
 }
 
 function bodyParts(report, base) {
   return [
     `# ${ISSUE_TITLE}`, "", INTAKE_LINE, "",
     ...sizeBodyParts(report.size, base.size || base), "",
+    ...complexityBodyParts(report.complexity), "",
     ...issuesBodyParts(report.issues), "",
     ...checkSections(report, base), "",
     priorBlock(report), "",
@@ -141,6 +152,7 @@ function priorBlock(report) {
     checks: (report.checks || []).map(slimCheck),
     sprawl: report.sprawl || {},
     size: slimSize(report.size),
+    complexity: complexityPayload(report.complexity),
     issues: slimIssues(report.issues),
   };
   return ["<!-- repo-health-json", JSON.stringify(slim), "-->"].join("\n");
@@ -148,20 +160,19 @@ function priorBlock(report) {
 
 function slimCheck(row) {
   return {
-    name: row.name,
-    exit: row.exit,
-    fail_count: row.fail_count,
-    warn_count: row.warn_count,
-    duration: row.duration,
+    name: row.name, exit: row.exit, fail_count: row.fail_count,
+    warn_count: row.warn_count, duration: row.duration,
   };
 }
 
 function deltaTable(rows) {
-  const head = "| check | exit Δ | fail Δ | warn Δ |";
-  const sep = "| --- | ---: | ---: | ---: |";
-  const body = rows.map((row) =>
-    `| ${row.name} | ${fmtDelta(row.exit)} | ${fmtDelta(row.fail_count)} | ${fmtDelta(row.warn_count)} |`);
-  return [head, sep, ...body].join("\n");
+  return mdTable({
+    headers: ["check", "exit Δ", "fail Δ", "warn Δ"],
+    rows: (rows || []).map((row) => [
+      row.name, fmtDelta(row.exit), fmtDelta(row.fail_count), fmtDelta(row.warn_count),
+    ]),
+    right: ["exit Δ", "fail Δ", "warn Δ"],
+  });
 }
 
 function fmtDelta(cell) {

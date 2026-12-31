@@ -15,8 +15,14 @@ import {
   summaryTable,
 } from "./ai-health_sweep_issue.mjs";
 import { applyIssueAction, findOpenSweepIssue } from "./ai-health_sweep_post.mjs";
+import {
+  complexityReport,
+  complexityPayload,
+  OFFENDER_MAX,
+} from "./ai-health_sweep_complexity.mjs";
 
 export const REPORT_FILE = "repo-health.json";
+export const COMPLEXITY_CHECK = "complexity";
 const OUTPUT_MAX_BYTES = 32 * 1024 * 1024;
 
 export async function runSweep(args) {
@@ -26,7 +32,11 @@ export async function runSweep(args) {
   const prior = parsePrior(report.priorBody || "");
   const body = renderIssueBody(report, prior);
   const decision = decideIssueAction({
-    checks, size: report.size, openIssue: report.openIssue, priorBody: report.priorBody || "",
+    checks: report.checks,
+    size: report.size,
+    complexity: report.complexity,
+    openIssue: report.openIssue,
+    priorBody: report.priorBody || "",
   });
   const posted = applyIssueAction({
     root: args.root, dryRun: args.dryRun, decision, body, openIssue: report.openIssue,
@@ -37,26 +47,44 @@ export async function runSweep(args) {
 async function buildReport(args, checks) {
   const openIssue = args.dryRun ? null : findOpenSweepIssue({ root: args.root });
   const depth = Number(args.depth || DEFAULT_DEPTH);
+  const complexity = args.complexity || await complexityReport(args.root);
   return {
     mode: "sweep",
     dryRun: Boolean(args.dryRun),
-    checks,
+    checks: withComplexityOffenders(checks, complexity),
     sprawl: sprawlReport(args.root),
     size: sizeReport(args.root, { depth }),
-    issues: await issuesForSweep(args),
+    complexity,
+    issues: await issuesForSweep(args, complexity),
     openIssue,
     priorBody: openIssue?.body || "",
   };
 }
 
-function issuesForSweep(args) {
+function issuesForSweep(args, complexity) {
   return issuesReport({
     root: args.root,
     fetchIssues: args.fetchIssues,
     issues: args.issues,
-    hotspotFolders: args.hotspotFolders,
+    hotspotFolders: args.hotspotFolders || complexity?.folder_paths,
     now: args.now,
   });
+}
+
+function withComplexityOffenders(checks, complexity) {
+  const paths = hotspotPaths(complexity).slice(0, OFFENDER_MAX);
+  if (!paths.length) return checks;
+  return checks.map((row) => patchOffenders(row, paths));
+}
+
+function hotspotPaths(complexity) {
+  const files = complexity?.hotspots?.files || [];
+  return files.map((row) => row.path).filter(Boolean);
+}
+
+function patchOffenders(row, paths) {
+  if (row.name !== COMPLEXITY_CHECK) return row;
+  return { ...row, top_offenders: paths };
 }
 
 function packResult(job) {
@@ -100,6 +128,7 @@ function writeReport(root, report) {
     checks: report.checks,
     sprawl: report.sprawl,
     size: report.size,
+    complexity: complexityPayload(report.complexity),
     issues: slimIssues(report.issues),
   };
   writeFileSync(path, `${JSON.stringify(payload, null, 2)}\n`);

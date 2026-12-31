@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { summarizeOutput } from "../ai-health_sweep_parse.mjs";
 import {
   decideIssueAction,
@@ -109,6 +110,14 @@ test("loadSweepChecks reads automation.yml sweep_checks", () => {
   assert.ok(names.includes("suite"));
   assert.ok(names.includes("quality_all"));
   assert.ok(names.includes("import_cycles"));
+  assert.ok(names.includes("complexity"));
   assert.ok(names.includes("ai_health_ci"));
   assert.equal(checks.every((row) => row.run.length > 0), true);
+});
+
+test("sweep_checks names match pinned fixture", () => {
+  const pinned = JSON.parse(readFileSync(new URL("./fixtures/sweep_checks.json", import.meta.url), "utf8"));
+  const names = loadSweepChecks(gitRoot()).map((row) => row.name);
+  assert.deepEqual(names, pinned.names);
+  assert.equal(names.includes("complexity"), true);
 });

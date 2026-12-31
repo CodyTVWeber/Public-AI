@@ -1,0 +1,30 @@
+{
+  "names": [
+    "suite",
+    "quality_all",
+    "lint_docs_all",
+    "privacy_strict",
+    "copies",
+    "root",
+    "languages_all",
+    "links",
+    "catalog",
+    "install_skills",
+    "slash_only",
+    "model_tiers",
+    "db_outcome_all",
+    "default_deny_all",
+    "min_tier",
+    "import_cycles",
+    "architecture",
+    "stability",
+    "complexity",
+    "release_age",
+    "npm_audit",
+    "cross_1k",
+    "growth",
+    "measure_eager",
+    "ai_health_ci",
+    "ai_health_report"
+  ]
+}
