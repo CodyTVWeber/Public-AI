@@ -73,7 +73,7 @@ function issueFields(parts) {
 
 function issueNumber(raw) {
   const value = raw.number ?? raw.iid;
-  if (typeof value === "number" && Number.isFinite(value) && value > 0) return value;
+  if (typeof value === "number" && value > 0) return value;
   if (typeof value === TYPE_STRING && /^\d+$/.test(value)) return Number(value);
   return 0;
 }
@@ -100,9 +100,8 @@ function labelName(item) {
 
 function authorType(raw) {
   const user = raw.user || raw.author || {};
-  if (user.type === "Bot" || user.bot === true) return "bot";
   const login = text(user.login || user.username);
-  if (BOT_LOGIN.test(login)) return "bot";
+  if (user.type === "Bot" || user.bot === true || BOT_LOGIN.test(login)) return "bot";
   return "human";
 }
 
