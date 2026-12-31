@@ -22,7 +22,7 @@ Non-goals: hosted forge CI cron for private repos; inbound ports; edits to a co-
 
 Checklist item: `id`, `check` (`tracker` \| `vuln` \| `logs` \| `feeds`), `tag` (`hourly` \| `daily@HH` \| `weekly@<day>` \| `monthly@<day>`). Overrides: `level`, caps, adapter commands, `ledger_retain_days` (default 30), `stale_hours` per level (default 4). Missing checklist → skip repo.
 
-Last-run JSON per repo: `items.<id>.last_run`. Global: cap counters plus `kill`. Levels: `active` uses tags as written; `maintenance` treats `hourly` as `daily@00`; `quiet` runs only weekly and monthly tags. Daily caps (UTC) global and per repo: PRs opened and agent spend. Kill file or `FACTORY_KILL=1` → report and exit.
+Last-run JSON per repo: `items.<id>.last_run`. Global: cap counters plus `kill`. Levels: `active` uses tags as written; `maintenance` treats `hourly` as `daily@04`; `quiet` runs only weekly and monthly tags. Timezone: `America/Chicago`. `daily@04` means 04:00 in that zone. Daily caps: per repo 3 PRs and 6 agent runs; global 5 PRs and 10 agent runs. Kill file or `FACTORY_KILL=1` → report and exit. An admitted signal is the go-ahead to start an agent. Merge gates stay unchanged.
 
 ## Checks and admit
 
@@ -144,7 +144,7 @@ Verify before: listen sockets, compose projects, containers, reverse-proxy confi
 ## Rollout
 
 1. Isolated install. `FACTORY_MODE=report` for one day. No agents, no PRs.
-2. Review the report. One repo live with low caps.
+2. Review the report. First opted-in consumer repo goes live with the caps above.
 3. Add repos only after isolation snapshots still match.
 
 ## Path to full auto-merge
@@ -191,12 +191,7 @@ Factory hook: a PROD monitor failure, an auto-revert, or a recurring previous-fi
 
 ## Open questions
 
-- Numeric global and per-repo PR and spend caps
-- Confirm `maintenance` / `quiet` multipliers and per-level `stale_hours`
-- Confirm `ledger_retain_days` and summary cap (proposal: 30 days, 4096 rows or 512 KiB)
 - Tracker adapter env keys; escalate as report file vs tracker task
-- Timezone for `daily@HH` (proposal: UTC)
-- Unattended spawn vs interactive request yes (proposal: admitted signal is the request)
 - How deploy is observed (`deployed_at` writer: monitor stamp vs forge deployment)
 - Follow-up API when the platform cannot message an in-flight agent
 - Who writes ledger `clear` after escalate
