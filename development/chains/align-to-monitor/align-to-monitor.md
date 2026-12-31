@@ -9,6 +9,8 @@ disable-model-invocation: true
 
 Intended flow: align, then plan, then implement, then review, then verify, then watch, then deploy, then monitor. Any subset or order of these skills is valid. A named shorter chain runs instead. Follow each skill; this chain adds no steps.
 
+Factory after merge: intake → align → implement → review → merge → deploy → monitor. Standing CI for deploy/monitor: [`post-merge-monitor`](../../ship/post-merge-monitor/SKILL.md).
+
 - [align](../../plan/align/SKILL.md)
 - [plan](../../plan/plan/SKILL.md)
 - [implement](../../build/implement/SKILL.md)
@@ -17,3 +19,4 @@ Intended flow: align, then plan, then implement, then review, then verify, then 
 - [watch](../../ship/watch/SKILL.md)
 - [deploy](../../ship/deploy/SKILL.md)
 - [monitor](../../ship/monitor/SKILL.md)
+- [post-merge-monitor](../../ship/post-merge-monitor/SKILL.md)

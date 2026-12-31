@@ -1,0 +1,190 @@
+name: post-merge-monitor
+
+on:
+  workflow_call:
+    inputs:
+      sha:
+        description: Commit SHA to monitor
+        required: false
+        type: string
+        default: ""
+      production_app_url:
+        description: Production site URL
+        required: false
+        type: string
+        default: ""
+      netlify_site_name:
+        description: Netlify site name (used when site id secret is unset)
+        required: false
+        type: string
+        default: ""
+      supabase_project_ref:
+        description: Supabase project ref for read-only PROD log health
+        required: false
+        type: string
+        default: ""
+      smoke_routes:
+        description: Comma-separated paths or JSON array of {id,path}
+        required: false
+        type: string
+        default: "/"
+      html_shell_markers:
+        description: Pipe-separated substrings required in smoke HTML
+        required: false
+        type: string
+        default: 'id="root"'
+      error_page_markers:
+        description: Pipe-separated error-page substrings
+        required: false
+        type: string
+        default: "Page not found|Internal Server Error|Application Error"
+      monitor_ping_login:
+        description: GitHub login to ping on failure (no @)
+        required: false
+        type: string
+        default: ""
+      health_delay_minutes:
+        description: Minutes to wait after deploy before PROD log sample
+        required: false
+        type: string
+        default: "20"
+      deploy_wait_minutes:
+        description: Minutes to wait for Netlify production deploy
+        required: false
+        type: string
+        default: "15"
+      error_rate_multiplier:
+        description: Fail when sample error rate exceeds this times baseline
+        required: false
+        type: string
+        default: "2"
+      min_error_count:
+        description: Minimum sample error count before rate regression fails
+        required: false
+        type: string
+        default: "5"
+      skip_deploy:
+        description: Skip Netlify deploy wait
+        required: false
+        type: boolean
+        default: false
+      skip_smoke:
+        description: Skip HTTP smoke checks
+        required: false
+        type: boolean
+        default: false
+      skip_health:
+        description: Skip Supabase PROD health
+        required: false
+        type: boolean
+        default: false
+      pack_repository:
+        description: Public-AI repository that holds the monitor scripts
+        required: false
+        type: string
+        default: CodyTVWeber/Public-AI
+      pack_ref:
+        description: Git ref of Public-AI to checkout for scripts
+        required: false
+        type: string
+        default: main
+      default_branch:
+        description: Consumer default branch for revert PRs
+        required: false
+        type: string
+        default: main
+    secrets:
+      NETLIFY_AUTH_TOKEN:
+        required: false
+      NETLIFY_SITE_ID:
+        required: false
+      SUPABASE_ACCESS_TOKEN:
+        required: false
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: Commit SHA to monitor (defaults to the dispatch commit)
+        required: false
+        type: string
+      health_delay_minutes:
+        description: Minutes to wait after deploy before PROD log sample
+        required: false
+        type: string
+        default: "20"
+
+concurrency:
+  group: post-merge-monitor-${{ inputs.sha || github.event.inputs.sha || github.sha }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: read
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - name: Checkout consumer
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Checkout Public-AI pack
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.pack_repository || 'CodyTVWeber/Public-AI' }}
+          ref: ${{ inputs.pack_ref || 'main' }}
+          path: .public-ai-pack
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Resolve SHA and timing
+        id: meta
+        env:
+          INPUT_SHA: ${{ inputs.sha || github.event.inputs.sha }}
+          INPUT_DELAY: ${{ inputs.health_delay_minutes || github.event.inputs.health_delay_minutes }}
+          INPUT_DEPLOY_WAIT: ${{ inputs.deploy_wait_minutes }}
+          EVENT_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          SHA="${INPUT_SHA:-$EVENT_SHA}"
+          DELAY_MIN="${INPUT_DELAY:-20}"
+          DEPLOY_MIN="${INPUT_DEPLOY_WAIT:-15}"
+          DELAY_MS=$((DELAY_MIN * 60 * 1000))
+          DEPLOY_MS=$((DEPLOY_MIN * 60 * 1000))
+          MERGE_AT_MS="$(git show -s --format=%ct "$SHA")000"
+          echo "sha=${SHA}" >> "$GITHUB_OUTPUT"
+          echo "health_delay_ms=${DELAY_MS}" >> "$GITHUB_OUTPUT"
+          echo "deploy_wait_ms=${DEPLOY_MS}" >> "$GITHUB_OUTPUT"
+          echo "merge_at_ms=${MERGE_AT_MS}" >> "$GITHUB_OUTPUT"
+
+      - name: Run post-merge monitor
+        env:
+          MONITOR_SHA: ${{ steps.meta.outputs.sha }}
+          MERGE_AT_MS: ${{ steps.meta.outputs.merge_at_ms }}
+          HEALTH_SAMPLE_DELAY_MS: ${{ steps.meta.outputs.health_delay_ms }}
+          DEPLOY_WAIT_MS: ${{ steps.meta.outputs.deploy_wait_ms }}
+          PRODUCTION_APP_URL: ${{ inputs.production_app_url }}
+          NETLIFY_SITE_NAME: ${{ inputs.netlify_site_name }}
+          SUPABASE_PROJECT_REF: ${{ inputs.supabase_project_ref }}
+          SMOKE_ROUTES: ${{ inputs.smoke_routes || '/' }}
+          HTML_SHELL_MARKERS: ${{ inputs.html_shell_markers || 'id="root"' }}
+          ERROR_PAGE_MARKERS: ${{ inputs.error_page_markers || 'Page not found|Internal Server Error|Application Error' }}
+          MONITOR_PING_LOGIN: ${{ inputs.monitor_ping_login }}
+          ERROR_RATE_MULTIPLIER: ${{ inputs.error_rate_multiplier || '2' }}
+          MIN_ERROR_COUNT: ${{ inputs.min_error_count || '5' }}
+          SKIP_DEPLOY: ${{ inputs.skip_deploy }}
+          SKIP_SMOKE: ${{ inputs.skip_smoke }}
+          SKIP_HEALTH: ${{ inputs.skip_health }}
+          DEFAULT_BRANCH: ${{ inputs.default_branch || 'main' }}
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: node .public-ai-pack/development/ship/post-merge-monitor/scripts/run.mjs
