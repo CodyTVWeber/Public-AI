@@ -55,6 +55,10 @@ Promote and deploy stay plan-only until `--execute`.
 
 A record is a `key=value` file in the approvals folder plus the written approval document. `approval-check` validates required fields, role, optional `approver_names`, denied patterns, UTC window, document hash, and commit coverage. An approval covers a later commit only when every changed file matches `gate.covered_paths`.
 
+## Gate
+
+`gate` reads the committed bypass flag file only. Environment and CI variables with the same name are ignored. The command always exits 0 and writes `decision` and `reason`. A gated run ends cleanly. `bypass-audit` fails when a CI or repository variable with the flag name exists.
+
 ## CLI
 
 ```sh
