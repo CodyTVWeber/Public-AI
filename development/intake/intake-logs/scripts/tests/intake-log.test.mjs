@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readdirSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -28,8 +28,11 @@ test('admitted error line prints a signal and writes a file', () => {
   const row = JSON.parse(got.stdout.trim());
   assert.equal(row.source, 'logs');
   assert.equal(row.kind, 'bug');
+  assert.equal(row.tier, 'parse');
   assert.equal(row.title, 'api: unhandled boom');
   assert.equal(row.payload.actual, 'unhandled boom');
+  assert.equal(row.payload.context, 'level=error\nservice=api');
+  assert.equal(row.refs[0], 'message~unhandled');
   assert.match(row.payload.source_id, /^[a-f0-9]{64}$/);
   const checked = spawnSync(process.execPath, [check, '--root', outDir], { encoding: 'utf8', input: got.stdout });
   rmSync(outDir, { recursive: true });
@@ -57,6 +60,8 @@ test('error without pattern yields empty stdout', () => {
 test('help exits 0 and bad flag exits 2', () => {
   assert.equal(run(['--help']).status, 0);
   assert.equal(run(['--nope']).status, 2);
+  assert.equal(run(['--input']).status, 2);
+  assert.equal(run(['--cursor']).status, 2);
 });
 
 test('an error with no service uses the message as the title', () => {
@@ -77,6 +82,33 @@ test('the default pattern admits a matching error line', () => {
       encoding: 'utf8',
       input: '{"level":"error","message":"unhandled boom","service":"api"}\n',
     });
+    assert.equal(got.status, 0);
+    assert.equal(JSON.parse(got.stdout.trim()).title, 'api: unhandled boom');
+  } finally {
+    rmSync(root, { recursive: true });
+  }
+});
+
+test('a bad json line goes to unparsed', () => {
+  const root = mkdtempSync(join(tmpdir(), 'intake-'));
+  try {
+    const got = run(['--root', root, '--cursor', 't1'], 'not-json\n');
+    assert.equal(got.status, 0);
+    assert.equal(got.stdout, '');
+    const path = join(root, '.ai/intake/unparsed/logs.jsonl');
+    assert.equal(existsSync(path), true);
+    assert.equal(readFileSync(path, 'utf8').trim(), 'not-json');
+  } finally {
+    rmSync(root, { recursive: true });
+  }
+});
+
+test('reads an input file', () => {
+  const root = mkdtempSync(join(tmpdir(), 'intake-'));
+  try {
+    const path = join(root, 'rows.jsonl');
+    writeFileSync(path, '{"level":"error","message":"unhandled boom","service":"api"}\n');
+    const got = run(['--root', root, '--input', path]);
     assert.equal(got.status, 0);
     assert.equal(JSON.parse(got.stdout.trim()).title, 'api: unhandled boom');
   } finally {
