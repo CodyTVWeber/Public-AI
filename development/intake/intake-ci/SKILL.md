@@ -17,6 +17,6 @@ Admit a JSON object when `conclusion` is `failure` and `name` is a non-empty str
 
 `source` is `ci`. `kind` is `bug`. `tier` is `parse`. `payload.source_id` is the sha256 of the name and the log tail. `payload.greenfield` is false.
 
-`scripts/intake-ci.mjs [--input FILE] [--root DIR]`. No `--input` reads stdin. One object per admitted line. Each admitted line appends `.ai/intake/signals.jsonl`.
+`scripts/intake-ci.mjs [--input FILE] [--root DIR]` calls the shared parser (`scripts/lib/parse.mjs`, source `ci`). No `--input` reads stdin. One object per admitted line. Each admitted line appends `.ai/intake/signals.jsonl`.
 
 Automation rules (health sweep): [cursor-automation](references/cursor-automation.md). Shared: [automations](../../../shared/automations.md).

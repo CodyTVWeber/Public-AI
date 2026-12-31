@@ -35,6 +35,10 @@ Every actionable event carries, when known:
 
 No new access or authority; follow platform connection, approval, safety rules.
 
+## Factory signal
+
+Event and notes stay local. When the ask is a codebase or AI-setup change, emit through `development/intake/scripts/emit-change-request.mjs` with generic facts only. Otherwise never touch `.ai/intake/signals.jsonl`. Contract: [Personal sources](../../development/intake/references/sub-intake.md#personal-sources).
+
 ## Never
 
 - Put personal facts here "for convenience"

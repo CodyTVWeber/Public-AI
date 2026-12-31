@@ -21,6 +21,6 @@ Admit a JSON object when `title` and `actual` are non-empty strings. Anything el
 
 `source` is `bug-form`. `kind` is `bug`. `tier` is `parse`. `payload.source_id` is the sha256 of title and actual.
 
-`scripts/intake-bug.mjs [--input FILE] [--root DIR]`. No `--input` reads stdin. One object per admitted line. Each admitted line appends `.ai/intake/signals.jsonl`.
+`scripts/intake-bug.mjs [--input FILE] [--root DIR]` calls the shared parser (`scripts/lib/parse.mjs`, source `bug-form`). No `--input` reads stdin. One object per admitted line. Each admitted line appends `.ai/intake/signals.jsonl`.
 
 Admits the signal only ([Flow](../../chains/README.md#flow)). Align owns the writeup template and recreate ([bug-repro](../../../shared/bug-repro.md)).

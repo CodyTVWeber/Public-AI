@@ -2,13 +2,14 @@ import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fingerprintOf, KINDS, problems, signal, TIERS } from '../../signal.mjs';
 const here = dirname(fileURLToPath(import.meta.url));
-const check = join(here, '..', 'check-signal.mjs');
+const scripts = join(here, '..');
+const check = join(scripts, 'check-signal.mjs');
 const bug = join(here, '..', '..', 'intake-bugs', 'scripts', 'intake-bug.mjs');
 const ci = join(here, '..', '..', 'intake-ci', 'scripts', 'intake-ci.mjs');
 const logs = join(here, '..', '..', 'intake-logs', 'scripts', 'intake-log.mjs');
@@ -30,6 +31,18 @@ function bugForm() {
     actual: 'missing',
   };
 }
+
+describe('intake boundary', () => {
+  test('scripts keep only signal admission CLIs', () => {
+    const names = readdirSync(scripts).filter((name) => name.endsWith('.mjs')).sort();
+    assert.deepEqual(names, ['check-signal.mjs', 'intake-pull.mjs', 'intake-push.mjs']);
+  });
+
+  test('write-issue and route-issue are gone', () => {
+    assert.equal(existsSync(join(scripts, 'write-issue.mjs')), false);
+    assert.equal(existsSync(join(scripts, 'route-issue.mjs')), false);
+  });
+});
 
 describe('signal pin', () => {
   test('kinds and tiers are the closed lists', () => {

@@ -14,7 +14,7 @@ One module: [`fingerprint.mjs`](fingerprint.mjs). Callers import it. They do not
 | Mode | Constant | Rule | Callers |
 |---|---|---|---|
 | space | `SPACE` | lower, trim, collapse spaces; keep punctuation | signal titles |
-| alnum | `ALNUM` | lower; non `[a-z0-9]` → space; collapse | morning-brief titles; ai-health issue titles after type-prefix strip |
+| alnum | `ALNUM` | lower; non `[a-z0-9]` → space; collapse | morning-brief titles; `shared/repo-issues` issue titles after type-prefix strip |
 | words | `WORDS` | lower; keep Unicode letters, digits, `_`; other → space; collapse | process-recording tasks |
 
 Modes differ on purpose. Queues and tracked retro fingerprints stay stable when these outputs stay equal.
