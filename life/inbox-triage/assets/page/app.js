@@ -242,9 +242,9 @@ function init() {
   bindControls(); update();
 }
 
-init();
-
 const BULK_CB = "bulk-cb";
 const HIDE_DONE = "hide-done";
 const CHANGE = "change";
 const DETAILS = "details";
+
+init();
