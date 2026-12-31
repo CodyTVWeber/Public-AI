@@ -31,7 +31,7 @@ A service runs a replacement script. The prior service unit and its installer st
 | Vendor redirects (`CLAUDE.md` → `AGENTS.md`) | Pointers, not a replaced path ([agent-source](agent-source.md)) |
 | Historical docs | The superseded file stays ([docs-current-or-dated](docs-current-or-dated.md)) |
 | `copies.list` install copies | Keep in sync; they are not backups |
-| Expand → migrate → contract across stacked PRs | Contract is required and is that next PR ([small-mrs](small-mrs.md#stacks-one-ticket-safest-first)) |
+| Expand → migrate → contract across stacked PRs | Contract is required and is that next PR ([graceful-change](graceful-change.md)) |
 
 ## Enforcement
 

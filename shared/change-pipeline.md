@@ -27,7 +27,7 @@ The request `## Testing Strategy` is the starting test input for every later sta
 | Stage | Starts from |
 |---|---|
 | align | the request, then further human alignment. UI screens and states on the request are the UI scope |
-| write-plan | Verification / Test layers, including UI leaves when present |
+| write-plan | Verification / Test layers, including UI leaves when present. Split medium and high work per [graceful-change](graceful-change.md) |
 | implement | ATDD rows and the TDD loop. Unit leaves stay general until a seam exists |
 | review | the diff against that list. A UI block selects review-ui |
 | verify | proof claims, including UI leaves when present. Medium and high: [recoverable-change](recoverable-change.md) |

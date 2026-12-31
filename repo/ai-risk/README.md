@@ -13,7 +13,7 @@ merging, applying changes to a live data store, or continuing past the slice it 
 
 | File | Decides |
 | --- | --- |
-| `rules/risk-tiers.md` | Low, medium and high paths. Which change steps are safe and which are risky |
+| `rules/risk-tiers.md` | Protected paths stay high. Other files take the diff shape. Graceful steps: `shared/graceful-change.md` |
 | `rules/merge-policy.md` | **The organization's choice.** Who may merge each tier under `conservative`, `balanced` and `yolo`, and how a repo declares its profile |
 | `rules/agent-stops.md` | Who may ask an agent to continue. One slice, then stop |
 | `rules/shipping.md` | Branch, pull request, local proof, controls that back the rules, and what an agent does not do to a live system |
@@ -26,7 +26,7 @@ To adopt: copy `rules/` to `docs/rules/`, copy `assets/ai-merge-policy.md` to
 `docs/rules/ai-merge-policy.md`, and set the `Merge policy:` line.
 
 Two scripts do the lookups: `scripts/merge-policy.sh` (the declared profile, conservative when
-unclear) and `scripts/classify-tier.sh` (tier per path, highest wins, who approves).
+unclear) and `scripts/classify-tier.sh` (tier per file from protected path or diff shape, highest wins, who approves).
 `scripts/check-restrictions.mjs` validates append-only `.ai/risk/restrictions/*.yml` files.
 `scripts/propose-restriction.mjs` proposes one new restriction file from a failure fingerprint.
 

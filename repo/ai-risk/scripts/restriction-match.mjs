@@ -35,7 +35,7 @@ export function isRestrictionPath(pathName) {
 
 export function isRatchetCode(pathName) {
   const lc = pathName.toLowerCase();
-  return /(^|\/)ai-risk\/scripts\/(classify-tier\.sh|check-restrictions\.mjs|fold-restrictions\.mjs|propose-restriction\.mjs|restriction-[^/]+\.mjs)$/.test(lc);
+  return /(^|\/)ai-risk\/scripts\/(classify-tier\.sh|check-restrictions\.mjs|fold-restrictions\.mjs|propose-restriction\.mjs|restriction-[^/]+\.mjs|ai-risk_classify-shape\.mjs|ai-risk_shape-diff\.mjs)$/.test(lc);
 }
 
 function columnMatch(pathName, column) {
