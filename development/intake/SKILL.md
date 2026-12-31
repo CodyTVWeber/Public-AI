@@ -1,16 +1,16 @@
 ---
 name: intake
-description: Front door of the board. Any source in (pasted text, a file, a monitor final report, discover draft cards) → triage (dedupe against the board, classify, rank) → read-back → explicit yes → request. A sub-intake signal (error log, bug form, CI failure) becomes a dated issue routed to plan or align. Use for /intake, "triage these", a bug report, complaints, new errors, or any source that should enter the factory.
-argument-hint: "[sub-intake | triage] [input or path]"
+description: Admit a sub-intake signal (error log, bug form, CI failure). Writes a dated issue, recreates it, and routes to plan or align. Messy human sources and ranking belong to request. Use for /intake, a bug report, new errors, or any machine signal that should enter the factory.
+argument-hint: "[sub-intake] [input or path]"
 ---
 
 # Intake
 
-One layer in front of `request` and align. Intakes are messy. `request` cleans them into one actionable request. Two paths:
+Admit and normalize a signal. Ranking, approval, and the tracker request live in [`request`](../request/request.md).
 
 | Source | Path |
 |---|---|
-| Text, file, `monitor` final report, `discover` cards (a person is here) | **Triage**: [references/triage.md](references/triage.md). Dedupe, classify, rank, read-back, explicit yes, then `request`, then align |
+| Text, file, `monitor` final report, `discover` cards (a person is here) | Hand to [`request`](../request/request.md) (triage + create) |
 | Sub-intake signal (log, bug form, CI) | Signal steps below. Writes one dated issue, recreates it, routes. Does not ask a person |
 
 ## Signal steps
@@ -37,4 +37,3 @@ One layer in front of `request` and align. Intakes are messy. `request` cleans t
 | `scripts/route-issue.mjs` | `plan`, `align`, or blocked; bugs via `check-bug-writeup.sh --ready` |
 | `scripts/check-bug-writeup.sh` | Writeup headings, Evidence, Recreate; `--ready` before plan |
 | `scripts/check-mock.mjs` | Three files, external css and js, 80-line cap |
-| `scripts/check-triage.sh <triage.md>` | Card ids, class, levels, ranks 1..n, duplicates rank `-`, `Confirmed by:`; JSON `{ok, cards, errors[]}`; exit 0, 1, 2 |
