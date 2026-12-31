@@ -1,11 +1,12 @@
 ---
 name: contract-dissect
-description: Contract intake, align part 1. Parse a plain-text RFP into atomic requirements with stable IDs and a section inventory. Use when starting a contract/RFP pipeline.
+description: Align part 1 for contracts. Parse a plain-text RFP into atomic requirements with stable IDs and a section inventory. New RFP work enters via emit-rfp then request first.
 disable-model-invocation: true
 ---
 
 # dissect (align 1)
 Public-AI stage: align. Script: `scripts/dissect.mjs`.
+Entry for a new RFP: `node scripts/emit-rfp.mjs RFP.txt` → `.ai/intake/signals.jsonl` → `request`. Run dissect after that request starts align.
 
 ## Run
 `node scripts/dissect.mjs RFP.txt --out OUT/ [--prefix RFP] [--strict]`
@@ -27,5 +28,5 @@ Public-AI stage: align. Script: `scripts/dissect.mjs`.
 - Reviewer spot-checks inventory counts per section against the source and reads `skipped_prose`.
 - Never hardcode client strings in the parser; fix the rule, not the data.
 
-## Handoff
+## Next
 → clarify with `requirements.json`.

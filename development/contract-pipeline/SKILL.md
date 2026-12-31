@@ -8,6 +8,8 @@ min-tier: standard
 
 One codebase generates every output. Method: [contract-build-method](rules/contract-build-method.md). Invariants: [contract-pipeline](rules/contract-pipeline.md). Runbook: [README](README.md).
 
+New RFP work: `scripts/emit-rfp.mjs <RFP.txt>` → `.ai/intake/signals.jsonl` → [`request`](../request/request.md). Dissect and later stages run after that entry.
+
 ## Outputs
 
 - HTML web default, plus a companion print/sign-ready Letter PDF (`Page N of M`) beside each document page

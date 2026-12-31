@@ -2,9 +2,9 @@
 
 Entry point. Agent-specific files only point here; edit rules here and in `rules/`.
 
-## Intake type: `contract`
+## Domain: `contract`
 Public-AI flow `align → plan → implement → review → verify → deploy` applied to contracts/RFPs instead of code.
-CLARIFY is part of align. GENERATE is the contract build/output analog of deploy.
+RFP entry is `scripts/emit-rfp.mjs` → `.ai/intake/signals.jsonl` → `request`. CLARIFY is part of align. GENERATE is the contract build/output analog of deploy.
 Stage mapping, scripts, and gates: [README](README.md#stage-mapping-public-ai-contract).
 
 Reference systems (generic kit [shared/knowledge](../../shared/knowledge/README.md); `lib/relations.mjs` registers Requirements and Definitions): Requirements References = M:N (requirement ↔ clauses, many both ways, `xref.json`) · Definition References = 1:N (1 canonical definition → many references, `lib/refs.mjs`, never M:N). UI names: "Requirements References" (URLs `browse.html` `matrix.html` `xref/*.html` stable) · "Definition References" (`web.mjs --defs DOCS`: `defs.html` browser + `def/<id>.html` canonical definition + every reference, deep-linked). Both browsers + detail headers share the kit's `ref-ui.mjs` (cards, filters, search script, CSS); never mix definition IDs into Requirements References.

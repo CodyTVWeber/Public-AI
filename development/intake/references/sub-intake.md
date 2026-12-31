@@ -2,7 +2,7 @@
 
 A sub-intake reads its own input and prints one JSON object per admitted item. It appends that object to `.ai/intake/signals.jsonl`. It does not triage, rank, plan, write a tracker issue, or route. Empty stdout means nothing was admitted. Exit 0 on a clean drop. Exit 2 on bad args.
 
-`signal.mjs` builds, validates, and appends the object. `scripts/check-signal.mjs` admits one object onto the same queue.
+One parser owns the mapping table: `scripts/lib/parse.mjs`. Thin CLIs (`intake-bugs`, `intake-ci`, `intake-logs`) call it with a source name. Failures that cannot map go to `.ai/intake/unparsed/<source>.jsonl`. `signal.mjs` builds, validates, and appends the object. `scripts/check-signal.mjs` admits one object onto the same queue.
 
 | Field | Required | Meaning |
 | --- | --- | --- |
@@ -21,6 +21,9 @@ A sub-intake reads its own input and prints one JSON object per admitted item. I
 | [intake-logs](../intake-logs/SKILL.md) | `level` is `error` and `message` contains the pattern | `payload.actual` is the message. `payload.context` is level and service. `kind` `bug`. `tier` `parse` |
 | [intake-bugs](../intake-bugs/SKILL.md) | Form has `title` and `actual` | `payload.expected`, `actual`, `desired`. `payload.context` is `steps`. `kind` `bug`. `tier` `parse` |
 | [intake-ci](../intake-ci/SKILL.md) | `conclusion` is `failure` | `title` is the check name. `payload.actual` is `log_tail`. `kind` `bug`. `tier` `parse` |
+| [intake-repo-issues](../intake-repo-issues/SKILL.md) | Scheduled window pull for a watched repo | One digest signal per repo per window. Counts, trend, themes, duplicates, stale, hotspot overlap. `kind` `bug`. `tier` `pull` |
+| [discover](../../plan/discover/discover.md) | Confirmed `bet.md` Draft cards | `source` `discover`. One signal per card. `kind` `feature`. `tier` `parse`. Script `emit-cards.mjs` |
+| [contract-pipeline](../../contract-pipeline/README.md) | An RFP file is ready for work | `source` `rfp`. One signal per file. `kind` `feature`. `payload.greenfield` true. `tier` `parse`. Script `emit-rfp.mjs` |
 | feature-form | `title` and `desired` are set | `kind` `feature`. `payload.greenfield` true. `payload.desired` is the ask |
 | vuln | An identifier and a package are set | `title` is the identifier. `payload.actual` is the advisory. `kind` `bug` |
 | perf | A metric crosses a stated line | `payload.actual` is the metric. `payload.context` is the baseline. `kind` `bug` |
@@ -46,6 +49,17 @@ AI output enters only as a standard signal object. `scripts/check-signal.mjs` st
 - Queue: `.ai/intake/signals.jsonl` is the one intake output. `append` validates, dedupes by fingerprint, and updates the existing line instead of duplicating. `request` reads this queue.
 - Unparsed: a sub-intake that cannot map a raw item, or any lane that cannot parse a non-empty line, writes it to `.ai/intake/unparsed/<source>.jsonl`. An AI fallback maps each unparsed item into a signal with `tier: ai`, then `check-signal` admits or rejects it.
 
-## Output choice
+## Personal sources
 
-`request` reads `.ai/intake/signals.jsonl`. It does not read `docs/intake/<date>-<source>-<slug>.md`. Intake therefore ends at the queue.
+`life/` skills and `writing/process-recording` stay local. Emit a signal only when an item asks for a codebase or AI-setup change.
+
+1. `change-request.mjs` `isChangeRequest(text)` — deterministic `yes` / `no` / `unknown`
+2. `yes` → `scripts/emit-change-request.mjs` or `emitChangeRequest` → `.ai/intake/signals.jsonl` (`tier` `parse`)
+3. `no` → keep the personal flow; never append
+4. `unknown` → AI decides; on yes, emit with `tier` `ai` and `payload.why_no_script`
+
+Private content never enters the public repo. Generic titles and facts only.
+
+## Output
+
+Intake ends at `.ai/intake/signals.jsonl`. `request` reads that queue. Intake does not write dated markdown issues or route to pipeline stages.
