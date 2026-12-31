@@ -2,7 +2,7 @@
 
 Before adding, first edit existing code to serve the need, then reduce what is unnecessary. Adding is last resort. Relentless addition violates DRY ([business-capability-structure](business-capability-structure.md#dry), [source-of-truth](source-of-truth.md)) and easy-to-change ([easy-to-change](easy-to-change.md)), so edit and reduce more often than add. Too far is possible: the goal is the minimal correct solution, not minimalism itself.
 
-Order: 1 Edit existing code so it serves the need; 2 Reduce what that edit made unused; 3 Add only when edit and reduce cannot serve the need.
+Order: 1 Edit existing code so it serves the need; 2 Reduce what that edit made unused; 3 Add only when edit and reduce cannot serve the need. Reducing or simplifying production code: [Coverage before simplify](tests.md#coverage-before-simplify) before the cut.
 
 Not this rule: a path that still serves the need (reduce unused, not working code); expand → migrate → contract (a parallel path only when an in-place edit cannot; contract is required, [small-mrs](small-mrs.md)).
 

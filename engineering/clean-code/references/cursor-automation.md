@@ -36,6 +36,7 @@ From the config's `jobs.clean_code.mode`: `fix` or `report`; default `report`.
 
 | # | Check | Miss |
 |---|---|---|
+| 0 | Coverage before simplify | Before any class A or B edit that simplifies, reduces, or extracts: [Coverage before simplify](../../../shared/tests.md#coverage-before-simplify). Run `shared/check-coverage.mjs <paths...> --json`. Thin → write tests from the gap report (up to 3 tries), then edit. Never simplify on thin coverage |
 | 1 | Copies drift | A pair in the repo's copies list differs. Edit the canonical, run the repo's copies script with its fix flag, rerun it |
 | 2 | Business detail repeated | A price, name, address, hour, threshold, policy, or recipient in 2 or more places |
 | 3 | Code or logic repeated | The same procedure, predicate, allow-list, or block in 3 or more consumers. Two lookalikes stay |
@@ -46,7 +47,7 @@ From the config's `jobs.clean_code.mode`: `fix` or `report`; default `report`.
 | 8 | Script findings | Errors from the repo's clean-code script over the area; duplicate-string findings |
 
 - Share by business or domain capability, never by technical structure. Lift to the nearest common parent `shared/` at the 3rd consumer (2nd for a business detail, or when the next edit would touch both). One consumer: leave it, remember the path.
-- Size and complexity thresholds come from the repo's own script; no script → `shared/clean-code.md`.
+- Size and complexity thresholds come from the repo's own script; no script → `shared/clean-code.md`. Hotspot cleanup from `check-complexity` follows check 0 before the cut.
 
 ## Fix classes
 

@@ -70,6 +70,7 @@ Canonical, repo-independent rules. Copy into any project's `.ai/rules/`, or boot
 | --- | --- |
 | [check-import-cycles.sh](check-import-cycles.sh) | Code-file import cycles (JS/TS, Kotlin, Java, Python, C#). Sync ships `shared/`. Consumers: `npx public-ai-sync check-import-cycles` or `release-pipeline import-cycles` |
 | [check-complexity.sh](check-complexity.sh) | Lines, branches, test cases, folder rollups, hotspot scores. Consumers: `npx public-ai-sync check-complexity` or `release-pipeline complexity` |
+| [check-coverage.sh](check-coverage.sh) | Target-file coverage before simplify/refactor; gap JSON + agent prompt. See [Coverage before simplify](tests.md#coverage-before-simplify) |
 | [check-architecture.sh](check-architecture.sh) | Layered feature-group graph (imports + markdown links). Consumers: `npx public-ai-sync check-architecture` or `release-pipeline architecture` |
 | [check-stability.sh](check-stability.sh) | Stable Dependencies Principle (Ca/Ce/I). Consumers: `npx public-ai-sync check-stability` or `release-pipeline stability` |
 | [check-release-age.sh](check-release-age.sh) | Lockfile package publish age vs a minimum day count. Sync ships `shared/`. Consumers: `npx public-ai-sync check-release-age` or `release-pipeline release-age` |
@@ -95,9 +96,13 @@ Scanner limits: not a full parser; skips line and block comments and string or t
 
 This pack's self-check config: [import-cycles.json](import-cycles.json) (scoped roots; excludes fixtures). A cycle under `life/morning-brief/` stays outside that scope.
 
+### Coverage before simplify
+
+`check-coverage.sh <paths...>`. Gate before simplify/refactor ([tests.md](tests.md#coverage-before-simplify)). JS/TS/MJS: `node --test --experimental-test-coverage` on colocated tests; reports line and branch %. Shell and other languages: colocated tests must exist and exercise the file. Default threshold 80 (`--threshold`, `--lines`, `--branches`, `.ai/coverage.json`). `--json` emits targets, uncovered lines/branches, test files, runner convention, and a telegraphic prompt for any agent. Exit 0 pass, 1 below threshold, 2 usage. No AI CLI inside the script.
+
 ### Complexity hotspots
 
-Flags: `--root`, `--include`, `--exclude`, `--config`, `--depth` (default 3), `--top` (default 15), `--churn` (default 200), `--strict`, `--json`. Config (default `.ai/complexity.json` when present): same list keys plus `thresholds`, `depth`, `top`, `churn`. Unknown keys fail.
+Flags: `--root`, `--include`, `--exclude`, `--config`, `--depth` (default 3), `--top` (default 15), `--churn` (default 200), `--strict`, `--json`. Config (default `.ai/complexity.json` when present): same list keys plus `thresholds`, `depth`, `top`, `churn`. Unknown keys fail. Before cutting a hotspot file: [Coverage before simplify](tests.md#coverage-before-simplify).
 
 File metrics: non-blank lines, bytes, branch tokens, optional JS/TS/sh function max branches, test-file flag, test-case counts. Folder rollups: files, source lines, test lines, branches, test cases, tests per 100 branches, largest file, max-branch file.
 
