@@ -23,4 +23,4 @@ Admit a JSON object when `title` and `actual` are non-empty strings. Anything el
 
 `scripts/intake-bug.mjs [--input FILE]`. No `--input` reads stdin. One object per admitted line.
 
-Intake writes the issue from [bug.md](../assets/templates/bug.md) and recreates per [bug-repro](../../../shared/bug-repro.md).
+Admits the signal only ([Flow](../../chains/README.md#flow)). Align owns the writeup template and recreate ([bug-repro](../../../shared/bug-repro.md)).

@@ -1,12 +1,12 @@
 ---
 name: intake
-description: Admit intake signals (tiers push → pull → parse → AI fallback) ending at `.ai/intake/signals.jsonl`. Ranking and create belong to request. Use for /intake, a bug report, errors, or any machine signal that should enter the factory.
+description: Admit intake signals (tiers push → pull → parse → AI fallback) ending at `.ai/intake/signals.jsonl`. Ranking and create belong to request. Bug recreate and greenfield mocks belong to align. Use for /intake, a bug report, errors, or any machine signal that should enter the factory.
 argument-hint: "[sub-intake] [input or path]"
 ---
 
 # Intake
 
-Boundary: [Flow](../chains/README.md#flow). Ends at `.ai/intake/signals.jsonl`. [`request`](../request/request.md) owns triage and create.
+Boundary: [Flow](../chains/README.md#flow). Ends at `.ai/intake/signals.jsonl`. [`request`](../request/request.md) owns triage and create. [`align`](../plan/align/align.md) owns bug recreate and greenfield mocks ([bug-repro](../../shared/bug-repro.md)).
 
 | Source | Path |
 |---|---|
