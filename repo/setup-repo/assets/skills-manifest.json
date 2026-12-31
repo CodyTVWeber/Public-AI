@@ -79,8 +79,12 @@
     "intake",
     "intake-bugs",
     "intake-ci",
+    "intake-clean-code",
+    "intake-deps",
     "intake-logs",
-    "intake-repo-issues"
+    "intake-perf",
+    "intake-repo-issues",
+    "intake-vuln"
   ],
   "other": [
     "ai-risk",

@@ -56,8 +56,36 @@ describe('runParser', () => {
     assert.equal(Boolean(ruleOf('bug-form')), true);
     assert.equal(Boolean(ruleOf('ci')), true);
     assert.equal(Boolean(ruleOf('logs')), true);
+    assert.equal(Boolean(ruleOf('vuln')), true);
+    assert.equal(Boolean(ruleOf('perf')), true);
+    assert.equal(Boolean(ruleOf('deps')), true);
+    assert.equal(Boolean(ruleOf('clean-code')), true);
     assert.equal(ruleOf('nope'), null);
   });
+
+  test('vuln admits id+package and skips nothing else', () => {
+    const root = tempRoot();
+    try {
+      const row = job('vuln', root);
+      assert.equal(admitLine('{"id":"adv-example","package":"example-lib","advisory":"fix"}', row).title, 'adv-example');
+      assert.equal(admitLine('{"id":"adv-example"}', row), null);
+      assert.match(readFileSync(join(root, '.ai/intake/unparsed/vuln.jsonl'), 'utf8'), /adv-example/);
+    } finally {
+      rmSync(root, { recursive: true });
+    }
+  });
+
+  test('perf admits past the line and skips under it', () => {
+    const root = tempRoot();
+    try {
+      const row = job('perf', root);
+      assert.equal(admitLine('{"name":"suite","value":12,"line":10}', row).title, 'suite');
+      assert.equal(admitLine('{"name":"suite","value":8,"line":10}', row), null);
+    } finally {
+      rmSync(root, { recursive: true });
+    }
+  });
+
 
   test('admits a bug form onto the queue', () => {
     const root = tempRoot();
