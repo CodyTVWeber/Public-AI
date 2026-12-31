@@ -45,6 +45,12 @@ Built-in commands: `lint-shell` (Bash syntax, then shellcheck), `lint-clean-code
 
 Migrations are checksummed. `db-migrate` is plan-only until `--execute`. `db-checks` matches checksums and, when `RELEASE_DATABASE` is set, applies migrations twice and compares the schema snapshot. `verify-structure` is read-only.
 
+## Staging
+
+`promote` updates the staging branch after checks pass. A conflict stops and pushes nothing. `staging-deploy` runs the report hook, then the staging deploy command. `staging-tests` runs the suites and writes staging evidence. An empty required suite fails. An empty optional suite reports `SKIP`.
+
+Promote and deploy stay plan-only until `--execute`.
+
 ## CLI
 
 ```sh
