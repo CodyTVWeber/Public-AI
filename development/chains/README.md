@@ -19,6 +19,7 @@ Every watch, deploy, and monitor loop has an end time: [loop-limits](../../share
 | [ir](ir/SKILL.md) | Implement, then review |
 | [irw](irw/SKILL.md) | Implement, review, then watch the PR |
 | [pi](pi/SKILL.md) | Plan, then implement |
+| [pir](pir/SKILL.md) | Plan, implement, review |
 | [pirvw](pirvw/SKILL.md) | Plan, implement, review, verify, watch |
 | [pirvwdm](pirvwdm/SKILL.md) | Plan through monitor |
 | [pirw](pirw/SKILL.md) | Plan, implement, review, watch |
