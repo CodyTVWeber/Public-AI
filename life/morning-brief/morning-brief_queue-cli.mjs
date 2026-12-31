@@ -1,5 +1,7 @@
+#!/usr/bin/env node
 import { readFileSync } from "node:fs";
 import { parseArgs } from "node:util";
+import { fileURLToPath } from "node:url";
 import { exitUsage as usage } from "../../shared/exit-usage.mjs";
 import { buildQueue } from "./morning-brief_queue.mjs";
 import { pad2 } from "./morning-brief_queue-time.mjs";
@@ -100,9 +102,19 @@ function isoToday() {
   return `${n.getFullYear()}-${pad2(n.getMonth() + 1)}-${pad2(n.getDate())}`;
 }
 
-const DESCRIPTION = `Usage: morning-brief_queue.mjs --in FILE --config FILE --out FILE [--date YYYY-MM-DD] [--png] [--json]
+const DESCRIPTION = `Usage: morning-brief_queue-cli.mjs --in FILE --config FILE --out FILE [--date YYYY-MM-DD] [--png] [--json]
 Write a one-page navy ledger PDF from todo JSON and a section config JSON.
 All titles, sources, footer, and items come from JSON. --png runs pdftoppm. --json prints the queue.
 Exit: 0 ok, 1 bad JSON, 2 usage.`;
 const STR = "string";
 const BOOL = "boolean";
+
+function failCli(err) {
+  process.stderr.write(`${err.message}\n`);
+  process.exit(1);
+}
+
+const running = fileURLToPath(import.meta.url) === process.argv[1];
+if (running) {
+  runQueueCli().catch(failCli);
+}

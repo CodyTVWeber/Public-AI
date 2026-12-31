@@ -1,0 +1,9 @@
+{
+  "roots": ["shared/tests/fixtures/architecture/clean"],
+  "groups": [
+    { "name": "parts", "paths": ["**/clean/parts/**"], "layer": 0, "kind": "part" },
+    { "name": "app", "paths": ["**/clean/features/app/**"], "layer": 1, "kind": "feature" }
+  ],
+  "rules": { "max_loose_shared": 10, "min_cohesion": 0.5, "together_threshold": 0.8, "single_user_ok": ["parts"] },
+  "exclude": ["**/node_modules/**"]
+}

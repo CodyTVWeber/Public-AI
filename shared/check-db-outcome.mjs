@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
+import { gitRoot } from "./git-root.mjs";
 
 const MIGRATION_DIRS = [
   "supabase/migrations",
@@ -159,14 +160,8 @@ function isExempt(rel, patterns) {
   return patterns.some((re) => new RegExp(re).test(rel));
 }
 
-function gitRoot() {
-  const result = spawnSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8" });
-  if (result.status !== 0) process.exit(2);
-  return result.stdout.trim();
-}
-
 const { mode, base } = parseMode(process.argv.slice(2));
-const root = gitRoot();
+const root = gitRoot() || process.exit(2);
 const exempt = loadExempt(root);
 let violations = 0;
 for (const rel of selectFiles({ root, mode, base })) {

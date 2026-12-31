@@ -170,50 +170,44 @@ One background agent per repo: plans its slice, loads this skill to spawn. Orche
 - Implementers report to their project AI, never orchestrator.
 - Cross-repo contract (API, schema, event): orchestrator decides first. Project AIs never change it.
 
-## Parallel slices (worktrees)
+## Parallel slices
 
 - Default: one implementer, one checkout.
+- Git worktrees are banned ([ban-worktrees](../../../shared/ban-worktrees.md)). Parallel slices use one local clone per slice.
 - Isolated work (before-build, scratch runs) → fresh clone.
-- Worktrees: allowed for any effort on one branch that splits into cleanly mergeable slices across worker agents (plan, fix list, port, sweep), not only PIR runs.
 
 **When.** Work splits into ≥ 2 slices with disjoint owned paths, each earning its own agent, merging back without conflicts by construction. Else one implementer. Cap `max-slices` = 4 (override: `--max-slices`, `PIR_MAX_SLICES`).
 
 | Situation | Do |
 |---|---|
-| Disjoint paths, same repo, base committed | Worktree per slice (below) |
+| Disjoint paths, same repo, base committed | One clone per slice (below) |
 | Disjoint paths, uncommitted base | Commit the base first (local commit, push later); never fork an uncommitted tree |
-| Different repos | No worktree; one worker per repo |
+| Different repos | One worker per repo |
 | Paths overlap or slice B needs A's output | One worker, or sequence A → B |
-| Shared tree without worktrees (emergency) | Only one worker stages/commits; others edit owned paths only |
+| Shared tree (emergency) | Only one worker stages/commits; others edit owned paths only |
 
 - Judgment: plan's Slices table names slices + owned paths. Orchestrator only maps rows to `SLICES.json` (`{name, paths[]}` each); `TBD` paths → grep the concept. Can't map disjointly → sequence.
 - Mechanical: `development/build/implement/scripts/slices-check.sh SLICES.json` fails on bad names, count over cap, or overlapping path globs. Fix split, then continue.
 
-**How.** Root = `${TMPDIR:-/tmp}/pir-<topic>/wt`, outside repo.
-- Clone mode root: `${XDG_CACHE_HOME:-$HOME/.cache}/pir-<topic>/wt` (TMPDIR purge can't reach it).
+**How.** Root = `${XDG_CACHE_HOME:-$HOME/.cache}/pir-<topic>/wt`, outside the repo.
 
 1. Feature branch exists, tree clean (§1); uncommitted work → commit it as the base first.
-2. `development/build/implement/scripts/worktree-split.sh --base <feat> --topic <topic> --slices a,b,c` → branch `<feat>--<slice>` + checkout `<root>/<slice>` per slice, from feature tip. (`--`, not `/`: git can't hold `feat/x` and `feat/x/a` together.)
-3. One subagent per checkout, prompt below. Subagents:
+2. `development/build/implement/scripts/slice-split.sh --base <feat> --topic <topic> --slices a,b,c` → local clone `<root>/<slice>` with branch `<feat>--<slice>` from feature tip. (`--`, not `/`: git can't hold `feat/x` and `feat/x/a` together.)
+3. One subagent per clone, prompt below. Subagents:
    - Edit only owned paths. Commit often on slice branch (§2.4 approval applies; PIR run pre-authorizes).
    - Never push, never leave checkout, never edit shared state (`state.json`, plan file).
-   - Run slice lint/tests inside checkout.
-4. When all report, orchestrator alone runs `development/build/implement/scripts/worktree-merge.sh --into <feat> --topic <topic> --slices <ordered csv>` (`git merge --no-ff`; merge, never rebase). Order from plan or dependency. Script creates merge commits → needs same explicit approval as a commit in repos that gate commits. Git approval guard doesn't see git run inside scripts.
+   - Run slice lint/tests inside the clone.
+4. When all report, orchestrator alone runs `development/build/implement/scripts/slice-merge.sh --into <feat> --topic <topic> --slices <ordered csv>` (fetches each slice into `refs/pir/<topic>/<slice>`, then `git merge --no-ff`; merge, never rebase). Order from plan or dependency. Script creates merge commits → needs same explicit approval as a commit in repos that gate commits. Git approval guard doesn't see git run inside scripts.
 5. Conflict (exit 1, `conflict.files`) stops run. Report files, resolve by judgment, commit merge, merge `pending` slices.
 6. Full regression gate + UI/proof evidence (§2.6) run **once**, on integrated feature branch.
 7. Push and PR only from feature branch (§3).
 
 **Cleanup is mandatory**: success, abort, failure alike, before phase reports done.
-- `development/build/implement/scripts/worktree-clean.sh --topic <topic>` removes checkouts, deletes merged slice branches, prunes, checks count.
-  - Acts only on slices in `manifest.json` or registered under root in `git worktree list` (clone mode: clones whose origin is this repo). Anything else → `skipped[]`, left alone.
+- `development/build/implement/scripts/slice-clean.sh --topic <topic>` removes clones and `refs/pir/<topic>/*`.
+  - Acts only on slices in `manifest.json` that are clones of this repo. Anything else → `skipped[]`, left alone.
   - Failed `git status` counts as dirty.
-- Result: `git worktree list` shows main checkout only. Report states it (`worktrees_left: 0`).
+- Report states `clones_left: 0`.
 - Unmerged slice commits, uncommitted changes, or skipped slices block cleanup (`kept[]`/`skipped[]`, exit 1). List them to human. `--force` discards them; use only on human decision.
-
-**Fallback `--mode clone`.** Use when repo agent instructions (`AGENTS.md` and any entry file it redirects from) forbid worktrees (search them for a worktree ban) or `git worktree` fails.
-- One local clone per slice at `<root>/<slice>`.
-- `worktree-merge.sh --mode clone` first fetches each slice branch (forced, so reruns after amend/reset work) into `refs/pir/<topic>/<slice>`.
-- Cleanup: `worktree-clean.sh --mode clone`. Everything else identical.
 
 **Slice subagent prompt (minimum).**
 
@@ -242,7 +236,7 @@ Rules:
 - [ ] Plan steps implemented (or explicit gaps listed); role=`atdd`/`script` only their rows
 - [ ] Bug: writeup Evidence read; product edits only after that
 - [ ] Lint/tests green (feature). Top-of-pyramid tests may stay red on the atdd slice until feature merges
-- [ ] Slices used: all merged, `worktree-clean.sh` ran, `git worktree list` = main checkout only (stated in report)
+- [ ] Slices used: all merged, `slice-clean.sh` ran, `clones_left: 0` (stated in report)
 - [ ] Pushed (after approval when required)
 - [ ] **Exactly one** open PR for this work; URL reported
 - [ ] PR/MR description has Build, Proof, Try it from `verify-change` for the kinds this change needs (or a **no behavior change** line when it has none)

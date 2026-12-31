@@ -48,6 +48,14 @@ checks:
     run: shared/check-min-tier.sh
   import_cycles:
     run: node shared/check-import-cycles.mjs --json
+  architecture:
+    run: node shared/check-architecture.mjs --json
+  stability:
+    run: node shared/check-stability.mjs --json
+  release_age:
+    run: node shared/check-release-age.mjs --json
+  npm_audit:
+    run: node shared/check-npm-audit.mjs --json
   cross_1k:
     run: node shared/check-1k-cross.mjs $(git rev-list -n1 --before='7 days ago' HEAD || git rev-list --max-parents=0 HEAD) --json
   growth:
@@ -104,6 +112,10 @@ jobs:
       - default_deny_all
       - min_tier
       - import_cycles
+      - architecture
+      - stability
+      - release_age
+      - npm_audit
       - cross_1k
       - growth
       - measure_eager

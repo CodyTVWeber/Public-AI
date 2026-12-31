@@ -1,12 +1,12 @@
 ---
 name: watch
-description: Watch a PR/MR before merge until its pipeline is green and review threads are quiet; fix real failures, report threads, never merge. Ends when merged or closed. Use for "watch the MR/PR", /watch, or when a chain names watch.
+description: Watch a PR/MR before merge until its pipeline is green and review threads are quiet; fix real failures, report threads, never merge. Ends when merged or closed. Use for "watch the MR/PR", /watch, scheduled babysit (/watch-mr-pipeline), or when a chain names watch.
 argument-hint: "<number> [fix-comments=simple|yes|no] [max-time=8h]"
 ---
 
 # Watch
 
-Scripted loop (`watch-loop.sh`) over one PR/MR or a stack, pre-merge only: the whole PR/MR, not just the pipeline. Never tracks the target-branch pipeline or a deploy ([`deploy`](../deploy/deploy.md) does). Host CLI: `gh` or `glab`. Orchestrator supplies branch and clone path; verify `git branch --show-current` before any git write. Runs alone on one PR. A chain may place it in any order. A failed check named in the request `## Testing Strategy` is a real `fix_ci`.
+Scripted loop (`watch-loop.sh`) over one PR/MR or a stack, pre-merge only: the whole PR/MR, not just the pipeline. Never tracks the target-branch pipeline or a deploy ([`deploy`](../deploy/deploy.md) does). Host CLI: `gh` or `glab`. Orchestrator supplies branch and clone path; verify `git branch --show-current` before any git write. Runs alone on one PR. A chain may place it in any order. A failed check named in the request `## Testing Strategy` is a real `fix_ci`. Scheduled babysit: [Scheduled mode](#scheduled-mode).
 
 ## Run
 
@@ -72,6 +72,17 @@ With `--stack-from`, `watch-loop.sh` keeps polling the open MRs after one merges
 - Resolve a hard or decision thread, a thread with a question awaiting the human, or any thread without a pushed fix and reply (simple-fixed threads: [comment-triage](references/comment-triage.md)); never re-resolve a thread a human reopened without a new fix
 - Post externally without an attribution prefix (e.g. `🤖 _Posted by <AI assistant> (AI) on behalf of @<user>_`)
 - Re-title with a second `Draft:` prefix (`--draft` already adds it): create with a plain title, and fail on `Draft: Draft:` at create time, not only on re-title
+
+## Scheduled mode
+
+Alias `/watch-mr-pipeline` ("babysit the pipeline"). Same Never, Stop, React, and merge-in rules. Differs only in how ticks run:
+
+- Session-only recurring job (~5 min, off the :00/:30 marks); one tick per wake via `watch-loop.sh ... --once` (or `mr-state.sh` then React). Deletes itself when done or at `max-time`. Report job id and interval once
+- Setup: `forge-ctx.sh` (exit 3 → stop); resolve the PR/MR (argument or `pr-find.sh`); `mr-state.sh` must exit 0; no clean local clone → read-only
+- Mechanical fixes only (format, lint, unused or missing imports, stale snapshots, one-line type errors). Test-time gate fail → report seconds; never raise `repo/test-times.tsv` ([speed-up](../../../engineering/speed-up/SKILL.md))
+- Merge the target into the branch without asking when the author is not a bot owning its branch, the clone is clean, this watch has merged fewer than 3 times, and the user did not say "no merge". Strategy per [commit-and-ship](../../../shared/commit-and-ship.md) (default merge commit; repo config may set squash/rebase)
+- Each wake: delete leftover watch jobs for merged or closed PRs/MRs
+- Shared automation workers, ladder, PR storage, notify: [automations](../../../shared/automations.md)
 
 ## Report
 

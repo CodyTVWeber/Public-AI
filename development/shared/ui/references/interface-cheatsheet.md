@@ -50,7 +50,6 @@ Details beyond the [ui-craft](../../ui-craft/ui-craft.md) and [ui-interaction](.
 - Components use semantic tokens named by purpose, not appearance
 - "Accent" is the brand color; "primary" never means both brand and body text
 - Contrast measured against the color directly behind the element
-- Gray text never sits on a colored fill. Prompt copy on a dark surface is near-white, not grey
 - Dark mode is its own palette, not an inversion; one switch method (media query or class), not both
 
 ## Access and forms
@@ -66,7 +65,6 @@ Details beyond the [ui-craft](../../ui-craft/ui-craft.md) and [ui-interaction](.
 - Hit area at least 24px floor; 44px touch, 40px desktop; no overlap
 - `role="status"` for routine updates; `role="alert"` only for urgent errors
 - `scroll-margin-top` so anchors clear sticky headers
-- Mobile shell: `padding-bottom: env(safe-area-inset-bottom)`; `overscroll-behavior: none`
 
 ## Copy
 

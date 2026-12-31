@@ -38,6 +38,7 @@ function seedTooling(repo) {
   mkdirSync(join(repo, "scripts", "lint"), { recursive: true });
   copyFileSync(SHELL, join(repo, "scripts", "lint", "check-db-outcome.sh"));
   copyFileSync(MJS, join(repo, "scripts", "lint", "check-db-outcome.mjs"));
+  copyFileSync(join(ROOT, "shared", "git-root.mjs"), join(repo, "scripts", "lint", "git-root.mjs"));
   chmodSync(join(repo, "scripts", "lint", "check-db-outcome.sh"), 0o755);
 }
 

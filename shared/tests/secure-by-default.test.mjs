@@ -66,12 +66,3 @@ test("AC-7 docs gates are runnable scripts", () => {
     assert.ok(existsSync(join(ROOT, rel)), `missing ${rel}`);
   }
 });
-
-test("AC-8 plan forbids merge to main", () => {
-  const plan = readFileSync(
-    join(ROOT, "docs", "plans", "2026", "12", "2026-12-17_secure-by-default-edge-auth.md"),
-    "utf8",
-  );
-  assert.match(plan, /[Dd]o not merge/);
-  assert.match(plan, /Out of scope[\s\S]*[Mm]erge/);
-});

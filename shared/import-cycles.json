@@ -1,5 +1,5 @@
 {
-  "roots": ["shared", "packages/public-ai-sync", "repo"],
+  "roots": ["shared", "packages", "repo", "life"],
   "include": ["**/*.{mjs,js,cjs}"],
   "exclude": [
     "**/node_modules/**",

@@ -133,10 +133,7 @@ Misleading names: **repro** as the gate (that is Recreate) or as the writeup (th
 
 ## Test-only production code
 
-| Scope | Means |
-|---|---|
-| This pack | A production function referenced only by tests: **DEAD (prod-unreachable)**. Migrate into the test system as a helper or fixture |
-| Casual | A test double |
+Pack meaning and fix: [dead-code](../shared/dead-code.md) (Test-only production). Casual: a test double.
 
 Misleading names: **test seam** for a production export only tests call.
 

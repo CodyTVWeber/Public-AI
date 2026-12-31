@@ -13,6 +13,8 @@ Split: [muscles-and-skeleton.md](muscles-and-skeleton.md). A script's result is 
 | Backup evidence before medium or high deploy | `repo/ai-risk/scripts/check-backup-evidence.sh` |
 | Relative markdown links | `check-links.sh` |
 | Import cycles (relative JS) | `check-import-cycles.sh` |
+| Architecture layers / feature groups | `check-architecture.sh` |
+| Stable dependencies (Ca/Ce/I) | `check-stability.sh` |
 | Dead code and dangling refs | `dead-code_scan.sh`, `dead-code_dangling-refs.sh`, `dead-code_test-only.sh` |
 | Copy drift | `check-copies.sh` |
 | Net word growth of a doc or model tree across a fold step | `growth-check.sh` |
