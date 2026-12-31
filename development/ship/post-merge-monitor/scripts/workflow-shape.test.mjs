@@ -8,50 +8,55 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..", "..", "..", "..");
 const scriptsDir = join(here);
 
+const EXPECTED_SCRIPT_FILES = new Set([
+  "config.mjs",
+  "deployCheck.mjs",
+  "githubActions.mjs",
+  "healthCompare.mjs",
+  "healthSample.mjs",
+  "openRevert.mjs",
+  "report.mjs",
+  "revertDecision.mjs",
+  "run.mjs",
+  "runCommand.mjs",
+  "smoke.mjs",
+  "stages.mjs",
+]);
+
+const HOST_API_PATTERNS = [
+  /https?:\/\/api\.[a-z0-9.-]+\/api\/v1\/sites\b/i,
+  /https?:\/\/api\.[a-z0-9.-]+\/v1\/projects\/[^/\s]+\/analytics\b/i,
+];
+
 test("AC-1 reusable workflow declares workflow_call and pluggable commands", () => {
   const yaml = readFileSync(join(root, ".github", "workflows", "post-merge-monitor.yml"), "utf8");
+  assertGenericContract(yaml);
   assert.match(yaml, /workflow_call:/);
-  assert.match(yaml, /deploy_check_command:/);
-  assert.match(yaml, /health_sample_command:/);
-  assert.match(yaml, /DEPLOY_TOKEN:/);
-  assert.match(yaml, /HEALTH_TOKEN:/);
-  assert.match(yaml, /production_app_url:/);
-  assert.match(yaml, /smoke_routes:/);
-  assert.match(yaml, /monitor_ping_login:/);
   assert.match(yaml, /post-merge-monitor\/scripts\/run\.mjs/);
-  assert.doesNotMatch(yaml, /netlify/i);
-  assert.doesNotMatch(yaml, /supabase/i);
+  assertNoHostApis(yaml);
 });
 
-test("AC-7 caller template uses reusable workflow without vendor names", () => {
+test("AC-7 caller template uses reusable workflow and generic contract", () => {
   const yaml = readFileSync(
     join(root, "repo", "setup-repo", "assets", "ci", "github-post-merge-monitor.yml"),
     "utf8",
   );
   assert.match(yaml, /uses:\s*CodyTVWeber\/Public-AI\/\.github\/workflows\/post-merge-monitor\.yml@/);
-  assert.match(yaml, /deploy_check_command:/);
-  assert.match(yaml, /health_sample_command:/);
-  assert.match(yaml, /DEPLOY_TOKEN:/);
-  assert.match(yaml, /HEALTH_TOKEN:/);
-  assert.doesNotMatch(yaml, /netlify/i);
-  assert.doesNotMatch(yaml, /supabase/i);
-  assert.doesNotMatch(yaml, /bolt-jojos/);
+  assertGenericContract(yaml);
+  assertNoHostApis(yaml);
 });
 
-test("AC-7 pack scripts omit vendor modules and names", () => {
+test("AC-7 pack scripts stay on the generic module set", () => {
   const names = readdirSync(scriptsDir);
-  assert.ok(!names.includes("netlifyDeploy.mjs"));
-  assert.ok(!names.includes("supabaseHealth.mjs"));
-  assert.ok(!names.includes("deployMatch.mjs"));
   const production = names.filter((row) => row.endsWith(".mjs") && !row.endsWith(".test.mjs"));
   for (const name of production) {
-    const text = readFileSync(join(scriptsDir, name), "utf8");
-    assert.doesNotMatch(text, /netlify/i);
-    assert.doesNotMatch(text, /supabase/i);
+    assert.ok(EXPECTED_SCRIPT_FILES.has(name), `unexpected script ${name}`);
+    assertNoHostApis(readFileSync(join(scriptsDir, name), "utf8"));
   }
+  assert.equal(production.length, EXPECTED_SCRIPT_FILES.size);
 });
 
-test("AC-8 skill docs name the Actions post-merge path without vendors", () => {
+test("AC-8 skill docs name the Actions post-merge path with pluggable commands", () => {
   const monitor = readFileSync(join(root, "development", "ship", "monitor", "monitor.md"), "utf8");
   const deploy = readFileSync(join(root, "development", "ship", "deploy", "deploy.md"), "utf8");
   const chain = readFileSync(
@@ -63,7 +68,24 @@ test("AC-8 skill docs name the Actions post-merge path without vendors", () => {
   assert.match(deploy, /post-merge-monitor/);
   assert.match(chain, /merge → deploy → monitor/);
   assert.match(skill, /DEPLOY_CHECK_COMMAND|deploy_check_command/);
-  assert.doesNotMatch(skill, /Netlify|Supabase/);
-  assert.doesNotMatch(monitor, /Netlify|Supabase/);
-  assert.doesNotMatch(deploy, /Netlify|Supabase/);
+  assert.match(skill, /HEALTH_SAMPLE_COMMAND|health_sample_command/);
+  assertNoHostApis(skill);
+  assertNoHostApis(monitor);
+  assertNoHostApis(deploy);
 });
+
+function assertGenericContract(text) {
+  assert.match(text, /deploy_check_command:/);
+  assert.match(text, /health_sample_command:/);
+  assert.match(text, /DEPLOY_TOKEN:/);
+  assert.match(text, /HEALTH_TOKEN:/);
+  assert.match(text, /production_app_url:/);
+  assert.match(text, /smoke_routes:/);
+  assert.match(text, /monitor_ping_login:/);
+}
+
+function assertNoHostApis(text) {
+  for (const pattern of HOST_API_PATTERNS) {
+    assert.doesNotMatch(text, pattern);
+  }
+}

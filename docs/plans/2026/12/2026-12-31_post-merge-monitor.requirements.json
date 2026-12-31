@@ -2,9 +2,9 @@
   "plan": "docs/plans/2026/12/2026-12-31_post-merge-monitor.md",
   "requirements": [
     { "id": "AC-1", "text": "Reusable workflow with workflow_call inputs and secrets" },
-    { "id": "AC-2", "text": "Netlify production commit_ref wait; skippable when not configured" },
+    { "id": "AC-2", "text": "Deploy check command; skippable when unset" },
     { "id": "AC-3", "text": "Smoke GETs with HTML shell and error-page markers" },
-    { "id": "AC-4", "text": "GET-only Supabase log compare; skippable when not configured" },
+    { "id": "AC-4", "text": "Health sample command plus baseline/sample compare; skippable when unset" },
     { "id": "AC-5", "text": "Summary table, PR comment, monitor-revert PR, ping owner" },
     { "id": "AC-6", "text": "Unit tests for decision logic with no network" },
     { "id": "AC-7", "text": "Caller template; pack holds no consumer product identifiers" },

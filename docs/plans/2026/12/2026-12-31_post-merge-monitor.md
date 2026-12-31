@@ -7,7 +7,7 @@
 
 ## Context
 
-Kickoff: lift bolt-jojos PR #548 post-merge monitor into Public-AI as a generic piece. Correction: pack must stay vendor-agnostic (no host vendor names, APIs, or vendor secret names). Deploy and health are consumer-supplied commands with documented JSON contracts. Align scratch remains uncommitted.
+Kickoff: lift a consumer post-merge monitor into Public-AI as a generic piece. Correction: pack must stay vendor-agnostic (no host vendor names, APIs, or vendor secret names). Deploy and health are consumer-supplied commands with documented JSON contracts. Align scratch remains uncommitted.
 
 ## Why this approach
 
@@ -21,8 +21,8 @@ Reusable `workflow_call` + env-driven Node scripts under `development/ship/post-
 
 ## Concrete steps
 
-1. Scripts: env-driven config; deploy match; Netlify wait (skippable); smoke GETs; Supabase health compare (skippable, GET-only); report; revert decision + open revert; run CLI.
-2. Tests: `node --test` for deploy match, health compare, smoke body, revert decision (no network).
+1. Scripts: env-driven config; pluggable deploy check command (skippable); smoke GETs; pluggable health sample command + baseline/sample compare (skippable); report; revert decision + open revert; run CLI.
+2. Tests: `node --test` for deploy output parse, health compare, smoke body, revert decision (no network).
 3. Reusable workflow: `workflow_call` (+ dispatch for wiring); checkout pack; map inputs/secrets to env; run `run.mjs`.
 4. Caller template under `repo/setup-repo/assets/ci/`.
 5. Docs: monitor/deploy/README + align-to-monitor chain note the Actions post-merge path (intake → … → merge → deploy → monitor).
@@ -37,9 +37,9 @@ No runtime change in this pack: monitoring skipped. The change *is* the consumer
 | Id | Criterion | Change | Source |
 | --- | --- | --- | --- |
 | AC-1 | Reusable workflow with inputs/secrets | monitor-core | spec |
-| AC-2 | Netlify production `commit_ref` wait; skippable | monitor-core | spec |
+| AC-2 | Deploy check command; skippable when unset | monitor-core | spec |
 | AC-3 | Smoke GETs with shell/error markers | monitor-core | spec |
-| AC-4 | GET-only Supabase log compare; skippable | monitor-core | spec |
+| AC-4 | Health sample command + baseline/sample compare; skippable when unset | monitor-core | spec |
 | AC-5 | Summary + PR comment; `monitor-revert` PR; ping owner | monitor-core | spec |
 | AC-6 | Unit tests, no network | monitor-core | spec |
 | AC-7 | Caller template; no consumer ids in pack | monitor-core | spec |
@@ -59,4 +59,4 @@ No runtime change: pyramid skipped for product UI. Writer=`test` gate: unit test
 - Merging this PR or any consumer PR
 - Auto-merging `monitor-revert`
 - Non-GitHub forges
-- Live Netlify/Supabase calls from pack CI
+- Live deploy-provider or health-provider API calls from pack CI
