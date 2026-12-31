@@ -12,7 +12,8 @@ Path: `.ai/stack-paths.json` (repo root of the consumer).
   "edgeGlobs": ["edge-functions/*", "*/edge-functions/*"],
   "migrationHistoryTable": "schema_migrations",
   "supportPathGlobs": [".github/*", ".gitlab/*"],
-  "ciFiles": [["gitlab", ".gitlab-ci.yml"]]
+  "ciFiles": [["gitlab", ".gitlab-ci.yml"]],
+  "protectedPathGlobs": [".github/*", ".githooks/*", "AGENTS.md"]
 }
 ```
 
@@ -23,6 +24,7 @@ Path: `.ai/stack-paths.json` (repo root of the consumer).
 | `migrationHistoryTable` | verify-change database proof wording | `schema_migrations` |
 | `supportPathGlobs` | MR size / risk path class “support” | `.github/*`, `.gitlab/*` |
 | `ciFiles` | setup-repo CI detection | GitLab CI yml only |
+| `protectedPathGlobs` | `classify-tier.sh` always-high surfaces | CI, hooks, agent rules, auth, secrets |
 
 Replace or extend arrays to match the consumer tree. Do not put product names into Public-AI pack files; keep them in this consumer config (or in adapters).
 

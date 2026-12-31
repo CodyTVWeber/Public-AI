@@ -8,36 +8,17 @@ usage() {
 Usage: classify-tier.sh [base-ref] [-h|--help]
        classify-tier.sh --files <path>...
 
-Classifies paths by risk tier (rules/risk-tiers.md); the change takes the highest tier.
-Paths come from `git diff` against the merge-base with base-ref (default: origin default
-branch, else main/master), including uncommitted and untracked files, or from --files.
-Prints JSON: {"tier","reasons":[{"path","tier","why"}],"policy":{...},"approver"}
-  policy    merge-policy.sh output; approver says who may merge that tier under it
-Unmatched paths are medium. No paths: tier low, reasons [].
-Order of evaluation, first match wins per path:
-  1 high   agent rules and control: AGENTS.md CLAUDE.md GEMINI.md, .claude/ .cursor/, skills/,
-           SKILL.md, rules/, docs/rules/, CODEOWNERS, .github/ .gitlab/
-           CI files (.gitlab-ci.yml, Jenkinsfile, azure-pipelines.yml), git hooks (.githooks/
-           .husky/ lefthook, .pre-commit-config.yaml); extra support CI dirs via .ai/stack-paths.json
-  2 low    tests: test/ tests/ __tests__/ spec/ e2e/ fixtures/ dirs; *.test.* *.spec.*
-           *_test.* test_* *Test.* *Tests.* files
-  3 high   migrations/ migrate/ alembic/ prisma/, *.sql under db/ or database/; auth, authn,
-           authz, oauth, iam, rbac, acl, permissions, security path segments or file stems;
-           secrets: .env* (not .env.example), secrets/, *.pem *.key *.tfvars; scheduled jobs:
-           cron/, crontab, scheduled/; production config: prod/production in config names;
-           build and run: Dockerfile*, docker-compose*, Makefile, *.tf, k8s/, helm/, terraform/;
-           dependency manifests: package.json pom.xml build.gradle* Cargo.toml pyproject.toml
-           requirements*.txt go.mod Gemfile; data-store scripts: scripts/ names containing
-           backup restore apply seed schedule
-  4 low    docs and copy: *.md *.txt *.rst, docs/, README*, *.css *.scss *.less, locales/ i18n/,
-           images
-  5 medium lockfiles and everything else (application code)
-Exit: 0 classified, 2 usage, 3 no base ref found (precondition)
+Classifies each file by protected path, then diff shape, else path fallback (rules/risk-tiers.md).
+Highest tier wins. Paths: git diff vs merge-base, plus untracked, or --files.
+Prints JSON {tier, reasons[{path,tier,why}], policy, approver}. Unmatched = medium.
+Protected globs: .ai/stack-paths.json protectedPathGlobs; those paths stay high.
+Unknown shape keeps the path tier. Exit: 0 classified, 2 usage, 3 no base ref.
 EOF
 }
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 base=""
+mb=""
 files=()
 use_files=0
 while [ $# -gt 0 ]; do
@@ -153,6 +134,24 @@ tier_docs() {
 
 rank() { case "$1" in low) echo 1 ;; medium) echo 2 ;; high) echo 3 ;; esac; }
 
+shape_rows='[]'
+load_shapes() {
+  local root
+  root="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+  [ -f "$here/ai-risk_classify-shape.mjs" ] || return 0
+  [ "${#files[@]}" -gt 0 ] || return 0
+  local extra=()
+  [ -n "$mb" ] && extra=(--base "$mb")
+  shape_rows="$(node "$here/ai-risk_classify-shape.mjs" --root "$root" "${extra[@]}" -- "${files[@]}")"
+}
+
+apply_shape() {
+  local path="$1" hit
+  hit="$(printf '%s' "$shape_rows" | jq -c --arg p "$path" '[.[] | select(.path == $p)][0] // empty')"
+  [ -n "$hit" ] || return 1
+  printf '%s|%s\n' "$(printf '%s' "$hit" | jq -r .tier)" "$(printf '%s' "$hit" | jq -r .why)"
+}
+
 if [ "$use_files" -eq 0 ]; then
   git rev-parse --is-inside-work-tree >/dev/null 2>&1 || { echo "classify-tier: not a git repo" >&2; exit 3; }
   if [ -z "$base" ]; then
@@ -168,10 +167,12 @@ if [ "$use_files" -eq 0 ]; then
   )
 fi
 
+load_shapes
 top=0
 rows=""
 for f in "${files[@]+"${files[@]}"}"; do
   res="$(classify "$f")"
+  if overlay="$(apply_shape "$f")"; then res="$overlay"; fi
   tier="${res%%|*}"
   why="${res#*|}"
   r="$(rank "$tier")"
