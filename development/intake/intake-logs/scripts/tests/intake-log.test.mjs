@@ -45,15 +45,13 @@ test('info level yields empty stdout and no files', () => {
   rmSync(outDir, { recursive: true });
 });
 
-test('error without pattern and non-json yield empty stdout', () => {
-  for (const input of ['{"level":"error","message":"disk full"}\n', 'not json\n']) {
-    const outDir = mkdtempSync(join(tmpdir(), 'intake-'));
-    const got = run(['--out', outDir], input);
-    assert.equal(got.status, 0);
-    assert.equal(got.stdout, '');
-    assert.deepEqual(readdirSync(outDir), []);
-    rmSync(outDir, { recursive: true });
-  }
+test('error without pattern yields empty stdout', () => {
+  const outDir = mkdtempSync(join(tmpdir(), 'intake-'));
+  const got = run(['--out', outDir], '{"level":"error","message":"disk full"}\n');
+  assert.equal(got.status, 0);
+  assert.equal(got.stdout, '');
+  assert.deepEqual(readdirSync(outDir), []);
+  rmSync(outDir, { recursive: true });
 });
 
 test('help exits 0 and bad flag exits 2', () => {

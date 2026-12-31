@@ -2,29 +2,22 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, existsSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, existsSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { fingerprintOf } from '../../signal.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const pull = join(here, '..', 'intake-pull.mjs');
 const push = join(here, '..', 'intake-push.mjs');
 const check = join(here, '..', 'check-signal.mjs');
 const bug = join(here, '..', '..', 'intake-bugs', 'scripts', 'intake-bug.mjs');
+const log = join(here, '..', '..', 'intake-logs', 'scripts', 'intake-log.mjs');
+const logPattern = join(here, '..', '..', 'intake-logs', 'pattern.json');
 const echoNewer = join(here, 'fixtures', 'echo-newer.mjs');
+const echoRows = join(here, 'fixtures', 'echo-rows.mjs');
 
-function tempRoot() {
-  return mkdtempSync(join(tmpdir(), 'intake-root-'));
-}
-
-function runNode(job) {
-  return spawnSync(process.execPath, [job.script, ...job.args], {
-    encoding: 'utf8',
-    input: job.input || '',
-    env: Object.assign({}, process.env, job.env || {}),
-  });
-}
 
 test('pull advances the cursor and stays empty when nothing is new', () => {
   const root = tempRoot();
@@ -128,3 +121,137 @@ test('an unmappable item goes to unparsed', () => {
     rmSync(root, { recursive: true });
   }
 });
+
+test('pull keeps a later no-timestamp item when its source_id sorts before the cursor', () => {
+  const root = tempRoot();
+  try {
+    const firstPath = writeRows({ root, name: 'first.jsonl', rows: [demoRow({ source_id: 'zzz', title: 'first boom' })] });
+    const first = pullRows({ root, rowsPath: firstPath });
+    assert.equal(first.status, 0);
+    assert.equal(JSON.parse(first.stdout.trim()).source_id, 'zzz');
+    const secondPath = writeRows({ root, name: 'second.jsonl', rows: [demoRow({ source_id: 'aaa', title: 'second boom' })] });
+    const second = pullRows({ root, rowsPath: secondPath });
+    assert.equal(second.status, 0);
+    assert.equal(JSON.parse(second.stdout.trim()).source_id, 'aaa');
+  } finally {
+    rmSync(root, { recursive: true });
+  }
+});
+
+test('pull keeps a second item that shares the cursor timestamp', () => {
+  const root = tempRoot();
+  const at = '2026-06-01T00:00:00Z';
+  try {
+    const firstPath = writeRows({
+      root,
+      name: 'first.jsonl',
+      rows: [demoRow({ source_id: 'one', title: 'first at boundary', occurred_at: at })],
+    });
+    const first = pullRows({ root, rowsPath: firstPath });
+    assert.equal(first.status, 0);
+    const cursor = JSON.parse(readFileSync(join(root, '.ai/intake/cursor/demo.json'), 'utf8'));
+    assert.equal(cursor.position, at);
+    const secondPath = writeRows({
+      root,
+      name: 'second.jsonl',
+      rows: [demoRow({ source_id: 'two', title: 'second at boundary', occurred_at: at })],
+    });
+    const second = pullRows({ root, rowsPath: secondPath });
+    assert.equal(second.status, 0);
+    assert.equal(JSON.parse(second.stdout.trim()).source_id, 'two');
+  } finally {
+    rmSync(root, { recursive: true });
+  }
+});
+
+test('an unparsable pull line goes to unparsed', () => {
+  const root = tempRoot();
+  try {
+    const rowsPath = join(root, 'bad.jsonl');
+    writeFileSync(rowsPath, 'not-json\n');
+    const got = pullRows({ root, rowsPath });
+    assert.equal(got.status, 0);
+    assert.equal(got.stdout, '');
+    const path = join(root, '.ai/intake/unparsed/demo.jsonl');
+    assert.equal(existsSync(path), true);
+    assert.equal(readFileSync(path, 'utf8').trim(), 'not-json');
+  } finally {
+    rmSync(root, { recursive: true });
+  }
+});
+
+test('an unparsable bug-form line goes to unparsed', () => {
+  const root = tempRoot();
+  try {
+    const got = runNode({ script: bug, args: ['--root', root], input: 'not-json\n' });
+    assert.equal(got.status, 0);
+    assert.equal(got.stdout, '');
+    const path = join(root, '.ai/intake/unparsed/bug-form.jsonl');
+    assert.equal(existsSync(path), true);
+    assert.equal(readFileSync(path, 'utf8').trim(), 'not-json');
+  } finally {
+    rmSync(root, { recursive: true });
+  }
+});
+
+test('an unparsable log line goes to unparsed', () => {
+  const root = tempRoot();
+  try {
+    const got = runNode({
+      script: log,
+      args: ['--config', logPattern, '--root', root],
+      input: 'not-json\n',
+    });
+    assert.equal(got.status, 0);
+    assert.equal(got.stdout, '');
+    const path = join(root, '.ai/intake/unparsed/logs.jsonl');
+    assert.equal(existsSync(path), true);
+    assert.equal(readFileSync(path, 'utf8').trim(), 'not-json');
+  } finally {
+    rmSync(root, { recursive: true });
+  }
+});
+
+function tempRoot() {
+  return mkdtempSync(join(tmpdir(), 'intake-root-'));
+}
+
+function demoRow(fields) {
+  const row = {
+    source: 'logs',
+    source_id: fields.source_id,
+    kind: 'bug',
+    title: fields.title,
+    greenfield: false,
+    occurred_at: fields.occurred_at || '',
+    raw_ref: '',
+    expected: '',
+    actual: fields.actual || 'boom',
+    desired: '',
+    context: '',
+  };
+  row.fingerprint = fingerprintOf(row);
+  return row;
+}
+
+function writeRows(job) {
+  const path = join(job.root, job.name);
+  writeFileSync(path, `${job.rows.map((row) => JSON.stringify(row)).join('\n')}\n`);
+  return path;
+}
+
+function pullRows(job) {
+  return runNode({
+    script: pull,
+    args: ['--source', 'demo', '--root', job.root, '--', process.execPath, echoRows, '--rows', job.rowsPath],
+  });
+}
+
+function runNode(job) {
+  return spawnSync(process.execPath, [job.script, ...job.args], {
+    encoding: 'utf8',
+    input: job.input || '',
+    env: Object.assign({}, process.env, job.env || {}),
+  });
+}
+

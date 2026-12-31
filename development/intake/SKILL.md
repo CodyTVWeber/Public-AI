@@ -1,7 +1,7 @@
 ---
 name: intake
-description: Collect a source into one validated signal on `.ai/intake/signals.jsonl`. Use for /intake, a bug report, a log, a failed check, or any source that should enter the factory.
-argument-hint: "[sub-intake | triage] [input or path]"
+description: Collect a source into one validated signal on `.ai/intake/signals.jsonl`. Messy human sources and ranking belong to request. Use for /intake, a bug report, a log, a failed check, or any machine signal that should enter the factory.
+argument-hint: "[sub-intake] [input or path]"
 ---
 
 # Intake
@@ -10,7 +10,7 @@ Intake ends when one validated, deduplicated signal is on `.ai/intake/signals.js
 
 | Source | Path |
 |---|---|
-| Text, file, `monitor` final report, `discover` cards | Emit a `tier: ai` signal (`payload.why_no_script` required), then `check-signal` |
+| Text, file, `monitor` final report, `discover` cards | Hand to [`request`](../request/request.md) |
 | Sub-intake signal (log, bug form, CI) | Run the sub-intake. Empty stdout → stop. The script already appended the queue |
 
 ## Signal steps
@@ -35,4 +35,3 @@ Intake ends when one validated, deduplicated signal is on `.ai/intake/signals.js
 | `scripts/route-issue.mjs` | `plan`, `align`, or blocked; unused by `request` |
 | `scripts/check-bug-writeup.sh` | Writeup headings, Evidence, Recreate; `--ready` before plan |
 | `scripts/check-mock.mjs` | Three files, external css and js, 80-line cap |
-| `scripts/check-triage.sh <triage.md>` | Card ids, class, levels, ranks 1..n, duplicates rank `-`, `Confirmed by:`; JSON `{ok, cards, errors[]}`; exit 0, 1, 2 |

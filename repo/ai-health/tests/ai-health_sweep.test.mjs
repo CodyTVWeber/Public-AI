@@ -92,10 +92,13 @@ test("parsePrior reads embedded json and summary table renders", () => {
   const report = {
     checks: [{ name: "suite", exit: 0, fail_count: 0, warn_count: 0, duration: 12, top_offenders: [] }],
     sprawl: { skills: 1 },
+    issues: { skipped: true, reason: "no-token" },
   };
   const body = renderIssueBody(report, { checks: [] });
   const prior = parsePrior(body);
   assert.equal(prior.checks[0].name, "suite");
+  assert.equal(prior.issues.skipped, true);
+  assert.match(body, /## Issues/);
   assert.match(summaryTable(report.checks), /\| suite \| 0 \|/);
 });
 

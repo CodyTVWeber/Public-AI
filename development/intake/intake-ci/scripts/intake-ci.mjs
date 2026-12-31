@@ -5,9 +5,10 @@ import { writeUnparsed } from '../../scripts/lib/unparsed.mjs';
 
 const HELP = 'Usage: intake-ci.mjs [--input FILE] [--root DIR] [--cursor POS]';
 const FAILURE = 'failure';
+const SOURCE = 'ci';
 
 function main() {
-  runJsonl(process.argv.slice(2), { help: HELP, admit });
+  runJsonl(process.argv.slice(2), { help: HELP, source: SOURCE, admit });
 }
 
 function admit(line, opts) {
@@ -15,7 +16,7 @@ function admit(line, opts) {
   if (!row || row.conclusion !== FAILURE) return null;
   const title = text(row.name);
   if (!title) {
-    writeUnparsed({ root: opts.root, source: 'ci', item: row });
+    writeUnparsed({ root: opts.root, source: SOURCE, item: row });
     return null;
   }
   return admitCi({ opts, title, row });
@@ -24,7 +25,7 @@ function admit(line, opts) {
 function admitCi(job) {
   const actual = text(job.row.log_tail);
   const built = signal({
-    source: 'ci',
+    source: SOURCE,
     source_id: sourceId([job.title, actual]),
     kind: 'bug',
     title: job.title,

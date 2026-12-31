@@ -70,6 +70,7 @@ function privacySteps(ctx) {
   const specs = [
     ["scripts/check-privacy.sh", "repo/check-privacy.sh"],
     ["scripts/lib-privacy.sh", "repo/lib-privacy.sh"],
+    ["scripts/lib-privacy-scan.sh", "repo/lib-privacy-scan.sh"],
     ["scripts/install-hooks.sh", "repo/install-hooks.sh"],
     ["shared/check-languages.sh", "shared/check-languages.sh"],
     ["shared/check-db-outcome.sh", "shared/check-db-outcome.sh"],

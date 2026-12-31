@@ -2,8 +2,8 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { append, queuePath } from '../signal.mjs';
-import { intakeRoot } from './lib/unparsed.mjs';
+import { append, fingerprintOf, queuePath } from '../signal.mjs';
+import { intakeRoot, writeUnparsed } from './lib/unparsed.mjs';
 
 const HELP = 'Usage: intake-pull.mjs --source NAME [--root DIR] -- <command>...';
 const TYPE_STRING = 'string';
@@ -24,14 +24,14 @@ function runPull(opts) {
   const fromSpool = drainSpool(opts);
   const fromCmd = runCommand(opts, { cursor: cursor.position });
   if (fromSpool.status !== 0 || fromCmd.status !== 0) process.exit(fromSpool.status || fromCmd.status);
-  const rows = [...parseLines(fromSpool.stdout), ...parseLines(fromCmd.stdout)];
-  const fresh = rows.filter((row) => isNewer(positionOf(row), cursor.position));
+  const rows = [...parseLines(fromSpool.stdout, opts), ...parseLines(fromCmd.stdout, opts)];
+  const fresh = rows.filter((row) => isFresh(row, cursor));
   if (fresh.length === 0) {
     if (hadSpool) clearSpool(opts);
     return;
   }
   for (const row of fresh) emitFresh(opts, row);
-  writeCursor(opts, latestPosition(fresh, cursor.position));
+  writeCursor(opts, advancedCursor(cursor, fresh));
   clearSpool(opts);
 }
 
@@ -79,22 +79,32 @@ function parseArgs(argv) {
 
 function readCursor(opts) {
   const path = cursorPath(opts);
-  if (!existsSync(path)) return { position: '' };
+  if (!existsSync(path)) return emptyCursor();
   return parseCursor(readFileSync(path, 'utf8'));
 }
 
 function parseCursor(text) {
+  return cursorFromText(text) || emptyCursor();
+}
+
+function cursorFromText(text) {
   try {
-    const row = JSON.parse(text);
-    return { position: typeof row.position === TYPE_STRING ? row.position : '' };
+    return cursorFromRow(JSON.parse(text));
   } catch {
-    return { position: '' };
+    return null;
   }
 }
 
-function writeCursor(opts, position) {
+function cursorFromRow(row) {
+  return {
+    position: typeof row.position === TYPE_STRING ? row.position : '',
+    seen: stringList(row.seen),
+  };
+}
+
+function writeCursor(opts, cursor) {
   mkdirSync(join(intakeRoot(opts.root), 'cursor'), { recursive: true });
-  writeFileSync(cursorPath(opts), `${JSON.stringify({ position })}\n`);
+  writeFileSync(cursorPath(opts), `${JSON.stringify({ position: cursor.position, seen: cursor.seen })}\n`);
 }
 
 function clearSpool(opts) {
@@ -110,13 +120,14 @@ function spoolPath(opts) {
   return join(intakeRoot(opts.root), 'spool', `${opts.source}.jsonl`);
 }
 
-function parseLines(text) {
+function parseLines(text, opts) {
   const rows = [];
   for (const line of String(text || '').split('\n')) {
     const trimmed = line.trim();
     if (!trimmed) continue;
     const row = parseJsonLine(trimmed);
     if (row) rows.push(row);
+    else writeUnparsed({ root: opts.root, source: opts.source, item: trimmed });
   }
   return rows;
 }
@@ -129,22 +140,45 @@ function parseJsonLine(line) {
   }
 }
 
-function latestPosition(rows, fallback) {
-  return rows.reduce((best, row) => {
-    const pos = positionOf(row);
-    return pos > best ? pos : best;
-  }, fallback || '');
+function isFresh(row, cursor) {
+  const fp = rowFingerprint(row);
+  if (cursor.seen.includes(fp)) return false;
+  const ts = timestampOf(row);
+  if (!ts) return true;
+  if (!cursor.position) return true;
+  return ts >= cursor.position;
 }
 
-function positionOf(row) {
+function advancedCursor(cursor, fresh) {
+  const seen = [...cursor.seen];
+  let position = cursor.position;
+  for (const row of fresh) {
+    const fp = rowFingerprint(row);
+    if (!seen.includes(fp)) seen.push(fp);
+    const ts = timestampOf(row);
+    if (ts > position) position = ts;
+  }
+  return { position, seen };
+}
+
+function rowFingerprint(row) {
+  if (typeof row.fingerprint === TYPE_STRING && row.fingerprint !== '') return row.fingerprint;
+  return fingerprintOf(row);
+}
+
+function timestampOf(row) {
   if (typeof row.occurred_at === TYPE_STRING && row.occurred_at !== '') return row.occurred_at;
-  if (typeof row.source_id === TYPE_STRING && row.source_id !== '') return row.source_id;
-  return row.payload && typeof row.payload.source_id === TYPE_STRING ? row.payload.source_id : '';
+  const nested = row.payload && row.payload.occurred_at;
+  return typeof nested === TYPE_STRING ? nested : '';
 }
 
-function isNewer(position, cursor) {
-  if (!cursor) return position !== '';
-  return position > cursor;
+function stringList(value) {
+  if (!Array.isArray(value)) return [];
+  return value.filter((item) => typeof item === TYPE_STRING);
+}
+
+function emptyCursor() {
+  return { position: '', seen: [] };
 }
 
 main();

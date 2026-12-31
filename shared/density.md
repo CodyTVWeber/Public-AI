@@ -20,7 +20,7 @@ Fewest tokens that still pick the correct action. Accuracy does not excuse lengt
 | When | Fields |
 |---|---|
 | Handoff | `task \| done_when \| facts \| constraints \| refs \| return` |
-| Final report | `status \| delta \| evidence \| ask` |
+| Final report | `status \| delta \| evidence \| ask` (filter `ask`: [bias-to-action](bias-to-action.md#ask-only-on-a-real-blocker)) |
 
 ## Thinking (model only)
 

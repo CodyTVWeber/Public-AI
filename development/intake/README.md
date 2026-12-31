@@ -1,6 +1,6 @@
 # Intake
 
-Intake ends at one validated signal on `.ai/intake/signals.jsonl`. `request` reads that queue.
+Intake ends at one validated signal on `.ai/intake/signals.jsonl`. `request` reads that queue. Ranking and the tracker request live in [`request`](../request/README.md).
 
 | Skill | Does |
 | --- | --- |
