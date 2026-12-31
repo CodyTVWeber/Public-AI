@@ -1,6 +1,6 @@
 # Delegate work
 
-A request to make a change runs align through monitor (`apirvwdm`). A named shorter chain runs instead. Inside that line, the lead does not implement. Plan, then hand off.
+A change runs [change-pipeline](change-pipeline.md). Inside that line, the lead does not implement. Plan, then hand off.
 
 | Task | Who | How |
 |---|---|---|
