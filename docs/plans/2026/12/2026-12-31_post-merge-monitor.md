@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-31
 **Branch:** `cursor/post-merge-monitor-c7bc`
-**Status:** Implementing
+**Status:** Ready for review
 **Risk tier:** High for consumers that add `.github/workflows/` callers; pack change itself is reusable workflow + scripts + docs. Cloud agent does not merge consumer PRs. This pack: `risk: none`.
 
 ## Context
