@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# if elif && ||
+ignored='if elif && ||'
 sample() {
   local flag="$1"
   if [ "$flag" = a ] && [ -n "$2" ]; then

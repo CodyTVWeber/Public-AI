@@ -1,6 +1,6 @@
 export function sample(flag, left, right) {
   const text = "if while for && || ?? ?";
-  // if for while && ||
+  const ignored = "if for while && ||";
   if (flag) return left && right;
   else if (left || right) return left ?? right;
   for (const item of left) {

@@ -46,8 +46,8 @@ test("shell branch count skips comments and counts case arms", () => {
 });
 
 test("test case counting for js and shell fixtures", () => {
-  assert.equal(countTestCases(fixture("tests-count/unit.test.mjs"), "js"), 3);
-  assert.equal(countTestCases(fixture("tests-count/shell.test.sh"), "sh"), 4);
+  assert.equal(countTestCases(fixture("tests-count/unit-cases.mjs"), "js"), 3);
+  assert.equal(countTestCases(fixture("tests-count/shell-asserts.sh"), "sh"), 4);
 });
 
 test("folder rollup aggregates nested files", () => {
