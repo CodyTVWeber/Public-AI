@@ -2,7 +2,6 @@
 set -euo pipefail
 
 LOW_TESTS='low|tests only'
-
 usage() {
   cat <<'EOF'
 Usage: classify-tier.sh [base-ref] [-h|--help]
@@ -29,8 +28,7 @@ Order of evaluation, first match wins per path:
            dependency manifests: package.json pom.xml build.gradle* Cargo.toml pyproject.toml
            requirements*.txt go.mod Gemfile; data-store scripts: scripts/ names containing
            backup restore apply seed schedule
-  4 low    docs and copy: *.md *.txt *.rst, docs/, README*, *.css *.scss *.less, locales/ i18n/,
-           images
+  4 low    docs and copy: *.md *.txt *.rst, docs/, README*, *.css *.scss *.less, locales/ i18n/, images
   5 medium lockfiles and everything else (application code)
 Exit: 0 classified, 2 usage, 3 no base ref found (precondition)
 EOF
@@ -38,6 +36,7 @@ EOF
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 base=""
+mb=""
 files=()
 use_files=0
 while [ $# -gt 0 ]; do
@@ -193,5 +192,9 @@ case "$profile:$tier" in
   yolo:*) approver="none: the agent merges" ;;
 esac
 
-printf '%s' "$rows" | jq -sc --arg tier "$tier" --argjson policy "$policy" --arg approver "$approver" \
-  '{tier:$tier,reasons:.,policy:$policy,approver:$approver}'
+json="$(printf '%s' "$rows" | jq -sc --arg tier "$tier" --argjson policy "$policy" --arg approver "$approver" \
+  '{tier:$tier,reasons:.,policy:$policy,approver:$approver}')"
+if [ -f "$here/fold-restrictions.mjs" ]; then
+  json="$(printf '%s' "$json" | RESTRICTION_DIFF_BASE="$mb" node "$here/fold-restrictions.mjs")"
+fi
+printf '%s\n' "$json"

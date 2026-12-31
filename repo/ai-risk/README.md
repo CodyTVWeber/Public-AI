@@ -27,6 +27,8 @@ To adopt: copy `rules/` to `docs/rules/`, copy `assets/ai-merge-policy.md` to
 
 Two scripts do the lookups: `scripts/merge-policy.sh` (the declared profile, conservative when
 unclear) and `scripts/classify-tier.sh` (tier per path, highest wins, who approves).
+`scripts/check-restrictions.mjs` validates append-only `.ai/risk/restrictions/*.yml` files.
+`scripts/propose-restriction.mjs` proposes one new restriction file from a failure fingerprint.
 
 A pull request takes the highest tier it touches. Prompt rules guide a careful agent. They do not
 block a merge until the forge can require a check; `rules/shipping.md` says what to put in place so
