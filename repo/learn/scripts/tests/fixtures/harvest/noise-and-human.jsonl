@@ -1,0 +1,9 @@
+{"type":"user","message":{"role":"user","content":[{"type":"text","text":"<system_notification source=\"github\" pr=\"https://example.com/o/r/pull/1\" action=\"merged\">PR merged</system_notification>"}]}}
+{"type":"user","message":{"role":"user","content":[{"type":"text","text":"<timestamp>Tuesday, Dec 8, 2026, 9:07 PM (UTC)</timestamp> <system_notification> The following task has finished. If you were already aware, ignore this notification and do not restate prior responses. <task> kind: subagent status: success</task></system_notification>"}]}}
+{"type":"user","message":{"role":"user","content":[{"type":"text","text":"You tidy one area on github.com/example/repo. An area is one top-level folder. When every area is done, start over with the area tidied longest ago. Never skip an area."}]}}
+{"type":"user","message":{"role":"user","content":[{"type":"text","text":"You run a full sweep of github.com/example/repo. Reporting red tests is not done. clear one red check each pass."}]}}
+{"type":"user","message":{"role":"user","content":[{"type":"text","text":"Repo: ExampleOrg/Example-Repo (PUBLIC). Open a READY-FOR-REVIEW PR. Never push to main. Never merge."}]}}
+{"type":"user","message":{"role":"user","content":[{"type":"text","text":"Open a ready-for-review PR against `main` in `ExampleOrg/Example-Repo` that always uses the shared lint path."}]}}
+{"type":"user","message":{"role":"user","content":[{"type":"text","text":"No, use the other branch. You did this again. Always fetch first."}]}}
+{"type":"user","message":{"role":"user","content":[{"type":"text","text":"I disagree with that split."}]}}
+{"type":"user","origin":"automation","message":{"role":"user","content":[{"type":"text","text":"No, wrong path. Prefer the other one from now on."}]}}

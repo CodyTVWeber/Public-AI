@@ -9,9 +9,10 @@ Paste into a Grok Bot scheduled routine. Cadence clocks: [pipeline.md](pipeline.
 3. From a Public-AI checkout run:
 
 ```sh
-node repo/learn/scripts/lookback.mjs --dir "$DUMP" --cadence daily --format md --min 3
+node repo/learn/scripts/lookback.mjs --dir "$DUMP" --cadence daily --format json --min 3 \
+  | node repo/learn/scripts/post-retro.mjs
 ```
 
 4. Load `repo/learn/SKILL.md`. Each finding lists both destinations: local install, and a Public-AI issue or PR.
-5. Title: `report.title`. Body: markdown stdout.
-6. `safe-pr` (every finding `safe`): PR, merge when checks are green. `issue-or-draft` (default): GitHub issue or draft PR. Do not auto-merge. Unsure → complex.
+5. `post-retro.mjs` owns the rolling issue (`Retro findings (rolling)`, label `retro`). Do not open a dated duplicate issue.
+6. `safe-pr` (every finding `safe`): PR, merge when checks are green. `issue-or-draft` (default): rolling issue or draft PR. Do not auto-merge. Unsure → complex.

@@ -1,4 +1,7 @@
-const TOKEN_LIMIT = 8;
+import { createHash } from 'node:crypto';
+
+const READABLE_MAX = 96;
+const HASH_LEN = 24;
 
 const STOP = new Set([
   'a', 'an', 'the', 'and', 'or', 'but', 'if', 'then', 'so', 'to', 'of', 'in', 'on', 'at', 'for',
@@ -9,7 +12,18 @@ const STOP = new Set([
 export function fingerprint(text, kind) {
   const tokens = normalize(text);
   if (!tokens.length) return kind;
-  return tokens.slice(0, TOKEN_LIMIT).join(' ');
+  return contentKey(tokens.join(' '));
+}
+
+function contentKey(joined) {
+  if (joined.length <= READABLE_MAX) return joined;
+  return hashKey(joined);
+}
+
+function hashKey(joined) {
+  const hash = createHash('sha256');
+  hash.update(joined);
+  return hash.digest('hex').slice(0, HASH_LEN);
 }
 
 function normalize(text) {
