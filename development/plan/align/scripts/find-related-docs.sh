@@ -1,31 +1,22 @@
 #!/usr/bin/env bash
 set -euo pipefail
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)/../../../shared/scripts/die.sh"
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)/../../../shared/scripts/repo-root.sh"
+
+fail() { die "${2:-2}" "find-related-docs: $1"; }
 
 usage() {
   cat <<'USAGE'
 Usage: find-related-docs.sh <topic words...> [--root DIR]   (-h|--help)
-
-Ranks existing docs that share terms with the topic. Stdout JSON:
+Ranks docs that share terms with the topic. Stdout JSON:
   {terms[], results[{path, kind, score, title, date?}]}   (max 15, best first)
-
-Searched (markdown only, skipping node_modules, .git, vendor):
-  files under any docs/, doc/, adr/ or plans/ directory, README*, AGENTS.md at the root
-Terms: topic words of 3+ letters, lowercased, stop words dropped.
-Score per term: +1 in the body, +2 in the path, +2 in the title (first heading).
-kind: glossary | adr | spec | plan | readme | other
-date: from a YYYY-MM-DD filename prefix or a `Date:` line in the first 10 lines.
---root DIR  repo root (default: git top level, else the current directory)
-
-Exit: 0 ok (results may be empty), 2 usage, 3 root is not a directory
+Exit: 0 ok, 2 usage, 3 root is not a directory
 USAGE
 }
 
 STOP_WORDS=' the and for with that this from into onto will should would could when what which where have has not are was were been add make use using new '
 MAX_RESULTS=15
 DOC_DIR_RE='(^|/)(docs?|adr|plans)/'
-
-die() { echo "find-related-docs: $*" >&2; exit "${2:-2}"; }
-
 normalize_terms() {
   local word
   printf '%s\n' "$@" | tr '[:upper:]' '[:lower:]' | tr -cs '[:alnum:]-' '\n' | while IFS= read -r word; do
@@ -50,10 +41,7 @@ kind_of() {
   path="$1"
   lower="$(tr '[:upper:]' '[:lower:]' <<<"$path")"
   base="${lower##*/}"
-  case "$base" in
-    glossary*) echo glossary; return ;;
-    readme*) echo readme; return ;;
-  esac
+  case "$base" in glossary*) echo glossary; return ;; readme*) echo readme; return ;; esac
   case "$lower" in
     */adr/*|adr/*) echo adr ;;
     *spec*) echo spec ;;
@@ -104,15 +92,15 @@ main() {
   while [[ $# -gt 0 ]]; do
     case "$1" in
       -h|--help) usage; exit 0 ;;
-      --root) [[ $# -ge 2 ]] || die "--root needs a directory"; ROOT="$2"; shift 2 ;;
-      -*) die "unknown option: $1" ;;
+      --root) [[ $# -ge 2 ]] || fail "--root needs a directory"; ROOT="$2"; shift 2 ;;
+      -*) fail "unknown option: $1" ;;
       *) words+=("$1"); shift ;;
     esac
   done
-  ROOT="${ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}"
-  [[ -d "$ROOT" ]] || die "not a directory: $ROOT" 3
+  ROOT="${ROOT:-$(repo_root)}"
+  [[ -d "$ROOT" ]] || fail "not a directory: $ROOT" 3
   TERMS="$(normalize_terms ${words[@]+"${words[@]}"} | tr '\n' ' ')"
-  [[ -n "${TERMS// /}" ]] || die "no usable topic words"
+  [[ -n "${TERMS// /}" ]] || fail "no usable topic words"
   list_candidates "$ROOT" | while IFS= read -r rel; do describe "$rel"; done |
     jq -s --argjson max "$MAX_RESULTS" --arg terms "$TERMS" \
       '{terms: ($terms | split(" ") | map(select(. != ""))),
