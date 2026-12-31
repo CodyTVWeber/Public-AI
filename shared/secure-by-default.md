@@ -1,15 +1,19 @@
 # Secure by default
 
+Security first, not last. AI finds and exploits holes, so every shipped surface starts locked down and closed by default. Design security in from the first step; never a final pass.
+
 Every resource defaults to private: no anonymous access, and secure settings on. Access is only via an explicit whitelist (role, user, or named caller). Anonymous can do almost nothing beyond static or front-end-only pages. Public, anonymous, or otherwise exposed access is an explicit opt-in with a documented justification. Deterministic checks enforce this rather than trusting AI assurances (`shared/check-default-deny.sh` for SQL tables).
 
 ## Default
 
 | Resource class | Default |
 | --- | --- |
-| Data store (table, collection, schema object) | Private; deny-by-default access (e.g. RLS / equivalent) |
+| Data store (table, collection, schema object) | Private; deny-by-default access (e.g. RLS / equivalent). Tables: row security on; no policies until a justified one is added |
 | Function / job / edge or serverless handler | Authenticated; platform auth checks on |
 | HTTP API / route / endpoint | Private; requires caller auth |
 | Object storage / bucket / blob container | Private; no public listing or anonymous read/write |
+| Network port / listener | Closed |
+| Token / key / service account | Least privilege: narrowest scope, shortest life the stack allows |
 | Other network-reachable surface | Closed until an opt-in documents exposure |
 
 ## Opt-in to public or anonymous access
@@ -22,14 +26,24 @@ Expose a resource only when a written hard requirement covers all of:
 
 Missing any of the three → keep the secure default. Applies to resources and platform toggles added or changed in product code and infra config.
 
+## Opening
+
+Open only the absolute minimum needed to make it work. Each opening carries the three-part opt-in above.
+
+Ship each opening as its own small reversible step with a named rollback ([graceful-change](graceful-change.md)).
+
+Risk: [risk-tiers](../repo/ai-risk/rules/risk-tiers.md) (`scripts/classify-tier.sh`). A PR takes the highest tier it touches. Protected paths (CI, hooks, agent rules, auth and access control, secret storage) stay high. Diff-shape high is destructive or tightening: drop, rename, NOT NULL, stricter constraint, data rewrite. Unknown shape falls back to the path tier. Raise the tier when the diff warrants it.
+
 ## Examples (not the whole rule)
 
 | Stack / surface | Secure default | Opt-in shape |
 | --- | --- | --- |
 | Edge / serverless handler | Platform JWT (or equivalent) gate on | Gate off only under the opt-in above; service-to-service opaque secrets follow the section below |
-| Relational DB | Table private; RLS (or equivalent) deny-by-default | `anon` / public role only under the opt-in above |
+| Relational DB | Table private; row security on; zero policies | `anon` / public role, policy, or grant only under the opt-in above |
 | HTTP API | Route requires auth | Unauthenticated route only under the opt-in above |
 | Object storage | Bucket / container private | Public-read or anonymous write only under the opt-in above |
+| Network port / listener | Closed | Open only under the opt-in above |
+| Token / key / service account | Narrowest scope; shortest life the stack allows | Broader scope or longer life only under the opt-in above |
 
 Other stacks use the same default and three-part opt-in; flag names differ. Consumers record product-specific flag names in `.ai/stack-paths.json` docs or adapters, not in this pack rule.
 
