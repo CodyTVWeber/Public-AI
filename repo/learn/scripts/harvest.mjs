@@ -2,10 +2,12 @@
 import { parseFileArgs } from '../../../shared/parse-file-args.mjs';
 import { parseJson } from '../../../shared/parse-json.mjs';
 import { readFileOrStdin } from '../../../shared/read-file-or-stdin.mjs';
+import { skipTurn } from './lib/skip-turn.mjs';
 
 const HELP = `Usage: harvest.mjs [FILE]   (JSONL transcript; stdin when FILE is omitted)
 Prints one JSON line per candidate signal: {turn, role, kind, excerpt}.
 Kinds: denied, error, hook, correction, disagreement, rework, preference, frustration.
+Skips non-human turns (system tags, automation origin, known scheduled prompts).
 Exit: 0 ok (zero or more hits), 2 usage`;
 
 const EXCERPT_MAX = 240;
@@ -18,11 +20,11 @@ const TOOL_KINDS = [
 ];
 
 const USER_KINDS = [
-  ['correction', /^(no\b|nope|wrong|that's not|not what|actually\b|instead\b|stop\b|undo|revert)/i],
+  ['correction', /^(no\b|nope|wrong|that's not|not what|actually\b|instead\b|undo\b|revert\b)/i],
   ['disagreement', /\b(i disagree|you misunderstood|not what i meant)\b/i],
-  ['rework', /\b(do it again|start over|try again)\b/i],
-  ['frustration', /\b(again|still|every time|keep (doing|missing)|why did you|work harder|come on)\b/i],
-  ['preference', /\b(always|never|from now on|prefer|don't ever|going forward)\b/i],
+  ['rework', /\b(do it again|try again)\b/i],
+  ['frustration', /\b(you did this again|still (wrong|broken|failing)|every time|keep (doing|missing)|why did you|work harder|come on)\b/i],
+  ['preference', /\b(from now on|prefer\b|don't ever|going forward|always (do|use|fetch|run|prefer)|never (do|use|put|run))\b/i],
 ];
 
 function main() {
@@ -40,7 +42,7 @@ function emitHits(entry, turn) {
   const message = messageOf(entry);
   const role = message.role || entry?.type || 'unknown';
   for (const part of parts(message.content)) {
-    for (const kind of kindsFor(role, part)) {
+    for (const kind of kindsFor({ entry, role, part })) {
       process.stdout.write(`${JSON.stringify({ turn, role, kind, excerpt: clip(part.text) })}\n`);
     }
   }
@@ -70,9 +72,10 @@ function flatten(content) {
   return content.map((item) => (typeof item?.text === STRING ? item.text : '')).join(' ');
 }
 
-function kindsFor(role, part) {
+function kindsFor({ entry, role, part }) {
   if (part.type === TOOL_RESULT) return toolKinds(part);
   if (role !== 'user' || part.type !== 'text') return [];
+  if (skipTurn(entry, part.text)) return [];
   return matching(USER_KINDS, part.text.trim());
 }
 
