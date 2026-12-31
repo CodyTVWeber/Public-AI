@@ -1,10 +1,10 @@
 # Intake
 
-Ends at `.ai/intake/signals.jsonl`. Full chain starts at `request`: [Flow](../chains/README.md#flow).
+Ends at `.ai/intake/signals.jsonl`. Ranking and the tracker request live in [`request`](../request/README.md). Full chain: [Flow](../chains/README.md#flow).
 
 | Skill | Does |
 | --- | --- |
-| [intake](SKILL.md) | Admit signals; triage path feeds `request` |
+| [intake](SKILL.md) | Admit signals into `.ai/intake/signals.jsonl` |
 | [intake-logs](intake-logs/SKILL.md) | Admit an error log line as a signal |
 | [intake-bugs](intake-bugs/SKILL.md) | Admit a bug form as a signal |
 | [intake-ci](intake-ci/SKILL.md) | Admit a failed check as a signal |

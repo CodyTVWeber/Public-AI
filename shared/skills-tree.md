@@ -13,9 +13,9 @@ Inherits [business-capability-structure](business-capability-structure.md): spok
 | `experimental` | in development; not linked by `--skills all` |
 
 - Flow: [chains](../development/chains/README.md#flow)
-- `request` cleans a signal into one request, then `align`. `plan` holds `align` → `write-plan`. No request → `request` creates one; align's first move does the same
-- `intake` core; sub-intakes print a signal; bug writeup needs Evidence ([bug-repro](bug-repro.md))
-- Edges: sub-intakes → `intake` → signals → `request`; `chains` → `plan`, `build`, `review`, `ship`; `review`, `ship` → `build/verify-change` (proof); `review` also holds `contract-review` (fixed-fee packet; not a code stage); `code-review` is the slash alias for `review-code-quality`; `development` → pack `shared/` and domain-local rules beside the skill or check that loads them
+- `request` is the first pipeline stage: triage (dedupe, classify, rank), one yes, then one request, then `align`. `plan` holds `align` → `write-plan`. No request → `request` creates one; align's first move does the same
+- `intake` admits signals into `.ai/intake/signals.jsonl`. Sub-intakes print a signal. Bug writeup needs Evidence ([bug-repro](bug-repro.md))
+- Edges: sub-intakes → `intake` → signals → `request` (triage + create); messy human sources → `request`; `chains` → `plan`, `build`, `review`, `ship`; `review`, `ship` → `build/verify-change` (proof); `review` also holds `contract-review` (fixed-fee packet; not a code stage); `code-review` is the slash alias for `review-code-quality`; `development` → pack `shared/` and domain-local rules beside the skill or check that loads them
 - `outcome-billing` feeder → `estimate-calibrate` and `contract-pipeline`; `outcome-gate` → `request` only after the contract is formed; `rapirvwdm` after that gate is product delivery and does not estimate or assemble `fixed_bill_usd`
 - Scheduled or triggered agent automation rules sit with the domain skill that owns the work (`<skill>/references/cursor-automation.md`). No `automations/` folder. Cross-automation workers, ladder shape, PR storage, notify: [automations](automations.md); the job file links it and does not restate it. Ship `watch` owns scheduled PR babysit (`watch-mr-pipeline` alias → [Scheduled mode](../development/ship/watch/watch.md#scheduled-mode))
 - Bundles (manifest `bundles`, e.g. `assistant`) cut across domains; members stay in their domain folder ([CATALOG](../CATALOG.md#bundles))

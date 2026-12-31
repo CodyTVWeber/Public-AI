@@ -2,7 +2,7 @@
 
 Id: `data-sufficiency` · Version: `v1`
 
-Valid and sufficient information in hand → act on it. Do not double-ask or triple-ask.
+Valid and sufficient information in hand → act on it. Never re-ask ([bias-to-action](bias-to-action.md#ask-only-on-a-real-blocker)).
 
 Verification scales with risk.
 

@@ -5,7 +5,7 @@ set -euo pipefail
 usage() {
   cat <<'USAGE'
 Usage: check-triage.sh <triage.md>   (-h|--help)
-Validates an intake triage doc. Stdout JSON: {file, ok, cards, errors[]}
+Validates a request triage doc. Stdout JSON: {file, ok, cards, errors[]}
 Card row: | C-n | Title | Class | Duplicate of | Impact | Urgency | Effort | Rank |
 Checks
   placeholder     no {{...}} fill-in left

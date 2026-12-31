@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-
 allow_change_notice() {
   local added line err bad=0
   added="$(added_allow_lines)"
@@ -13,7 +12,6 @@ allow_change_notice() {
   done <<< "$added"
   [ "$bad" = 0 ] || exit 1
 }
-
 strict_allow_error() {
   local line="$1"
   case "$line" in
@@ -21,16 +19,13 @@ strict_allow_error() {
     *) echo "new regex entries are not accepted under --strict; add a '$ALLOW_FILE_KEY <path> # <reason>' entry for a fake-data test fixture" ;;
   esac
 }
-
 added_allow_lines() {
   "${source_cmd[@]}" -p -U0 --no-color --no-ext-diff -- "$ALLOW_FILE" 2>/dev/null \
     | grep -E '^\+[^+]' | sed 's/^+//' | grep -Ev '^[[:space:]]*(#|$)' || true
 }
-
 has_shape_hit() {
   sed -E "s/$KNOWN_TOKENS//g" "$1" | grep -Eq "$TICKET_RE" || grep -Eqi "$EMAIL_RE" "$1"
 }
-
 validate_allow_files() {
   local line err bad=0
   while IFS= read -r line; do
@@ -40,7 +35,6 @@ validate_allow_files() {
   done < <(allow_file_lines)
   [ "$bad" = 0 ] || exit 1
 }
-
 allow_entry_error() {
   local line="$1" path
   path="$(allow_entry_path "$line")"
@@ -50,7 +44,6 @@ allow_entry_error() {
   printf '%s' "$path" | grep -Eq '(^|/)(tests|fixtures)/[^/]+$' || { echo "must be a file under a tests/ or fixtures/ directory"; return; }
   [ -f "$path" ] || echo "not an existing file"
 }
-
 allow_files_regex() {
   local line re=""
   while IFS= read -r line; do
@@ -59,20 +52,16 @@ allow_files_regex() {
   done < <(allow_file_lines)
   [ -z "$re" ] || printf '^(%s):' "$re"
 }
-
 or_join() {
   if [ -z "$1" ]; then printf '%s' "$2"; elif [ -z "$2" ]; then printf '%s' "$1"; else printf '%s|%s' "$1" "$2"; fi
 }
-
 allow_file_lines() {
   [ -f "$ALLOW_FILE" ] || return 0
   grep -E "^$ALLOW_FILE_KEY[[:space:]]" "$ALLOW_FILE" || true
 }
-
 allow_entry_path() {
   printf '%s' "$1" | awk '{ print $2 }'
 }
-
 load_local_patterns() {
   local f files=()
   while IFS= read -r f; do files+=("$f"); done < <(existing_pattern_files)
@@ -85,14 +74,12 @@ load_local_patterns() {
   for f in "${files[@]}"; do validate_pattern_file "$f"; done
   LOCAL_PATTERN="$(grep -hEv '^[[:space:]]*(#|$)' "${files[@]}")"
 }
-
 existing_pattern_files() {
   local f
   for f in "$patterns_file" "$user_patterns_file" "$extra_patterns_file"; do
     [ -z "$f" ] || [ ! -f "$f" ] || printf '%s\n' "$f"
   done
 }
-
 validate_pattern_file() {
   local f="$1" p
   while IFS= read -r p; do
@@ -101,3 +88,4 @@ validate_pattern_file() {
     [ $? -le 1 ] || { echo "check-privacy: BLOCKED: invalid regex in $f" >&2; exit 1; }
   done < <(grep -Ev '^[[:space:]]*(#|$)' "$f")
 }
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib-privacy-scan.sh"

@@ -4,7 +4,7 @@ One turn: [Flow](chains/README.md#flow). Agree the work, make the change, ship t
 
 | Skill | Does |
 |---|---|
-| [request](request/README.md) | Clean messy intake into one request for a change, before align. |
+| [request](request/README.md) | Triage sources and signals, one yes, then one request before align. |
 | [plan](plan/README.md) | Agree the work and write the plan. |
 | [build](build/README.md) | The change is made here, and the proof is what a person can check. |
 | [review](review/README.md) | Read-only check of the change. A miss returns to Implement. |

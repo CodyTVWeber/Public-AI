@@ -1,0 +1,12 @@
+{
+  "scale": 0.5,
+  "hoursPerItem": 6,
+  "anchors": [
+    { "id": "priced-a", "hours": 10 },
+    { "id": "done-b", "hours": 20, "actual": 8 }
+  ],
+  "capabilities": [
+    { "id": "search", "name": "Search", "keywords": ["search", "index"], "note": "finds records" },
+    { "id": "export", "name": "Export", "keywords": ["export", "csv"], "note": "writes a file" }
+  ]
+}

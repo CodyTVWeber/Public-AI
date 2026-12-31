@@ -114,7 +114,7 @@ footer{height:40px}
 @media print{
   body{background:#fff;color:#000;font-size:11pt}
   .top{position:static;background:none;border:0}
-  .controls,.skip,.btn.ghost[data-expand],.bar.small{display:none}
+  .controls,.skip,.bar.small{display:none}
   .card{box-shadow:none;break-inside:avoid-page;border:1px solid #888;border-left:6px solid #444}
   .btn{background:none;color:#000;border:1px solid #888}
   .btn[href]::after{content:" (" attr(href) ")";font-weight:400;font-size:8pt;word-break:break-all}

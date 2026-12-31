@@ -3,8 +3,8 @@
 ## Flow
 
 Intake (push → pull → parse → AI fallback) ends at `.ai/intake/signals.jsonl`.
-Full chain: `request` (triage, approval) → align → plan → implement → review → watch → deploy. Monitor is out of scope.
-[intake](../intake/README.md) · [change-pipeline](../../shared/change-pipeline.md) · [loop-limits](../../shared/loop-limits.md)
+Full chain: `request` (triage, approval, create) → align → plan → implement → review → watch → deploy. Monitor is out of scope.
+[intake](../intake/README.md) · [request](../request/README.md) · [change-pipeline](../../shared/change-pipeline.md) · [loop-limits](../../shared/loop-limits.md)
 
 ```mermaid
 flowchart LR
