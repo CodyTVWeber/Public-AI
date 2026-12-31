@@ -47,6 +47,40 @@ test('inline style fails', () => {
   assert.match(got.stderr, /style/);
 });
 
+test('missing css or js link fails', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'mock-'));
+  cpSync(shape, dir, { recursive: true });
+  writeFileSync(join(dir, 'index.html'), '<!DOCTYPE html><html><head></head><body><main></main><script src="app.js"></script></body></html>\n');
+  const got = run(dir);
+  rmSync(dir, { recursive: true });
+  assert.equal(got.status, 1);
+  assert.match(got.stderr, /links/);
+});
+
+test('extra script tag fails', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'mock-'));
+  cpSync(shape, dir, { recursive: true });
+  const html = readFileSync(join(dir, 'index.html'), 'utf8').replace(
+    '<script src="app.js"></script>',
+    '<script src="app.js"></script><script src="extra.js"></script>',
+  );
+  writeFileSync(join(dir, 'index.html'), html);
+  const got = run(dir);
+  rmSync(dir, { recursive: true });
+  assert.equal(got.status, 1);
+  assert.match(got.stderr, /script/);
+});
+
+test('file over line cap fails', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'mock-'));
+  cpSync(shape, dir, { recursive: true });
+  writeFileSync(join(dir, 'app.js'), `${'x\n'.repeat(81)}`);
+  const got = run(dir);
+  rmSync(dir, { recursive: true });
+  assert.equal(got.status, 1);
+  assert.match(got.stderr, /lines/);
+});
+
 test('help exits 0', () => {
   const got = spawnSync(process.execPath, [tool, '-h'], { encoding: 'utf8' });
   assert.equal(got.status, 0);

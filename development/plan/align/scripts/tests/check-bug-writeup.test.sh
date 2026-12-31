@@ -98,6 +98,22 @@ write_ready
 sed -i.bak '/Fix:/d' "$f"; rm "$f.bak"
 assert_contains "no fix" "$(rules_of "$f" --ready)" "hypothesis-fix"
 
+write_ready
+sed -i.bak 's/^possible/maybe/' "$f"; rm "$f.bak"
+assert_contains "bad recreate" "$(rules_of "$f")" "recreate"
+
+write_ready
+sed -i.bak 's/^none/open: need stack/' "$f"; rm "$f.bak"
+assert_contains "gaps block ready" "$(rules_of "$f" --ready)" "gaps"
+
+write_ready
+awk '
+  /^## Impact of the issue$/ { print "## Root-cause hypotheses"; next }
+  /^## Root-cause hypotheses$/ { print "## Impact of the issue"; next }
+  { print }
+' "$f" > "$f.out" && mv "$f.out" "$f"
+assert_contains "heading order" "$(rules_of "$f")" "missing-heading"
+
 "$tool" >/dev/null 2>&1
 assert_rc "no file" 2 $?
 "$tool" -h >/dev/null 2>&1
