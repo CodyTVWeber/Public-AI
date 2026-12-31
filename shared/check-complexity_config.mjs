@@ -8,6 +8,7 @@ export const DEFAULT_CONFIG = ".ai/complexity.json";
 export const DEFAULT_INCLUDE = ["**/*.{mjs,js,cjs,ts,tsx,sh,py,kt,java,go,rs,rb}"];
 export const DEFAULT_EXCLUDE = [
   "**/node_modules/**",
+  "**/vendor/**",
   "**/.git/**",
   "**/dist/**",
   "**/build/**",

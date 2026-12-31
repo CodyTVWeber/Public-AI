@@ -13,6 +13,7 @@ const DEFAULT_CONFIG = ".ai/import-cycles.json";
 const DEFAULT_EXTENSIONS = [".mjs", ".js", ".cjs", ".jsx", ".ts", ".tsx"];
 const DEFAULT_EXCLUDE = [
   "**/node_modules/**",
+  "**/vendor/**",
   "**/.git/**",
   "**/dist/**",
   "**/build/**",

@@ -7,6 +7,7 @@ const DEFAULT_CONFIG = ".ai/architecture.json";
 const DEFAULT_INCLUDE = ["**/*.{mjs,js,cjs,md}"];
 const DEFAULT_EXCLUDE = [
   "**/node_modules/**",
+  "**/vendor/**",
   "**/.git/**",
   "**/dist/**",
   "**/build/**",

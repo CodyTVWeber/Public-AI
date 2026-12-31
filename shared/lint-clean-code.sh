@@ -81,6 +81,7 @@ analyze() {
       line = substr(rest, 1, p2 - 1) + 0
       text = substr(rest, p2 + 1)
       if (file ~ /^scripts\/lint\//) next
+      if (file ~ /(^|\/)vendor\//) next
       e = ext_of(file)
       st = style(e)
       if (st == "") next
