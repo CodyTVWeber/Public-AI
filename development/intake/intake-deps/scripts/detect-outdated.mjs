@@ -54,7 +54,7 @@ function parseObject(trimmed) {
 function emitOne(job) {
   const body = signal({
     source: SOURCE,
-    source_id: sourceId([job.pkg, job.actual]),
+    source_id: sourceId([job.pkg, job.actual, text(job.row.root)]),
     kind: 'chore',
     title: job.pkg,
     summary: job.actual,

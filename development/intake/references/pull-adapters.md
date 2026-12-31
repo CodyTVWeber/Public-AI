@@ -11,15 +11,15 @@ Detectors that read a pulled JSONL feed and append `.ai/intake/signals.jsonl`. C
 ## Advisory row
 
 ```json
-{"id":"adv-example","package":"example-lib","advisory":"fixed upstream","occurred_at":"2026-01-04T00:00:00Z"}
+{"id":"adv-example","package":"example-lib","advisory":"fixed upstream","root":".","occurred_at":"2026-01-04T00:00:00Z"}
 ```
 
-Map a registry audit or OSV export into this shape in the consumer. Drop rows that lack an identifier or package.
+Map a registry audit or OSV export into this shape in the consumer. Drop rows that lack an identifier or package. Multi-root exports set `root` to the relative package directory.
 
 ## Outdated row
 
 ```json
-{"package":"example-lib","current":"old","wanted":"newer","occurred_at":"2026-01-04T00:00:00Z"}
+{"package":"example-lib","current":"old","wanted":"newer","root":"tools/web","occurred_at":"2026-01-04T00:00:00Z"}
 ```
 
 Map a package-manager outdated report into this shape. `wanted` wins over `actual` and `current` for `payload.actual`.
@@ -40,9 +40,11 @@ Pack exporters under `exporters/` map tool JSON to the rows above:
 | `yarn outdated --json` | `export-yarn-outdated.mjs` |
 | `pip list --outdated --format=json` | `export-pip-outdated.mjs` |
 | `uv pip list --outdated --format json` | `export-uv-outdated.mjs` |
+| `composer audit --format=json` | `export-composer-audit.mjs` |
+| `composer outdated --format=json` | `export-composer-outdated.mjs` |
 | `code-quality-check.sh` JSON | `export-quality-findings.mjs` → clean-code rows |
 
-`detect-ecosystem.mjs` picks `npm` / `pnpm` / `yarn` / `uv` / `pip` / `none` from lock and manifest files. `run-feeds.mjs` writes `.ai/intake/feeds/advisories.jsonl` and `outdated.jsonl`.
+`find-roots.mjs` walks the checkout (skips `node_modules` / `vendor` / `.venv` / `dist`) and returns every package root. `detect-ecosystem.mjs` classifies one directory as `npm` / `pnpm` / `yarn` / `uv` / `pip` / `composer` / `none`. `run-feeds.mjs` exports each root and stamps `root` on every feed row.
 
 Consumer config template: [assets/config.consumer.json](../assets/config.consumer.json). Copy to `.ai/intake/config.json` in the consumer (runtime path) or pass `config_path` to the reusable workflow. Thin caller: [intake-feeds-caller](intake-feeds-caller.md).
 
