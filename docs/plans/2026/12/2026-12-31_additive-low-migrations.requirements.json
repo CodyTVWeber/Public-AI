@@ -1,16 +1,16 @@
 {
   "plan": "docs/plans/2026/12/2026-12-31_additive-low-migrations.md",
   "requirements": [
-    { "id": "AC-1", "text": "Additive SQL with RLS on every new table classifies Low", "source": "docs/plans/2026/12/2026-12-31_additive-low-migrations.md:78", "test": "" },
-    { "id": "AC-2", "text": "New table without ENABLE ROW LEVEL SECURITY is not Low", "source": "docs/plans/2026/12/2026-12-31_additive-low-migrations.md:79", "test": "" },
-    { "id": "AC-3", "text": "ALTER of an existing object is not Low", "source": "docs/plans/2026/12/2026-12-31_additive-low-migrations.md:80", "test": "" },
-    { "id": "AC-4", "text": "DROP is not Low", "source": "docs/plans/2026/12/2026-12-31_additive-low-migrations.md:81", "test": "" },
-    { "id": "AC-5", "text": "CREATE OR REPLACE of a function is not Low", "source": "docs/plans/2026/12/2026-12-31_additive-low-migrations.md:82", "test": "" },
-    { "id": "AC-6", "text": "Mixed migration and non-migration files are not Low", "source": "docs/plans/2026/12/2026-12-31_additive-low-migrations.md:83", "test": "" },
-    { "id": "AC-7", "text": "Unknown SQL is not Low", "source": "docs/plans/2026/12/2026-12-31_additive-low-migrations.md:84", "test": "" },
-    { "id": "AC-8", "text": "Current docs describe additive-Low, locked-down grants, consumer opt-in, and the graceful approach", "source": "docs/plans/2026/12/2026-12-31_additive-low-migrations.md:85", "test": "" },
-    { "id": "AC-9", "text": "Changelog records the loosening with date 2026-12-31 and the approval line", "source": "docs/plans/2026/12/2026-12-31_additive-low-migrations.md:86", "test": "" },
-    { "id": "AC-10", "text": "GRANT or policy that opens anon or public is not Low", "source": "docs/plans/2026/12/2026-12-31_additive-low-migrations.md:87", "test": "" },
-    { "id": "AC-11", "text": "Policy USING (true) or WITH CHECK (true) for a broad role is not Low", "source": "docs/plans/2026/12/2026-12-31_additive-low-migrations.md:88", "test": "" }
+    { "id": "AC-1", "text": "Additive SQL with RLS on every new table classifies Low", "source": "docs/plans/2026/12/2026-12-31_additive-low-migrations.md:78", "test": "repo/ai-risk/scripts/tests/classify-tier_additive.test.sh:43" },
+    { "id": "AC-2", "text": "New table without ENABLE ROW LEVEL SECURITY is not Low", "source": "docs/plans/2026/12/2026-12-31_additive-low-migrations.md:79", "test": "repo/ai-risk/scripts/tests/classify-tier_additive.test.sh:53" },
+    { "id": "AC-3", "text": "ALTER of an existing object is not Low", "source": "docs/plans/2026/12/2026-12-31_additive-low-migrations.md:80", "test": "repo/ai-risk/scripts/tests/classify-tier_additive.test.sh:62" },
+    { "id": "AC-4", "text": "DROP is not Low", "source": "docs/plans/2026/12/2026-12-31_additive-low-migrations.md:81", "test": "repo/ai-risk/scripts/tests/classify-tier_additive.test.sh:71" },
+    { "id": "AC-5", "text": "CREATE OR REPLACE of a function is not Low", "source": "docs/plans/2026/12/2026-12-31_additive-low-migrations.md:82", "test": "repo/ai-risk/scripts/tests/classify-tier_additive.test.sh:80" },
+    { "id": "AC-6", "text": "Mixed migration and non-migration files are not Low", "source": "docs/plans/2026/12/2026-12-31_additive-low-migrations.md:83", "test": "repo/ai-risk/scripts/tests/classify-tier_additive.test.sh:93" },
+    { "id": "AC-7", "text": "Unknown SQL is not Low", "source": "docs/plans/2026/12/2026-12-31_additive-low-migrations.md:84", "test": "repo/ai-risk/scripts/tests/classify-tier_additive.test.sh:104" },
+    { "id": "AC-8", "text": "Current docs describe additive-Low, locked-down grants, consumer opt-in, and the graceful approach", "source": "docs/plans/2026/12/2026-12-31_additive-low-migrations.md:85", "test": "repo/ai-risk/scripts/tests/classify-tier_additive-docs.test.sh:10" },
+    { "id": "AC-9", "text": "Changelog records the loosening with date 2026-12-31 and the approval line", "source": "docs/plans/2026/12/2026-12-31_additive-low-migrations.md:86", "test": "repo/ai-risk/scripts/tests/classify-tier_additive-docs.test.sh:19" },
+    { "id": "AC-10", "text": "GRANT or policy that opens anon or public is not Low", "source": "docs/plans/2026/12/2026-12-31_additive-low-migrations.md:87", "test": "repo/ai-risk/scripts/tests/classify-tier_additive.test.sh:115" },
+    { "id": "AC-11", "text": "Policy USING (true) or WITH CHECK (true) for a broad role is not Low", "source": "docs/plans/2026/12/2026-12-31_additive-low-migrations.md:88", "test": "repo/ai-risk/scripts/tests/classify-tier_additive.test.sh:126" }
   ]
 }
