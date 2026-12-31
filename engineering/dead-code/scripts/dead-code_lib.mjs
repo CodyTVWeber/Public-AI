@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { parseJson } from "../../../shared/parse-json.mjs";
 
 const SKIP = new Set([".git", "node_modules", "dist", "coverage", ".public-ai"]);
 const TEST_RE = /(?:^|\/)(?:tests?|spec|__tests__|e2e)\/|\.(?:test|spec)\.|_test\.|_spec\.|(?:^|\/)test_|tests?\.[a-z]+$/i;
@@ -64,7 +65,7 @@ export function wordHit(text, name) {
 
 export function readJson(file) {
   if (!fs.existsSync(file)) return null;
-  return parseJson(file);
+  return parseJson(fs.readFileSync(file, "utf8"));
 }
 
 function walkRel(root, rel) {
@@ -83,13 +84,5 @@ function dirents(dir) {
     return fs.readdirSync(dir, { withFileTypes: true });
   } catch {
     return [];
-  }
-}
-
-function parseJson(file) {
-  try {
-    return JSON.parse(fs.readFileSync(file, "utf8"));
-  } catch {
-    return null;
   }
 }
