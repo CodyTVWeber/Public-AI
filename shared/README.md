@@ -69,6 +69,10 @@ Canonical, repo-independent rules. Copy into any project's `.ai/rules/`, or boot
 | Tool | Role |
 | --- | --- |
 | [check-import-cycles.sh](check-import-cycles.sh) | Relative JS import cycles. Sync ships `shared/`. Consumers: `npx public-ai-sync check-import-cycles` or `release-pipeline import-cycles` |
+| [check-release-age.sh](check-release-age.sh) | Lockfile package publish age vs a minimum day count. Sync ships `shared/`. Consumers: `npx public-ai-sync check-release-age` or `release-pipeline release-age` |
+| [check-npm-audit.sh](check-npm-audit.sh) | `npm audit` severity floor. Sync ships `shared/`. Consumers: `npx public-ai-sync check-npm-audit` or `release-pipeline npm-audit` |
+
+### Import cycles
 
 Flags: `--root` (repeatable), `--include`, `--exclude`, `--config`, `--json`. Config file (default `.ai/import-cycles.json` when present): `roots`, `include`, `exclude` (string arrays). CLI overrides the same keys. Defaults: include `**/*.{mjs,js,cjs}`; exclude `node_modules`, `.git`, `dist`, `build`, `coverage`, `.public-ai`.
 
@@ -77,3 +81,13 @@ Resolves only `./` and `../` (exact, then `.mjs`/`.js`/`.cjs`, then `index.*`). 
 Scanner limits: not a full parser; skips line and block comments and string or template interiors where feasible; misses concatenated paths, non-literal `import()`, and `import.meta.resolve`.
 
 This pack's self-check config: [import-cycles.json](import-cycles.json) (scoped roots; excludes fixtures). A cycle under `life/morning-brief/` stays outside that scope.
+
+### Supply chain
+
+Shared config (default `.ai/supply-chain.json` when present): `lockfiles`, `min_release_age_days`, `registry`, `audit_dirs`, `audit_level`. CLI overrides the same keys. Unknown keys fail. No ignore, allow, or exception lists.
+
+`check-release-age`: `--lockfile` (repeatable; default `package-lock.json`), `--days` (default 3), `--registry` (default `https://registry.npmjs.org`), `--base`, `--config`, `--json`. Parses npm lockfiles v1–v3; skips root, `link:`, `file:`, and `workspace:` entries. Offline: one registry probe; unreachable + lockfile change vs `--base` / `GITHUB_BASE_REF` → `origin/<ref>` / `HEAD~1` fails closed; unreachable + unchanged prints one skip line and exits 0. Exit: 0 pass or skip, 1 violation or error, 2 usage.
+
+`check-npm-audit`: `--dir` (repeatable; default `.`), `--level` `low|moderate|high|critical` (default `high`), `--config`, `--json`. Runs `npm audit --json` per dir. Offline registry errors print one skip line and exit 0. Exit: 0 clean or skip, 1 at or above threshold, 2 usage.
+
+This pack has no npm lockfiles under `packages/`; self-runs of these checks are skipped here. Copy-paste CI steps: [release-pipeline/ci/supply-chain-steps.yml](release-pipeline/ci/supply-chain-steps.yml) into a GitHub or Forgejo checks workflow after `npm ci`.

@@ -40,12 +40,20 @@ These keys are the schema names. Nested `gate.approver_roles` remains the role l
 
 `checks` runs the configured command list in order and stops on the first failure.
 
-Built-in commands: `lint-shell` (Bash syntax, then shellcheck), `lint-clean-code` and `lint-docs` (the synced tools, never copies), `import-cycles` (optional; runs `shared/check-import-cycles.mjs`, config via `.ai/import-cycles.json` or flags), `db-ephemeral` (throwaway container from `database.ephemeral_image`).
+Built-in commands: `lint-shell` (Bash syntax, then shellcheck), `lint-clean-code` and `lint-docs` (the synced tools, never copies), `import-cycles` (optional; runs `shared/check-import-cycles.mjs`, config via `.ai/import-cycles.json` or flags), `release-age` and `npm-audit` (optional supply-chain; config via `.ai/supply-chain.json` or flags; no ignore lists), `db-ephemeral` (throwaway container from `database.ephemeral_image`).
 
-Optional checks entry:
+Optional checks entries:
 
 ```json
 { "name": "import-cycles", "run": "release-pipeline import-cycles", "required": false }
+```
+
+```json
+{ "name": "release-age", "run": "release-pipeline release-age --lockfile package-lock.json", "required": false }
+```
+
+```json
+{ "name": "npm-audit", "run": "release-pipeline npm-audit --level high", "required": false }
 ```
 
 
@@ -87,7 +95,7 @@ A record is a `key=value` file in the approvals folder plus the written approval
 
 ## CI templates
 
-`ci/github/` and `ci/forgejo/` hold checks, promote, staging, gate, and production workflows. Copy them into `.github/workflows/` or `.forgejo/workflows/`. Each job runs `npm ci`, then `pin-check`, then a committed pipeline command. The production job uses `production.runner_label` and runs only when the gate output is `deploy`. No workflow sets the bypass flag. A consumer that mirrors actions changes only the action reference prefix. Runner labels stay in config and in the copied workflow `runs-on` lines.
+`ci/github/` and `ci/forgejo/` hold checks, promote, staging, gate, and production workflows. Copy them into `.github/workflows/` or `.forgejo/workflows/`. Each job runs `npm ci`, then `pin-check`, then a committed pipeline command. The production job uses `production.runner_label` and runs only when the gate output is `deploy`. No workflow sets the bypass flag. A consumer that mirrors actions changes only the action reference prefix. Runner labels stay in config and in the copied workflow `runs-on` lines. Optional supply-chain steps: paste [ci/supply-chain-steps.yml](ci/supply-chain-steps.yml) into the checks job after `npm ci`.
 
 `production-deploy` stays plan-only until `--execute`. Execute with `auto_deploy` off needs the execution guard. `when_idle` execute proceeds only on zero active sessions.
 

@@ -27,3 +27,5 @@ version ^repo/automations/automation\.schema\.json:
 version ^repo/automations/example\.automation\.yml:
 version ^\.cursor/hooks\.json$
 version ^\.cursor/hooks\.json:
+version ^shared/tests/fixtures/supply-chain/
+version ^shared/tests/check-release-age\.test\.mjs:
