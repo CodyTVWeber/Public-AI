@@ -102,8 +102,8 @@ test("renderStep optional note links and change callback", () => {
       note: "Only if needed",
       links: [{ label: "Open draft", url: "https://mail.example.com/draft/a" }],
     },
-    card,
     {
+      card,
       checked: false,
       onChange: (on) => { seen = on; },
     },

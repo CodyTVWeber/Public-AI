@@ -21,8 +21,9 @@ function save() {
 }
 function ignoreStorageFailure(err) { return err; }
 
-function stepControl(step) {
+function stepContext(step, card) {
   return {
+    card,
     checked: !!state.done[step.id],
     onChange: (on) => {
       state.done = setDoneFlag(state.done, { id: step.id, on });
@@ -79,7 +80,7 @@ function cardGroups(art, card) {
     const grp = el("section", { class: "group" });
     if (g.title) grp.appendChild(el("h3", { text: g.title }));
     const ol = el("ul", { class: "steps" });
-    g.steps.forEach((s) => ol.appendChild(renderStep(s, card, stepControl(s))));
+    g.steps.forEach((s) => ol.appendChild(renderStep(s, stepContext(s, card))));
     grp.appendChild(ol); art.appendChild(grp);
   });
   (card.sections || []).forEach((s) => art.appendChild(renderSection(s)));
