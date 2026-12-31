@@ -129,6 +129,7 @@ Cut the work into conceptual slices here, before code. [`implement`](../../build
 - Contract price `fixed_bill_usd` is assembled before `request` by [outcome-billing](../../../engineering/outcome-billing/README.md). This stage does not estimate it or assemble it. Est. size stays changed lines and files
 - Contract price `fixed_bill_usd` is assembled before `request` by [outcome-billing](../../../engineering/outcome-billing/README.md). This stage does not estimate it or assemble it. Est. size stays changed lines and files
 - Each slice = one commit- or MR-sized unit. Order safest first ([Stacks](../../../shared/small-mrs.md#stacks-one-ticket-safest-first)); `Depends on` fixes the order
+- Split medium and high work into graceful low steps when a split exists ([graceful-change](../../../shared/graceful-change.md))
 - Small work: one row
 
 ## 1d. Criteria

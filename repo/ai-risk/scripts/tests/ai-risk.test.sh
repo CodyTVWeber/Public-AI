@@ -73,11 +73,12 @@ git -C "$repo" checkout -q -b main
 mkdir -p "$repo/docs/rules" "$repo/src"
 printf 'Merge policy: balanced\n' > "$repo/docs/rules/ai-merge-policy.md"
 printf 'x\n' > "$repo/README.md"
+printf 'code\n' > "$repo/src/app.ts"
 git -C "$repo" add -- .
 git -C "$repo" commit -q -m base
 git -C "$repo" checkout -q -b feature
 printf 'y\n' >> "$repo/README.md"
-printf 'code\n' > "$repo/src/app.ts"
+printf 'more\n' >> "$repo/src/app.ts"
 git -C "$repo" add -- src/app.ts
 git -C "$repo" commit -q -m change
 out="$(cd "$repo" && "$classify" main)"; rc=$?

@@ -46,7 +46,7 @@ Scripts that enforce rules, with the hook or skill that calls each. Moved from `
 | `development/build/check-work/verdict-parse.sh <file>` | Last `VERDICT: PASS` or `FAIL` in `check-work` output | `check-work` skill step |
 | `development/review/review/scripts/stages.sh <base>` | Review stage skills (`review-<id>`) applying to diff, from changed paths and added lines. `plan` always; rest only on signal and above size threshold. Proof is the verify phase, not a review stage | `review` skill step 1 |
 | `repo/ai-risk/scripts/merge-policy.sh` | Declared merge profile (path from `.ai/verify.json` `merge_policy`, else `docs/rules/ai-merge-policy.md`; conservative when missing or unknown) | `ai-risk` skill step |
-| `repo/ai-risk/scripts/classify-tier.sh` | Risk tier per path, highest wins, who approves | `ai-risk` skill step |
+| `repo/ai-risk/scripts/classify-tier.sh` | Risk tier per file from protected path or diff shape, highest wins, who approves | `ai-risk` skill step |
 | `development/build/verify-change/scripts/verify-change_resolve.sh` | `.ai/verify.json` or Public-AI defaults: gate, end_gate, merge_policy, ci, profile, default_chain, ui_verify | `change-pipeline`, `verify-change`, `verify-ui`, `watch`, `monitor` |
 | `development/build/verify-change/scripts/verify-change_run.sh` | Pyramid, declared gate, end_gate, optional evidence dir, PR body; invents no files | `verify-change` skill step |
 | `development/build/verify-change/scripts/check-pr-body.sh` | PR body matches `assets/pr-body.md`; Try it A/B/C | `verify-change` skill step |
