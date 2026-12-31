@@ -12,7 +12,7 @@ Split: [muscles-and-skeleton.md](muscles-and-skeleton.md). A script's result is 
 | Default-deny SQL tables | `check-default-deny.sh` |
 | Backup evidence before medium or high deploy | `repo/ai-risk/scripts/check-backup-evidence.sh` |
 | Relative markdown links | `check-links.sh` |
-| Import cycles (relative JS) | `check-import-cycles.sh` |
+| Import cycles (code-file graph) | `check-import-cycles.sh` |
 | Complexity hotspots (lines, branches, tests, folders) | `check-complexity.sh` |
 | Architecture layers / feature groups | `check-architecture.sh` |
 | Stable dependencies (Ca/Ce/I) | `check-stability.sh` |

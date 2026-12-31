@@ -2,11 +2,12 @@ import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { exitUsage } from "./exit-usage.mjs";
 import { parseJson } from "./parse-json.mjs";
+import { applyGraphConfig, defaultExtensions } from "./code-graph_config.mjs";
 
 const DEFAULT_CONFIG = ".ai/stability.json";
 const ARCHITECTURE_CONFIG = ".ai/architecture.json";
 const PACK_ARCHITECTURE = "shared/architecture.json";
-const DEFAULT_INCLUDE = ["**/*.{mjs,js,cjs}"];
+const DEFAULT_INCLUDE = includeFrom(defaultExtensions());
 const DEFAULT_EXCLUDE = [
   "**/node_modules/**",
   "**/.git/**",
@@ -32,6 +33,8 @@ const TOP_KEYS = new Set([
   "include",
   "exclude",
   "roots",
+  "languages",
+  "extensions",
 ]);
 
 export function loadStabilityConfig(repoRoot, args) {
@@ -39,10 +42,13 @@ export function loadStabilityConfig(repoRoot, args) {
   const raw = file ? readConfigObject(file) : {};
   const unit = pickUnit(args.unit, raw.unit);
   const roots = pickList(args.roots, raw.roots, ["."]);
+  const graph = applyGraphConfig(raw, "check-stability");
   return {
     roots,
-    include: withLinksInclude(pickList(args.include, raw.include, DEFAULT_INCLUDE), args.links),
+    include: withLinksInclude(pickList(args.include, raw.include, includeFrom(graph.extensions)), args.links),
     exclude: pickList(args.exclude, raw.exclude, DEFAULT_EXCLUDE),
+    languages: graph.languages,
+    extensions: graph.extensions,
     unit,
     depth: intOr(args.depth, raw.depth, DEFAULTS.depth, "depth", 1),
     margin: numberOr(args.margin, raw.margin, DEFAULTS.margin, "margin"),
@@ -147,6 +153,11 @@ function rejectUnknown(object, allowed, label) {
   for (const key of Object.keys(object)) {
     if (!allowed.has(key)) exitUsage(`check-stability: unknown ${label} key ${key}`);
   }
+}
+
+function includeFrom(extensions) {
+  const bare = extensions.map((ext) => ext.slice(1));
+  return [`**/*.{${bare.join(",")}}`];
 }
 
 function pickList(cli, file, fallback) {
