@@ -2,7 +2,7 @@
 
 A sub-intake reads its own input and prints one JSON object per admitted item. It appends that object to `.ai/intake/signals.jsonl`. It does not triage, rank, plan, write a tracker issue, or route. Empty stdout means nothing was admitted. Exit 0 on a clean drop. Exit 2 on bad args.
 
-`signal.mjs` builds, validates, and appends the object. `scripts/check-signal.mjs` admits one object onto the same queue.
+One parser owns the mapping table: `scripts/lib/parse.mjs`. Thin CLIs (`intake-bugs`, `intake-ci`, `intake-logs`) call it with a source name. Failures that cannot map go to `.ai/intake/unparsed/<source>.jsonl`. `signal.mjs` builds, validates, and appends the object. `scripts/check-signal.mjs` admits one object onto the same queue.
 
 | Field | Required | Meaning |
 | --- | --- | --- |
