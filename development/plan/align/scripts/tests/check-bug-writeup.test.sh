@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -uo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-. "$here/../../../../repo/test-lib.sh"
+. "$here/../../../../../repo/test-lib.sh"
 new_tmp
 
 tool="$here/../check-bug-writeup.sh"
@@ -58,7 +58,7 @@ UI: chosen row still selected after Save. Logs: save handler errors.
 
 | Kind | Ref |
 | --- | --- |
-| script | docs/intake/2026-12-05-bug-form-save/repro.sh |
+| script | docs/align/save-drops/repro.sh |
 | screenshot | https://example.com/ticket/attach/save.png |
 
 ## Recreate

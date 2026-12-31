@@ -15,7 +15,7 @@ Human-source path of [`intake`](../SKILL.md): any text, file, `monitor` final re
 5. **Rank.** Impact and urgency (high, medium, low), effort (s, m, l). Cost of delay first: high urgency × high impact, then smallest effort. Ranks 1..n, no ties
 6. **Read back.** ≤ 10 lines: ranked titles, duplicates and where they fold in. Explicit yes. **End the turn.** Yes → `Confirmed by:`. Else back to the step the reply changes
 7. **Validate.** `scripts/check-triage.sh docs/align/<topic>/triage.md` exits 0
-8. **Hand off, per yes card, in rank order.** [`request`](../../request/request.md) from the card (scratch `brief.md` in `docs/align/<card>/`), then [`align`](../../plan/align/align.md) starts from that request. Class `bug` → `bug.md` filled per [bug-repro](../../../shared/bug-repro.md) before the request. Duplicate → offer a comment on the match; never a second request
+8. **Hand off, per yes card, in rank order.** [`request`](../../request/request.md) from the card (scratch `brief.md` in `docs/align/<card>/`), then [`align`](../../plan/align/align.md) starts from that request. Class `bug` → align fills `bug.md` per [bug-repro](../../../shared/bug-repro.md). Duplicate → offer a comment on the match; never a second request
 
 ## Rules
 

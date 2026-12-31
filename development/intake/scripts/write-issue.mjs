@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { parseJson } from '../../../shared/parse-json.mjs';
 import { problems, signal } from './lib/signal.mjs';
 
-const TEMPLATE = join(dirname(fileURLToPath(import.meta.url)), '..', 'assets', 'templates', 'bug.md');
+const TEMPLATE = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'plan', 'align', 'assets', 'templates', 'bug.md');
 const BUG_GAPS = ['description', 'steps', 'expected', 'actual', 'impact', 'hypotheses', 'monitor', 'evidence'];
 
 const HELP = 'Usage: write-issue.mjs --signal FILE --date YYYY-MM-DD --dir DIR';
