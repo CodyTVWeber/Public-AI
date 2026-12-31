@@ -90,18 +90,18 @@ function unitOf(file, config, rootPrefixes) {
 
 function folderUnit(file, depth, rootPrefixes) {
   if (rootPrefixes.length === 1 && rootPrefixes[0] !== ".") {
-    return folderUnderRoot(file, depth, rootPrefixes[0], rootPrefixes);
+    return folderUnderRoot({ file, depth, root: rootPrefixes[0], rootPrefixes });
   }
   const parts = dirParts(file);
   if (!parts.length) return ".";
   return parts.slice(0, depth).join("/");
 }
 
-function folderUnderRoot(file, depth, root, rootPrefixes) {
-  const rel = stripRootPrefix(file, rootPrefixes);
+function folderUnderRoot(job) {
+  const rel = stripRootPrefix(job.file, job.rootPrefixes);
   const parts = dirParts(rel);
-  if (!parts.length) return root;
-  return `${root}/${parts.slice(0, depth).join("/")}`;
+  if (!parts.length) return job.root;
+  return `${job.root}/${parts.slice(0, job.depth).join("/")}`;
 }
 
 function dirParts(path) {

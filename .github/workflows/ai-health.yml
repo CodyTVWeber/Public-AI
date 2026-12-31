@@ -16,7 +16,16 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           fetch-depth: 0
-      - name: Weekly batch
+      - name: Weekly repo-health sweep
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node repo/ai-health/ai-health.mjs --sweep
+      - name: Upload repo-health.json
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: repo-health
+          path: repo-health.json
+      - name: Optional batch post
         env:
           AI_HEALTH_POST: ${{ vars.AI_HEALTH_POST }}
           GH_TOKEN: ${{ github.token }}

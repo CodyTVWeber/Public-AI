@@ -573,6 +573,11 @@
       "fix_red_checks": {
        "$ref": "#/$defs/check_names",
        "default": []
+      },
+      "sweep_checks": {
+       "$ref": "#/$defs/check_names",
+       "default": [],
+       "description": "Named checks for the weekly full-repo health sweep (ai-health --sweep)."
       }
      },
      "additionalProperties": false,

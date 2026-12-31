@@ -44,10 +44,10 @@ export function loadStabilityConfig(repoRoot, args) {
     include: withLinksInclude(pickList(args.include, raw.include, DEFAULT_INCLUDE), args.links),
     exclude: pickList(args.exclude, raw.exclude, DEFAULT_EXCLUDE),
     unit,
-    depth: intOr(args.depth, raw.depth, DEFAULTS.depth, "depth", 1),
-    margin: numberOr(args.margin, raw.margin, DEFAULTS.margin, "margin"),
-    hub_ca: intOr(args.hub_ca, raw.hub_ca, DEFAULTS.hub_ca, "hub_ca", 0),
-    hub_ce: intOr(args.hub_ce, raw.hub_ce, DEFAULTS.hub_ce, "hub_ce", 0),
+    depth: intOr({ cli: args.depth, file: raw.depth, fallback: DEFAULTS.depth, name: "depth", min: 1 }),
+    margin: numberOr({ cli: args.margin, file: raw.margin, fallback: DEFAULTS.margin, name: "margin" }),
+    hub_ca: intOr({ cli: args.hub_ca, file: raw.hub_ca, fallback: DEFAULTS.hub_ca, name: "hub_ca", min: 0 }),
+    hub_ce: intOr({ cli: args.hub_ce, file: raw.hub_ce, fallback: DEFAULTS.hub_ce, name: "hub_ce", min: 0 }),
     links: Boolean(args.links),
     groups: unit === "group" ? loadGroups(repoRoot, roots) : [],
     configPath: file,
@@ -127,20 +127,26 @@ function withLinksInclude(include, links) {
   return [...include, "**/*.md"];
 }
 
-function intOr(cli, file, fallback, name, min) {
-  const value = cli != null && cli !== "" ? Number(cli) : file != null ? file : fallback;
-  if (!Number.isInteger(value) || value < min) {
-    exitUsage(`check-stability: ${name} must be an integer >= ${min}`);
+function intOr(job) {
+  const value = pickNumber(job);
+  if (!Number.isInteger(value) || value < job.min) {
+    exitUsage(`check-stability: ${job.name} must be an integer >= ${job.min}`);
   }
   return value;
 }
 
-function numberOr(cli, file, fallback, name) {
-  const value = cli != null && cli !== "" ? Number(cli) : file != null ? file : fallback;
+function numberOr(job) {
+  const value = pickNumber(job);
   if (typeof value !== "number" || Number.isNaN(value) || value < 0) {
-    exitUsage(`check-stability: ${name} must be a number >= 0`);
+    exitUsage(`check-stability: ${job.name} must be a number >= 0`);
   }
   return value;
+}
+
+function pickNumber(job) {
+  if (job.cli != null && job.cli !== "") return Number(job.cli);
+  if (job.file != null) return job.file;
+  return job.fallback;
 }
 
 function rejectUnknown(object, allowed, label) {

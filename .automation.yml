@@ -11,6 +11,8 @@ checks:
     timeout_seconds: 1800
   lint_docs:
     run: shared/lint-docs.sh origin/main
+  lint_docs_all:
+    run: shared/lint-docs.sh $(git rev-list --max-parents=0 HEAD)
   copies:
     run: repo/setup-repo/scripts/check-copies.sh
   quality_range:
@@ -26,6 +28,44 @@ checks:
   measure_timings:
     run: repo/run-all.sh --timings repo/test-times.tsv
     timeout_seconds: 1800
+  privacy_strict:
+    run: repo/check-privacy.sh --strict
+  root:
+    run: repo/check-root.sh
+  languages_all:
+    run: shared/check-languages.sh --range $(git rev-list --max-parents=0 HEAD)..HEAD
+  links:
+    run: shared/check-links.sh
+  install_skills:
+    run: node repo/install-self-skills.mjs --check
+  slash_only:
+    run: shared/check-slash-only.sh
+  db_outcome_all:
+    run: shared/check-db-outcome.sh --all
+  default_deny_all:
+    run: shared/check-default-deny.sh --all
+  min_tier:
+    run: shared/check-min-tier.sh
+  import_cycles:
+    run: node shared/check-import-cycles.mjs --json
+  architecture:
+    run: node shared/check-architecture.mjs --json
+  stability:
+    run: node shared/check-stability.mjs --json
+  release_age:
+    run: node shared/check-release-age.mjs --json
+  npm_audit:
+    run: node shared/check-npm-audit.mjs --json
+  cross_1k:
+    run: node shared/check-1k-cross.mjs $(git rev-list -n1 --before='7 days ago' HEAD || git rev-list --max-parents=0 HEAD) --json
+  growth:
+    run: node shared/growth-check.mjs check $(git rev-list -n1 --before='7 days ago' HEAD || git rev-list --max-parents=0 HEAD) . --json
+  measure_eager:
+    run: bash -c 'home=$(mktemp -d) && trap "rm -rf \"$home\"" EXIT && shared/measure-eager-context.sh --home "$home" --scenario checkout --root . --budget shared/eager-budget.json'
+  ai_health_ci:
+    run: node repo/ai-health/ai-health.mjs --ci
+  ai_health_report:
+    run: node repo/ai-health/ai-health.mjs --report
 jobs:
   clean_code:
     enabled: true
@@ -55,6 +95,32 @@ jobs:
     auto_merge: true
     suite_check: suite
     fix_red_checks: [copies, catalog, model_tiers, quality_all]
+    sweep_checks:
+      - suite
+      - quality_all
+      - lint_docs_all
+      - privacy_strict
+      - copies
+      - root
+      - languages_all
+      - links
+      - catalog
+      - install_skills
+      - slash_only
+      - model_tiers
+      - db_outcome_all
+      - default_deny_all
+      - min_tier
+      - import_cycles
+      - architecture
+      - stability
+      - release_age
+      - npm_audit
+      - cross_1k
+      - growth
+      - measure_eager
+      - ai_health_ci
+      - ai_health_report
   retro:
     enabled: true
     schedule: "15 6 * * 1"

@@ -8,6 +8,8 @@ node repo/ai-health/ai-health.mjs --ci
 node repo/ai-health/ai-health.mjs --canary
 node repo/ai-health/ai-health.mjs --collect --slug AGENTS.md --grade 2 --tag ok --session local
 node repo/ai-health/ai-health.mjs --batch
+node repo/ai-health/ai-health.mjs --sweep
+node repo/ai-health/ai-health.mjs --sweep --dry-run
 ```
 
 | Mode | Effect |
@@ -15,6 +17,7 @@ node repo/ai-health/ai-health.mjs --batch
 | `--report` | Advisory JSON. Default |
 | `--ci` | Exit 1 on layer 1 wiring, catalog, links, reachability |
 | `--canary` | Temp fixture plus installed CLIs. Skip when a CLI is absent |
+| `--sweep` | Full-repo checks from `.automation.yml` `jobs.health_sweep.sweep_checks`. Writes `repo-health.json` (checks, sprawl, per-folder size). Upserts GitHub issue `repo-health: weekly sweep` (label `repo-health`) from red, warnings, or scrutinize rows; comments when failing fingerprints change; closes when all green and no scrutinize. Folder metrics use `--depth` (default 3) and `ai-health_sweep_thresholds.json` (advisory). Issue shows net lines removed, top-15 folders, and scrutinize. Exit 0 unless the sweep crashes. `--dry-run` skips issue writes |
 
 Layer 1 reuses `shared/check-skill-catalog.sh`, `shared/check-links.sh`, `shared/check-slash-only.sh`, and `repo/setup-repo/scripts/verify-repo.sh`. Runtime load proof joins `repo/learn` adapters and optional read logs. Shell-only reads are weak. Load proof never fails `--ci`.
 
@@ -24,6 +27,8 @@ Layer 3 reports eager-budget numbers from `shared/measure-eager-context.sh` and 
 
 `--logs DIR` points at transcript or read-log dumps. Optional gate logs are consumed when present.
 
-Layer 4 writes sampled markers to `~/.cache/public-ai/telemetry.jsonl`. Session ids are stored as a local salted hash. `--batch` prints the weekly report. Posting stays off unless `--post` and repo variable `AI_HEALTH_POST=1` are both set. The scheduled workflow `.github/workflows/ai-health.yml` uses `GITHUB_TOKEN` only and posts only when that variable is `1`. Enable posting: set repository variable `AI_HEALTH_POST` to `1`. Leave it unset to keep posting off.
+Layer 4 writes sampled markers to `~/.cache/public-ai/telemetry.jsonl`. Session ids are stored as a local salted hash. `--batch` prints the weekly report. Posting stays off unless `--post` and repo variable `AI_HEALTH_POST=1` are both set. The scheduled workflow `.github/workflows/ai-health.yml` runs `--sweep` first (issue + artifact), then keeps the optional `--batch` / `AI_HEALTH_POST` step as a separate `ai-health` issue path. Enable posting: set repository variable `AI_HEALTH_POST` to `1`. Leave it unset to keep batch posting off.
+
+Sweep issue body embeds intake `ci` signals so health-sweep and clean-code automations can open cleanup PRs. Check list source of truth: `.automation.yml` `checks` plus `jobs.health_sweep.sweep_checks` (full-repo args; `quality_all` is the all-tracked form of the clean-code floor).
 
 Consumer collector: `packages/public-ai-sync/assets/telemetry-collect.mjs`.

@@ -14,11 +14,13 @@ import { collectMarker } from "./ai-health_collect.mjs";
 import { buildBatch, renderBatch } from "./ai-health_batch.mjs";
 import { gateBatch } from "./ai-health_gate.mjs";
 import { postBatch } from "./ai-health_post.mjs";
+import { runSweep } from "./ai-health_sweep.mjs";
 
 export async function runHealth(args) {
   const job = { root: args.root, home: args.home, logs: args.logs };
   if (args.collect) return collectOnly(job, args);
   if (args.batch) return batchOnly(job, args);
+  if (args.sweep) return runSweep({ root: args.root, dryRun: args.dryRun, depth: args.depth });
   const report = args.canary && !args.ci && !args.report ? canaryOnly() : await fullReport(job, args);
   return { report, code: exitCode(args, report) };
 }
