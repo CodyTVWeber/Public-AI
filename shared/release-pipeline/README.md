@@ -63,6 +63,10 @@ A record is a `key=value` file in the approvals folder plus the written approval
 
 `pre-deploy-report` runs the configured read-only command, saves the report, and blocks when a required report is missing or fails. `auto-deploy` proceeds without a person only when `auto_deploy` is `when_idle`, the gate decision is `deploy`, and `active_sessions` is `0`. An unknown count stops. `off` never auto-deploys.
 
+## Runner audit
+
+`runner-audit` lists runners read-only and checks every `runs-on` label. A production-only label with no runner on the test host passes with a note. The same label served by a test runner fails. An unserved label that is not production-only fails.
+
 ## CLI
 
 ```sh
