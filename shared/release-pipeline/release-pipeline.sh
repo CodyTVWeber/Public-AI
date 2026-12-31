@@ -7,7 +7,7 @@ root="${RELEASE_PIPELINE_ROOT:-$(pwd)}"
 usage() {
   cat <<'EOF'
 Usage: release-pipeline.sh <command> [args]
-Commands: config-check checks lint-shell lint-clean-code lint-docs db-ephemeral db-checksums db-migrate db-checks verify-structure promote staging-deploy staging-tests
+Commands: config-check checks lint-shell lint-clean-code lint-docs db-ephemeral db-checksums db-migrate db-checks verify-structure promote staging-deploy staging-tests approval-check
 EOF
 }
 
@@ -26,6 +26,9 @@ case "$cmd" in
     ;;
   promote|staging-deploy|staging-tests)
     node "$here/staging.mjs" "$root" "$cmd" "$@"
+    ;;
+  approval-check)
+    node "$here/approval.mjs" "$root" "$cmd" "$@"
     ;;
   *) usage >&2; exit 2 ;;
 esac
