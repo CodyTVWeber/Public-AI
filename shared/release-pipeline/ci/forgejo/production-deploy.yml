@@ -1,0 +1,26 @@
+name: release-production
+on:
+  workflow_dispatch:
+  push:
+    branches: [staging]
+jobs:
+  gate:
+    runs-on: ci-host
+    outputs:
+      decision: ${{ steps.gate.outputs.decision }}
+      reason: ${{ steps.gate.outputs.reason }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - run: npm ci
+      - run: bash .public-ai/shared/release-pipeline/release-pipeline.sh pin-check
+      - id: gate
+        run: bash .public-ai/shared/release-pipeline/release-pipeline.sh gate
+  deploy:
+    needs: gate
+    if: needs.gate.outputs.decision == 'deploy'
+    runs-on: production-host
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - run: npm ci
+      - run: bash .public-ai/shared/release-pipeline/release-pipeline.sh pin-check
+      - run: bash .public-ai/shared/release-pipeline/release-pipeline.sh production-deploy

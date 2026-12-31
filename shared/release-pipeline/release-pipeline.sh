@@ -7,7 +7,7 @@ root="${RELEASE_PIPELINE_ROOT:-$(pwd)}"
 usage() {
   cat <<'EOF'
 Usage: release-pipeline.sh <command> [args]
-Commands: config-check checks lint-shell lint-clean-code lint-docs db-ephemeral db-checksums db-migrate db-checks verify-structure promote staging-deploy staging-tests approval-check gate bypass-audit pre-deploy-report auto-deploy runner-audit packet packet-check rollback monitor rehearse exec-guard commission
+Commands: config-check checks lint-shell lint-clean-code lint-docs db-ephemeral db-checksums db-migrate db-checks verify-structure promote staging-deploy staging-tests approval-check gate bypass-audit pre-deploy-report auto-deploy runner-audit packet packet-check rollback monitor rehearse exec-guard commission pin-check production-deploy
 EOF
 }
 
@@ -44,6 +44,9 @@ case "$cmd" in
     ;;
   exec-guard|commission)
     node "$here/guard.mjs" "$root" "$cmd" "$@"
+    ;;
+  pin-check|production-deploy)
+    node "$here/production.mjs" "$root" "$cmd" "$@"
     ;;
   *) usage >&2; exit 2 ;;
 esac

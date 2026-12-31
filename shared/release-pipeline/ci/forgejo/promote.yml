@@ -1,0 +1,15 @@
+name: release-promote
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  promote:
+    runs-on: ci-host
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - run: npm ci
+      - run: bash .public-ai/shared/release-pipeline/release-pipeline.sh pin-check
+      - run: bash .public-ai/shared/release-pipeline/release-pipeline.sh promote --execute
