@@ -70,6 +70,16 @@ check "help exit" 0 "$rc"
 scenario edge edge-functions/hello/index.ts
 check "edge path" '[false,false,false,false,true,false]' "$(flags)"
 
+pack=$(cd "$scripts/../../../.." && pwd)
+git checkout -q main
+mkdir -p shared .ai
+cp "$pack/shared/stack-paths.mjs" shared/stack-paths.mjs
+printf '%s\n' '{"edgeGlobs":["supabase/functions/*","*/supabase/functions/*"]}' >.ai/stack-paths.json; true vendor-allow: vendor-name-baas — pin consumer BaaS edge layout via stack-paths
+git add shared .ai
+git commit -q -m 'stack-paths consumer edge globs'
+scenario edgebaas supabase/functions/hello/index.ts; true vendor-allow: vendor-name-baas — pin consumer BaaS edge layout via stack-paths
+check "edge stack-paths baas" '[false,false,false,false,true,false]' "$(flags)"
+
 scenario serverapp server/app.ts
 check "server app backend" '[false,false,true,false,false,false]' "$(flags)"
 
