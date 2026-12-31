@@ -2,11 +2,11 @@
 
 Prompt for a fresh, read-only critic: any AI. **Visual appearance only.** Score generic-AI *looks*; origin cannot be proved or ruled out.
 
+Shared rules: [ui_critic-rules](ui_critic-rules.md).
+
 ## Brief the critic
 
 - Give: PNG paths (verify capture, PR shots) or, at review with no PNG, the UI diff
-- Rules: read and report only. Never edit product files. Cite screen, viewport, scheme
-- A tell that is a named token in the plan's design system: list it, mark `system`. Callers do not raise `system` rows
 - Judge color, type, layout, gradient, icon, card/grid, spacing as pixels. Nothing else
 
 ## Tells
@@ -70,13 +70,6 @@ Return only this table, then 2 lines: score/band, the single biggest visual nudg
 |---|---|---|---|---|---|---|
 | home | desktop/light | 8 | High | wash 2; Inter 2; clone-cards 2; void 2 | solid brand fill; optical-size face; featured cell; crop the frame | high |
 
-- Each Tell and Nudge ≤ 12 words
-- No finding is not "looks good": a `low` still fills every column (`Tells` = `none` when sum is 0)
-
 ## Not here
 
 Feel, delight, motion, press states, interaction quality, copy voice, keyboard, states, a11y. Those belong to [ui-interaction](../../ui-interaction/ui-interaction.md), [ui-craft](../../ui-craft/ui-craft.md), and [review-ui](../../../review/review-ui/review-ui.md).
-
-## Callers
-
-[review-ui](../../../review/review-ui/review-ui.md) · [verify-ui](../../../build/verify-ui/verify-ui.md). Skip this critic = bug.
