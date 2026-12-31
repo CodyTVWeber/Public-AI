@@ -105,7 +105,7 @@ Each repo's secrets file holds `NAME=value` lines. An adapter gets every non-tok
 | File | Need | Keys |
 | --- | --- | --- |
 | `.ai/factory/checklist.json` | Required; absent → repo skipped, invalid → repo skipped with an error | `items[]` of `id`, `check`, `tag` |
-| `.ai/factory/overrides.json` | Needed for adapters | `level`, `caps`, `adapters`, `ledger_retain_days`, `stale_hours` |
+| `.ai/factory/overrides.json` | Needed for adapters | `level`, `caps`, `adapters`, `ledger_retain_days`, `stale_hours`. Consumer ids live here; the pack ships no consumer ids |
 | `.ai/intake/config.json` | With a `feeds` item | `sources[]` ([pull adapters](../references/pull-adapters.md)) |
 | `.ai/stack-paths.json` | Optional | Areas for relatedness ([stack-paths](../../../shared/stack-paths.md)) |
 
@@ -126,13 +126,13 @@ Each repo's secrets file holds `NAME=value` lines. An adapter gets every non-tok
 | `caps` | `{ "prs": n, "runs": n }` per day for this repo | `3`, `6`. All repos together: `5`, `10` |
 | `stale_hours` | Number, or one number per level | `4` |
 | `ledger_retain_days` | Days of resolved detail | `30` |
-| `adapters.<name>` | Command as an argument array, run from the repo root | |
+| `adapters.<name>` | Pack object `{ "pack", "provider", ... }` or a legacy argument array, run from the repo root | |
 
 A tag that has never run is due at once. A tick with no due item for a repo only prunes its ledger.
 
 ## Adapter contracts
 
-Adapters live in the target repo and run inside the runner image (Node, `sh`, `git`). Exit 0 means success; a failed check keeps its last run. Each call ends after five minutes. A merged change to an adapter runs with that repo's tokens, so give `.ai/factory/` the review that secrets code gets.
+Pack adapters live in [adapters/](adapters/). The consumer names a pack adapter or a legacy command. They run inside the runner image (Node, `sh`, `git`). Exit 0 means success; a failed check keeps its last run. Each call ends after five minutes. Production reads are GET. Tokens stay in the repo secrets file.
 
 | Adapter | Stdin | Stdout |
 | --- | --- | --- |
@@ -143,6 +143,67 @@ Adapters live in the target repo and run inside the runner image (Node, `sh`, `g
 | `spawn` | `{ repo, fingerprint, attempt, branch, pr, prompt }` | `{ "agent_id", "branch" }` |
 | `followup` | Ledger row | `{}` |
 | `escalate` | `{ at, repo, fingerprint, title, pr, branch, attempts }` | `{}` |
+
+A pack adapter is `{ "pack": "<name>", "provider": "<provider>", ...keys }`. The runner starts `adapters/<pack>.mjs` and passes the object as `FACTORY_ADAPTER`. A legacy value is still an argument array.
+
+| Adapter | Provider | Keys |
+| --- | --- | --- |
+| `tracker` | `workspace` | `api_base`, `workspace`, `projects[]` |
+| `vuln` | `github` | `api_base`, `owner`, `repo` |
+| `logs` | `project` | `api_base`, `rest_base`, `project`, optional `hours` |
+| `status` | `cloud` | `api_base`, plus `forge`: `api_base`, `owner`, `repo` |
+| `spawn` | `cloud` | `api_base`, `repository`, `model`, optional `ref` (default `main`), optional `fast` |
+| `followup` | `cloud` | `api_base` |
+| `escalate` | `file` | optional `path` (default `.ai/factory/escalations.jsonl`) |
+
+```json
+{
+  "level": "active",
+  "adapters": {
+    "tracker": {
+      "pack": "tracker",
+      "provider": "workspace",
+      "api_base": "https://tracker.example/api",
+      "workspace": "ws-example",
+      "projects": ["proj-example"]
+    },
+    "vuln": {
+      "pack": "vuln",
+      "provider": "github",
+      "api_base": "https://forge.example",
+      "owner": "example-owner",
+      "repo": "example-repo"
+    },
+    "logs": {
+      "pack": "logs",
+      "provider": "project",
+      "api_base": "https://logs.example/v1",
+      "rest_base": "https://project.example/rest/v1",
+      "project": "proj-example"
+    },
+    "status": {
+      "pack": "status",
+      "provider": "cloud",
+      "api_base": "https://agent.example",
+      "forge": {
+        "api_base": "https://forge.example",
+        "owner": "example-owner",
+        "repo": "example-repo"
+      }
+    },
+    "spawn": {
+      "pack": "spawn",
+      "provider": "cloud",
+      "api_base": "https://agent.example",
+      "repository": "https://forge.example/example-owner/example-repo",
+      "model": "example-model",
+      "fast": false
+    },
+    "followup": { "pack": "followup", "provider": "cloud", "api_base": "https://agent.example" },
+    "escalate": { "pack": "escalate", "provider": "file" }
+  }
+}
+```
 
 - `FACTORY_SINCE` holds the item's last successful run, empty on the first. `tracker` returns the tasks changed since then
 - Without `status`, a launched row stays `skip-active`: the runner never risks a second agent

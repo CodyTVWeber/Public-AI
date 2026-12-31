@@ -1,5 +1,6 @@
 import { join } from 'node:path';
 import { askAdapter } from './factory_adapters.mjs';
+import { bindAdapter } from './factory_resolve.mjs';
 import { reserve, capsFor } from './factory_caps.mjs';
 import { isKilled } from './factory_config.mjs';
 import { writeJson } from './factory_files.mjs';
@@ -46,11 +47,11 @@ function afterDeploy(row) {
 
 function askSpawn(scope, row) {
   const { overrides, repo } = scope;
-  const command = overrides.adapters?.spawn;
-  if (!command) return undefined;
+  const bound = bindAdapter(overrides.adapters?.spawn, repo);
+  if (!bound) return undefined;
   const { fingerprint, attempts, branch, pr } = row;
   const payload = { repo: repo.id, fingerprint, attempt: attempts + 1, branch, pr, prompt: promptFor(scope, row) };
-  return askAdapter({ name: 'spawn', command, repo, payload });
+  return askAdapter({ name: 'spawn', command: bound.command, repo: bound.repo, payload });
 }
 
 function promptFor(scope, row) {

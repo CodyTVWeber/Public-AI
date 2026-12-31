@@ -1,5 +1,6 @@
 import { join } from 'node:path';
 import { askAdapter } from './factory_adapters.mjs';
+import { bindAdapter } from './factory_resolve.mjs';
 import { appendLines } from './factory_files.mjs';
 import { gate } from './factory_gate.mjs';
 import { appendEvent } from './factory_ledger.mjs';
@@ -31,9 +32,9 @@ function dispatch(scope, fingerprint) {
 
 function liveReport(scope, row) {
   const { overrides, repo } = scope;
-  const command = overrides.adapters?.status;
-  if (!command || !row.agent_id || !WATCHED_STATUSES.includes(row.status)) return null;
-  return askAdapter({ name: 'status', command, repo, payload: row });
+  const bound = bindAdapter(overrides.adapters?.status, repo);
+  if (!bound || !row.agent_id || !WATCHED_STATUSES.includes(row.status)) return null;
+  return askAdapter({ name: 'status', command: bound.command, repo: bound.repo, payload: row });
 }
 
 function act(job) {
@@ -47,9 +48,9 @@ function act(job) {
 function followUp(job) {
   const { scope, row } = job;
   const { overrides, repo, seen } = scope;
-  const command = overrides.adapters?.followup;
-  const wanted = command && row.agent_id && seen.has(row.fingerprint) && isLiveMode(scope);
-  const sent = wanted && askAdapter({ name: 'followup', command, repo, payload: row });
+  const bound = bindAdapter(overrides.adapters?.followup, repo);
+  const wanted = bound && row.agent_id && seen.has(row.fingerprint) && isLiveMode(scope);
+  const sent = wanted && askAdapter({ name: 'followup', command: bound.command, repo: bound.repo, payload: row });
   appendVerdict(job, sent ? 'follow-up' : 'skip');
   return {};
 }
@@ -72,8 +73,8 @@ function reportToOwner(scope, row) {
   const { fingerprint, title, pr, branch, attempts } = row;
   const line = { at: run.now, repo: repo.id, fingerprint, title, pr, branch, attempts };
   appendLines(join(run.settings.stateDir, 'reports', 'escalations.jsonl'), [line]);
-  const command = overrides.adapters?.escalate;
-  if (command) askAdapter({ name: ESCALATE, command, repo, payload: line });
+  const bound = bindAdapter(overrides.adapters?.escalate, repo);
+  if (bound) askAdapter({ name: ESCALATE, command: bound.command, repo: bound.repo, payload: line });
 }
 
 function appendVerdict({ scope, row, verdict }, event) {
