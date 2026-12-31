@@ -1,12 +1,12 @@
 ---
 name: request
-description: Clean messy intake into one actionable request before align. A request is also called a ticket, issue, bug, task, or story. Use for "create a request", /request, or when a chain names request.
-argument-hint: "[topic dir or task] [request=<key or URL>]"
+description: First pipeline stage. Triage messy sources and admitted signals (dedupe, classify, rank), one human yes, then one actionable tracker request before align. A request is also called a ticket, issue, bug, task, or story. Use for "create a request", /request, "triage these", or when a chain names request.
+argument-hint: "[topic dir or task] [request=<key or URL>] [triage]"
 ---
 
 # Request
 
-One actionable request before [`align`](../plan/align/align.md). Intakes are messy: a human idea worked out with the AI, a discovery bet, a bug, a log, a failed check. This stage cleans and aggregates them into one request for a change.
+First stage of the full chain before [`align`](../plan/align/align.md). Owns triage (dedupe, classify, rank), one human approval, and creating the tracker request. Messy sources and admitted signals in; one actionable request out.
 
 A request goes by many names in the wild: tickets, issues, bugs, tasks, stories. Underneath those names it is the same thing: something needs to change, so we are requesting a change.
 
@@ -15,21 +15,23 @@ An existing request is what align starts from. None → this stage creates one. 
 ## Steps
 
 1. **Exists?** `scripts/find-request.sh --dir <topic dir> [--request R]`. Exit 0 → report `{request, source}`, hand to align. Sources: arg, branch (`[A-Z]+-[0-9]+` or `#N`), filled `Request:` in `alignment.md`
-2. **UI scope.** `development/plan/align/scripts/assess.sh` → `ui`. A screen, page, or component in the source counts too. UI touch → body records screens and states (empty, loading, error, success). No UI touch → omit the UI block
-3. **Draft.** `scripts/draft-request.mjs <topic dir> --agent <name> --user <handle>` → `{title, body, labels?}`. Walks [request_testing-checklist.md](references/request_testing-checklist.md) and emits `## Testing Strategy` with only the leaves the source supports. Exit 3 → stop, say why (no `spec.md` or `brief.md`, or a `(blocking)` question open). `bug.md` present → body includes that writeup. No spec yet → write scratch `brief.md` from the intake, then draft
-4. **Tracker.** `scripts/detect-tracker.sh` → `{tracker, how}`. Override: env `AI_TRACKER` or `git config ai.tracker`. Wrong or `none` → ask once which. The tracker is where a request is posted. It does not define what a request is
-5. **Show and ask.** Print title, labels, body. Ask for an explicit yes. **End the turn**
+2. **Triage when needed.** Messy text, a file, a `monitor` report, `discover` cards, or admitted signals → [references/triage.md](references/triage.md). `scripts/read-signals.mjs` reads `.ai/intake/signals.jsonl`. One topic with `spec.md` or `brief.md` already ready → skip to step 3
+3. **UI scope.** `development/plan/align/scripts/assess.sh` → `ui`. A screen, page, or component in the source counts too. UI touch → body records screens and states (empty, loading, error, success). No UI touch → omit the UI block
+4. **Draft.** `scripts/draft-request.mjs <topic dir> --agent <name> --user <handle>` → `{title, body, labels?}`. Walks [request_testing-checklist.md](references/request_testing-checklist.md) and emits `## Testing Strategy` with only the leaves the source supports. Exit 3 → stop, say why (no `spec.md` or `brief.md`, or a `(blocking)` question open). `bug.md` present → body includes that writeup. No spec yet → write scratch `brief.md` from the card or intake, then draft
+5. **Tracker.** `scripts/detect-tracker.sh` → `{tracker, how}`. Override: env `AI_TRACKER` or `git config ai.tracker`. Wrong or `none` → ask once which. The tracker is where a request is posted. It does not define what a request is
+6. **Show and ask.** Print title, labels, body (and the ranked triage list when step 2 ran). Ask for an explicit yes. **End the turn**
    - No human this turn (cloud, background host) → print the draft, stop. Never create
    - Edits → redraft from the docs; change docs, not the output
-6. **Create** per the table. People in the body: resolved names as real tracker mentions, never plain text ([people](../../shared/conversation/people.md)). Body keeps the attribution first line. Never hardcode org, project key, or host. Bug: attach Evidence media to the posted request; URLs stay in the writeup table ([bug-repro](../../shared/bug-repro.md))
-7. **Write back.** Add `Request: <key or URL>` under `## Status` in `alignment.md` when that file exists. Align, `write-plan`, and `implement` read it
-8. Report the key or URL. Next is align, which starts from this request
+   - Triage path: yes also sets `Confirmed by:` on `triage.md`; `scripts/check-triage.sh` exits 0
+7. **Create** per the table. People in the body: resolved names as real tracker mentions, never plain text ([people](../../shared/conversation/people.md)). Body keeps the attribution first line. Never hardcode org, project key, or host. Bug: attach Evidence media to the posted request; URLs stay in the writeup table ([bug-repro](../../shared/bug-repro.md))
+8. **Write back.** Add `Request: <key or URL>` under `## Status` in `alignment.md` when that file exists. Align, `write-plan`, and `implement` read it
+9. Report the key or URL. Next is align, which starts from this request. More confirmed triage cards → repeat from step 3 in rank order
 
 ## Testing strategy
 
 Walk the checklist in the background. Render a leaf only when the source has something to check. Omit every other leaf and any parent left empty. Never a `None` line. Unit leaves stay general: domain invariants, boundaries, pure logic. No file paths or function names. Deployed leaves (UI, API, data) are concrete: the external contract is known here.
 
-UI touch → the four UI leaves (flows, visual / UI-grader, accessibility, responsive and dark mode) plus the screens and states from step 2. Align, write-plan, implement, review, verify-change, and monitor inherit that block.
+UI touch → the four UI leaves (flows, visual / UI-grader, accessibility, responsive and dark mode) plus the screens and states from step 3. Align, write-plan, implement, review, verify-change, and monitor inherit that block.
 
 `## Testing Strategy` is the starting test input for every later stage ([change-pipeline](../../shared/change-pipeline.md)).
 
@@ -65,9 +67,12 @@ Each prints JSON, has `--help`. Exit 0 ok, 1 check failed, 2 usage, 3 preconditi
 | `scripts/detect-tracker.sh [--remote URL] [--clis LIST]` | `{tracker: jira\|gitlab\|github\|linear\|none, how}` |
 | `scripts/board-read.sh [--tracker T] [--board ID] [--project N --owner O]` | Board as `{tracker, columns[{name, limit, cards}]}` (GitLab, GitHub; Jira and Linear via MCP, exit 3) |
 | `scripts/board-wip.sh [BOARD] [--wip NAME] [--ready NAME] [--limit N]` | WIP check for `write-plan`'s pull: exit 0 with `next` card, 1 at the limit, 3 no limit (ask) |
+| `scripts/read-signals.mjs [--queue PATH] [--limit N]` | `{path, count, signals[]}` from `.ai/intake/signals.jsonl`; missing file → empty |
+| `scripts/check-triage.sh <triage.md>` | Card ids, class, levels, ranks 1..n, duplicates rank `-`, `Confirmed by:`; JSON `{ok, cards, errors[]}`; exit 0, 1, 2 |
 
 ## Related
 
+- [references/triage.md](references/triage.md) when sources need ranking before create
 - [`align`](../plan/align/align.md) starts from this request and adds human alignment. No request yet → align's first move is this skill
 - [`write-plan`](../plan/write-plan/write-plan.md) reads `Request:` and `## Testing Strategy`
 - Runs alone. A chain that names request runs this skill and adds no steps

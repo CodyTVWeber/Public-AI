@@ -36,9 +36,10 @@ const range = {
   spec: '7d',
 };
 
-test('report title uses the window', () => {
+test('report title uses the rolling retro title', () => {
   const report = buildReport(lookbackOf(['a', 'b', 'c']), { cadence: 'weekly', range });
-  assert.equal(report.title, 'Retro findings: 2026-01-13 to 2026-01-20');
+  assert.equal(report.title, 'Retro findings (rolling)');
+  assert.equal(report.window_label, '2026-01-13 to 2026-01-20');
   assert.equal(report.cadence, 'weekly');
   assert.equal(report.findings[0].safety, 'complex');
   assert.equal(report.ship, 'issue-or-draft');

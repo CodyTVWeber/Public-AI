@@ -74,17 +74,21 @@ fresh
 mkdir -p "$r/adr"
 assert_eq "shared adr/ used" adr/2025-01-02-use-grid.md "$("$tool" adr gallery --slug use-grid --date 2025-01-02 --root "$r" | jq -r .path)"
 
-"$tool" bogus gallery --root "$r" >/dev/null 2>&1
-assert_rc "unknown kind" 2 $?
+err="$("$tool" bogus gallery --root "$r" 2>&1 >/dev/null)" || rc=$?
+assert_rc "unknown kind" 2 "$rc"
+assert_contains "stderr shows usage" "$err" "Usage:"
 "$tool" spec --root "$r" >/dev/null 2>&1
 assert_rc "missing topic" 2 $?
 "$tool" spec '!!!' --root "$r" >/dev/null 2>&1
 assert_rc "unusable topic" 2 $?
 "$tool" adr gallery --date soon --root "$r" >/dev/null 2>&1
 assert_rc "bad date" 2 $?
-"$tool" spec gallery --root "$TMPROOT/missing" >/dev/null 2>&1
-assert_rc "missing root" 3 $?
+err="$("$tool" spec gallery --root "$TMPROOT/missing" 2>&1 >/dev/null)" || rc=$?
+assert_rc "missing root" 3 "$rc"
+assert_contains "stderr names the script" "$err" "new-doc:"
 "$tool" -h >/dev/null 2>&1
 assert_rc "help" 0 $?
+"$tool" --help >/dev/null 2>&1
+assert_rc "long help" 0 $?
 
 finish

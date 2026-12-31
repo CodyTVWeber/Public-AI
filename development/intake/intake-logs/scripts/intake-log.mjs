@@ -4,8 +4,10 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readInput } from '../../scripts/lib/read-input.mjs';
 import { signal, sourceId } from '../../scripts/lib/signal.mjs';
+import { writeUnparsed } from '../../scripts/lib/unparsed.mjs';
 
 const HELP = 'Usage: intake-log.mjs [--config FILE] [--input FILE] [--out DIR] [--root DIR] [--cursor POS]';
+const SOURCE = 'logs';
 
 function main() {
   const opts = parseArgs(process.argv.slice(2));
@@ -35,22 +37,30 @@ function parseArgs(argv) {
 
 function runLines(job) {
   for (const line of job.text.split('\n')) {
-    const row = tryAdmit(line, job.config);
+    const row = tryAdmit(line, job);
     if (!row) continue;
     emit(row, job);
   }
 }
 
-function tryAdmit(line, config) {
+function tryAdmit(line, job) {
   const trimmed = line.trim();
   if (!trimmed) return null;
   const row = parseLogLine(trimmed);
-  if (!row || row.level !== config.level) return null;
-  if (typeof row.message !== 'string' || !row.message.includes(config.message)) return null;
+  if (!row) {
+    writeUnparsed({ root: job.root, source: SOURCE, item: trimmed });
+    return null;
+  }
+  if (row.level !== job.config.level) return null;
+  if (typeof row.message !== 'string' || !row.message.includes(job.config.message)) return null;
   return row;
 }
 
 function parseLogLine(trimmed) {
+  return parseJsonOrNull(trimmed);
+}
+
+function parseJsonOrNull(trimmed) {
   try {
     return JSON.parse(trimmed);
   } catch {
@@ -62,7 +72,7 @@ function emit(row, job) {
   const message = row.message;
   const service = typeof row.service === 'string' ? row.service : '';
   const body = signal({
-    source: 'logs',
+    source: SOURCE,
     source_id: sourceId([row.level, message, service]),
     kind: 'bug',
     title: service ? `${service}: ${message}` : message,

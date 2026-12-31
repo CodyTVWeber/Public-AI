@@ -4,9 +4,10 @@ import { signal, sourceId } from '../../scripts/lib/signal.mjs';
 import { writeUnparsed } from '../../scripts/lib/unparsed.mjs';
 
 const HELP = 'Usage: intake-bug.mjs [--input FILE] [--root DIR] [--cursor POS]';
+const SOURCE = 'bug-form';
 
 function main() {
-  runJsonl(process.argv.slice(2), { help: HELP, admit });
+  runJsonl(process.argv.slice(2), { help: HELP, source: SOURCE, admit });
 }
 
 function admit(line, opts) {
@@ -15,7 +16,7 @@ function admit(line, opts) {
   const title = text(row.title);
   const actual = text(row.actual);
   if (!title || !actual) {
-    writeUnparsed({ root: opts.root, source: 'bug-form', item: row });
+    writeUnparsed({ root: opts.root, source: SOURCE, item: row });
     return null;
   }
   return bugSignal({ row, title, actual });
@@ -23,7 +24,7 @@ function admit(line, opts) {
 
 function bugSignal(parts) {
   return signal({
-    source: 'bug-form',
+    source: SOURCE,
     source_id: sourceId([parts.title, parts.actual]),
     kind: 'bug',
     title: parts.title,

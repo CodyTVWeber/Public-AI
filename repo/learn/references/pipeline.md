@@ -26,7 +26,7 @@ State lives under `$PUBLIC_AI_LEARN_STATE` (default XDG state). Transcripts and 
 | Cursor Automation | Daily `15 6 * * *` (06:15 UTC); weekly `15 6 * * 1` | Automation prompt names [cursor-automation.md](cursor-automation.md) |
 | Grok Bot routine | Same clocks | Human pastes [grok-bot-routine.md](grok-bot-routine.md) |
 | PR comment scan | With lookback via `cursor-pr` | Same job as lookback |
-| Findings | Title `Retro findings: <start> to <end>` | Issue or PR per `report.ship` |
+| Findings | Title `Retro findings (rolling)`; window in body | One upsert via `post-retro.mjs` (label `retro`); PR only when `safe-pr` |
 
 ## Data sources
 
