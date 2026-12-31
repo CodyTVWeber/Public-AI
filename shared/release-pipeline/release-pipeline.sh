@@ -8,6 +8,7 @@ usage() {
   cat <<'EOF'
 Usage: release-pipeline.sh <command> [args]
 Commands: config-check checks lint-shell lint-clean-code lint-docs import-cycles complexity architecture stability release-age npm-audit db-ephemeral db-checksums db-migrate db-checks verify-structure promote staging-deploy staging-tests approval-check gate bypass-audit pre-deploy-report auto-deploy runner-audit packet packet-check rollback monitor rehearse exec-guard commission pin-check production-deploy
+lint-shell [--include-untracked] [path...]  (default: git-tracked *.sh; --include-untracked walks the working tree)
 EOF
 }
 
