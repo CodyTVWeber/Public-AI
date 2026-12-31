@@ -1,4 +1,4 @@
-import { signal, sourceId } from "../../development/intake/scripts/lib/signal.mjs";
+import { signal, sourceId } from "../../development/intake/signal.mjs";
 import { sizeBodyParts, slimSize } from "./ai-health_sweep_size.mjs";
 
 export const ISSUE_TITLE = "repo-health: weekly sweep";

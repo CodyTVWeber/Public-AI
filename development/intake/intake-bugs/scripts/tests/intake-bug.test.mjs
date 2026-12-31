@@ -16,8 +16,8 @@ test('a form with title and actual prints a bug signal', () => {
   const row = JSON.parse(got.stdout.trim());
   assert.equal(row.source, 'bug-form');
   assert.equal(row.kind, 'bug');
-  assert.equal(row.actual, 'row missing');
-  assert.equal(row.context, 'click save');
+  assert.equal(row.payload.actual, 'row missing');
+  assert.equal(row.payload.context, 'click save');
 });
 
 test('a form without actual prints nothing', () => {

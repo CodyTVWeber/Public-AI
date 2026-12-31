@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readInput } from '../../scripts/lib/read-input.mjs';
-import { signal, sourceId } from '../../scripts/lib/signal.mjs';
+import { append, queuePath, signal, sourceId } from '../../signal.mjs';
 
 const HELP = 'Usage: intake-log.mjs [--config FILE] [--input FILE] [--out DIR] [--root DIR] [--cursor POS]';
 
@@ -66,14 +66,17 @@ function emit(row, job) {
     source_id: sourceId([row.level, message, service]),
     kind: 'bug',
     title: service ? `${service}: ${message}` : message,
+    summary: message,
     actual: message,
     context: `level=${row.level}\nservice=${service}`,
     raw_ref: `message~${job.config.message}`,
+    tier: 'parse',
   });
+  append(queuePath(job.root), body);
   process.stdout.write(`${JSON.stringify(body)}\n`);
   if (!job.outDir) return;
   mkdirSync(job.outDir, { recursive: true });
-  writeFileSync(join(job.outDir, `signal-${body.source_id}.json`), JSON.stringify(body));
+  writeFileSync(join(job.outDir, `signal-${body.payload.source_id}.json`), JSON.stringify(body));
 }
 
 function loadConfig(path) {

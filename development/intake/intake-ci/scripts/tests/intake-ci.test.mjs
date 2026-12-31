@@ -16,7 +16,7 @@ test('a failed check prints a ci signal', () => {
   const row = JSON.parse(got.stdout.trim());
   assert.equal(row.source, 'ci');
   assert.equal(row.title, 'unit');
-  assert.equal(row.actual, 'assert equal');
+  assert.equal(row.payload.actual, 'assert equal');
   assert.equal(row.kind, 'bug');
 });
 

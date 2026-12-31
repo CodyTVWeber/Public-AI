@@ -2,11 +2,11 @@ import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { fingerprintOf, KINDS, problems, signal, SOURCES } from '../lib/signal.mjs';
+import { fingerprintOf, KINDS, problems, signal, TIERS } from '../../signal.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const check = join(here, '..', 'check-signal.mjs');
@@ -28,60 +28,65 @@ function bugForm() {
     source_id: 'abc',
     kind: 'bug',
     title: 'Save fails',
-    greenfield: false,
-    occurred_at: '',
-    raw_ref: '',
-    expected: '',
     actual: 'missing',
-    desired: '',
-    context: '',
   };
 }
 
 describe('signal pin', () => {
-  test('closed sources and kinds stay bug-form and bug', () => {
-    assert.deepEqual(SOURCES, ['logs', 'bug-form', 'feature-form', 'ci', 'vuln', 'perf', 'replay']);
-    assert.deepEqual(KINDS, ['bug', 'feature']);
+  test('kinds and tiers are the closed lists', () => {
+    assert.deepEqual(KINDS, ['bug', 'feature', 'chore', 'security', 'debt']);
+    assert.deepEqual(TIERS, ['push', 'pull', 'parse', 'ai']);
   });
 
   test('builds fingerprint from source, source_id, and normalized title', () => {
     const row = signal(bugForm());
-    const title = 'save fails';
-    const expect = createHash('sha256').update(['bug-form', 'abc', title].join('\n')).digest('hex');
+    const expect = createHash('sha256').update(['bug-form', 'abc', 'save fails'].join('\n')).digest('hex');
     assert.equal(row.fingerprint, expect);
     assert.equal(fingerprintOf(row), expect);
     assert.equal(row.source, 'bug-form');
     assert.equal(row.kind, 'bug');
-    assert.equal(row.actual, 'missing');
+    assert.equal(row.payload.actual, 'missing');
   });
 
-  test('rejects an unknown source and an empty title', () => {
-    assert.deepEqual(problems({ ...bugForm(), source: 'email' }), ['source']);
+  test('rejects an empty source and an empty title', () => {
+    assert.deepEqual(problems({ ...bugForm(), source: '' }), ['source']);
     assert.deepEqual(problems({ ...bugForm(), title: '  ' }), ['title']);
   });
 
-  test('ai-fallback requires why_no_script', () => {
-    assert.deepEqual(problems({ ...bugForm(), tier: 'ai-fallback' }), ['why_no_script']);
-    assert.deepEqual(problems({ ...bugForm(), tier: 'ai-fallback', why_no_script: 'no parser' }), []);
+  test('ai tier requires why_no_script', () => {
+    assert.deepEqual(problems({ ...bugForm(), tier: 'ai' }), ['why_no_script']);
+    assert.deepEqual(problems({ ...bugForm(), tier: 'ai', why_no_script: 'no parser' }), []);
   });
 });
 
 describe('check-signal pin', () => {
-  test('admits a valid signal', () => {
-    const got = run({ script: check, input: `${JSON.stringify(bugForm())}\n` });
-    assert.equal(got.status, 0);
-    assert.equal(got.stdout, '{"ok":true}\n');
+  test('admits a valid signal onto the queue', () => {
+    const root = mkdtempSync(join(tmpdir(), 'admit-'));
+    try {
+      const got = run({ script: check, args: ['--root', root], input: `${JSON.stringify(bugForm())}\n` });
+      assert.equal(got.status, 0);
+      assert.equal(got.stdout, '{"ok":true}\n');
+      const row = JSON.parse(readFileSync(join(root, '.ai/intake/signals.jsonl'), 'utf8').trim());
+      assert.equal(row.title, 'Save fails');
+    } finally {
+      rmSync(root, { recursive: true });
+    }
   });
 
-  test('rejects a duplicate fingerprint in --seen', () => {
+  test('a duplicate fingerprint updates the queued signal', () => {
     const root = mkdtempSync(join(tmpdir(), 'seen-'));
-    const seen = join(root, 'seen.txt');
     try {
-      const first = run({ script: check, args: ['--seen', seen], input: `${JSON.stringify(bugForm())}\n` });
-      const second = run({ script: check, args: ['--seen', seen], input: `${JSON.stringify(bugForm())}\n` });
+      const first = run({ script: check, args: ['--root', root], input: `${JSON.stringify(bugForm())}\n` });
+      const second = run({
+        script: check,
+        args: ['--root', root],
+        input: `${JSON.stringify({ ...bugForm(), actual: 'still missing' })}\n`,
+      });
+      const lines = readFileSync(join(root, '.ai/intake/signals.jsonl'), 'utf8').trim().split('\n');
       assert.equal(first.status, 0);
-      assert.equal(second.status, 1);
-      assert.match(second.stderr, /fingerprint/);
+      assert.equal(second.status, 0);
+      assert.equal(lines.length, 1);
+      assert.equal(JSON.parse(lines[0]).payload.actual, 'still missing');
     } finally {
       rmSync(root, { recursive: true });
     }
@@ -89,39 +94,59 @@ describe('check-signal pin', () => {
 });
 
 describe('sub-intake pin', () => {
-  test('bug form prints source_id, actual, and context', () => {
-    const got = run({
-      script: bug,
-      input: '{"title":"Save fails","expected":"row appears","actual":"row missing","desired":"row appears","steps":"click save"}\n',
-    });
-    const row = JSON.parse(got.stdout.trim());
-    assert.equal(got.status, 0);
-    assert.equal(row.source, 'bug-form');
-    assert.equal(row.kind, 'bug');
-    assert.equal(row.actual, 'row missing');
-    assert.equal(row.context, 'click save');
-    assert.match(row.source_id, /^[a-f0-9]{64}$/);
-    assert.match(row.fingerprint, /^[a-f0-9]{64}$/);
+  test('bug form prints payload actual and context', () => {
+    const root = mkdtempSync(join(tmpdir(), 'bug-'));
+    try {
+      const got = run({
+        script: bug,
+        args: ['--root', root],
+        input: '{"title":"Save fails","expected":"row appears","actual":"row missing","desired":"row appears","steps":"click save"}\n',
+      });
+      const row = JSON.parse(got.stdout.trim());
+      assert.equal(got.status, 0);
+      assert.equal(row.source, 'bug-form');
+      assert.equal(row.kind, 'bug');
+      assert.equal(row.payload.actual, 'row missing');
+      assert.equal(row.payload.context, 'click save');
+      assert.match(row.payload.source_id, /^[a-f0-9]{64}$/);
+      assert.match(row.fingerprint, /^[a-f0-9]{64}$/);
+    } finally {
+      rmSync(root, { recursive: true });
+    }
   });
 
   test('failed check prints ci title and log tail', () => {
-    const got = run({ script: ci, input: '{"name":"unit","conclusion":"failure","log_tail":"assert equal"}\n' });
-    const row = JSON.parse(got.stdout.trim());
-    assert.equal(row.source, 'ci');
-    assert.equal(row.title, 'unit');
-    assert.equal(row.actual, 'assert equal');
+    const root = mkdtempSync(join(tmpdir(), 'ci-'));
+    try {
+      const got = run({
+        script: ci,
+        args: ['--root', root],
+        input: '{"name":"unit","conclusion":"failure","log_tail":"assert equal"}\n',
+      });
+      const row = JSON.parse(got.stdout.trim());
+      assert.equal(row.source, 'ci');
+      assert.equal(row.title, 'unit');
+      assert.equal(row.payload.actual, 'assert equal');
+    } finally {
+      rmSync(root, { recursive: true });
+    }
   });
 
   test('matching error log prints logs title and source_id', () => {
-    const got = run({
-      script: logs,
-      args: ['--config', pattern],
-      input: '{"level":"error","message":"unhandled boom","service":"api"}\n',
-    });
-    const row = JSON.parse(got.stdout.trim());
-    assert.equal(row.source, 'logs');
-    assert.equal(row.title, 'api: unhandled boom');
-    assert.equal(row.actual, 'unhandled boom');
-    assert.match(row.source_id, /^[a-f0-9]{64}$/);
+    const root = mkdtempSync(join(tmpdir(), 'logs-'));
+    try {
+      const got = run({
+        script: logs,
+        args: ['--config', pattern, '--root', root],
+        input: '{"level":"error","message":"unhandled boom","service":"api"}\n',
+      });
+      const row = JSON.parse(got.stdout.trim());
+      assert.equal(row.source, 'logs');
+      assert.equal(row.title, 'api: unhandled boom');
+      assert.equal(row.payload.actual, 'unhandled boom');
+      assert.match(row.payload.source_id, /^[a-f0-9]{64}$/);
+    } finally {
+      rmSync(root, { recursive: true });
+    }
   });
 });

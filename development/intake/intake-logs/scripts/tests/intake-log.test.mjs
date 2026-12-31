@@ -21,18 +21,18 @@ function run(args, input = '') {
 test('admitted error line prints a signal and writes a file', () => {
   const outDir = mkdtempSync(join(tmpdir(), 'intake-'));
   const line = '{"level":"error","message":"unhandled boom","service":"api"}\n';
-  const got = run(['--out', outDir], line);
+  const got = run(['--out', outDir, '--root', outDir], line);
   assert.equal(got.status, 0);
   const files = readdirSync(outDir);
-  rmSync(outDir, { recursive: true });
   assert.equal(files.filter((name) => name.startsWith('signal-')).length, 1);
   const row = JSON.parse(got.stdout.trim());
   assert.equal(row.source, 'logs');
   assert.equal(row.kind, 'bug');
   assert.equal(row.title, 'api: unhandled boom');
-  assert.equal(row.actual, 'unhandled boom');
-  assert.match(row.source_id, /^[a-f0-9]{64}$/);
-  const checked = spawnSync(process.execPath, [check], { encoding: 'utf8', input: got.stdout });
+  assert.equal(row.payload.actual, 'unhandled boom');
+  assert.match(row.payload.source_id, /^[a-f0-9]{64}$/);
+  const checked = spawnSync(process.execPath, [check, '--root', outDir], { encoding: 'utf8', input: got.stdout });
+  rmSync(outDir, { recursive: true });
   assert.equal(checked.status, 0);
 });
 

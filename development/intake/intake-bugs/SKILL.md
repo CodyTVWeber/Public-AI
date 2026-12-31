@@ -13,14 +13,12 @@ Admit a JSON object when `title` and `actual` are non-empty strings. Anything el
 | Form field | Signal |
 | --- | --- |
 | `title` | `title` |
-| `actual` | `actual` |
-| `expected` | `expected` |
-| `desired` | `desired` |
-| `steps` | `context` |
-| `greenfield` | `greenfield` |
+| `actual` | `summary`, `payload.actual` |
+| `expected` | `payload.expected` |
+| `desired` | `payload.desired` |
+| `steps` | `payload.context` |
+| `greenfield` | `payload.greenfield` |
 
-`source` is `bug-form`. `kind` is `bug`. `source_id` is the sha256 of title and actual.
+`source` is `bug-form`. `kind` is `bug`. `tier` is `parse`. `payload.source_id` is the sha256 of title and actual.
 
-`scripts/intake-bug.mjs [--input FILE]`. No `--input` reads stdin. One object per admitted line.
-
-Intake writes the issue from [bug.md](../assets/templates/bug.md) and recreates per [bug-repro](../../../shared/bug-repro.md).
+`scripts/intake-bug.mjs [--input FILE] [--root DIR]`. No `--input` reads stdin. One object per admitted line. Each admitted line appends `.ai/intake/signals.jsonl`.
