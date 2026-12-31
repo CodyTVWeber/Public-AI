@@ -82,7 +82,7 @@ Alias `/watch-mr-pipeline` ("babysit the pipeline"). Same Never, Stop, React, an
 - Mechanical fixes only (format, lint, unused or missing imports, stale snapshots, one-line type errors). Test-time gate fail → report seconds; never raise `repo/test-times.tsv` ([speed-up](../../../engineering/speed-up/SKILL.md))
 - Merge the target into the branch without asking when the author is not a bot owning its branch, the clone is clean, this watch has merged fewer than 3 times, and the user did not say "no merge". Strategy per [commit-and-ship](../../../shared/commit-and-ship.md) (default merge commit; repo config may set squash/rebase)
 - Each wake: delete leftover watch jobs for merged or closed PRs/MRs
-- Shared automation workers, ladder, PR storage, notify: [automations](../../../shared/automations.md)
+- Shared automation detect-and-emit: [automations](../../../shared/automations.md)
 
 ## Report
 

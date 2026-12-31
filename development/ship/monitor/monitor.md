@@ -29,7 +29,7 @@ Runs alone once PROD proof exists. A chain may place it in any order. [`deploy`]
 - Databases: read-only connections, `SELECT` only.
 - Cloud CLIs: verify identity/role is read-only before each command. Any other role → stop, report it.
 - HTTP checks: repo's approved tool or a script's own HTTP client. Never `curl`/`wget` (they prompt).
-- `degraded` → stop loop, report evidence + recommended action (rollback, flag off, hotfix, keep watching), ask human. Never act.
+- `degraded` or `unknown` → stop loop, run `scripts/emit-verdict.mjs` so one signal lands on `.ai/intake/signals.jsonl`, report evidence + recommended action, ask human. Never act.
 - No data is never healthy: verdict `unknown`.
 
 ## Verdicts
@@ -51,7 +51,7 @@ Runs alone once PROD proof exists. A chain may place it in any order. [`deploy`]
 5. Plan ticks: `scripts/window.sh --duration <window> --cadence <cadence> --start <deploy time>` (add `--forever-confirmed` only when both `forever` statements are recorded). Self-paced: schedule each wake-up with harness scheduling or loop facility. Never busy-poll.
 6. Each tick: collect every due signal into CURRENT JSON → `scripts/compare.sh baseline.json current.json rules.json` → `scripts/log-entry.sh <log> tick` with compare output. Tick ≤ 8 lines in chat; quiet tick = one line.
 7. Stop at window end (report what is pending, never reschedule), on `degraded`, or when human says stop. Write `scripts/log-entry.sh <log> final`.
-8. Final report ≤ 10 lines: verdict · window · signals table (ok/warn/fail/unknown) · evidence links · recommended action.
+8. Final report ≤ 10 lines: verdict · window · signals table (ok/warn/fail/unknown) · evidence links · recommended action. `degraded` or `unknown` → `scripts/emit-verdict.mjs`.
 
 ## Rare signals
 
@@ -114,12 +114,13 @@ Dated doc ([docs-current-or-dated](../../../shared/docs-current-or-dated.md)): `
 | `scripts/compare.sh BASELINE CURRENT RULES` | Verdict and per-signal status | 0 healthy, 1 degraded, 3 unknown, 2 usage |
 | `scripts/log-entry.sh LOG tick\|baseline\|final` | Append entry from stdin JSON | 3 log frozen, 2 usage |
 | `scripts/check-plan.sh PLAN.md` | Validate Monitoring plan | 1 violations, 3 no file |
+| `scripts/emit-verdict.mjs` | Append one monitor signal when verdict is `degraded` or `unknown` | 0, 2 usage |
 
 All print JSON on stdout and take `-h`.
 
 ## Post-merge Actions path
 
-After merge, apps run the reusable [`post-merge-monitor`](../post-merge-monitor/SKILL.md) workflow: pluggable deploy check → smoke → optional health sample compare → report → labeled `monitor-revert` on failure. Provider adapters stay in the consumer. This skill stays the agent read-only window; the workflow is the standing CI path. Boundary: [Flow](../../chains/README.md#flow). Monitor is out of scope for the full chain.
+After merge, apps run the reusable [`post-merge-monitor`](../post-merge-monitor/SKILL.md) workflow: pluggable deploy check → smoke → optional health sample compare → report → one monitor signal on failure. Provider adapters stay in the consumer. This skill stays the agent read-only window; the workflow is the standing CI path. Boundary: [Flow](../../chains/README.md#flow). Monitor is out of scope for the full chain.
 
 ## Never
 

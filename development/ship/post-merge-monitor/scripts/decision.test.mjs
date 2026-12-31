@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { compareHealthWindows } from "./healthCompare.mjs";
-import { shouldOpenRevertPr, isMonitorRevertBlocked } from "./revertDecision.mjs";
+import { isMonitorRevertBlocked } from "./revertDecision.mjs";
 import { evaluateSmokeBody } from "./smoke.mjs";
 import { parseRoutes, loadConfig } from "./config.mjs";
 import { parseDeployCheckOutput } from "./deployCheck.mjs";
@@ -60,13 +60,6 @@ test("AC-4 parseHealthSampleOutput reads generic signature JSON", () => {
   );
   assert.equal(parsed.errorCount, 3);
   assert.equal(parsed.signatures.length, 2);
-});
-
-test("AC-5 shouldOpenRevertPr opens only on monitor failure with a sha", () => {
-  assert.equal(shouldOpenRevertPr({ monitorFailed: true, sha: "abc" }).open, true);
-  assert.equal(shouldOpenRevertPr({ monitorFailed: false, sha: "abc" }).open, false);
-  assert.equal(shouldOpenRevertPr({ monitorFailed: true, sha: "" }).open, false);
-  assert.equal(shouldOpenRevertPr({ monitorFailed: true, sha: "abc", alreadyOpen: true }).open, false);
 });
 
 test("AC-5 isMonitorRevertBlocked blocks labeled PRs", () => {

@@ -505,7 +505,7 @@
      "required": [
       "enabled"
      ],
-     "description": "Measured speed pass, one gain per PR.",
+     "description": "Measure configured metrics; emit one signal per miss.",
      "allOf": [
       {
        "if": {
@@ -586,7 +586,7 @@
      "required": [
       "enabled"
      ],
-     "description": "Full suite from red to green.",
+     "description": "Run suite and named checks; emit one signal per red check.",
      "allOf": [
       {
        "if": {
@@ -732,7 +732,7 @@
         "pr"
        ],
        "default": "pr",
-       "description": "A simple issue is fixed directly in a PR."
+       "description": "Accepted for old files. The producer run ignores this key."
       },
       "complex": {
        "enum": [
@@ -740,7 +740,7 @@
         "report"
        ],
        "default": "report",
-       "description": "A complex issue gets a drafted fix and a ticket, or only a line in the run report."
+       "description": "Accepted for old files. The producer run ignores this key."
       },
       "ticket": {
        "type": "object",
@@ -789,7 +789,7 @@
      "required": [
       "enabled"
      ],
-     "description": "Production log fixes, one signature per change. Needs production_read.",
+     "description": "Detect production log signatures and emit one signal each. Needs production_read.",
      "allOf": [
       {
        "if": {
@@ -866,12 +866,12 @@
     "fix"
    ],
    "default": "report",
-   "description": "report: findings only, no code change. fix: may open a PR."
+   "description": "Accepted for old files. A producer run detects and emits; it does not open a PR."
   },
   "auto_merge": {
    "type": "boolean",
    "default": false,
-   "description": "True: merge a Low-risk PR when every gate check is green. False: leave it open."
+   "description": "Accepted for old files. A producer run never merges."
   },
   "cron": {
    "type": "string",

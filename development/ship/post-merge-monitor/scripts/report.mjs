@@ -21,10 +21,10 @@ export function prCommentBody(input) {
   const header = input.ok
     ? `### Post-merge monitor: pass`
     : `### Post-merge monitor: fail\n\n${ping}production monitor failed after merge \`${input.sha}\`.`;
-  const revertLine = input.revertUrl
-    ? `\nOpened revert PR: ${input.revertUrl} (label \`monitor-revert\`; will not auto-merge).`
+  const signalLine = input.signal
+    ? `\nSignal: \`${input.signal}\` appended to \`.ai/intake/signals.jsonl\`.`
     : "";
-  return `${header}\n\n${stageSummaryMarkdown(input.stages)}${revertLine}\n`;
+  return `${header}\n\n${stageSummaryMarkdown(input.stages)}${signalLine}\n`;
 }
 
 function formatSeconds(durationMs) {

@@ -5,7 +5,7 @@ import { issuesBodyParts, slimIssues } from "./ai-health_issues.mjs";
 export const ISSUE_TITLE = "repo-health: weekly sweep";
 export const ISSUE_LABEL = "repo-health";
 export const INTAKE_LINE =
-  "Intake: failing signals feed health-sweep and clean-code automations (development/intake/intake-ci/references/cursor-automation.md).";
+  "Intake: failing signals land on .ai/intake/signals.jsonl (development/intake/intake-ci/references/cursor-automation.md).";
 
 export function decideIssueAction(job) {
   const open = job.openIssue || null;

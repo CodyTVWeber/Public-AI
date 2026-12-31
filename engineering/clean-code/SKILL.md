@@ -5,9 +5,9 @@ description: Scan one area for clean-code misses (repeated facts, hard-to-change
 
 # Clean code
 
-Floor rules: [clean-code](../../shared/clean-code.md), [dead-code](../../shared/dead-code.md). Automation rules: [cursor-automation](references/cursor-automation.md). Shared workers, ladder shape, PR storage, notify: [automations](../../shared/automations.md). Area audit: [dead-code](../dead-code/SKILL.md). Coverage gate before any simplify or reduce: [Coverage before simplify](../../shared/tests.md#coverage-before-simplify).
+Floor rules: [clean-code](../../shared/clean-code.md), [dead-code](../../shared/dead-code.md). Automation rules: [cursor-automation](references/cursor-automation.md). Shared detect-and-emit: [automations](../../shared/automations.md). Area audit: [dead-code](../dead-code/SKILL.md). Coverage gate before any simplify or reduce: [Coverage before simplify](../../shared/tests.md#coverage-before-simplify).
 
-One area per run. Provable fixes ship; judgment fixes open for Cody.
+One area per run. The automation emits one signal per miss.
 
 ## Before any simplify edit
 
