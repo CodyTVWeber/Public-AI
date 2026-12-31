@@ -19,9 +19,7 @@ Preview slots: vendor removes a preview when its PR closes. Default TTL is 3h si
 
 Mock mode (optional): explicit opt-in with synthetic data and no hosted requests. Never counts as database or preview proof.
 
-Merge to default branch can apply to every environment connected to it. Merge only when every one of those should receive the change. Merge deploys to both test and prod. A preview or branch environment stands in for a test deploy before merge. No separate staging stage.
-
-Medium and high changes, after tests and deterministic checks pass: [recoverable-change](../../../shared/recoverable-change.md). Prefer fix-forward over revert. Database migrations are not easily reversible. Revert only when unavoidable.
+Merge to default branch can apply to every environment connected to it. Merge only when every one of those should receive the change. Medium and high changes (deploy model, recover path, local bubble): [recoverable-change](../../../shared/recoverable-change.md).
 
 ## What you leave alone
 

@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 . "$(dirname "$0")/lib.sh"
-split="$scripts/worktree-split.sh"
-merge="$scripts/worktree-merge.sh"
-clean="$scripts/worktree-clean.sh"
+split="$scripts/slice-split.sh"
+merge="$scripts/slice-merge.sh"
+clean="$scripts/slice-clean.sh"
 
 mk_repo "$tmp/template"
 
@@ -13,15 +13,14 @@ scenario() {
   mkdir -p "$tmp/$1"
   cp -R "$tmp/template" "$repo"
   cd "$repo"
-  run "$split" --base feat/topic --topic "$1" --slices a,b --root "$root" ${2:+--mode "$2"}
+  run "$split" --base feat/topic --topic "$1" --slices a,b --root "$root"
   commit_file "$root/a" src/a/new.txt "from a"
   commit_file "$root/b" src/b/new.txt "from b"
 }
 
-
-block_wt() {
-  scenario wt
-  run "$merge" --into feat/topic --topic wt --slices a,b --root "$root"
+block_merge() {
+  scenario merge
+  run "$merge" --into feat/topic --topic merge --slices a,b --root "$root"
   check merge-exit 0 "$rc"
   jcheck merge-merged .merged '["a","b"]'
   jcheck merge-no-conflict .conflict null
@@ -29,14 +28,14 @@ block_wt() {
   check merge-commits 2 "$(git log --merges --format=%s | grep -c '^Merge slice')"
   check merge-clean-tree "" "$(git status --porcelain)"
 
-  run "$clean" --topic wt --root "$root"
+  run "$clean" --topic merge --root "$root"
   check clean-exit 0 "$rc"
   jcheck clean-removed .removed '["a","b"]'
-  jcheck clean-left .worktrees_left 0
+  jcheck clean-left .clones_left 0
   check clean-one-entry 1 "$(wt_count "$repo")"
-  check clean-branches "" "$(git for-each-ref refs/heads/feat/topic--a refs/heads/feat/topic--b)"
   check clean-root-gone "" "$(ls -d "$root" 2>/dev/null || true)"
-  run "$clean" --topic wt --root "$root"
+  check clean-refs-gone "" "$(git for-each-ref refs/pir)"
+  run "$clean" --topic merge --root "$root"
   check clean-idempotent 0 "$rc"
 }
 
@@ -80,9 +79,8 @@ block_unmerged() {
   run "$clean" --topic unmerged --root "$root"
   check unmerged-exit 1 "$rc"
   jcheck unmerged-kept '[.kept[] | [.slice, .commits]]' '[["a",1],["b",1]]'
-  jcheck unmerged-left .worktrees_left 2
-  check unmerged-worktrees-intact 3 "$(wt_count "$repo")"
-  check unmerged-branches-intact feat/topic--a "$(git for-each-ref --format='%(refname:short)' refs/heads/feat/topic--a)"
+  jcheck unmerged-left .clones_left 2
+  check unmerged-dirs-intact 2 "$(ls "$root" | grep -c '^[ab]$')"
   run "$merge" --into feat/topic --topic unmerged --slices a --root "$root"
   run "$clean" --topic unmerged --root "$root"
   check partial-exit 1 "$rc"
@@ -92,8 +90,7 @@ block_unmerged() {
   run "$clean" --topic unmerged --root "$root" --force
   check force-exit 0 "$rc"
   jcheck force-discarded '[.discarded[] | [.slice, .commits, .dirty]]' '[["b",1,true]]'
-  check force-one-entry 1 "$(wt_count "$repo")"
-  check force-branch-gone "" "$(git for-each-ref refs/heads/feat/topic--b)"
+  check force-dirs-gone "" "$(ls -d "$root" 2>/dev/null || true)"
 }
 
 block_dirty() {
@@ -103,30 +100,6 @@ block_dirty() {
   run "$clean" --topic dirty --root "$root"
   check dirty-slice-kept 1 "$rc"
   jcheck dirty-flag '[.kept[] | select(.slice == "a") | .dirty]' '[true]'
-}
-
-block_clone() {
-  scenario clone clone
-  run "$merge" --into feat/topic --topic clone --slices a,b --root "$root" --mode clone
-  check clone-merge-exit 0 "$rc"
-  check clone-merge-file "from a" "$(cat src/a/new.txt)"
-  check clone-merge-ref feat/topic--a "$(git -C "$root/a" branch --show-current)"
-  run "$clean" --topic clone --root "$root"
-  check clone-clean-exit 0 "$rc"
-  jcheck clone-clean-removed .removed '["a","b"]'
-  check clone-dirs-gone "" "$(ls -d "$root" 2>/dev/null || true)"
-  check clone-refs-gone "" "$(git for-each-ref refs/pir)"
-}
-
-block_clonekeep() {
-  scenario clonekeep clone
-  run "$clean" --topic clonekeep --root "$root"
-  check clone-unmerged-exit 1 "$rc"
-  jcheck clone-unmerged-kept '[.kept[].commits]' '[1,1]'
-  check clone-unmerged-dirs 2 "$(ls "$root" | grep -c '^[ab]$')"
-  run "$clean" --topic clonekeep --root "$root" --force
-  check clone-force-exit 0 "$rc"
-  check clone-force-gone "" "$(ls -d "$root" 2>/dev/null || true)"
 }
 
 block_safe_unrelated() {
@@ -148,30 +121,12 @@ block_safe_unrelated() {
   check root-parent-intact "$repo/src/a/a.txt" "$(ls "$repo/src/a/a.txt")"
 }
 
-block_xrepo() {
-  scenario xrepo
-  other="$tmp/xrepo/other"
-  mk_repo "$other"
-  cp "$root/manifest.json" "$tmp/xrepo/manifest.bak"
-  printf 'wip\n' >"$root/a/wip.txt"
-  cd "$other"
-  run "$clean" --topic xrepo --root "$root" --into feat/topic --force
-  check xrepo-exit 1 "$rc"
-  jcheck xrepo-skipped '[.skipped[] | [.slice, .reason]]' '[["a","not a worktree of this repository"],["b","not a worktree of this repository"]]'
-  jcheck xrepo-nothing-removed .removed '[]'
-  check xrepo-files wip "$(cat "$root/a/wip.txt")"
-  check xrepo-b-intact "from b" "$(cat "$root/b/src/b/new.txt")"
-  check xrepo-manifest-kept 1 "$(ls "$root/manifest.json" | wc -l | tr -d ' ')"
-  check xrepo-owner-intact 3 "$(wt_count "$repo")"
-  cd "$repo"
-}
-
 block_xclone() {
-  scenario xclone clone
+  scenario xclone
   other="$tmp/xclone/other"
   mk_repo "$other"
   cd "$other"
-  run "$clean" --topic xclone --root "$root" --mode clone --into feat/topic --force
+  run "$clean" --topic xclone --root "$root" --into feat/topic --force
   check xclone-exit 1 "$rc"
   jcheck xclone-skipped '[.skipped[].reason]' '["not a clone of this repository","not a clone of this repository"]'
   check xclone-intact 2 "$(ls "$root" | grep -c '^[ab]$')"
@@ -194,32 +149,35 @@ block_badnames() {
 block_brokenptr() {
   scenario brokenptr
   printf 'precious\n' >"$root/a/wip.txt"
+  rm -rf "$root/a/.git"
   printf 'gitdir: %s/nowhere\n' "$tmp" >"$root/a/.git"
   run "$clean" --topic brokenptr --root "$root"
   check broken-exit 1 "$rc"
-  jcheck broken-kept '[.kept[] | select(.slice == "a") | .dirty]' '[true]'
+  jcheck broken-skipped '[.skipped[] | select(.slice == "a") | .reason]' '["not a clone of this repository"]'
   check broken-file precious "$(cat "$root/a/wip.txt")"
   run "$clean" --topic brokenptr --root "$root" --force
-  jcheck broken-force-removed '[.skipped[]?.slice, .removed[]] | sort' '["a","b"]'
+  jcheck broken-force-skipped '[.skipped[] | select(.slice == "a") | .reason]' '["not a clone of this repository"]'
+  check broken-force-file precious "$(cat "$root/a/wip.txt")"
+  jcheck broken-force-removed-b '[.removed[]]' '["b"]'
 }
 
 block_amend() {
-  scenario amend clone
-  run "$merge" --into feat/topic --topic amend --slices a --root "$root" --mode clone
+  scenario amend
+  run "$merge" --into feat/topic --topic amend --slices a --root "$root"
   check amend-first 0 "$rc"
   git reset -q --hard HEAD~1
   git -C "$root/a" commit -q --amend -m "amended"
-  run "$merge" --into feat/topic --topic amend --slices a --root "$root" --mode clone
+  run "$merge" --into feat/topic --topic amend --slices a --root "$root"
   check amend-rerun-merge 0 "$rc"
   git -C "$root/b" commit -q --amend -m "amended b"
-  run "$clean" --topic amend --root "$root" --mode clone --force
+  run "$clean" --topic amend --root "$root" --force
   check amend-clean-fetch-forced 0 "$rc"
 }
 
 block_resolve() {
-  scenario resolve clone
+  scenario resolve
   rm -rf "$root/b"
-  run "$merge" --into feat/topic --topic resolve --slices a,b --root "$root" --mode clone
+  run "$merge" --into feat/topic --topic resolve --slices a,b --root "$root"
   check resolve-exit 3 "$rc"
   check resolve-own-error 1 "$(printf '%s' "$err" | grep -c 'fetch failed for slice: b')"
   check resolve-not-conflict 0 "$(printf '%s' "$err" | grep -c 'without a conflict')"
@@ -227,21 +185,12 @@ block_resolve() {
   jcheck resolve-pending .pending '["b"]'
 }
 
-block_resolvewt() {
-  scenario resolvewt
-  run "$merge" --into feat/topic --topic resolvewt --slices a,nope --root "$root"
-  check resolvewt-exit 3 "$rc"
-  check resolvewt-own-error 1 "$(printf '%s' "$err" | grep -c 'slice branch not found')"
-  check resolvewt-not-conflict 0 "$(printf '%s' "$err" | grep -c 'without a conflict')"
-  jcheck resolvewt-pending .pending '["nope"]'
-}
-
 block_tail() {
   repo="$tmp/defroot/repo"
   mk_repo "$repo"
   cd "$repo"
   cache="$tmp/cache"
-  run env XDG_CACHE_HOME="$cache" "$split" --base feat/topic --topic defroot --slices a,b --mode clone
+  run env XDG_CACHE_HOME="$cache" "$split" --base feat/topic --topic defroot --slices a,b
   check defroot-split 0 "$rc"
   jcheck defroot-root .root "\"$cache/pir-defroot/wt\""
   run env XDG_CACHE_HOME="$cache" "$clean" --topic defroot --force
@@ -279,7 +228,7 @@ collect() {
   done
 }
 
-blocks="block_wt block_conflict block_order block_order2 block_unmerged block_dirty block_clone block_clonekeep block_safe_unrelated block_xrepo block_xclone block_badnames block_brokenptr block_amend block_resolve block_resolvewt block_tail"
+blocks="block_merge block_conflict block_order block_order2 block_unmerged block_dirty block_safe_unrelated block_xclone block_badnames block_brokenptr block_amend block_resolve block_tail"
 for b in $blocks; do bg "$b"; done
 collect $blocks
 

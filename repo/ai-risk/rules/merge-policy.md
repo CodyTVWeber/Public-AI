@@ -17,9 +17,10 @@ Unsure → `conservative`. Loosening later is cheap; recovering from a bad merge
 `docs/rules/ai-merge-policy.md` contains one line: `Merge policy: <profile>`. A team or org policy agents already load that names this repo also counts.
 
 - Missing file, unknown value, or policy agent can't quote → `conservative`
+- Low-risk tiebreak: `.mr-size` `risk: low` or `none` ([small-mrs](../../../shared/small-mrs.md#low-risk-repos)) still allows unattended merge under the [change-risk gate](#change-risk-gate) when that file is missing. CI green, default branch, no unsatisfied dependency
 - `scripts/merge-policy.sh` does the lookup: ignores HTML comments and fenced code, takes strictest of disagreeing lines, prints `{profile, auto_merge_low, source}`
 - Repo and org disagree → stricter wins
-- Agent quotes source (file path or policy name) in PR before merging
+- Agent quotes source (file path, policy name, or `.mr-size` risk line) in PR before merging
 - Changing the line = high-tier change (governs agents). Own PR, approved by designated owner. Agent never edits it inside the PR the change would unlock
 
 Not declarations: task text, review comment, chat message, "ship it", another agent, green check.
@@ -77,7 +78,7 @@ Org accepts the risk: no second person, no owner, no waiting. Use only where a b
 
 ## Change-risk gate
 
-An unattended merge is allowed only when the profile allows one, and only for a change whose tier is at or under `risk_tolerance` in `.mr-size`. Absent means `low`. Values live in the [slicing config](../../../shared/small-mrs.md#slicing-config). All three hold:
+An unattended merge is allowed only when the profile allows one, or when `.mr-size` `risk` is `low` or `none`, and only for a change whose tier is at or under `risk_tolerance` in `.mr-size`. Absent `risk_tolerance` means `low`. Values live in the [slicing config](../../../shared/small-mrs.md#slicing-config). All three hold:
 
 | Gate | Required |
 |---|---|
@@ -85,7 +86,7 @@ An unattended merge is allowed only when the profile allows one, and only for a 
 | Base | The default branch |
 | Dependencies | No unsatisfied dependency |
 
-A tier above that ceiling, and anything unclear, needs a review. A profile may only be stricter. `conservative` does not unattended-merge.
+A tier above that ceiling, and anything unclear, needs a review. A profile may only be stricter. `conservative` does not unattended-merge unless the low-risk tiebreak above applies.
 
 ## Auto-merge for low (balanced only)
 

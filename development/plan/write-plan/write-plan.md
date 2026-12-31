@@ -111,17 +111,7 @@ A run whose phases include `monitor` (`pirvwdm`, `apirvwdm`, `m`, `phases=…,mo
 
 Runtime change: a **Verification** section (`## Test layers` is the same heading). Contract for ATDD, test, and script implementers. Starts from the request `## Testing Strategy`, then the observables the human agreed in align or in this plan. Implementation under them may change; these tests should not. Inner tests stay out of the table except Writer=`test` (declared gate).
 
-`development/build/verify-change/scripts/check-pyramid.sh <plan>` exits 0. Shape: [pyramid](../../build/verify-change/references/pyramid.md).
-
-| Layer | What | Cases | Writer |
-| --- | --- | --- | --- |
-| system | UI, REST, or other in-system observable | happy, critical, and/or common; few | `atdd` or `test` |
-| api | Talks to the app; no external services | happy, critical, and/or common; few | `atdd` or `test` |
-| (script rows) | Same observables as a shell recipe | happy, critical, and/or common; few | `script` |
-
-Each row: Layer, Cases, AC, Observable, Writer. Observable is what a person or API caller sees ("user clicks Save and the row appears", "POST /items creates an item"). Align spec **Verification** folds in here with the acceptance criteria. Writer=`test` means the repo-declared gate ([repo declaration](../../build/verify-change/references/verify-change_repo-declaration.md)).
-
-No runtime: `No runtime change: pyramid skipped.` under **Verification**.
+`development/build/verify-change/scripts/check-pyramid.sh <plan>` exits 0. Shape, columns, Observable, Writer, and skip line: [pyramid](../../build/verify-change/references/pyramid.md). Align spec **Verification** folds in here with the acceptance criteria. Writer=`test` → [repo declaration](../../build/verify-change/references/verify-change_repo-declaration.md).
 
 ## 1c. Slices
 

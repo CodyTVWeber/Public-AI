@@ -17,7 +17,7 @@ Min tier is advisory: copied from each `SKILL.md` `min-tier` (`-` when absent); 
 | `calendar-facts` | other | - | Calendar events that carry their own facts |
 | `check-work` | other | - | A verification pass over a diff |
 | `clean-code` | other | - | Scan one area for clean-code misses; scheduled or triggered agent automation rules |
-| `code-review` | aliases | - | Strict maintainability review |
+| `code-review` | aliases | - | Alias for review-code-quality |
 | `codebase-design` | design | - | Depth, seam, and interface |
 | `context-reuse` | experimental | - | Opt-in session memory |
 | `contract-build` | other | standard | One codebase builds the contract site, companion Letter PDFs, skins, and cross-references |

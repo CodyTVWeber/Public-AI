@@ -100,7 +100,7 @@ count_round() {
 run_attempt() {
   local rc=0 sid
   if [[ "$cmd" == launch ]]; then
-    run_launch "${ARGS[4]:-}" "${ARGS[5]:-}" || rc=$?
+    run_launch || rc=$?
   else
     run_resume "${ARGS[4]}" "${ARGS[5]:-}" || rc=$?
   fi
@@ -117,7 +117,7 @@ run_launch() {
   local sid
   sid="$(uuidgen | tr '[:upper:]' '[:lower:]')"
   save_session "$sid"
-  V_sid="$sid" V_worktree="${1:-}" V_worktree_ref="${2:-}"
+  V_sid="$sid"
   build_command "$T_BASE $T_LAUNCH"
   "${CMD[@]}" >"$out_json" 2>"$err_log"
 }
@@ -152,7 +152,7 @@ extract_session_id() {
 usage() {
   cat >&2 <<'USAGE'
 Usage:
-  run-implementer.sh launch <state-dir> <prompt-file> <profile> [worktree-name] [worktree-ref]
+  run-implementer.sh launch <state-dir> <prompt-file> <profile>
   run-implementer.sh resume <state-dir> <prompt-file> <profile> <session-id> [cwd]
 Fallback for hosts without subagents; prefer a connected background agent (see plan-implement-review.md).
 Profile: a tier (smart, standard, fast, fast-low; legacy strong, cheap, cheap-low) or a profile id/alias. Table: references/implementer-profiles.psv.

@@ -23,7 +23,7 @@ Merge deploys to both test and prod. A preview or branch environment stands in f
 
 ## Review
 
-Extremely risky changes still get a human reviewer, even when AIs do everything else.
+Extremely risky changes: human reviewer floor in [merge-policy](../repo/ai-risk/rules/merge-policy.md#floors-in-every-profile).
 
 ## Open
 

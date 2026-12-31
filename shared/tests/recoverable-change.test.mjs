@@ -44,8 +44,10 @@ test("AC-3 shipping and merge-policy keep deploy model and human review", () => 
 test("AC-4 verify skills require the local bubble and evidence", () => {
   const verify = read("development/build/verify-change/verify-change.md");
   const database = read("development/build/verify-change/references/database.md");
+  const recoverable = read("shared/recoverable-change.md");
   assert.match(verify, /recoverable-change/);
-  assert.match(verify, /isolated local bubble|Isolated local bubble/);
+  assert.doesNotMatch(verify, /isolated local bubble|Isolated local bubble/);
+  assert.match(recoverable, /Isolated local bubble/);
   assert.match(database, /realistic data/);
   assert.match(database, /logs/);
 });

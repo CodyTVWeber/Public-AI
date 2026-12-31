@@ -68,8 +68,7 @@ test("existing AGENTS.md gets the marked guardrails section without losing conte
     assert.match(once, /^# Mine\n/);
     assert.match(once, /Keep this/);
     assert.match(once, /ai-guardrails:begin/);
-    assert.match(once, /apirvwdm/);
-    assert.match(once, /align, plan, implement, review, verify, watch, deploy, monitor/);
+    assert.match(once, /change-pipeline/);
     assert.equal(sync(cfgOf(root)), 0);
     const twice = readFileSync(join(root, "AGENTS.md"), "utf8");
     assert.equal(twice, once);

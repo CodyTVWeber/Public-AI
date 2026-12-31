@@ -5,16 +5,7 @@ Entry point. Agent-specific files only point here; edit rules here and in `rules
 ## Intake type: `contract`
 Public-AI flow `align → plan → implement → review → verify → deploy` applied to contracts/RFPs instead of code.
 CLARIFY is part of align. GENERATE is the contract build/output analog of deploy.
-
-| Contract stage | Public-AI stage | Script | Gate |
-|---|---|---|---|
-| 1 DISSECT | align (part 1) | `scripts/dissect.mjs` | inventory counts reviewed; parser warnings 0 |
-| 2 CLARIFY | align (part 2) | `scripts/clarify.mjs` | `--validate` exit 0 |
-| 3 PLAN | plan | `scripts/plan.mjs` | every ID in exactly 1 chunk (`--check` exit 0) |
-| 4 IMPLEMENT | implement | `scripts/implement.mjs` | `validate` exit 0 |
-| 5 VERIFY | review + verify | `scripts/verify.mjs` | hard: 0 orphans, 0 dangling, exit 0 · soft: 0–10 score ratio, non-blocking · `--refs DOCS...` (Definition References, 1:N): 0 dangling (used-undefined or defined-unused), 0 duplicate (>1 canonical definition), silent when clean · report `relations.requirements` (Requirements References, M:N) |
-| 6 GENERATE | deploy analog (build/output) | `scripts/generate.mjs` | 0 unresolved `{{var}}`, manifest sha256 |
-| WEB (review aid) | review | `scripts/web.mjs` (+ `addresses.mjs`, `serve.mjs`, `pdf.mjs`) | 0 broken links, 0 missing back-links (rfp ↔ xref ↔ contracts), every companion `.pdf` exists |
+Stage mapping, scripts, and gates: [README](README.md#stage-mapping-public-ai-contract).
 
 Reference systems (generic kit [shared/knowledge](../../shared/knowledge/README.md); `lib/relations.mjs` registers Requirements and Definitions): Requirements References = M:N (requirement ↔ clauses, many both ways, `xref.json`) · Definition References = 1:N (1 canonical definition → many references, `lib/refs.mjs`, never M:N). UI names: "Requirements References" (URLs `browse.html` `matrix.html` `xref/*.html` stable) · "Definition References" (`web.mjs --defs DOCS`: `defs.html` browser + `def/<id>.html` canonical definition + every reference, deep-linked). Both browsers + detail headers share the kit's `ref-ui.mjs` (cards, filters, search script, CSS); never mix definition IDs into Requirements References.
 
