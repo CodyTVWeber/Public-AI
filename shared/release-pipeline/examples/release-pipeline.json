@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "branches": { "integration": "main", "staging": "staging" },
+  "checks": [
+    { "name": "shell", "run": "release-pipeline lint-shell", "required": true },
+    { "name": "clean-code", "run": "npx public-ai-sync lint", "required": true },
+    { "name": "database", "run": "release-pipeline db-checks", "required": true }
+  ],
+  "database": {
+    "migrations_dir": "db/migrations",
+    "schema_snapshot": "db/schema/snapshot.sql",
+    "ephemeral_image": "postgres"
+  },
+  "staging": {
+    "deploy_command": "scripts/deploy-staging.sh",
+    "suites": {
+      "structure": { "run": "release-pipeline verify-structure", "required": true },
+      "system": { "dir": "tests/system", "required": true },
+      "api": { "dir": "tests/api", "required": false }
+    }
+  },
+  "production": {
+    "runner_label": "production-host",
+    "deploy_command": "scripts/deploy-production.sh",
+    "auto_deploy": "off"
+  },
+  "gate": {
+    "flag_file": "release/pipeline.conf",
+    "flag_key": "GATE_BYPASS",
+    "require_staging_evidence": true,
+    "approvals_dir": "release/approvals",
+    "approver_roles": ["owner"],
+    "denied_approver_patterns": ["bot", "automation"],
+    "covered_paths": ["^release/(approvals|records|gates)/"],
+    "evidence_format": "key-value"
+  },
+  "pre_deploy_report": {
+    "command": "scripts/session-report.sh",
+    "required": true,
+    "idle_condition": "active_sessions == 0",
+    "reports_dir": "release/reports"
+  },
+  "runners": { "workflow_dir": ".forgejo/workflows", "production_only_labels": ["production-host"] },
+  "manual_steps": [
+    { "step": "production deploy", "role": "owner or named operator", "controlled_host": true, "approval": "production approval record" },
+    { "step": "rollback swap", "role": "owner or named operator", "controlled_host": true, "approval": "production approval record" }
+  ],
+  "release_units": "release/units.tsv",
+  "commissioning": {
+    "matrix_file": "docs/commissioning-matrix.md",
+    "row_column": 2,
+    "status_column": 6,
+    "required_status": "Tested",
+    "done_status": "Commissioned",
+    "records": [
+      { "name": "production verification", "path": "release/records/{unit}.production-verification", "status": "passed" },
+      { "name": "commissioning approval", "path": "release/records/{unit}.commissioning-approval", "status": "approved" },
+      { "name": "independent review", "path": "release/gates/independent-review.record", "status": "passed", "distinct": ["reviewer", "authors"] }
+    ]
+  },
+  "packet": { "output_dir": "release/out", "templates_dir": "release/templates" },
+  "approver_names": [],
+  "approval_form": "release/approval-form.txt",
+  "per_deploy": true,
+  "bypass": "off",
+  "deliver_to": "release/out",
+  "contents": [
+    "instructions",
+    "configuration",
+    "evidence",
+    "migrations",
+    "rollback",
+    "checklist",
+    "approval",
+    "staging-evidence",
+    "pre-deploy-report"
+  ]
+}
