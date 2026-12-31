@@ -21,6 +21,7 @@ A sub-intake reads its own input and prints one JSON object per admitted item. I
 | [intake-logs](../intake-logs/SKILL.md) | `level` is `error` and `message` contains the pattern | `payload.actual` is the message. `payload.context` is level and service. `kind` `bug`. `tier` `parse` |
 | [intake-bugs](../intake-bugs/SKILL.md) | Form has `title` and `actual` | `payload.expected`, `actual`, `desired`. `payload.context` is `steps`. `kind` `bug`. `tier` `parse` |
 | [intake-ci](../intake-ci/SKILL.md) | `conclusion` is `failure` | `title` is the check name. `payload.actual` is `log_tail`. `kind` `bug`. `tier` `parse` |
+| [intake-repo-issues](../intake-repo-issues/SKILL.md) | Scheduled window pull for a watched repo | One digest signal per repo per window. Counts, trend, themes, duplicates, stale, hotspot overlap. `kind` `bug`. `tier` `pull` |
 | feature-form | `title` and `desired` are set | `kind` `feature`. `payload.greenfield` true. `payload.desired` is the ask |
 | vuln | An identifier and a package are set | `title` is the identifier. `payload.actual` is the advisory. `kind` `bug` |
 | perf | A metric crosses a stated line | `payload.actual` is the metric. `payload.context` is the baseline. `kind` `bug` |
@@ -57,6 +58,6 @@ AI output enters only as a standard signal object. `scripts/check-signal.mjs` st
 
 Private content never enters the public repo. Generic titles and facts only.
 
-## Output choice
+## Output
 
-`request` reads `.ai/intake/signals.jsonl`. It does not read `docs/intake/<date>-<source>-<slug>.md`. Intake therefore ends at the queue.
+Intake ends at `.ai/intake/signals.jsonl`. `request` reads that queue. Intake does not write dated markdown issues or route to pipeline stages.

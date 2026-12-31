@@ -11,7 +11,7 @@ Boundary: [Flow](../chains/README.md#flow). Ends at `.ai/intake/signals.jsonl`. 
 | Source | Path |
 |---|---|
 | Text, file, report, `discover` cards (a person is here) | Hand to [`request`](../request/request.md) (triage + create) |
-| Sub-intake signal (log, bug form, CI) | Signal steps below. The script already appended the queue |
+| Sub-intake signal (log, bug form, CI, repo-issues digest) | Signal steps below. The script already appended the queue |
 
 ## Signal steps
 
