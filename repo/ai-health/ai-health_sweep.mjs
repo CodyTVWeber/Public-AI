@@ -7,6 +7,7 @@ import { summarizeOutput } from "./ai-health_sweep_parse.mjs";
 import { sprawlReport } from "./ai-health_sweep_sprawl.mjs";
 import { sizeReport } from "./ai-health_sweep_size.mjs";
 import { DEFAULT_DEPTH } from "./ai-health_sweep_folders.mjs";
+import { issuesReport, slimIssues } from "./ai-health_issues.mjs";
 import {
   decideIssueAction,
   parsePrior,
@@ -20,7 +21,7 @@ const OUTPUT_MAX_BYTES = 32 * 1024 * 1024;
 
 export async function runSweep(args) {
   const checks = runAllChecks(loadSweepChecks(args.root), args.root);
-  const report = buildReport(args, checks);
+  const report = await buildReport(args, checks);
   writeReport(args.root, report);
   const prior = parsePrior(report.priorBody || "");
   const body = renderIssueBody(report, prior);
@@ -33,7 +34,7 @@ export async function runSweep(args) {
   return packResult({ report, body, decision, posted });
 }
 
-function buildReport(args, checks) {
+async function buildReport(args, checks) {
   const openIssue = args.dryRun ? null : findOpenSweepIssue({ root: args.root });
   const depth = Number(args.depth || DEFAULT_DEPTH);
   return {
@@ -42,9 +43,20 @@ function buildReport(args, checks) {
     checks,
     sprawl: sprawlReport(args.root),
     size: sizeReport(args.root, { depth }),
+    issues: await issuesForSweep(args),
     openIssue,
     priorBody: openIssue?.body || "",
   };
+}
+
+function issuesForSweep(args) {
+  return issuesReport({
+    root: args.root,
+    fetchIssues: args.fetchIssues,
+    issues: args.issues,
+    hotspotFolders: args.hotspotFolders,
+    now: args.now,
+  });
 }
 
 function packResult(job) {
@@ -84,6 +96,11 @@ function runOneCheck(spec, root) {
 
 function writeReport(root, report) {
   const path = join(root, REPORT_FILE);
-  const payload = { checks: report.checks, sprawl: report.sprawl, size: report.size };
+  const payload = {
+    checks: report.checks,
+    sprawl: report.sprawl,
+    size: report.size,
+    issues: slimIssues(report.issues),
+  };
   writeFileSync(path, `${JSON.stringify(payload, null, 2)}\n`);
 }
