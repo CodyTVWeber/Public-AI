@@ -30,7 +30,9 @@ One layer in front of `request` and align. Intakes are messy. `request` cleans t
 
 | Script | Use |
 |---|---|
-| `scripts/check-signal.mjs` | Accept or reject one signal |
+| `scripts/check-signal.mjs` | Accept or reject one signal; optional `--seen` fingerprint dedupe |
+| `scripts/intake-push.mjs` | Verify HMAC and append raw event to the push spool |
+| `scripts/intake-pull.mjs` | Run a sub-intake with a cursor, drain the spool, emit only newer items |
 | `scripts/write-issue.mjs` | Dated issue from a signal; `kind` bug uses the bug template |
 | `scripts/route-issue.mjs` | `plan`, `align`, or blocked; bugs via `check-bug-writeup.sh --ready` |
 | `scripts/check-bug-writeup.sh` | Writeup headings, Evidence, Recreate; `--ready` before plan |

@@ -8,3 +8,5 @@ The layer in front of align. A sub-intake prints a signal. The core writes a dat
 | [intake-logs](intake-logs/SKILL.md) | Admit an error log line as a signal |
 | [intake-bugs](intake-bugs/SKILL.md) | Admit a bug form as a signal; intake writes the bug writeup |
 | [intake-ci](intake-ci/SKILL.md) | Admit a failed check as a signal |
+
+Transport and dedupe: [Deterministic first](references/sub-intake.md#deterministic-first) · [Transport](references/sub-intake.md#transport) · `scripts/intake-push.mjs` · `scripts/intake-pull.mjs` · `scripts/check-signal.mjs --seen`
