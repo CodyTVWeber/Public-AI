@@ -1,6 +1,6 @@
 ---
 name: pi
-description: Intended flow: plan, then implement. Any subset or order is valid. Use when the user says "pi" or /pi.
+description: Intended flow: plan, then implement. Any subset or order is valid. Use when the user says "pi", "plan-implement", or /pi.
 argument-hint: "<task>"
 disable-model-invocation: true
 ---

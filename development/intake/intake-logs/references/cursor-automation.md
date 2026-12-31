@@ -48,7 +48,7 @@ Skip a signature when an open PR or a commit on main addresses it; say which. It
 6. Push the branch `fix/<slug>` only after review approves and the gate passes. One branch from `origin/main` per signature.
 7. Watch the PR until green with no unresolved human threads. At most 2 watch fix rounds. No merge during watch.
 
-Method: the `plan-implement-review-watch` chain and its phase skills, from Public-AI.
+Method: the `pirw` chain and its phase skills, from Public-AI.
 
 ## Complex path
 
@@ -73,4 +73,4 @@ Window used, deferred signatures, signatures that returned after a fix. The next
 
 End with a table: signature, in-window count, older count, source, action (skipped PR, opened PR, merged, revert opened, deferred), test layers run, review verdict, watch state.
 
-Skills: this job runs `plan-implement-review-watch` per signature, then `monitor` ([chains](../../../chains/plan-implement-review-watch/), [monitor](../../../ship/monitor/SKILL.md)); signal intake follows [intake-logs](../SKILL.md).
+Skills: this job runs `pirw` per signature, then `monitor` ([chains](../../../chains/pirw/), [monitor](../../../ship/monitor/SKILL.md)); signal intake follows [intake-logs](../SKILL.md).

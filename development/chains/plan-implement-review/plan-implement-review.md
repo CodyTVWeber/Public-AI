@@ -1,6 +1,6 @@
 ---
 name: plan-implement-review
-description: Intended flow: plan, then implement, then review. Any subset or order is valid. Use when the user says "plan implement review", "plan loop", or /plan-implement-review.
+description: Intended flow: plan, then implement, then review. Any subset or order is valid. Use when the user says "plan implement review", "plan loop", "pir", or /plan-implement-review.
 argument-hint: "<task>"
 ---
 
