@@ -51,6 +51,10 @@ Migrations are checksummed. `db-migrate` is plan-only until `--execute`. `db-che
 
 Promote and deploy stay plan-only until `--execute`.
 
+## Approval
+
+A record is a `key=value` file in the approvals folder plus the written approval document. `approval-check` validates required fields, role, optional `approver_names`, denied patterns, UTC window, document hash, and commit coverage. An approval covers a later commit only when every changed file matches `gate.covered_paths`.
+
 ## CLI
 
 ```sh
