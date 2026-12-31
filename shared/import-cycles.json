@@ -1,0 +1,14 @@
+{
+  "roots": ["shared", "packages/public-ai-sync", "repo"],
+  "include": ["**/*.{mjs,js,cjs}"],
+  "exclude": [
+    "**/node_modules/**",
+    "**/.git/**",
+    "**/dist/**",
+    "**/build/**",
+    "**/coverage/**",
+    "**/.public-ai/**",
+    "**/tests/fixtures/**",
+    "**/setup-repo/assets/**"
+  ]
+}

@@ -11,12 +11,24 @@ export function lintDocs(root, base) {
   return runTool(root, "lint-docs.sh", base ? [base] : []);
 }
 
+export function lintImportCycles(root, args) {
+  return runNodeTool(root, "check-import-cycles.mjs", args);
+}
+
 function runTool(root, name, args) {
   const script = toolPath(root, name);
   if (!existsSync(script)) {
     return { status: 1, stdout: "", stderr: `${name} is not installed` };
   }
   return runArgv(root, ["bash", script, ...args]);
+}
+
+function runNodeTool(root, name, args) {
+  const script = toolPath(root, name);
+  if (!existsSync(script)) {
+    return { status: 1, stdout: "", stderr: `${name} is not installed` };
+  }
+  return runArgv(root, ["node", script, ...args]);
 }
 
 function toolPath(root, name) {

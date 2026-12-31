@@ -1,0 +1,13 @@
+{
+  "roots": ["shared/tests/fixtures/import-cycles/config-roots/src"],
+  "include": ["**/*.mjs"],
+  "exclude": [
+    "**/node_modules/**",
+    "**/.git/**",
+    "**/dist/**",
+    "**/build/**",
+    "**/coverage/**",
+    "**/.public-ai/**",
+    "**/config-roots/skip/**"
+  ]
+}
