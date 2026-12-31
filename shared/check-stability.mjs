@@ -27,8 +27,9 @@ Options:
   --strict           Fail on stable→unstable violations
   -h, --help         Show this help
 
-Config keys: unit, depth, margin, hub_ca, hub_ce, include, exclude, roots.
-Unknown keys fail. Group mode reads groups[].paths from .ai/architecture.json or
+Config keys: unit, depth, margin, hub_ca, hub_ce, include, exclude, roots, languages, extensions.
+Unknown keys fail. Languages default to every adapter; files auto-detect by extension.
+Group mode reads groups[].paths from .ai/architecture.json or
 shared/architecture.json when present.
 Abstractness (A) is out of scope; a future extension may add it.
 

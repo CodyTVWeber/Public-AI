@@ -1,4 +1,5 @@
 ^packages/public-ai-python/.*\.py$
+^shared/tests/fixtures/code-graph/.*\.(kt|java|py)$
 ^understand/explain-steps/.*\.py$
 (^|/)vendor/
 ^packages/public-ai-go/.*\.go$
