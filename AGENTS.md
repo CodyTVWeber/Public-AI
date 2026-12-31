@@ -13,7 +13,6 @@
 - Estimation calibration: [estimate-calibrate](development/estimate-calibrate/)
 - Outcome billing chain (price, contract gate, then delivery): [outcome-billing](engineering/outcome-billing/)
 - Dual-cost billing (truck and driver, two cost lines, industry references): [dual-cost](engineering/outcome-billing/references/outcome-billing_dual-cost.md)
-- Post-merge deploy + monitor (reusable Actions): [post-merge-monitor](development/ship/post-merge-monitor/)
 
 ## Before any file op
 
