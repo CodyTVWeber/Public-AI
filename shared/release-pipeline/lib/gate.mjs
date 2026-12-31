@@ -46,10 +46,11 @@ function gated(reason) {
 }
 
 function writeOutputs(decision) {
-  const file = process.env.GITHUB_OUTPUT;
   const body = `decision=${decision.decision}\nreason=${decision.reason}\n`;
   process.stdout.write(body);
-  if (file) appendFileSync(file, body);
+  for (const file of [process.env.GITHUB_OUTPUT, process.env.FORGEJO_OUTPUT]) {
+    if (file) appendFileSync(file, body);
+  }
 }
 
 function appendLog(job, decision) {

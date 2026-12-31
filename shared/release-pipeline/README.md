@@ -8,6 +8,7 @@ Config-driven path from a change to production. Consumers supply `release-pipeli
 | --- | --- |
 | CLI and modules | `shared/release-pipeline/` |
 | Schema and example | `schema/`, `examples/` |
+| CI templates | `ci/github/`, `ci/forgejo/` |
 | Current doc | this file |
 
 `shared/` is in the public-ai-sync core path list, so consumers receive this folder.
@@ -76,6 +77,12 @@ A record is a `key=value` file in the approvals folder plus the written approval
 ## Manual steps and commissioning
 
 `exec-guard` refuses a privileged step without a named operator, a controlled-host flag, a target, and a backup location. CI context, production path overrides, and an outside window also refuse. `commission` is check-only by default. `--apply` marks mapped rows only when every record passes. Staging results never satisfy a production verification record.
+
+## CI templates
+
+`ci/github/` and `ci/forgejo/` hold checks, promote, staging, gate, and production workflows. Copy them into `.github/workflows/` or `.forgejo/workflows/`. Each job runs `npm ci`, then `pin-check`, then a committed pipeline command. The production job uses `production.runner_label` and runs only when the gate output is `deploy`. No workflow sets the bypass flag. A consumer that mirrors actions changes only the action reference prefix. Runner labels stay in config and in the copied workflow `runs-on` lines.
+
+`production-deploy` stays plan-only until `--execute`. Execute with `auto_deploy` off needs the execution guard. `when_idle` execute proceeds only on zero active sessions.
 
 ## CLI
 

@@ -1,0 +1,14 @@
+name: release-checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  checks:
+    runs-on: ci-host
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - run: npm ci
+      - run: bash .public-ai/shared/release-pipeline/release-pipeline.sh pin-check
+      - run: bash .public-ai/shared/release-pipeline/release-pipeline.sh checks
+      - run: bash .public-ai/shared/release-pipeline/release-pipeline.sh runner-audit
