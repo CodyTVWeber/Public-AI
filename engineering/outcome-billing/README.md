@@ -36,6 +36,6 @@ The estimator does not start `request`. The gate is conditional. Status `estimat
 
 | Step | Skill | Job |
 | --- | --- | --- |
-| 8 | [outcome-deliver](outcome-deliver/SKILL.md) | rapirvwdm: request through monitor. No price work |
+| 8 | [outcome-deliver](outcome-deliver/SKILL.md) | Delivery chain ([Flow](../../development/chains/README.md#flow)). No price work |
 | 9 | [outcome-invoice](outcome-invoice/SKILL.md) | Invoice the agreed bill on the dual-cost split |
 | 10 | [outcome-settle](outcome-settle/SKILL.md) | Estimated, agreed, and receipted stay distinct |

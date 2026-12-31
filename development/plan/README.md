@@ -1,6 +1,6 @@
 # Plan
 
-The idea enters here. Agree the work and write the plan.
+Agree the work and write the plan. Entry is `request`, then align: [Flow](../chains/README.md#flow).
 
 | Skill | Does |
 |---|---|
