@@ -57,6 +57,7 @@ Min tier is advisory: copied from each `SKILL.md` `min-tier` (`-` when absent); 
 | `monitor` | support | - | Watch a deployed change for a set window |
 | `monitor-database` | support | - | Post-deploy database signals as read-only checks, via the shared success predicate |
 | `monitor-ui` | support | - | Post-deploy UI signals from logs and a live look at PROD screens, via the shared success predicate |
+| `post-merge-monitor` | support | - | Reusable Actions deploy wait, smoke, and optional PROD health after merge |
 | `morning-brief` | other | - | A printable daily sheet from to-dos, weather, and calendar |
 | `outline-output` | other | - | Dense outline form for agent output |
 | `outcome-assemble` | other | fast | Write `fixed_bill_usd` and the two cost lines into the contract. The only cost assembly |
