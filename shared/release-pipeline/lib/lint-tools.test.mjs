@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
-import { lintCleanCode, lintDocs, lintImportCycles } from "./lint-tools.mjs";
+import { lintArchitecture, lintCleanCode, lintDocs, lintImportCycles } from "./lint-tools.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 
@@ -18,5 +18,10 @@ test("docs lint calls the synced tool", () => {
 
 test("import-cycles calls the synced tool", () => {
   const ran = lintImportCycles(root, ["--config", "shared/import-cycles.json"]);
+  assert.equal(ran.status, 0, ran.stderr);
+});
+
+test("architecture calls the synced tool", () => {
+  const ran = lintArchitecture(root, ["--config", "shared/architecture.json"]);
   assert.equal(ran.status, 0, ran.stderr);
 });

@@ -1,0 +1,138 @@
+{
+  "advisory": true,
+  "roots": ["."],
+  "include": ["**/*.{mjs,js,cjs,md}"],
+  "exclude": [
+    "**/node_modules/**",
+    "**/.git/**",
+    "**/dist/**",
+    "**/build/**",
+    "**/coverage/**",
+    "**/.public-ai/**",
+    "**/tests/fixtures/**",
+    "**/setup-repo/assets/**",
+    "docs/plans/**",
+    "docs/align/**",
+    "site/**",
+    "test-consumer/**",
+    ".cursor/**",
+    ".agents/**",
+    "AGENTS.md",
+    "CATALOG.md",
+    "CLAUDE.md",
+    "GEMINI.md",
+    "README.md",
+    "shared-dependencies-updates.md"
+  ],
+  "edges": { "import": true, "link": true },
+  "rules": {
+    "max_loose_shared": 50,
+    "min_cohesion": 0.5,
+    "together_threshold": 0.8,
+    "single_user_ok": [
+      "shared-parts",
+      "shared-conversation",
+      "shared-knowledge",
+      "shared-lint",
+      "shared-release-pipeline"
+    ]
+  },
+  "groups": [
+    {
+      "name": "shared-parts",
+      "paths": ["shared/*"],
+      "layer": 0,
+      "kind": "part"
+    },
+    {
+      "name": "shared-conversation",
+      "paths": ["shared/conversation/**"],
+      "layer": 1,
+      "kind": "feature-group"
+    },
+    {
+      "name": "shared-knowledge",
+      "paths": ["shared/knowledge/**"],
+      "layer": 1,
+      "kind": "feature-group"
+    },
+    {
+      "name": "shared-lint",
+      "paths": ["shared/lint/**"],
+      "layer": 1,
+      "kind": "feature-group"
+    },
+    {
+      "name": "shared-release-pipeline",
+      "paths": ["shared/release-pipeline/**"],
+      "layer": 1,
+      "kind": "feature-group"
+    },
+    {
+      "name": "shared-tests",
+      "paths": ["shared/tests/**"],
+      "layer": 1,
+      "kind": "feature"
+    },
+    {
+      "name": "engineering",
+      "paths": ["engineering/**"],
+      "layer": 2,
+      "kind": "feature"
+    },
+    {
+      "name": "development",
+      "paths": ["development/**"],
+      "layer": 3,
+      "kind": "feature"
+    },
+    {
+      "name": "understand",
+      "paths": ["understand/**"],
+      "layer": 3,
+      "kind": "feature"
+    },
+    {
+      "name": "writing",
+      "paths": ["writing/**"],
+      "layer": 3,
+      "kind": "feature"
+    },
+    {
+      "name": "life",
+      "paths": ["life/**"],
+      "layer": 3,
+      "kind": "feature"
+    },
+    {
+      "name": "experimental",
+      "paths": ["experimental/**"],
+      "layer": 3,
+      "kind": "feature"
+    },
+    {
+      "name": "start-here",
+      "paths": ["start-here/**"],
+      "layer": 3,
+      "kind": "feature"
+    },
+    {
+      "name": "repo",
+      "paths": ["repo/**"],
+      "layer": 4,
+      "kind": "entry"
+    },
+    {
+      "name": "packages",
+      "paths": ["packages/**"],
+      "layer": 4,
+      "kind": "entry"
+    },
+    {
+      "name": "docs",
+      "paths": ["docs/**"],
+      "layer": 4,
+      "kind": "entry"
+    }
+  ]
+}
