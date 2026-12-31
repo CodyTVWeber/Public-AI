@@ -1,0 +1,25 @@
+name: ai-factory-runner
+
+services:
+  tick:
+    build:
+      context: ${FACTORY_PACK_CONTEXT:-../../..}
+      dockerfile: development/intake/factory/Dockerfile
+    user: "${FACTORY_UID:?set the runner user id}:${FACTORY_GID:?set the runner group id}"
+    restart: "no"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      FACTORY_MODE: ${FACTORY_MODE:-report}
+      FACTORY_KILL: ${FACTORY_KILL:-0}
+      FACTORY_CONFIG: /config/repos.json
+      FACTORY_STATE_DIR: /state
+    volumes:
+      - ${FACTORY_CONFIG_DIR:?set the host config directory}:/config:ro
+      - ${FACTORY_STATE_DIR:?set the host state directory}:/state
+      - ${FACTORY_REPOS_DIR:?set the consumer checkout directory}:/repos
