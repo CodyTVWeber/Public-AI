@@ -19,6 +19,7 @@ const CHECKS = [
 ];
 
 function analyzeTarget(target, config) {
+  if (config.isExcluded?.(target.path)) return [];
   if (isGeneratedPath(target.path) || hasGeneratedHeader(target.text)) return [];
   const source = buildSource(target.path, target.text);
   if (source === null) return [];

@@ -116,7 +116,7 @@ test("usage error exits 2", () => {
 test("churn uses injected git runner", () => {
   const files = ["a.mjs", "b.mjs"];
   const gitRun = () => "a.mjs\n\na.mjs\nb.mjs\n";
-  const map = collectChurn("/tmp", files, 200, gitRun);
+  const map = collectChurn(files, 200, gitRun);
   assert.equal(map.get("a.mjs"), 2);
   assert.equal(map.get("b.mjs"), 1);
 });

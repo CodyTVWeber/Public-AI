@@ -114,14 +114,28 @@ test("AC-7 default install command follows the consumer and the pack checkout", 
 });
 
 test("AC-6 rule text says install then read both marker files before editing", () => {
-  for (const rel of RULE_FILES) assertRule(rel);
+  assertRulePointer("AGENTS.md");
+  assertRule(GUARDRAILS);
 });
 
 test("AC-8 open bypasses are written in the rule text and left unfixed", () => {
-  for (const rel of RULE_FILES) assertBypass(rel);
+  assertBypassPointer("AGENTS.md");
+  assertBypass(GUARDRAILS);
   const gate = readFileSync(join(ASSET_DIR, "public-ai-gate.mjs"), "utf8");
   assert.match(gate, /postToolUse shell/);
 });
+
+function assertRulePointer(rel) {
+  const text = readFileSync(join(ROOT, rel), "utf8");
+  assert.match(text, /Install then read/);
+  assert.match(text, /AGENTS\.guardrails-sync\.md/);
+}
+
+function assertBypassPointer(rel) {
+  const text = readFileSync(join(ROOT, rel), "utf8");
+  assert.match(text, /Bypass risks|bypass risks/);
+  assert.match(text, /AGENTS\.guardrails-sync\.md/);
+}
 
 function assertRule(rel) {
   const text = readFileSync(join(ROOT, rel), "utf8");
@@ -140,7 +154,7 @@ function assertBypass(rel) {
   assert.match(text, /Grok Build CLI/);
 }
 
-const RULE_FILES = ["AGENTS.md", "repo/setup-repo/assets/AGENTS.guardrails-sync.md"];
+const GUARDRAILS = "repo/setup-repo/assets/AGENTS.guardrails-sync.md";
 
 function assertHookPair(root) {
   const dir = join(root, ".cursor/hooks");
