@@ -21,4 +21,4 @@ jobs:
       pack_ref: main
 ```
 
-Optional inputs: `extra_feeds_command` (vendor adapters), `measure_command` (perf feed). No secrets. Row shapes: [pull-adapters](pull-adapters.md).
+Optional inputs: `extra_feeds_command` (vendor adapters), `measure_command` (perf feed), `pack_repository` (default `CodyTVWeber/Public-AI`). Permissions stay `contents: read`. No secrets. Row shapes: [pull-adapters](pull-adapters.md).
