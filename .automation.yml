@@ -59,7 +59,7 @@ checks:
   cross_1k:
     run: node shared/check-1k-cross.mjs $(git rev-list -n1 --before='7 days ago' HEAD || git rev-list --max-parents=0 HEAD) --json
   growth:
-    run: node shared/growth-check.mjs check $(git rev-list -n1 --before='7 days ago' HEAD || git rev-list --max-parents=0 HEAD) shared development repo life engineering packages writing understand docs experimental start-here --json --allow 0
+    run: node shared/growth-check.mjs check $(git rev-list -n1 --before='7 days ago' HEAD || git rev-list --max-parents=0 HEAD) shared development repo life engineering packages writing understand docs experimental start-here --json --allow 0 --advisory
   measure_eager:
     run: bash -c 'home=$(mktemp -d) && trap "rm -rf \"$home\"" EXIT && shared/measure-eager-context.sh --home "$home" --scenario checkout --root . --budget shared/eager-budget.json'
   ai_health_ci:
@@ -117,6 +117,7 @@ jobs:
       - release_age
       - npm_audit
       - cross_1k
+      - growth
       - measure_eager
       - ai_health_ci
       - ai_health_report

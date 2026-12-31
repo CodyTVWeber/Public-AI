@@ -18,11 +18,12 @@ function showUsage() {
 }
 
 function parseArgs(argv) {
-  const state = { allow: 0, json: false, rest: [] };
+  const state = { allow: 0, json: false, advisory: false, rest: [] };
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
     if (arg === "-h" || arg === "--help") return { help: true };
     if (arg === "--json") state.json = true;
+    else if (arg === "--advisory") state.advisory = true;
     else if (arg === "--allow") state.allow = Number(argv[++index]);
     else if (arg.startsWith("-")) return { error: true };
     else state.rest.push(arg);
@@ -34,7 +35,9 @@ function shapeArgs(state) {
   const [command, anchor, ...paths] = state.rest;
   const known = command === "snapshot" || command === "check";
   if (!known || !anchor || paths.length === 0 || !Number.isInteger(state.allow)) return { error: true };
-  return { command, anchor, paths, allow: state.allow, json: state.json };
+  return {
+    command, anchor, paths, allow: state.allow, json: state.json, advisory: state.advisory,
+  };
 }
 
 function writeSnapshot(args) {
@@ -47,7 +50,7 @@ function compare(args) {
   const head = currentCounts(args.paths);
   const rows = growthRows(base, head);
   const net = rows.reduce((sum, row) => sum + row.delta, 0);
-  publish({ rows, net, allow: args.allow, json: args.json });
+  publish({ rows, net, allow: args.allow, json: args.json, advisory: args.advisory });
 }
 
 function baseCounts(args) {
@@ -121,6 +124,10 @@ function publish(report) {
   const over = report.net > report.allow;
   if (report.json) process.stdout.write(`${JSON.stringify({ ...report, over }, null, 2)}\n`);
   else printText(report, over);
+  if (over && report.advisory) {
+    process.stderr.write(`WARN growth: net ${signed(report.net)} words over allow ${report.allow}\n`);
+    process.exit(EXIT_OK);
+  }
   process.exit(over ? EXIT_GREW : EXIT_OK);
 }
 
@@ -145,14 +152,15 @@ const EXIT_RESOLVE = 3;
 const GIT_MAX_BUFFER = 64 * 1024 * 1024;
 const SKIP_DIRS = [".git", "node_modules", ".agents", ".cursor", ".public-ai"];
 const USAGE = `Usage: growth-check.sh snapshot <out.json> <path>...
-       growth-check.sh check <base> <path>... [--allow N] [--json] [-h|--help]
+       growth-check.sh check <base> <path>... [--allow N] [--json] [--advisory] [-h|--help]
 
 Net word growth of the text files under <path>... vs a baseline; exit 1 when net > allow (default 0).
   snapshot  write {path: words} to <out.json> before a fold, rewrite, or "add findings" step
   check     <base> is a snapshot file or a git ref; prints per-file delta and the net
   --allow N tolerated net growth; a bigger one needs a stated reason in the report
+  --advisory  when over allow, print WARN and exit 0 (weekly sweep lane)
 Paths are relative to the cwd. Pass source paths only. Binary files, .git, node_modules,
 .agents, .cursor, .public-ai, and gitignored files (build outputs) are skipped.
-Exit: 0 within allow, 1 grew, 2 usage, 3 base not a snapshot file or git ref`;
+Exit: 0 within allow (or advisory over), 1 grew, 2 usage, 3 base not a snapshot file or git ref`;
 
 main();
