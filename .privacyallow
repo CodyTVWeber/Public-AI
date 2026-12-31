@@ -38,7 +38,7 @@ grok-4\.5
 ^[a-z]+(\([a-z-]+\))?: bump public-ai-sync [0-9]+\.[0-9]+\.[0-9]+$
 
 # Fake ticket keys the watch test uses to prove ticket-key changes are detected.
-file development/chains/plan-implement-review/scripts/tests/mr-watch.test.sh # fake ticket keys in fixture JSON
+file development/ship/watch/scripts/tests/mr-watch.test.sh # fake ticket keys in fixture JSON
 
 # Fake request keys the finder test uses to prove key detection.
 file development/request/scripts/tests/find-request.test.sh # fake request keys in finder fixtures

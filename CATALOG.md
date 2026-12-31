@@ -38,13 +38,14 @@ Min tier is advisory: copied from each `SKILL.md` `min-tier` (`-` when absent); 
 | `event-prep` | other | - | Work backward from an event start |
 | `explain-code` | other | - | Animated HTML for a hard bug or path |
 | `explain-steps` | other | standard | Illustrated step-by-step explainer PDF for a non-technical person |
-| `flow-diagram` | other | fast | Split a big diagram into small flow diagrams from a JSON spec |
 | `feedback` | other | - | Peer-feedback review plus anonymous reply draft |
+| `flow-diagram` | other | fast | Split a big diagram into small flow diagrams from a JSON spec |
+| `forge` | support | - | Git and forge helpers used by plan, implement, review, watch, and verify |
 | `heavy-work-debounce` | experimental | - | Opt-in heavy-work queue, quiet window, and go gate |
 | `implement` | core | {orchestrator: standard, feature: fast, script: fast, before: fast, atdd: standard} | Build the plan and open the PR |
 | `inbox-triage` | other | - | Triage flagged email, check sources, build a todo page |
 | `insights-dash` | other | - | A growth dashboard at a path the user names |
-| `intake` | experimental | - | Admit a signal into a dated issue with a bug writeup, routed to plan or align. Triage and approval live in `request` |
+| `intake` | experimental | - | Admit signals (tiers push → pull → parse → AI fallback) into `.ai/intake/signals.jsonl`; triage and create live in `request` |
 | `intake-bugs` | experimental | - | Turn a bug form into an intake signal; intake writes the bug writeup |
 | `intake-ci` | experimental | - | Turn a failed check into an intake signal |
 | `intake-logs` | experimental | - | Turn a matching error log into an intake signal |
@@ -70,6 +71,7 @@ Min tier is advisory: copied from each `SKILL.md` `min-tier` (`-` when absent); 
 | `outcome-settle` | other | standard | Match estimated, agreed, and receipted amounts without reopening the estimate |
 | `payments` | other | - | Estimated, agreed, and receipted amounts |
 | `pi` | aliases | - | Plan, then implement |
+| `pir` | aliases | - | Plan, implement, review |
 | `pirvw` | aliases | - | Plan, implement, review, verify, watch |
 | `pirvwdm` | aliases | - | Plan through monitor. A named shorter chain |
 | `pirw` | core | - | Plan, implement, review, watch |

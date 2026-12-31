@@ -1,24 +1,23 @@
 ---
 name: intake
-description: Admit a sub-intake signal (error log, bug form, CI failure). Writes a dated issue and routes to plan or align. Messy human sources and ranking belong to request. Bug recreate and greenfield mocks belong to align. Use for /intake, a bug report, new errors, or any machine signal that should enter the factory.
+description: Admit intake signals (tiers push → pull → parse → AI fallback) ending at `.ai/intake/signals.jsonl`. Ranking and create belong to request. Bug recreate and greenfield mocks belong to align. Use for /intake, a bug report, errors, or any machine signal that should enter the factory.
 argument-hint: "[sub-intake] [input or path]"
 ---
 
 # Intake
 
-Admit and normalize a signal. Ranking, approval, and the tracker request live in [`request`](../request/request.md). Bug recreate and greenfield mocks live in [`align`](../plan/align/align.md).
+Boundary: [Flow](../chains/README.md#flow). Ends at `.ai/intake/signals.jsonl`. [`request`](../request/request.md) owns triage and create. [`align`](../plan/align/align.md) owns bug recreate and greenfield mocks ([bug-repro](../../shared/bug-repro.md)).
 
 | Source | Path |
 |---|---|
-| Text, file, `monitor` final report, `discover` cards (a person is here) | Hand to [`request`](../request/request.md) (triage + create) |
-| Sub-intake signal (log, bug form, CI) | Signal steps below. Writes one dated issue and routes. Does not ask a person |
+| Text, file, report, `discover` cards (a person is here) | Hand to [`request`](../request/request.md) (triage + create) |
+| Sub-intake signal (log, bug form, CI) | Signal steps below → admitted signal |
 
 ## Signal steps
 
 1. Run the sub-intake. Empty stdout → stop.
 2. `scripts/check-signal.mjs` on each object. Exit 1 → drop that line.
-3. `scripts/write-issue.mjs --signal F --date YYYY-MM-DD --dir docs/intake`. One issue, one file. Do not edit it. A correction is a new dated file. Bug template lives under align.
-4. `scripts/route-issue.mjs`. Ready writeup (and greenfield mock when required) → spawn `plan-implement-review` with phases `plan,implement,review`. Else → spawn `align`. Align owns recreate and mocks ([bug-repro](../../shared/bug-repro.md))
+3. Append the admitted signal to `.ai/intake/signals.jsonl`. Stop. Full chain starts at `request`.
 
 ## Contract
 
@@ -28,8 +27,6 @@ Admit and normalize a signal. Ranking, approval, and the tracker request live in
 
 | Script | Use |
 |---|---|
-| `scripts/check-signal.mjs` | Accept or reject one signal; optional `--seen` fingerprint dedupe |
+| `scripts/check-signal.mjs` | Accept or reject one signal |
 | `scripts/intake-push.mjs` | Verify HMAC and append raw event to the push spool |
 | `scripts/intake-pull.mjs` | Run a sub-intake with a cursor, drain the spool, emit only newer items |
-| `scripts/write-issue.mjs` | Dated issue from a signal; `kind` bug uses align's bug template |
-| `scripts/route-issue.mjs` | `plan` or `align`; bugs via align `check-bug-writeup.sh --ready`; greenfield mock via align `check-mock.mjs` |

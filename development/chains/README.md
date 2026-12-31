@@ -1,8 +1,17 @@
 # Chains
 
-One turn of the flywheel, and shorter ranges over the same stages: request, align, plan, implement, review, verify, watch, deploy, monitor. Each name is an intended flow. Any subset or order of those skills is valid. The skills hold the steps.
+## Flow
 
-Every watch, deploy, and monitor loop has an end time: [loop-limits](../../shared/loop-limits.md).
+Intake (push → pull → parse → AI fallback) ends at `.ai/intake/signals.jsonl`.
+Full chain: `request` (triage, approval, create) → align → plan → implement → review → watch → deploy. Monitor is out of scope.
+[intake](../intake/README.md) · [request](../request/README.md) · [change-pipeline](../../shared/change-pipeline.md) · [loop-limits](../../shared/loop-limits.md)
+
+```mermaid
+flowchart LR
+  push --> pull --> parse --> ai[AI fallback] --> signals[".ai/intake/signals.jsonl"] --> request --> align --> plan --> implement --> review --> watch --> deploy
+```
+
+Named ranges over those stages. Each name is an intended flow. Any subset or order is valid. The skills hold the steps.
 
 | Skill | Does |
 |---|---|
@@ -19,6 +28,7 @@ Every watch, deploy, and monitor loop has an end time: [loop-limits](../../share
 | [ir](ir/SKILL.md) | Implement, then review |
 | [irw](irw/SKILL.md) | Implement, review, then watch the PR |
 | [pi](pi/SKILL.md) | Plan, then implement |
+| [pir](pir/SKILL.md) | Plan, implement, review |
 | [pirvw](pirvw/SKILL.md) | Plan, implement, review, verify, watch |
 | [pirvwdm](pirvwdm/SKILL.md) | Plan through monitor |
 | [pirw](pirw/SKILL.md) | Plan, implement, review, watch |

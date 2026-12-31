@@ -1,12 +1,12 @@
 # Intake
 
-Admit a sub-intake signal. The core writes a dated issue and routes it. Ranking and the tracker request live in [`request`](../request/README.md). Bug recreate and greenfield mocks live in [`align`](../plan/align/README.md).
+Ends at `.ai/intake/signals.jsonl`. Ranking and the tracker request live in [`request`](../request/README.md). Bug recreate and greenfield mocks live in [`align`](../plan/align/README.md). Full chain: [Flow](../chains/README.md#flow).
 
 | Skill | Does |
 | --- | --- |
-| [intake](SKILL.md) | Admit a signal's dated issue and route to plan or align |
+| [intake](SKILL.md) | Admit signals into `.ai/intake/signals.jsonl` |
 | [intake-logs](intake-logs/SKILL.md) | Admit an error log line as a signal |
 | [intake-bugs](intake-bugs/SKILL.md) | Admit a bug form as a signal |
 | [intake-ci](intake-ci/SKILL.md) | Admit a failed check as a signal |
 
-Transport and dedupe: [Deterministic first](references/sub-intake.md#deterministic-first) · [Transport](references/sub-intake.md#transport) · `scripts/intake-push.mjs` · `scripts/intake-pull.mjs` · `scripts/check-signal.mjs --seen`
+Tiers and transport: [Deterministic first](references/sub-intake.md#deterministic-first) · [Transport](references/sub-intake.md#transport) · `scripts/intake-push.mjs` · `scripts/intake-pull.mjs` · `scripts/check-signal.mjs`

@@ -8,7 +8,7 @@ argument-hint: "<task>"
 
 Intended flow: align, then plan, then implement, then review, then verify, then watch, then deploy, then monitor. Any subset or order of these skills is valid. A named shorter chain runs instead. Follow each skill; this chain adds no steps. A request already exists, so this chain starts at align. No request → align's first move creates one, or run [rapirvwdm](../rapirvwdm/SKILL.md). Slash alias: `/align-to-monitor`.
 
-Factory after merge: intake → align → implement → review → merge → deploy → monitor. Standing CI for deploy/monitor: [`post-merge-monitor`](../../ship/post-merge-monitor/SKILL.md).
+Boundary: [Flow](../README.md#flow). Standing CI: [`post-merge-monitor`](../../ship/post-merge-monitor/SKILL.md).
 
 - [align](../../plan/align/SKILL.md)
 - [plan](../../plan/plan/SKILL.md)

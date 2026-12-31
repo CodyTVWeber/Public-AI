@@ -22,7 +22,7 @@ Expand each item to checkable obligations, including implied: deploy cadence, pa
 
 ## Rounds
 
-[plan-implement-review](../development/chains/plan-implement-review/plan-implement-review.md): a large list raises `max_rounds`. Numbers: `plan-implement-review_defaults.sh` (the only source). `pir-args.sh criteria-count=N` or the plan table. Explicit `max-rounds=` wins.
+[plan-implement-review](../development/chains/plan-implement-review/plan-implement-review.md): a large list raises `max_rounds`. Numbers: `chains_defaults.sh` (the only source). `chains_args.sh criteria-count=N` or the plan table. Explicit `max-rounds=` wins.
 
 ## Scripts
 
@@ -30,6 +30,6 @@ Expand each item to checkable obligations, including implied: deploy cadence, pa
 | --- | --- |
 | Source types, citation, unmapped Change, table shape, AC coverage, count, cap | `write-plan_check-criteria.sh` |
 | Each Id has `file:line` or a quote; unmet or missing | `review_check-criteria.sh` |
-| Round counts and large threshold | `plan-implement-review_defaults.sh` |
+| Round counts and large threshold | `chains_defaults.sh` |
 
 AI judges extraction, implied obligations, and fulfillment. Scripts judge presence, shape, counts, and evidence citations.

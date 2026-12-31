@@ -6,9 +6,9 @@ Used standalone or as **Phase A** of [plan-implement-review](../../chains/plan-i
 
 **Always starts from fresh latest `origin/main`** — never writes a plan on top of a feature branch. See §0 in `write-plan.md`.
 
-Branch and PR steps call `development/chains/plan-implement-review/scripts/{fresh-branch,pr-find}.sh` (repo-root-relative). Outside this repo, install that `scripts/` dir too.
+Branch and PR steps call `development/shared/forge/scripts/{fresh-branch,pr-find}.sh` (repo-root-relative). Outside this repo, install that `scripts/` dir too.
 
-If the work came from a **tracker task** (e.g. Asana), post one Plan comment — rules in [tracker-comments.md](../../chains/plan-implement-review/references/tracker-comments.md).
+If the work came from a **tracker task** (e.g. Asana), post one Plan comment — rules in [tracker-comments.md](../../shared/references/tracker-comments.md).
 
 Large or vague tasks run [`align`](../align/) first (human agrees the work; turn ends after the question). UI tasks carry a **Design** section from the spec or from [`ui-design`](../ui-design/) `quick` (fidelity per [figma-fidelity](../../shared/ui/references/figma-fidelity.md)). An existing `docs/align/<topic>/spec.md` is the plan's scope source; its `alignment.md` `Request:` line (see [`request`](../../request/)) names the request for branch and commit subjects. **Verification** starts from that request's `## Testing Strategy`.
 
