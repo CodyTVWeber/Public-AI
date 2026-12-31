@@ -60,7 +60,7 @@ test("AC-8 skill docs name the Actions post-merge path with pluggable commands",
   const monitor = readFileSync(join(root, "development", "ship", "monitor", "monitor.md"), "utf8");
   const deploy = readFileSync(join(root, "development", "ship", "deploy", "deploy.md"), "utf8");
   const chain = readFileSync(
-    join(root, "development", "chains", "align-to-monitor", "align-to-monitor.md"),
+    join(root, "development", "chains", "apirvwdm", "apirvwdm.md"),
     "utf8",
   );
   const skill = readFileSync(join(root, "development", "ship", "post-merge-monitor", "SKILL.md"), "utf8");
