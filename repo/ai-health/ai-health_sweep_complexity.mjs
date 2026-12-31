@@ -1,71 +1,68 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { analyzeRepo } from "../../shared/check-complexity_report.mjs";
+import { loadConfig, parseArgs } from "../../shared/check-complexity_config.mjs";
+import { mdTable, NONE } from "./ai-health_md-table.mjs";
 
 export const COVERAGE_ANCHOR = "coverage-before-simplify";
 export const COVERAGE_HEADING = "Coverage before simplify";
 export const COVERAGE_DOC = "shared/tests.md";
-export const NONE = "_none_";
-export const COL_BRANCHES = "branches";
 export const OFFENDER_MAX = 10;
-export const CLEANUP_ACTION_BASE =
+export const CLEANUP_ACTION =
   "Check test coverage first and build tests if thin. Genuine simplification only; keep behavior.";
-export const CLEANUP_ACTION = CLEANUP_ACTION_BASE;
+const BRANCHES = "branches";
+const NUM = ["lines", BRANCHES, "score", "files"];
+const CFG = "complexity.json";
 
-export async function complexityReport(root, opts = {}) {
-  const analyze = opts.analyze || defaultAnalyze;
-  const raw = await analyze(root);
+export function complexityReport(root, opts = {}) {
+  const raw = opts.raw || (opts.analyze ? opts.analyze(root) : analyzeRoot(root));
   const href = opts.href === undefined ? coverageSimplifyHref(root) : opts.href;
-  return packComplexity(raw, href);
-}
-
-export function packComplexity(raw, href = "") {
-  const slim = slimComplexity(raw || {});
+  const hotspots = raw?.hotspots || { files: [], folders: [] };
   return {
-    ...slim,
-    cleanup: cleanupRows(raw?.hotspots || slim.hotspots, { href }),
-    folder_paths: folderPaths(slim),
+    hotspots,
+    cleanup: cleanupRows(hotspots.files || [], href),
+    folder_paths: (hotspots.folders || []).map((row) => row.path).filter(Boolean),
   };
 }
 
-export function slimComplexity(raw) {
-  const hotspots = raw?.hotspots || {};
-  return {
-    hotspots: {
-      files: (hotspots.files || []).map(slimFile),
-      folders: (hotspots.folders || []).map(slimFolder),
-    },
-  };
-}
-
-export function cleanupRows(hotspots, opts = {}) {
-  const action = cleanupAction(opts.href || "");
-  return (hotspots?.files || []).map((row) => cleanupRow(row, action));
+export function cleanupRows(files, href = "") {
+  const action = cleanupAction(href);
+  return files.map((row) => ({
+    target: row.path, kind: "file", lines: row.lines, branches: row.branches,
+    score: row.hotspot_score ?? row.score, action,
+  }));
 }
 
 export function cleanupAction(href) {
-  if (!href) return CLEANUP_ACTION_BASE;
+  if (!href) return CLEANUP_ACTION;
   return `Check test coverage first ([${COVERAGE_ANCHOR}](${href})) and build tests if thin. Genuine simplification only; keep behavior.`;
 }
 
 export function coverageSimplifyHref(root) {
   const path = join(root, COVERAGE_DOC);
   if (!existsSync(path)) return "";
-  const text = readFileSync(path, "utf8");
-  if (!hasCoverageRule(text)) return "";
+  if (!readFileSync(path, "utf8").includes(COVERAGE_HEADING)) return "";
   return `${COVERAGE_DOC}#${COVERAGE_ANCHOR}`;
 }
 
 export function complexityBodyParts(complexity) {
-  const report = complexity || { hotspots: { files: [], folders: [] }, cleanup: [] };
+  const files = complexity?.hotspots?.files || [];
+  const folders = complexity?.hotspots?.folders || [];
+  const cleanup = complexity?.cleanup || [];
   return [
-    "## Complexity hotspots", "",
-    "### Files", "", hotspotsFilesTable(report.hotspots?.files || []), "",
-    "### Folders", "", hotspotsFoldersTable(report.hotspots?.folders || []), "",
-    "## Cleanup", "", cleanupTable(report.cleanup || []),
+    "## Complexity hotspots", "", "### Files", "",
+    table(["file", "lines", BRANCHES, "score"],
+      files.map((r) => [r.path, r.lines, r.branches, r.hotspot_score ?? r.score])), "",
+    "### Folders", "",
+    table(["folder", "files", "lines", BRANCHES, "score"],
+      folders.map((r) => [r.path, r.files, r.source_lines ?? r.lines, r.branches, r.hotspot_score ?? r.score])), "",
+    "## Cleanup", "",
+    table(["target", "kind", "lines", BRANCHES, "score", "action"],
+      cleanup.map((r) => [r.target, r.kind, r.lines, r.branches, r.score, r.action])),
   ];
 }
 
-export function slimComplexityPayload(complexity) {
+export function complexityPayload(complexity) {
   return {
     hotspots: complexity?.hotspots || { files: [], folders: [] },
     cleanup: complexity?.cleanup || [],
@@ -76,109 +73,21 @@ export function cleanupOpen(complexity) {
   return (complexity?.cleanup || []).length > 0;
 }
 
-function cleanupRow(row, action) {
-  return {
-    target: row.path,
-    kind: "file",
-    lines: row.lines,
-    branches: row.branches,
-    score: scoreOf(row),
-    action,
-  };
+function table(headers, rows) {
+  return mdTable({ headers, rows, right: NUM, empty: NONE });
 }
 
-function slimFile(row) {
-  return {
-    path: row.path,
-    lines: row.lines,
-    branches: row.branches,
-    score: scoreOf(row),
-  };
-}
-
-function slimFolder(row) {
-  return {
-    path: row.path,
-    files: row.files,
-    lines: row.source_lines ?? row.lines,
-    branches: row.branches,
-    score: scoreOf(row),
-  };
-}
-
-function scoreOf(row) {
-  return row.score ?? row.hotspot_score;
-}
-
-function folderPaths(slim) {
-  return (slim.hotspots?.folders || []).map((row) => row.path).filter(Boolean);
-}
-
-function hotspotsFilesTable(rows) {
-  if (!rows.length) return NONE;
-  return mdTable(
-    ["file", "lines", COL_BRANCHES, "score"],
-    rows.map((row) => [row.path, row.lines, row.branches, row.score]),
-  );
-}
-
-function hotspotsFoldersTable(rows) {
-  if (!rows.length) return NONE;
-  return mdTable(
-    ["folder", "files", "lines", COL_BRANCHES, "score"],
-    rows.map((row) => [row.path, row.files, row.lines, row.branches, row.score]),
-  );
-}
-
-function cleanupTable(rows) {
-  if (!rows.length) return NONE;
-  return mdTable(
-    ["target", "kind", "lines", COL_BRANCHES, "score", "action"],
-    rows.map((row) => [row.target, row.kind, row.lines, row.branches, row.score, row.action]),
-  );
-}
-
-function mdTable(headers, rows) {
-  const head = `| ${headers.join(" | ")} |`;
-  const sep = `| ${headers.map((name) => (numericHeader(name) ? "---:" : "---")).join(" | ")} |`;
-  const body = rows.map((cols) => `| ${cols.join(" | ")} |`);
-  return [head, sep, ...body].join("\n");
-}
-
-function numericHeader(name) {
-  return name === "lines" || name === COL_BRANCHES || name === "score" || name === "files";
-}
-
-async function defaultAnalyze(root) {
-  const configPath = complexityConfigPath(root);
-  if (!configPath) return { hotspots: { files: [], folders: [] } };
-  const { analyzeRepo } = await import("../../shared/check-complexity_report.mjs");
-  const { loadConfig } = await import("../../shared/check-complexity_config.mjs");
-  const config = loadConfig(root, blankConfigArgs(configPath));
-  return analyzeRepo(root, config, { churnMap: new Map() });
-}
-
-function hasCoverageRule(text) {
-  return text.includes(COVERAGE_HEADING)
-    || text.includes(`#${COVERAGE_ANCHOR}`)
-    || text.includes(`## ${COVERAGE_ANCHOR}`);
-}
-
-function blankConfigArgs(configPath) {
-  return {
-    roots: [],
-    include: [],
-    exclude: [],
-    config: configPath,
-    depth: null,
-    top: null,
-    churn: 0,
-  };
+function analyzeRoot(root) {
+  const config = complexityConfigPath(root);
+  if (!config) return { hotspots: { files: [], folders: [] } };
+  const args = parseArgs(["--config", config, "--churn", "0"]);
+  return analyzeRepo(root, loadConfig(root, args), { churnMap: new Map() });
 }
 
 function complexityConfigPath(root) {
-  const pack = join(root, "shared", "complexity.json");
-  if (existsSync(pack)) return pack;
-  const local = join(root, ".ai", "complexity.json");
-  return existsSync(local) ? local : "";
+  for (const rel of [join("shared", CFG), join(".ai", CFG)]) {
+    const path = join(root, rel);
+    if (existsSync(path)) return path;
+  }
+  return "";
 }

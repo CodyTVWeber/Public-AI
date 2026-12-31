@@ -17,8 +17,8 @@ import {
 import { applyIssueAction, findOpenSweepIssue } from "./ai-health_sweep_post.mjs";
 import {
   complexityReport,
+  complexityPayload,
   OFFENDER_MAX,
-  slimComplexityPayload,
 } from "./ai-health_sweep_complexity.mjs";
 
 export const REPORT_FILE = "repo-health.json";
@@ -128,7 +128,7 @@ function writeReport(root, report) {
     checks: report.checks,
     sprawl: report.sprawl,
     size: report.size,
-    complexity: slimComplexityPayload(report.complexity),
+    complexity: complexityPayload(report.complexity),
     issues: slimIssues(report.issues),
   };
   writeFileSync(path, `${JSON.stringify(payload, null, 2)}\n`);
