@@ -1,0 +1,24 @@
+# Thin intake-feeds caller
+
+Copy [assets/config.consumer.json](../assets/config.consumer.json) to `.ai/intake/config.json` (gitignored runtime path, or keep the pack path and pass `config_path`). Add a workflow that only schedules and calls the pack:
+
+```yaml
+name: intake-feeds
+
+on:
+  schedule:
+    - cron: '15 14 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  feeds:
+    uses: CodyTVWeber/Public-AI/.github/workflows/intake-feeds.yml@main
+    with:
+      config_path: .ai/intake/config.json
+      pack_ref: main
+```
+
+Optional inputs: `extra_feeds_command` (vendor adapters), `measure_command` (perf feed). No secrets. Row shapes: [pull-adapters](pull-adapters.md).

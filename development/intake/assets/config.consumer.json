@@ -1,0 +1,62 @@
+{
+  "root": ".",
+  "sources": [
+    {
+      "name": "vuln",
+      "command": [
+        "node",
+        "development/intake/intake-vuln/scripts/detect-advisories.mjs",
+        "--input",
+        ".ai/intake/feeds/advisories.jsonl",
+        "--root",
+        "."
+      ]
+    },
+    {
+      "name": "deps",
+      "command": [
+        "node",
+        "development/intake/intake-deps/scripts/detect-outdated.mjs",
+        "--input",
+        ".ai/intake/feeds/outdated.jsonl",
+        "--root",
+        "."
+      ]
+    },
+    {
+      "name": "perf",
+      "command": [
+        "node",
+        "development/intake/intake-perf/scripts/intake-perf.mjs",
+        "--input",
+        ".ai/intake/feeds/perf.jsonl",
+        "--root",
+        "."
+      ]
+    },
+    {
+      "name": "clean-code",
+      "command": [
+        "node",
+        "development/intake/intake-clean-code/scripts/intake-clean-code.mjs",
+        "--input",
+        ".ai/intake/feeds/clean-code.jsonl",
+        "--root",
+        "."
+      ]
+    },
+    {
+      "name": "logs",
+      "command": [
+        "node",
+        "development/intake/intake-logs/scripts/detect-window.mjs",
+        "--input",
+        ".ai/intake/feeds/logs.jsonl",
+        "--root",
+        ".",
+        "--production-read",
+        "false"
+      ]
+    }
+  ]
+}

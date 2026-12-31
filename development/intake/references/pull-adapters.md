@@ -28,6 +28,24 @@ Map a package-manager outdated report into this shape. `wanted` wins over `actua
 
 `detect-window.mjs` is the logs pull contract. Feed it JSONL lines with `level`, `message`, and optional `service` / stamp fields. Use `--production-read false` when the consumer must not read live logs.
 
+## Package-manager exporters
+
+Pack exporters under `exporters/` map tool JSON to the rows above:
+
+| Tool output | Exporter |
+| --- | --- |
+| `npm audit --json` / `pnpm audit --json` / `yarn npm audit --json` | `export-npm-audit.mjs` |
+| `npm outdated --json` | `export-npm-outdated.mjs` |
+| `pnpm outdated --format json` | `export-pnpm-outdated.mjs` |
+| `yarn outdated --json` | `export-yarn-outdated.mjs` |
+| `pip list --outdated --format=json` | `export-pip-outdated.mjs` |
+| `uv pip list --outdated --format json` | `export-uv-outdated.mjs` |
+| `code-quality-check.sh` JSON | `export-quality-findings.mjs` → clean-code rows |
+
+`detect-ecosystem.mjs` picks `npm` / `pnpm` / `yarn` / `uv` / `pip` / `none` from lock and manifest files. `run-feeds.mjs` writes `.ai/intake/feeds/advisories.jsonl` and `outdated.jsonl`.
+
+Consumer config template: [assets/config.consumer.json](../assets/config.consumer.json). Copy to `.ai/intake/config.json` in the consumer (runtime path) or pass `config_path` to the reusable workflow. Thin caller: [intake-feeds-caller](intake-feeds-caller.md).
+
 ## With intake-pull
 
 ```sh
