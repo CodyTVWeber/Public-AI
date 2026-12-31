@@ -51,6 +51,7 @@ Env thresholds (defaults from rules/clean-code.md):
   as a comment is an error. Parameter mutation through res, req, ctx, event, self, this or
   ref.current is a warning; any other parameter mutation is an error.
   CC_DISABLE=rule,rule@ext+ext skips named rules (optionally only for extensions); CC_SKIP=1 or CLEAN_CODE_SKIP=1 skips the run
+  Optional exclude globs: .ai/clean-code.json or shared/clean-code.json key exclude (string array)
 
 Output: JSON {findings:[{file,line,rule,severity,message,fix_hint}],summary} on stdout, human text on
 stderr.
