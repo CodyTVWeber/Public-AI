@@ -1,0 +1,184 @@
+name: intake-feeds
+
+on:
+  workflow_call:
+    inputs:
+      config_path:
+        description: Path to intake-run config JSON
+        required: false
+        type: string
+        default: .ai/intake/config.json
+      pack_repository:
+        description: Public-AI repository that holds exporters and intake-run
+        required: false
+        type: string
+        default: CodyTVWeber/Public-AI
+      pack_ref:
+        description: Git ref of Public-AI to checkout for pack scripts
+        required: false
+        type: string
+        default: main
+      extra_feeds_command:
+        description: Optional shell that writes additional feeds under .ai/intake/feeds
+        required: false
+        type: string
+        default: ""
+      measure_command:
+        description: Optional shell that writes .ai/intake/feeds/perf.jsonl
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: intake-feeds-${{ github.repository }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  feeds:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout consumer
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+
+      - name: Checkout Public-AI pack
+        if: github.repository != inputs.pack_repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: ${{ inputs.pack_repository }}
+          ref: ${{ inputs.pack_ref }}
+          path: .public-ai-pack
+
+      - name: Resolve pack root
+        id: pack
+        run: |
+          set -euo pipefail
+          if [ -d .public-ai-pack ]; then
+            echo "root=.public-ai-pack" >> "$GITHUB_OUTPUT"
+          else
+            echo "root=." >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Setup Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "24"
+
+      - name: Link pack intake scripts
+        env:
+          PACK: ${{ steps.pack.outputs.root }}
+        run: |
+          set -euo pipefail
+          if [ "$PACK" != "." ] && [ ! -e development/intake ]; then
+            mkdir -p development
+            ln -sfn "$GITHUB_WORKSPACE/$PACK/development/intake" development/intake
+          fi
+
+      - name: Detect ecosystem
+        id: eco
+        env:
+          PACK: ${{ steps.pack.outputs.root }}
+        run: |
+          set -euo pipefail
+          eco="$(node "$PACK/development/intake/exporters/detect-ecosystem.mjs" --root .)"
+          echo "ecosystem=$eco" >> "$GITHUB_OUTPUT"
+
+      - name: Install Node packages
+        if: contains(fromJSON('["npm","pnpm","yarn"]'), steps.eco.outputs.ecosystem)
+        run: |
+          set -euo pipefail
+          case "${{ steps.eco.outputs.ecosystem }}" in
+            pnpm) corepack enable && pnpm install --frozen-lockfile ;;
+            yarn) corepack enable && yarn install --frozen-lockfile ;;
+            *) npm ci || npm install ;;
+          esac
+
+      - name: Setup Python
+        if: contains(fromJSON('["pip","uv"]'), steps.eco.outputs.ecosystem)
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12"
+
+      - name: Install uv
+        if: steps.eco.outputs.ecosystem == 'uv'
+        run: pip install uv
+
+      - name: Prepare feed dirs
+        run: mkdir -p .ai/intake/feeds .ai/intake/unparsed
+
+      - name: Export advisories and outdated
+        env:
+          PACK: ${{ steps.pack.outputs.root }}
+        run: |
+          set -euo pipefail
+          node "$PACK/development/intake/exporters/run-feeds.mjs" \
+            --root . \
+            --pack-root "$PACK/development/intake" \
+            --feeds-dir .ai/intake/feeds
+
+      - name: Export clean-code findings
+        env:
+          PACK: ${{ steps.pack.outputs.root }}
+        run: |
+          set -euo pipefail
+          out=.ai/intake/feeds/clean-code.jsonl
+          if [ -f .automation.yml ] && grep -A5 '^  clean_code:' .automation.yml | grep -q 'enabled: true'; then
+            set +e
+            bash "$PACK/repo/setup-repo/assets/scripts/code-quality-check.sh" --all-lines > /tmp/quality.json
+            set -e
+            node "$PACK/development/intake/exporters/export-quality-findings.mjs" --input /tmp/quality.json > "$out"
+          else
+            : > "$out"
+          fi
+
+      - name: Measure
+        if: inputs.measure_command != ''
+        continue-on-error: true
+        run: ${{ inputs.measure_command }}
+
+      - name: Extra feeds
+        if: inputs.extra_feeds_command != ''
+        run: ${{ inputs.extra_feeds_command }}
+
+      - name: Empty optional feeds
+        run: |
+          set -euo pipefail
+          for name in perf clean-code logs; do
+            path=".ai/intake/feeds/${name}.jsonl"
+            if [ ! -f "$path" ]; then
+              : > "$path"
+            fi
+          done
+
+      - name: Ensure intake config
+        env:
+          PACK: ${{ steps.pack.outputs.root }}
+          CONFIG: ${{ inputs.config_path }}
+        run: |
+          set -euo pipefail
+          if [ ! -f "$CONFIG" ]; then
+            mkdir -p "$(dirname "$CONFIG")"
+            cp "$PACK/development/intake/assets/config.consumer.json" "$CONFIG"
+          fi
+
+      - name: Run intake-run
+        env:
+          PACK: ${{ steps.pack.outputs.root }}
+          CONFIG: ${{ inputs.config_path }}
+        run: |
+          set -euo pipefail
+          node "$PACK/development/intake/scripts/intake-run.mjs" --config "$CONFIG" --root .
+
+      - name: Upload signals
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: intake-signals
+          path: |
+            .ai/intake/signals.jsonl
+            .ai/intake/feeds/
+            .ai/intake/unparsed/
+          if-no-files-found: warn
+          retention-days: 14
