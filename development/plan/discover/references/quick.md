@@ -47,5 +47,5 @@ Fill the other slots from the answers. Ask one more question only for an empty `
 
 1. Order sheet → `bet.md` per its last column. One opportunity (`O-1`), one solution (`S-1`), one test (`A-1`)
 2. Read back: ≤ 10 lines (A, C) or chunked (B). Explicit yes. **End the turn.** Yes → `Confirmed by:`
-3. `scripts/check-bet.sh <bet.md>` exits 0. Cards → `request` triage → yes → create, then `align`
+3. `scripts/check-bet.sh <bet.md>` exits 0. `scripts/emit-cards.mjs <bet.md>` admits Draft cards onto `.ai/intake/signals.jsonl`. `request` reads the queue
 4. Transcripts, `session.json`, and the order sheet stay in the uncommitted topic dir
