@@ -13,8 +13,8 @@ Job key `health_sweep`, read through [Config](../../../../shared/automations.md#
 1. Validate the config. Fetch `origin/main`.
 2. Run the check named by `suite_check` (never a fast variant). Record `{name, exit, log_tail}`.
 3. Run each `fix_red_checks` entry the same way. Warnings are not this job.
-4. Pipe the JSON lines to `node development/intake/intake-ci/scripts/detect-checks.mjs --root .`.
-5. Stop. Full chain starts at `request`.
+4. Pipe the JSON lines to `node development/intake/intake-ci/scripts/detect-checks.mjs --root .` (or `emit-actions-checks.mjs` when the feed uses `check_name` / `job_name`).
+5. Stop. Full chain starts at `request`. Weekly `--sweep` also appends failingSignals through `ai-health_sweep_intake.mjs`.
 
 ## Detection
 
