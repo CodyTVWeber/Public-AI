@@ -1,0 +1,11 @@
+{
+  "plan": "docs/plans/2026/12/2026-12-31_device-emulator-verify-monitor.md",
+  "requirements": [
+    { "id": "AC-1", "text": "Pattern doc states verify-change + post-merge/synthetic monitor fit", "source": "docs/plans/2026/12/2026-12-31_device-emulator-verify-monitor.md:47", "test": "development/build/verify-change/scripts/tests/device-emulator-docs.test.sh:17" },
+    { "id": "AC-2", "text": "Emulator sources, fidelity checklist, regression rule, artifacts", "source": "docs/plans/2026/12/2026-12-31_device-emulator-verify-monitor.md:48", "test": "development/build/verify-change/scripts/tests/device-emulator-docs.test.sh:19" },
+    { "id": "AC-3", "text": "Factory Current doc names reserved synthetic check (doc only)", "source": "docs/plans/2026/12/2026-12-31_device-emulator-verify-monitor.md:49", "test": "development/build/verify-change/scripts/tests/device-emulator-docs.test.sh:23" },
+    { "id": "AC-4", "text": "Device-integration path may take a risk-raising restriction", "source": "docs/plans/2026/12/2026-12-31_device-emulator-verify-monitor.md:50", "test": "development/build/verify-change/scripts/tests/device-emulator-docs.test.sh:24" },
+    { "id": "AC-5", "text": "Vendor-neutral wording; vendor-specificity check passes", "source": "docs/plans/2026/12/2026-12-31_device-emulator-verify-monitor.md:51", "test": "development/build/verify-change/scripts/tests/device-emulator-docs.test.sh:26" },
+    { "id": "AC-6", "text": "Historical dated factory design doc untouched", "source": "docs/plans/2026/12/2026-12-31_device-emulator-verify-monitor.md:52", "test": "development/build/verify-change/scripts/tests/device-emulator-docs.test.sh:28" }
+  ]
+}
