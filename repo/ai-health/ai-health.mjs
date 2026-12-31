@@ -13,6 +13,7 @@ async function main() {
   }
   args.root = args.root || gitRoot() || process.cwd();
   const { report, code } = await runHealth(args);
+  if (args.sweep && report.summary) process.stderr.write(`${report.summary}\n`);
   process.stdout.write(`${JSON.stringify(report)}\n`);
   process.exit(code);
 }

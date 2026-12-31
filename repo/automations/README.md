@@ -62,7 +62,7 @@ Keys every job has: `enabled` (boolean, default `false`), `schedule` (five-field
 | `deps` | `levels` {`patch` `true`, `minor` `true`, `major` fixed `true` (const: no repo skips majors)}, `ecosystems` (list of {`ecosystem`: npm, pip, uv, composer, cargo, gem, maven, dotnet; `path` `.`}; required), `ignore` (list of {`package`, `levels` (patch or minor only), `reason`}), `pins` (list of {`package`, `version`}), `gate_checks` (required), `security_first` (`true`), `coverage` (`thin`) |
 | `clean_code` | `areas` (empty: every top-level folder), `judgment_only` (globs), `thresholds` {`file_lines` 200, `file_lines_hard` 400, `function_lines` 20, `params` 3, `nesting` 3}, `scan_check`, `copies_list`, `rules_home`, `findings_file` (`docs/clean-code-findings.md`), `gate_checks` |
 | `speed` | `baseline_file` (`perf/baseline.json`), `targets_file`, `measure_check` (required), `runs` (3), `min_gain_pct` (5), `metrics` (required; {`name`, `unit`, `better` `lower`, `target`, `max_regression` 5, `production` `false`}), `tie_break`, `hold_paths`, `gate_checks` |
-| `health_sweep` | `suite_check` (required), `fix_red_checks` (`[]`) |
+| `health_sweep` | `suite_check` (required), `fix_red_checks` (`[]`), `sweep_checks` (`[]`; weekly full-repo list for `ai-health --sweep`) |
 | `retro` | `cadence` (`weekly`), `sources` (transcripts, review_comments), `min_occurrences` (3) |
 | `fix_from_logs` | `log_sources` (required; list of {`ref`, `kind`}), `simple_fix` (`pr`), `complex` (`report`; `ticket` needs `ticket`), `ticket` {`system`: github_issues, asana, jira, linear; `target` opaque ref}, `since_hours` (24), `warn_threshold` (3), `flow_check`, `gate_checks` |
 

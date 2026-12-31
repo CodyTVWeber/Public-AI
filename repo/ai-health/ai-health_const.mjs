@@ -52,3 +52,4 @@ export const SALT_FILE = "salt";
 export const COUNTS_FILE = "counts.json";
 export const POST_ENV = "AI_HEALTH_POST";
 export const ISSUE_LABEL = "ai-health";
+export const SWEEP_REPORT = "repo-health.json";

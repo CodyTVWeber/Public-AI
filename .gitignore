@@ -3,6 +3,7 @@ __pycache__/
 node_modules/
 .public-ai/
 .ai/intake/
+/repo-health.json
 /packages/public-ai-python/dist/
 /packages/public-ai-python/build/
 /packages/public-ai-python/*.egg-info/

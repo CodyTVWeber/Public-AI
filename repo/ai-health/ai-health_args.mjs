@@ -13,14 +13,17 @@ export function parseArgs(argv) {
 
 export function usageText() {
   return [
-    "Usage: ai-health.mjs [--ci|--report|--canary|--collect|--batch] [--root DIR] [--home DIR]",
-    "  [--logs DIR] [--wired FILE] [--json] [--post] [--slug PATH] [--grade N] [--tag TAG] [--session ID] [-h|--help]",
+    "Usage: ai-health.mjs [--ci|--report|--canary|--collect|--batch|--sweep] [--root DIR] [--home DIR]",
+    "  [--logs DIR] [--wired FILE] [--json] [--post] [--dry-run] [--depth N] [--slug PATH] [--grade N] [--tag TAG] [--session ID] [-h|--help]",
     "  --ci       hard fail on layer 1 wiring, catalog, links, reachability",
     "  --report   advisory report (default)",
     "  --canary   live CLI canary; skip when a CLI is absent",
     "  --collect  append one sampled marker to the local cache",
     "  --batch    weekly report; --post posts only when AI_HEALTH_POST=1",
-    "Exit: 0 ok, 1 --ci or canary fail, 2 usage",
+    "  --sweep    full-repo health sweep; writes repo-health.json; issue update unless --dry-run",
+    "  --dry-run  with --sweep: run checks and write JSON; skip issue writes",
+    "  --depth N  with --sweep: folder metric depth cap (default 3)",
+    "Exit: 0 ok, 1 --ci or canary fail, 2 usage; --sweep stays 0 unless the sweep itself crashes",
   ].join("\n");
 }
 
@@ -36,7 +39,10 @@ function emptyArgs() {
     canary: false,
     collect: false,
     batch: false,
+    sweep: false,
     post: false,
+    dryRun: false,
+    depth: "",
     json: true,
     root: "",
     home: "",
@@ -59,7 +65,9 @@ function takeArg(args, argv, index) {
   if (arg === "--canary") return writeFlag(args, "canary", index);
   if (arg === "--collect") return writeFlag(args, "collect", index);
   if (arg === "--batch") return writeFlag(args, "batch", index);
+  if (arg === "--sweep") return writeFlag(args, "sweep", index);
   if (arg === "--post") return writeFlag(args, "post", index);
+  if (arg === "--dry-run") return writeFlag(args, "dryRun", index);
   if (arg === "--json") return writeFlag(args, "json", index);
   if (VALUE_FLAGS.includes(arg)) return writeArgValue({ args, argv, index, key: arg.slice(2) });
   return { error: true, index };
@@ -78,7 +86,7 @@ function writeArgValue(job) {
 }
 
 function noMode(args) {
-  return !args.ci && !args.report && !args.canary && !args.collect && !args.batch;
+  return !args.ci && !args.report && !args.canary && !args.collect && !args.batch && !args.sweep;
 }
 
-const VALUE_FLAGS = ["--root", "--home", "--logs", "--wired", "--slug", "--grade", "--tag", "--session"];
+const VALUE_FLAGS = ["--root", "--home", "--logs", "--wired", "--slug", "--grade", "--tag", "--session", "--depth"];
