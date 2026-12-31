@@ -1,6 +1,6 @@
 # Thin intake-feeds caller
 
-Copy [assets/config.consumer.json](../assets/config.consumer.json) to `.ai/intake/config.json` (gitignored runtime path, or keep the pack path and pass `config_path`). Add a workflow that only schedules and calls the pack:
+Copy [assets/config.consumer.json](../assets/config.consumer.json) to `.ai/intake/config.json` (gitignored runtime path, or keep the pack path and pass `config_path`). Drop in [github-intake-feeds.yml](../../../repo/setup-repo/assets/ci/github-intake-feeds.yml) (or the Public-AI schedule caller `.github/workflows/intake-feeds-schedule.yml`).
 
 ```yaml
 name: intake-feeds

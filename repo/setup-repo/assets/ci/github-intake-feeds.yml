@@ -1,0 +1,16 @@
+name: intake-feeds
+
+on:
+  schedule:
+    - cron: '15 14 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  feeds:
+    uses: CodyTVWeber/Public-AI/.github/workflows/intake-feeds.yml@main
+    with:
+      config_path: .ai/intake/config.json
+      pack_ref: main

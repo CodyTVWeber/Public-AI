@@ -19,3 +19,10 @@ test('intake-feeds declares workflow_call inputs and read-only permissions', () 
   assert.match(yaml, /intake-run\.mjs/);
   assert.match(yaml, /name:\s*intake-signals/);
 });
+
+test('Public-AI schedule caller invokes the reusable workflow', () => {
+  const caller = readFileSync(join(root, '.github', 'workflows', 'intake-feeds-schedule.yml'), 'utf8');
+  assert.match(caller, /uses:\s*\.\/\.github\/workflows\/intake-feeds\.yml/);
+  assert.match(caller, /config_path:\s*development\/intake\/assets\/config\.consumer\.json/);
+  assert.match(caller, /contents:\s*read/);
+});
