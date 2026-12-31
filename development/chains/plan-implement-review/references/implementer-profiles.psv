@@ -1,4 +1,4 @@
-cli|grok|grok --model {model} --always-approve --max-turns {turns} {effort_args} --output-format json|--session-id {sid} --prompt-file {file} --worktree={worktree} --worktree-ref={worktree_ref}|--resume {sid} --cwd {cwd} --prompt-file {file}
+cli|grok|grok --model {model} --always-approve --max-turns {turns} {effort_args} --output-format json|--session-id {sid} --prompt-file {file}|--resume {sid} --cwd {cwd} --prompt-file {file}
 cli|claude|claude -p --model {model} --dangerously-skip-permissions --output-format json|--session-id {sid} {prompt}|--resume {sid} {prompt}
 profile|composer-2.5|fast,cheap|grok|grok-composer-2.5-fast||
 profile|grok-medium|fast,cheap|grok|grok-4.5|medium|--reasoning-effort medium

@@ -38,7 +38,7 @@ One claim lives in one file. Other `.md` files link; they do not paste. Same tes
 
 - Slice tables hold scope and intent only
 - No PR/MR ids, counts, or status words (`open`, `merged`, `blocked`, `green`) in a row
-- Status lives on the forge; the plan links the PR
+- Plan header `**Status:**` (draft, planned, active, …) is the one status field the plan may carry; PR/MR status lives on the forge and the plan links the PR
 
 ## Checks
 

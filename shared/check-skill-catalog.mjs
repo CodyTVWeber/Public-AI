@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { classOf, duplicateMessages, manifestPairs, minTiersOf, onlyMessages, skillNames } from "./check-skill-catalog_skills.mjs";
 import { bundleMessages, catalogMessages, tierMessages } from "./check-skill-catalog_rows.mjs";
+import { gitRoot } from "./git-root.mjs";
 
 function main() {
   const args = parseArgs(process.argv.slice(2));
@@ -36,15 +36,6 @@ function parseArgs(argv) {
     index += 1;
   }
   return { root };
-}
-
-function gitRoot() {
-  const result = spawnSync("git", ["rev-parse", "--show-toplevel"], {
-    encoding: "utf8",
-    stdio: ["ignore", "pipe", "ignore"],
-  });
-  if (result.status !== 0) return "";
-  return result.stdout.trim();
 }
 
 function run(root) {

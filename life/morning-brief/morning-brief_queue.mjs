@@ -1,5 +1,3 @@
-#!/usr/bin/env node
-import { fileURLToPath } from "node:url";
 import { countUrgency, fillSections, footerOf } from "./morning-brief_queue-route.mjs";
 import { classifyUrgency, epochDay, formatQueueDate, urgencyLabel } from "./morning-brief_queue-time.mjs";
 
@@ -104,14 +102,4 @@ function finiteNum(value) {
 
 function list(value) {
   return Array.isArray(value) ? value : [];
-}
-
-function failCli(err) {
-  process.stderr.write(`${err.message}\n`);
-  process.exit(1);
-}
-
-const running = fileURLToPath(import.meta.url) === process.argv[1];
-if (running) {
-  import("./morning-brief_queue-cli.mjs").then((mod) => mod.runQueueCli()).catch(failCli);
 }

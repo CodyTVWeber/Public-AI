@@ -1,0 +1,16 @@
+{
+  "groups": [
+    {
+      "name": "alpha",
+      "paths": ["shared/tests/fixtures/stability/groupmode/alpha/**"],
+      "layer": 1,
+      "kind": "feature"
+    },
+    {
+      "name": "beta",
+      "paths": ["shared/tests/fixtures/stability/groupmode/beta/**"],
+      "layer": 0,
+      "kind": "part"
+    }
+  ]
+}
