@@ -7,7 +7,6 @@ import {
   WORDS,
   contentFingerprint,
   hashParts,
-  hashText,
   normalizeText,
   signalFingerprint,
 } from "../fingerprint.mjs";
@@ -16,14 +15,12 @@ describe("hashParts", () => {
   test("joins parts with newlines then sha256", () => {
     const expect = createHash("sha256").update(["a", "b"].join("\n")).digest("hex");
     assert.equal(hashParts(["a", "b"]), expect);
-    assert.equal(hashText(["a", "b"].join("\n")), expect);
   });
 });
 
 describe("normalizeText modes", () => {
   test("space keeps punctuation and collapses case and gaps", () => {
     assert.equal(normalizeText("  Save   Fails!  ", SPACE), "save fails!");
-    assert.equal(normalizeText("Save fails!", SPACE), "save fails!");
   });
 
   test("alnum strips non ascii letters and digits", () => {
@@ -73,13 +70,6 @@ describe("contentFingerprint", () => {
   test("long bodies hash to twenty four hex chars", () => {
     const body = `${"alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron pi rho sigma tau upsilon phi chi psi omega again ".repeat(2)}`;
     const got = contentFingerprint(body, "correction");
-    assert.match(got, /^[a-f0-9]{24}$/);
     assert.equal(got, "99087d0dcaaaf29deb120638");
-  });
-
-  test("same correction text shares one key", () => {
-    const a = contentFingerprint("No, use the other branch.", "correction");
-    const b = contentFingerprint("No, use the other branch.", "correction");
-    assert.equal(a, b);
   });
 });

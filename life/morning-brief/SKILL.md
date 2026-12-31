@@ -174,7 +174,7 @@ Tag-filtered work queue and a one-page navy ledger. `morning-brief_queue-cli.mjs
 
 ### Dedupe
 
-`dedupeTodos` keeps the first item per trimmed `source_id`, else per `normalizeText` `ALNUM` ([fingerprint](../../shared/fingerprint.md)). The kept row takes the earlier `due` and the lower numeric `priority` when a later duplicate has one.
+`dedupeTodos` keeps the first item per trimmed `source_id`, else per `normalizeText` `ALNUM` ([Fingerprint](../../docs/glossary.md#fingerprint)). The kept row takes the earlier `due` and the lower numeric `priority` when a later duplicate has one.
 
 ### Urgency
 

@@ -5,74 +5,46 @@ export const ALNUM = "alnum";
 export const WORDS = "words";
 
 export function signalFingerprint(fields) {
-  const sourceId = sourceIdOf(fields);
-  const title = normalizeText(fields.title || "", SPACE);
-  return hashParts([fields.source, sourceId, title]);
+  const sid = pickId(fields);
+  return hashParts([fields.source, sid, normalizeText(fields.title || "", SPACE)]);
 }
 
 export function contentFingerprint(text, kind) {
-  const tokens = tokenList(text);
+  const tokens = normalizeText(text, WORDS).split(" ").filter(keep);
   if (!tokens.length) return kind;
-  return contentKey(tokens.join(" "));
+  const joined = tokens.join(" ");
+  if (joined.length <= READABLE_MAX) return joined;
+  return hashText(joined).slice(0, HASH_LEN);
 }
 
 export function hashParts(parts) {
   return hashText(parts.join("\n"));
 }
 
-export function hashText(value) {
-  return createHash("sha256").update(String(value)).digest("hex");
-}
-
 export function normalizeText(text, mode = SPACE) {
-  if (mode === ALNUM) return normAlnum(text);
-  if (mode === WORDS) return normWords(text);
-  return normSpace(text);
-}
-
-function sourceIdOf(fields) {
-  const nested = fields.payload && fields.payload.source_id;
-  return trimText(nested) || trimText(fields.source_id);
-}
-
-function contentKey(joined) {
-  if (joined.length <= READABLE_MAX) return joined;
-  return hashText(joined).slice(0, HASH_LEN);
-}
-
-function tokenList(text) {
-  return normWords(text).split(" ").filter(keepToken);
-}
-
-function keepToken(word) {
-  return Boolean(word) && !STOP.has(word);
-}
-
-function normSpace(text) {
+  if (mode === ALNUM) return collapse(String(text ?? "").toLowerCase().replace(/[^a-z\d]+/g, " ").trim());
+  if (mode === WORDS) return collapse(String(text).toLowerCase().replace(/[^\p{L}\p{N}_\s]/gu, " ")).trim();
   return collapse(String(text).trim().toLowerCase());
 }
 
-function normAlnum(text) {
-  return collapse(stripAscii(String(text ?? "").toLowerCase()).trim());
+function hashText(value) {
+  return createHash("sha256").update(String(value)).digest("hex");
 }
 
-function normWords(text) {
-  return collapse(stripKeepWords(String(text).toLowerCase())).trim();
+function pickId(fields) {
+  const nested = fields.payload && fields.payload.source_id;
+  return asText(nested) || asText(fields.source_id);
 }
 
-function stripAscii(text) {
-  return text.replace(/[^a-z\d]+/g, " ");
-}
-
-function stripKeepWords(text) {
-  return text.replace(/[^\p{L}\p{N}_\s]/gu, " ");
+function keep(word) {
+  return Boolean(word) && !STOP.has(word);
 }
 
 function collapse(text) {
   return text.replace(/\s+/g, " ");
 }
 
-function trimText(value) {
+function asText(value) {
   return typeof value === "string" ? value.trim() : "";
 }
 

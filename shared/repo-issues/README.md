@@ -6,7 +6,7 @@ Shared GitHub issue fetch and analysis for intake digests and the ai-health week
 | --- | --- |
 | `fetch.mjs` | GitHub REST list; drops PRs unless `include_prs` |
 | `analyze.mjs` | Counts, windows, stale, authors |
-| `dupes.mjs` | Title Jaccard duplicate clusters |
+| `dupes.mjs` | Title Jaccard duplicate clusters (`normalizeText` `ALNUM`, [Fingerprint](../../docs/glossary.md#fingerprint)) |
 | `areas.mjs` | Folder / skill / chain mentions vs a catalog |
 | `window.mjs` | Calendar daily or weekly window ids |
 | `digest.mjs` | One intake digest per host/repo/window |
