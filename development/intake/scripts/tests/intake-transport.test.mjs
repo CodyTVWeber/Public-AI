@@ -6,7 +6,7 @@ import { mkdtempSync, readFileSync, rmSync, existsSync, writeFileSync } from 'no
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { fingerprintOf } from '../lib/signal.mjs';
+import { fingerprintOf } from '../../signal.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const pull = join(here, '..', 'intake-pull.mjs');
@@ -81,28 +81,27 @@ test('push rejects a bad signature, spools a good one, and pull drains the spool
   }
 });
 
-test('a duplicate fingerprint is dropped', () => {
+test('a duplicate fingerprint updates the queue', () => {
   const root = tempRoot();
-  const seen = join(root, 'seen.txt');
   const signal = {
     source: 'bug-form',
     source_id: 'abc',
     kind: 'bug',
     title: 'Save fails',
-    greenfield: false,
-    occurred_at: '',
-    raw_ref: '',
-    expected: '',
     actual: 'missing',
-    desired: '',
-    context: '',
   };
   try {
-    const first = runNode({ script: check, args: ['--seen', seen], input: `${JSON.stringify(signal)}\n` });
+    const first = runNode({ script: check, args: ['--root', root], input: `${JSON.stringify(signal)}\n` });
     assert.equal(first.status, 0);
-    const second = runNode({ script: check, args: ['--seen', seen], input: `${JSON.stringify(signal)}\n` });
-    assert.equal(second.status, 1);
-    assert.match(second.stderr, /fingerprint/);
+    const second = runNode({
+      script: check,
+      args: ['--root', root],
+      input: `${JSON.stringify({ ...signal, actual: 'still missing' })}\n`,
+    });
+    assert.equal(second.status, 0);
+    const lines = readFileSync(join(root, '.ai/intake/signals.jsonl'), 'utf8').trim().split('\n');
+    assert.equal(lines.length, 1);
+    assert.equal(JSON.parse(lines[0]).payload.actual, 'still missing');
   } finally {
     rmSync(root, { recursive: true });
   }

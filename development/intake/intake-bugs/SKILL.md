@@ -13,14 +13,14 @@ Admit a JSON object when `title` and `actual` are non-empty strings. Anything el
 | Form field | Signal |
 | --- | --- |
 | `title` | `title` |
-| `actual` | `actual` |
-| `expected` | `expected` |
-| `desired` | `desired` |
-| `steps` | `context` |
-| `greenfield` | `greenfield` |
+| `actual` | `summary`, `payload.actual` |
+| `expected` | `payload.expected` |
+| `desired` | `payload.desired` |
+| `steps` | `payload.context` |
+| `greenfield` | `payload.greenfield` |
 
-`source` is `bug-form`. `kind` is `bug`. `source_id` is the sha256 of title and actual.
+`source` is `bug-form`. `kind` is `bug`. `tier` is `parse`. `payload.source_id` is the sha256 of title and actual.
 
-`scripts/intake-bug.mjs [--input FILE]`. No `--input` reads stdin. One object per admitted line.
+`scripts/intake-bug.mjs [--input FILE] [--root DIR]`. No `--input` reads stdin. One object per admitted line. Each admitted line appends `.ai/intake/signals.jsonl`.
 
 Admits the signal only ([Flow](../../chains/README.md#flow)). Align owns the writeup template and recreate ([bug-repro](../../../shared/bug-repro.md)).
