@@ -4,7 +4,6 @@ import { spawnSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  highestReleaseVersion,
   nextSharedVersion,
   versionsFromTagNames,
 } from "../../release-version.mjs";
@@ -13,11 +12,12 @@ import {
   overwriteReleaseVersion,
   readManifests,
 } from "../../set-release-version.mjs";
+import { packChangedSinceLastTag } from "./pack-paths.mjs";
 
 const BUMP_PREFIX = "chore: bump public-ai-sync";
 const DRY = "--dry-run";
 const ORIGIN = "origin";
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
+const DEFAULT_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 
 try {
   main(process.argv.slice(2));
@@ -32,18 +32,23 @@ function main(argv) {
 }
 
 function applyBump() {
-  if (lastSubject().startsWith(BUMP_PREFIX)) {
-    process.stdout.write("release: skip bump (already a bump commit)\n");
-    emitVersion(currentVersion());
+  if (!packChangedSinceLastTag(repoRoot())) {
+    skipUnchanged();
     return;
   }
   configureGit();
   syncMain();
   const version = nextVersion();
-  overwriteReleaseVersion(ROOT, version);
+  overwriteReleaseVersion(repoRoot(), version);
   commitTag(version);
+  emit("skipped", "false");
   emitVersion(version);
   process.stdout.write(`release: ${version}\n`);
+}
+
+function skipUnchanged() {
+  emit("skipped", "true");
+  process.stdout.write("release: skip (no pack-path commits since last tag)\n");
 }
 
 function printDryRun() {
@@ -56,12 +61,8 @@ function nextVersion() {
   return nextSharedVersion(versionPool());
 }
 
-function currentVersion() {
-  return highestReleaseVersion(versionPool());
-}
-
 function versionPool() {
-  const fromFiles = readManifests(ROOT).map((row) => row.version);
+  const fromFiles = readManifests(repoRoot()).map((row) => row.version);
   return [...fromFiles, ...versionsFromTagNames(listTags())];
 }
 
@@ -80,7 +81,7 @@ function configureGit() {
 }
 
 function syncMain() {
-  git(["fetch", ORIGIN, "main"]);
+  git(["fetch", ORIGIN, "main", "--tags"]);
   git(["pull", "--rebase", ORIGIN, "main"]);
 }
 
@@ -90,16 +91,20 @@ function listTags() {
 }
 
 function emitVersion(version) {
-  const dest = process.env.GITHUB_OUTPUT;
-  if (dest) appendFileSync(dest, `version=${version}\n`);
+  emit("version", version);
 }
 
-function lastSubject() {
-  return git(["log", "-1", "--pretty=%s"]);
+function emit(key, value) {
+  const dest = process.env.GITHUB_OUTPUT;
+  if (dest) appendFileSync(dest, `${key}=${value}\n`);
+}
+
+function repoRoot() {
+  return process.env.RELEASE_ROOT || DEFAULT_ROOT;
 }
 
 function git(args) {
-  const result = spawnSync("git", ["-C", ROOT, ...args], { encoding: "utf8" });
+  const result = spawnSync("git", ["-C", repoRoot(), ...args], { encoding: "utf8" });
   if (result.status !== 0) throw new Error((result.stderr || result.stdout || "git failed").trim());
   return result.stdout.trim();
 }

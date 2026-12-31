@@ -1,5 +1,4 @@
-import { createHash } from 'node:crypto';
-import { fingerprint } from './fingerprint.mjs';
+import { contentFingerprint, hashParts } from '../../../../shared/fingerprint.mjs';
 
 export const SOURCES = ['live', 'chat-transcript', 'cursor-cloud', 'cursor-pr', 'grok-bot'];
 export const KINDS = [
@@ -14,7 +13,7 @@ export function fromHit(hit, envelope) {
     turn: hit.turn,
     role: hit.role,
     excerpt: hit.excerpt,
-    fingerprint: fingerprint(hit.excerpt, hit.kind),
+    fingerprint: contentFingerprint(hit.excerpt, hit.kind),
   };
   if (isString(envelope.occurred_at) && envelope.occurred_at) row.occurred_at = envelope.occurred_at;
   if (isString(envelope.raw_ref) && envelope.raw_ref) row.raw_ref = `${envelope.raw_ref}#${hit.turn}`;
@@ -38,7 +37,7 @@ export function problems(row) {
 }
 
 export function idOf(parts) {
-  return createHash('sha256').update(parts.join('\n')).digest('hex');
+  return hashParts(parts);
 }
 
 function isString(value) {

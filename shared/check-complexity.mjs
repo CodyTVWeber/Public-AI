@@ -69,7 +69,7 @@ function main(argv, deps = {}) {
   const config = loadConfig(repoRoot, args);
   const gitRun = deps.gitRun || defaultGitRun;
   const names = listSourceFiles(repoRoot, config);
-  const churnMap = collectChurn(repoRoot, names, config.churn, gitRun);
+  const churnMap = collectChurn(names, config.churn, (args) => gitRun(repoRoot, args));
   const report = analyzeRepo(repoRoot, config, { churnMap });
   publish(report, args);
   process.exitCode = args.strict && report.exceeded.length ? EXIT_THRESHOLDS : EXIT_OK;

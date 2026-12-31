@@ -22,6 +22,8 @@ Canonical, repo-independent rules. Copy into any project's `.ai/rules/`, or boot
 | [outline-hierarchy.md](outline-hierarchy.md) | Outlines: fewest words up top, specifics in subpoints; a parent is shorter than its children. | review |
 | [context-window.md](context-window.md) | Working context cap 200k tokens, checkpoint at ~150k; autocompact at the cap unless a closer instruction names another. | agent judgment |
 | [agent-neutral-names.md](agent-neutral-names.md) | Name generic assets for the job, not a vendor. | review |
+| [vendor-neutral.md](vendor-neutral.md) | Pack text stays free of host/BaaS/payments product names, vendor APIs, secrets, SDKs, and consumer project ids; adapters live in consumers. | `repo/check-vendor-specificity.sh` |
+| [stack-paths.md](stack-paths.md) | Consumer `.ai/stack-paths.json` lists product-specific migration, edge, and CI path layouts; pack defaults stay generic. | `shared/stack-paths.mjs`; db-outcome, diff-scope |
 | [agent-source.md](agent-source.md) | Edit `AGENTS.md` only. Vendor files redirect there. | review |
 | [small-mrs.md](small-mrs.md) | One concern per MR; `repo_type` selects standard, documentation, or risk-based slicing. | `check-mr-size.sh`, `pre-push-gate.sh` |
 | [dark-page.md](dark-page.md) | Prove a UI feature on a hidden page or developer menu, then move it. | agent judgment |
@@ -70,6 +72,7 @@ Canonical, repo-independent rules. Copy into any project's `.ai/rules/`, or boot
 | --- | --- |
 | [check-import-cycles.sh](check-import-cycles.sh) | Code-file import cycles (JS/TS, Kotlin, Java, Python, C#). Sync ships `shared/`. Consumers: `npx public-ai-sync check-import-cycles` or `release-pipeline import-cycles` |
 | [check-complexity.sh](check-complexity.sh) | Lines, branches, test cases, folder rollups, hotspot scores. Consumers: `npx public-ai-sync check-complexity` or `release-pipeline complexity` |
+| [check-coverage.sh](check-coverage.sh) | Target-file coverage before simplify/refactor; gap JSON + agent prompt. See [Coverage before simplify](tests.md#coverage-before-simplify) |
 | [check-architecture.sh](check-architecture.sh) | Layered feature-group graph (imports + markdown links). Consumers: `npx public-ai-sync check-architecture` or `release-pipeline architecture` |
 | [check-stability.sh](check-stability.sh) | Stable Dependencies Principle (Ca/Ce/I). Consumers: `npx public-ai-sync check-stability` or `release-pipeline stability` |
 | [check-release-age.sh](check-release-age.sh) | Lockfile package publish age vs a minimum day count. Sync ships `shared/`. Consumers: `npx public-ai-sync check-release-age` or `release-pipeline release-age` |
@@ -95,9 +98,13 @@ Scanner limits: not a full parser; skips line and block comments and string or t
 
 This pack's self-check config: [import-cycles.json](import-cycles.json) (scoped roots; excludes fixtures). A cycle under `life/morning-brief/` stays outside that scope.
 
+### Coverage before simplify
+
+`check-coverage.sh <paths...>`. Gate before simplify/refactor ([tests.md](tests.md#coverage-before-simplify)). JS/TS/MJS: `node --test --experimental-test-coverage` on colocated tests; reports line and branch %. Shell and other languages: colocated tests must exist and exercise the file. Default threshold 80 (`--threshold`, `--lines`, `--branches`, `.ai/coverage.json`). `--json` emits targets, uncovered lines/branches, test files, runner convention, and a telegraphic prompt for any agent. Exit 0 pass, 1 below threshold, 2 usage. No AI CLI inside the script.
+
 ### Complexity hotspots
 
-Flags: `--root`, `--include`, `--exclude`, `--config`, `--depth` (default 3), `--top` (default 15), `--churn` (default 200), `--strict`, `--json`. Config (default `.ai/complexity.json` when present): same list keys plus `thresholds`, `depth`, `top`, `churn`. Unknown keys fail.
+Flags: `--root`, `--include`, `--exclude`, `--config`, `--depth` (default 3), `--top` (default 15), `--churn` (default 200), `--strict`, `--json`. Config (default `.ai/complexity.json` when present): same list keys plus `thresholds`, `depth`, `top`, `churn`. Unknown keys fail. Before cutting a hotspot file: [Coverage before simplify](tests.md#coverage-before-simplify).
 
 File metrics: non-blank lines, bytes, branch tokens, optional JS/TS/sh function max branches, test-file flag, test-case counts. Folder rollups: files, source lines, test lines, branches, test cases, tests per 100 branches, largest file, max-branch file.
 
@@ -123,7 +130,7 @@ Count afferent (Ca) and efferent (Ce) unit deps; `I = Ce/(Ca+Ce)` (0 stable, 1 u
 
 Shared config (default `.ai/supply-chain.json` when present): `lockfiles`, `min_release_age_days`, `registry`, `audit_dirs`, `audit_level`. CLI overrides the same keys. Unknown keys fail. No ignore, allow, or exception lists.
 
-`check-release-age`: `--lockfile` (repeatable; default `package-lock.json`), `--days` (default 3), `--registry` (default `https://registry.npmjs.org`), `--base`, `--config`, `--json`. Parses npm lockfiles v1–v3; skips root, `link:`, `file:`, and `workspace:` entries. Offline: one registry probe; unreachable + lockfile change vs `--base` / `GITHUB_BASE_REF` → `origin/<ref>` / `HEAD~1` fails closed; unreachable + unchanged prints one skip line and exits 0. Exit: 0 pass or skip, 1 violation or error, 2 usage.
+`check-release-age`: `--lockfile` (repeatable; default `package-lock.json`), `--days` (default 3), `--registry` (default `https://registry.npmjs.org`), `--base`, `--config`, `--json`. Parses npm lockfiles v1–v3; skips root, `link:`, `file:`, and `workspace:` entries. No lockfile present → one skip line and exit 0. Offline: one registry probe; unreachable + lockfile change vs `--base` / `GITHUB_BASE_REF` → `origin/<ref>` / `HEAD~1` fails closed; unreachable + unchanged prints one skip line and exits 0. Exit: 0 pass or skip, 1 violation or error, 2 usage.
 
 `check-npm-audit`: `--dir` (repeatable; default `.`), `--level` `low|moderate|high|critical` (default `high`), `--config`, `--json`. Runs `npm audit --json` per dir. Offline registry errors print one skip line and exit 0. Exit: 0 clean or skip, 1 at or above threshold, 2 usage.
 

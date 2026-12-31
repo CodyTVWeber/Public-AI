@@ -201,14 +201,12 @@ test("the neutral link is dropped when the neutral dir is no longer wired", () =
   }
 });
 
-test("release workflow triggers on every default path", () => {
-  const yaml = readFileSync(join(ROOT, ".github", "workflows", "release.yml"), "utf8");
-  const triggers = [...yaml.matchAll(/^\s+- "([^"!][^"]*)"$/gm)].map((m) => m[1]);
+test("release pack paths cover every default path", async () => {
+  const { PACK_PATHS } = await import("../scripts/pack-paths.mjs");
   for (const rel of DEFAULT_PATHS) {
-    const covered = triggers.includes(rel) || triggers.includes(`${rel}/**`);
-    assert.ok(covered, `${rel} missing from workflow paths`);
+    assert.ok(PACK_PATHS.includes(rel), `${rel} missing from pack paths`);
   }
-  assert.ok(triggers.includes(`${DEFAULT_NEUTRAL_DIR}/**`));
+  assert.ok(PACK_PATHS.includes(DEFAULT_NEUTRAL_DIR));
 });
 
 function seed(pkgExtra) {

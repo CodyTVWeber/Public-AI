@@ -63,6 +63,10 @@ Ladder advance triggers: [README](README.md#transcription-stage-a).
 | `scripts/scrub.mjs` | Deterministic PII scrub (file or stdin) |
 | `scripts/publish.sh` | Stage B publish: re-scrub, no-overwrite (exit 4), `MKCOL`, `PUT`, archive |
 
+## Factory signal
+
+Published summaries and specialist routes stay local. When a scrubbed item asks for a codebase or AI-setup change, emit through `development/intake/change-request.mjs` with generic facts only. Never queue raw or private transcript text. Contract: [Personal sources](../../development/intake/references/sub-intake.md#personal-sources).
+
 ## Never
 
 - Retry WebDAV after failure (Nextcloud brute-force 429 window)

@@ -174,7 +174,7 @@ Tag-filtered work queue and a one-page navy ledger. `morning-brief_queue-cli.mjs
 
 ### Dedupe
 
-`dedupeTodos` keeps the first item per trimmed `source_id`, else per normalized title (lowercase, trimmed, collapsed space, no punctuation). The kept row takes the earlier `due` and the lower numeric `priority` when a later duplicate has one.
+`dedupeTodos` keeps the first item per trimmed `source_id`, else per `normalizeText` `ALNUM` ([Fingerprint](../../docs/glossary.md#fingerprint)). The kept row takes the earlier `due` and the lower numeric `priority` when a later duplicate has one.
 
 ### Urgency
 
@@ -197,5 +197,9 @@ Fixtures: [`fixtures/morning-brief_queue.json`](fixtures/morning-brief_queue.jso
 ## Rest-day page
 
 Filtered list, weather, today's calendar. Omit scores, placement tags, overdue badges, and hire-out. US Letter. Overflow onto another page is allowed.
+
+## Factory signal
+
+The sheet and queue stay local. When a to-do asks for a codebase or AI-setup change, emit through `development/intake/change-request.mjs` with a generic title. Otherwise never touch `.ai/intake/signals.jsonl`. Contract: [Personal sources](../../development/intake/references/sub-intake.md#personal-sources).
 
 Related: [`weekend-list`](../weekend-list/SKILL.md), [`calendar-facts`](../calendar-facts/SKILL.md).

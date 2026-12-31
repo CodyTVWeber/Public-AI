@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 export const COVERAGE_ANCHOR = "coverage-before-simplify";
+export const COVERAGE_HEADING = "Coverage before simplify";
 export const COVERAGE_DOC = "shared/tests.md";
 export const NONE = "_none_";
 export const COL_BRANCHES = "branches";
@@ -50,7 +51,7 @@ export function coverageSimplifyHref(root) {
   const path = join(root, COVERAGE_DOC);
   if (!existsSync(path)) return "";
   const text = readFileSync(path, "utf8");
-  if (!text.includes(COVERAGE_ANCHOR)) return "";
+  if (!hasCoverageRule(text)) return "";
   return `${COVERAGE_DOC}#${COVERAGE_ANCHOR}`;
 }
 
@@ -155,6 +156,12 @@ async function defaultAnalyze(root) {
   const { loadConfig } = await import("../../shared/check-complexity_config.mjs");
   const config = loadConfig(root, blankConfigArgs(configPath));
   return analyzeRepo(root, config, { churnMap: new Map() });
+}
+
+function hasCoverageRule(text) {
+  return text.includes(COVERAGE_HEADING)
+    || text.includes(`#${COVERAGE_ANCHOR}`)
+    || text.includes(`## ${COVERAGE_ANCHOR}`);
 }
 
 function blankConfigArgs(configPath) {

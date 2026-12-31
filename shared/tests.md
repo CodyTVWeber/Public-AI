@@ -24,13 +24,23 @@ Counts are the whole suite. A case earns its place by failing for a reason no ot
 
 ## Coverage
 
-- Branch coverage is the bar on changed behavior. Line coverage follows it. Neither is a percentage gate
+- Branch coverage is the bar on changed behavior. Line coverage follows it. Neither is a percentage gate for ordinary diffs
 - A covered line with an uncovered branch is a miss. A line no branch reads is not a reason to add a test
 - Every branch the diff adds or edits has a case, or the plan says why that branch cannot fire
 - Boundary values of each input that selects a branch: empty or zero, one, at the edge, one past the edge, one invalid. One value from the open middle. Do not sweep the range
 - Boundary values sit in unit tests. A boundary that is the contract sits in integration. Deployed tests do not tour edges
 - Never add a test that asserts removed code, a removed route, flag, or config stays gone (404, absent, undefined). The build and the remaining tests prove a deletion ([delete-replaced](delete-replaced.md))
 - A boundary value is an input at the edge of a decision. A seam is the public surface the test calls ([codebase-design](../engineering/codebase-design/SKILL.md))
+
+## Coverage before simplify
+
+Anything that simplifies, refactors, or reduces code (hotspot or complexity cleanups, branch reduction, dedupe, clean-code and refactor skills, weekly-sweep-triggered cleanups) must pin behavior first. Do not reduce just to reduce; keep behavior with minimal loss.
+
+1. Run `shared/check-coverage.mjs <paths...>` (or `shared/check-coverage.sh`) on every file about to change. Default threshold 80% lines and branches (`--threshold`, `--lines`, `--branches`, or `.ai/coverage.json`). Exit 0 = adequate; exit 1 = thin
+2. Thin coverage: the check emits a structured gap report (`--json`: targets, uncovered lines and branches, existing tests, runner convention) plus a telegraphic prompt block. The running agent (any harness) writes colocated tests from that report that pin intended behavior — read call sites, docs, and skill usage; do not only mirror the current implementation. Rerun the check. Loop until exit 0; stop after 3 tries and report remaining gaps ([loop-limits](loop-limits.md))
+3. Only then simplify. Rerun the same tests after. Assertion counts before and after stay equal or rise; never weaken a test to go green
+
+Script: vendor-neutral; no AI CLI inside it. AI loop lives in skill instructions. JS/TS/MJS: `node --test --experimental-test-coverage`. Shell and other languages: colocated `*.test.sh` / `*.test.mjs` must exist and exercise the file.
 
 ## Speed
 

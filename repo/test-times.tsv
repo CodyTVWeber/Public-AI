@@ -34,11 +34,10 @@
 0.151	development/intake/intake-bugs/scripts/tests/intake-bug.test.mjs
 0.151	development/intake/intake-ci/scripts/tests/intake-ci.test.mjs
 0.299	development/intake/intake-logs/scripts/tests/intake-log.test.mjs
-1.558	development/intake/scripts/tests/check-bug-writeup.test.sh
+1.558	development/plan/align/scripts/tests/check-bug-writeup.test.sh
 2.526	development/request/scripts/tests/check-triage.test.sh
-0.103	development/intake/scripts/tests/jsonl.test.mjs
-0.154	development/intake/scripts/tests/read-input.test.mjs
-0.997	development/intake/scripts/tests/route-issue.test.mjs
+0.103	development/intake/scripts/lib/tests/jsonl.test.mjs
+0.154	development/intake/scripts/lib/tests/read-input.test.mjs
 2.932	development/plan/align/scripts/tests/assess.test.sh
 22.637	development/plan/align/scripts/tests/check-align.test.sh
 3.161	development/plan/align/scripts/tests/find-related-docs.test.sh

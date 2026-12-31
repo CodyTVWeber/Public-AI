@@ -153,7 +153,7 @@ Add a skill under its domain folder, one row in [CATALOG.md](CATALOG.md), then `
 
 ## Release
 
-A push to `main` that touches a pack path bumps one shared version, tags `v*`, and publishes every installer registry from [`.github/workflows/release.yml`](.github/workflows/release.yml). Packagist and the Go module follow that tag; they have no publish job. Full account: [docs/registry-publish.md](docs/registry-publish.md).
+A daily schedule (Monday through Saturday, 12:00 UTC) bumps one shared version when pack paths changed since the last `v*` tag, tags that version, publishes every installer registry, and creates a GitHub Release from [`.github/workflows/release.yml`](.github/workflows/release.yml). `workflow_dispatch` runs the same path. Packagist and the Go module follow that tag; they have no publish job. Full account: [docs/registry-publish.md](docs/registry-publish.md).
 
 ## Mission
 

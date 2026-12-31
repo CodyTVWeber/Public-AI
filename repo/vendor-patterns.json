@@ -1,0 +1,147 @@
+{
+  "configPath": "repo/vendor-patterns.json",
+  "extensions": [
+    ".md",
+    ".mjs",
+    ".js",
+    ".cjs",
+    ".ts",
+    ".tsx",
+    ".jsx",
+    ".sh",
+    ".bash",
+    ".yml",
+    ".yaml",
+    ".json",
+    ".html",
+    ".htm",
+    ".css",
+    ".txt",
+    ".toml",
+    ".env",
+    ".example"
+  ],
+  "skipPath": "(^|/)(\\.git|node_modules|\\.public-ai|dist|coverage|build)(/|$)|(^|/)docs/plans(/|$)",
+  "inlineMarker": "vendor-allow:\\s*([a-z0-9-]+)\\s+[—\\-]{1,2}\\s+(\\S.+)$",
+  "rules": [
+    {
+      "id": "vendor-name-hosting",
+      "category": "vendor-name",
+      "pattern": "\\b(netlify|vercel|heroku|render\\.com|railway\\.app|fly\\.io)\\b",
+      "flags": "i",
+      "hint": "Use a generic deploy host or deploy_check_command, not a hosting product name"
+    },
+    {
+      "id": "vendor-name-baas",
+      "category": "vendor-name",
+      "pattern": "\\b(supabase|firebase|appwrite|nhost|hasura|xata|turso)\\b",
+      "flags": "i",
+      "hint": "Name the role (data store, edge function host), not a BaaS product"
+    },
+    {
+      "id": "vendor-name-payments",
+      "category": "vendor-name",
+      "pattern": "\\b(stripe|braintree|adyen|square)\\b",
+      "flags": "i",
+      "hint": "Describe the payment capability, not a processor product"
+    },
+    {
+      "id": "vendor-name-messaging",
+      "category": "vendor-name",
+      "pattern": "\\b(twilio|sendgrid|postmark|mailgun|mailchimp|intercom)\\b",
+      "flags": "i",
+      "hint": "Say email/SMS provider or messaging gateway, not a product name"
+    },
+    {
+      "id": "vendor-name-analytics",
+      "category": "vendor-name",
+      "pattern": "\\b(datadog|newrelic|honeycomb|mixpanel|amplitude|posthog|sentry|pagerduty|zendesk|hubspot)\\b",
+      "flags": "i",
+      "hint": "Name the observability or analytics role, not a SaaS product"
+    },
+    {
+      "id": "vendor-name-auth",
+      "category": "vendor-name",
+      "pattern": "\\b(auth0|okta|clerk\\.dev|clerk\\.com)\\b",
+      "flags": "i",
+      "hint": "Say identity provider or auth gateway, not a product name"
+    },
+    {
+      "id": "vendor-name-data",
+      "category": "vendor-name",
+      "pattern": "\\b(planetscale|upstash|snowflake|databricks|elasticsearch)\\b",
+      "flags": "i",
+      "hint": "Name the data store kind, not a managed-service product"
+    },
+    {
+      "id": "vendor-name-cdn",
+      "category": "vendor-name",
+      "pattern": "\\b(cloudflare|fastly|cloudinary|backblaze|digitalocean)\\b",
+      "flags": "i",
+      "hint": "Name CDN, object storage, or edge network generically"
+    },
+    {
+      "id": "vendor-name-ci-github",
+      "category": "vendor-name",
+      "pattern": "\\bgithub\\b",
+      "flags": "i",
+      "hint": "Supported Actions forge; do not pin consumer org/repo URLs beyond this pack"
+    },
+    {
+      "id": "vendor-name-ci-gitlab",
+      "category": "vendor-name",
+      "pattern": "\\bgitlab\\b",
+      "flags": "i",
+      "hint": "Supported PR/MR forge in pack adapters; keep product-specific project paths out"
+    },
+    {
+      "id": "vendor-name-ci-saas",
+      "category": "vendor-name",
+      "pattern": "\\b(bitbucket|circleci|travis-ci|buildkite)\\b",
+      "flags": "i",
+      "hint": "Unsupported CI products stay in consumer adapters; pack forge helpers cover GitHub and GitLab only"
+    },
+    {
+      "id": "vendor-api-host",
+      "category": "vendor-api",
+      "pattern": "https?://(?:[a-z0-9-]+\\.)*(?:supabase|netlify|vercel|stripe|twilio|sendgrid|firebase|auth0|datadog|sentry|planetscale|upstash|cloudflare)\\.(?:com|co|io|app|dev|net)\\b",
+      "flags": "i",
+      "hint": "Do not hard-code vendor API hosts; consumers supply URLs or commands"
+    },
+    {
+      "id": "vendor-secret-env",
+      "category": "vendor-secret",
+      "pattern": "\\b(NETLIFY|SUPABASE|STRIPE|TWILIO|VERCEL|SENTRY|SENDGRID|FIREBASE|AUTH0|DATADOG|MAILGUN|POSTMARK|PLANETSCALE|UPSTASH)_[A-Z0-9_]{2,}\\b",
+      "flags": "",
+      "hint": "Use generic secret names (DEPLOY_TOKEN, HEALTH_TOKEN, API_TOKEN)"
+    },
+    {
+      "id": "vendor-sdk-import",
+      "category": "vendor-sdk",
+      "pattern": "(?:from\\s+|require\\s*\\(\\s*|import\\s*\\(\\s*)['\"]@?(?:netlify|supabase|stripe|twilio|sentry|firebase|vercel|auth0|sendgrid|datadog)(?:[/'\"!]|$)",
+      "flags": "i",
+      "hint": "Keep vendor SDKs in consumer adapters outside this pack"
+    },
+    {
+      "id": "project-consumer-id",
+      "category": "project-id",
+      "pattern": "\\b(bolt-jojos(?:-shaved-ice)?|jojos?[- _]shaved[- _]ice)\\b",
+      "flags": "i",
+      "hint": "Omit consumer product or repo names; say consumer app or caller"
+    }
+  ],
+  "allow": [
+    {
+      "id": "github-supported-forge",
+      "path": ".*",
+      "rules": ["vendor-name-ci-github"],
+      "reason": "Supported Actions forge is GitHub; one pack-wide allow keeps the allowlist small"
+    },
+    {
+      "id": "gitlab-supported-forge",
+      "path": ".*",
+      "rules": ["vendor-name-ci-gitlab"],
+      "reason": "PR/MR forge adapters detect GitHub and GitLab remotes; unsupported CI SaaS stays denied"
+    }
+  ]
+}

@@ -1,12 +1,13 @@
 # contract-pipeline
 
-Contract/RFP intake for the Public-AI `align → plan → implement → review → verify → deploy` flow.
-Parses an RFP into atomic requirements, records decisions, plans, links each requirement to contract addresses
-with commentary, proves coverage, and builds contract documents from code.
+Public-AI `align → plan → implement → review → verify → deploy` applied to contracts/RFPs.
+New RFP work enters through `scripts/emit-rfp.mjs` onto `.ai/intake/signals.jsonl`. Full chain starts at `request`.
+After request, this package parses the RFP into atomic requirements, records decisions, plans, links each requirement to contract addresses with commentary, proves coverage, and builds contract documents from code.
 
 ## Stage mapping (Public-AI ↔ contract)
 | Contract stage | Public-AI stage | Script | Gate |
 |---|---|---|---|
+| 0 ENTRY | intake → request | `scripts/emit-rfp.mjs` | admitted signal on `.ai/intake/signals.jsonl` |
 | 1 DISSECT | align (part 1) | `scripts/dissect.mjs` | inventory counts reviewed; parser warnings 0 |
 | 2 CLARIFY | align (part 2) | `scripts/clarify.mjs` | `--validate` exit 0 |
 | 3 PLAN | plan | `scripts/plan.mjs` | every ID in exactly 1 chunk (`--check` exit 0) |
@@ -20,6 +21,7 @@ Hard requirements = binding (strict gate). Soft requirements = "may" statements,
 
 ## Usage
 ```
+node scripts/emit-rfp.mjs RFP.txt                 # admit RFP signal; then request
 node scripts/dissect.mjs RFP.txt --out OUT/            # requirements.json, inventory.md
 node scripts/clarify.mjs OUT/requirements.json --out OUT/       # questions.md, decisions.json
 node scripts/clarify.mjs OUT/requirements.json --validate OUT/decisions.json

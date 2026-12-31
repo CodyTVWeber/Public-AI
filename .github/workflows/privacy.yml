@@ -38,3 +38,5 @@ jobs:
           [ -n "$PATTERNS" ] || echo "::warning::PRIVACY_PATTERNS secret unset: employer and hostname checks are generic only"
           echo "privacy range: $range"
           PUBLIC_AI_PRIVACY_PATTERNS="$patterns" repo/check-privacy.sh --range "$range"
+      - name: Vendor-specificity scan (whole tree)
+        run: repo/check-vendor-specificity.sh --all

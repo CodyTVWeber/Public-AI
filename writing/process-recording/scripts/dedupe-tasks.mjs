@@ -2,6 +2,7 @@
 import { readFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { exitUsage as usage } from "../../../shared/exit-usage.mjs";
+import { WORDS, normalizeText } from "../../../shared/fingerprint.mjs";
 
 const DESCRIPTION = `Usage: dedupe-tasks.mjs NEW.json EXISTING.json
 Split new tasks into new and duplicates against an existing task list.
@@ -27,7 +28,7 @@ function textOf(item) {
 }
 
 function norm(text) {
-  return text.toLowerCase().replace(/[^\p{L}\p{N}_\s]/gu, " ").replace(/\s+/g, " ").trim();
+  return normalizeText(text, WORDS);
 }
 
 function load(path) {

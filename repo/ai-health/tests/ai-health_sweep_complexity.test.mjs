@@ -57,7 +57,7 @@ test("cleanup action links coverage rule when present", () => {
   const root = mkdtempSync(join(tmpdir(), "sweep-cx-link-"));
   try {
     mkdirSync(join(root, "shared"), { recursive: true });
-    writeFileSync(join(root, "shared", "tests.md"), "# Tests\n\n## coverage-before-simplify\nGate.\n");
+    writeFileSync(join(root, "shared", "tests.md"), "# Tests\n\n## Coverage before simplify\nGate.\n");
     const href = coverageSimplifyHref(root);
     assert.equal(href, "shared/tests.md#coverage-before-simplify");
     const rows = cleanupRows({
@@ -78,6 +78,11 @@ test("coverageSimplifyHref skips when anchor absent", () => {
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
+});
+
+test("coverageSimplifyHref finds main heading on this pack", () => {
+  const href = coverageSimplifyHref(gitRoot());
+  assert.equal(href, "shared/tests.md#coverage-before-simplify");
 });
 
 test("complexity cleanup rows keep weekly issue open like scrutinize", () => {

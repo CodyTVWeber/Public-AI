@@ -72,6 +72,10 @@ Per email, search every reachable source:
 
 Tell the user to unflag or send manually when the connector cannot (drafts with inline attachments, no flag-write scope).
 
+## 8. Factory signal
+
+Keep the page local. When an open item asks for a codebase or AI-setup change (example: "this skill should do X"), run `development/intake/change-request.mjs` with a generic title and facts only. `no` / no emit → stay here. `needs_ai` → decide, then re-run with `--ai` and `--why-no-script`. Never put private content on the queue. Contract: [Personal sources](../../development/intake/references/sub-intake.md#personal-sources).
+
 ## Delegation
 
 One `fast` read agent per source or date window ([pick-model](../../shared/pick-model.md)). Lead synthesizes, writes drafts, builds the page.

@@ -7,6 +7,7 @@ Usage: repo/install-hooks.sh [-h|--help]
 
 Installs git hooks (once per clone):
   pre-commit   repo/check-privacy.sh            (staged content and file names), then
+               repo/check-vendor-specificity.sh --staged when present (vendor-neutral pack), then
                scripts/clean-code/check-clean-code.sh when present, else
                repo/setup-repo/assets/scripts/check-clean-code.sh (the canonical copy; it also
                runs the code-quality analyzer in --staged mode), then
@@ -18,7 +19,8 @@ Installs git hooks (once per clone):
                shared/check-links.sh when present (relative markdown links under domain trees resolve)
   commit-msg   repo/check-privacy.sh --message  (the commit message)
   pre-push     repo/check-privacy.sh --range auto (added lines, names, messages and binaries of the
-               commits being pushed; blocks on findings), then repo/check-root.sh when present
+               commits being pushed; blocks on findings), then
+               repo/check-vendor-specificity.sh --all when present, then repo/check-root.sh when present
                (tracked root names vs repo/root.allow), then the app, support, and docs MR size checks
                (check-mr-size-app.sh, check-mr-size-support.sh, check-mr-size-docs.sh beside
                scripts/clean-code/check-mr-size.sh when that tree exists, else under
@@ -83,6 +85,8 @@ HOOK
 pre_commit_hook_body() {
   cat <<'EOF'
 "$root/repo/check-privacy.sh" || exit $?
+vendor="$root/repo/check-vendor-specificity.sh"
+[ -x "$vendor" ] && { "$vendor" --staged || exit $?; }
 clean_code="$root/scripts/clean-code/check-clean-code.sh"
 [ -x "$clean_code" ] || clean_code="$root/repo/setup-repo/assets/scripts/check-clean-code.sh"
 [ -x "$clean_code" ] && { "$clean_code" || exit $?; }
@@ -110,6 +114,8 @@ EOF
 pre_push_hook_body() {
   cat <<'EOF'
 "$root/repo/check-privacy.sh" --range auto || exit $?
+vendor="$root/repo/check-vendor-specificity.sh"
+[ -x "$vendor" ] && { "$vendor" --all || exit $?; }
 root_check="$root/repo/check-root.sh"
 [ -x "$root_check" ] && { "$root_check" || exit $?; }
 size_dir="$root/scripts/clean-code"
@@ -130,6 +136,7 @@ EOF
 }
 
 chmod +x repo/check-privacy.sh
+[ -f repo/check-vendor-specificity.sh ] && chmod +x repo/check-vendor-specificity.sh
 install_hook pre-commit "$(pre_commit_hook_body)"
 install_hook commit-msg "$(commit_msg_hook_body)"
 install_hook pre-push "$(pre_push_hook_body)"

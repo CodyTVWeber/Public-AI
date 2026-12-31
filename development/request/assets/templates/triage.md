@@ -1,6 +1,6 @@
 # Triage: {{TITLE}}
 
-Source: {{pasted text, file path, monitor report, or link to a discover bet.md}}
+Source: {{pasted text, file path, monitor report, or admitted signals}}
 
 ## Cards
 

@@ -19,9 +19,9 @@ Options:
 Config keys: lockfiles, min_release_age_days, registry, audit_dirs, audit_level.
 CLI flags override the same keys. Unknown config keys fail.
 
-Offline: probe the registry once. Unreachable + lockfile change vs --base /
-GITHUB_BASE_REF (origin/<ref>) / HEAD~1 → fail closed. Unreachable + unchanged →
-print one skip line and exit 0.
+No lockfile present → one skip line and exit 0. Offline: probe the registry once.
+Unreachable + lockfile change vs --base / GITHUB_BASE_REF (origin/<ref>) /
+HEAD~1 → fail closed. Unreachable + unchanged → print one skip line and exit 0.
 
 Exit: 0 pass or skip, 1 violation or error, 2 usage`;
 
