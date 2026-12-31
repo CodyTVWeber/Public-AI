@@ -40,7 +40,7 @@ These keys are the schema names. Nested `gate.approver_roles` remains the role l
 
 `checks` runs the configured command list in order and stops on the first failure.
 
-Built-in commands: `lint-shell` (Bash syntax, then shellcheck), `lint-clean-code` and `lint-docs` (the synced tools, never copies), `import-cycles` (optional; runs `shared/check-import-cycles.mjs`, config via `.ai/import-cycles.json` or flags), `architecture` (optional; runs `shared/check-architecture.mjs`, config via `.ai/architecture.json` or flags), `release-age` and `npm-audit` (optional supply-chain; config via `.ai/supply-chain.json` or flags; no ignore lists), `db-ephemeral` (throwaway container from `database.ephemeral_image`).
+Built-in commands: `lint-shell` (Bash syntax, then shellcheck), `lint-clean-code` and `lint-docs` (the synced tools, never copies), `import-cycles` (optional; runs `shared/check-import-cycles.mjs`, config via `.ai/import-cycles.json` or flags), `architecture` (optional; runs `shared/check-architecture.mjs`, config via `.ai/architecture.json` or flags), `stability` (optional; runs `shared/check-stability.mjs`, config via `.ai/stability.json` or flags), `release-age` and `npm-audit` (optional supply-chain; config via `.ai/supply-chain.json` or flags; no ignore lists), `db-ephemeral` (throwaway container from `database.ephemeral_image`).
 
 Optional checks entries:
 
@@ -50,6 +50,10 @@ Optional checks entries:
 
 ```json
 { "name": "architecture", "run": "release-pipeline architecture", "required": false }
+```
+
+```json
+{ "name": "stability", "run": "release-pipeline stability", "required": false }
 ```
 
 ```json

@@ -19,6 +19,10 @@ export function lintArchitecture(root, args) {
   return runNodeTool(root, "check-architecture.mjs", args);
 }
 
+export function lintStability(root, args) {
+  return runNodeTool(root, "check-stability.mjs", args);
+}
+
 export function lintReleaseAge(root, args) {
   return runNodeTool(root, "check-release-age.mjs", args);
 }

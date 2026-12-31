@@ -23,7 +23,7 @@ test("cli checks runs configured commands", () => {
 
 test("cli lint-shell fails a bad script", () => {
   const root = mkdtempSync(join(tmpdir(), "rp-cli-lint-"));
-  writeFileSync(join(root, "release-pipeline.json"), "{}\n");
+  writeFileSync(join(root, "release-pipeline.json"), "{}" + "\n");
   writeFileSync(join(root, "bad.sh"), "if then\n");
   const ran = spawnSync("bash", [cli, "lint-shell", "bad.sh"], {
     encoding: "utf8",
@@ -34,7 +34,7 @@ test("cli lint-shell fails a bad script", () => {
 
 test("cli import-cycles accepts an empty tree", () => {
   const root = mkdtempSync(join(tmpdir(), "rp-cli-cycles-"));
-  writeFileSync(join(root, "release-pipeline.json"), "{}\n");
+  writeFileSync(join(root, "release-pipeline.json"), "{}" + "\n");
   const ran = spawnSync("bash", [cli, "import-cycles", "--root", root], {
     encoding: "utf8",
     env: { ...process.env, RELEASE_PIPELINE_ROOT: root },
@@ -44,8 +44,18 @@ test("cli import-cycles accepts an empty tree", () => {
 
 test("cli architecture accepts an empty tree", () => {
   const root = mkdtempSync(join(tmpdir(), "rp-cli-arch-"));
-  writeFileSync(join(root, "release-pipeline.json"), "{}\n");
+  writeFileSync(join(root, "release-pipeline.json"), "{}" + "\n");
   const ran = spawnSync("bash", [cli, "architecture", "--root", root, "--advisory"], {
+    encoding: "utf8",
+    env: { ...process.env, RELEASE_PIPELINE_ROOT: root },
+  });
+  assert.equal(ran.status, 0, ran.stderr);
+});
+
+test("cli stability accepts an empty tree", () => {
+  const root = mkdtempSync(join(tmpdir(), "rp-cli-stability-"));
+  writeFileSync(join(root, "release-pipeline.json"), "{}" + "\n");
+  const ran = spawnSync("bash", [cli, "stability", "--root", root, "--unit", "file"], {
     encoding: "utf8",
     env: { ...process.env, RELEASE_PIPELINE_ROOT: root },
   });
@@ -54,7 +64,7 @@ test("cli architecture accepts an empty tree", () => {
 
 test("cli release-age accepts help", () => {
   const root = mkdtempSync(join(tmpdir(), "rp-cli-age-"));
-  writeFileSync(join(root, "release-pipeline.json"), "{}\n");
+  writeFileSync(join(root, "release-pipeline.json"), "{}" + "\n");
   const ran = spawnSync("bash", [cli, "release-age", "--help"], {
     encoding: "utf8",
     env: { ...process.env, RELEASE_PIPELINE_ROOT: root },
@@ -65,7 +75,7 @@ test("cli release-age accepts help", () => {
 
 test("cli npm-audit accepts help", () => {
   const root = mkdtempSync(join(tmpdir(), "rp-cli-audit-"));
-  writeFileSync(join(root, "release-pipeline.json"), "{}\n");
+  writeFileSync(join(root, "release-pipeline.json"), "{}" + "\n");
   const ran = spawnSync("bash", [cli, "npm-audit", "--help"], {
     encoding: "utf8",
     env: { ...process.env, RELEASE_PIPELINE_ROOT: root },

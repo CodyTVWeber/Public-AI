@@ -9,6 +9,7 @@ import {
   lintImportCycles,
   lintNpmAudit,
   lintReleaseAge,
+  lintStability,
 } from "./lib/lint-tools.mjs";
 import { startEphemeral, stopEphemeral } from "./lib/ephemeral-db.mjs";
 
@@ -19,6 +20,7 @@ export function dispatch(root, command, args) {
   if (command === "lint-docs") return lintDocsMain(root, args);
   if (command === "import-cycles") return importCyclesMain(root, args);
   if (command === "architecture") return architectureMain(root, args);
+  if (command === "stability") return stabilityMain(root, args);
   if (command === "release-age") return releaseAgeMain(root, args);
   if (command === "npm-audit") return npmAuditMain(root, args);
   if (command === "db-ephemeral") return ephemeralMain(root, args);
@@ -59,6 +61,12 @@ function importCyclesMain(root, args) {
 
 function architectureMain(root, args) {
   const ran = lintArchitecture(root, args);
+  writeRan(ran);
+  return ran.status === 0 ? 0 : ran.status || 1;
+}
+
+function stabilityMain(root, args) {
+  const ran = lintStability(root, args);
   writeRan(ran);
   return ran.status === 0 ? 0 : ran.status || 1;
 }
