@@ -11,16 +11,16 @@ import { DEFAULT_STACK_PATHS } from "../../../../shared/stack-paths.mjs";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const HELPER = join(HERE, "../ai-risk_classify-shape.mjs");
 
-test("additive table with rollback is low", async () => {
-  const row = await classifySql("CREATE TABLE items (id integer);\n-- rollback: DROP TABLE items;\n");
+test("additive table with row level security is low", async () => {
+  const row = await classifySql("CREATE TABLE items (id integer);\nALTER TABLE items ENABLE ROW LEVEL SECURITY;\n");
   assert.equal(row.tier, "low");
   assert.match(row.why, /additive/);
 });
 
-test("nullable column with rollback is low", async () => {
-  const row = await classifySql("ALTER TABLE items ADD COLUMN note text;\n-- rollback: drop\n");
+test("nullable column is low", async () => {
+  const row = await classifySql("ALTER TABLE items ADD COLUMN note text;\n");
   assert.equal(row.tier, "low");
-  assert.match(row.why, /nullable/);
+  assert.match(row.why, /additive/);
 });
 
 test("not null with default is high", async () => {
@@ -37,15 +37,16 @@ test("rename is high", async () => {
   assert.equal((await classifySql("ALTER TABLE items RENAME COLUMN n TO b;\n-- rollback: rename\n")).tier, "high");
 });
 
-test("missing rollback stays unknown", async () => {
+test("missing row level security is high", async () => {
   const rows = await withSql("CREATE TABLE items (id integer);\n");
-  assert.equal(rows[0], null);
+  assert.equal(rows[0].tier, "high");
+  assert.match(rows[0].why, /row level security/);
 });
 
-test("two migrations stay unknown", async () => {
+test("two additive migrations with row level security are low", async () => {
   const repo = seedRepo();
-  writeFileSync(migFile(repo, "a.sql"), "CREATE TABLE a (id integer);\n-- rollback: drop\n");
-  writeFileSync(migFile(repo, "b.sql"), "CREATE TABLE b (id integer);\n-- rollback: drop\n");
+  writeFileSync(migFile(repo, "a.sql"), "CREATE TABLE a (id integer);\nALTER TABLE a ENABLE ROW LEVEL SECURITY;\n");
+  writeFileSync(migFile(repo, "b.sql"), "CREATE TABLE b (id integer);\nALTER TABLE b ENABLE ROW LEVEL SECURITY;\n");
   git(repo, ["add", "db/migrations"]);
   git(repo, ["commit", "-q", "-m", "two"]);
   const rows = await classifyFiles({
@@ -53,13 +54,14 @@ test("two migrations stay unknown", async () => {
     base: "HEAD~1",
     files: [migRel("a.sql"), migRel("b.sql")],
   });
-  assert.equal(rows[0], null);
+  assert.equal(rows[0].tier, "low");
+  assert.equal(rows[1].tier, "low");
   rmSync(repo, { recursive: true, force: true });
 });
 
-test("down file counts as rollback", async () => {
+test("down file with drop is high", async () => {
   const repo = seedRepo();
-  writeFileSync(migFile(repo, "items.sql"), "CREATE TABLE items (id integer);\n");
+  writeFileSync(migFile(repo, "items.sql"), "CREATE TABLE items (id integer);\nALTER TABLE items ENABLE ROW LEVEL SECURITY;\n");
   writeFileSync(migFile(repo, "items.down.sql"), "DROP TABLE items;\n");
   git(repo, ["add", "db/migrations"]);
   git(repo, ["commit", "-q", "-m", "down"]);
@@ -68,7 +70,8 @@ test("down file counts as rollback", async () => {
     base: "HEAD~1",
     files: [migRel("items.sql"), migRel("items.down.sql")],
   });
-  assert.equal(rows[0].tier, "low");
+  assert.equal(rows[1].tier, "high");
+  assert.match(rows[1].why, /drop/);
   rmSync(repo, { recursive: true, force: true });
 });
 

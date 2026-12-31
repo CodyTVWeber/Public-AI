@@ -80,7 +80,7 @@ add_tbl="$TMPROOT/add-table"
 shape_repo "$add_tbl"
 cat > "$add_tbl/db/migrations/001_items.sql" <<'SQL'
 CREATE TABLE items (id integer);
--- rollback: DROP TABLE items;
+ALTER TABLE items ENABLE ROW LEVEL SECURITY;
 SQL
 git -C "$add_tbl" add -- db/migrations/001_items.sql
 git -C "$add_tbl" commit -q -m table
@@ -93,13 +93,12 @@ add_col="$TMPROOT/add-col"
 shape_repo "$add_col"
 cat > "$add_col/db/migrations/001_note.sql" <<'SQL'
 ALTER TABLE items ADD COLUMN note text;
--- rollback: ALTER TABLE items DROP COLUMN note;
 SQL
 git -C "$add_col" add -- db/migrations/001_note.sql
 git -C "$add_col" commit -q -m col
 out="$(cd "$add_col" && "$classify" main)"
 assert_eq "nullable column is low" low "$(field "$out" .tier)"
-assert_contains "nullable column reason" "$(why_of "$out" db/migrations/001_note.sql)" "nullable"
+assert_contains "nullable column reason" "$(why_of "$out" db/migrations/001_note.sql)" "additive"
 
 not_null="$TMPROOT/not-null"
 shape_repo "$not_null"
