@@ -3,12 +3,14 @@ import { existsSync, readFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { globMatch, hasImporters, isAddedSource, readDiff } from "./ai-risk_shape-diff.mjs";
+import { additiveChangeState, additiveSqlShape, sqlFromDiff } from "./ai-risk_additive-sql.mjs";
 
 export async function classifyFiles(opts) {
   const stack = await loadStack(opts.root);
   const files = opts.files;
-  const migrationCount = files.filter((path) => isUpMigration(path, stack.migrationDirs)).length;
-  return files.map((path) => classifyOne({ ...opts, path, stack, migrationCount, files }));
+  const snaps = files.map((path) => ({ path, diff: readDiff({ ...opts, path }) }));
+  const state = additiveChangeState(sqlTexts(snaps, stack));
+  return snaps.map((row) => classifyOne({ ...opts, path: row.path, stack, files, state, diff: row.diff }));
 }
 
 async function main(argv) {
@@ -35,9 +37,8 @@ function classifyOne(ctx) {
   if (isProtected(ctx.path, ctx.stack.protectedPathGlobs)) {
     return { path: ctx.path, tier: "high", why: "protected path" };
   }
-  const snap = readDiff(ctx);
-  if (!snap.text.trim()) return null;
-  const shape = shapeOf({ ...ctx, ...snap });
+  if (!ctx.diff.text.trim()) return null;
+  const shape = shapeOf({ ...ctx, ...ctx.diff });
   if (!shape) return null;
   return { path: ctx.path, tier: shape.tier, why: shape.why };
 }
@@ -59,37 +60,23 @@ function shapeOf(ctx) {
 }
 
 function migrationShape(ctx) {
-  const sql = stripSqlComments(ctx.text);
-  const high = HIGH_SQL.find(([re]) => re.test(sql));
-  if (high) return { tier: "high", why: high[1] };
-  if (ctx.migrationCount !== 1) return null;
-  if (!hasRollback(ctx)) return null;
-  if (/\bCREATE\s+TABLE\b/i.test(sql) && !/\bALTER\s+TABLE\b/i.test(sql)) {
-    return { tier: "low", why: "additive table" };
-  }
-  if (isNullableAdd(sql)) return { tier: "low", why: "nullable column" };
-  return null;
+  return additiveSqlShape(ctx.text, ctx.state);
 }
 
-function isNullableAdd(sql) {
-  if (!/\bADD\s+COLUMN\b/i.test(sql)) return false;
-  if (/\bNOT\s+NULL\b/i.test(sql) || /\bDEFAULT\b/i.test(sql)) return false;
-  return true;
+function sqlTexts(snaps, stack) {
+  return snaps
+    .filter((row) => isSqlPath(row.path, stack) && row.diff.text.trim())
+    .map((row) => sqlFromDiff(row.diff.text));
 }
 
-function hasRollback(ctx) {
-  if (/\b(rollback|down)\b/i.test(ctx.text)) return true;
-  return ctx.files.some((path) => path !== ctx.path && /\.down\.sql$/i.test(path));
+function isSqlPath(path, stack) {
+  return isMigration(path, stack.migrationDirs) || isSql(path);
 }
 
 function isProtected(path, globs) {
   if (EXAMPLE_ENV.has(basename(path))) return false;
   const norm = path.replaceAll("\\", "/");
   return globs.some((glob) => globMatch(glob, norm));
-}
-
-function isUpMigration(path, dirs) {
-  return isMigration(path, dirs) && !/\.down\.sql$/i.test(path);
 }
 
 function isMigration(path, dirs) {
@@ -115,10 +102,6 @@ function isFlagFlip(diff) {
 
 function changedLines(diff) {
   return diff.split("\n").filter((line) => CHANGED_LINE.test(line) && !DIFF_HEADER.test(line));
-}
-
-function stripSqlComments(text) {
-  return text.replace(/--.*$/gm, "").replace(/\/\*[\s\S]*?\*\//g, "");
 }
 
 async function loadStack(root) {
@@ -164,14 +147,6 @@ const FLAG_VALUE = /\b(true|false|on|off|0|1)\b/i;
 const FLAG_NAME = /flag|enabled|feature/i;
 const CHANGED_LINE = /^[+-]/;
 const DIFF_HEADER = /^(\+\+\+|---)/;
-const HIGH_SQL = [
-  [/\bDROP\s+(TABLE|COLUMN|INDEX|VIEW|SCHEMA)\b/i, "drop"],
-  [/\bRENAME\b/i, "rename"],
-  [/\bSET\s+NOT\s+NULL\b/i, "NOT NULL"],
-  [/\bADD\s+COLUMN\b[\s\S]*\bNOT\s+NULL\b/i, "NOT NULL"],
-  [/\bADD\s+COLUMN\b[\s\S]*\bDEFAULT\b/i, "default backfill"],
-  [/\b(UPDATE|DELETE\s+FROM)\b/i, "data rewrite"],
-];
 
 const entry = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
 if (entry) main(process.argv.slice(2));

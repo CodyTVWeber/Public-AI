@@ -8,6 +8,7 @@
 - Contract review / client / build: [contract-review](development/review/contract-review/), [contract-client](development/review/contract-review/contract-client.md), [contract-build](development/contract-pipeline/)
 - Knowledge model (pack embodiment): [knowledge-model](shared/knowledge-model.md)
 - Estimate / outcome billing / dual-cost: [estimate-calibrate](development/estimate-calibrate/), [outcome-billing](engineering/outcome-billing/), [dual-cost](engineering/outcome-billing/references/outcome-billing_dual-cost.md)
+- Additive migrations as Low: [risk-tiers](repo/ai-risk/rules/risk-tiers.md)
 
 ## Before any file op
 
