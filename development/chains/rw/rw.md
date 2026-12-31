@@ -1,6 +1,6 @@
 ---
 name: rw
-description: Intended flow: review, then watch. Any subset or order is valid. Use when the user says "rw" or /rw.
+description: Intended flow: review, then watch. Any subset or order is valid. Use when the user says "rw", "review-watch", or /rw.
 argument-hint: "<task>"
 disable-model-invocation: true
 ---

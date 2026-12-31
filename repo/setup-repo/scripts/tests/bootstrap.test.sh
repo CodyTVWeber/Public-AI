@@ -301,7 +301,7 @@ assert_eq "missing clone is a manual skills step" "manual" "$(step_action "$out"
 
 link_out="$("$LINK" "$n" --skills-from "$clone" --skills core 2>/dev/null)"; assert_rc "link-skills ok" 0 $?
 assert_eq "link-skills reports links" "create" "$(jq -r '.links[] | select(.name == "review") | .status' <<<"$link_out")"
-assert_contains "link-skills warns on a name with no skill" "$(jq -r '.warnings | join(" ")' <<<"$link_out")" "skipped plan-implement-review-watch"
+assert_contains "link-skills warns on a name with no skill" "$(jq -r '.warnings | join(" ")' <<<"$link_out")" "skipped pirw"
 assert_eq "link-skills is idempotent" "same" "$(jq -r '.links[] | select(.name == "review") | .status' <<<"$("$LINK" "$n" --skills-from "$clone" 2>/dev/null)")"
 all_out="$("$LINK" "$n" --skills-from "$clone" --skills all 2>/dev/null)"
 assert_eq "all links every skill with a SKILL.md" "6" "$(jq -r '[.links[] | select(.status != "skipped")] | length' <<<"$all_out")"

@@ -11,7 +11,7 @@ Plan and align name the top of the testing pyramid
 Symlink or copy this directory to the agent's skills folder, then ask it to verify the change
 or to open the pull request. Alias: `/verify`. The description template is `assets/pr-body.md`.
 
-Phase when a letter chain names `verify`, or when plan-implement-review-watch
+Phase when a letter chain names `verify`, or when pirw
 reaches this stage. There, `pir-args` inserts it after review when `phases=`
 includes watch and lacks verify. Not a review stage.
 

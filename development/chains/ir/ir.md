@@ -1,6 +1,6 @@
 ---
 name: ir
-description: Intended flow: implement, then review. Any subset or order is valid. Use when the user says "ir" or /ir.
+description: Intended flow: implement, then review. Any subset or order is valid. Use when the user says "ir", "implement-review", or /ir.
 argument-hint: "<task>"
 disable-model-invocation: true
 ---

@@ -11,7 +11,7 @@ Min tier is advisory: copied from each `SKILL.md` `min-tier` (`-` when absent); 
 | `apir` | aliases | - | Align through review |
 | `apirvw` | aliases | - | Align through watch |
 | `apirvwdm` | core | - | Align through monitor. Default when a request already exists |
-| `align-to-monitor` | aliases | - | Same chain as apirvwdm: align through monitor |
+| `align-to-monitor` | aliases | - | Slash alias of apirvwdm |
 | `apirw` | aliases | - | Align, plan, implement, review, watch |
 | `audio-pipeline` | other | - | Local STT + diarization, scrub, policy gate, publish, specialist routing |
 | `calendar-facts` | other | - | Calendar events that carry their own facts |
@@ -42,8 +42,6 @@ Min tier is advisory: copied from each `SKILL.md` `min-tier` (`-` when absent); 
 | `feedback` | other | - | Peer-feedback review plus anonymous reply draft |
 | `heavy-work-debounce` | experimental | - | Opt-in heavy-work queue, quiet window, and go gate |
 | `implement` | core | {orchestrator: standard, feature: fast, script: fast, before: fast, atdd: standard} | Build the plan and open the PR |
-| `implement-review` | aliases | - | Implement, then review |
-| `implement-review-watch` | aliases | - | Implement, review, then watch the PR |
 | `inbox-triage` | other | - | Triage flagged email, check sources, build a todo page |
 | `insights-dash` | other | - | A growth dashboard at a path the user names |
 | `intake` | experimental | - | Triage any source into ranked cards, yes, then request; or a signal into a dated issue with a bug writeup, routed to plan or align |
@@ -72,14 +70,11 @@ Min tier is advisory: copied from each `SKILL.md` `min-tier` (`-` when absent); 
 | `outcome-settle` | other | standard | Match estimated, agreed, and receipted amounts without reopening the estimate |
 | `payments` | other | - | Estimated, agreed, and receipted amounts |
 | `pi` | aliases | - | Plan, then implement |
-| `pir` | aliases | - | Plan, implement, review |
 | `pirvw` | aliases | - | Plan, implement, review, verify, watch |
 | `pirvwdm` | aliases | - | Plan through monitor. A named shorter chain |
-| `pirw` | aliases | - | Plan, implement, review, watch |
+| `pirw` | core | - | Plan, implement, review, watch |
 | `plan` | aliases | - | write-plan |
-| `plan-implement` | aliases | - | Plan, then implement |
 | `plan-implement-review` | support | - | Intended flow: plan, implement, review |
-| `plan-implement-review-watch` | core | - | Intended flow: plan, implement, review, watch |
 | `presentation` | other | - | Polished HTML decks: problem, proof, solution |
 | `process-recording` | other | - | Transcribe a recording and extract actions |
 | `propose` | other | standard | Weigh options for a human choice; one recommendation, never decides |
@@ -102,7 +97,6 @@ Min tier is advisory: copied from each `SKILL.md` `min-tier` (`-` when absent); 
 | `review-security` | support | - | Auth, injection, secrets, crypto |
 | `review-tests` | support | - | Coverage and quality of tests |
 | `review-ui` | support | - | Design fidelity, accessibility, states, and config-selected UI critics |
-| `review-watch` | aliases | - | Review, then watch the PR |
 | `rw` | aliases | - | Review, then watch the PR |
 | `scout` | other | - | Parallel search, then one answer |
 | `setup-repo` | other | - | Bootstrap guardrails shaped to the repo |

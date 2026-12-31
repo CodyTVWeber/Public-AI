@@ -5,7 +5,7 @@
     "implement",
     "review",
     "watch",
-    "plan-implement-review-watch",
+    "pirw",
     "apirvwdm"
   ],
   "support": [
@@ -43,17 +43,11 @@
     "review-proof"
   ],
   "aliases": [
-    "pirw",
     "align-to-monitor",
     "ir",
     "irw",
     "rw",
     "pi",
-    "pir",
-    "review-watch",
-    "implement-review",
-    "implement-review-watch",
-    "plan-implement",
     "plan",
     "verify",
     "vw",
@@ -161,13 +155,11 @@
     }
   },
   "slashOnly": [
-    "pirw",
     "align-to-monitor",
     "ir",
     "irw",
     "rw",
     "pi",
-    "pir",
     "vw",
     "apir",
     "apirw",
