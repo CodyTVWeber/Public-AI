@@ -10,8 +10,8 @@ Boundary: [Flow](../chains/README.md#flow). Ends at `.ai/intake/signals.jsonl`. 
 
 | Source | Path |
 |---|---|
-| Text, file, report, `discover` cards (a person is here) | Hand to [`request`](../request/request.md) (triage + create) |
-| Sub-intake signal (log, bug form, CI) | Signal steps below. The script already appended the queue |
+| Text, file, report (a person is here) | Hand to [`request`](../request/request.md) (triage + create) |
+| `discover` cards, RFP file, sub-intake (log, bug form, CI, repo-issues digest) | Their emit script appends `.ai/intake/signals.jsonl`; then `request` |
 
 ## Signal steps
 
@@ -28,6 +28,8 @@ Boundary: [Flow](../chains/README.md#flow). Ends at `.ai/intake/signals.jsonl`. 
 | Script | Use |
 |---|---|
 | `signal.mjs` | Build, `validate`, `append` one signal; fingerprint dedupe updates the queue line |
+| `change-request.mjs` | `isChangeRequest` / `emitChangeRequest` for personal sources |
 | `scripts/check-signal.mjs` | Accept or reject one signal and append the queue |
+| `scripts/emit-change-request.mjs` | Admit only a codebase or AI-setup change request |
 | `scripts/intake-push.mjs` | Verify HMAC and append raw event to the push spool |
 | `scripts/intake-pull.mjs` | Run a sub-intake with a cursor, drain the spool, append newer items |

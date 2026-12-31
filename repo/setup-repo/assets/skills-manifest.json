@@ -79,7 +79,8 @@
     "intake",
     "intake-bugs",
     "intake-ci",
-    "intake-logs"
+    "intake-logs",
+    "intake-repo-issues"
   ],
   "other": [
     "ai-risk",

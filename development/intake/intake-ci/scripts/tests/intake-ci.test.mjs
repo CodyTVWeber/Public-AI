@@ -13,13 +13,26 @@ function run(input, args = []) {
 }
 
 test('a failed check prints a ci signal', () => {
-  const got = run('{"name":"unit","conclusion":"failure","log_tail":"assert equal"}\n');
-  assert.equal(got.status, 0);
-  const row = JSON.parse(got.stdout.trim());
-  assert.equal(row.source, 'ci');
-  assert.equal(row.title, 'unit');
-  assert.equal(row.payload.actual, 'assert equal');
-  assert.equal(row.kind, 'bug');
+  const root = mkdtempSync(join(tmpdir(), 'ci-'));
+  try {
+    const got = run(
+      '{"name":"unit","conclusion":"failure","log_tail":"assert equal","occurred_at":"2026-01-03T00:00:00Z"}\n',
+      ['--root', root],
+    );
+    assert.equal(got.status, 0);
+    const row = JSON.parse(got.stdout.trim());
+    assert.equal(row.source, 'ci');
+    assert.equal(row.title, 'unit');
+    assert.equal(row.kind, 'bug');
+    assert.equal(row.tier, 'parse');
+    assert.equal(row.payload.actual, 'assert equal');
+    assert.equal(row.payload.occurred_at, '2026-01-03T00:00:00Z');
+    assert.match(row.payload.source_id, /^[a-f0-9]{64}$/);
+    const queued = JSON.parse(readFileSync(join(root, '.ai/intake/signals.jsonl'), 'utf8').trim());
+    assert.equal(queued.fingerprint, row.fingerprint);
+  } finally {
+    rmSync(root, { recursive: true });
+  }
 });
 
 test('help exits 0 and a bad flag exits 2', () => {

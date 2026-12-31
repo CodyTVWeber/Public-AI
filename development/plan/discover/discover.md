@@ -6,7 +6,7 @@ argument-hint: "[quick] [topic=<slug>] [outcome, notes, or path]"
 
 # Discover
 
-Find the bet worth a card. Upstream of [`align`](../align/align.md). Ends at a human yes; cards go through [`request`](../../request/request.md) triage, then align.
+Find the bet worth a card. Upstream of [`request`](../../request/request.md). Ends at a human yes; draft cards become admitted signals on `.ai/intake/signals.jsonl`. Full chain starts at `request`.
 
 `discover quick` (new to this, or no outcome yet) → [references/quick.md](references/quick.md): recording, two-way voice, or typed. Everything below is the full path.
 
@@ -23,7 +23,7 @@ Find the bet worth a card. Upstream of [`align`](../align/align.md). Ends at a h
 5. **Assumption tests.** Per top solution: desirability, viability, feasibility, usability, ethics. Riskiest first (least evidence, most impact). Smallest test that could fail; `Pass when` written before it runs. Usability on a UI bet → a [ui-design](../ui-design/ui-design.md) prototype. Record each result
 6. **Bet.** One solution, why, the tests behind it, `Kill if`. Draft cards: one per thin slice of the bet
 7. **Read back.** ≤ 10 lines: outcome, target opportunity, bet, kill line, cards. Explicit yes. **End the turn.** Yes → `Confirmed by:`. Else back to the step the reply changes
-8. **Validate and hand off.** `scripts/check-bet.sh docs/align/<topic>/bet.md` exits 0. Cards → [`request`](../../request/request.md) triage → yes → create, then `align`. `align` links `bet.md`; it never copies it
+8. **Validate and emit.** `scripts/check-bet.sh docs/align/<topic>/bet.md` exits 0. `scripts/emit-cards.mjs docs/align/<topic>/bet.md` appends one signal per Draft card to `.ai/intake/signals.jsonl`. Stop. [`request`](../../request/request.md) reads the queue. `align` links `bet.md`; it never copies it
 
 ## Rules
 
@@ -37,6 +37,7 @@ Find the bet worth a card. Upstream of [`align`](../align/align.md). Ends at a h
 | Script | Use |
 |---|---|
 | `scripts/check-bet.sh <bet.md>` | Sections, ids, ≥ 3 solutions (full) or ≥ 1 (quick), a test with `Pass when`, `Bet:`, `Confirmed by:`; JSON `{ok, mode, errors[]}`; exit 0, 1, 2 |
+| `scripts/emit-cards.mjs <bet.md> [--root DIR]` | Confirmed Draft cards → admitted `discover` signals on `.ai/intake/signals.jsonl`; stdout one JSON per card; exit 0, 1, 2 |
 | `scripts/voice-replay.sh <session.json>` | Mode B turn shape: exit 1 on a turn over ~12 words, more than one ask, or a re-asked slot ([quick](references/quick.md#b-two-way-voice)) |
 ## Related
 

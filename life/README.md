@@ -1,6 +1,6 @@
 # Life
 
-Personal planning and household tasks.
+Personal planning and household tasks. Outputs stay local. A codebase or AI-setup change request only enters the factory through [`change-request.mjs`](../development/intake/change-request.mjs) → `.ai/intake/signals.jsonl` ([Personal sources](../development/intake/references/sub-intake.md#personal-sources)).
 
 | Skill | Does |
 |---|---|

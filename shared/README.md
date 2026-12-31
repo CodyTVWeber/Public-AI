@@ -22,6 +22,7 @@ Canonical, repo-independent rules. Copy into any project's `.ai/rules/`, or boot
 | [outline-hierarchy.md](outline-hierarchy.md) | Outlines: fewest words up top, specifics in subpoints; a parent is shorter than its children. | review |
 | [context-window.md](context-window.md) | Working context cap 200k tokens, checkpoint at ~150k; autocompact at the cap unless a closer instruction names another. | agent judgment |
 | [agent-neutral-names.md](agent-neutral-names.md) | Name generic assets for the job, not a vendor. | review |
+| [vendor-neutral.md](vendor-neutral.md) | Pack text stays free of host/BaaS/payments product names, vendor APIs, secrets, SDKs, and consumer project ids; adapters live in consumers. | `repo/check-vendor-specificity.sh` |
 | [agent-source.md](agent-source.md) | Edit `AGENTS.md` only. Vendor files redirect there. | review |
 | [small-mrs.md](small-mrs.md) | One concern per MR; `repo_type` selects standard, documentation, or risk-based slicing. | `check-mr-size.sh`, `pre-push-gate.sh` |
 | [dark-page.md](dark-page.md) | Prove a UI feature on a hidden page or developer menu, then move it. | agent judgment |
