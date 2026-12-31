@@ -70,6 +70,10 @@ Canonical, repo-independent rules. Copy into any project's `.ai/rules/`, or boot
 | --- | --- |
 | [check-import-cycles.sh](check-import-cycles.sh) | Relative JS import cycles. Sync ships `shared/`. Consumers: `npx public-ai-sync check-import-cycles` or `release-pipeline import-cycles` |
 | [check-architecture.sh](check-architecture.sh) | Layered feature-group graph (imports + markdown links). Consumers: `npx public-ai-sync check-architecture` or `release-pipeline architecture` |
+| [check-release-age.sh](check-release-age.sh) | Lockfile package publish age vs a minimum day count. Sync ships `shared/`. Consumers: `npx public-ai-sync check-release-age` or `release-pipeline release-age` |
+| [check-npm-audit.sh](check-npm-audit.sh) | `npm audit` severity floor. Sync ships `shared/`. Consumers: `npx public-ai-sync check-npm-audit` or `release-pipeline npm-audit` |
+
+### Import cycles
 
 Flags: `--root` (repeatable), `--include`, `--exclude`, `--config`, `--json`. Config file (default `.ai/import-cycles.json` when present): `roots`, `include`, `exclude` (string arrays). CLI overrides the same keys. Defaults: include `**/*.{mjs,js,cjs}`; exclude `node_modules`, `.git`, `dist`, `build`, `coverage`, `.public-ai`.
 
@@ -84,3 +88,13 @@ This pack's self-check config: [import-cycles.json](import-cycles.json) (scoped 
 Principle: extract reusable parts; when parts travel together, promote them to a shared feature-group; keep layers acyclic; loose shared sprawl hides problem areas. Extraction floors stay in [clean-code.md](clean-code.md) and [easy-to-change.md](easy-to-change.md) / [business-capability-structure.md](business-capability-structure.md) (facts at 2nd occurrence, code at 3rd).
 
 Usage: `shared/check-architecture.sh [--config FILE] [--json] [--strict] [--advisory]`. Consumer default config `.ai/architecture.json`; this pack uses [architecture.json](architecture.json) (`advisory: true` until findings are cleared). Edge kinds `import` and `link` toggle under `edges`. Reports group cycles, upward deps, single-user parts, co-used clusters, loose sprawl, unused units.
+
+### Supply chain
+
+Shared config (default `.ai/supply-chain.json` when present): `lockfiles`, `min_release_age_days`, `registry`, `audit_dirs`, `audit_level`. CLI overrides the same keys. Unknown keys fail. No ignore, allow, or exception lists.
+
+`check-release-age`: `--lockfile` (repeatable; default `package-lock.json`), `--days` (default 3), `--registry` (default `https://registry.npmjs.org`), `--base`, `--config`, `--json`. Parses npm lockfiles v1–v3; skips root, `link:`, `file:`, and `workspace:` entries. Offline: one registry probe; unreachable + lockfile change vs `--base` / `GITHUB_BASE_REF` → `origin/<ref>` / `HEAD~1` fails closed; unreachable + unchanged prints one skip line and exits 0. Exit: 0 pass or skip, 1 violation or error, 2 usage.
+
+`check-npm-audit`: `--dir` (repeatable; default `.`), `--level` `low|moderate|high|critical` (default `high`), `--config`, `--json`. Runs `npm audit --json` per dir. Offline registry errors print one skip line and exit 0. Exit: 0 clean or skip, 1 at or above threshold, 2 usage.
+
+This pack has no npm lockfiles under `packages/`; self-runs of these checks are skipped here. Copy-paste CI steps: [release-pipeline/ci/supply-chain-steps.yml](release-pipeline/ci/supply-chain-steps.yml) into a GitHub or Forgejo checks workflow after `npm ci`.

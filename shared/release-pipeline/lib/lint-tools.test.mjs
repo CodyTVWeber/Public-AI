@@ -2,7 +2,14 @@ import assert from "node:assert/strict";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
-import { lintArchitecture, lintCleanCode, lintDocs, lintImportCycles } from "./lint-tools.mjs";
+import {
+  lintArchitecture,
+  lintCleanCode,
+  lintDocs,
+  lintImportCycles,
+  lintNpmAudit,
+  lintReleaseAge,
+} from "./lint-tools.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 
@@ -23,5 +30,15 @@ test("import-cycles calls the synced tool", () => {
 
 test("architecture calls the synced tool", () => {
   const ran = lintArchitecture(root, ["--config", "shared/architecture.json"]);
+  assert.equal(ran.status, 0, ran.stderr);
+});
+
+test("release-age tool is installed", () => {
+  const ran = lintReleaseAge(root, ["--help"]);
+  assert.equal(ran.status, 0, ran.stderr);
+});
+
+test("npm-audit tool is installed", () => {
+  const ran = lintNpmAudit(root, ["--help"]);
   assert.equal(ran.status, 0, ran.stderr);
 });
