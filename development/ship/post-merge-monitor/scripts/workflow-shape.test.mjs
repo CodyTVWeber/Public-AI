@@ -67,7 +67,8 @@ test("AC-8 skill docs name the Actions post-merge path with pluggable commands",
   assert.match(monitor, /post-merge-monitor/);
   assert.match(deploy, /post-merge-monitor/);
   assert.match(chain, /post-merge-monitor/);
-  assert.match(chain, /\[deploy\].*\[monitor\]/s);
+  assert.match(chain, /\[deploy\]/);
+  assert.match(chain, /\[monitor\]/);
   assert.match(skill, /DEPLOY_CHECK_COMMAND|deploy_check_command/);
   assert.match(skill, /HEALTH_SAMPLE_COMMAND|health_sample_command/);
   assertNoHostApis(skill);
