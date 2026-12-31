@@ -77,7 +77,7 @@ Non-trivial `try`/`catch`, or log-then-throw / log-then-fall-back, lives in a na
 
 ## Size exceptions
 
-Generated code, type barrels, pure data tables, migrations, large fixtures. No mass refactors of untouched files unless tasked. Touching a file leaves it smaller and quieter.
+Generated code, type barrels, pure data tables, migrations, large fixtures. No mass refactors of untouched files unless tasked. Touching a file leaves it smaller and quieter. Hotspot or complexity cleanup, branch reduction, dedupe: [Coverage before simplify](tests.md#coverage-before-simplify) before the edit.
 
 ## Enforcement
 
