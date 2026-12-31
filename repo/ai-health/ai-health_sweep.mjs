@@ -15,6 +15,7 @@ import {
   summaryTable,
 } from "./ai-health_sweep_issue.mjs";
 import { applyIssueAction, findOpenSweepIssue } from "./ai-health_sweep_post.mjs";
+import { appendFailingSignals } from "./ai-health_sweep_intake.mjs";
 import {
   complexityReport,
   complexityPayload,
@@ -29,6 +30,10 @@ export async function runSweep(args) {
   const checks = runAllChecks(loadSweepChecks(args.root), args.root);
   const report = await buildReport(args, checks);
   writeReport(args.root, report);
+  return finishSweep(args, report);
+}
+
+function finishSweep(args, report) {
   const prior = parsePrior(report.priorBody || "");
   const body = renderIssueBody(report, prior);
   const decision = decideIssueAction({
@@ -41,7 +46,13 @@ export async function runSweep(args) {
   const posted = applyIssueAction({
     root: args.root, dryRun: args.dryRun, decision, body, openIssue: report.openIssue,
   });
-  return packResult({ report, body, decision, posted });
+  const intake = intakeFor(args, report.checks);
+  return packResult({ report, body, decision, posted, intake });
+}
+
+function intakeFor(args, checks) {
+  if (args.dryRun) return { count: 0, rows: [] };
+  return appendFailingSignals({ root: args.root, checks });
 }
 
 async function buildReport(args, checks) {
@@ -94,6 +105,7 @@ function packResult(job) {
       body: job.body,
       decision: job.decision,
       posted: job.posted,
+      intake: job.intake,
       summary: summaryTable(job.report.checks),
     },
     code: EXIT_OK,
