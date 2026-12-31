@@ -14,11 +14,12 @@ Options:
   --json              Machine output
   -h, --help          Show this help
 
-Config keys: lockfiles, min_release_age_days, registry, audit_dirs, audit_level.
-CLI flags override the same keys. Unknown config keys fail.
+Config keys: lockfiles, min_release_age_days, registry, audit_dirs, audit_level,
+first_party. CLI flags override the same keys. Unknown config keys fail.
+first_party is used by release-age only.
 
-No ignore, allow, or exception lists. Offline registry errors print one skip
-line and exit 0.
+No ignore lists for audit. Offline registry errors print one skip line and
+exit 0.
 
 Exit: 0 clean or skip, 1 at or above threshold, 2 usage`;
 

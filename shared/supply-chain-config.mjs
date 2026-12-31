@@ -10,6 +10,7 @@ const KNOWN_KEYS = new Set([
   "registry",
   "audit_dirs",
   "audit_level",
+  "first_party",
 ]);
 
 export function loadSupplyChainFile(repoRoot, explicit) {
@@ -48,6 +49,7 @@ function readConfigFile(file) {
     registry: asString(parsed.registry, "registry"),
     audit_dirs: asStringList(parsed.audit_dirs, "audit_dirs"),
     audit_level: asString(parsed.audit_level, "audit_level"),
+    first_party: asStringList(parsed.first_party, "first_party"),
   };
 }
 
