@@ -96,4 +96,40 @@ git -C "$repo" add -- repo/lib-privacy-scan.sh
 out="$(run --content)"; assert_rc "self-exclude skips privacy scan lib patterns" 0 $?
 reset
 
+printf 'zorb''co[a-z]*\n' > "$pfile"
+stage a.txt "plain text"
+out="$(run)"; assert_rc "hook shape: pre-commit default clean passes" 0 $?
+reset
+stage a.txt "see $ticket"
+out="$(run)"; assert_rc "hook shape: pre-commit default blocks staged ticket" 1 $?
+reset
+printf 'fix: see %s\n' "$ticket" > "$msg"
+out="$(run --message "$msg")"; assert_rc "hook shape: commit-msg blocks tracker key" 1 $?
+printf 'fix: tidy\n' > "$msg"
+out="$(run --message "$msg")"; assert_rc "hook shape: commit-msg clean passes" 0 $?
+
+printf 'clean\n' > "$repo/push-ok.txt"
+git -C "$repo" add -- push-ok.txt
+git -C "$repo" commit -q -m "push ok"
+out="$(run --range auto)"; assert_rc "hook shape: pre-push --range auto clean passes" 0 $?
+printf 'see %s\n' "$ticket" > "$repo/push-bad.txt"
+git -C "$repo" add -- push-bad.txt
+git -C "$repo" commit -q -m "push bad"
+out="$(run --range auto)"; assert_rc "hook shape: pre-push --range auto blocks unpushed ticket" 1 $?
+
+ci_patterns="$TMPROOT/ci-patterns"
+printf 'zorb''co[a-z]*\n' > "$ci_patterns"
+out="$(cd "$repo" && PUBLIC_AI_PRIVACY_PATTERNS="$ci_patterns" scripts/check-privacy.sh --range HEAD~1..HEAD 2>&1)"
+assert_rc "ci shape: PUBLIC_AI_PRIVACY_PATTERNS plus --range still blocks" 1 $?
+git -C "$repo" reset -q --hard HEAD~1
+out="$(cd "$repo" && PUBLIC_AI_PRIVACY_PATTERNS="$ci_patterns" scripts/check-privacy.sh --range HEAD~1..HEAD 2>&1)"
+assert_rc "ci shape: PUBLIC_AI_PRIVACY_PATTERNS plus --range clean passes" 0 $?
+
+out="$(run --help)"
+assert_contains "help names content mode" "$out" "--content"
+assert_contains "help names paths mode" "$out" "--paths"
+assert_contains "help names message mode" "$out" "--message"
+assert_contains "help names strict" "$out" "--strict"
+assert_contains "help points at PRIVACY.md" "$out" "PRIVACY.md"
+
 finish
