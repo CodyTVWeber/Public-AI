@@ -19,6 +19,6 @@ One run, one signal per watched repo. The signal is a window digest: opened/clos
 | `stale_days` | Open issues quieter than this count as stale (default 21) |
 | `hotspots` | Folder paths to intersect with issue area mentions |
 
-`source` is `repo-issues`. `kind` is `bug`. `source_id` is `host/owner/repo/window`. Fingerprint follows that id and the stable digest title, so a re-run in the same window updates instead of duplicating.
+`source` is `repo-issues`. `kind` is `bug`. `tier` is `pull`. `payload.source_id` is `host/owner/repo/window`. Fingerprint follows that id and the stable digest title. The script calls `signal.mjs` `append()` onto `.ai/intake/signals.jsonl`, so a re-run in the same window updates the queue line instead of duplicating.
 
 `scripts/intake-repo-issues.mjs [--config FILE] [--input FILE] [--root DIR] [--now ISO] [--hotspots FILE]`. Offline fixtures use `--input`. Live pull reads `.ai/intake/repo-issues.json` (see `config.example.json`). Shared fetch and analysis: [shared/repo-issues](../../../shared/repo-issues/README.md) (also used by the ai-health issue sweep).

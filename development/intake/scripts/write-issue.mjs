@@ -3,9 +3,9 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseJson } from '../../../shared/parse-json.mjs';
-import { problems, signal } from './lib/signal.mjs';
+import { problems, signal } from '../signal.mjs';
 
-const TEMPLATE = join(dirname(fileURLToPath(import.meta.url)), '..', 'assets', 'templates', 'bug.md');
+const TEMPLATE = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'plan', 'align', 'assets', 'templates', 'bug.md');
 const BUG_GAPS = ['description', 'steps', 'expected', 'actual', 'impact', 'hypotheses', 'monitor', 'evidence'];
 
 const HELP = 'Usage: write-issue.mjs --signal FILE --date YYYY-MM-DD --dir DIR';
@@ -19,7 +19,7 @@ function main() {
     process.exit(0);
   }
   if (opts.bad || !opts.signal || !DATE.test(opts.date || '') || !opts.dir) process.exit(2);
-  const row = signal(parseJson(readFileSync(opts.signal, 'utf8')) || {});
+  const row = facts(signal(parseJson(readFileSync(opts.signal, 'utf8')) || {}));
   const found = problems(row);
   if (found.length) {
     process.stderr.write(`write-issue: ${found.join(',')}\n`);
@@ -43,6 +43,19 @@ function parseArgs(argv) {
     else opts.bad = true;
   }
   return opts;
+}
+
+function facts(row) {
+  const payload = row.payload || {};
+  return {
+    ...row,
+    source_id: payload.source_id || '',
+    greenfield: payload.greenfield === true,
+    expected: payload.expected || '',
+    actual: payload.actual || '',
+    desired: payload.desired || '',
+    context: payload.context || '',
+  };
 }
 
 function issuePath(opts, row) {

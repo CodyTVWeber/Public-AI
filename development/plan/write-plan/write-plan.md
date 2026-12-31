@@ -8,7 +8,7 @@ argument-hint: "[topic or task to plan] [align=<path>]"
 
 Write one plan markdown file, then **commit, push, and ensure a PR exists** (create only if none). That full sequence is done. Not an optional follow-up.
 
-AI-agnostic: any agent that can edit files and run git, `gh` or `glab`. Helpers: `development/chains/plan-implement-review/scripts/` (repo-root-relative); each has `--help`.
+AI-agnostic: any agent that can edit files and run git, `gh` or `glab`. Helpers: `development/shared/forge/scripts/` (repo-root-relative); each has `--help`.
 
 ## When to use
 
@@ -21,7 +21,7 @@ Not for one-off bug fixes or already-finished work. After the plan exists, hand 
 
 ## Tracker comments
 
-Work from a **tracker task** (e.g. Asana): follow [`../plan-implement-review/references/tracker-comments.md`](../../chains/plan-implement-review/references/tracker-comments.md). It is canonical; do not copy it here.
+Work from a **tracker task** (e.g. Asana): follow [`tracker-comments.md`](../../shared/references/tracker-comments.md). It is canonical; do not copy it here.
 
 - Read existing comments **before** writing. If they already point at a plan/PR for this task, reuse it (overrides "always a new branch" in §0)
 - After the plan PR exists, post **one Plan** comment. No task, no comments
@@ -40,7 +40,7 @@ Work from a **tracker task** (e.g. Asana): follow [`../plan-implement-review/ref
 1. `development/plan/align/scripts/assess.sh "<task>"` (absent → skip). `suggest_align` true → say why in one line (`reasons`), run [`align`](../align/align.md). Do not plan until `Aligned: yes`. Declined → write "align skipped by user" in Context
    - Plan spans repos or ≥3 slices → Context: `Lead: project AI per repo` ([implement §Project AI](../../build/implement/implement.md))
 2. Align dir exists (`docs/align/<topic>/`, or `align=<path>`): `spec.md` is the scope source. Read `Request:` from `alignment.md` (filled, not `none`) → use it for the branch name and commit subjects; missing or `none` → [`request`](../../request/request.md) first. Fold spec, ADRs, glossary into the plan once (Terms, Decisions, Acceptance criteria sections). Start **Verification** from the request `## Testing Strategy`; extend it, do not open a new list. UI screens and states on the request fill **Design**. An `architecture.md` in the align dir lists agreed facts the code cannot hold. Merge those facts into the repo's current architecture doc (the stable file already in the repo, else `docs/architecture.md` or `doc/architecture.md` per the align convention). Commit that file with the plan. Skip the merge when the file is absent or still a fill-in. The align dir stays uncommitted. `(non-blocking)` open questions → Risks. `Aligned: no` or a `(blocking)` question → stop and ask
-3. Bug (issue `kind` bug, triage class bug, or a fix): writeup is the intake issue or align `bug.md`. `development/intake/scripts/check-bug-writeup.sh` exits 0. Plan **Bug** section links that file and its Evidence table. Implement needs `--ready`
+3. Bug (issue `kind` bug, triage class bug, or a fix): writeup is align `bug.md` (or a dated intake issue). `development/plan/align/scripts/check-bug-writeup.sh` exits 0. Plan **Bug** section links that file and its Evidence table. Implement needs `--ready`
 4. `ui` true: copy the spec's Design sources into the plan's **Design** section (design system, **Design source of truth** table, prototypes). No spec design → run [ui-design](../ui-design/ui-design.md) `quick` (asks once for Figma links; fidelity per [figma-fidelity](../../shared/ui/references/figma-fidelity.md)); it finds no system → a Risk row. Never leave the section out; implementer and reviewer treat only `exact` frames as pixel-authority. Also name the job, the primary action, and empty, loading, error, and success ([ui](../../shared/ui/ui.md))
 
 ## Scout first (Discovery and Technical Planning tasks)
@@ -59,7 +59,7 @@ Applies when ticket type is Discovery or Technical Planning, or user says the pl
 
 Any host that can plan, write the plan file, then delegate to implementers can run this skill as the lead ([implement §Project AI](../../build/implement/implement.md)). The plan file in the repo is the contract; host-native plan stores are drafts.
 
-- Planner runs on the `smart` tier ([pick-model](../../../shared/pick-model.md)). Plan surfaces and delegation per host: [planner hosts](../../chains/plan-implement-review/references/implementers.md#planner-hosts)
+- Planner runs on the `smart` tier ([pick-model](../../../shared/pick-model.md)). Plan surfaces and delegation per host: [planner hosts](../../build/implement/references/implementers.md#planner-hosts)
 - Host plan store → copy the final plan to this skill's path; never leave the only copy there
 - Unknown host: ask the agent to write the plan file; separate background process per implementer
 
@@ -68,7 +68,7 @@ Any host that can plan, write the plan file, then delegate to implementers can r
 Before writing any plan file, leave the current feature branch and start clean. **Exception:** tracker comments already point at a plan/PR for this task → reuse that head (see Tracker comments).
 
 1. Uncommitted work on the current branch: never mix into the plan branch. Exception: an untracked align dir moves aside, then back once the branch exists; it stays uncommitted
-2. `development/chains/plan-implement-review/scripts/fresh-branch.sh <branch-name>`: fetches, creates the branch from `origin/<default>` only. Prefer plan header `**Branch:**` (e.g. `plan/<topic>`)
+2. `development/shared/forge/scripts/fresh-branch.sh <branch-name>`: fetches, creates the branch from `origin/<default>` only. Prefer plan header `**Branch:**` (e.g. `plan/<topic>`)
    - Exit 3 (dirty tree, fetch failed, branch exists) → stop, tell the user. Never invent a base. Never stash
    - **Never** branch from, or write the plan on top of, feature-branch commits
 3. Only then: write the plan under `docs/plans/…`
@@ -156,7 +156,7 @@ Any commit while an untracked plan exists: stage by explicit path; never `git ad
 1. Confirm still on the plan branch from §0 (base = `origin/main`, only plan commits). If an **open PR already exists for this topic/plan**, prefer that PR's **head branch** (checkout + push there) over a brand-new branch
 2. Commit **only** the plan file(s) and sidecar, never the align dir. `git status` first. Do not sweep unrelated dirt
 3. Push with `-u`
-4. **PR: check before create. Never open a second PR for the same work.** `development/chains/plan-implement-review/scripts/pr-find.sh <branch> <topic-token>` (token = kebab topic slug or task id; read-only). Act on `action`:
+4. **PR: check before create. Never open a second PR for the same work.** `development/shared/forge/scripts/pr-find.sh <branch> <topic-token>` (token = kebab topic slug or task id; read-only). Act on `action`:
    - `reuse` → push to `head_pr`; optionally refresh body via `development/build/verify-change/scripts/post-description.sh` (never bare `glab mr update --description` / `gh pr edit --body`) and title via `--title`
    - `conflict` (exit 1) → same-topic PR on another head (`topic_prs`): check out that head and land the plan there, or stop and report. Never create
    - `create` → open a **draft** PR/MR against the default branch (`gh pr create --draft` / `glab mr create --draft`). Plain title (`--draft` adds the `Draft:` prefix; fail on `Draft: Draft:` at create); body = plan summary + Verification rows from §1b

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { pathToFileURL } from "node:url";
 import { buildDigest, digestContext, digestSourceId, digestTitle } from "../../../../shared/repo-issues/digest.mjs";
-import { signal } from "../../scripts/lib/signal.mjs";
+import { append, queuePath, signal } from "../../signal.mjs";
 import { writeUnparsed } from "../../scripts/lib/unparsed.mjs";
 import { parseArgs } from "./intake-repo-issues_args.mjs";
 import { loadJobs } from "./intake-repo-issues_load.mjs";
@@ -39,23 +39,33 @@ async function runRepoIssues(opts) {
 
 function emitJob(job, opts) {
   const digest = buildDigest({ ...job, now: opts.now });
-  for (const item of digest.malformed || []) {
+  for (const item of digest.malformed) {
     writeUnparsed({ root: opts.root, source: SOURCE, item });
   }
-  process.stdout.write(`${JSON.stringify(digestSignal(digest, opts.now))}\n`);
+  const built = digestSignal(digest, opts.now);
+  append(queuePath(opts.root), built);
+  process.stdout.write(`${JSON.stringify(built)}\n`);
 }
 
 function digestSignal(digest, now) {
+  const actual = `opened ${digest.opened} (Δ${digest.opened_delta}); closed ${digest.closed} (Δ${digest.closed_delta})`;
   return signal({
     source: SOURCE,
     source_id: digestSourceId(digest),
     kind: "bug",
     title: digestTitle(digest),
-    occurred_at: typeof now === "string" && now !== "" ? now : new Date().toISOString(),
-    actual: `opened ${digest.opened} (Δ${digest.opened_delta}); closed ${digest.closed} (Δ${digest.closed_delta})`,
+    summary: actual,
+    occurred_at: stamp(now),
+    actual,
     context: digestContext(digest),
     raw_ref: `${digest.host}/${digest.owner}/${digest.repo}`,
+    tier: "pull",
   });
+}
+
+function stamp(now) {
+  if (typeof now === "string" && now !== "") return now;
+  return new Date().toISOString();
 }
 
 const entry = process.argv[1] && pathToFileURL(process.argv[1]).href;

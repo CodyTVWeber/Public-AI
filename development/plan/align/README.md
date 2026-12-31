@@ -21,7 +21,8 @@ Symlink or copy this directory into the agent's skills folder. `SKILL.md` points
 | Path | Holds |
 |---|---|
 | `align.md` | playbook |
-| `assets/templates/` | `spec.md`, `adr.md`, `glossary.md`, `alignment.md` with `{{fill-ins}}`. `bug` kind uses intake `bug.md` |
-| `scripts/` | `assess.sh`, `find-related-docs.sh`, `new-doc.sh`, `check-align.sh`, `tests/` |
+| `assets/templates/` | `spec.md`, `adr.md`, `glossary.md`, `alignment.md`, `bug.md` with `{{fill-ins}}` |
+| `assets/mock/` | Greenfield shape: `index.html`, `app.css`, `app.js` |
+| `scripts/` | `assess.sh`, `find-related-docs.sh`, `new-doc.sh`, `check-bug-writeup.sh`, `check-mock.mjs`, `check-align.sh` (+ `_doc`, `_link`), `tests/` |
 
 Run all tests: `repo/run-all.sh` in the repo root.

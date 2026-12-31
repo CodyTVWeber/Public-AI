@@ -25,7 +25,7 @@ Nothing readable and queue empty → ask for one source, **end the turn**
 5. **Rank.** Impact and urgency (high, medium, low), effort (s, m, l). Cost of delay first: high urgency × high impact, then smallest effort. Ranks 1..n, no ties
 6. **Validate shape.** `scripts/check-triage.sh docs/align/<topic>/triage.md` may still fail on `Confirmed by:` until the yes; other errors stop here
 7. **One read-back.** ≤ 10 lines: ranked titles, duplicates and where they fold in, plus the draft for the next create (rank 1). Explicit yes. **End the turn.** Yes → `Confirmed by:`, then `check-triage.sh` exits 0. Else back to the step the reply changes
-8. **Create, per yes card, in rank order.** Scratch `brief.md` in `docs/align/<card>/` from the card; run the create path in [`request`](../request.md). Class `bug` → `bug.md` filled per [bug-repro](../../../shared/bug-repro.md) before create. Duplicate → offer a comment on the match; never a second request
+8. **Create, per yes card, in rank order.** Scratch `brief.md` in `docs/align/<card>/` from the card; run the create path in [`request`](../request.md). Class `bug` → [`align`](../../plan/align/align.md) fills `bug.md` per [bug-repro](../../../shared/bug-repro.md). Duplicate → offer a comment on the match; never a second request
 
 ## Rules
 

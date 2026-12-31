@@ -119,5 +119,5 @@ check_alignment_body() {
   check_questions alignment.md
   check_alignment
   [[ -f "$DIR/bug.md" ]] || return 0
-  merge_tool "$here/../../../intake/scripts/check-bug-writeup.sh" bug.md
+  merge_tool "$here/check-bug-writeup.sh" bug.md
 }

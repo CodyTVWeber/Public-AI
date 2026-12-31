@@ -13,7 +13,7 @@ Check for the [verify](../../build/verify-change/verify-change.md) phase. Not a 
 Follow [`verify-change`](../../build/verify-change/verify-change.md). Description = the proof. Goal: a reviewer can look at it and say yes.
 
 1. Plan path given → `development/build/verify-change/scripts/check-pyramid.sh <plan>`. Exit 1 → each violation = bug-severity finding
-2. `development/chains/plan-implement-review/scripts/diff-scope.sh <base> > scope.json`. Plan path given and sibling dir exists: merge `kinds.json` into scope (`jq --slurpfile k kinds.json '. + {kinds: $k[0].kinds}'`)
+2. `development/shared/forge/scripts/diff-scope.sh <base> > scope.json`. Plan path given and sibling dir exists: merge `kinds.json` into scope (`jq --slurpfile k kinds.json '. + {kinds: $k[0].kinds}'`)
 3. `development/build/implement/scripts/proof-check.sh <body-file> scope.json`. Exit 1 → each `missing[]` item = bug-severity finding
 4. Sibling dir exists → `development/build/verify-change/scripts/check-evidence-dir.sh <dir>`. Exit 1 → each `missing[]` = bug. Docs-only or empty kinds with no dir is a pass
 5. Evidence files on disk → `development/build/implement/scripts/evidence-check.sh <files> --before <b> --after <a>`. Exit 1 → failed capture

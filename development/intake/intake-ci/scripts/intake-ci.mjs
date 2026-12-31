@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { parseRow, runJsonl, text } from '../../scripts/lib/jsonl.mjs';
-import { signal, sourceId } from '../../scripts/lib/signal.mjs';
+import { append, queuePath, signal, sourceId } from '../../signal.mjs';
 import { writeUnparsed } from '../../scripts/lib/unparsed.mjs';
 
 const HELP = 'Usage: intake-ci.mjs [--input FILE] [--root DIR] [--cursor POS]';
@@ -19,15 +19,23 @@ function admit(line, opts) {
     writeUnparsed({ root: opts.root, source: SOURCE, item: row });
     return null;
   }
-  const actual = text(row.log_tail);
-  return signal({
+  return admitCi({ opts, title, row });
+}
+
+function admitCi(job) {
+  const actual = text(job.row.log_tail);
+  const built = signal({
     source: SOURCE,
-    source_id: sourceId([title, actual]),
+    source_id: sourceId([job.title, actual]),
     kind: 'bug',
-    title,
+    title: job.title,
+    summary: actual,
     actual,
-    occurred_at: text(row.occurred_at),
+    occurred_at: text(job.row.occurred_at),
+    tier: 'parse',
   });
+  append(queuePath(job.opts.root), built);
+  return built;
 }
 
 main();

@@ -14,6 +14,7 @@ Split: [muscles-and-skeleton.md](muscles-and-skeleton.md). A script's result is 
 | Relative markdown links | `check-links.sh` |
 | Import cycles (code-file graph) | `check-import-cycles.sh` |
 | Complexity hotspots (lines, branches, tests, folders) | `check-complexity.sh` |
+| Coverage before simplify (target line/branch % or colocated exercise) | `check-coverage.sh` |
 | Architecture layers / feature groups | `check-architecture.sh` |
 | Stable dependencies (Ca/Ce/I) | `check-stability.sh` |
 | Dead code and dangling refs | `dead-code_scan.sh`, `dead-code_dangling-refs.sh`, `dead-code_test-only.sh` |

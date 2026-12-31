@@ -8,4 +8,4 @@
 
 | Layer | Cases | AC | Observable | Writer |
 | --- | --- | --- | --- | --- |
-| system | happy | AC-1 | `pir-args.sh` with `phases=pirvwdm` lists deploy and monitor, and a bare run stops at watch | script |
+| system | happy | AC-1 | `chains_args.sh` with `phases=pirvwdm` lists deploy and monitor, and a bare run stops at watch | script |
