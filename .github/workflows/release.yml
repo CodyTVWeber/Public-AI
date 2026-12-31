@@ -1,34 +1,9 @@
 name: release
 
 on:
+  schedule:
+    - cron: "0 12 * * 1-6"
   push:
-    branches:
-      - main
-    paths:
-      - "rules/**"
-      - "skills/**"
-      - "AI-setup/**"
-      - "AGENTS.md"
-      - "shared/**"
-      - "repo/**"
-      - "understand/**"
-      - "CLAUDE.md"
-      - "GEMINI.md"
-      - "PRIVACY.md"
-      - "scripts/**"
-      - ".ai/**"
-      - ".claude/**"
-      - ".func-size"
-      - ".mr-size"
-      - "packages/**"
-      - "!packages/public-ai-sync/package.json"
-      - "!packages/public-ai-python/pyproject.toml"
-      - "!packages/public-ai-cargo/Cargo.toml"
-      - "!packages/public-ai-gem/public-ai-install.gemspec"
-      - "!packages/public-ai-dotnet/PublicAiInstall.csproj"
-      - "!packages/public-ai-dotnet/PublicAiInstall.nuspec"
-      - "!packages/public-ai-maven/pom.xml"
-      - "!packages/public-ai-sync/test/**"
     tags:
       - "v*"
   workflow_dispatch:
@@ -40,7 +15,7 @@ on:
       version:
         description: Version without a v prefix when the run is not a tag
         type: string
-        required: true
+        required: false
 
 permissions:
   contents: write
@@ -52,22 +27,25 @@ concurrency:
 
 jobs:
   bump:
-    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.actor != 'github-actions[bot]' }}
+    if: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.dry_run != true) }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
     outputs:
       version: ${{ steps.bump.outputs.version }}
+      skipped: ${{ steps.bump.outputs.skipped }}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          fetch-tags: true
+          ref: main
       - id: bump
         run: node packages/public-ai-sync/scripts/bump.mjs
 
   version:
     needs: bump
-    if: ${{ always() && !cancelled() && (needs.bump.result == 'success' || needs.bump.result == 'skipped') && (github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v') || (github.ref == 'refs/heads/main' && github.actor != 'github-actions[bot]')) }}
+    if: ${{ always() && !cancelled() && ((needs.bump.result == 'success' && needs.bump.outputs.skipped != 'true') || (needs.bump.result == 'skipped' && (github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')))) }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -91,6 +69,9 @@ jobs:
             version="$BUMP_VERSION"
             ref="v$version"
           else
+            if [ -z "$RELEASE_VERSION" ]; then
+              RELEASE_VERSION="$(node -p "require('./packages/public-ai-sync/package.json').version")"
+            fi
             version="$(node packages/set-release-version.mjs --print)"
             if [ "$EVENT_NAME" = workflow_dispatch ]; then
               ref="$EVENT_SHA"
@@ -322,6 +303,24 @@ jobs:
           RELEASE_DRY_RUN: ${{ needs.version.outputs.dry_run }}
       - if: ${{ steps.gate.outputs.result == 'publish' }}
         run: mvn -B -f packages/public-ai-maven/pom.xml -Pcentral deploy
+
+  github-release:
+    needs: version
+    if: ${{ needs.version.result == 'success' && needs.version.outputs.dry_run != 'true' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+          ref: ${{ needs.version.outputs.ref }}
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
+          RELEASE_VERSION: ${{ needs.version.outputs.version }}
+        run: node packages/public-ai-sync/scripts/release-notes.mjs
 
   summary:
     if: ${{ always() && needs.version.result == 'success' }}

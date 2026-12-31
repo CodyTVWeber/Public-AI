@@ -6,13 +6,17 @@ One workflow, `.github/workflows/release.yml`, publishes every installer registr
 
 | Event | What runs |
 | --- | --- |
-| Push to `main` on pack paths | Bump every installer manifest, tag `v<version>`, publish |
-| Push of a `v*` tag | Publish that version (the tagged commit must match the same path filter as `main`) |
-| `workflow_dispatch` | Pack; upload only when `dry_run` is false |
+| Daily schedule, Monday through Saturday, `0 12 * * 1-6` (12:00 UTC) | When pack paths changed since the last `v*` tag: bump every installer manifest, tag `v<version>`, publish, create a GitHub Release. No pack-path commits: skip with no tag and no release |
+| Push of a `v*` tag | Publish that version and create a GitHub Release when one is missing |
+| `workflow_dispatch` | `dry_run` true (default): pack. `dry_run` false: the daily bump, tag, publish, and GitHub Release path |
 
-Pack paths match the public-ai-sync default trees plus `packages/**`, excluding the version fields bump writes. A `GITHUB_TOKEN` tag push does not start a second run; bump and publish share this workflow.
+Pack paths live in `packages/public-ai-sync/scripts/pack-paths.mjs`: the public-ai-sync default trees plus `packages`, excluding the version fields bump writes and `packages/public-ai-sync/test`. A `GITHUB_TOKEN` tag push does not start a second run; the schedule and `workflow_dispatch` jobs publish in the same workflow after they push the tag.
 
-Auto-bump on `main` stays: installer consumers pick up pack edits without a manual tag. One workflow file (not a reusable caller) so npm trusted publishing matches a single filename. npm documents that `workflow_call` and `workflow_dispatch` validate the **calling** workflow filename, not the file that runs `npm publish`.
+One workflow file (not a reusable caller) so npm trusted publishing matches a single filename. npm documents that `workflow_call` and `workflow_dispatch` validate the **calling** workflow filename, not the file that runs `npm publish`.
+
+## GitHub Release
+
+Each published tag gets a GitHub Release. Notes list merged pull requests since the previous `v*` tag, grouped by conventional prefix (`feat`, `fix`, `refactor`, `docs`, `chore`), plus registry links. `packages/public-ai-sync/scripts/release-notes.mjs` writes those notes and runs `gh release create` with the workflow `GITHUB_TOKEN`.
 
 ## Shared version
 
@@ -30,7 +34,7 @@ git tag v<major>.<minor>.<patch>
 git push origin v<major>.<minor>.<patch>
 ```
 
-`workflow_dispatch` `version` is major.minor.patch without a `v`, and must match committed non-placeholder manifests.
+`workflow_dispatch` `version` is major.minor.patch without a `v`. When set, it must match committed non-placeholder manifests. When empty, the committed npm version is used.
 
 ## GitHub environments
 
@@ -186,4 +190,4 @@ go install github.com/CodyTVWeber/Public-AI/packages/public-ai-go@v<major>.<mino
 
 ## Dry run
 
-Actions → release → Run workflow. `dry_run` true (default). `version` is major.minor.patch without a `v`. Jobs pack and skip upload.
+Actions → release → Run workflow. `dry_run` true (default). `version` is major.minor.patch without a `v`, or empty to use the committed npm version. Jobs pack and skip upload. Set `dry_run` false to run the daily bump, tag, publish, and GitHub Release path.
