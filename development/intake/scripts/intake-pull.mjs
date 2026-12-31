@@ -2,7 +2,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { fingerprintOf } from './lib/signal.mjs';
+import { append, fingerprintOf, queuePath } from '../signal.mjs';
 import { intakeRoot, writeUnparsed } from './lib/unparsed.mjs';
 
 const HELP = 'Usage: intake-pull.mjs --source NAME [--root DIR] -- <command>...';
@@ -30,9 +30,14 @@ function runPull(opts) {
     if (hadSpool) clearSpool(opts);
     return;
   }
-  for (const row of fresh) process.stdout.write(`${JSON.stringify(row)}\n`);
+  for (const row of fresh) emitFresh(opts, row);
   writeCursor(opts, advancedCursor(cursor, fresh));
   clearSpool(opts);
+}
+
+function emitFresh(opts, row) {
+  append(queuePath(opts.root), row);
+  process.stdout.write(`${JSON.stringify(row)}\n`);
 }
 
 function drainSpool(opts) {
@@ -163,7 +168,8 @@ function rowFingerprint(row) {
 
 function timestampOf(row) {
   if (typeof row.occurred_at === TYPE_STRING && row.occurred_at !== '') return row.occurred_at;
-  return '';
+  const nested = row.payload && row.payload.occurred_at;
+  return typeof nested === TYPE_STRING ? nested : '';
 }
 
 function stringList(value) {
