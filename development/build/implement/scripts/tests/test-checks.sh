@@ -205,7 +205,7 @@ sed '/No behavior change/d' "$tmp/nobehave.md" >"$tmp/nobehave2.md"
 run "$here/proof-check.sh" "$tmp/nobehave2.md" "$tmp/empty-kinds.json"
 check pc-empty-kinds-line "1" "$code"
 
-printf '## What changed\n\nEdge handler.\n\n## Risk\n\n`low`: edge. Merge policy: balanced.\n\n## Review guide\n\n- **Start here:** `supabase/functions/hi/index.ts`\n- **Look hard:** handler\n- **Not in this change:** UI\n\n## Build\n\n- Command: `npm test`\n- CI: https://ci.example.test/run/1\n- Result: green\n\n## Proof\n\n| Claim | Kind | Evidence |\n| --- | --- | --- |\n| edge call | script | `docs/plans/x/verify.sh` |\n\n## Try it\n\n1. Run the script\n' >"$tmp/edge.md"
+printf '## What changed\n\nEdge handler.\n\n## Risk\n\n`low`: edge. Merge policy: balanced.\n\n## Review guide\n\n- **Start here:** `edge-functions/hi/index.ts`\n- **Look hard:** handler\n- **Not in this change:** UI\n\n## Build\n\n- Command: `npm test`\n- CI: https://ci.example.test/run/1\n- Result: green\n\n## Proof\n\n| Claim | Kind | Evidence |\n| --- | --- | --- |\n| edge call | script | `docs/plans/x/verify.sh` |\n\n## Try it\n\n1. Run the script\n' >"$tmp/edge.md"
 echo '{"edge_changed":true,"kinds":["script"]}' >"$tmp/edge.json"
 run "$here/proof-check.sh" "$tmp/edge.md" "$tmp/edge.json"
 check pc-edge-sh "0" "$code"

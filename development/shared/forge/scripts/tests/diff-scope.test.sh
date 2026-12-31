@@ -67,7 +67,7 @@ check "no args exit" 2 "$rc"
 run "$ds" --help
 check "help exit" 0 "$rc"
 
-scenario edge supabase/functions/hello/index.ts
+scenario edge edge-functions/hello/index.ts
 check "edge path" '[false,false,false,false,true,false]' "$(flags)"
 
 scenario serverapp server/app.ts

@@ -1,0 +1,31 @@
+# Stack paths (consumer config)
+
+Public-AI detectors stay vendor-neutral. A consumer that uses product-specific directories lists them in `.ai/stack-paths.json`. Absent file → pack defaults only.
+
+## File
+
+Path: `.ai/stack-paths.json` (repo root of the consumer).
+
+```json
+{
+  "migrationDirs": ["db/migrations", "db/migrate", "prisma/migrations"],
+  "edgeGlobs": ["edge-functions/*", "*/edge-functions/*"],
+  "migrationHistoryTable": "schema_migrations",
+  "supportPathGlobs": [".github/*", ".gitlab/*"],
+  "ciFiles": [["gitlab", ".gitlab-ci.yml"]]
+}
+```
+
+| Key | Used by | Default |
+| --- | --- | --- |
+| `migrationDirs` | `shared/check-db-outcome` | `db/migrations`, `db/migrate`, `prisma/migrations` |
+| `edgeGlobs` | forge `diff-scope` edge platter | `edge-functions/*`, `*/edge-functions/*` |
+| `migrationHistoryTable` | verify-change database proof wording | `schema_migrations` |
+| `supportPathGlobs` | MR size / risk path class “support” | `.github/*`, `.gitlab/*` |
+| `ciFiles` | setup-repo CI detection | GitLab CI yml only |
+
+Replace or extend arrays to match the consumer tree. Do not put product names into Public-AI pack files; keep them in this consumer config (or in adapters).
+
+## Loader
+
+`shared/stack-paths.mjs` (`loadStackPaths(root)`).

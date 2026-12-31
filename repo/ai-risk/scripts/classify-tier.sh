@@ -16,9 +16,9 @@ Prints JSON: {"tier","reasons":[{"path","tier","why"}],"policy":{...},"approver"
 Unmatched paths are medium. No paths: tier low, reasons [].
 Order of evaluation, first match wins per path:
   1 high   agent rules and control: AGENTS.md CLAUDE.md GEMINI.md, .claude/ .cursor/, skills/,
-           SKILL.md, rules/, docs/rules/, CODEOWNERS, .github/ .gitlab/ .circleci/ .buildkite/
+           SKILL.md, rules/, docs/rules/, CODEOWNERS, .github/ .gitlab/
            CI files (.gitlab-ci.yml, Jenkinsfile, azure-pipelines.yml), git hooks (.githooks/
-           .husky/ lefthook, .pre-commit-config.yaml)
+           .husky/ lefthook, .pre-commit-config.yaml); extra support CI dirs via .ai/stack-paths.json
   2 low    tests: test/ tests/ __tests__/ spec/ e2e/ fixtures/ dirs; *.test.* *.spec.*
            *_test.* test_* *Test.* *Tests.* files
   3 high   migrations/ migrate/ alembic/ prisma/, *.sql under db/ or database/; auth, authn,
@@ -65,7 +65,7 @@ classify() {
 
 tier_control() {
   case "/$1" in
-    */agents.md|*/claude.md|*/gemini.md|*/.claude/*|*/.cursor/*|*/.cursorrules|*/skills/*|*/skill.md|*/rules/*|*/codeowners|*/.github/*|*/.gitlab/*|*/.circleci/*|*/.buildkite/*|*/.gitlab-ci.yml|*/jenkinsfile|*/azure-pipelines.yml|*/.githooks/*|*/.husky/*|*/lefthook.yml|*/.pre-commit-config.yaml|*/.git/hooks/*)
+    */agents.md|*/claude.md|*/gemini.md|*/.claude/*|*/.cursor/*|*/.cursorrules|*/skills/*|*/skill.md|*/rules/*|*/codeowners|*/.github/*|*/.gitlab/*|*/.gitlab-ci.yml|*/jenkinsfile|*/azure-pipelines.yml|*/.githooks/*|*/.husky/*|*/lefthook.yml|*/.pre-commit-config.yaml|*/.git/hooks/*)
       echo "high|agent rules, CI, or git hooks: governs how work is built, checked or run" ;;
     *) return 1 ;;
   esac

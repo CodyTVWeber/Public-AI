@@ -9,8 +9,9 @@ Public-AI stays product-agnostic. Hosting, data stores, payments, messaging, ana
 | Generic stage names and JSON contracts | Vendor SDKs, API hosts, and CLI waits |
 | `DEPLOY_TOKEN`, `HEALTH_TOKEN`, similar generic secrets | Vendor-prefixed env names mapped at the call site |
 | Forge-neutral PR/MR wording where possible | Product-specific project refs, site names, org URLs |
+| Default stack paths (`db/migrations`, `edge-functions`) | Product dirs listed in `.ai/stack-paths.json` |
 
-Related: [agent-neutral-names](agent-neutral-names.md) (name assets for the job, not an agent vendor).
+Related: [agent-neutral-names](agent-neutral-names.md), [stack-paths](stack-paths.md).
 
 ## Check
 
@@ -24,18 +25,18 @@ Related: [agent-neutral-names](agent-neutral-names.md) (name assets for the job,
 | `vendor-sdk` | Vendor SDK or package imports |
 | `project-id` | Consumer product or repo identifiers |
 
-The patterns file is the only place vendor names may appear; the scan excludes it.
+The patterns file is the only place vendor names may appear; the scan excludes it. Historical plan docs under `docs/plans/` are skipped (`skipPath`).
 
 ## Allowlist
 
-Keep it small. Prefer rewriting to a generic term.
+Keep it small. Prefer rewriting to a generic term or moving product paths into `.ai/stack-paths.json`.
 
 | Mechanism | Shape |
 | --- | --- |
 | Config `allow` entry | `path` regex, optional `rules`, required `reason` |
 | Inline marker | `vendor-allow: <rule-id> — <reason>` on the same line |
 
-Supported forges for pack helpers: GitHub (Actions) and GitLab (PR/MR). Those names are allowlisted pack-wide. Unsupported CI products stay denied except where classifiers must recognize their config paths.
+Supported forges for pack helpers: GitHub (Actions) and GitLab (PR/MR). Those names are allowlisted pack-wide.
 
 ## Enforcement
 

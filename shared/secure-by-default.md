@@ -26,24 +26,24 @@ Missing any of the three → keep the secure default. Applies to resources and p
 
 | Stack / surface | Secure default | Opt-in shape |
 | --- | --- | --- |
-| Edge / serverless (e.g. Supabase) | `verify_jwt = true` | `verify_jwt = false` only under the opt-in above; service-to-service opaque secrets follow the section below |
+| Edge / serverless handler | Platform JWT (or equivalent) gate on | Gate off only under the opt-in above; service-to-service opaque secrets follow the section below |
 | Relational DB | Table private; RLS (or equivalent) deny-by-default | `anon` / public role only under the opt-in above |
 | HTTP API | Route requires auth | Unauthenticated route only under the opt-in above |
 | Object storage | Bucket / container private | Public-read or anonymous write only under the opt-in above |
 
-Other stacks use the same default and three-part opt-in; flag names differ.
+Other stacks use the same default and three-part opt-in; flag names differ. Consumers record product-specific flag names in `.ai/stack-paths.json` docs or adapters, not in this pack rule.
 
 ## Service-to-service Edge Functions
 
-Service-to-service callers (`pg_cron`, `pg_net`, edge-to-edge) that send an opaque `sb_secret_…` key on the `apikey` header keep `verify_jwt = false`. The gateway rejects non-JWT `sb_secret_…` tokens when that gate is on. Opaque secret keys are the credential for this path; JWT-shaped `service_role` keys are not.
+Service-to-service callers (`pg_cron`, `pg_net`, edge-to-edge) that send an opaque non-JWT secret on the platform API key header keep the platform JWT gate off (`verify_jwt = false` or the stack's equivalent). Gateways that reject non-JWT tokens when that gate is on require this shape. Opaque secret keys are the credential for this path; JWT-shaped service-role keys are not.
 
-Supabase schedule-functions guidance (canonical: https://supabase.com/docs/guides/functions/schedule-functions):
+Platform schedule/docs commonly state (paraphrase; stacks differ):
 
-> The function receives the secret key on the apikey header. To accept it, disable verify_jwt and use auth: 'secret'.
+> The function receives the secret key on the API key header. To accept it, disable the platform JWT gate and validate the secret in the handler (for example `auth: 'secret'`).
 
 Compensating control (opt-in item 3): the function handler itself MUST validate the secret / service-role key (or equivalent auth, such as `auth: 'secret'`) before doing any work.
 
-Functions called only by signed-in users MUST keep `verify_jwt = true`.
+Functions called only by signed-in users MUST keep the platform JWT gate on (`verify_jwt = true` or equivalent).
 
 ## Open
 

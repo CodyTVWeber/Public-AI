@@ -7,7 +7,7 @@ A migration is proved by a script a reviewer re-runs on a local database. A unit
 | Line | Means |
 | --- | --- |
 | BEFORE | Object state on the local database |
-| APPLIED | Migration files absent from `supabase_migrations.schema_migrations`, in filename order |
+| APPLIED | Migration files absent from the consumer migration history table (`.ai/stack-paths.json` `migrationHistoryTable`, default `schema_migrations`), in filename order |
 | AFTER | Same object after those files, inside the open transaction |
 | ROLLED_BACK | `yes`. The local database is unchanged |
 

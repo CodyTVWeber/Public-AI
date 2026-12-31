@@ -21,7 +21,7 @@ Output: transcript + action table.
 3. **Cross-check** quiet or uncertain speech with supported audio/video review. Ambiguity left → **flag**. No invented replay. No guess → task.
 4. **Dedupe** against the **actual** task list before filing: `scripts/dedupe-tasks.mjs NEW.json EXISTING.json` → `{new, duplicates}` (exact match after `normalizeText` `WORDS`, [Fingerprint](../../docs/glossary.md#fingerprint)). Link existing item per duplicate. Judge near-matches yourself.
 5. **File** in the task list the user names, on the owner's behalf. Filer ≠ assignee is fine.
-6. **Factory signal** only for a codebase or AI-setup change request: `development/intake/scripts/emit-change-request.mjs` with a scrubbed generic title. Personal actions stay in the task list. Contract: [Personal sources](../../development/intake/references/sub-intake.md#personal-sources).
+6. **Factory signal** only for a codebase or AI-setup change request: `development/intake/change-request.mjs` with a scrubbed generic title. Personal actions stay in the task list. Contract: [Personal sources](../../development/intake/references/sub-intake.md#personal-sources).
 
 ## Never
 

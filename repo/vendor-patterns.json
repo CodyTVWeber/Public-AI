@@ -21,7 +21,7 @@
     ".env",
     ".example"
   ],
-  "skipPath": "(^|/)(\\.git|node_modules|\\.public-ai|dist|coverage|build)(/|$)",
+  "skipPath": "(^|/)(\\.git|node_modules|\\.public-ai|dist|coverage|build)(/|$)|(^|/)docs/plans(/|$)",
   "inlineMarker": "vendor-allow:\\s*([a-z0-9-]+)\\s+[—\\-]{1,2}\\s+(\\S.+)$",
   "rules": [
     {
@@ -142,65 +142,6 @@
       "path": ".*",
       "rules": ["vendor-name-ci-gitlab"],
       "reason": "PR/MR forge adapters detect GitHub and GitLab remotes; unsupported CI SaaS stays denied"
-    },
-    {
-      "id": "baas-migration-detector",
-      "path": "^shared/check-db-outcome\\.mjs$",
-      "rules": ["vendor-name-baas"],
-      "reason": "Detector must list common consumer migration directory names including a BaaS layout"
-    },
-    {
-      "id": "baas-migration-docs",
-      "path": "^shared/db-outcome-tests\\.md$",
-      "rules": ["vendor-name-baas"],
-      "reason": "Documents the same migration directory shapes the detector enforces"
-    },
-    {
-      "id": "baas-migration-tests",
-      "path": "^shared/tests/check-db-outcome\\.test\\.mjs$",
-      "rules": ["vendor-name-baas"],
-      "reason": "Fixtures exercise the BaaS migration path shape the detector accepts"
-    },
-    {
-      "id": "baas-edge-scope",
-      "path": "^development/shared/forge/scripts/(diff-scope\\.sh|tests/diff-scope\\.test\\.sh)$",
-      "rules": ["vendor-name-baas"],
-      "reason": "Edge platter path hints include a common BaaS functions directory layout"
-    },
-    {
-      "id": "baas-edge-fixture",
-      "path": "^development/build/implement/scripts/tests/test-checks\\.sh$",
-      "rules": ["vendor-name-baas"],
-      "reason": "Proof-check fixture uses a sample edge function path under a BaaS layout"
-    },
-    {
-      "id": "baas-secure-default-cite",
-      "path": "^shared/secure-by-default\\.md$",
-      "rules": ["vendor-name-baas", "vendor-api-host"],
-      "reason": "Current ACs lock an exact BaaS schedule-functions cite; stack-agnostic rewrite is a follow-up"
-    },
-    {
-      "id": "baas-secure-default-tests",
-      "path": "^shared/tests/secure-by-default\\.test\\.mjs$",
-      "rules": ["vendor-name-baas", "vendor-api-host"],
-      "reason": "Tests assert the locked BaaS cite and canonical URL until ACs change"
-    },
-    {
-      "id": "baas-verify-db-doc",
-      "path": "^development/build/verify-change/references/database\\.md$",
-      "rules": ["vendor-name-baas"],
-      "reason": "Names a common schema_migrations table used by that BaaS migrator"
-    },
-    {
-      "id": "plans-record-past-stacks",
-      "path": "^docs/plans/",
-      "reason": "Plan docs record past decisions, fixtures, and consumer examples; Current rules and code are the vendor-neutral floor"
-    },
-    {
-      "id": "ci-path-classifiers",
-      "path": "^(development/review/review/scripts/stages\\.sh|repo/ai-risk/scripts/classify-tier\\.sh|repo/setup-repo/assets/scripts/check-mr-size\\.sh|repo/setup-repo/scripts/lib/setuplib/detect_agent_files\\.mjs|repo/setup-repo/scripts/lib/setuplib/detect_recommend\\.mjs|shared/small-mrs\\.md)$",
-      "rules": ["vendor-name-ci-saas"],
-      "reason": "Size, risk, and setup classifiers must recognize common CI config paths including products the pack does not ship"
     }
   ]
 }

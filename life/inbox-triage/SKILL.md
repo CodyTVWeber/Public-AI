@@ -74,7 +74,7 @@ Tell the user to unflag or send manually when the connector cannot (drafts with 
 
 ## 8. Factory signal
 
-Keep the page local. When an open item asks for a codebase or AI-setup change (example: "this skill should do X"), run `development/intake/scripts/emit-change-request.mjs` with a generic title and facts only. `no` / no emit → stay here. `needs_ai` → decide, then re-run with `--ai` and `--why-no-script`. Never put private content on the queue. Contract: [Personal sources](../../development/intake/references/sub-intake.md#personal-sources).
+Keep the page local. When an open item asks for a codebase or AI-setup change (example: "this skill should do X"), run `development/intake/change-request.mjs` with a generic title and facts only. `no` / no emit → stay here. `needs_ai` → decide, then re-run with `--ai` and `--why-no-script`. Never put private content on the queue. Contract: [Personal sources](../../development/intake/references/sub-intake.md#personal-sources).
 
 ## Delegation
 

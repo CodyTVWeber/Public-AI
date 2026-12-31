@@ -18,7 +18,7 @@ import { spawnSync } from "node:child_process";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const SHELL = join(ROOT, "shared", "check-db-outcome.sh");
 const MJS = join(ROOT, "shared", "check-db-outcome.mjs");
-const MIGRATION_PATH = "supabase/migrations/20261115120000_fetch_reviews_invoker_timeout.sql";
+const MIGRATION_PATH = "db/migrations/20261115120000_fetch_reviews_invoker_timeout.sql";
 const BARE_MIGRATION = "20261115120000_fetch_reviews_invoker_timeout.sql";
 const PRISMA_PATH = "prisma/migrations/20240101120000_init/migration.sql";
 
@@ -39,6 +39,7 @@ function seedTooling(repo) {
   copyFileSync(SHELL, join(repo, "scripts", "lint", "check-db-outcome.sh"));
   copyFileSync(MJS, join(repo, "scripts", "lint", "check-db-outcome.mjs"));
   copyFileSync(join(ROOT, "shared", "git-root.mjs"), join(repo, "scripts", "lint", "git-root.mjs"));
+  copyFileSync(join(ROOT, "shared", "stack-paths.mjs"), join(repo, "scripts", "lint", "stack-paths.mjs"));
   chmodSync(join(repo, "scripts", "lint", "check-db-outcome.sh"), 0o755);
 }
 
@@ -54,7 +55,7 @@ function commitAll(repo, message) {
   spawnSync("git", ["commit", "-q", "-m", message], { cwd: repo });
 }
 
-test("quoted supabase migration path fails", () => {
+test("quoted db migration path fails", () => {
   const repo = tempDir();
   try {
     gitInit(repo);
@@ -104,6 +105,30 @@ test("quoted bare migration filename fails", () => {
   }
 });
 
+test("stack-paths migrationDirs extends detection", () => {
+  const repo = tempDir();
+  try {
+    gitInit(repo);
+    seedTooling(repo);
+    mkdirSync(join(repo, ".ai"), { recursive: true });
+    writeFileSync(
+      join(repo, ".ai", "stack-paths.json"),
+      JSON.stringify({ migrationDirs: ["db/migrations", "vendor-app/migrations"] }),
+    );
+    writeFileSync(join(repo, "seed.txt"), "x\n");
+    commitAll(repo, "seed");
+    writeFileSync(
+      join(repo, "custom.test.mjs"),
+      "const p = 'vendor-app/migrations/20260101120000_init.sql';\n",
+    );
+    const result = runCheck(repo);
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /quotes migration file/);
+  } finally {
+    rmSync(repo, { recursive: true, force: true });
+  }
+});
+
 test("quoted prisma migration path fails", () => {
   const repo = tempDir();
   try {
@@ -129,7 +154,7 @@ test("join without filename literal passes", () => {
     commitAll(repo, "seed");
     writeFileSync(
       join(repo, "join.test.mjs"),
-      "import { join } from 'node:path';\nconst root = '/app';\nconst name = process.env.NAME;\nexport const p = join(root, 'supabase/migrations', name);\n",
+      "import { join } from 'node:path';\nconst root = '/app';\nconst name = process.env.NAME;\nexport const p = join(root, 'db/migrations', name);\n",
     );
     const result = runCheck(repo);
     assert.equal(result.status, 0);
@@ -145,7 +170,7 @@ test("glob pattern passes", () => {
     seedTooling(repo);
     writeFileSync(join(repo, "seed.txt"), "x\n");
     commitAll(repo, "seed");
-    writeFileSync(join(repo, "glob.test.mjs"), "const g = 'supabase/migrations/*.sql';\n");
+    writeFileSync(join(repo, "glob.test.mjs"), "const g = 'db/migrations/*.sql';\n");
     const result = runCheck(repo);
     assert.equal(result.status, 0);
   } finally {
