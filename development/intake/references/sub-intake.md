@@ -46,6 +46,17 @@ AI output enters only as a standard signal object. `scripts/check-signal.mjs` st
 - Queue: `.ai/intake/signals.jsonl` is the one intake output. `append` validates, dedupes by fingerprint, and updates the existing line instead of duplicating. `request` reads this queue.
 - Unparsed: a sub-intake that cannot map a raw item, or any lane that cannot parse a non-empty line, writes it to `.ai/intake/unparsed/<source>.jsonl`. An AI fallback maps each unparsed item into a signal with `tier: ai`, then `check-signal` admits or rejects it.
 
+## Personal sources
+
+`life/` skills and `writing/process-recording` stay local. Emit a signal only when an item asks for a codebase or AI-setup change.
+
+1. `change-request.mjs` `isChangeRequest(text)` — deterministic `yes` / `no` / `unknown`
+2. `yes` → `scripts/emit-change-request.mjs` or `emitChangeRequest` → `.ai/intake/signals.jsonl` (`tier` `parse`)
+3. `no` → keep the personal flow; never append
+4. `unknown` → AI decides; on yes, emit with `tier` `ai` and `payload.why_no_script`
+
+Private content never enters the public repo. Generic titles and facts only.
+
 ## Output choice
 
 `request` reads `.ai/intake/signals.jsonl`. It does not read `docs/intake/<date>-<source>-<slug>.md`. Intake therefore ends at the queue.

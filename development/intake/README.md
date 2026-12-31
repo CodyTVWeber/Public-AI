@@ -9,4 +9,4 @@ Ends at `.ai/intake/signals.jsonl`. Ranking and the tracker request live in [`re
 | [intake-bugs](intake-bugs/SKILL.md) | Admit a bug form as a signal |
 | [intake-ci](intake-ci/SKILL.md) | Admit a failed check as a signal |
 
-Tiers and transport: [Deterministic first](references/sub-intake.md#deterministic-first) · [Transport](references/sub-intake.md#transport) · `signal.mjs` · `scripts/intake-push.mjs` · `scripts/intake-pull.mjs` · `scripts/check-signal.mjs`
+Tiers and transport: [Deterministic first](references/sub-intake.md#deterministic-first) · [Transport](references/sub-intake.md#transport) · [Personal sources](references/sub-intake.md#personal-sources) · `signal.mjs` · `change-request.mjs` · `scripts/intake-push.mjs` · `scripts/intake-pull.mjs` · `scripts/check-signal.mjs` · `scripts/emit-change-request.mjs`
