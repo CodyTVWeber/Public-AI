@@ -4,13 +4,14 @@ import { append, queuePath, readQueue } from '../signal.mjs';
 import { writeUnparsed } from '../scripts/lib/unparsed.mjs';
 import { runAdapter } from './factory_adapters.mjs';
 import { jsonLines } from './factory_files.mjs';
+import { bindAdapter } from './factory_resolve.mjs';
 
 export function runCheck(job) {
   const repo = withSince(job.repo, job.since);
   if (job.item.check === 'feeds') return runFeeds(repo);
-  const command = job.adapters[job.item.check];
-  if (!command) return { ok: false, rows: [], note: 'no-adapter' };
-  const pulled = runAdapter({ name: job.item.check, command, repo });
+  const bound = bindAdapter(job.adapters[job.item.check], repo);
+  if (!bound) return { ok: false, rows: [], note: 'no-adapter' };
+  const pulled = runAdapter({ name: job.item.check, command: bound.command, repo: bound.repo });
   if (!pulled.ok) return { ok: false, rows: [], note: 'adapter-failed' };
   if (job.item.check === 'tracker') return admitRows(repo.root, pulled.stdout);
   return detect({ ...job, repo, feed: pulled.stdout });
