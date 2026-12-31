@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, normalize, relative, resolve, sep } from "node:path";
 import { importSpecifiers } from "./check-import-cycles_parse.mjs";
 
+const DEFAULT_EXTENSIONS = [".mjs", ".js", ".cjs", ".jsx", ".ts", ".tsx"];
 const WHITE = 0;
 const GRAY = 1;
 const BLACK = 2;
@@ -47,11 +48,25 @@ export function matchGlob(path, pattern) {
   return false;
 }
 
+export function resolveRelative(ctx) {
+  if (!ctx.spec.startsWith("./") && !ctx.spec.startsWith("../")) return "";
+  const base = resolve(dirname(join(ctx.repoRoot, ctx.fromRel)), ctx.spec);
+  const hit = tryResolve({
+    repoRoot: ctx.repoRoot,
+    base,
+    fileSet: ctx.fileSet,
+    extensions: extensionList(ctx),
+  });
+  if (hit) return hit;
+  if (ctx.warnings) ctx.warnings.push(`unresolved: ${ctx.fromRel} -> ${ctx.spec}`);
+  return "";
+}
+
 function edgeTargets(ctx) {
   const specs = importSpecifiers(readFileSync(join(ctx.repoRoot, ctx.rel), "utf8"));
   const targets = [];
   for (const spec of specs) {
-    const resolved = resolveSpecifier({ ...ctx, fromRel: ctx.rel, spec });
+    const resolved = resolveRelative({ ...ctx, fromRel: ctx.rel, spec });
     if (resolved) targets.push(resolved);
   }
   return unique(targets);
@@ -76,13 +91,10 @@ function walkDir(ctx) {
   }
 }
 
-function resolveSpecifier(ctx) {
-  if (!ctx.spec.startsWith("./") && !ctx.spec.startsWith("../")) return "";
-  const base = resolve(dirname(join(ctx.repoRoot, ctx.fromRel)), ctx.spec);
-  const hit = tryResolve({ repoRoot: ctx.repoRoot, base, fileSet: ctx.fileSet, extensions: ctx.extensions });
-  if (hit) return hit;
-  ctx.warnings.push(`unresolved: ${ctx.fromRel} -> ${ctx.spec}`);
-  return "";
+function extensionList(ctx) {
+  if (ctx.extensions && ctx.extensions.length) return ctx.extensions;
+  if (ctx.extTries && ctx.extTries.length) return ctx.extTries.filter((ext) => ext !== "");
+  return DEFAULT_EXTENSIONS;
 }
 
 function tryResolve(ctx) {

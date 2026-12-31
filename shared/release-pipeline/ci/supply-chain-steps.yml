@@ -1,0 +1,3 @@
+steps:
+  - run: bash .public-ai/shared/release-pipeline/release-pipeline.sh release-age --lockfile package-lock.json
+  - run: bash .public-ai/shared/release-pipeline/release-pipeline.sh npm-audit --level high
