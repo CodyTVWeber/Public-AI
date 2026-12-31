@@ -157,11 +157,8 @@ withcli launch "$tmp/pir-odd" "$tmp/odd.md" claude-haiku >/dev/null 2>&1
 eq "prompt passed verbatim as one argument" "$(grep -c -- 'a & b "quoted" \$HOME' "$FAKE_LOG")" 1
 
 : >"$FAKE_LOG"
-withcli launch "$tmp/pir-wt" "$tmp/prompt.md" grok-low wt-name wt-ref >/dev/null 2>&1
-eq "worktree flags passed" "$(grep -c -- '--worktree=wt-name --worktree-ref=wt-ref' "$FAKE_LOG")" 1
-: >"$FAKE_LOG"
-withcli launch "$tmp/pir-nowt" "$tmp/prompt.md" grok-low >/dev/null 2>&1
-eq "no worktree flags when unset" "$(grep -c -- '--worktree' "$FAKE_LOG")" 0
+withcli launch "$tmp/pir-launch" "$tmp/prompt.md" grok-low >/dev/null 2>&1
+eq "launch has no worktree flags" "$(grep -c -- '--worktree' "$FAKE_LOG")" 0
 : >"$FAKE_LOG"
 PIR_EXTRA_ARGS="--reasoning-effort high" withcli launch "$tmp/pir-extra" "$tmp/prompt.md" grok-low >/dev/null 2>&1
 eq "PIR_EXTRA_ARGS replaces effort args" "$(grep -c -- '--reasoning-effort high' "$FAKE_LOG")" 1

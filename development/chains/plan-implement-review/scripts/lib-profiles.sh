@@ -63,7 +63,7 @@ build_command() {
 
 fill_word() {
   local word="$1" key slot value
-  for key in model turns sid file cwd prompt worktree worktree_ref; do
+  for key in model turns sid file cwd prompt; do
     [[ "$word" == *"{$key}"* ]] || continue
     slot="V_$key"
     value="${!slot:-}"

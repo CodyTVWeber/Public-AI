@@ -5,32 +5,32 @@ here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 
 usage() {
   cat <<'USAGE'
-Usage: worktree-merge.sh --into BRANCH --topic T --slices a,b,c [--root DIR] [--mode worktree|clone]
-Run in the main checkout, on BRANCH, with a clean tree. Merges slice branches BRANCH--<slice>
-into BRANCH in the order given, one `git merge --no-ff` each. Clone mode first fetches the slice
-branch from ROOT/<slice> into refs/pir/<T>/<slice>. ROOT defaults to ${TMPDIR:-/tmp}/pir-<T>/wt (clone mode: ${XDG_CACHE_HOME:-$HOME/.cache}/pir-<T>/wt).
-Stops at the first conflict and leaves the merge in progress for the caller to resolve and commit;
-later slices stay in pending. Never rebases, forces or pushes.
+Usage: slice-merge.sh --into BRANCH --topic T --slices a,b,c [--root DIR]
+Run in the main checkout, on BRANCH, with a clean tree. Fetches each slice branch
+BRANCH--<slice> from ROOT/<slice> into refs/pir/<T>/<slice>, then merges that ref
+into BRANCH in the order given, one `git merge --no-ff` each. ROOT defaults to
+${XDG_CACHE_HOME:-$HOME/.cache}/pir-<T>/wt.
+Stops at the first conflict and leaves the merge in progress for the caller to resolve
+and commit; later slices stay in pending. Never rebases, forces or pushes.
 stdout: {merged:[slice], pending:[slice], conflict:null | {slice, files:[path]}}
 Exit: 0 all merged, 1 conflict, 2 usage, 3 precondition (wrong branch, dirty tree, missing slice)
 USAGE
 }
 
-into="" topic="" csv="" root="" mode=worktree
+into="" topic="" csv="" root=""
 merged=()
 
 parse_args() {
   while [ $# -gt 0 ]; do
     case "$1" in
       -h | --help) usage; exit 0 ;;
-      --into | --topic | --slices | --root | --mode) [ $# -ge 2 ] || usage_fail ;;
+      --into | --topic | --slices | --root) [ $# -ge 2 ] || usage_fail ;;
     esac
     case "$1" in
       --into) into=$2; shift 2 ;;
       --topic) topic=$2; shift 2 ;;
       --slices) csv=$2; shift 2 ;;
       --root) root=$2; shift 2 ;;
-      --mode) mode=$2; shift 2 ;;
       *) usage_fail ;;
     esac
   done
@@ -39,26 +39,20 @@ parse_args() {
 
 preflight() {
   check_topic "$topic"
-  check_mode "$mode"
   load_slices "$csv"
   need_tools
   require_main_checkout
   [ "$(git branch --show-current)" = "$into" ] || die 3 "not on branch: $into"
   require_clean
-  [ -n "$root" ] || root=$(default_root "$topic" "$mode")
+  [ -n "$root" ] || root=$(default_root "$topic")
   root=$(abs_path "$root")
 }
 
 resolve_ref() {
   local name=$1 branch ref
   branch=$(slice_branch "$into" "$name")
-  if [ "$mode" = clone ]; then
-    ref=$(slice_ref "$topic" "$name")
-    git fetch -q "$root/$name" "+refs/heads/$branch:$ref" || die 3 "fetch failed for slice: $name"
-  else
-    ref=refs/heads/$branch
-    git show-ref --verify --quiet "$ref" || die 3 "slice branch not found: $branch"
-  fi
+  ref=$(slice_ref "$topic" "$name")
+  git fetch -q "$root/$name" "+refs/heads/$branch:$ref" || die 3 "fetch failed for slice: $name"
   printf '%s\n' "$ref"
 }
 
