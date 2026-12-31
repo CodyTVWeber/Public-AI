@@ -13,5 +13,6 @@ Ends at `.ai/intake/signals.jsonl`. Ranking and the tracker request live in [`re
 | [intake-deps](intake-deps/SKILL.md) | Admit an outdated package row as a signal |
 | [intake-clean-code](intake-clean-code/SKILL.md) | Admit a clean-code finding as a signal |
 | [intake-repo-issues](intake-repo-issues/SKILL.md) | Admit one issue-window digest signal per watched repo |
+| [factory](factory/README.md) | Hourly runner: check, admit, gate, and spawn one fixer per finding |
 
 Tiers and transport: [Deterministic first](references/sub-intake.md#deterministic-first) · [Transport](references/sub-intake.md#transport) · [Personal sources](references/sub-intake.md#personal-sources) · [Pull adapters](references/pull-adapters.md) · [Thin feeds caller](references/intake-feeds-caller.md) · `exporters/` · `signal.mjs` · `change-request.mjs` · `emit-findings.mjs` · `scripts/intake-push.mjs` · `scripts/intake-webhook.mjs` · `scripts/intake-pull.mjs` · `scripts/intake-run.mjs` · `scripts/check-signal.mjs` · [config.example.json](config.example.json) · [assets/config.consumer.json](assets/config.consumer.json)
