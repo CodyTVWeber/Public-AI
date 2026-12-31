@@ -6,7 +6,7 @@ One parser owns the mapping table: `scripts/lib/parse.mjs`. Thin CLIs (`intake-b
 
 | Field | Required | Meaning |
 | --- | --- | --- |
-| `id` / `fingerprint` | yes | sha256 of `source` + `payload.source_id` + normalized `title`. `id` equals `fingerprint` |
+| `id` / `fingerprint` | yes | `signalFingerprint` ([Fingerprint](../../../docs/glossary.md#fingerprint)): sha256 of `source` + `payload.source_id` + space-normalized `title`. `id` equals `fingerprint` |
 | `source` | yes | Stable non-empty name (`logs`, `bug-form`, `ci`, `email`, …) |
 | `kind` | yes | `bug`, `feature`, `chore`, `security`, `debt` |
 | `title` | yes | One line |
@@ -54,7 +54,7 @@ AI output enters only as a standard signal object. `scripts/check-signal.mjs` st
 `life/` skills and `writing/process-recording` stay local. Emit a signal only when an item asks for a codebase or AI-setup change.
 
 1. `change-request.mjs` `isChangeRequest(text)` — deterministic `yes` / `no` / `unknown`
-2. `yes` → `scripts/emit-change-request.mjs` or `emitChangeRequest` → `.ai/intake/signals.jsonl` (`tier` `parse`)
+2. `yes` → `change-request.mjs` / `emitChangeRequest` → `signal.mjs` `append` → `.ai/intake/signals.jsonl` (`tier` `parse`)
 3. `no` → keep the personal flow; never append
 4. `unknown` → AI decides; on yes, emit with `tier` `ai` and `payload.why_no_script`
 

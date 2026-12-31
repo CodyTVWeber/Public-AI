@@ -71,7 +71,7 @@ function is_code(p) { return p ~ /\.(java|kt|kts|scala|go|py|rb|rs|cs|php|ex|exs
   if (lower ~ /\.(sql|prisma)$/ || lower ~ /(^|\/)(migrations?|db\/migrate|flyway|liquibase|schemas?|entit(y|ies)|models?|repositor(y|ies))(\/|\.)/) hit("data", "schema, model or migration path")
   if (lower ~ /\.(tsx|jsx|vue|svelte|html|css|scss|sass|less|svg|hbs|erb|ftl)$/ || lower ~ /\.stories\.|(^|\/)(components|pages|views|templates|styles)\//) hit("ui", "UI path")
   if (lower ~ /(^|\/)(package(-lock)?\.json|yarn\.lock|pnpm-lock\.yaml|pom\.xml|build\.gradle(\.kts)?|settings\.gradle(\.kts)?|go\.(mod|sum)|requirements[^\/]*\.txt|pipfile(\.lock)?|poetry\.lock|pyproject\.toml|cargo\.(toml|lock)|gemfile(\.lock)?|composer\.(json|lock)|packages\.lock\.json)$/ || lower ~ /\.csproj$/) hit("dependencies", "manifest or lockfile")
-  if (lower ~ /dockerfile|docker-compose|\.tfvars?$|\.tf$|(^|\/)(\.github|\.circleci|helm|k8s|kubernetes|deploy|terraform|ansible)\/|\.gitlab-ci|jenkinsfile|(^|\/)\.env|application[-.a-z]*\.(ya?ml|properties)$|nginx|\.conf$/) hit("infra", "build, deploy or runtime config path")
+  if (lower ~ /dockerfile|docker-compose|\.tfvars?$|\.tf$|(^|\/)(\.github|helm|k8s|kubernetes|deploy|terraform|ansible)\/|\.gitlab-ci|jenkinsfile|(^|\/)\.env|application[-.a-z]*\.(ya?ml|properties)$|nginx|\.conf$/) hit("infra", "build, deploy or runtime config path")
   next
 }
 /^\+\+\+ / { next }

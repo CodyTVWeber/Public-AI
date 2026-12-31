@@ -89,7 +89,7 @@ bucket_of() {
   case "/$path/" in
     /scripts/*|/script/*|*/scripts/*|*/script/*) printf support; return ;;
     /tools/*|/bin/*|/hooks/*|/skills/*|/rules/*|/ci/*) printf support; return ;;
-    */.github/*|*/.gitlab/*|*/.circleci/*) printf support; return ;;
+    */.github/*|*/.gitlab/*) printf support; return ;;
     */.ai/*|*/.claude/*|*/.cursor/*|*/.githooks/*|*/.husky/*) printf support; return ;;
   esac
   printf app

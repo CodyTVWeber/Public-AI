@@ -1,8 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
 import { toplevel } from "./gitdiff.mjs";
+import { ConfigError, loadFileConfig, pathExcluded } from "./settings_file.mjs";
 
-export class ConfigError extends Error {}
+export { ConfigError };
 
 const WARN_A = 40;
 const ERROR_A = 80;
@@ -49,7 +50,12 @@ export function loadOrNull(env) {
 
 export function loadConfig(env, cwd = process.cwd()) {
   const disabled = parseDisabled(env[DISABLE_VARIABLE] || "");
-  return { limits: loadLimits(env, cwd), isDisabled: ruleDisabled(disabled) };
+  const file = loadFileConfig(toplevel(cwd));
+  return {
+    limits: loadLimits(env, cwd),
+    isDisabled: ruleDisabled(disabled),
+    isExcluded: pathExcluded(file.exclude),
+  };
 }
 
 export function skipReason(env) {

@@ -211,6 +211,17 @@ test("offline with no lockfile change skips with one line", async () => {
   assert.equal(result.out.trim(), "release-age: registry unreachable; lockfiles unchanged; skipped");
 });
 
+test("missing lockfile skips with one line", async () => {
+  const cwd = mkdtempSync(join(tmpdir(), "release-age-no-lock-"));
+  const result = await run({
+    cwd,
+    argv: [],
+    fetchImpl: fakeFetch({}),
+  });
+  assert.equal(result.code, 0);
+  assert.equal(result.out.trim(), "release-age: no lockfile present; skipped");
+});
+
 test("config file plus CLI precedence", async () => {
   const cwd = mkdtempSync(join(tmpdir(), "release-age-cfg-"));
   writeFileSync(join(cwd, "lock-from-config.json"), readFileSync(join(FIX, "lock-v3.json")));

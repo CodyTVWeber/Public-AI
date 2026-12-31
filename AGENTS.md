@@ -22,7 +22,7 @@ Read this tree before creating, moving, or writing a file. Detail: [business-cap
 No-risk repo (`.mr-size` `risk: none`, this repo): [commit-and-ship](shared/commit-and-ship.md); merge gate [merge-policy](repo/ai-risk/rules/merge-policy.md#change-risk-gate). Privacy check is the gate and runs strict. Never bypass hooks or force-push.
 
 - Public repo: git history is permanent; deleted files stay recoverable; pushed commits may stay cached or indexed after removal. Privacy checks below run on every commit and push
-- Vendor-neutral: pack text stays free of host/BaaS/payments/messaging/analytics product names, vendor API hosts, vendor-prefixed secrets, vendor SDKs, and consumer project ids. Adapters live in consumer repos. Gate: [vendor-neutral](shared/vendor-neutral.md); `repo/check-vendor-specificity.sh` (patterns only in `repo/vendor-patterns.json`)
+- Vendor-neutral: pack text stays free of host/BaaS/payments/messaging/analytics product names, vendor API hosts, vendor-prefixed secrets, vendor SDKs, and consumer project ids. Adapters live in consumer repos. Gate: [vendor-neutral](shared/vendor-neutral.md); `repo/check-vendor-specificity.sh` (patterns only in `repo/vendor-patterns.json`). Product path layouts belong in consumer `.ai/stack-paths.json` ([stack-paths](shared/stack-paths.md))
 
 ### Privacy backstop
 

@@ -16,7 +16,7 @@ Classify files changed in `git diff <base>...HEAD` by path glob (case-insensitiv
   backend  *.java *.kt *.kts *.scala *.go *.py *.rb *.rs *.cs *.php *.ex *.exs *.swift *.ts *.js *.mjs *.cjs
            (after test/docs/db/ui) plus */src/main/* */server/* */api/* */services/*
 stdout: {docs_only, ui_changed, backend_changed, db_changed, edge_changed, test_only, files[]}
-  edge     supabase/functions/* */supabase/functions/* edge-functions/* */edge-functions/*
+  edge     from .ai/stack-paths.json edgeGlobs (default edge-functions/* */edge-functions/*)
 docs_only/test_only: every changed file is docs/test (false when nothing changed).
 exit: 0 ok, 2 usage, 3 precondition (not a repo, bad base)
 USAGE
@@ -72,10 +72,29 @@ is_ui() {
 }
 
 is_edge() {
-  case "$1" in
-    supabase/functions/* | */supabase/functions/* | edge-functions/* | */edge-functions/*) return 0 ;;
-  esac
+  local glob
+  while IFS= read -r glob; do
+    [ -n "$glob" ] || continue
+    case "$1" in
+      $glob) return 0 ;;
+    esac
+  done < <(edge_globs)
   return 1
+}
+
+edge_globs() {
+  local root mjs
+  root=$(git rev-parse --show-toplevel 2>/dev/null) || root=""
+  mjs="$root/shared/stack-paths.mjs"
+  if [ -n "$root" ] && [ -f "$mjs" ]; then
+    STACK_ROOT="$root" STACK_MJS="$mjs" node --input-type=module -e '
+      import { pathToFileURL } from "node:url";
+      const mod = await import(pathToFileURL(process.env.STACK_MJS).href);
+      const rows = mod.loadStackPaths(process.env.STACK_ROOT).edgeGlobs || [];
+      process.stdout.write(rows.join("\n") + "\n");
+    ' 2>/dev/null && return
+  fi
+  printf '%s\n' "edge-functions/*" "*/edge-functions/*"
 }
 
 is_backend() {

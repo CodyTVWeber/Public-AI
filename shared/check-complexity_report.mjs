@@ -88,11 +88,11 @@ export function scoreFolders(folders, thresholds) {
   });
 }
 
-export function collectChurn(repoRoot, files, commitLimit, gitRun) {
+export function collectChurn(files, commitLimit, gitRun) {
   const map = new Map();
   for (const rel of files) map.set(rel, 0);
   if (!gitRun || commitLimit <= 0) return map;
-  const log = gitRun(repoRoot, ["log", "-n", String(commitLimit), "--name-only", "--pretty=format:"]);
+  const log = gitRun(["log", "-n", String(commitLimit), "--name-only", "--pretty=format:"]);
   if (!log) return map;
   for (const line of log.split("\n")) {
     const rel = line.trim();
