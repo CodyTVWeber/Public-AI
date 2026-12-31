@@ -48,6 +48,7 @@ Pattern: artifact → script → findings → AI judges only gaps ([deterministi
 | DB outcome in tests | `check-db-outcome.sh` | Query after every migration vs file quote |
 | Default-deny SQL tables | `check-default-deny.sh` | CREATE TABLE without row security, or GRANT to anon or public |
 | Import cycles | `check-import-cycles.sh` | Relative JS circular imports |
+| Stable dependencies | `check-stability.sh` | Ca/Ce/I direction; unit cycles; hubs |
 | Backup before medium or high deploy | `check-backup-evidence.sh` | Evidence file covers each declared environment |
 | Dead code, dangling refs, unused deps | `dead-code_scan.sh` | Dynamic loads, live URLs, stale env keys |
 

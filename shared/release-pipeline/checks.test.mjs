@@ -41,3 +41,13 @@ test("cli import-cycles accepts an empty tree", () => {
   });
   assert.equal(ran.status, 0, ran.stderr);
 });
+
+test("cli stability accepts an empty tree", () => {
+  const root = mkdtempSync(join(tmpdir(), "rp-cli-stability-"));
+  writeFileSync(join(root, "release-pipeline.json"), "{}\n");
+  const ran = spawnSync("bash", [cli, "stability", "--root", root, "--unit", "file"], {
+    encoding: "utf8",
+    env: { ...process.env, RELEASE_PIPELINE_ROOT: root },
+  });
+  assert.equal(ran.status, 0, ran.stderr);
+});

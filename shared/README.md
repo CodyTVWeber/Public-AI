@@ -69,11 +69,14 @@ Canonical, repo-independent rules. Copy into any project's `.ai/rules/`, or boot
 | Tool | Role |
 | --- | --- |
 | [check-import-cycles.sh](check-import-cycles.sh) | Relative JS import cycles. Sync ships `shared/`. Consumers: `npx public-ai-sync check-import-cycles` or `release-pipeline import-cycles` |
+| [check-stability.sh](check-stability.sh) | Stable Dependencies Principle (Ca/Ce/I). Consumers: `npx public-ai-sync check-stability` or `release-pipeline stability` |
 
-Flags: `--root` (repeatable), `--include`, `--exclude`, `--config`, `--json`. Config file (default `.ai/import-cycles.json` when present): `roots`, `include`, `exclude` (string arrays). CLI overrides the same keys. Defaults: include `**/*.{mjs,js,cjs}`; exclude `node_modules`, `.git`, `dist`, `build`, `coverage`, `.public-ai`.
+**Import cycles.** Flags: `--root` (repeatable), `--include`, `--exclude`, `--config`, `--json`. Config file (default `.ai/import-cycles.json` when present): `roots`, `include`, `exclude` (string arrays). CLI overrides the same keys. Defaults: include `**/*.{mjs,js,cjs}`; exclude `node_modules`, `.git`, `dist`, `build`, `coverage`, `.public-ai`.
 
 Resolves only `./` and `../` (exact, then `.mjs`/`.js`/`.cjs`, then `index.*`). Bare and package specifiers ignored. Unresolved relative paths warn. Exit: 0 none, 1 cycles, 2 usage.
 
 Scanner limits: not a full parser; skips line and block comments and string or template interiors where feasible; misses concatenated paths, non-literal `import()`, and `import.meta.resolve`.
 
 This pack's self-check config: [import-cycles.json](import-cycles.json) (scoped roots; excludes fixtures). A cycle under `life/morning-brief/` stays outside that scope.
+
+**Stability.** Count afferent (Ca) and efferent (Ce) unit deps; `I = Ce/(Ca+Ce)` (0 stable, 1 unstable). Dependencies should point toward lower I; stable units must not depend on less-stable ones. Units: `file`, `folder` (`--depth`, default 2), or `group` (from `.ai/architecture.json` `groups[].paths` when present). Layering for feature-groups: `check-architecture` when installed. Optional `--links` adds relative Markdown edges. Config: [stability.json](stability.json) / `.ai/stability.json` (`unit`, `depth`, `margin`, `hub_ca`, `hub_ce`, `include`, `exclude`, `roots`). Exit: 0 ok/warnings, 1 unit cycles (always) or violations with `--strict`, 2 usage. Abstractness (A) is out of scope; a future extension may add it.
