@@ -69,6 +69,7 @@ Canonical, repo-independent rules. Copy into any project's `.ai/rules/`, or boot
 | Tool | Role |
 | --- | --- |
 | [check-import-cycles.sh](check-import-cycles.sh) | Relative JS import cycles. Sync ships `shared/`. Consumers: `npx public-ai-sync check-import-cycles` or `release-pipeline import-cycles` |
+| [check-architecture.sh](check-architecture.sh) | Layered feature-group graph (imports + markdown links). Consumers: `npx public-ai-sync check-architecture` or `release-pipeline architecture` |
 | [check-stability.sh](check-stability.sh) | Stable Dependencies Principle (Ca/Ce/I). Consumers: `npx public-ai-sync check-stability` or `release-pipeline stability` |
 
 **Import cycles.** Flags: `--root` (repeatable), `--include`, `--exclude`, `--config`, `--json`. Config file (default `.ai/import-cycles.json` when present): `roots`, `include`, `exclude` (string arrays). CLI overrides the same keys. Defaults: include `**/*.{mjs,js,cjs}`; exclude `node_modules`, `.git`, `dist`, `build`, `coverage`, `.public-ai`.
@@ -79,4 +80,10 @@ Scanner limits: not a full parser; skips line and block comments and string or t
 
 This pack's self-check config: [import-cycles.json](import-cycles.json) (scoped roots; excludes fixtures). A cycle under `life/morning-brief/` stays outside that scope.
 
-**Stability.** Count afferent (Ca) and efferent (Ce) unit deps; `I = Ce/(Ca+Ce)` (0 stable, 1 unstable). Dependencies should point toward lower I; stable units must not depend on less-stable ones. Units: `file`, `folder` (`--depth`, default 2), or `group` (from `.ai/architecture.json` `groups[].paths` when present). Layering for feature-groups: `check-architecture` when installed. Optional `--links` adds relative Markdown edges. Config: [stability.json](stability.json) / `.ai/stability.json` (`unit`, `depth`, `margin`, `hub_ca`, `hub_ce`, `include`, `exclude`, `roots`). Exit: 0 ok/warnings, 1 unit cycles (always) or violations with `--strict`, 2 usage. Abstractness (A) is out of scope; a future extension may add it.
+### Architecture checker
+
+Principle: extract reusable parts; when parts travel together, promote them to a shared feature-group; keep layers acyclic; loose shared sprawl hides problem areas. Extraction floors stay in [clean-code.md](clean-code.md) and [easy-to-change.md](easy-to-change.md) / [business-capability-structure.md](business-capability-structure.md) (facts at 2nd occurrence, code at 3rd).
+
+Usage: `shared/check-architecture.sh [--config FILE] [--json] [--strict] [--advisory]`. Consumer default config `.ai/architecture.json`; this pack uses [architecture.json](architecture.json) (`advisory: true` until findings are cleared). Edge kinds `import` and `link` toggle under `edges`. Reports group cycles, upward deps, single-user parts, co-used clusters, loose sprawl, unused units.
+
+**Stability.** Count afferent (Ca) and efferent (Ce) unit deps; `I = Ce/(Ca+Ce)` (0 stable, 1 unstable). Dependencies should point toward lower I; stable units must not depend on less-stable ones. Units: `file`, `folder` (`--depth`, default 2), or `group` (from [architecture.json](architecture.json) / `.ai/architecture.json` `groups[].paths`). Feature-group layering: [check-architecture.sh](check-architecture.sh). Optional `--links` adds relative Markdown edges. Config: [stability.json](stability.json) / `.ai/stability.json` (`unit`, `depth`, `margin`, `hub_ca`, `hub_ce`, `include`, `exclude`, `roots`). Exit: 0 ok/warnings, 1 unit cycles (always) or violations with `--strict`, 2 usage. Abstractness (A) is out of scope; a future extension may add it.

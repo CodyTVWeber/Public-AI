@@ -15,6 +15,10 @@ export function lintImportCycles(root, args) {
   return runNodeTool(root, "check-import-cycles.mjs", args);
 }
 
+export function lintArchitecture(root, args) {
+  return runNodeTool(root, "check-architecture.mjs", args);
+}
+
 export function lintStability(root, args) {
   return runNodeTool(root, "check-stability.mjs", args);
 }

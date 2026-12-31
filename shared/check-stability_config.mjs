@@ -5,6 +5,7 @@ import { parseJson } from "./parse-json.mjs";
 
 const DEFAULT_CONFIG = ".ai/stability.json";
 const ARCHITECTURE_CONFIG = ".ai/architecture.json";
+const PACK_ARCHITECTURE = "shared/architecture.json";
 const DEFAULT_INCLUDE = ["**/*.{mjs,js,cjs}"];
 const DEFAULT_EXCLUDE = [
   "**/node_modules/**",
@@ -53,7 +54,14 @@ export function loadStabilityConfig(repoRoot, args) {
   };
 }
 
-export { DEFAULT_CONFIG, DEFAULT_INCLUDE, DEFAULT_EXCLUDE, DEFAULTS, ARCHITECTURE_CONFIG };
+export {
+  DEFAULT_CONFIG,
+  DEFAULT_INCLUDE,
+  DEFAULT_EXCLUDE,
+  DEFAULTS,
+  ARCHITECTURE_CONFIG,
+  PACK_ARCHITECTURE,
+};
 
 function resolveConfigPath(repoRoot, explicit, fallbackName) {
   if (explicit) return resolve(repoRoot, explicit);
@@ -83,15 +91,14 @@ function loadGroups(repoRoot, roots) {
 }
 
 function findArchitectureFile(repoRoot, roots) {
-  const candidates = [
-    resolve(repoRoot, ARCHITECTURE_CONFIG),
-    resolve(repoRoot, "shared", "architecture.json"),
-  ];
+  const candidates = [];
   for (const root of roots || []) {
     const abs = resolve(repoRoot, root);
     candidates.push(resolve(abs, ARCHITECTURE_CONFIG));
     candidates.push(resolve(abs, "architecture.json"));
   }
+  candidates.push(resolve(repoRoot, ARCHITECTURE_CONFIG));
+  candidates.push(resolve(repoRoot, PACK_ARCHITECTURE));
   return candidates.find((path) => existsSync(path)) || "";
 }
 

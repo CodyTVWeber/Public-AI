@@ -1,0 +1,9 @@
+{
+  "roots": ["shared/tests/fixtures/architecture/cycle"],
+  "groups": [
+    { "name": "group-a", "paths": ["**/cycle/a/**"], "layer": 1, "kind": "feature" },
+    { "name": "group-b", "paths": ["**/cycle/b/**"], "layer": 1, "kind": "feature" }
+  ],
+  "rules": { "max_loose_shared": 10, "min_cohesion": 0.5, "together_threshold": 0.8, "single_user_ok": [] },
+  "exclude": ["**/node_modules/**"]
+}

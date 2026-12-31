@@ -28,7 +28,8 @@ Options:
   -h, --help         Show this help
 
 Config keys: unit, depth, margin, hub_ca, hub_ce, include, exclude, roots.
-Unknown keys fail. Group mode reads .ai/architecture.json groups[].paths when present.
+Unknown keys fail. Group mode reads groups[].paths from .ai/architecture.json or
+shared/architecture.json when present.
 Abstractness (A) is out of scope; a future extension may add it.
 
 Per unit: Ca (afferent), Ce (efferent), I = Ce/(Ca+Ce) (0 when both 0; 0 stable, 1 unstable).

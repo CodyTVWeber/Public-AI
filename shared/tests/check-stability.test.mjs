@@ -125,6 +125,18 @@ test("group mode uses architecture groups", () => {
   assert.equal(beta.i, 0);
 });
 
+test("group mode reads shared/architecture.json", () => {
+  const { result, body } = json([
+    "--config",
+    "shared/stability.json",
+    "--unit",
+    "group",
+  ]);
+  assert.notEqual(result.status, 2, result.stderr);
+  assert.ok(body.units.length > 0);
+  assert.ok(body.units.some((row) => row.unit === "shared-parts" || row.unit.startsWith("shared")));
+});
+
 test("unknown config key exits 2", () => {
   const result = run(["--config", "shared/tests/fixtures/stability/bad-config/stability.json"]);
   assert.equal(result.status, 2);
