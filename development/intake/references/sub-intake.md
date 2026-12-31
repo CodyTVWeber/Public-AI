@@ -22,6 +22,8 @@ One parser owns the mapping table: `scripts/lib/parse.mjs`. Thin CLIs (`intake-b
 | [intake-bugs](../intake-bugs/SKILL.md) | Form has `title` and `actual` | `payload.expected`, `actual`, `desired`. `payload.context` is `steps`. `kind` `bug`. `tier` `parse` |
 | [intake-ci](../intake-ci/SKILL.md) | `conclusion` is `failure` | `title` is the check name. `payload.actual` is `log_tail`. `kind` `bug`. `tier` `parse` |
 | [intake-repo-issues](../intake-repo-issues/SKILL.md) | Scheduled window pull for a watched repo | One digest signal per repo per window. Counts, trend, themes, duplicates, stale, hotspot overlap. `kind` `bug`. `tier` `pull` |
+| [discover](../../plan/discover/discover.md) | Confirmed `bet.md` Draft cards | `source` `discover`. One signal per card. `kind` `feature`. `tier` `parse`. Script `emit-cards.mjs` |
+| [contract-pipeline](../../contract-pipeline/README.md) | An RFP file is ready for work | `source` `rfp`. One signal per file. `kind` `feature`. `payload.greenfield` true. `tier` `parse`. Script `emit-rfp.mjs` |
 | feature-form | `title` and `desired` are set | `kind` `feature`. `payload.greenfield` true. `payload.desired` is the ask |
 | vuln | An identifier and a package are set | `title` is the identifier. `payload.actual` is the advisory. `kind` `bug` |
 | perf | A metric crosses a stated line | `payload.actual` is the metric. `payload.context` is the baseline. `kind` `bug` |

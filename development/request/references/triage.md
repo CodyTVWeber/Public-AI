@@ -10,9 +10,8 @@ Owned by [`request`](../request.md): messy sources and admitted signals in; rank
 
 | Source | How |
 |---|---|
-| Admitted signals | `scripts/read-signals.mjs` → `.ai/intake/signals.jsonl` (empty when missing). One card per unread signal; `kind` → Class; title stays the title |
+| Admitted signals | `scripts/read-signals.mjs` → `.ai/intake/signals.jsonl` (empty when missing). One card per unread signal; `kind` → Class; title stays the title. Includes `discover` cards and `rfp` entries already emitted upstream |
 | Pasted text, file path, `monitor` final report | Read as given |
-| [`discover`](../../plan/discover/discover.md) `bet.md` | Its Draft cards |
 
 Nothing readable and queue empty → ask for one source, **end the turn**
 
