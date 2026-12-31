@@ -70,6 +70,9 @@ check "help exit" 0 "$rc"
 scenario edge supabase/functions/hello/index.ts
 check "edge path" '[false,false,false,false,true,false]' "$(flags)"
 
+scenario edgegeneric edge-functions/hello/index.ts
+check "edge generic path" '[false,false,false,false,true,false]' "$(flags)"
+
 scenario serverapp server/app.ts
 check "server app backend" '[false,false,true,false,false,false]' "$(flags)"
 

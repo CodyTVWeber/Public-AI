@@ -16,7 +16,7 @@ Classify files changed in `git diff <base>...HEAD` by path glob (case-insensitiv
   backend  *.java *.kt *.kts *.scala *.go *.py *.rb *.rs *.cs *.php *.ex *.exs *.swift *.ts *.js *.mjs *.cjs
            (after test/docs/db/ui) plus */src/main/* */server/* */api/* */services/*
 stdout: {docs_only, ui_changed, backend_changed, db_changed, edge_changed, test_only, files[]}
-  edge     supabase/functions/* */supabase/functions/* edge-functions/* */edge-functions/*
+  edge     path globs from edge-path-globs.txt beside this script
 docs_only/test_only: every changed file is docs/test (false when nothing changed).
 exit: 0 ok, 2 usage, 3 precondition (not a repo, bad base)
 USAGE
@@ -72,9 +72,13 @@ is_ui() {
 }
 
 is_edge() {
-  case "$1" in
-    supabase/functions/* | */supabase/functions/* | edge-functions/* | */edge-functions/*) return 0 ;;
-  esac
+  local pat
+  while IFS= read -r pat || [ -n "$pat" ]; do
+    [ -z "$pat" ] && continue
+    case "$1" in
+      $pat) return 0 ;;
+    esac
+  done <"$here/edge-path-globs.txt"
   return 1
 }
 

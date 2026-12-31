@@ -1,0 +1,4 @@
+supabase/functions/*
+*/supabase/functions/*
+edge-functions/*
+*/edge-functions/*
