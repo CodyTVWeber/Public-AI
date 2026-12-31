@@ -1,0 +1,102 @@
+{
+  "host": "github",
+  "owner": "acme",
+  "repo": "app",
+  "schedule": "weekly",
+  "stale_days": 21,
+  "include_prs": false,
+  "hotspots": ["development/chains/plan-implement-review", "repo/setup-repo"],
+  "issues": [
+    {
+      "number": 10,
+      "title": "Retro findings harvest false positives cluster item shared a",
+      "body": "noise in `repo/learn` harvest",
+      "state": "open",
+      "user": { "login": "cursor[bot]", "type": "Bot" },
+      "created_at": "2026-12-06T00:00:00Z",
+      "updated_at": "2026-12-06T00:00:00Z",
+      "html_url": "https://github.com/acme/app/issues/10"
+    },
+    {
+      "number": 11,
+      "title": "Retro findings harvest false positives cluster item shared b",
+      "body": "same `repo/learn` false positives",
+      "state": "open",
+      "user": { "login": "cursor[bot]", "type": "Bot" },
+      "created_at": "2026-12-07T00:00:00Z",
+      "updated_at": "2026-12-07T00:00:00Z",
+      "html_url": "https://github.com/acme/app/issues/11"
+    },
+    {
+      "number": 12,
+      "title": "Agents ask questions already answered",
+      "body": "relay in `development/chains/plan-implement-review`",
+      "state": "open",
+      "user": { "login": "human", "type": "User" },
+      "created_at": "2026-12-30T09:00:00Z",
+      "updated_at": "2026-12-30T12:00:00Z",
+      "labels": [{ "name": "bug" }],
+      "html_url": "https://github.com/acme/app/issues/12"
+    },
+    {
+      "number": 13,
+      "title": "Installers for ecosystems",
+      "body": "work in `packages/public-ai-sync` and `repo/setup-repo`",
+      "state": "closed",
+      "user": { "login": "cursor[bot]", "type": "Bot" },
+      "created_at": "2026-12-05T00:00:00Z",
+      "updated_at": "2026-12-30T10:00:00Z",
+      "closed_at": "2026-12-30T10:00:00Z",
+      "html_url": "https://github.com/acme/app/issues/13"
+    },
+    {
+      "number": 14,
+      "title": "Old open item",
+      "body": "stale work in `shared/parse-json.mjs`",
+      "state": "open",
+      "user": { "login": "human", "type": "User" },
+      "created_at": "2026-11-01T00:00:00Z",
+      "updated_at": "2026-11-15T00:00:00Z",
+      "html_url": "https://github.com/acme/app/issues/14"
+    },
+    {
+      "number": 15,
+      "title": "Prev window open",
+      "body": "opened last week in `life/morning-brief`",
+      "state": "open",
+      "user": { "login": "human", "type": "User" },
+      "created_at": "2026-12-22T00:00:00Z",
+      "updated_at": "2026-12-22T00:00:00Z",
+      "html_url": "https://github.com/acme/app/issues/15"
+    },
+    {
+      "number": 16,
+      "title": "Prev window closed",
+      "body": "closed last week",
+      "state": "closed",
+      "user": { "login": "human", "type": "User" },
+      "created_at": "2026-12-20T00:00:00Z",
+      "updated_at": "2026-12-23T00:00:00Z",
+      "closed_at": "2026-12-23T00:00:00Z",
+      "html_url": "https://github.com/acme/app/issues/16"
+    },
+    {
+      "number": 90,
+      "title": "Pull request only",
+      "body": "should be excluded",
+      "state": "open",
+      "pull_request": { "url": "https://api.github.com/repos/acme/app/pulls/90" },
+      "user": { "login": "human", "type": "User" },
+      "created_at": "2026-12-30T00:00:00Z",
+      "updated_at": "2026-12-30T00:00:00Z",
+      "html_url": "https://github.com/acme/app/pull/90"
+    },
+    {
+      "number": 91,
+      "title": "",
+      "body": "malformed missing title",
+      "state": "open",
+      "created_at": "2026-12-30T00:00:00Z"
+    }
+  ]
+}
