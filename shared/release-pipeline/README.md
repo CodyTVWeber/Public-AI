@@ -73,6 +73,10 @@ A record is a `key=value` file in the approvals folder plus the written approval
 
 `rollback` is plan-only by default. Execute restores a scratch database and swaps only with `--swap`. The failed database is renamed and kept. `monitor` is read-only and prints `ROLLBACK REQUIRED` on failure. `rehearse` runs the stand-in path; a rehearsal approval cannot open production.
 
+## Manual steps and commissioning
+
+`exec-guard` refuses a privileged step without a named operator, a controlled-host flag, a target, and a backup location. CI context, production path overrides, and an outside window also refuse. `commission` is check-only by default. `--apply` marks mapped rows only when every record passes. Staging results never satisfy a production verification record.
+
 ## CLI
 
 ```sh
