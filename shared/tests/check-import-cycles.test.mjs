@@ -56,6 +56,61 @@ test("index resolution follows directory import", () => {
   assert.match(joined, /pkg\/index\.mjs/);
 });
 
+test("extensionless tsx import cycle", () => {
+  const result = run(["--root", join(FIX, "tsx-cycle"), "--json"]);
+  assert.equal(result.status, 1);
+  const body = JSON.parse(result.stdout);
+  assert.equal(body.cycles.length, 1);
+  const joined = body.cycles[0].join(" ");
+  assert.match(joined, /a\.tsx/);
+  assert.match(joined, /b\.tsx/);
+});
+
+test("index.ts resolution", () => {
+  const result = run(["--root", join(FIX, "index-ts"), "--json"]);
+  assert.equal(result.status, 1);
+  const body = JSON.parse(result.stdout);
+  assert.equal(body.cycles.length, 1);
+  const joined = body.cycles[0].join(" ");
+  assert.match(joined, /entry\.ts/);
+  assert.match(joined, /pkg\/index\.ts/);
+});
+
+test("jsx extensionless cycle", () => {
+  const result = run(["--root", join(FIX, "jsx-cycle"), "--json"]);
+  assert.equal(result.status, 1);
+  const body = JSON.parse(result.stdout);
+  assert.equal(body.cycles.length, 1);
+  const joined = body.cycles[0].join(" ");
+  assert.match(joined, /a\.jsx/);
+  assert.match(joined, /b\.jsx/);
+});
+
+test("custom --ext order wins", () => {
+  const defaultOrder = run(["--root", join(FIX, "ext-order"), "--json"]);
+  assert.equal(defaultOrder.status, 0, defaultOrder.stdout + defaultOrder.stderr);
+  const tsFirst = run([
+    "--root",
+    join(FIX, "ext-order"),
+    "--ext",
+    ".ts,.mjs,.js",
+    "--json",
+  ]);
+  assert.equal(tsFirst.status, 1);
+  const body = JSON.parse(tsFirst.stdout);
+  assert.equal(body.cycles.length, 1);
+  assert.match(body.cycles[0].join(" "), /peer\.ts/);
+});
+
+test("config extensions order wins", () => {
+  const result = run([
+    "--config",
+    "shared/tests/fixtures/import-cycles/config-ext/import-cycles.json",
+  ]);
+  assert.equal(result.status, 1, result.stderr + result.stdout);
+  assert.match(result.stdout, /peer\.ts/);
+});
+
 test("roots include and exclude config", () => {
   const result = run([
     "--config",
