@@ -44,7 +44,7 @@ Min tier is advisory: copied from each `SKILL.md` `min-tier` (`-` when absent); 
 | `implement` | core | {orchestrator: standard, feature: fast, script: fast, before: fast, atdd: standard} | Build the plan and open the PR |
 | `inbox-triage` | other | - | Triage flagged email, check sources, build a todo page |
 | `insights-dash` | other | - | A growth dashboard at a path the user names |
-| `intake` | experimental | - | Triage any source into ranked cards, yes, then request; or a signal into a dated issue with a bug writeup, routed to plan or align |
+| `intake` | experimental | - | Admit a signal into a dated issue with a bug writeup, routed to plan or align. Triage and approval live in `request` |
 | `intake-bugs` | experimental | - | Turn a bug form into an intake signal; intake writes the bug writeup |
 | `intake-ci` | experimental | - | Turn a failed check into an intake signal |
 | `intake-logs` | experimental | - | Turn a matching error log into an intake signal |
@@ -83,7 +83,7 @@ Min tier is advisory: copied from each `SKILL.md` `min-tier` (`-` when absent); 
 | `rapirvwdm` | aliases | - | Request, then align, through monitor. Default when no request exists |
 | `rapirw` | aliases | - | Request, then align, plan, implement, review, watch |
 | `rapirwdm` | aliases | - | Request, then align, plan, implement, review, watch, deploy, monitor |
-| `request` | support | - | Clean messy intake into one request before align |
+| `request` | support | - | Triage sources and signals, one yes, then one request before align |
 | `review` | core | - | Read-only multi-stage review of a branch |
 | `review-code-quality` | support | - | Clean-code floor and docs rules |
 | `review-concurrency` | support | - | Races, retries, caches, unbounded work |
@@ -128,7 +128,7 @@ Chain names spell the stages. Pull is the first step of `write-plan`, not a stat
 
 | Zone | Stations | Ends at |
 | --- | --- | --- | --- |
-| Upstream | [discover](development/plan/discover/SKILL.md) · [intake](development/intake/SKILL.md) (triage) · [request](development/request/SKILL.md) · [align](development/plan/align/SKILL.md) | A request in hand: the commitment point |
+| Upstream | [discover](development/plan/discover/SKILL.md) · [intake](development/intake/SKILL.md) (signals) · [request](development/request/SKILL.md) (triage + create) · [align](development/plan/align/SKILL.md) | A request in hand: the commitment point |
 | Kanban | [write-plan](development/plan/write-plan/SKILL.md) · [implement](development/build/implement/SKILL.md) · [review](development/review/review/SKILL.md) · [verify-change](development/build/verify-change/SKILL.md) · [watch](development/ship/watch/SKILL.md) · [deploy](development/ship/deploy/SKILL.md) | PROD, under the board's WIP limit |
 | Bridge | [monitor](development/ship/monitor/SKILL.md), column Validating | Results back to the `discover` outcome and to `intake` |
 
