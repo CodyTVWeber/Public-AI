@@ -91,6 +91,22 @@ test('open questions deduped', () => {
   assert.match(out.body, /Which sort order/);
 });
 
+test('open questions drop already-answered parentheticals', () => {
+  const answered =
+    '- (non-blocking) which contract option to sign (Option X already approved by the client)\n';
+  const dir = topic(
+    ALIGNMENT.replace('- (non-blocking) Should search be fuzzy?\n', answered),
+    SPEC.replace(
+      '- (non-blocking) Should search be fuzzy?\n- (non-blocking) Which sort order?\n',
+      answered + '- (non-blocking) Which sort order?\n',
+    ),
+  );
+  const out = JSON.parse(run([dir]).stdout);
+  rmSync(dir, { recursive: true });
+  assert.doesNotMatch(out.body, /which contract option/);
+  assert.match(out.body, /Which sort order/);
+});
+
 test('summary capped at 5 lines', () => {
   const task = ['a', 'b', 'c', 'd', 'e', 'f', 'g'].join('\n');
   const dir = topic(ALIGNMENT.replace('Build a browsable template gallery with preview.', task));

@@ -1,6 +1,6 @@
 # align
 
-AI-agnostic skill. Chase answers first; human shapes invention or vague criteria only. Playbook: [align.md](align.md). Writes spec, glossary, alignment brief, and optional architecture notes under `docs/align/<topic>/`, reusing related docs.
+AI-agnostic skill. Chase answers first ([bias-to-action](../../../shared/bias-to-action.md#ask-only-on-a-real-blocker)); human shapes invention or vague criteria only. Playbook: [align.md](align.md). Writes spec, glossary, alignment brief, and optional architecture notes under `docs/align/<topic>/`, reusing related docs.
 
 [request](../../request/) runs when step 1 of [align.md](align.md) says the request is missing, and writes `Request:` into `alignment.md`. This skill starts from that request.
 
