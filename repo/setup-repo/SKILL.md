@@ -52,12 +52,7 @@ Run from this skill's directory. `<t>` = target (argument, else current repo; mu
 
 ## Profiles
 
-| Profile | Installs |
-|---|---|
-| `minimal` | rules, clean-code scripts, git pre-commit and pre-push hooks, AGENTS.md section (floors, and that a miss fails the check) |
-| `standard` (default) | minimal + Claude Code hooks (PreToolUse guard on push and MR create, PostToolUse git check, PostToolUse analyzer and docs lint, Stop analyzer) + core skill symlinks + `ui-lists` scaffold (`--without ui-lists` skips) |
-| `factory` | standard + ci + ai-risk + pr-template; no approval gate (factories run unattended) |
-| `local` | standard guardrails, tracked files unchanged: `settings.local.json`, `.git/hooks`, `.git/info/exclude`, note in `.git/info/local-guardrails.md`; no `ci` |
+Profile table (`minimal`, `standard`, `factory`, `local`): [README](README.md#profiles).
 
 - Neutral layout: rules in `.ai/rules/` (committed), skills in `.ai/skills/<name>` (local links), record `.ai/guardrails.json`. `.ai/` is vendor-free and cannot collide with repo-root `rules/` or `skills/`. Skills also link at `.agents/skills/<name>` and `.cursor/skills/<name>`. `claude-link` (default on; `--without claude-link`) adds `.claude/rules` (link to `.ai/rules`) and `.claude/skills/<name>` (links to `.ai/skills/<name>`); a real `.claude/rules` dir is never replaced, only reported
 - Add-ons via `--with`: `ci`, `ai-risk`, `pr-template`, `approval-gate`, `privacy`, `research-ref`
