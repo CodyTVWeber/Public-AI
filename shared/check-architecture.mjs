@@ -22,7 +22,8 @@ Options:
   --advisory         Exit 0 even when errors are reported
   -h, --help         Show this help
 
-Config keys: groups, rules, exclude, include, roots, edges, advisory.
+Config keys: groups, rules, exclude, include, roots, edges, advisory, languages, extensions.
+Languages default to every adapter; files auto-detect by extension.
 Group: { name, paths, layer, kind: part|feature-group|feature|entry }.
 Rules: max_loose_shared, min_cohesion, together_threshold, single_user_ok.
 Edges: { import, link } booleans. Unknown keys fail.

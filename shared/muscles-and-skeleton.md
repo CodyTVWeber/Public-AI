@@ -47,7 +47,7 @@ Pattern: artifact → script → findings → AI judges only gaps ([deterministi
 | Script language · copy drift | `check-languages.sh` · `check-copies.sh` | — |
 | DB outcome in tests | `check-db-outcome.sh` | Query after every migration vs file quote |
 | Default-deny SQL tables | `check-default-deny.sh` | CREATE TABLE without row security, or GRANT to anon or public |
-| Import cycles | `check-import-cycles.sh` | Relative JS circular imports |
+| Import cycles | `check-import-cycles.sh` | Code-file circular imports |
 | Complexity hotspots | `check-complexity.sh` | Which folder or file to split first |
 | Architecture layers | `check-architecture.sh` | Group cycles, upward deps, loose shared sprawl |
 | Stable dependencies | `check-stability.sh` | Ca/Ce/I direction; unit cycles; hubs |

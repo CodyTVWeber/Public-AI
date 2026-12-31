@@ -3,6 +3,7 @@
   "include": ["**/*.{mjs,js,cjs,ts,tsx,sh,py,kt,java,go,rs,rb}"],
   "exclude": [
     "**/node_modules/**",
+    "**/vendor/**",
     "**/.git/**",
     "**/dist/**",
     "**/build/**",

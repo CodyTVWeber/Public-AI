@@ -68,7 +68,7 @@ Canonical, repo-independent rules. Copy into any project's `.ai/rules/`, or boot
 
 | Tool | Role |
 | --- | --- |
-| [check-import-cycles.sh](check-import-cycles.sh) | Relative JS import cycles. Sync ships `shared/`. Consumers: `npx public-ai-sync check-import-cycles` or `release-pipeline import-cycles` |
+| [check-import-cycles.sh](check-import-cycles.sh) | Code-file import cycles (JS/TS, Kotlin, Java, Python, C#). Sync ships `shared/`. Consumers: `npx public-ai-sync check-import-cycles` or `release-pipeline import-cycles` |
 | [check-complexity.sh](check-complexity.sh) | Lines, branches, test cases, folder rollups, hotspot scores. Consumers: `npx public-ai-sync check-complexity` or `release-pipeline complexity` |
 | [check-architecture.sh](check-architecture.sh) | Layered feature-group graph (imports + markdown links). Consumers: `npx public-ai-sync check-architecture` or `release-pipeline architecture` |
 | [check-stability.sh](check-stability.sh) | Stable Dependencies Principle (Ca/Ce/I). Consumers: `npx public-ai-sync check-stability` or `release-pipeline stability` |
@@ -77,9 +77,19 @@ Canonical, repo-independent rules. Copy into any project's `.ai/rules/`, or boot
 
 ### Import cycles
 
-Flags: `--root` (repeatable), `--include`, `--exclude`, `--ext` (comma-separated or repeatable), `--config`, `--json`. Config file (default `.ai/import-cycles.json` when present): `roots`, `include`, `exclude`, `extensions` (string arrays). CLI overrides the same keys. Defaults: extensions `.mjs,.js,.cjs,.jsx,.ts,.tsx`; include from that list; exclude `node_modules`, `.git`, `dist`, `build`, `coverage`, `.public-ai`.
+Flags: `--root` (repeatable), `--include`, `--exclude`, `--ext` (comma-separated or repeatable), `--config`, `--json`. Config file (default `.ai/import-cycles.json` when present): `roots`, `include`, `exclude`, `extensions`, `languages` (string arrays). CLI overrides the same keys. Defaults: languages `js`, `kotlin`, `java`, `python`, `csharp`; extensions from those adapters; include from that list; exclude `node_modules`, `.git`, `dist`, `build`, `coverage`, `.public-ai`. Auto-detect by file extension. Unknown keys fail.
 
-Resolves only `./` and `../` (exact, then each `<ext>`, then `index<ext>`). Bare and package specifiers ignored. Unresolved relative paths warn. Exit: 0 none, 1 cycles, 2 usage.
+Graph: [code-graph.mjs](code-graph.mjs). Edges count only files inside the scan. External packages ignored.
+
+JS/TS: resolves only `./` and `../` (exact, then each `<ext>`, then `index<ext>`). Bare and package specifiers ignored. Unresolved relative paths warn.
+
+Kotlin/Java: `package` and `import` (wildcard, alias, Java static). Index of top-level declarations. Same-package simple-name match is an approximation. Gradle `src/main` and `src/test` roots work.
+
+Python: relative and absolute module imports. C#: `using` via namespace declarations, same-namespace names.
+
+Skipped: nested JVM types, generated sources, Python namespace packages, C# project files and global usings outside the scan.
+
+Exit: 0 none, 1 cycles, 2 usage.
 
 Scanner limits: not a full parser; skips line and block comments and string or template interiors where feasible; misses concatenated paths, non-literal `import()`, and `import.meta.resolve`.
 
@@ -103,11 +113,11 @@ This pack's config: [complexity.json](complexity.json) (excludes fixtures and se
 
 Principle: extract reusable parts; when parts travel together, promote them to a shared feature-group; keep layers acyclic; loose shared sprawl hides problem areas. Extraction floors stay in [clean-code.md](clean-code.md) and [easy-to-change.md](easy-to-change.md) / [business-capability-structure.md](business-capability-structure.md) (facts at 2nd occurrence, code at 3rd).
 
-Usage: `shared/check-architecture.sh [--config FILE] [--json] [--strict] [--advisory]`. Consumer default config `.ai/architecture.json`; this pack uses [architecture.json](architecture.json) (`advisory: true` until findings are cleared). Edge kinds `import` and `link` toggle under `edges`. Reports group cycles, upward deps, single-user parts, co-used clusters, loose sprawl, unused units.
+Usage: `shared/check-architecture.sh [--config FILE] [--json] [--strict] [--advisory]`. Consumer default config `.ai/architecture.json`; this pack uses [architecture.json](architecture.json) (`advisory: true` until findings are cleared). Edge kinds `import` and `link` toggle under `edges`. Import edges use [code-graph.mjs](code-graph.mjs). Config may set `languages` and `extensions`. Reports group cycles, upward deps, single-user parts, co-used clusters, loose sprawl, unused units.
 
 ### Stability
 
-Count afferent (Ca) and efferent (Ce) unit deps; `I = Ce/(Ca+Ce)` (0 stable, 1 unstable). Dependencies should point toward lower I; stable units must not depend on less-stable ones. Units: `file`, `folder` (`--depth`, default 2), or `group` (from [architecture.json](architecture.json) / `.ai/architecture.json` `groups[].paths`). Feature-group layering: [check-architecture.sh](check-architecture.sh). Optional `--links` adds relative Markdown edges. Config: [stability.json](stability.json) / `.ai/stability.json` (`unit`, `depth`, `margin`, `hub_ca`, `hub_ce`, `include`, `exclude`, `roots`). Exit: 0 ok/warnings, 1 unit cycles (always) or violations with `--strict`, 2 usage. Abstractness (A) is out of scope; a future extension may add it.
+Count afferent (Ca) and efferent (Ce) unit deps; `I = Ce/(Ca+Ce)` (0 stable, 1 unstable). Dependencies should point toward lower I; stable units must not depend on less-stable ones. Units: `file`, `folder` (`--depth`, default 2), or `group` (from [architecture.json](architecture.json) / `.ai/architecture.json` `groups[].paths`). Feature-group layering: [check-architecture.sh](check-architecture.sh). Optional `--links` adds relative Markdown edges. Import edges use [code-graph.mjs](code-graph.mjs). Config: [stability.json](stability.json) / `.ai/stability.json` (`unit`, `depth`, `margin`, `hub_ca`, `hub_ce`, `include`, `exclude`, `roots`, `languages`, `extensions`). Exit: 0 ok/warnings, 1 unit cycles (always) or violations with `--strict`, 2 usage. Abstractness (A) is out of scope; a future extension may add it.
 
 ### Supply chain
 

@@ -8,6 +8,7 @@ export const DEFAULT_CONFIG = ".ai/complexity.json";
 export const DEFAULT_INCLUDE = ["**/*.{mjs,js,cjs,ts,tsx,sh,py,kt,java,go,rs,rb}"];
 export const DEFAULT_EXCLUDE = [
   "**/node_modules/**",
+  "**/vendor/**",
   "**/.git/**",
   "**/dist/**",
   "**/build/**",
@@ -20,14 +21,12 @@ export const DEFAULT_CHURN = 200;
 
 const THRESHOLD_KEYS = new Set(Object.keys(DEFAULT_THRESHOLDS));
 const CONFIG_KEYS = new Set([
-  "roots",
-  "include",
-  "exclude",
-  "thresholds",
-  "depth",
-  "top",
-  "churn",
+  "roots", "include", "exclude", "thresholds", "depth", "top", "churn",
 ]);
+const HELP = new Set(["-h", "--help"]);
+const LIST_FLAGS = { "--root": "roots", "--include": "include", "--exclude": "exclude" };
+const INT_FLAGS = { "--depth": "depth", "--top": "top", "--churn": "churn" };
+const BOOL_FLAGS = { "--json": "json", "--strict": "strict" };
 
 export function loadConfig(repoRoot, args) {
   const file = resolveConfigPath(repoRoot, args.config);
@@ -47,13 +46,9 @@ export function parseArgs(argv) {
   const args = blankArgs();
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
-    if (arg === "-h" || arg === "--help") return { help: true };
-    if (arg === "--json") {
-      args.json = true;
-      continue;
-    }
-    if (arg === "--strict") {
-      args.strict = true;
+    if (HELP.has(arg)) return { help: true };
+    if (BOOL_FLAGS[arg]) {
+      args[BOOL_FLAGS[arg]] = true;
       continue;
     }
     const stepped = applyArg({ args, argv, index, arg });
@@ -78,37 +73,38 @@ function blankArgs() {
 }
 
 function applyArg(ctx) {
-  if (ctx.arg === "--root") return pushList(ctx.args.roots, ctx.argv, ctx.index);
-  if (ctx.arg === "--include") return pushList(ctx.args.include, ctx.argv, ctx.index);
-  if (ctx.arg === "--exclude") return pushList(ctx.args.exclude, ctx.argv, ctx.index);
-  if (ctx.arg === "--config") return setString(ctx.args, "config", ctx.argv, ctx.index);
-  if (ctx.arg === "--depth") return setInt(ctx.args, "depth", ctx.argv, ctx.index);
-  if (ctx.arg === "--top") return setInt(ctx.args, "top", ctx.argv, ctx.index);
-  if (ctx.arg === "--churn") return setInt(ctx.args, "churn", ctx.argv, ctx.index);
+  if (LIST_FLAGS[ctx.arg]) return pushList(ctx.args[LIST_FLAGS[ctx.arg]], ctx.argv, ctx.index);
+  if (ctx.arg === "--config") return setField(ctx, "config", nextArg);
+  if (INT_FLAGS[ctx.arg]) return setField(ctx, INT_FLAGS[ctx.arg], nextInt);
   return -1;
 }
 
 function pushList(list, argv, index) {
-  const value = argv[index + 1];
-  if (!value || value.startsWith("-")) return -1;
+  const value = nextArg(argv, index);
+  if (value == null) return -1;
   list.push(value);
   return index + 1;
 }
 
-function setString(args, key, argv, index) {
-  const value = argv[index + 1];
-  if (!value || value.startsWith("-")) return -1;
-  args[key] = value;
-  return index + 1;
+function setField(ctx, key, reader) {
+  const value = reader(ctx.argv, ctx.index);
+  if (value == null) return -1;
+  ctx.args[key] = value;
+  return ctx.index + 1;
 }
 
-function setInt(args, key, argv, index) {
+function nextInt(argv, index) {
   const value = argv[index + 1];
-  if (value == null || value.startsWith("-")) return -1;
+  if (value == null || value.startsWith("-")) return null;
   const number = Number(value);
-  if (!Number.isInteger(number) || number < 0) return -1;
-  args[key] = number;
-  return index + 1;
+  if (!Number.isInteger(number) || number < 0) return null;
+  return number;
+}
+
+function nextArg(argv, index) {
+  const value = argv[index + 1];
+  if (!value || value.startsWith("-")) return null;
+  return value;
 }
 
 function resolveConfigPath(repoRoot, explicit) {
@@ -119,12 +115,8 @@ function resolveConfigPath(repoRoot, explicit) {
 
 function readConfigFile(file) {
   const parsed = parseJson(readFileSync(file, "utf8"));
-  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-    exitUsage(`check-complexity: bad config ${file}`);
-  }
-  for (const key of Object.keys(parsed)) {
-    if (!CONFIG_KEYS.has(key)) exitUsage(`check-complexity: unknown config key ${key}`);
-  }
+  if (!isPlainObject(parsed)) exitUsage(`check-complexity: bad config ${file}`);
+  assertKeys(parsed, CONFIG_KEYS, "config key");
   return {
     roots: asStringList(parsed.roots),
     include: asStringList(parsed.include),
@@ -146,11 +138,9 @@ function asStringList(value) {
 
 function asThresholds(value) {
   if (value == null) return null;
-  if (typeof value !== "object" || Array.isArray(value)) {
-    exitUsage("check-complexity: thresholds must be an object");
-  }
+  if (!isPlainObject(value)) exitUsage("check-complexity: thresholds must be an object");
+  assertKeys(value, THRESHOLD_KEYS, "threshold");
   for (const key of Object.keys(value)) {
-    if (!THRESHOLD_KEYS.has(key)) exitUsage(`check-complexity: unknown threshold ${key}`);
     if (!Number.isFinite(value[key])) exitUsage(`check-complexity: bad threshold ${key}`);
   }
   return value;
@@ -158,8 +148,20 @@ function asThresholds(value) {
 
 function asOptionalInt(value) {
   if (value == null) return null;
-  if (!Number.isInteger(value) || value < 0) exitUsage("check-complexity: expected non-negative integer");
+  if (!Number.isInteger(value) || value < 0) {
+    exitUsage("check-complexity: expected non-negative integer");
+  }
   return value;
+}
+
+function assertKeys(obj, allowed, label) {
+  for (const key of Object.keys(obj)) {
+    if (!allowed.has(key)) exitUsage(`check-complexity: unknown ${label} ${key}`);
+  }
+}
+
+function isPlainObject(value) {
+  return Boolean(value) && typeof value === "object" && !Array.isArray(value);
 }
 
 function pickList(cli, file, fallback) {

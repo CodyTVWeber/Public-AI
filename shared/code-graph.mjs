@@ -1,12 +1,12 @@
 import { readFileSync } from "node:fs";
 import { dirname, join, normalize, relative, resolve, sep } from "node:path";
-import { importSpecifiers } from "./check-import-cycles_parse.mjs";
 import { listSourceFiles } from "./list-source-files.mjs";
-
-const DEFAULT_EXTENSIONS = [".mjs", ".js", ".cjs", ".jsx", ".ts", ".tsx"];
-const WHITE = 0;
-const GRAY = 1;
-const BLACK = 2;
+import { csharpAdapter, buildCsharpIndex } from "./code-graph_csharp.mjs";
+import { javaAdapter } from "./code-graph_java.mjs";
+import { jsAdapter } from "./code-graph_js.mjs";
+import { buildJvmIndex } from "./code-graph_jvm.mjs";
+import { kotlinAdapter } from "./code-graph_kotlin.mjs";
+import { pythonAdapter, buildPythonIndex } from "./code-graph_python.mjs";
 
 export { listSourceFiles };
 export { matchGlob } from "./list-source-files.mjs";
@@ -14,12 +14,23 @@ export { matchGlob } from "./list-source-files.mjs";
 export function collectGraph(repoRoot, config) {
   const files = listSourceFiles(repoRoot, config);
   const fileSet = new Set(files);
-  const edges = new Map();
+  const adapters = activeAdapters(config);
+  const indexes = buildIndexes({ repoRoot, files, adapters });
   const warnings = [];
+  const edges = new Map();
   for (const rel of files) {
-    edges.set(rel, edgeTargets({ repoRoot, rel, fileSet, warnings, extensions: config.extensions }));
+    edges.set(rel, fileTargets({ repoRoot, rel, fileSet, files, config, adapters, indexes, warnings }));
   }
   return { files, edges, warnings };
+}
+
+export function collectFileEdges(repoRoot, config) {
+  const graph = collectGraph(repoRoot, config);
+  const edges = [];
+  for (const [from, targets] of graph.edges) {
+    for (const to of targets) edges.push({ from, to, kind: "import" });
+  }
+  return { files: graph.files, edges, warnings: graph.warnings };
 }
 
 export function findCycles(edges) {
@@ -48,20 +59,74 @@ export function resolveRelative(ctx) {
   return "";
 }
 
-function edgeTargets(ctx) {
-  const specs = importSpecifiers(readFileSync(join(ctx.repoRoot, ctx.rel), "utf8"));
+export function languageIds() {
+  return ADAPTERS.map((adapter) => adapter.id);
+}
+
+export function extensionsOf(languages) {
+  const wanted = new Set(languages);
+  const out = [];
+  for (const adapter of ADAPTERS) {
+    if (!wanted.has(adapter.id)) continue;
+    out.push(...adapter.extensions);
+  }
+  return out;
+}
+
+export function adapterFor(file, adapters) {
+  return adapters.find((adapter) => adapter.extensions.some((ext) => file.endsWith(ext))) || null;
+}
+
+export const ADAPTERS = [jsAdapter, kotlinAdapter, javaAdapter, pythonAdapter, csharpAdapter];
+
+function activeAdapters(config) {
+  const languages = config.languages && config.languages.length ? config.languages : languageIds();
+  const wanted = new Set(languages);
+  return ADAPTERS.filter((adapter) => wanted.has(adapter.id));
+}
+
+function buildIndexes(ctx) {
+  const ids = new Set(ctx.adapters.map((adapter) => adapter.id));
+  const indexes = {};
+  if (ids.has("kotlin") || ids.has("java")) indexes.jvm = buildJvmIndex(ctx);
+  if (ids.has("python")) indexes.python = buildPythonIndex(ctx);
+  if (ids.has("csharp")) indexes.csharp = buildCsharpIndex(ctx);
+  return indexes;
+}
+
+function fileTargets(ctx) {
+  const adapter = adapterFor(ctx.rel, ctx.adapters);
+  if (!adapter) return [];
+  const source = readFileSync(join(ctx.repoRoot, ctx.rel), "utf8");
+  const refs = adapter.parse(source);
+  const resolveCtx = {
+    repoRoot: ctx.repoRoot,
+    fromRel: ctx.rel,
+    fileSet: ctx.fileSet,
+    files: ctx.files,
+    warnings: ctx.warnings,
+    extensions: ctx.config.extensions,
+    resolveRelative,
+    index: indexFor(adapter.id, ctx.indexes),
+  };
   const targets = [];
-  for (const spec of specs) {
-    const resolved = resolveRelative({ ...ctx, fromRel: ctx.rel, spec });
-    if (resolved) targets.push(resolved);
+  for (const ref of refs) {
+    for (const hit of adapter.resolve(ref, resolveCtx)) {
+      if (hit && hit !== ctx.rel) targets.push(hit);
+    }
   }
   return unique(targets);
+}
+
+function indexFor(id, indexes) {
+  if (id === "kotlin" || id === "java") return indexes.jvm;
+  return indexes[id];
 }
 
 function extensionList(ctx) {
   if (ctx.extensions && ctx.extensions.length) return ctx.extensions;
   if (ctx.extTries && ctx.extTries.length) return ctx.extTries.filter((ext) => ext !== "");
-  return DEFAULT_EXTENSIONS;
+  return jsAdapter.extensions;
 }
 
 function tryResolve(ctx) {
@@ -126,3 +191,7 @@ function slash(path) {
 function unique(items) {
   return [...new Set(items)];
 }
+
+const WHITE = 0;
+const GRAY = 1;
+const BLACK = 2;
