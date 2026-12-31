@@ -18,6 +18,7 @@ Rules that apply to every change and load on demand. The always-on core lives in
 - Business-capability tree: top folders are spoken domains; nested folders inherit that context. Every change: scan code and docs for the same information, code, or logic. Business detail that needs one source → extract at 2nd occurrence; code, logic, other → 3rd+ (skip reuse that may never happen). Share by domain meaning. No depth cap; a crowded folder → group deeper. Growing `shared/` is a smell; extract a generic kit (design system or other) once it has a shape. Agents lift, never sink: [business-capability-structure](business-capability-structure.md)
 - Slow script, test, startup, pipeline, build, deploy, query, hook, or call: [speed-up](../engineering/speed-up/SKILL.md)
 - Post-merge deploy and monitor (reusable Actions): [post-merge-monitor](../development/ship/post-merge-monitor/SKILL.md)
+- Device ↔ gateway/bridge verify + synthetic monitor: [device-emulator](../development/build/verify-change/references/device-emulator.md)
 - Tests: suite shape, branch coverage, boundary values, speed: [tests](tests.md). Before simplify/refactor: [Coverage before simplify](tests.md#coverage-before-simplify). Group by the thing under test; short case names: [test-names](test-names.md)
 - Bug tasks: reproduce, record the writeup and Evidence, read that before a fix, re-run at verify: [bug-repro](bug-repro.md)
 - Local multi-service build or run from clones: [local-stack](local-stack.md)

@@ -71,6 +71,7 @@ Timing is the pull request, before merge. The predicate is `development/shared/s
 | Backend | no sub-skill; `status: noted`. Kinds `curl` and `log` still apply |
 | Client | no sub-skill; `status: noted`. Logic: kinds `build` and `log`. Screen behavior: `video` |
 | Edge | no sub-skill; `status: noted`. Local evidence `script` and `diagram` |
+| Device | no sub-skill; `status: noted`. Device ↔ gateway/bridge: run against a real-wire [emulator](references/device-emulator.md); kinds `script`, `log`, optional `diagram` |
 
 ## Copy-only UI
 

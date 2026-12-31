@@ -120,7 +120,7 @@ Each repo's secrets file holds `NAME=value` lines. An adapter gets every non-tok
 
 | Key | Values | Default |
 | --- | --- | --- |
-| `check` | `tracker`, `vuln`, `logs`, `feeds` | |
+| `check` | `tracker`, `vuln`, `logs`, `feeds`. Reserved idea (not accepted): `synthetic` for a scheduled E2E device probe ([device-emulator](../../build/verify-change/references/device-emulator.md)) | |
 | `tag` | `hourly`, `daily@HH`, `weekly@<mon..sun>`, `monthly@<1..31>`, in America/Chicago. `daily@4` and `daily@04` are 4 AM | |
 | `level` | `active`; `maintenance` (`hourly` runs as `daily@04`); `quiet` (weekly and monthly only) | `active` |
 | `caps` | `{ "prs": n, "runs": n }` per day for this repo | `3`, `6`. All repos together: `5`, `10` |
@@ -222,6 +222,10 @@ A pack adapter is `{ "pack": "<name>", "provider": "<provider>", ...keys }`. The
 | `escalate` | Finding seen after the second deploy, or PR closed without merge | Append to `reports/escalations.jsonl`, run `escalate`, stop until cleared |
 
 The agent prompt is [factory_step-zero.md](factory_step-zero.md).
+
+## Risk ratchet
+
+Append-only consumer files under `.ai/risk/restrictions/` may raise `min_risk` for matched surfaces. A device-integration path may take such a restriction. Schema may only raise risk; never lower. Design: [one-way risk ratchet](../../../docs/2026-12-31-ai-factory-hourly-runner.md#one-way-risk-ratchet). Pattern: [device-emulator](../../build/verify-change/references/device-emulator.md).
 
 ## Operate
 
