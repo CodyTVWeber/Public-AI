@@ -189,4 +189,31 @@ json="$("$install" "$k" --dry-run --copy "$TMPROOT/src-a.txt" docs/new.txt 2>/de
 }
 par k g_k
 
+g_pack() {
+. "$here/fixtures.sh"
+pack="$TMPROOT/consumer-pack"
+make_tool_pack "$pack"
+[ ! -e "$pack/development" ] && ok || bad "pack fixture has no development/ tree"
+t="$TMPROOT/pack-target"; mk "$t"
+pack_install="$pack/repo/setup-repo/scripts/install.sh"
+json="$("$pack_install" "$t" --no-githooks 2>/dev/null)"; assert_rc "install from setup-repo+shared pack ok" 0 $?
+[ -f "$t/.ai/rules/ban-comments.md" ] && ok || bad "pack install writes rules"
+[ -f "$t/scripts/clean-code/check-clean-code.sh" ] && ok || bad "pack install writes scripts"
+assert_eq "pack install JSON names the target" "$t" "$(jq -r .target <<<"$json")"
+help="$("$pack_install" -h 2>/dev/null || true)"
+for flag in --force --no-agent-hooks --agent-hooks --no-post-git --no-githooks --no-rules --no-claude-link --no-doc --dry-run --copy --overwrite; do
+  assert_contains "help lists $flag" "$help" "$flag"
+done
+}
+par pack g_pack
+
+g_contract() {
+c="$TMPROOT/contract"; mk "$c"
+json="$("$install" "$c" --no-githooks --dry-run 2>/dev/null)"; assert_rc "contract dry-run ok" 0 $?
+assert_eq "contract keys" "claude_link doc dry_run files git_hooks linters settings target" "$(jq -r 'keys | join(" ")' <<<"$json")"
+assert_eq "contract file row keys" "path src status" "$(jq -r '.files[0] | keys | sort | join(" ")' <<<"$json")"
+assert_eq "bootstrap core flags dry-run" "true" "$(jq -r .dry_run <<<"$("$install" "$c" --no-agent-hooks --no-doc --no-githooks --dry-run 2>/dev/null)")"
+}
+par contract g_contract
+
 finish
