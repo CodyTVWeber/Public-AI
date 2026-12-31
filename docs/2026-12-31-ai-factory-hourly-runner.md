@@ -166,7 +166,28 @@ Still missing today:
 | Medium | Track-record counter; required contract and e2e proof; `risk_tolerance` and profile still block unattended medium merge; PROD auto-revert not a merge prerequisite |
 | High | Isolated preview-branch migrate-and-test; canary or staged deploy; written rollback plus auto-revert; never-auto-merge paths (schema, auth, workflows, hooks, secrets, agent rules) still need an owner rule change |
 
-Until those land and the owner records the widen, low-risk follows each repo's current auto-merge rules; medium and high open PRs and wait. Existing risk gate, approval, deploy, and monitor stay as they are.
+Until those land and the owner records the widen, low-risk follows each repo's current auto-merge rules; medium and high open PRs and wait. Existing risk gate, approval, deploy, and monitor stay as they are. Widening comes from the owner; the [one-way risk ratchet](#one-way-risk-ratchet) only tightens.
+
+## One-way risk ratchet
+
+Append-only restrictions raise the floor for matched surfaces. Classifier logic and the validator live in this pack; each consumer keeps its own files under `.ai/risk/restrictions/<YYYY-MM-DD>-<slug>.yml`. Example: a large table can force `min_risk: high` for that table while other tables still auto-merge under current rules.
+
+| Field | Rule |
+| --- | --- |
+| `min_risk` | `medium` or `high` only |
+| Matchers | Path glob, DB table or column, edge or server function, and similar |
+| `reason` | Why the floor rose |
+| `source` / evidence | Link to the ledger fingerprint, monitor report, or revert |
+
+Schema guard: fields may only raise risk. No `allow`, `exempt`, or lower fields. The pack validator rejects unknown fields, any lowering, and edits to an existing restriction file. CI runs the validator.
+
+| Diff shape | Risk |
+| --- | --- |
+| PR only adds new restriction files | Low; follows current auto-merge |
+| Modify or delete an existing restriction | High |
+| Change classifier or ratchet code in this pack | High |
+
+Factory hook: a PROD monitor failure, an auto-revert, or a recurring previous-fix-failed finding makes the agent open a PR that only adds a restriction file (low risk, auto-merges when the consumer allows). The file's evidence links the ledger fingerprint. The factory tightens itself; it never widens.
 
 ## Open questions
 
@@ -182,3 +203,4 @@ Until those land and the owner records the widen, low-risk follows each repo's c
 - State, ledger, and summary backup off-host
 - Webhook receiver later: still no new public port
 - Auto-merge earn numbers: `N`, window length, and which class widens first
+- Restriction matcher vocabulary and how the classifier folds them into path tiers
