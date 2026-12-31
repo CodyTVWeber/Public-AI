@@ -122,6 +122,7 @@ The automation (the parent) and the subagents it launches do all the work, from 
 
 - Cron in UTC in the prompt. Window 00:00–06:00 CST, dependency jobs first.
 - Per repo: no two jobs inside 30 minutes of each other. The Cursor Automations list is the one place to check.
+- Intake jobs: non-emergency sources Monday through Saturday; emergency sources (outages, error logs) every day. Low-urgency items queue for the next wake; only emergency signals wake a bot ([Low-urgency delivery](delegate-work.md#low-urgency-delivery)).
 
 ## Prompt template
 

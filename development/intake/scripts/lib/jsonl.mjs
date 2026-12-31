@@ -7,7 +7,7 @@ export function runJsonl(argv, job) {
     process.exit(0);
   }
   if (opts.bad) process.exit(2);
-  for (const line of readInput(opts).split('\n')) emit(job.admit(line));
+  for (const line of readInput(opts).split('\n')) emit(job.admit(line, opts));
 }
 
 export function parseInputArgs(argv) {
@@ -16,6 +16,8 @@ export function parseInputArgs(argv) {
     const arg = argv[i];
     if (arg === '-h' || arg === '--help') opts.help = true;
     else if (arg === '--input' && argv[i + 1]) opts.input = argv[++i];
+    else if (arg === '--cursor' && argv[i + 1]) opts.cursor = argv[++i];
+    else if (arg === '--root' && argv[i + 1]) opts.root = argv[++i];
     else opts.bad = true;
   }
   return opts;

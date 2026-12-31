@@ -2,6 +2,7 @@ __pycache__/
 *.pyc
 node_modules/
 .public-ai/
+.ai/intake/
 /packages/public-ai-python/dist/
 /packages/public-ai-python/build/
 /packages/public-ai-python/*.egg-info/

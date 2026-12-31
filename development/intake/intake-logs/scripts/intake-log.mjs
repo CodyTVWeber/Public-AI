@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { readInput } from '../../scripts/lib/read-input.mjs';
 import { signal, sourceId } from '../../scripts/lib/signal.mjs';
 
-const HELP = 'Usage: intake-log.mjs [--config FILE] [--input FILE] [--out DIR]';
+const HELP = 'Usage: intake-log.mjs [--config FILE] [--input FILE] [--out DIR] [--root DIR] [--cursor POS]';
 
 function main() {
   const opts = parseArgs(process.argv.slice(2));
@@ -15,7 +15,7 @@ function main() {
   }
   if (opts.bad) process.exit(2);
   const config = loadConfig(opts.config ?? join(skillDir(), 'pattern.json'));
-  runLines({ text: readInput(opts), config, outDir: opts.out });
+  runLines({ text: readInput(opts), config, outDir: opts.out, root: opts.root });
 }
 
 function parseArgs(argv) {
@@ -26,6 +26,8 @@ function parseArgs(argv) {
     else if (arg === '--config' && argv[i + 1]) opts.config = argv[++i];
     else if (arg === '--input' && argv[i + 1]) opts.input = argv[++i];
     else if (arg === '--out' && argv[i + 1]) opts.out = argv[++i];
+    else if (arg === '--root' && argv[i + 1]) opts.root = argv[++i];
+    else if (arg === '--cursor' && argv[i + 1]) opts.cursor = argv[++i];
     else opts.bad = true;
   }
   return opts;

@@ -1,6 +1,6 @@
 # Muscles and skeleton
 
-Deterministic systems are the **skeleton**: scripts, linters, CI jobs, git hooks, analyzers. They take the brunt of compute. Indeterministic models are the **muscles**: flexible glue and open judgment. **Decision models** are the **connectors** between skeleton and muscles (like tendons between bones and muscles): fixed-choice classifiers that sit between deterministic checks and generative judgment. Maximize skeleton coverage first; add a connector when one fits; then muscles. Minimize token spend.
+Deterministic systems are the **skeleton**: scripts, linters, CI jobs, git hooks, analyzers. They take the brunt of compute. Indeterministic models are the **muscles**: flexible glue and open judgment. **Decision models** are the **connectors** between skeleton and muscles (like tendons between bones and muscles): fixed-choice classifiers that sit between deterministic checks and generative judgment. Maximize skeleton coverage first; add a connector when one fits; then muscles. Minimize token spend. Intake tier order: [Deterministic first](../development/intake/references/sub-intake.md#deterministic-first).
 
 ## Split
 

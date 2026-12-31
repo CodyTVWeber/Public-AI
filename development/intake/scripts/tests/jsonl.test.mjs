@@ -7,6 +7,13 @@ describe('parseInputArgs', () => {
     assert.deepEqual(parseInputArgs(['--input', 'row.json']), { input: 'row.json' });
   });
 
+  test('keeps --cursor and --root', () => {
+    assert.deepEqual(parseInputArgs(['--cursor', 't1', '--root', '/tmp/x']), {
+      cursor: 't1',
+      root: '/tmp/x',
+    });
+  });
+
   test('marks a positional bad', () => {
     assert.deepEqual(parseInputArgs(['row.json']), { bad: true });
   });

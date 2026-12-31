@@ -1,29 +1,38 @@
 #!/usr/bin/env node
 import { parseRow, runJsonl, text } from '../../scripts/lib/jsonl.mjs';
 import { signal, sourceId } from '../../scripts/lib/signal.mjs';
+import { writeUnparsed } from '../../scripts/lib/unparsed.mjs';
 
-const HELP = 'Usage: intake-bug.mjs [--input FILE]';
+const HELP = 'Usage: intake-bug.mjs [--input FILE] [--root DIR] [--cursor POS]';
 
 function main() {
   runJsonl(process.argv.slice(2), { help: HELP, admit });
 }
 
-function admit(line) {
+function admit(line, opts) {
   const row = parseRow(line.trim());
   if (!row) return null;
   const title = text(row.title);
   const actual = text(row.actual);
-  if (!title || !actual) return null;
+  if (!title || !actual) {
+    writeUnparsed({ root: opts.root, source: 'bug-form', item: row });
+    return null;
+  }
+  return bugSignal({ row, title, actual });
+}
+
+function bugSignal(parts) {
   return signal({
     source: 'bug-form',
-    source_id: sourceId([title, actual]),
+    source_id: sourceId([parts.title, parts.actual]),
     kind: 'bug',
-    title,
-    greenfield: row.greenfield === true,
-    expected: text(row.expected),
-    actual,
-    desired: text(row.desired),
-    context: text(row.steps),
+    title: parts.title,
+    greenfield: parts.row.greenfield === true,
+    expected: text(parts.row.expected),
+    actual: parts.actual,
+    desired: text(parts.row.desired),
+    context: text(parts.row.steps),
+    occurred_at: text(parts.row.occurred_at),
   });
 }
 
