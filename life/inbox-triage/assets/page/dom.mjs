@@ -61,6 +61,25 @@ export function bulletList(items, cls) {
   return ul;
 }
 
+export function renderStep(step, card, ctl) {
+  const li = el("li", { class: "step", "data-step": step.id });
+  const cb = el("input", { type: "checkbox", id: "cb-" + step.id });
+  cb.checked = !!ctl.checked;
+  cb.addEventListener("change", () => ctl.onChange(!!cb.checked));
+  const label = el("label", { for: "cb-" + step.id }, [
+    cb, el("span", {}, [el("span", { class: "t", text: step.text })]),
+  ]);
+  if (step.optional) label.lastChild.appendChild(el("span", { class: "opt", text: "optional" }));
+  li.appendChild(label);
+  if (step.links?.length) {
+    const wrap = el("div", { class: "links" });
+    step.links.forEach((l) => wrap.appendChild(linkEl(l, card)));
+    li.appendChild(wrap);
+  }
+  if (step.note) li.appendChild(el("p", { class: "note", text: step.note }));
+  return li;
+}
+
 function applyAttr(n, k, v) {
   const write = ATTR_WRITERS[k];
   if (write) write(n, v); else n.setAttribute(k, v);

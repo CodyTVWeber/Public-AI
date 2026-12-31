@@ -4,7 +4,7 @@ import {
   progressPct, progressText, setDoneFlag, unflagSteps,
 } from "./model.mjs";
 import {
-  bulletList, el, extLink, fact, linkEl, metaItem, renderSection,
+  bulletList, el, extLink, fact, metaItem, renderSection, renderStep,
 } from "./dom.mjs";
 
 const D = window.TRIAGE_DATA;
@@ -21,26 +21,14 @@ function save() {
 }
 function ignoreStorageFailure(err) { return err; }
 
-function renderStep(step, card) {
-  const li = el("li", { class: "step", "data-step": step.id });
-  const cb = el("input", { type: "checkbox", id: "cb-" + step.id });
-  cb.checked = !!state.done[step.id];
-  cb.addEventListener(CHANGE, () => {
-    state.done = setDoneFlag(state.done, { id: step.id, on: cb.checked });
-    save(); update();
-  });
-  const label = el("label", { for: "cb-" + step.id }, [
-    cb, el("span", {}, [el("span", { class: "t", text: step.text })]),
-  ]);
-  if (step.optional) label.lastChild.appendChild(el("span", { class: "opt", text: "optional" }));
-  li.appendChild(label);
-  if (step.links?.length) {
-    const wrap = el("div", { class: "links" });
-    step.links.forEach((l) => wrap.appendChild(linkEl(l, card)));
-    li.appendChild(wrap);
-  }
-  if (step.note) li.appendChild(el("p", { class: "note", text: step.note }));
-  return li;
+function stepControl(step) {
+  return {
+    checked: !!state.done[step.id],
+    onChange: (on) => {
+      state.done = setDoneFlag(state.done, { id: step.id, on });
+      save(); update();
+    },
+  };
 }
 
 function cardHead(card) {
@@ -91,7 +79,7 @@ function cardGroups(art, card) {
     const grp = el("section", { class: "group" });
     if (g.title) grp.appendChild(el("h3", { text: g.title }));
     const ol = el("ul", { class: "steps" });
-    g.steps.forEach((s) => ol.appendChild(renderStep(s, card)));
+    g.steps.forEach((s) => ol.appendChild(renderStep(s, card, stepControl(s))));
     grp.appendChild(ol); art.appendChild(grp);
   });
   (card.sections || []).forEach((s) => art.appendChild(renderSection(s)));
