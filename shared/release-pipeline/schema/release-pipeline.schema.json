@@ -1,0 +1,203 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "release-pipeline",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "type": "integer", "enum": [1] },
+    "branches": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "integration": { "type": "string" },
+        "staging": { "type": "string" }
+      }
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "run"],
+        "properties": {
+          "name": { "type": "string" },
+          "run": { "type": "string" },
+          "required": { "type": "boolean" }
+        }
+      }
+    },
+    "database": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "migrations_dir": { "type": "string" },
+        "schema_snapshot": { "type": "string" },
+        "ephemeral_image": { "type": "string" },
+        "checksums_file": { "type": "string" }
+      }
+    },
+    "staging": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "deploy_command": { "type": "string" },
+        "suites": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "structure": { "$ref": "#/$defs/suite" },
+            "system": { "$ref": "#/$defs/suite" },
+            "api": { "$ref": "#/$defs/suite" }
+          }
+        }
+      }
+    },
+    "production": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "runner_label": { "type": "string" },
+        "deploy_command": { "type": "string" },
+        "auto_deploy": { "type": "string", "enum": ["off", "when_idle"] },
+        "backup_command": { "type": "string" },
+        "migrate_command": { "type": "string" },
+        "monitor_command": { "type": "string" }
+      }
+    },
+    "gate": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "flag_file": { "type": "string" },
+        "flag_key": { "type": "string" },
+        "require_staging_evidence": { "type": "boolean" },
+        "approvals_dir": { "type": "string" },
+        "approver_roles": { "type": "array", "items": { "type": "string" } },
+        "denied_approver_patterns": { "type": "array", "items": { "type": "string" } },
+        "covered_paths": { "type": "array", "items": { "type": "string" } },
+        "evidence_format": { "type": "string", "enum": ["key-value"] },
+        "required_fields": { "type": "array", "items": { "type": "string" } },
+        "records_dir": { "type": "string" },
+        "log_file": { "type": "string" },
+        "require_approval_for_bypass": { "type": "boolean" }
+      }
+    },
+    "pre_deploy_report": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "command": { "type": "string" },
+        "required": { "type": "boolean" },
+        "idle_condition": { "type": "string" },
+        "reports_dir": { "type": "string" }
+      }
+    },
+    "runners": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "workflow_dir": { "type": "string" },
+        "production_only_labels": { "type": "array", "items": { "type": "string" } },
+        "list_command": { "type": "string" }
+      }
+    },
+    "manual_steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["step", "role"],
+        "properties": {
+          "step": { "type": "string" },
+          "role": { "type": "string" },
+          "controlled_host": { "type": "boolean" },
+          "approval": { "type": "string" },
+          "production_runner": { "type": "boolean" }
+        }
+      }
+    },
+    "release_units": { "type": "string" },
+    "commissioning": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "matrix_file": { "type": "string" },
+        "row_column": { "type": "integer" },
+        "status_column": { "type": "integer" },
+        "required_status": { "type": "string" },
+        "done_status": { "type": "string" },
+        "records": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "path", "status"],
+            "properties": {
+              "name": { "type": "string" },
+              "path": { "type": "string" },
+              "status": { "type": "string" },
+              "fields": { "type": "array", "items": { "type": "string" } },
+              "distinct": { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        }
+      }
+    },
+    "packet": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "output_dir": { "type": "string" },
+        "templates_dir": { "type": "string" }
+      }
+    },
+    "approver_names": { "type": "array", "items": { "type": "string" } },
+    "approval_form": { "type": "string" },
+    "per_deploy": { "type": "boolean" },
+    "bypass": {
+      "oneOf": [
+        { "type": "string", "enum": ["off"] },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "flag_file": { "type": "string" },
+            "flag_key": { "type": "string" },
+            "value": { "type": "string", "enum": ["off"] }
+          }
+        }
+      ]
+    },
+    "deliver_to": { "type": "string" },
+    "contents": { "type": "array", "items": { "type": "string" } },
+    "execute": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "operator_var": { "type": "string" },
+        "controlled_host_var": { "type": "string" },
+        "target_var": { "type": "string" },
+        "backup_var": { "type": "string" }
+      }
+    },
+    "rollback": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scratch_var": { "type": "string" },
+        "previous_release_var": { "type": "string" }
+      }
+    }
+  },
+  "$defs": {
+    "suite": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "run": { "type": "string" },
+        "dir": { "type": "string" },
+        "required": { "type": "boolean" }
+      }
+    }
+  }
+}
