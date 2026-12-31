@@ -41,6 +41,10 @@ These keys are the schema names. Nested `gate.approver_roles` remains the role l
 
 Built-in commands: `lint-shell` (Bash syntax, then shellcheck), `lint-clean-code` and `lint-docs` (the synced tools, never copies), `db-ephemeral` (throwaway container from `database.ephemeral_image`).
 
+## Database
+
+Migrations are checksummed. `db-migrate` is plan-only until `--execute`. `db-checks` matches checksums and, when `RELEASE_DATABASE` is set, applies migrations twice and compares the schema snapshot. `verify-structure` is read-only.
+
 ## CLI
 
 ```sh
