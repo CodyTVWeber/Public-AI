@@ -55,7 +55,7 @@ function emitOne(job) {
   const advisory = text(job.row.advisory) || text(job.row.actual) || job.id;
   const body = signal({
     source: SOURCE,
-    source_id: sourceId([job.id, job.pkg]),
+    source_id: sourceId([job.id, job.pkg, text(job.row.root)]),
     kind: 'bug',
     title: job.id,
     summary: advisory,

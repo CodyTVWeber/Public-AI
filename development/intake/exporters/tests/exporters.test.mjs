@@ -77,10 +77,11 @@ describe('cleanRowsFromQuality', () => {
 });
 
 describe('detectEcosystem', () => {
-  test('prefers pnpm then yarn then npm then uv then pip', () => {
+  test('prefers pnpm then yarn then npm', () => {
     const root = mkdtempSync(join(tmpdir(), 'eco-'));
     try {
       writeFileSync(join(root, 'package.json'), '{}');
+      writeFileSync(join(root, 'package-lock.json'), '{}');
       assert.equal(detectEcosystem(root).ecosystem, 'npm');
       writeFileSync(join(root, 'pnpm-lock.yaml'), '');
       assert.equal(detectEcosystem(root).ecosystem, 'pnpm');

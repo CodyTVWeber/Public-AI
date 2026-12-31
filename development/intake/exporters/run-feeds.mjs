@@ -1,67 +1,118 @@
 #!/usr/bin/env node
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { detectEcosystem } from './detect-ecosystem.mjs';
+import { findRoots } from './find-roots.mjs';
 
-const HELP = 'Usage: run-feeds.mjs [--root DIR] [--feeds-dir DIR] [--pack-root DIR]\n';
+const HELP = 'Usage: run-feeds.mjs [--root DIR] [--roots LIST] [--feeds-dir DIR] [--pack-root DIR] [--install]\n';
 const HERE = dirname(fileURLToPath(import.meta.url));
+const JSON_FLAG = '--json';
 
 export function runFeeds(job) {
-  const root = job.root || '.';
+  const repoRoot = job.root || '.';
   const pack = job.packRoot || join(HERE, '..');
-  const feedsDir = job.feedsDir || join(root, '.ai', 'intake', 'feeds');
+  const feedsDir = job.feedsDir || join(repoRoot, '.ai', 'intake', 'feeds');
   mkdirSync(feedsDir, { recursive: true });
-  const eco = detectEcosystem(root);
   const advisories = join(feedsDir, 'advisories.jsonl');
   const outdated = join(feedsDir, 'outdated.jsonl');
   writeFileSync(advisories, '');
   writeFileSync(outdated, '');
-  if (eco.ecosystem === 'none') return { ...eco, advisories, outdated, ran: false };
-  exportFor(eco.ecosystem, { root, pack, advisories, outdated });
-  return { ...eco, advisories, outdated, ran: true };
+  const roots = findRoots(repoRoot, { roots: job.roots });
+  for (const row of roots) {
+    if (job.install) installFor(row);
+    exportRoot({ row, pack, advisories, outdated, repoRoot });
+  }
+  return { roots, advisories, outdated, ran: roots.length > 0 };
 }
 
-function exportFor(ecosystem, paths) {
-  if (ecosystem === 'npm' || ecosystem === 'pnpm' || ecosystem === 'yarn') {
-    exportNode(ecosystem, paths);
-    return;
-  }
-  if (ecosystem === 'pip' || ecosystem === 'uv') exportPython(ecosystem, paths);
+function exportRoot(job) {
+  const cwd = job.row.root === '.' ? job.repoRoot : join(job.repoRoot, job.row.root);
+  const eco = job.row.ecosystem;
+  if (eco === 'npm' || eco === 'pnpm' || eco === 'yarn') exportNode(eco, { ...job, cwd });
+  else if (eco === 'pip' || eco === 'uv') exportPython(eco, { ...job, cwd });
+  else if (eco === 'composer') exportComposer({ ...job, cwd });
 }
 
 function exportNode(ecosystem, paths) {
-  const auditJson = runCapture(auditCommand(ecosystem), paths.root);
-  writeExport({ pack: paths.pack, name: 'export-npm-audit.mjs', input: auditJson, outPath: paths.advisories });
-  const outJson = runCapture(outdatedCommand(ecosystem), paths.root);
-  const exporter = ecosystem === 'pnpm'
-    ? 'export-pnpm-outdated.mjs'
-    : ecosystem === 'yarn'
-      ? 'export-yarn-outdated.mjs'
-      : 'export-npm-outdated.mjs';
-  writeExport({ pack: paths.pack, name: exporter, input: outJson || '{}', outPath: paths.outdated });
+  appendExport({
+    pack: paths.pack,
+    name: 'export-npm-audit.mjs',
+    input: runCapture(auditCommand(ecosystem), paths.cwd),
+    outPath: paths.advisories,
+    root: paths.row.root,
+  });
+  appendExport({
+    pack: paths.pack,
+    name: nodeOutdatedExporter(ecosystem),
+    input: runCapture(outdatedCommand(ecosystem), paths.cwd) || '{}',
+    outPath: paths.outdated,
+    root: paths.row.root,
+  });
+}
+
+function nodeOutdatedExporter(ecosystem) {
+  if (ecosystem === 'pnpm') return 'export-pnpm-outdated.mjs';
+  if (ecosystem === 'yarn') return 'export-yarn-outdated.mjs';
+  return 'export-npm-outdated.mjs';
 }
 
 function exportPython(ecosystem, paths) {
   const cmd = ecosystem === 'uv'
     ? ['uv', 'pip', 'list', '--outdated', '--format', 'json']
     : ['pip', 'list', '--outdated', '--format=json'];
-  const outJson = runCapture(cmd, paths.root);
+  const outJson = runCapture(cmd, paths.cwd);
   const exporter = ecosystem === 'uv' ? 'export-uv-outdated.mjs' : 'export-pip-outdated.mjs';
-  writeExport({ pack: paths.pack, name: exporter, input: outJson || '[]', outPath: paths.outdated });
+  appendExport({
+    pack: paths.pack,
+    name: exporter,
+    input: outJson || '[]',
+    outPath: paths.outdated,
+    root: paths.row.root,
+  });
+}
+
+function exportComposer(paths) {
+  const auditJson = runCapture(['composer', 'audit', '--format=json'], paths.cwd);
+  appendExport({
+    pack: paths.pack,
+    name: 'export-composer-audit.mjs',
+    input: auditJson || '{}',
+    outPath: paths.advisories,
+    root: paths.row.root,
+  });
+  const outJson = runCapture(['composer', 'outdated', '--format=json'], paths.cwd);
+  appendExport({
+    pack: paths.pack,
+    name: 'export-composer-outdated.mjs',
+    input: outJson || '[]',
+    outPath: paths.outdated,
+    root: paths.row.root,
+  });
+}
+
+function installFor(row) {
+  const cwd = row.root === '.' ? '.' : row.root;
+  if (row.ecosystem === 'pnpm') runCapture(['pnpm', 'install', '--frozen-lockfile'], cwd);
+  else if (row.ecosystem === 'yarn') runCapture(['yarn', 'install', '--frozen-lockfile'], cwd);
+  else if (row.ecosystem === 'npm') {
+    const got = runCapture(['npm', 'ci'], cwd);
+    if (!got) runCapture(['npm', 'install'], cwd);
+  } else if (row.ecosystem === 'composer') {
+    runCapture(['composer', 'install', '--no-interaction', '--no-progress'], cwd);
+  }
 }
 
 function auditCommand(ecosystem) {
-  if (ecosystem === 'pnpm') return ['pnpm', 'audit', '--json'];
-  if (ecosystem === 'yarn') return ['yarn', 'npm', 'audit', '--json'];
-  return ['npm', 'audit', '--json'];
+  if (ecosystem === 'pnpm') return ['pnpm', 'audit', JSON_FLAG];
+  if (ecosystem === 'yarn') return ['yarn', 'npm', 'audit', JSON_FLAG];
+  return ['npm', 'audit', JSON_FLAG];
 }
 
 function outdatedCommand(ecosystem) {
   if (ecosystem === 'pnpm') return ['pnpm', 'outdated', '--format', 'json'];
-  if (ecosystem === 'yarn') return ['yarn', 'outdated', '--json'];
-  return ['npm', 'outdated', '--json'];
+  if (ecosystem === 'yarn') return ['yarn', 'outdated', JSON_FLAG];
+  return ['npm', 'outdated', JSON_FLAG];
 }
 
 function runCapture(command, cwd) {
@@ -71,10 +122,27 @@ function runCapture(command, cwd) {
   return got.stdout || '';
 }
 
-function writeExport(job) {
+function appendExport(job) {
   const tool = join(job.pack, 'exporters', job.name);
   const got = spawnSync(process.execPath, [tool], { encoding: 'utf8', input: job.input || '' });
-  writeFileSync(job.outPath, got.stdout || '');
+  const stamped = stampRoot(got.stdout || '', job.root);
+  appendFileSync(job.outPath, stamped);
+}
+
+function stampRoot(text, root) {
+  if (!text) return '';
+  const lines = text.split('\n').filter(Boolean).map((line) => stampLine(line, root));
+  return lines.length ? `${lines.join('\n')}\n` : '';
+}
+
+function stampLine(line, root) {
+  try {
+    const row = JSON.parse(line);
+    if (row && typeof row === 'object' && !Array.isArray(row)) row.root = root;
+    return JSON.stringify(row);
+  } catch {
+    return line;
+  }
 }
 
 function main() {
@@ -84,8 +152,7 @@ function main() {
     process.exit(0);
   }
   if (opts.bad) process.exit(2);
-  const result = runFeeds(opts);
-  process.stdout.write(`${JSON.stringify(result)}\n`);
+  process.stdout.write(`${JSON.stringify(runFeeds(opts))}\n`);
 }
 
 function parseArgs(argv) {
@@ -93,7 +160,9 @@ function parseArgs(argv) {
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === '-h' || arg === '--help') opts.help = true;
+    else if (arg === '--install') opts.install = true;
     else if (arg === '--root' && argv[i + 1]) opts.root = argv[++i];
+    else if (arg === '--roots' && argv[i + 1]) opts.roots = argv[++i];
     else if (arg === '--feeds-dir' && argv[i + 1]) opts.feedsDir = argv[++i];
     else if (arg === '--pack-root' && argv[i + 1]) opts.packRoot = argv[++i];
     else opts.bad = true;
