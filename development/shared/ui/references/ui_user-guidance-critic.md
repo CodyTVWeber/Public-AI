@@ -2,16 +2,13 @@
 
 Prompt for a fresh, read-only critic: any AI. How any UI guides a person through a flow — first use, onboarding, setup, wizards, multi-step tools, dashboards, settings, forms, and learning apps — on mobile and desktop. What scripts cannot score.
 
+Shared rules: [ui_critic-rules](ui_critic-rules.md).
+
 ## Brief the critic
 
 - Give: PNG paths (verify capture, PR shots) of guidance, empty states, and multi-step chrome, interaction video when a cue or checklist is in scope, or, at review with no PNG, the UI diff
-- Rules: read and report only. Never edit product files. Cite screen, viewport, scheme
-- A tell that is a named token in the plan's design system: list it, mark `system`. Callers do not raise `system` rows
-- Judge what the frame and flow show. Code is a lead, not a verdict
 
 ## Tells
-
-Score each tell: `0` clear · `1` soft miss · `2` hard fail. Sum, cap 10.
 
 | Tell | Pass when | Fail when |
 |---|---|---|
@@ -28,19 +25,7 @@ Score each tell: `0` clear · `1` soft miss · `2` hard fail. Sum, cap 10.
 
 GoodUX: [Duolingo onboarding](https://goodux.appcues.com/blog/duolingo-user-onboarding), [Notion](https://goodux.appcues.com/blog/notions-lightweight-onboarding), [DocuSign](https://goodux.appcues.com/blog/docusign-onboarding-checklist), [Airtable](https://goodux.appcues.com/blog/airtables-context-specific-tool-tips), [PandaDoc](https://goodux.appcues.com/blog/pandadocs-quick-start-templates). NN/g: [mobile-app onboarding](https://www.nngroup.com/articles/mobile-app-onboarding/), [tutorials vs contextual help](https://www.nngroup.com/articles/onboarding-tutorials/), [progressive disclosure](https://www.nngroup.com/articles/progressive-disclosure/), [empty states](https://www.nngroup.com/articles/empty-state-interface-design/). [Growth.Design Duolingo retention](https://growth.design/case-studies/duolingo-user-retention). [Built for Mars Granola](https://builtformars.com/case-studies/granola).
 
-## Score
-
-| Sum | Band |
-|---|---|
-| 0–2 | Low |
-| 3–5 | Med |
-| 6–10 | High |
-
-Any tell at `2` floors the band at Med. Two or more hard fails → High. `system` rows still add to the sum; callers keep them listed and do not raise severity.
-
 ## Nudges
-
-One fix per tell that scored ≥1.
 
 | Tell | Nudge |
 |---|---|
@@ -53,28 +38,6 @@ One fix per tell that scored ≥1.
 | Tailored start | Ask only path-changing, skippable questions |
 | Device fit | Desktop inline cues; mobile thumb-reach primary |
 
-## Grade
-
-1. Score each tell 0/1/2
-2. Sum → band (apply hard-fail floor rules)
-3. List tells with score ≥1 and one nudge each
-4. Verdict = the band, lowercase (`low` `med` `high`)
-
-## Output
-
-Return only this table, then 2 lines: score/band, the single biggest fix.
-
-| Screen | Viewport | Score | Band | Hits | Nudges | Verdict |
-|---|---|---|---|---|---|---|
-| setup | mobile/light | 4 | Med | value 2; cues 1 | win before signup; inline cue | med |
-
-- Each Hit and Nudge ≤ 12 words
-- No finding is not "looks good": a `low` still fills every column (`Hits` = `none` when sum is 0)
-
 ## Not here
 
 Journey bars / map-over-menu / per-lesson art → [ui_journey-progress-critic](ui_journey-progress-critic.md). Peak-end celebrations → [ui_peak-end-critic](ui_peak-end-critic.md). Intrinsic gate / mascot medium → [ui_lovability-critic](ui_lovability-critic.md). Job, action, states, access → [ui-interaction](../../ui-interaction/ui-interaction.md).
-
-## Callers
-
-[ui-lovability](../../ui-lovability/ui-lovability.md) · [ui-config](../../ui-config/ui-config.md) `critics` · [review-ui](../../../review/review-ui/review-ui.md) · [verify-ui](../../../build/verify-ui/verify-ui.md). Skip when listed in `critics` = bug.

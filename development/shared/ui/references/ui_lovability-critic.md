@@ -2,16 +2,13 @@
 
 Prompt for a fresh, read-only critic: any AI. Visceral warmth and intrinsic integration — what scripts cannot score. Pleasure-first bar and citations: [lovability-usability](../../ui-config/references/lovability-usability.md).
 
+Shared rules: [ui_critic-rules](ui_critic-rules.md).
+
 ## Brief the critic
 
 - Give: PNG paths (verify capture, PR shots), interaction video when reward or animation is in scope, or, at review with no PNG, the UI diff
-- Rules: read and report only. Never edit product files. Cite screen, viewport, scheme
-- A tell that is a named token in the plan's design system: list it, mark `system`. Callers do not raise `system` rows
-- Judge what the frame and flow show. Code is a lead, not a verdict
 
 ## Tells
-
-Score each tell: `0` clear · `1` soft miss · `2` hard fail. Sum, cap 10.
 
 | Tell | Pass when | Fail when |
 |---|---|---|
@@ -26,19 +23,7 @@ Score each tell: `0` clear · `1` soft miss · `2` hard fail. Sum, cap 10.
 
 Aesthetic–usability (~50 ms impression): [NN/G](https://www.nngroup.com/articles/aesthetic-usability-effect/); Kurosu & Kashimura (1995); Norman *Emotional Design* (2004). Seductive details 2026 meta-analysis and Habgood & Ainsworth (2011) intrinsic integration: [lovability-usability](../../ui-config/references/lovability-usability.md).
 
-## Score
-
-| Sum | Band |
-|---|---|
-| 0–2 | Low |
-| 3–5 | Med |
-| 6–10 | High |
-
-Any tell at `2` floors the band at Med. Two or more hard fails → High. `system` rows still add to the sum; callers keep them listed and do not raise severity.
-
 ## Nudges
-
-One fix per tell that scored ≥1.
 
 | Tell | Nudge |
 |---|---|
@@ -49,28 +34,6 @@ One fix per tell that scored ≥1.
 | Mascot craft | One object per PNG; no text or halo; readable at 64 |
 | Natural gaze | Eye contact only on speak/greet/encourage; else look to action |
 
-## Grade
-
-1. Score each tell 0/1/2
-2. Sum → band (apply hard-fail floor rules)
-3. List tells with score ≥1 and one nudge each
-4. Verdict = the band, lowercase (`low` `med` `high`)
-
-## Output
-
-Return only this table, then 2 lines: score/band, the single biggest fix.
-
-| Screen | Viewport | Score | Band | Hits | Nudges | Verdict |
-|---|---|---|---|---|---|---|
-| home | desktop/light | 4 | Med | intrinsic 2; seductive 1 | cut sidebar mascot; quiet the banner loop | med |
-
-- Each Hit and Nudge ≤ 12 words
-- No finding is not "looks good": a `low` still fills every column (`Hits` = `none` when sum is 0)
-
 ## Not here
 
 Motion timing and organic-still rule → [ui_motion-critic](ui_motion-critic.md). Journey bars / map-over-menu / per-lesson art → [ui_journey-progress-critic](ui_journey-progress-critic.md). Peak-end → [ui_peak-end-critic](ui_peak-end-critic.md). Sound → [ui_audio-craft-critic](ui_audio-craft-critic.md). Spaced mastery → [ui_progressive-learning-critic](ui_progressive-learning-critic.md). Guidance / onboarding flow → [ui_user-guidance-critic](ui_user-guidance-critic.md). Visual slop → [ui_anti-ai-slop-critic](ui_anti-ai-slop-critic.md). Era → [ui_era-critic](ui_era-critic.md).
-
-## Callers
-
-[ui-lovability](../../ui-lovability/ui-lovability.md) · [ui-config](../../ui-config/ui-config.md) `critics` · [review-ui](../../../review/review-ui/review-ui.md) · [verify-ui](../../../build/verify-ui/verify-ui.md). Skip when listed in `critics` (or default set) = bug.

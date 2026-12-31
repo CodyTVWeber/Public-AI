@@ -2,7 +2,13 @@ import { pathToFileURL } from "node:url";
 import { loadConfig } from "./lib/load-config.mjs";
 import { formatChecks, runChecks } from "./lib/checks-run.mjs";
 import { formatLint, lintShell } from "./lib/lint-shell.mjs";
-import { lintCleanCode, lintComplexity, lintDocs, lintImportCycles } from "./lib/lint-tools.mjs";
+import {
+  lintArchitecture,
+  lintCleanCode,
+  lintComplexity,
+  lintDocs,
+  lintImportCycles,
+} from "./lib/lint-tools.mjs";
 import { startEphemeral, stopEphemeral } from "./lib/ephemeral-db.mjs";
 
 export function dispatch(root, command, args) {
@@ -12,6 +18,7 @@ export function dispatch(root, command, args) {
   if (command === "lint-docs") return lintDocsMain(root, args);
   if (command === "import-cycles") return importCyclesMain(root, args);
   if (command === "complexity") return complexityMain(root, args);
+  if (command === "architecture") return architectureMain(root, args);
   if (command === "db-ephemeral") return ephemeralMain(root, args);
   return usage();
 }
@@ -50,6 +57,12 @@ function importCyclesMain(root, args) {
 
 function complexityMain(root, args) {
   const ran = lintComplexity(root, args);
+  writeRan(ran);
+  return ran.status === 0 ? 0 : ran.status || 1;
+}
+
+function architectureMain(root, args) {
+  const ran = lintArchitecture(root, args);
   writeRan(ran);
   return ran.status === 0 ? 0 : ran.status || 1;
 }

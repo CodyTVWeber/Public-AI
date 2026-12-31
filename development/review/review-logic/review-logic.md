@@ -6,7 +6,7 @@ argument-hint: "[PR/MR number | branch] [plan path]"
 
 # review-logic
 
-One stage of [review](../review/review.md). Findings: format per [review](../review/review.md) (severity bug · suggestion · nit, stage id, `file:line`, description, fix). Read-only. Never edit code.
+Findings format: [review](../review/review.md). Read-only. Never edit code.
 
 ## Check
 

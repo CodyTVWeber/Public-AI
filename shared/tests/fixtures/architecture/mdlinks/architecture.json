@@ -1,0 +1,11 @@
+{
+  "roots": ["shared/tests/fixtures/architecture/mdlinks"],
+  "include": ["**/*.md"],
+  "groups": [
+    { "name": "parts", "paths": ["**/mdlinks/parts/**"], "layer": 0, "kind": "part" },
+    { "name": "features", "paths": ["**/mdlinks/features/**"], "layer": 1, "kind": "feature" }
+  ],
+  "rules": { "max_loose_shared": 10, "min_cohesion": 0.5, "together_threshold": 0.8, "single_user_ok": ["parts"] },
+  "edges": { "import": false, "link": true },
+  "exclude": ["**/node_modules/**"]
+}

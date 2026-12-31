@@ -51,3 +51,13 @@ test("cli complexity accepts an empty tree", () => {
   });
   assert.equal(ran.status, 0, ran.stderr);
 });
+
+test("cli architecture accepts an empty tree", () => {
+  const root = mkdtempSync(join(tmpdir(), "rp-cli-arch-"));
+  writeFileSync(join(root, "release-pipeline.json"), "{}\n");
+  const ran = spawnSync("bash", [cli, "architecture", "--root", root, "--advisory"], {
+    encoding: "utf8",
+    env: { ...process.env, RELEASE_PIPELINE_ROOT: root },
+  });
+  assert.equal(ran.status, 0, ran.stderr);
+});

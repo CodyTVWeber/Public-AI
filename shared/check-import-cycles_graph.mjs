@@ -41,17 +41,21 @@ export function findCycles(edges) {
   return found;
 }
 
-function resolveSpecifier(ctx) {
+export function resolveRelative(ctx) {
   if (!ctx.spec.startsWith("./") && !ctx.spec.startsWith("../")) return "";
   const base = resolve(dirname(join(ctx.repoRoot, ctx.fromRel)), ctx.spec);
-  const hit = tryResolve(ctx.repoRoot, base, ctx.fileSet);
+  const hit = tryResolve(ctx.repoRoot, base, ctx.fileSet, ctx.extTries);
   if (hit) return hit;
-  ctx.warnings.push(`unresolved: ${ctx.fromRel} -> ${ctx.spec}`);
+  if (ctx.warnings) ctx.warnings.push(`unresolved: ${ctx.fromRel} -> ${ctx.spec}`);
   return "";
 }
 
-function tryResolve(repoRoot, base, fileSet) {
-  for (const ext of EXT_TRIES) {
+function resolveSpecifier(ctx) {
+  return resolveRelative(ctx);
+}
+
+function tryResolve(repoRoot, base, fileSet, extTries = EXT_TRIES) {
+  for (const ext of extTries) {
     const rel = toRel(repoRoot, base + ext);
     if (rel && fileSet.has(rel)) return rel;
   }

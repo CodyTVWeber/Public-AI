@@ -70,6 +70,7 @@ Canonical, repo-independent rules. Copy into any project's `.ai/rules/`, or boot
 | --- | --- |
 | [check-import-cycles.sh](check-import-cycles.sh) | Relative JS import cycles. Sync ships `shared/`. Consumers: `npx public-ai-sync check-import-cycles` or `release-pipeline import-cycles` |
 | [check-complexity.sh](check-complexity.sh) | Lines, branches, test cases, folder rollups, hotspot scores. Consumers: `npx public-ai-sync check-complexity` or `release-pipeline complexity` |
+| [check-architecture.sh](check-architecture.sh) | Layered feature-group graph (imports + markdown links). Consumers: `npx public-ai-sync check-architecture` or `release-pipeline architecture` |
 
 ### Import cycles
 
@@ -94,3 +95,9 @@ Threshold defaults: file lines 300 (between [clean-code](clean-code.md) file war
 Branch scanner limits: not a full parser; skips comments and string interiors where feasible; shell case arms via `;;`; function branch max is JS/TS/sh only.
 
 This pack's config: [complexity.json](complexity.json) (excludes fixtures and setup-repo assets).
+
+### Architecture checker
+
+Principle: extract reusable parts; when parts travel together, promote them to a shared feature-group; keep layers acyclic; loose shared sprawl hides problem areas. Extraction floors stay in [clean-code.md](clean-code.md) and [easy-to-change.md](easy-to-change.md) / [business-capability-structure.md](business-capability-structure.md) (facts at 2nd occurrence, code at 3rd).
+
+Usage: `shared/check-architecture.sh [--config FILE] [--json] [--strict] [--advisory]`. Consumer default config `.ai/architecture.json`; this pack uses [architecture.json](architecture.json) (`advisory: true` until findings are cleared). Edge kinds `import` and `link` toggle under `edges`. Reports group cycles, upward deps, single-user parts, co-used clusters, loose sprawl, unused units.
