@@ -2,7 +2,7 @@
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-defaults="$(cd "$here/../../../chains/plan-implement-review/scripts" && pwd)/plan-implement-review_defaults.sh"
+defaults="$(cd "$here/../../../chains/scripts" && pwd)/chains_defaults.sh"
 . "$defaults"
 
 main() {

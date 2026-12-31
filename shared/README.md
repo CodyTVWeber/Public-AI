@@ -35,7 +35,7 @@ Canonical, repo-independent rules. Copy into any project's `.ai/rules/`, or boot
 | [tests.md](tests.md) | Suite shape, branch coverage, boundary values, and speed. | review (`review-tests`); plan case words in `check-pyramid.sh` |
 | [bug-repro.md](bug-repro.md) | Bug writeup, Evidence location, read-before-fix, re-run at verify. | `development/intake/scripts/check-bug-writeup.sh`; intake, align, write-plan, implement, verify-change |
 | [delegate-work.md](delegate-work.md) | Plan, then hand off via `implement` (spawns) or `write-plan` / `plan`. Lead does not implement inline. Low-urgency bot-to-bot notices queue until wake. | review |
-| [change-pipeline.md](change-pipeline.md) | A change runs align through monitor. Repo `profile` on `.ai/verify.json` sets the default chain; shorter only when named. | agent judgment; `verify-change_resolve.sh` |
+| [change-pipeline.md](change-pipeline.md) | A change runs align through deploy ([Flow](../development/chains/README.md#flow)). Repo `profile` on `.ai/verify.json` sets the default chain; shorter only when named. | agent judgment; `verify-change_resolve.sh` |
 | [intern-train.md](intern-train.md) | Four intern steps to train the AI; verify first locally and after deploy. | agent judgment; `intern-train` skill |
 | [local-stack.md](local-stack.md) | Building and running a multi-service app locally: skip tests in run builds, one build owner, durable scripts, paired start and stop. | agent judgment |
 | [pick-model.md](pick-model.md) | Before every spawn, pick a generic tier (`smart`, `standard`, `fast`) and effort by job; never inherit the parent's model. Modes: `eco-model` (tier down), `eco-effort` (effort down), `eco-full` (both). | agent judgment; `shared/resolve-model-tier.sh`; `shared/check-min-tier.sh` |
@@ -52,8 +52,8 @@ Canonical, repo-independent rules. Copy into any project's `.ai/rules/`, or boot
 | [recoverable-change.md](recoverable-change.md) | Medium and high changes, after tests pass: isolated local bubble, evidence, backup of each deployed environment, then read-only monitor. | `repo/ai-risk/scripts/check-backup-evidence.sh`; `verify-change`; `monitor` |
 | [memory-hygiene.md](memory-hygiene.md) | Cleanup kinds: memory files, AI files (bots and other AI files), short-lived rules. Occasion-end rule cleanup; periodic removal of anything irrelevant. | agent judgment |
 | [chase-root-cause.md](chase-root-cause.md) | Follow an issue to the root cause; fix what this agent can; exact human steps for the rest. | agent judgment |
-| [loop-limits.md](loop-limits.md) | Every loop has an end time; `forever` only when said twice. | `pir-args.sh`, `pir-state.sh`, `window.sh` |
-| [criteria-list.md](criteria-list.md) | Incoming criteria list: scan every source type, map each item, review cites `file:line`; large list raises PIR rounds. | `write-plan_check-criteria.sh`, `review_check-criteria.sh`, `plan-implement-review_defaults.sh` |
+| [loop-limits.md](loop-limits.md) | Every loop has an end time; `forever` only when said twice. | `chains_args.sh`, `chains_state.sh`, `window.sh` |
+| [criteria-list.md](criteria-list.md) | Incoming criteria list: scan every source type, map each item, review cites `file:line`; large list raises PIR rounds. | `write-plan_check-criteria.sh`, `review_check-criteria.sh`, `chains_defaults.sh` |
 | [strict-requirements.md](strict-requirements.md) | Numbered requirements: sidecar, one test per id before product code, verify pass/fail with `file:line`. | `verify-change_check-requirements.sh` |
 | [work-as-unto-the-lord.md](work-as-unto-the-lord.md) | Work as worship: excellence, honest reports, service, humility, diligence, kindness. No preaching in work output. | agent judgment |
 

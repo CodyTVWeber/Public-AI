@@ -10,7 +10,7 @@ Runs alone on a merged PR. A chain may place it in any order. Input is a merged 
 
 ## Each tick (read-only)
 
-- `development/chains/plan-implement-review/scripts/mr-state.sh <n>` → `state` must be `merged`. `open` → stop: not watch's end yet. `closed` → stop: nothing to deploy
+- `development/ship/watch/scripts/mr-state.sh <n>` → `state` must be `merged`. `open` → stop: not watch's end yet. `closed` → stop: nothing to deploy
 - Merge commit: `gh pr view <n> --json mergeCommit` · `glab api projects/:id/merge_requests/<n>` (`merge_commit_sha`)
 - Default-branch pipeline for that commit: `gh run list --commit <sha>` · `glab api "projects/:id/pipelines?sha=<sha>"`
 - Release/deploy record: deploy jobs in that pipeline, or a release pipeline and environment deployment: `gh api repos/:owner/:repo/deployments -f sha=<sha>` · `glab api "projects/:id/deployments?environment=<env>"`

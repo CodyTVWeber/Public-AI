@@ -1,6 +1,6 @@
 # Change pipeline
 
-A request to make a change runs [request](../development/request/SKILL.md), then align through monitor. A shorter span runs only when the user names it. An existing request: align starts from it.
+Boundary: [Flow](../development/chains/README.md#flow). A request to make a change runs [request](../development/request/SKILL.md), then align through deploy. Monitor is out of scope. A shorter span runs only when the user names it. An existing request: align starts from it.
 
 Repo default chain and UI proof depth come from `.ai/verify.json` (`profile`, `ui_verify`), resolved by [verify-change_resolve.sh](../development/build/verify-change/scripts/verify-change_resolve.sh). `.mr-size` stays PR slicing and risk only. An explicit user request ("run full verify", `/align-to-monitor`, or a named shorter chain) overrides the repo default for that run. Declaration detail: [verify-change_repo-declaration](../development/build/verify-change/references/verify-change_repo-declaration.md).
 
@@ -9,7 +9,7 @@ Repo default chain and UI proof depth come from `.ai/verify.json` (`profile`, `u
 | A change, including a small one | Repo `profile` default from resolve (`app` → [rapirvwdm](../development/chains/rapirvwdm/SKILL.md) / [apirvwdm](../development/chains/apirvwdm/SKILL.md); `docs` and `static-site` use the shorter `default_chain`). Absent declaration → `app`. An existing request: [apirvwdm](../development/chains/apirvwdm/SKILL.md) starts at align when the profile is `app` (long name: [align-to-monitor](../development/chains/align-to-monitor/SKILL.md)) |
 | Outcome is still open | [discover](../development/plan/discover/SKILL.md) or [align](../development/plan/align/SKILL.md). Align's first move is request when none exists, then the repo default chain |
 | No request yet | [rapirvwdm](../development/chains/rapirvwdm/SKILL.md) when profile is `app` (or absent); otherwise the resolved `default_chain` |
-| User named a shorter chain | That chain. [pirvwdm](../development/chains/pirvwdm/SKILL.md) is plan, implement, review, verify, watch, deploy, monitor |
+| User named a shorter chain | That chain. [pirvwdm](../development/chains/pirvwdm/SKILL.md) is plan through deploy (monitor out of scope) |
 | Priced engagement | [outcome-billing](../engineering/outcome-billing/README.md) before `request`. Discovery, gap grades, and the estimator write `fixed_bill_usd` (`estimated`) into contract formation. `request` starts only after that contract is formed. `write-plan` and `implement` do not estimate or assemble that price |
 
 ## Pipeline profiles
@@ -18,7 +18,7 @@ Repo default chain and UI proof depth come from `.ai/verify.json` (`profile`, `u
 |---|---|---|---|
 | `docs` | align → plan → implement → review → verify (+ watch when `ci` is not `local`) | `none` | Docs, rules, notes. Skips `verify-ui`, `review-ui`, `deploy`, `monitor`. Docs-only verify: `kinds: []`, concise PR body, no behavior change |
 | `static-site` | align → implement → verify (+ watch when `ci` is not `local`) | `lite` | Static HTML/CSS/assets, no backend telemetry. Skips `deploy` and `monitor` |
-| `app` (default) | align → plan → implement → review → verify → watch → deploy → monitor | `full` | Live apps with backend/CI/prod |
+| `app` (default) | align → plan → implement → review → verify → watch → deploy | `full` | Live apps with backend/CI/prod. Monitor is out of scope |
 
 ## Testing strategy
 
@@ -33,7 +33,6 @@ The request `## Testing Strategy` is the starting test input for every later sta
 | verify | proof claims, including UI leaves when present. Medium and high: [recoverable-change](recoverable-change.md) |
 | watch | gates named there |
 | deploy | rollback and ops leaves when present |
-| monitor | deployed and external leaves, including UI screens when present. Medium and high: [recoverable-change](recoverable-change.md) |
 
 - A read, a review, or a memory note is not a change ([delegate-work](delegate-work.md))
 - Code, tests, hooks, and rules are a change, however small

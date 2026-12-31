@@ -40,7 +40,7 @@ Model holds an alias or family name, meaning the newest model of that size. `fam
 - Never map `fast` to a "(Fast)" variant: same model on faster infrastructure at a higher price (Composer 2.5 (Fast) $3/$15 vs $0.5/$2.5)
 - Meta: the Model API lists the Muse family; no Llama model there. Muse Wonder is preview
 - Mistral: Large 4 takes `reasoning_effort` `low` to `high` only
-- Cursor and Claude Code spawn slugs and CLI profiles: [implementers](../development/chains/plan-implement-review/references/implementers.md)
+- Cursor and Claude Code spawn slugs and CLI profiles: [implementers](../development/build/implement/references/implementers.md)
 
 ## Factors
 

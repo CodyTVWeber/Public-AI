@@ -10,6 +10,7 @@
   ],
   "support": [
     "plan-implement-review",
+    "forge",
     "verify-change",
     "verify-database",
     "verify-ui",
@@ -48,6 +49,7 @@
     "irw",
     "rw",
     "pi",
+    "pir",
     "plan",
     "verify",
     "vw",
@@ -160,6 +162,7 @@
     "irw",
     "rw",
     "pi",
+    "pir",
     "vw",
     "apir",
     "apirw",

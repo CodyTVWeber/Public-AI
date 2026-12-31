@@ -48,4 +48,4 @@ AI output enters only as a standard signal object. `scripts/check-signal.mjs` st
 
 ## Output choice
 
-`request` reads `.ai/intake/signals.jsonl`. It does not read `docs/intake/<date>-<source>-<slug>.md`. Intake therefore ends at the queue. `scripts/write-issue.mjs` writes a dated issue from a signal; `request` does not read that file.
+`request` reads `.ai/intake/signals.jsonl`. It does not read `docs/intake/<date>-<source>-<slug>.md`. Intake therefore ends at the queue.
