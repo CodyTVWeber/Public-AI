@@ -59,6 +59,10 @@ Failed job name, URL, last ~80 log lines (`gh run view <id> --log-failed` · `gl
 
 Proof found, failure reported, user says stop, `max-time` reached (report state and what is pending, never reschedule), or no deploy exists to observe. A wakeup that fires after stop: one read-only check, end, do not reschedule.
 
+## Post-merge Actions path
+
+The reusable [`post-merge-monitor`](../post-merge-monitor/SKILL.md) workflow runs a consumer-supplied `deploy_check_command` that exits 0 when the merge SHA is live and prints the production URL (or JSON). That is the standing factory deploy stage; this skill remains the agent read-only observer. Prefer the workflow proof when both run.
+
 ## Never
 
 - Write anything: no merge, approve, play gate, retry, rollback, redeploy, ticket, or message

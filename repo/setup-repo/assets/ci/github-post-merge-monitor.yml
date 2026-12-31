@@ -1,0 +1,39 @@
+name: post-merge-monitor
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: Commit SHA to monitor (defaults to the dispatch commit)
+        required: false
+        type: string
+      health_delay_minutes:
+        description: Minutes to wait after deploy before health sample
+        required: false
+        type: string
+        default: "20"
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: read
+
+jobs:
+  monitor:
+    uses: CodyTVWeber/Public-AI/.github/workflows/post-merge-monitor.yml@main
+    with:
+      sha: ${{ github.event.inputs.sha || github.sha }}
+      production_app_url: https://example.test
+      smoke_routes: /,/app,/login
+      html_shell_markers: 'id="root"|Example App'
+      monitor_ping_login: your-github-login
+      deploy_check_command: node scripts/monitor/deployCheck.mjs
+      health_sample_command: node scripts/monitor/healthSample.mjs
+      health_delay_minutes: ${{ github.event.inputs.health_delay_minutes || '20' }}
+      pack_ref: main
+    secrets:
+      DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+      HEALTH_TOKEN: ${{ secrets.HEALTH_TOKEN }}

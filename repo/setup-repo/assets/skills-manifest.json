@@ -18,6 +18,7 @@
     "monitor",
     "monitor-database",
     "monitor-ui",
+    "post-merge-monitor",
     "success",
     "intern-train",
     "dead-code",
