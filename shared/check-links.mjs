@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { gitRoot } from "./git-root.mjs";
 
 function main() {
   const args = parseArgs(process.argv.slice(2));
@@ -34,15 +34,6 @@ function parseArgs(argv) {
     index += 1;
   }
   return { root };
-}
-
-function gitRoot() {
-  const result = spawnSync("git", ["rev-parse", "--show-toplevel"], {
-    encoding: "utf8",
-    stdio: ["ignore", "pipe", "ignore"],
-  });
-  if (result.status !== 0) return "";
-  return result.stdout.trim();
 }
 
 function reportBroken(root) {

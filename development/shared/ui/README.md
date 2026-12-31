@@ -46,6 +46,7 @@ ln -sfn <path-to-this-repo>/development/shared/ui-lovability ~/.agents/skills/ui
 | `references/ui-lists.md` | Branding and design-system lists: schema, resolution |
 | `references/figma-fidelity.md` | Design frame check and authority levels |
 | `references/interface-cheatsheet.md` | Surface, motion, type, color, CSS pitfalls, copy details |
+| `references/ui_critic-rules.md` | Shared critic stance, scoring, grade, output, callers |
 | `references/ui_era-critic.md` | Read-only era critic: 1980s–2020s markers, clunky vs 2020s, grade table |
 | `references/ui_anti-ai-slop-critic.md` | Read-only visual slop critic: tells, 0–10 + band, nudges |
 | `references/ui_lovability-critic.md` | Warmth + intrinsic-integration gate |

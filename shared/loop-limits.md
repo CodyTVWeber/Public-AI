@@ -4,8 +4,7 @@ Every loop or self-paced skill has an end time. Unbounded only after the user sa
 
 | Skill | Arg | Default |
 |---|---|---|
-| `watch` | `max-time=` | `8h` |
-| `watch-mr-pipeline` | `max-time=` | `8h` |
+| `watch` (incl. scheduled / `watch-mr-pipeline`) | `max-time=` | `8h` |
 | `deploy` | `max-time=` | `2h` |
 | `monitor` | `window=` | `1h` |
 | `discover` test rounds | `rounds=` | `3` |

@@ -1,12 +1,9 @@
 import { existsSync, lstatSync, readdirSync, readFileSync, readlinkSync, realpathSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
+import { gitRoot } from "../../shared/git-root.mjs";
 
-export function gitRoot(cwd = process.cwd()) {
-  const ran = spawnSync("git", ["rev-parse", "--show-toplevel"], { cwd, encoding: "utf8" });
-  if (ran.status !== 0) return "";
-  return ran.stdout.trim();
-}
+export { gitRoot };
 
 export function gitFiles(root) {
   const ran = spawnSync("git", ["-C", root, "ls-files", "-z"], { encoding: "utf8" });

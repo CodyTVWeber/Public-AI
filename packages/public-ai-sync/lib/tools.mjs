@@ -14,6 +14,8 @@ export const TOOLS = {
   "check-db-outcome": "shared/check-db-outcome.sh",
   "check-import-cycles": "shared/check-import-cycles.sh",
   "check-architecture": "shared/check-architecture.sh",
+  "check-release-age": "shared/check-release-age.sh",
+  "check-npm-audit": "shared/check-npm-audit.sh",
   "check-copies": "repo/setup-repo/scripts/check-copies.sh",
   "check-duplicates": "shared/check-duplicates.sh",
   "check-skill-catalog": "shared/check-skill-catalog.sh",

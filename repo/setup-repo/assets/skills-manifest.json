@@ -61,7 +61,8 @@
     "rapirvwdm",
     "pirvw",
     "pirvwdm",
-    "code-review"
+    "code-review",
+    "watch-mr-pipeline"
   ],
   "design": [
     "codebase-design",
@@ -122,7 +123,6 @@
     "scout",
     "setup-repo",
     "update-dependencies",
-    "watch-mr-pipeline",
     "weekend-list",
     "work-telemetry"
   ],

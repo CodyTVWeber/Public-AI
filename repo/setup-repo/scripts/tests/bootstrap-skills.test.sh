@@ -7,7 +7,7 @@ unset PUBLIC_AI_DIR
 
 clone="$TMPROOT/clone"; mkdir -p "$clone"; clone="$(cd "$clone" && pwd -P)"
 CORE="write-plan align implement review watch pirw apirvwdm plan-implement-review verify-change request deploy monitor review-plan review-logic review-non-happy-logic review-tests review-security review-data review-ui review-dependencies review-infra review-concurrency review-code-quality review-proof"
-ALIASES="align-to-monitor ir irw rw pi plan verify vw apir apirw apirvw rapir rapirw rapirvw rapirwdm rapirvwdm pirvw pirvwdm code-review"
+ALIASES="align-to-monitor ir irw rw pi plan verify vw apir apirw apirvw rapir rapirw rapirvw rapirwdm rapirvwdm pirvw pirvwdm code-review watch-mr-pipeline"
 fake_clone "$clone" $CORE $ALIASES check-work setup-repo
 links_of() { jq -r '[.steps[] | select(.id == "skills") | .reason] | join(" ")' <<<"$1"; }
 linked() { (cd "$1/.ai/skills" 2>/dev/null && ls | tr '\n' ' ' | sed 's/ $//'); }

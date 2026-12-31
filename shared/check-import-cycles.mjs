@@ -2,10 +2,10 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { spawnSync } from "node:child_process";
 import { exitUsage } from "./exit-usage.mjs";
 import { parseJson } from "./parse-json.mjs";
 import { collectGraph, findCycles } from "./check-import-cycles_graph.mjs";
+import { gitRoot } from "./git-root.mjs";
 
 const EXIT_OK = 0;
 const EXIT_CYCLES = 1;
@@ -137,15 +137,6 @@ function pickList(cli, file, fallback) {
   if (cli.length) return cli;
   if (file && file.length) return file;
   return fallback;
-}
-
-function gitRoot() {
-  const ran = spawnSync("git", ["rev-parse", "--show-toplevel"], {
-    encoding: "utf8",
-    stdio: ["ignore", "pipe", "ignore"],
-  });
-  if (ran.status !== 0) return "";
-  return ran.stdout.trim();
 }
 
 const running = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);

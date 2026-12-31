@@ -115,7 +115,7 @@ node brief.mjs --source fixture --no-print --out FILE [--date YYYY-MM-DD] [--res
 node brief.mjs --source adapter --adapter FILE --no-print --out FILE [--date YYYY-MM-DD]
 node brief.mjs --source adapter --config FILE --no-print --out FILE
 node brief.mjs --renderer styled --model FILE --no-print --out FILE
-node morning-brief_queue.mjs --in FILE --config FILE --out FILE [--date YYYY-MM-DD] [--png] [--json]
+node morning-brief_queue-cli.mjs --in FILE --config FILE --out FILE [--date YYYY-MM-DD] [--png] [--json]
 ./deploy.sh --pin FILE --repo DIR --deploy DIR --config FILE
 ./check.sh --pin FILE --repo DIR --deploy DIR --config FILE --rest-day FILE
 ```
@@ -160,7 +160,7 @@ Print is CUPS/`lp` `-d <printer>` plus one `-o` per `lp_options` entry. Absent p
 
 ## Queue view and ledger PDF
 
-Tag-filtered work queue and a one-page navy ledger. `morning-brief_queue.mjs` reads todo JSON and a config JSON, then writes a US Letter PDF. `--png` runs `pdftoppm`.
+Tag-filtered work queue and a one-page navy ledger. `morning-brief_queue-cli.mjs` reads todo JSON and a config JSON, then writes a US Letter PDF. `--png` runs `pdftoppm`.
 
 ### Tag filter
 
@@ -187,7 +187,7 @@ Config `{ title, subtitle, footer, include_tags, exclude_tags, sections }`. Each
 ### CLI
 
 ```text
-node morning-brief_queue.mjs --in FILE --config FILE --out FILE [--date YYYY-MM-DD] [--png] [--json]
+node morning-brief_queue-cli.mjs --in FILE --config FILE --out FILE [--date YYYY-MM-DD] [--png] [--json]
 ```
 
 All titles, sources, footer, and items come from JSON. The CLI prints `y`, `clearance`, and `overflow`. `--json` prints the queue and layout.

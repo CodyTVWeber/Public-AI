@@ -4,7 +4,7 @@ Work from **tracker task** (Asana or equivalent): post progress as **comments on
 
 **Task-tracker comments are source of truth** for progress and prior attempts. Read before starting. Reuse existing plan/PR they point to.
 
-write-plan, implement, code-review **reference this file**. Don't fork a second format.
+write-plan, implement, review-code-quality **reference this file**. Don't fork a second format.
 
 ## Rules (identical for Plan, Implement, Review)
 
@@ -21,7 +21,7 @@ The skill that **finishes** the milestone posts the comment. Parent `/plan-imple
 |-----------|-----|----------------------|
 | Plan PR exists | write-plan / PIR Phase A | `Plan — done` |
 | Implement round N finished | implement / PIR Phase B | `Implement r1 — done, needs review` |
-| Review round N finished | code-review / PIR Phase C | `Review r1 — done` |
+| Review round N finished | review-code-quality / PIR Phase C | `Review r1 — done` |
 
 Blocked work: status `blocked`, names the human action. No tracker task → skip comment.
 

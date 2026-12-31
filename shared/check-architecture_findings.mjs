@@ -52,7 +52,12 @@ function coUsedClusters(model, consumers, rules) {
       const key = [left.name, right.name].sort().join("\0");
       if (seen.has(key)) continue;
       seen.add(key);
-      const members = growCluster(units, consumers, left.name, rules.together_threshold);
+      const members = growCluster({
+        units,
+        consumers,
+        seed: left.name,
+        threshold: rules.together_threshold,
+      });
       const memberKey = members.slice().sort().join("\0");
       if (seen.has(`c:${memberKey}`)) continue;
       seen.add(`c:${memberKey}`);
@@ -67,11 +72,11 @@ function coUsedClusters(model, consumers, rules) {
   return clusters;
 }
 
-function growCluster(units, consumers, seed, threshold) {
-  const members = [seed];
-  for (const unit of units) {
-    if (unit.name === seed) continue;
-    if (members.every((name) => jaccard(consumers.get(name), consumers.get(unit.name)) >= threshold)) {
+function growCluster(opts) {
+  const members = [opts.seed];
+  for (const unit of opts.units) {
+    if (unit.name === opts.seed) continue;
+    if (members.every((name) => jaccard(opts.consumers.get(name), opts.consumers.get(unit.name)) >= opts.threshold)) {
       members.push(unit.name);
     }
   }
