@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, mkdtempSync, statSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -10,8 +10,11 @@ import { SKILL_LINK_ROOTS } from "./vendors.mjs";
 
 const CLONE_DEPTH = "1";
 const CHECKOUT_PREFIX = "public-ai-sync-";
+const COMMIT_REF = /^[0-9a-f]{7,40}$/i;
+const SYNC_STAMP = "SYNC_COMMIT";
 
 export function cloneCheckout({ source, ref, dest }) {
+  assertRef(ref);
   const parent = mkdtempSync(join(tmpdir(), CHECKOUT_PREFIX));
   try {
     const gitDir = join(parent, "git");
@@ -23,14 +26,16 @@ export function cloneCheckout({ source, ref, dest }) {
 }
 
 export function materializeSource(job) {
+  assertRef(job.cfg.ref);
   rmIfExists(job.staging);
   mkdirSync(job.staging, { recursive: true });
   fillStaging(job);
   assertNonEmpty(job.staging);
+  writeSyncCommit(job);
 }
 
 function fillStaging(job) {
-  if (isLocalDir(job.cfg.source)) {
+  if (useLocalCopy(job.cfg.source)) {
     copyListedPaths({ from: job.cfg.source, to: job.staging, paths: job.cfg.paths, vendors: job.cfg.vendors });
   } else {
     rmIfExists(job.gitDir);
@@ -41,6 +46,10 @@ function fillStaging(job) {
   materializeSkillFiles(job.staging);
 }
 
+function useLocalCopy(source) {
+  return isLocalDir(source) && !isGitDir(source);
+}
+
 function isLocalDir(source) {
   try {
     return existsSync(source) && statSync(source).isDirectory();
@@ -49,7 +58,12 @@ function isLocalDir(source) {
   }
 }
 
+function isGitDir(source) {
+  return existsSync(join(source, ".git"));
+}
+
 function cloneGit(spec) {
+  assertRef(spec.ref);
   const result = spawnSync(
     "git",
     ["clone", "--depth", CLONE_DEPTH, "--branch", spec.ref, "--", spec.source, spec.dest],
@@ -80,6 +94,27 @@ function copyOnePath(spec) {
 
 function stripSkillLinkRoots(staging) {
   for (const rel of SKILL_LINK_ROOTS) rmIfExists(join(staging, rel));
+}
+
+function writeSyncCommit(job) {
+  const commit = syncedCommit(job);
+  if (!commit) return;
+  writeFileSync(join(job.staging, SYNC_STAMP), `${commit}\n`);
+}
+
+function syncedCommit(job) {
+  if (existsSync(job.gitDir)) return gitHead(job.gitDir);
+  return "";
+}
+
+function gitHead(dir) {
+  const result = spawnSync("git", ["-C", dir, "rev-parse", "HEAD"], { encoding: "utf8" });
+  return result.status === 0 ? result.stdout.trim() : "";
+}
+
+function assertRef(ref) {
+  if (!COMMIT_REF.test(String(ref || ""))) return;
+  throw new SyncError("public-ai-sync: ref must be a tag or branch name, not a bare commit id");
 }
 
 function assertNonEmpty(dir) {

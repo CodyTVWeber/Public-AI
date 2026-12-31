@@ -20,6 +20,7 @@ export const TOOLS = {
   "code-quality": "repo/setup-repo/assets/scripts/code-quality-check.sh",
   privacy: "repo/check-privacy.sh",
   "install-hooks": "repo/install-hooks.sh",
+  "release-pipeline": "shared/release-pipeline/release-pipeline.sh",
 };
 
 export function npmScripts() {
