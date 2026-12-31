@@ -1,9 +1,7 @@
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, normalize, relative, resolve, sep } from "node:path";
 import { importSpecifiers } from "./check-import-cycles_parse.mjs";
 
-const EXT_TRIES = ["", ".mjs", ".js", ".cjs"];
-const INDEX_TRIES = ["index.mjs", "index.js", "index.cjs"];
 const WHITE = 0;
 const GRAY = 1;
 const BLACK = 2;
@@ -14,13 +12,7 @@ export function collectGraph(repoRoot, config) {
   const edges = new Map();
   const warnings = [];
   for (const rel of files) {
-    const specs = importSpecifiers(readFileSync(join(repoRoot, rel), "utf8"));
-    const targets = [];
-    for (const spec of specs) {
-      const resolved = resolveSpecifier({ repoRoot, fromRel: rel, spec, fileSet, warnings });
-      if (resolved) targets.push(resolved);
-    }
-    edges.set(rel, unique(targets));
+    edges.set(rel, edgeTargets({ repoRoot, rel, fileSet, warnings, extensions: config.extensions }));
   }
   return { files, edges, warnings };
 }
@@ -55,6 +47,16 @@ export function matchGlob(path, pattern) {
   return false;
 }
 
+function edgeTargets(ctx) {
+  const specs = importSpecifiers(readFileSync(join(ctx.repoRoot, ctx.rel), "utf8"));
+  const targets = [];
+  for (const spec of specs) {
+    const resolved = resolveSpecifier({ ...ctx, fromRel: ctx.rel, spec });
+    if (resolved) targets.push(resolved);
+  }
+  return unique(targets);
+}
+
 function walkDir(ctx) {
   const relDir = slash(relative(ctx.repoRoot, ctx.abs)) || ".";
   if (relDir !== "." && excluded(relDir + "/", ctx.config.exclude)) return;
@@ -77,22 +79,22 @@ function walkDir(ctx) {
 function resolveSpecifier(ctx) {
   if (!ctx.spec.startsWith("./") && !ctx.spec.startsWith("../")) return "";
   const base = resolve(dirname(join(ctx.repoRoot, ctx.fromRel)), ctx.spec);
-  const hit = tryResolve(ctx.repoRoot, base, ctx.fileSet);
+  const hit = tryResolve({ repoRoot: ctx.repoRoot, base, fileSet: ctx.fileSet, extensions: ctx.extensions });
   if (hit) return hit;
   ctx.warnings.push(`unresolved: ${ctx.fromRel} -> ${ctx.spec}`);
   return "";
 }
 
-function tryResolve(repoRoot, base, fileSet) {
-  for (const ext of EXT_TRIES) {
-    const rel = toRel(repoRoot, base + ext);
-    if (rel && fileSet.has(rel)) return rel;
+function tryResolve(ctx) {
+  const exact = toRel(ctx.repoRoot, ctx.base);
+  if (exact && ctx.fileSet.has(exact)) return exact;
+  for (const ext of ctx.extensions) {
+    const rel = toRel(ctx.repoRoot, ctx.base + ext);
+    if (rel && ctx.fileSet.has(rel)) return rel;
   }
-  if (existsSync(base) && statSync(base).isDirectory()) {
-    for (const name of INDEX_TRIES) {
-      const rel = toRel(repoRoot, join(base, name));
-      if (rel && fileSet.has(rel)) return rel;
-    }
+  for (const ext of ctx.extensions) {
+    const rel = toRel(ctx.repoRoot, join(ctx.base, `index${ext}`));
+    if (rel && ctx.fileSet.has(rel)) return rel;
   }
   return "";
 }

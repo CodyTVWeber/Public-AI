@@ -1,0 +1,5 @@
+{
+  "roots": ["shared/tests/fixtures/import-cycles/config-ext"],
+  "extensions": [".ts", ".mjs", ".js"],
+  "include": ["**/*.{ts,mjs,js}"]
+}

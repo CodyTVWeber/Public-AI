@@ -10,7 +10,7 @@ import { collectGraph, findCycles } from "./check-import-cycles_graph.mjs";
 const EXIT_OK = 0;
 const EXIT_CYCLES = 1;
 const DEFAULT_CONFIG = ".ai/import-cycles.json";
-const DEFAULT_INCLUDE = ["**/*.{mjs,js,cjs}"];
+const DEFAULT_EXTENSIONS = [".mjs", ".js", ".cjs", ".jsx", ".ts", ".tsx"];
 const DEFAULT_EXCLUDE = [
   "**/node_modules/**",
   "**/.git/**",
@@ -19,19 +19,21 @@ const DEFAULT_EXCLUDE = [
   "**/coverage/**",
   "**/.public-ai/**",
 ];
+const CONFIG_KEYS = new Set(["roots", "include", "exclude", "extensions"]);
 const USAGE = `Usage: check-import-cycles.mjs [options]
 Detect circular relative imports among JS modules.
 
 Options:
   --root <dir>       Scan root (repeatable; default .)
-  --include <glob>   Include glob (repeatable; default **/*.{mjs,js,cjs})
+  --include <glob>   Include glob (repeatable; default from --ext)
   --exclude <glob>   Exclude glob (repeatable; defaults skip node_modules, .git, dist, build, coverage, .public-ai)
+  --ext <list>       Extensions (comma-separated or repeatable; default .mjs,.js,.cjs,.jsx,.ts,.tsx)
   --config <file>    JSON config (default .ai/import-cycles.json when present)
   --json             Machine output: {cycles,warnings}
   -h, --help         Show this help
 
-Config keys: roots, include, exclude (arrays of strings). CLI flags override the same keys.
-Relative specifiers only (./ ../). Tries exact, .mjs/.js/.cjs, then index.*.
+Config keys: roots, include, exclude, extensions (arrays of strings). CLI flags override the same keys.
+Relative specifiers only (./ ../). Tries exact, then each <ext>, then index<ext>.
 Bare and package specifiers are ignored. Unresolved relative paths warn, never fail.
 
 Scanner limits: not a full parser. Skips line and block comments and string or template interiors
@@ -64,7 +66,7 @@ function publish(report) {
 }
 
 function parseArgs(argv) {
-  const args = { roots: [], include: [], exclude: [], config: "", json: false };
+  const args = { roots: [], include: [], exclude: [], extensions: [], config: "", json: false };
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
     if (arg === "-h" || arg === "--help") return { help: true };
@@ -83,6 +85,7 @@ function applyArg(ctx) {
   if (ctx.arg === "--root") return pushList(ctx.args.roots, ctx.argv, ctx.index);
   if (ctx.arg === "--include") return pushList(ctx.args.include, ctx.argv, ctx.index);
   if (ctx.arg === "--exclude") return pushList(ctx.args.exclude, ctx.argv, ctx.index);
+  if (ctx.arg === "--ext") return pushExt(ctx);
   if (ctx.arg === "--config") {
     const value = ctx.argv[ctx.index + 1];
     if (!value || value.startsWith("-")) return -1;
@@ -99,13 +102,26 @@ function pushList(list, argv, index) {
   return index + 1;
 }
 
+function pushExt(ctx) {
+  const value = ctx.argv[ctx.index + 1];
+  if (!value || value.startsWith("-")) return -1;
+  for (const part of value.split(",")) {
+    const trimmed = part.trim();
+    if (!trimmed) continue;
+    ctx.args.extensions.push(normalizeExt(trimmed));
+  }
+  return ctx.index + 1;
+}
+
 function loadConfig(repoRoot, args) {
   const file = resolveConfigPath(repoRoot, args.config);
   const fromFile = file ? readConfigFile(file) : {};
+  const extensions = pickList(args.extensions, fromFile.extensions, DEFAULT_EXTENSIONS);
   return {
     roots: pickList(args.roots, fromFile.roots, ["."]),
-    include: pickList(args.include, fromFile.include, DEFAULT_INCLUDE),
+    include: pickList(args.include, fromFile.include, defaultInclude(extensions)),
     exclude: pickList(args.exclude, fromFile.exclude, DEFAULT_EXCLUDE),
+    extensions,
   };
 }
 
@@ -117,12 +133,23 @@ function resolveConfigPath(repoRoot, explicit) {
 
 function readConfigFile(file) {
   const parsed = parseJson(readFileSync(file, "utf8"));
-  if (!parsed || typeof parsed !== "object") exitUsage(`check-import-cycles: bad config ${file}`);
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    exitUsage(`check-import-cycles: bad config ${file}`);
+  }
+  for (const key of Object.keys(parsed)) {
+    if (!CONFIG_KEYS.has(key)) exitUsage(`check-import-cycles: unknown config key ${key}`);
+  }
   return {
     roots: asStringList(parsed.roots),
     include: asStringList(parsed.include),
     exclude: asStringList(parsed.exclude),
+    extensions: asExtList(parsed.extensions),
   };
+}
+
+function asExtList(value) {
+  const list = asStringList(value);
+  return list ? list.map(normalizeExt) : null;
 }
 
 function asStringList(value) {
@@ -131,6 +158,15 @@ function asStringList(value) {
     exitUsage("check-import-cycles: config lists must be string arrays");
   }
   return value;
+}
+
+function normalizeExt(ext) {
+  return ext.startsWith(".") ? ext : `.${ext}`;
+}
+
+function defaultInclude(extensions) {
+  const bare = extensions.map((ext) => ext.slice(1));
+  return [`**/*.{${bare.join(",")}}`];
 }
 
 function pickList(cli, file, fallback) {
@@ -151,4 +187,4 @@ function gitRoot() {
 const running = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (running) main(process.argv.slice(2));
 
-export { main, USAGE, EXIT_OK, EXIT_CYCLES };
+export { main, USAGE, EXIT_OK, EXIT_CYCLES, DEFAULT_EXTENSIONS };

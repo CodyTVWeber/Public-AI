@@ -70,9 +70,9 @@ Canonical, repo-independent rules. Copy into any project's `.ai/rules/`, or boot
 | --- | --- |
 | [check-import-cycles.sh](check-import-cycles.sh) | Relative JS import cycles. Sync ships `shared/`. Consumers: `npx public-ai-sync check-import-cycles` or `release-pipeline import-cycles` |
 
-Flags: `--root` (repeatable), `--include`, `--exclude`, `--config`, `--json`. Config file (default `.ai/import-cycles.json` when present): `roots`, `include`, `exclude` (string arrays). CLI overrides the same keys. Defaults: include `**/*.{mjs,js,cjs}`; exclude `node_modules`, `.git`, `dist`, `build`, `coverage`, `.public-ai`.
+Flags: `--root` (repeatable), `--include`, `--exclude`, `--ext` (comma-separated or repeatable), `--config`, `--json`. Config file (default `.ai/import-cycles.json` when present): `roots`, `include`, `exclude`, `extensions` (string arrays). CLI overrides the same keys. Defaults: extensions `.mjs,.js,.cjs,.jsx,.ts,.tsx`; include from that list; exclude `node_modules`, `.git`, `dist`, `build`, `coverage`, `.public-ai`.
 
-Resolves only `./` and `../` (exact, then `.mjs`/`.js`/`.cjs`, then `index.*`). Bare and package specifiers ignored. Unresolved relative paths warn. Exit: 0 none, 1 cycles, 2 usage.
+Resolves only `./` and `../` (exact, then each `<ext>`, then `index<ext>`). Bare and package specifiers ignored. Unresolved relative paths warn. Exit: 0 none, 1 cycles, 2 usage.
 
 Scanner limits: not a full parser; skips line and block comments and string or template interiors where feasible; misses concatenated paths, non-literal `import()`, and `import.meta.resolve`.
 
