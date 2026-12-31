@@ -3,7 +3,6 @@ set -euo pipefail
 
 SKILL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 PACK_DIR="$(cd "$SKILL_DIR/../.." && pwd -P)"
-. "$PACK_DIR/development/shared/scripts/die.sh"
 . "$SKILL_DIR/scripts/lib/setuplib/install_lib.sh"
 . "$SKILL_DIR/scripts/lib/setuplib/install_steps.sh"
 
@@ -13,8 +12,30 @@ RULES_SOURCE="$PACK_DIR/shared"
 SETTINGS_MERGE="$SKILL_DIR/scripts/lib/setuplib/settings_merge.mjs"
 DEFAULT_GROUPS="guard,docs-lint,analyzer,stop,post-git"
 
-USAGE='Usage: install.sh <target-repo> [--force] [--dry-run] [--no-agent-hooks] [--agent-hooks LIST] [--no-post-git] [--no-githooks] [--no-rules] [--no-claude-link] [--no-doc] [--copy SRC DEST] [--overwrite DEST]
-Copies clean-code rules, scripts, hooks. Idempotent. JSON on stdout. Exit: 0 ok, 2 usage'
+USAGE='Usage: install.sh <target-repo> [flags]
+  --force           overwrite files that already exist (default: skip and report)
+  --no-agent-hooks  skip every agent hook
+  --agent-hooks L   comma list of hook groups to register (default: guard,docs-lint,analyzer,stop,post-git;
+                    also: approval-gate, research-ref)
+  --no-post-git     leave post-git-check.sh (PostToolUse on Bash git commands) out of the default groups
+  --no-githooks     skip .githooks and core.hooksPath; the target wires scripts/clean-code/* into its own hooks
+  --no-rules        skip .ai/rules/*.md for repos that hold the canonical rules themselves
+  --no-claude-link  skip the .claude/rules symlink to .ai/rules (Claude Code reads rules there)
+  --no-doc          skip the clean-code section in AGENTS.md or CLAUDE.md
+  --dry-run         write nothing; report what each step would do
+  --copy SRC DEST   copy-only mode: copy SRC to DEST (relative to the target); repeatable. Installs nothing else
+  --overwrite DEST  with --copy: overwrite DEST when it differs (without --force); repeatable
+Core copier: installs the prebuilt clean-code rules, scripts, the code-quality analyzer
+(scripts/clean-code/cleancode/), the git-command scanner (scripts/clean-code/gitscan/) and hooks into a
+git repo. Idempotent. Never edits linter configs. bootstrap.sh calls it; run it directly for a bare install.
+Stdout: JSON {target, dry_run, files:[{path,status}], settings, git_hooks, claude_link, doc, linters}; text on stderr.
+  file status: create, same, differs (kept), overwrite (--force or --overwrite); each file also reports its src
+Exit: 0 ok, 2 usage'
+
+die() {
+  printf '%s\n' "$2" >&2
+  exit "$1"
+}
 
 die_usage() {
   [ -z "${1:-}" ] || printf '%s\n' "$1" >&2
