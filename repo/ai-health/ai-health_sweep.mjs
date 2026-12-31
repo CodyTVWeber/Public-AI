@@ -16,9 +16,8 @@ import {
 } from "./ai-health_sweep_issue.mjs";
 import { applyIssueAction, findOpenSweepIssue } from "./ai-health_sweep_post.mjs";
 import {
-  complexityFromRaw,
   complexityReport,
-  hotspotFilePaths,
+  OFFENDER_MAX,
   slimComplexityPayload,
 } from "./ai-health_sweep_complexity.mjs";
 
@@ -27,8 +26,8 @@ export const COMPLEXITY_CHECK = "complexity";
 const OUTPUT_MAX_BYTES = 32 * 1024 * 1024;
 
 export async function runSweep(args) {
-  const ran = runAllChecks(loadSweepChecks(args.root), args.root);
-  const report = await buildReport({ args, checks: ran.checks, complexityRaw: ran.complexityRaw });
+  const checks = runAllChecks(loadSweepChecks(args.root), args.root);
+  const report = await buildReport(args, checks);
   writeReport(args.root, report);
   const prior = parsePrior(report.priorBody || "");
   const body = renderIssueBody(report, prior);
@@ -45,17 +44,14 @@ export async function runSweep(args) {
   return packResult({ report, body, decision, posted });
 }
 
-async function buildReport(job) {
-  const { args, checks, complexityRaw } = job;
+async function buildReport(args, checks) {
   const openIssue = args.dryRun ? null : findOpenSweepIssue({ root: args.root });
   const depth = Number(args.depth || DEFAULT_DEPTH);
-  const complexity = args.complexity
-    || complexityFromRaw(complexityRaw, args.root)
-    || await complexityReport(args.root);
+  const complexity = args.complexity || await complexityReport(args.root);
   return {
     mode: "sweep",
     dryRun: Boolean(args.dryRun),
-    checks,
+    checks: withComplexityOffenders(checks, complexity),
     sprawl: sprawlReport(args.root),
     size: sizeReport(args.root, { depth }),
     complexity,
@@ -75,6 +71,22 @@ function issuesForSweep(args, complexity) {
   });
 }
 
+function withComplexityOffenders(checks, complexity) {
+  const paths = hotspotPaths(complexity).slice(0, OFFENDER_MAX);
+  if (!paths.length) return checks;
+  return checks.map((row) => patchOffenders(row, paths));
+}
+
+function hotspotPaths(complexity) {
+  const files = complexity?.hotspots?.files || [];
+  return files.map((row) => row.path).filter(Boolean);
+}
+
+function patchOffenders(row, paths) {
+  if (row.name !== COMPLEXITY_CHECK) return row;
+  return { ...row, top_offenders: paths };
+}
+
 function packResult(job) {
   return {
     report: {
@@ -89,13 +101,7 @@ function packResult(job) {
 }
 
 function runAllChecks(specs, root) {
-  let complexityRaw = "";
-  const checks = specs.map((spec) => {
-    const ran = runOneCheck(spec, root);
-    if (spec.name === COMPLEXITY_CHECK) complexityRaw = ran.stdout || "";
-    return slimCheckRow(ran);
-  });
-  return { checks, complexityRaw };
+  return specs.map((spec) => runOneCheck(spec, root));
 }
 
 function runOneCheck(spec, root) {
@@ -105,34 +111,15 @@ function runOneCheck(spec, root) {
     encoding: "utf8",
     maxBuffer: OUTPUT_MAX_BYTES,
   });
-  const stdout = ran.stdout || "";
-  const summary = summarizeOutput(`${stdout}${ran.stderr || ""}`);
+  const summary = summarizeOutput(`${ran.stdout || ""}${ran.stderr || ""}`);
   return {
     name: spec.name,
     exit: ran.status == null ? 1 : ran.status,
     fail_count: summary.fail_count,
     warn_count: summary.warn_count,
-    top_offenders: offendersFor({ name: spec.name, summary, stdout }),
+    top_offenders: summary.top_offenders,
     duration: Date.now() - started,
-    stdout,
   };
-}
-
-function slimCheckRow(row) {
-  return {
-    name: row.name,
-    exit: row.exit,
-    fail_count: row.fail_count,
-    warn_count: row.warn_count,
-    top_offenders: row.top_offenders,
-    duration: row.duration,
-  };
-}
-
-function offendersFor(job) {
-  if (job.name !== COMPLEXITY_CHECK) return job.summary.top_offenders;
-  const fromJson = hotspotFilePaths(job.stdout);
-  return fromJson.length ? fromJson : job.summary.top_offenders;
 }
 
 function writeReport(root, report) {

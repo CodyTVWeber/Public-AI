@@ -17,18 +17,6 @@ export async function complexityReport(root, opts = {}) {
   return packComplexity(raw, href);
 }
 
-export function complexityFromRaw(rawText, root) {
-  const raw = parseJsonText(rawText);
-  if (!raw?.hotspots) return null;
-  return packComplexity(raw, coverageSimplifyHref(root));
-}
-
-export function hotspotFilePaths(rawText) {
-  const raw = parseJsonText(rawText);
-  const files = raw?.hotspots?.files || [];
-  return files.map((row) => row.path).filter(Boolean).slice(0, OFFENDER_MAX);
-}
-
 export function packComplexity(raw, href = "") {
   const slim = slimComplexity(raw || {});
   return {
@@ -160,21 +148,25 @@ function numericHeader(name) {
   return name === "lines" || name === COL_BRANCHES || name === "score" || name === "files";
 }
 
-function parseJsonText(text) {
-  try {
-    return JSON.parse(String(text || "").trim());
-  } catch {
-    return null;
-  }
-}
-
 async function defaultAnalyze(root) {
   const configPath = complexityConfigPath(root);
   if (!configPath) return { hotspots: { files: [], folders: [] } };
   const { analyzeRepo } = await import("../../shared/check-complexity_report.mjs");
   const { loadConfig } = await import("../../shared/check-complexity_config.mjs");
-  const config = loadConfig(root, { config: configPath, churn: 0 });
+  const config = loadConfig(root, blankConfigArgs(configPath));
   return analyzeRepo(root, config, { churnMap: new Map() });
+}
+
+function blankConfigArgs(configPath) {
+  return {
+    roots: [],
+    include: [],
+    exclude: [],
+    config: configPath,
+    depth: null,
+    top: null,
+    churn: 0,
+  };
 }
 
 function complexityConfigPath(root) {
