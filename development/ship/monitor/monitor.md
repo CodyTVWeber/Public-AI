@@ -24,6 +24,7 @@ Runs alone once PROD proof exists. A chain may place it in any order. [`deploy`]
 
 ## Hard rules (read-only)
 
+- Production signals come from [over-logging](../../../shared/over-logging.md): every failure, failed action, client error, and silent no-op is logged with context.
 - Write nothing: no rollback, flag flip, redeploy, data fix, ticket, or message. Observing is the whole job.
 - Medium and high: [recoverable-change](../../../shared/recoverable-change.md). Stay read-only unless a safe fake path exists: a fake or test account in prod, isolated from real data, that acts like a user to prove prod is up.
 - Device-integration: scheduled E2E probe uses a dedicated **test device identity** that never displaces a real device; alert on failure ([device-emulator](../../build/verify-change/references/device-emulator.md)).
