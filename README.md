@@ -12,6 +12,10 @@
 
 Agent skills, rules, and the checks behind them, for anyone who wants an AI to carry an idea through a pull request and a live result. Install the pack into a repository, or open this checkout and name a skill.
 
+## In production
+
+Public AI is more than a demo. It's the AI software factory running a real small business's live app. Requests from the business owner become tickets, and the pipeline carries each one through planning, building, review, deploy, and verification on the live site. Small, low-risk changes merge on their own. Risky ones are split into small reversible steps, and everything ships locked down by default. The same skills, rules, and checks you install here do that work every day.
+
 ## Quick start
 
 npm copies this pack into the consumer. Every other door runs [`packages/public-ai-sync/bin/install-public-ai.sh`](packages/public-ai-sync/bin/install-public-ai.sh). That script lives in the pack: set `PUBLIC_AI_DIR` to a checkout of this repo when the door is not already inside one. The consumer argument is a directory. Omit it and the door uses the working directory.
