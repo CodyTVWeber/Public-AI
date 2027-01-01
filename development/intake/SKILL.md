@@ -6,7 +6,7 @@ argument-hint: "[sub-intake] [input or path]"
 
 # Intake
 
-Boundary: [Flow](../chains/README.md#flow). Ends at `.ai/intake/signals.jsonl`. [`request`](../request/request.md) owns triage and create. [`align`](../plan/align/align.md) owns bug recreate and greenfield mocks ([bug-repro](../../shared/bug-repro.md)). Intake does not triage, rank, plan, write tracker issues, or route to stages.
+Boundary: [Flow](../chains/README.md#flow). Ends at `.ai/intake/signals.jsonl`. [`request`](../request/request.md) owns triage and create. [`align`](../plan/align/align.md) owns bug recreate and greenfield mocks ([bug-repro](../../shared/bug-repro.md)). Intake does not triage, rank, plan, write tracker issues, or route to stages. Admit/validate depth is unchanged by [tier-depth](../../shared/tier-depth.md) (same at every depth).
 
 | Source | Path |
 |---|---|

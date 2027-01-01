@@ -33,7 +33,7 @@ Walk the checklist in the background. Render a leaf only when the source has som
 
 UI touch → the four UI leaves (flows, visual / UI-grader, accessibility, responsive and dark mode) plus the screens and states from step 3. Align, write-plan, implement, review, verify-change, and monitor inherit that block.
 
-`## Testing Strategy` is the starting test input for every later stage ([change-pipeline](../../shared/change-pipeline.md)).
+`## Testing Strategy` is the starting test input for every later stage ([change-pipeline](../../shared/change-pipeline.md)). Request depth: [tier-depth](../../shared/tier-depth.md).
 
 ## Create paths
 

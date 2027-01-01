@@ -140,6 +140,18 @@ Misleading names: **review** for a contract packet, or **contract-review** for a
 
 Misleading names: **repro** as the gate (that is Recreate) or as the writeup (that is the seven sections plus Evidence).
 
+## Tier
+
+| Scope | Means |
+|---|---|
+| Risk | Shape/path class `low` / `medium` / `high` from [classify-tier](../repo/ai-risk/scripts/classify-tier.sh) |
+| Pipeline depth | `fast` / `low` / `medium` / `high` from [tier-depth](../shared/tier-depth.md) (`fast` = fast-track eligible) |
+| Model pick | `smart` / `standard` / `fast` from [pick-model](../shared/pick-model.md) |
+| Intake admit | push → pull → parse → AI fallback |
+| Contract | hard / soft requirement |
+
+Misleading names: **fast** for model pick when the depth is meant, or the reverse.
+
 ## Test-only production code
 
 Pack meaning and fix: [dead-code](../shared/dead-code.md) (Test-only production). Casual: a test double.

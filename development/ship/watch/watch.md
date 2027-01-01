@@ -6,7 +6,7 @@ argument-hint: "<number> [fix-comments=simple|yes|no] [max-time=8h]"
 
 # Watch
 
-Scripted loop (`watch-loop.sh`) over one PR/MR or a stack, pre-merge only: the whole PR/MR, not just the pipeline. Never tracks the target-branch pipeline or a deploy ([`deploy`](../deploy/deploy.md) does). Host CLI: `gh` or `glab`. Orchestrator supplies branch and clone path; verify `git branch --show-current` before any git write. Runs alone on one PR. A chain may place it in any order. A failed check named in the request `## Testing Strategy` is a real `fix_ci`. Scheduled babysit: [Scheduled mode](#scheduled-mode).
+Scripted loop (`watch-loop.sh`) over one PR/MR or a stack, pre-merge only: the whole PR/MR, not just the pipeline. Never tracks the target-branch pipeline or a deploy ([`deploy`](../deploy/deploy.md) does). Host CLI: `gh` or `glab`. Orchestrator supplies branch and clone path; verify `git branch --show-current` before any git write. Runs alone on one PR. A chain may place it in any order. A failed check named in the request `## Testing Strategy` is a real `fix_ci`. Scheduled babysit: [Scheduled mode](#scheduled-mode). Watch depth: [tier-depth](../../../shared/tier-depth.md) (`fast` skips).
 
 ## Run
 

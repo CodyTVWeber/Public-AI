@@ -8,7 +8,7 @@ argument-hint: "[PR/MR number | branch] [plan path]"
 
 Read-only. Never edit code; findings go back to the implementer. Host CLI: `gh` or `glab`, whichever the repo uses. This skill does not run [`/verify`](../../build/verify-change/verify-change.md) or `review-proof`. `/verify` is its own skill. Before asking the human, filter answered items per [bias-to-action](../../../shared/bias-to-action.md#ask-only-on-a-real-blocker).
 
-Runs alone on a branch or a plan. A chain may omit implement. This skill does not verify or watch.
+Runs alone on a branch or a plan. A chain may omit implement. This skill does not verify or watch. Review depth: [tier-depth](../../../shared/tier-depth.md) (`fast` skips multi-critic).
 
 ## 1. Pick stages
 

@@ -11,7 +11,7 @@ Spawn workers. Do not write the product.
 
 Runs alone from a plan, request, or fix list. A chain may place it in any order. This skill does not plan or review. Contract price `fixed_bill_usd` is assembled before `request` ([outcome-billing](../../../engineering/outcome-billing/README.md)). This stage does not estimate it or assemble it. Contract price `fixed_bill_usd` is assembled before `request` ([outcome-billing](../../../engineering/outcome-billing/README.md)). This stage does not estimate it or assemble it.
 
-Lead hands off here ([delegate-work](../../../shared/delegate-work.md)). Workers edit, test, commit, push, **ensure PR exists** (create only if none).
+Lead hands off here ([delegate-work](../../../shared/delegate-work.md)). Workers edit, test, commit, push, **ensure PR exists** (create only if none). Implement depth: [tier-depth](../../../shared/tier-depth.md).
 
 - AI-agnostic: any agent that edits files and runs `git`, `gh` or `glab`.
 - Helpers: `development/shared/forge/scripts/` (repo-root-relative). Each has `--help`.

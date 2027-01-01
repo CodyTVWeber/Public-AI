@@ -6,7 +6,7 @@ argument-hint: "<task, request key or URL, or path to a document> [topic=<slug>]
 
 # Align
 
-Chase answers first ([bias-to-action](../../../shared/bias-to-action.md#ask-only-on-a-real-blocker)). Human shapes invention and vague criteria only; never fetch answers for the human. Agree the work in writing before `write-plan`. Scratch docs only: no code, no branch, no PR. `write-plan` commits the architecture delta.
+Chase answers first ([bias-to-action](../../../shared/bias-to-action.md#ask-only-on-a-real-blocker)). Human shapes invention and vague criteria only; never fetch answers for the human. Agree the work in writing before `write-plan`. Scratch docs only: no code, no branch, no PR. `write-plan` commits the architecture delta. Align depth: [tier-depth](../../../shared/tier-depth.md) (`fast` skips).
 
 ## Outputs
 

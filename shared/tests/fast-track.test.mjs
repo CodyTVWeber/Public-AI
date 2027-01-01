@@ -27,6 +27,7 @@ test("change-pipeline and indexes point at fast-track", () => {
   assert.match(read("shared/change-pipeline.md"), /fast-track/);
   assert.match(read("shared/pack-rules-index.md"), /fast-track/);
   assert.match(read("shared/README.md"), /fast-track\.md/);
+  assert.match(read("shared/fast-track.md"), /tier-depth/);
 });
 
 test("stack-paths defaults include fast-track keys", () => {

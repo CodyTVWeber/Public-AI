@@ -4,10 +4,12 @@ Boundary: [Flow](../development/chains/README.md#flow). A request to make a chan
 
 Repo default chain and UI proof depth come from `.ai/verify.json` (`profile`, `ui_verify`), resolved by [verify-change_resolve.sh](../development/build/verify-change/scripts/verify-change_resolve.sh). `.mr-size` stays PR slicing and risk only. An explicit user request ("run full verify", `/align-to-monitor`, or a named shorter chain) overrides the repo default for that run. Declaration detail: [verify-change_repo-declaration](../development/build/verify-change/references/verify-change_repo-declaration.md).
 
+Stage depth (AI and human evidence) scales by [tier-depth](tier-depth.md) from `classify-tier` plus fast-track eligibility (`fast` / `low` / `medium` / `high`). Deterministic hooks/CI and post-merge monitor stay on at every depth.
+
 | Work | Run |
 |---|---|
-| A small eligible change | [fast-track](fast-track.md): `fast-track.sh` prints eligible → implement → scripts plus CI → merge. Skips align, plan, multi-critic review, watch. Still runs every deterministic check and post-merge monitor |
-| A change (including a small one that is not fast-track) | Repo `profile` default from resolve (`app` → [rapirvwdm](../development/chains/rapirvwdm/SKILL.md) / [apirvwdm](../development/chains/apirvwdm/SKILL.md); `docs` and `static-site` use the shorter `default_chain`). Absent declaration → `app`. An existing request: [apirvwdm](../development/chains/apirvwdm/SKILL.md) starts at align when the profile is `app` (long name: [align-to-monitor](../development/chains/align-to-monitor/SKILL.md)) |
+| A small eligible change | [fast-track](fast-track.md): `fast-track.sh` prints eligible → implement → scripts plus CI → merge. Skips align, plan, multi-critic review, watch. Still runs every deterministic check and post-merge monitor. Depth `fast` in [tier-depth](tier-depth.md) |
+| A change (including a small one that is not fast-track) | Repo `profile` default from resolve (`app` → [rapirvwdm](../development/chains/rapirvwdm/SKILL.md) / [apirvwdm](../development/chains/apirvwdm/SKILL.md); `docs` and `static-site` use the shorter `default_chain`). Absent declaration → `app`. An existing request: [apirvwdm](../development/chains/apirvwdm/SKILL.md) starts at align when the profile is `app` (long name: [align-to-monitor](../development/chains/align-to-monitor/SKILL.md)). Depth from [tier-depth](tier-depth.md) |
 | Outcome is still open | [discover](../development/plan/discover/SKILL.md) or [align](../development/plan/align/SKILL.md). Align's first move is request when none exists, then the repo default chain |
 | No request yet | [rapirvwdm](../development/chains/rapirvwdm/SKILL.md) when profile is `app` (or absent); otherwise the resolved `default_chain` |
 | User named a shorter chain | That chain. [pirvwdm](../development/chains/pirvwdm/SKILL.md) is plan through deploy (monitor out of scope) |
@@ -31,9 +33,11 @@ The request `## Testing Strategy` is the starting test input for every later sta
 | write-plan | Verification / Test layers, including UI leaves when present. Split medium and high work per the [graceful approach](graceful-change.md) |
 | implement | ATDD rows and the TDD loop. Unit leaves stay general until a seam exists |
 | review | the diff against that list. A UI block selects review-ui |
-| verify | proof claims, including UI leaves when present. Medium and high: [recoverable-change](recoverable-change.md) |
+| verify | proof claims, including UI leaves when present. Medium and high: [recoverable-change](recoverable-change.md). Capture volume: [tier-depth](tier-depth.md#ui-evidence) |
 | watch | gates named there |
 | deploy | rollback and ops leaves when present |
+
+How deep each stage goes: [tier-depth](tier-depth.md).
 
 - A read, a review, or a memory note is not a change ([delegate-work](delegate-work.md))
 - Code, tests, hooks, and rules are a change, however small
