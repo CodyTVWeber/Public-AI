@@ -21,7 +21,7 @@ PR takes the **highest** tier it touches. Don't restate these files from memory.
 
 Profile and approval table: `rules/merge-policy.md`. Repo declares it in `docs/rules/ai-merge-policy.md` (`Merge policy: <profile>`). No file, unknown value, or policy agent can't quote → `conservative`.
 
-Scripts live in `scripts/` next to this file; `scripts/classify-tier.sh --help` lists path fallbacks. Their output is the lookup. Rule files stay the source of what each tier and profile mean.
+Scripts live in `scripts/` next to this file; `scripts/classify-tier.sh --help` lists path fallbacks. Their output is the lookup. Rule files stay the source of what each tier and profile mean. Run `scripts/check-restrictions.mjs` on a branch that touches `.ai/risk/restrictions/`.
 
 Stack order (safest slice first): `../../shared/small-mrs.md`. That file orders the stack; tier and policy decide who merges each slice.
 

@@ -4,7 +4,7 @@ Risk follows the shape of the change. Who may merge each tier: `merge-policy.md`
 
 A PR takes the **highest** tier it touches.
 
-`scripts/classify-tier.sh` answers two questions, prints the highest, names who approves, and prints a reason per file. Unknown shape falls back to the path tier. A protected path never lowers. Raise a tier when the diff warrants it. A manifest hit that only bumps a dependency already in the manifest is low. Adding or removing one stays high.
+`scripts/classify-tier.sh` answers two questions, prints the highest, names who approves, and prints a reason per file. Unknown shape falls back to the path tier. A protected path never lowers. Raise a tier when the diff warrants it. A manifest hit that only bumps a dependency already in the manifest is low. Adding or removing one stays high. Consumer restriction files may raise a matched path; they never lower one.
 
 ## Two questions
 
@@ -30,3 +30,24 @@ Path fallback still marks tests, docs, copy, and non-production config values lo
 Medium and high concerns: data loss, other irreversible actions, and costly reversible actions (placeholder overwrite of user-entered data; an email that cannot be recalled). Split high work with the graceful approach in [graceful-change](../../../shared/graceful-change.md). After tests and deterministic checks pass, medium and high follow [recoverable-change](../../../shared/recoverable-change.md).
 
 Stack order stays safest-first ([small-mrs](../../../shared/small-mrs.md)).
+
+## One-way risk ratchet
+
+Consumer files live at `.ai/risk/restrictions/<YYYY-MM-DD>-<slug>.yml`. The pack validator is `scripts/check-restrictions.mjs`. `scripts/classify-tier.sh` folds valid files into path tiers when `scripts/fold-restrictions.mjs` sits beside it. A missing helper leaves path tiers unchanged.
+
+| Field | Rule |
+| --- | --- |
+| `min_risk` | `medium` or `high` only |
+| Matchers | `path` / `paths` glob, `table` / `tables`, `column` / `columns`, `function` / `functions` |
+| `reason` | Why the floor rose |
+| `source` or `evidence` | Ledger fingerprint, monitor report, or revert |
+
+Allowed fields raise risk. Unknown fields, `allow`, `exempt`, `max_risk`, `lower`, and `risk` fail the validator. An existing restriction file stays byte-identical: edit or delete fails. CI runs the validator.
+
+| Diff shape | Risk |
+| --- | --- |
+| Add new restriction files only | Low |
+| Modify or delete an existing restriction | High |
+| Classifier or ratchet code in this pack | High |
+
+`scripts/propose-restriction.mjs` turns a PROD failure, auto-revert, or previous-fix-failed event plus a ledger fingerprint into one new restriction file. The factory runner may call it later.

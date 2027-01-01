@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 set -euo pipefail
-
 LOW_TESTS='low|tests only'
 usage() {
   cat <<'EOF'
@@ -195,5 +194,9 @@ case "$profile:$tier" in
   yolo:*) approver="none: the agent merges" ;;
 esac
 
-printf '%s' "$rows" | jq -sc --arg tier "$tier" --argjson policy "$policy" --arg approver "$approver" \
-  '{tier:$tier,reasons:.,policy:$policy,approver:$approver}'
+json="$(printf '%s' "$rows" | jq -sc --arg tier "$tier" --argjson policy "$policy" --arg approver "$approver" \
+  '{tier:$tier,reasons:.,policy:$policy,approver:$approver}')"
+if [ -f "$here/fold-restrictions.mjs" ]; then
+  json="$(printf '%s' "$json" | RESTRICTION_DIFF_BASE="$mb" node "$here/fold-restrictions.mjs")"
+fi
+printf '%s\n' "$json"
