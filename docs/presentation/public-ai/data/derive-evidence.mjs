@@ -4,6 +4,9 @@ import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { queuePath } from "../../../../development/intake/signal.mjs";
+import { countChangePaths, gitHistory } from "./git-evidence.mjs";
+import { buildOutcomes } from "./outcomes.mjs";
 
 const USAGE = `Usage: derive-evidence.mjs [--projects DIR] [--exclude-session ID]... [--root DIR]
 Counts how often this repo's checks failed or passed in Claude Code session transcripts, and summarizes git history.
@@ -26,10 +29,40 @@ const CHECKS = [
 const MAINTAINER_SCRIPTS = ["check-privacy.sh", "check-skill-catalog.sh", "check-languages.sh", "deck-lint.mjs"];
 const INTERPRETERS = ["bash", "sh", "node"];
 
-const git = (root, ...args) => execFileSync("git", ["-C", root, ...args], { encoding: "utf8" });
 const isoDay = timestamp => timestamp.slice(0, 10);
 const unquote = text => text.replace(/^["']|["']$/g, "");
 const resultText = content => (typeof content === "string" ? content : (content || []).map(part => part.text || "").join("\n"));
+
+export { countChangePaths };
+
+async function main(argv) {
+  const options = parseArgs(argv);
+  if (options.help) return console.log(USAGE);
+  const evidence = await assembleEvidence(options);
+  writeFileSync(join(dirname(fileURLToPath(import.meta.url)), "evidence.json"), `${JSON.stringify(evidence, null, 2)}\n`);
+  console.log(JSON.stringify(evidence, null, 2));
+}
+
+async function assembleEvidence(options) {
+  const runs = collectRuns(options.projects, options.excluded);
+  const summaries = CHECKS.map(check => summarize(check.label, checkRuns(runs, check)));
+  const history = gitHistory(options.root);
+  const window = overallWindow(summaries);
+  const outcomeWindow = window.firstDay ? window : { firstDay: history.firstDay, lastDay: history.lastDay };
+  return {
+    parameters: { excludedSessions: options.excluded.length, dedupe: "tool_use id", repoPattern: "Public-AI, pir-public-ai, public-ai-deck-work" },
+    bashRunsInRepo: runs.length,
+    sessions: new Set(runs.map(run => run.session)).size,
+    window,
+    checks: summaries,
+    gitHistory: history,
+    outcomes: await buildOutcomes({
+      root: options.root,
+      window: outcomeWindow,
+      signalsPath: queuePath(options.root),
+    }),
+  };
+}
 
 function transcriptFiles(dir) {
   return readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
@@ -125,34 +158,6 @@ function collectRuns(projects, excluded) {
   });
 }
 
-export function countChangePaths(bodies) {
-  const counts = { fast: 0, full: 0 };
-  for (const body of bodies) {
-    const hit = String(body).match(/^Change-Path:\s*(fast|full)\s*$/im);
-    if (!hit) continue;
-    counts[hit[1].toLowerCase()] += 1;
-  }
-  return counts;
-}
-
-function gitHistory(root) {
-  const rows = git(root, "log", "--format=%cs%x09%s").split("\n").filter(Boolean).map(line => line.split("\t"));
-  const type = subject => (subject.match(/^([a-z]+)(\([^)]*\))?!?:/) || [])[1] || (/^Merge/.test(subject) ? "merge" : "other");
-  const byType = rows.reduce((acc, [, subject]) => ({ ...acc, [type(subject)]: (acc[type(subject)] || 0) + 1 }), {});
-  const days = rows.map(([day]) => day).sort();
-  const bodies = git(root, "log", "--format=%B%x00").split("\0").filter(Boolean);
-  return {
-    commit: git(root, "rev-parse", "HEAD").trim(),
-    commits: rows.length,
-    firstDay: days[0],
-    lastDay: days[days.length - 1],
-    activeDays: new Set(days).size,
-    byType: Object.fromEntries(Object.entries(byType).sort(([a], [b]) => a.localeCompare(b))),
-    reverts: rows.filter(([, subject]) => /^revert/i.test(subject)).length,
-    changePaths: countChangePaths(bodies),
-  };
-}
-
 function overallWindow(summaries) {
   const days = summaries.flatMap(item => [item.firstDay, item.lastDay]).filter(Boolean).sort();
   return { firstDay: days[0], lastDay: days[days.length - 1] };
@@ -164,26 +169,9 @@ function parseArgs(argv) {
   return {
     projects: valueOf("--projects")[0] || join(homedir(), ".claude", "projects"),
     excluded: valueOf("--exclude-session"),
-    root: valueOf("--root")[0] || git(here, "rev-parse", "--show-toplevel").trim(),
+    root: valueOf("--root")[0] || execFileSync("git", ["-C", here, "rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim(),
     help: argv.includes("-h") || argv.includes("--help"),
   };
-}
-
-function main(argv) {
-  const options = parseArgs(argv);
-  if (options.help) return console.log(USAGE);
-  const runs = collectRuns(options.projects, options.excluded);
-  const summaries = CHECKS.map(check => summarize(check.label, checkRuns(runs, check)));
-  const evidence = {
-    parameters: { excludedSessions: options.excluded.length, dedupe: "tool_use id", repoPattern: "Public-AI, pir-public-ai, public-ai-deck-work" },
-    bashRunsInRepo: runs.length,
-    sessions: new Set(runs.map(run => run.session)).size,
-    window: overallWindow(summaries),
-    checks: summaries,
-    gitHistory: gitHistory(options.root),
-  };
-  writeFileSync(join(dirname(fileURLToPath(import.meta.url)), "evidence.json"), `${JSON.stringify(evidence, null, 2)}\n`);
-  console.log(JSON.stringify(evidence, null, 2));
 }
 
 function ranAsCli() {
@@ -192,4 +180,9 @@ function ranAsCli() {
   return import.meta.url === pathToFileURL(entry).href;
 }
 
-if (ranAsCli()) main(process.argv.slice(2));
+if (ranAsCli()) {
+  main(process.argv.slice(2)).catch((error) => {
+    console.error(error instanceof Error ? error.message : String(error));
+    process.exit(1);
+  });
+}

@@ -14,6 +14,13 @@ export async function fetchAllIssues(opts = {}) {
   return loadIssuesOrFail({ ...opts, token, repo });
 }
 
+export async function fetchMergedPulls(opts = {}) {
+  const token = resolveToken(opts);
+  const repo = opts.repo || detectGithubRepo(opts.root);
+  if (!repo) return { ok: false, reason: "no-repo", pulls: [] };
+  return loadPullsOrFail({ ...opts, token, repo });
+}
+
 function resolveToken(opts) {
   if (typeof opts.token === "string" && opts.token !== "") return opts.token;
   const envName = opts.tokenEnv || opts.token_env;
@@ -34,15 +41,33 @@ export function excludePullRequests(rows) {
 }
 
 async function loadIssuesOrFail(job) {
+  return softLoad(async () => {
+    const raw = await listPages({ ...job, pageUrl: issuePageUrl, pageLabel: "issues" });
+    return {
+      ok: true,
+      reason: "",
+      issues: withoutPullRequests(raw, job.include_prs === true || job.includePrs === true),
+      repo: job.repo,
+    };
+  }, (reason) => ({ ok: false, reason, issues: [] }));
+}
+
+async function loadPullsOrFail(job) {
+  return softLoad(async () => {
+    const raw = await listPages({ ...job, pageUrl: pullPageUrl, pageLabel: "pulls" });
+    return { ok: true, reason: "", pulls: raw.filter((row) => row?.merged_at), repo: job.repo };
+  }, (reason) => ({ ok: false, reason, pulls: [] }));
+}
+
+async function softLoad(run, fail) {
   try {
-    const raw = await listIssuePages(job);
-    return { ok: true, reason: "", issues: withoutPullRequests(raw, job.include_prs === true || job.includePrs === true), repo: job.repo };
+    return await run();
   } catch (err) {
-    return { ok: false, reason: String(err?.message || err), issues: [] };
+    return fail(String(err?.message || err));
   }
 }
 
-async function listIssuePages(job) {
+async function listPages(job) {
   const rows = [];
   const fetchImpl = job.fetchImpl || globalThis.fetch;
   for (let page = 1; page < MAX_PAGES; page += 1) {
@@ -54,15 +79,20 @@ async function listIssuePages(job) {
 }
 
 async function onePage(job, page) {
-  const url = [
-    `https://api.github.com/repos/${job.repo.owner}/${job.repo.name}/issues`,
-    `?state=all&per_page=${PAGE_SIZE}&page=${page}`,
-  ].join("");
+  const url = job.pageUrl(job.repo, page);
   const res = await job.fetchImpl(url, { headers: githubHeaders(job.token) });
-  if (!res.ok) throw new Error(`issues page ${page}: ${res.status}`);
+  if (!res.ok) throw new Error(`${job.pageLabel} page ${page}: ${res.status}`);
   const body = await res.json();
-  if (!Array.isArray(body)) throw new Error(`issues page ${page}: not an array`);
+  if (!Array.isArray(body)) throw new Error(`${job.pageLabel} page ${page}: not an array`);
   return body;
+}
+
+function issuePageUrl(repo, page) {
+  return `https://api.github.com/repos/${repo.owner}/${repo.name}/issues?state=all&per_page=${PAGE_SIZE}&page=${page}`;
+}
+
+function pullPageUrl(repo, page) {
+  return `https://api.github.com/repos/${repo.owner}/${repo.name}/pulls?state=closed&per_page=${PAGE_SIZE}&page=${page}`;
 }
 
 function withoutPullRequests(rows, includePrs) {
@@ -71,12 +101,13 @@ function withoutPullRequests(rows, includePrs) {
 }
 
 function githubHeaders(token) {
-  return {
-    Authorization: `Bearer ${token}`,
+  const headers = {
     Accept: "application/vnd.github+json",
     "X-GitHub-Api-Version": API_VERSION,
     "User-Agent": USER_AGENT,
   };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  return headers;
 }
 
 function remoteUrl(root, run) {

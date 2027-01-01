@@ -36,6 +36,11 @@ test("inWindow rejects empty and out-of-range stamps", () => {
   assert.equal(inWindow("2026-12-30T23:00:00Z", window), false);
 });
 
+test("windowFor accepts a numeric timestamp", () => {
+  const window = windowFor(Date.parse(NOW), "daily");
+  assert.equal(window.id, "2026-12-31");
+});
+
 test("windowFor accepts a Date instance", () => {
   const window = windowFor(new Date(NOW), "daily");
   assert.equal(window.id, "2026-12-31");

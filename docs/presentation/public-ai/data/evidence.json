@@ -40,21 +40,53 @@
     }
   ],
   "gitHistory": {
-    "commit": "7039af57dbf03e9288feab7aec7287a758b6fd1f",
-    "commits": 158,
+    "commit": "9d47e9a91cbbf7314d789ab59eb0b68929d2e01f",
+    "commits": 1510,
     "firstDay": "2026-09-18",
-    "lastDay": "2026-12-01",
-    "activeDays": 12,
+    "lastDay": "2027-01-01",
+    "activeDays": 43,
     "byType": {
-      "chore": 13,
-      "ci": 1,
-      "docs": 14,
-      "feat": 41,
-      "fix": 2,
-      "merge": 28,
-      "other": 55,
-      "refactor": 4
+      "chore": 314,
+      "ci": 2,
+      "clean": 10,
+      "cleanup": 10,
+      "docs": 222,
+      "feat": 229,
+      "fix": 103,
+      "implement": 2,
+      "learn": 3,
+      "merge": 333,
+      "monitor": 5,
+      "other": 148,
+      "perf": 20,
+      "plan": 1,
+      "readers": 1,
+      "refactor": 51,
+      "rules": 1,
+      "shared": 6,
+      "speed": 3,
+      "style": 1,
+      "sweep": 7,
+      "test": 34,
+      "verify": 2,
+      "watch": 2
     },
-    "reverts": 0
+    "reverts": 1,
+    "changePaths": {
+      "fast": 0,
+      "full": 2
+    }
+  },
+  "outcomes": {
+    "leadTimeHours": {
+      "count": 27,
+      "median": 0.15,
+      "p90": 1.38
+    },
+    "postMergeDefects": {
+      "count": 0,
+      "perMergedPr": 0
+    },
+    "reason": null
   }
 }

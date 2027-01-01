@@ -64,6 +64,7 @@ function isoWeekId(monday) {
 
 function parseNow(value) {
   if (value instanceof Date && Number.isFinite(value.getTime())) return value;
+  if (typeof value === "number" && Number.isFinite(value)) return new Date(value);
   if (typeof value === "string" && value.trim() !== "") {
     const ms = Date.parse(value);
     if (Number.isFinite(ms)) return new Date(ms);
