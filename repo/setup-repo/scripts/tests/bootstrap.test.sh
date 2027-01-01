@@ -21,6 +21,7 @@ bg factory plan "$a" --profile factory
 bg with plan "$a" --profile minimal --with approval-gate,privacy,research-ref
 bg noagents plan "$a" --without agents-doc
 bg noui plan "$a" --without ui-lists
+bg norun plan "$a" --without run-modes
 bg bogus "$BOOTSTRAP" "$a" --profile bogus
 bg nonsense "$BOOTSTRAP" "$a" --with nonsense
 bg nope "$BOOTSTRAP" "$TMPROOT/nope"
@@ -38,7 +39,7 @@ bg_wait
 json="$(bg_out minimal)"
 assert_eq "minimal steps" "rules claude-link scripts git-hooks agents-doc agents-doc:pointer agents-doc:gemini verify-json manifest" "$(step_ids "$json")"
 json="$(bg_out standard)"
-assert_eq "standard steps" "rules claude-link scripts ui-lists:branding.json ui-lists:design-systems.json git-hooks agent-hooks post-git-hook skills agents-doc agents-doc:pointer agents-doc:gemini verify-json manifest" "$(step_ids "$json")"
+assert_eq "standard steps" "rules claude-link scripts ui-lists:branding.json ui-lists:design-systems.json run-modes:run.sh run-modes:preview run-modes:preview-mock run-modes:dev run-modes:dev-mock run-modes:debug run-modes:debug-mock run-modes:chaos run-modes:stop run-modes:status run-modes:logs run-modes:reset run-modes:check-run-modes.sh run-modes:check-run-modes.mjs run-modes:check-run-modes_detect.mjs run-modes:git-root.mjs git-hooks agent-hooks post-git-hook skills agents-doc agents-doc:pointer agents-doc:gemini verify-json manifest" "$(step_ids "$json")"
 assert_eq "standard has no ci step" "" "$(step_action "$json" ci)"
 assert_contains "no-pipeline note" "$(jq -r '.notes | join(" ")' <<<"$json")" "No pipeline jobs installed: local and Claude hooks are the guardrails"
 json="$(bg_out factory)"
@@ -53,6 +54,7 @@ assert_contains "privacy add-on" "$(step_ids "$json")" "privacy:check-privacy.sh
 assert_eq "without removes a feature" "false" "$(jq -r '.features | index("agents-doc") != null' <<<"$(bg_out noagents)")"
 assert_contains "agents-doc opt-out is named" "$(jq -r '.notes | join(" ")' <<<"$(bg_out noagents)")" "without the AGENTS section"
 assert_not_contains "without ui-lists drops the scaffold" "$(step_ids "$(bg_out noui)")" "ui-lists"
+assert_not_contains "without run-modes drops the scaffold" "$(step_ids "$(bg_out norun)")" "run-modes"
 
 assert_rc "bad profile is usage" 2 "$(bg_rc bogus)"
 assert_rc "unknown feature is usage" 2 "$(bg_rc nonsense)"
@@ -77,6 +79,8 @@ for f in .ai/rules/clean-code.md .ai/rules/ban-worktrees.md scripts/clean-code/p
   [ -e "$a/$f" ] && ok || bad "applied $f"
 done
 assert_rc "scaffolded ui lists are valid" 0 "$(node "$here/../../../../development/shared/ui/scripts/check-ui-lists.mjs" --root "$a" >/dev/null; echo $?)"
+[ -x "$a/run/dev-mock" ] && [ -x "$a/run/run.sh" ] && ok || bad "run-modes scaffold installed"
+[ -x "$a/shared/check-run-modes.sh" ] && ok || bad "run-modes check installed"
 assert_eq "pointer CLAUDE.md" "@AGENTS.md" "$(cat "$a/CLAUDE.md")"
 assert_eq "pointer GEMINI.md" "@AGENTS.md" "$(cat "$a/GEMINI.md")"
 assert_eq "skills linked with absolute paths" "$clone/development/review" "$(readlink "$a/.ai/skills/review")"

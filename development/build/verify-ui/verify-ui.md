@@ -26,6 +26,10 @@ Critics: none at `fast`/`low`; per profile at medium; full resolved critics at h
 development/shared/success/scripts/define.sh --type ui --where local
 ```
 
+## Boot
+
+Default local boot for captures: `run/dev-mock` ([run-modes](../../../shared/run-modes.md)). Print the URL from that preset, then capture. CI smoke stays `run/preview-mock` plus a health check.
+
 ## Route and evidence
 
 Route is PR Proof. Evidence kinds come from stdout `evidence` (for example `image`, `video`, `log`, `diagram`). Put captures in the PR Proof table. A runtime change also has a **Diagram** section.

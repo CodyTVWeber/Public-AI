@@ -15,3 +15,4 @@ Rule for building and running a multi-service app locally from fresh clones. Eac
 - Brief for a worker on this task links this file and names the stack's directory; script paths in the brief are never under `/tmp`
 - Overrun with a cause in this table → fix the table or its script, not the worker
 - Live correction for a worker already past the step: name the row, say "stop X, do Y"
+- App boot presets, mocks, and human-first README: [run-modes](run-modes.md)
