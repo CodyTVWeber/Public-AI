@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+here="$(cd "$(dirname "$0")" && pwd)"
+root="$(cd "$here/.." && pwd)"
+"$here/stop"
+data_dir="${RUN_DATA_DIR:-$root/.local-data}"
+rm -rf "$data_dir"
+mkdir -p "$data_dir"
+if [ -n "${APP_RESET:-}" ]; then
+  (cd "$root" && bash -c "$APP_RESET")
+fi
+echo "reset complete; run run/dev-mock to boot with seed data"

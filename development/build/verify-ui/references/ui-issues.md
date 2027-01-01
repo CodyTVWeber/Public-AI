@@ -6,7 +6,7 @@ Rendered-screen check in [verify-ui](../verify-ui.md). [review-ui](../../../revi
 
 | Input | From | None |
 |---|---|---|
-| URLs | Plan **Where** or PR Where: local dev server or preview build | App cannot run here → say so on the PR; skip the pass |
+| URLs | Plan **Where** or PR Where: default `run/dev-mock` URL ([run-modes](../../../../shared/run-modes.md)), else local preview | App cannot run here → say so on the PR; skip the pass |
 | Viewports | Plan **Design** section. Always also 390×844 and 1280×800 | Script default: mobile 390×844, desktop 1280×800 |
 | Schemes | `--scheme both` | Dark PNG matches light (`ui-diff.mjs` ratio 0) → one note: no dark theme |
 | Session | Fake test user via `--storage-state` | Public screens only |

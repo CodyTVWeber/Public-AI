@@ -131,6 +131,50 @@ function uiListsSteps(ctx) {
   return copySteps(ctx, specs);
 }
 
+const RUN_PIPELINES = new Set(["app", "static-site"]);
+const RUN_SCRIPTS = [
+  "run.sh", "preview", "preview-mock", "dev", "dev-mock", "debug", "debug-mock", "chaos",
+  "stop", "status", "logs", "reset",
+];
+const RUN_CHECKS = [
+  ["check-run-modes.sh", "fails when run/ or the README boot section is missing"],
+  ["check-run-modes.mjs", "fails when run/ or the README boot section is missing"],
+  ["check-run-modes_detect.mjs", "detects app repos with server or UI signals"],
+  ["git-root.mjs", "resolves the git root for check-run-modes"],
+];
+
+function runModesSteps(ctx) {
+  if (!ctx.on("run-modes")) return [];
+  if (!RUN_PIPELINES.has(pipelineProfile(ctx))) return [];
+  if (!ctx.publicRoot) return missingClone("run-modes");
+  return copySteps(ctx, [...runScriptSpecs(ctx), ...runCheckSpecs(ctx)]);
+}
+
+function pipelineProfile(ctx) {
+  const recommend = ctx.detected && ctx.detected.recommend;
+  return (recommend && recommend.pipeline_profile) || "app";
+}
+
+function runScriptSpecs(ctx) {
+  const runDir = path.join(ctx.assets, "run");
+  return RUN_SCRIPTS.map((name) => ({
+    id: "run-modes:" + name,
+    path: "run/" + name,
+    src: path.join(runDir, name),
+    reason: "app boot engine, presets, and actions (shared/run-modes.md)",
+  }));
+}
+
+function runCheckSpecs(ctx) {
+  return RUN_CHECKS.map(([name, reason]) => ({
+    id: "run-modes:" + name,
+    path: "shared/" + name,
+    src: source(ctx, "shared/" + name),
+    reason,
+  }));
+}
+
 export function addonFileSteps(ctx) {
-  return [...uiListsSteps(ctx), ...privacySteps(ctx), ...approvalGateSteps(ctx), ...researchRefSteps(ctx), ...aiRiskSteps(ctx), ...prTemplateSteps(ctx)];
+  return [...uiListsSteps(ctx), ...runModesSteps(ctx), ...privacySteps(ctx), ...approvalGateSteps(ctx),
+    ...researchRefSteps(ctx), ...aiRiskSteps(ctx), ...prTemplateSteps(ctx)];
 }

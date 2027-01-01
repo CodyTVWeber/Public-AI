@@ -22,6 +22,7 @@ Rules that apply to every change and load on demand. The always-on core lives in
 - Tests: suite shape, branch coverage, boundary values, speed: [tests](tests.md). Before simplify/refactor: [Coverage before simplify](tests.md#coverage-before-simplify). Group by the thing under test; short case names: [test-names](test-names.md)
 - Bug tasks: reproduce, record the writeup and Evidence, read that before a fix, re-run at verify: [bug-repro](bug-repro.md)
 - Local multi-service build or run from clones: [local-stack](local-stack.md)
+- App boot presets, mocks, human-first README: [run-modes](run-modes.md) (`shared/check-run-modes.sh`)
 - Scripts are Bash or JavaScript: [scripting-languages](scripting-languages.md)
 - File name `<skill>_<specifics>.<ext>` (full skill name): [file-naming](file-naming.md)
 - Valid and sufficient data → act; verification scales with risk (id `data-sufficiency` v1): [data-sufficiency](data-sufficiency.md)
