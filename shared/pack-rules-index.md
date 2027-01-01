@@ -31,6 +31,7 @@ Rules that apply to every change and load on demand. The always-on core lives in
 - Pack stays vendor-neutral (no host/BaaS/payments product names, vendor API hosts, vendor-prefixed secrets, vendor SDKs, or consumer project ids in pack text); adapters live in consumer repos: [vendor-neutral](vendor-neutral.md). Asset names for the job, not an agent vendor: [agent-neutral-names](agent-neutral-names.md). Consumer path layouts: [stack-paths](stack-paths.md)
 - High-risk work splits into reversible expand, migrate, and contract steps: [graceful-change](graceful-change.md)
 - Small eligible change (config, copy, docs): [fast-track](fast-track.md) — implement → scripts/CI → merge; skips align/plan/multi-critic/watch; keeps every deterministic check and post-merge monitor
+- Pipeline stage depth (`fast` / `low` / `medium` / `high`) from classify-tier plus fast-track; AI/human evidence scales, hooks/CI and post-merge monitor stay on: [tier-depth](tier-depth.md)
 - Default to over-logging with context (never under-log); redact secrets/PII; insert-only client sinks; dedupe/rate-limit; feeds monitor, intake, and post-deploy verify: [over-logging](over-logging.md)
 - Medium and high changes, after tests pass: local bubble, evidence, backup, then read-only monitor: [recoverable-change](recoverable-change.md)
 - Prove a UI feature on a hidden page or developer menu, then move it: [dark-page](dark-page.md). Prove an endpoint by direct call, then move it: [dark-endpoint](dark-endpoint.md)

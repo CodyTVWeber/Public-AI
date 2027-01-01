@@ -48,6 +48,7 @@ Scripts that enforce rules, with the hook or skill that calls each. Moved from `
 | `repo/ai-risk/scripts/merge-policy.sh` | Declared merge profile (path from `.ai/verify.json` `merge_policy`, else `docs/rules/ai-merge-policy.md`; conservative when missing or unknown) | `ai-risk` skill step |
 | `repo/ai-risk/scripts/classify-tier.sh` | Risk tier per file from protected path or diff shape, highest wins, who approves | `ai-risk` skill step |
 | `repo/ai-risk/scripts/fast-track.sh` | Eligible small change (low tier, allowlisted paths, under line cap, outside deny set); prints reasons and `Change-Path: fast\|full` | [fast-track](fast-track.md); before skipping align/plan/review/watch |
+| `repo/ai-risk/scripts/tier-depth.sh` | One pipeline depth (`fast` when fast-track eligible, else risk tier); prints `Depth:` | [tier-depth](tier-depth.md); every pipeline stage |
 | `development/build/verify-change/scripts/verify-change_resolve.sh` | `.ai/verify.json` or Public-AI defaults: gate, end_gate, merge_policy, ci, profile, default_chain, ui_verify | `change-pipeline`, `verify-change`, `verify-ui`, `watch`, `monitor` |
 | `development/build/verify-change/scripts/verify-change_run.sh` | Pyramid, declared gate, end_gate, optional evidence dir, PR body; invents no files | `verify-change` skill step |
 | `development/build/verify-change/scripts/check-pr-body.sh` | PR body matches `assets/pr-body.md`; Try it A/B/C | `verify-change` skill step |

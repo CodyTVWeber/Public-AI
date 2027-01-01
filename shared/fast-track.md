@@ -26,8 +26,8 @@ Align, plan, multi-critic AI review, watch.
 
 Defaults and consumer overrides: [stack-paths](stack-paths.md) / `.ai/stack-paths.json`. Shape reuse: [graceful-change](graceful-change.md).
 
-Any miss → full [change-pipeline](change-pipeline.md). Script prints each failing condition and `Change-Path: fast|full` for the PR body or commit trailer.
+Any miss → full [change-pipeline](change-pipeline.md). Script prints each failing condition and `Change-Path: fast|full` for the PR body or commit trailer. Eligible → depth `fast` in [tier-depth](tier-depth.md); otherwise depth equals the risk tier.
 
 ## Record
 
-Put `Change-Path: fast` or `Change-Path: full` on the PR or commit. [derive-evidence](../docs/presentation/public-ai/data/derive-evidence.mjs) counts both.
+Put `Change-Path: fast` or `Change-Path: full` on the PR or commit. [derive-evidence](../docs/presentation/public-ai/data/derive-evidence.mjs) counts both. Optional: `Depth: …` from `tier-depth.sh`.

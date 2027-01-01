@@ -12,7 +12,7 @@ Proof claims start from the request `## Testing Strategy`, then the plan pyramid
 
 App repos: [repo declaration](references/verify-change_repo-declaration.md) (`.ai/verify.json`). Missing file → Public-AI defaults.
 
-Medium and high changes, after tests and deterministic checks pass: [recoverable-change](../../../shared/recoverable-change.md).
+Medium and high changes, after tests and deterministic checks pass: [recoverable-change](../../../shared/recoverable-change.md). Verify depth (proof volume): [tier-depth](../../../shared/tier-depth.md).
 
 ## Completion
 
@@ -75,7 +75,7 @@ Timing is the pull request, before merge. The predicate is `development/shared/s
 
 ## Copy-only UI
 
-UI change that only adds, removes, or rewords static copy (no new behavior, no new data flow): proof is a built-bundle grep plus one "after" screenshot; no before build: `scripts/verify-change_capture-before-after.sh --copy-only --grep TEXT ...`. Write no plan-folder scripts, no `try-it.sh`, no kinds or evidence files; commit nothing beyond product files. Any recipe lives in `/tmp` or the MR body only.
+UI change that only adds, removes, or rewords static copy (no new behavior, no new data flow): proof is a built-bundle grep plus one "after" screenshot; no before build: `scripts/verify-change_capture-before-after.sh --copy-only --grep TEXT ...`. Write no plan-folder scripts, no `try-it.sh`, no kinds or evidence files; commit nothing beyond product files. Any recipe lives in `/tmp` or the MR body only. Matches depth `fast` / low copy rows in [tier-depth](../../../shared/tier-depth.md#ui-evidence); no video.
 
 ## No product evidence
 

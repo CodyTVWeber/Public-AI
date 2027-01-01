@@ -7,7 +7,18 @@ description: PR proof for a UI change plus a UI issue pass on the rendered scree
 
 Timing: pull request, before merge.
 
-Mode comes from `verify-change_resolve.sh` field `ui_verify` (`none` \| `lite` \| `full`), defaulting from `.ai/verify.json` `profile`. `none` → skip this skill. An explicit user request for full verify overrides the repo default for that run.
+Mode comes from `verify-change_resolve.sh` field `ui_verify` (`none` \| `lite` \| `full`), defaulting from `.ai/verify.json` `profile`. `none` → skip this skill. An explicit user request for full verify overrides the repo default for that run. Risk depth from [tier-depth](../../../shared/tier-depth.md): take the stricter of profile `ui_verify` and depth; hooks/CI stay on.
+
+## Tier depth (UI evidence)
+
+| Depth | Captures | Video |
+|---|---|---|
+| fast | one after screenshot for copy/wording; skip when docs-only | none |
+| low | ≤ `lite` (desktop + mobile); copy-only stays one after | none unless behavior |
+| medium | before/after + viewports per profile | when click, type, motion, or sequence |
+| high | full captures, schemes, viewports | required for behavior; walkthrough when profile `full` |
+
+Critics: none at `fast`/`low`; per profile at medium; full resolved critics at high when profile is `full`. Canonical table: [tier-depth](../../../shared/tier-depth.md#ui-evidence).
 
 ## Command
 
