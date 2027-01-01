@@ -88,7 +88,17 @@ function aiRiskSteps(ctx) {
     id: "ai-risk:" + name, path: "docs/rules/" + name, src: path.join(base, "rules", name), reason: "risk tiers, merge policy and agent-stop rules" }));
   specs.push({ id: "ai-risk:policy", path: "docs/rules/ai-merge-policy.md", src: path.join(base, "assets", "ai-merge-policy.md"),
     reason: "declares the merge policy: conservative, auto-merge off" });
-  for (const name of ["classify-tier.sh", "merge-policy.sh", "ai-risk_classify-shape.mjs", "ai-risk_shape-diff.mjs", "ai-risk_additive-sql.mjs", "ai-risk_sql-scan.mjs"]) {
+  for (const name of [
+    "classify-tier.sh",
+    "merge-policy.sh",
+    "fast-track.sh",
+    "ai-risk_classify-shape.mjs",
+    "ai-risk_shape-diff.mjs",
+    "ai-risk_additive-sql.mjs",
+    "ai-risk_sql-scan.mjs",
+    "ai-risk_fast-track.mjs",
+    "ai-risk_fast-track_defaults.mjs",
+  ]) {
     specs.push({ id: "ai-risk:" + name, path: "scripts/ai-risk/" + name, src: path.join(base, "scripts", name), reason: "risk tier and policy lookup" });
   }
   return copySteps(ctx, specs);

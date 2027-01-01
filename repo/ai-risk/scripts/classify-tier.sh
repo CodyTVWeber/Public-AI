@@ -2,12 +2,10 @@
 set -euo pipefail
 
 LOW_TESTS='low|tests only'
-
 usage() {
   cat <<'EOF'
 Usage: classify-tier.sh [base-ref] [-h|--help]
        classify-tier.sh --files <path>...
-
 Classifies each file by protected path, then diff shape, else path fallback (rules/risk-tiers.md).
 Highest tier wins. Paths: git diff vs merge-base, plus untracked, or --files.
 Prints JSON {tier, reasons[{path,tier,why}], policy, approver}. Unmatched = medium.
@@ -121,7 +119,10 @@ tier_data_script() {
 tier_docs() {
   local lc="$1" base="$2"
   case "/$lc" in
-    */docs/*|*/doc/*|*/readme*|*/locales/*|*/i18n/*) echo "low|docs or copy"; return ;;
+    */docs/*|*/doc/*|*/readme*|*/locales/*|*/i18n/*|*/messages/*|*/lang/*|*/copy/*)
+      echo "low|docs or copy"; return ;;
+    */config/*|/.ai/*.json|/.ai/*.yml|/.ai/*.yaml|/.ai/*.toml|/.ai/*/*)
+      echo "low|config value"; return ;;
   esac
   case "$base" in
     *.md|*.txt|*.rst|*.css|*.scss|*.less|*.svg|*.png|*.jpg|*.jpeg|*.gif|*.webp|*.ico)

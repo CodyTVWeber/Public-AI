@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 export const STACK_PATHS_FILE = ".ai/stack-paths.json";
+export const DEFAULT_FAST_TRACK_MAX_LINES = 40;
 
 export const DEFAULT_STACK_PATHS = {
   migrationDirs: ["db/migrations", "db/migrate", "prisma/migrations"],
@@ -48,6 +49,67 @@ export const DEFAULT_STACK_PATHS = {
     "**/*.key",
     "**/*.tfvars",
   ],
+  fastTrackAllowGlobs: [
+    "**/docs/**",
+    "**/doc/**",
+    "**/locales/**",
+    "**/i18n/**",
+    "**/messages/**",
+    "**/lang/**",
+    "**/copy/**",
+    "**/config/*.json",
+    "**/config/*.yml",
+    "**/config/*.yaml",
+    "**/config/*.toml",
+    "**/config/**/*.json",
+    "**/config/**/*.yml",
+    "**/config/**/*.yaml",
+    "**/config/**/*.toml",
+    ".ai/*.json",
+    ".ai/*.yml",
+    ".ai/*.yaml",
+    ".ai/*.toml",
+    ".ai/**/*.json",
+    ".ai/**/*.yml",
+    ".ai/**/*.yaml",
+    ".ai/**/*.toml",
+    "**/*strings*.json",
+    "**/*strings*.js",
+    "**/*strings*.mjs",
+    "**/*strings*.ts",
+    "**/*strings*.tsx",
+    "**/*.po",
+    "**/*.pot",
+    "**/*.md",
+    "**/*.txt",
+    "**/*.rst",
+  ],
+  fastTrackDenyGlobs: [
+    "**/package.json",
+    "**/package-lock.json",
+    "**/yarn.lock",
+    "**/pnpm-lock.yaml",
+    "**/Cargo.toml",
+    "**/Cargo.lock",
+    "**/go.mod",
+    "**/go.sum",
+    "**/pom.xml",
+    "**/build.gradle",
+    "**/build.gradle.kts",
+    "**/pyproject.toml",
+    "**/requirements.txt",
+    "**/Gemfile",
+    "**/Gemfile.lock",
+    "**/composer.json",
+    "**/composer.lock",
+    "**/*lock.json",
+    "**/*lock.yaml",
+    "**/migrations/**",
+    "**/migrate/**",
+    "**/alembic/**",
+    "**/prisma/**",
+  ],
+  fastTrackMaxLines: DEFAULT_FAST_TRACK_MAX_LINES,
 };
 
 export function loadStackPaths(root, rel = STACK_PATHS_FILE) {
@@ -66,6 +128,9 @@ export function mergeStackPaths(defaults, raw) {
     supportPathGlobs: listOr(defaults.supportPathGlobs, raw.supportPathGlobs),
     ciFiles: ciFilesOr(defaults.ciFiles, raw.ciFiles),
     protectedPathGlobs: listOr(defaults.protectedPathGlobs, raw.protectedPathGlobs),
+    fastTrackAllowGlobs: listOr(defaults.fastTrackAllowGlobs, raw.fastTrackAllowGlobs),
+    fastTrackDenyGlobs: listOr(defaults.fastTrackDenyGlobs, raw.fastTrackDenyGlobs),
+    fastTrackMaxLines: numberOr(defaults.fastTrackMaxLines, raw.fastTrackMaxLines),
   };
 }
 
@@ -77,6 +142,11 @@ function listOr(fallback, value) {
 function stringOr(fallback, value) {
   if (typeof value !== "string" || !value.trim()) return fallback;
   return value.trim();
+}
+
+function numberOr(fallback, value) {
+  const n = Number(value);
+  return Number.isFinite(n) && n >= 0 ? n : fallback;
 }
 
 function ciFilesOr(fallback, value) {

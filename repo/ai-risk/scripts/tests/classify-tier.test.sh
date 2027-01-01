@@ -11,6 +11,8 @@ field() { printf '%s' "$1" | jq -r "$2"; }
 assert_eq "docs low" low "$(tier docs/guide.md)"
 assert_eq "tests low" low "$(tier tests/a.test.ts src/b_test.go)"
 assert_eq "styling low" low "$(tier src/app.css)"
+assert_eq "config value low" low "$(tier config/app.json)"
+assert_eq "locales copy low" low "$(tier locales/en.json)"
 assert_eq "app code medium" medium "$(tier src/service/orders.ts)"
 assert_eq "unmatched medium" medium "$(tier something.weird)"
 assert_eq "latest is not a test" medium "$(tier src/latest.ts)"

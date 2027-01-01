@@ -13,7 +13,10 @@ Path: `.ai/stack-paths.json` (repo root of the consumer).
   "migrationHistoryTable": "schema_migrations",
   "supportPathGlobs": [".github/*", ".gitlab/*"],
   "ciFiles": [["gitlab", ".gitlab-ci.yml"]],
-  "protectedPathGlobs": [".github/*", ".githooks/*", "AGENTS.md"]
+  "protectedPathGlobs": [".github/*", ".githooks/*", "AGENTS.md"],
+  "fastTrackAllowGlobs": ["**/docs/**", "**/locales/**", "**/config/**/*.json"],
+  "fastTrackDenyGlobs": ["**/package-lock.json", "**/migrations/**"],
+  "fastTrackMaxLines": 40
 }
 ```
 
@@ -24,7 +27,10 @@ Path: `.ai/stack-paths.json` (repo root of the consumer).
 | `migrationHistoryTable` | verify-change database proof wording | `schema_migrations` |
 | `supportPathGlobs` | MR size / risk path class “support” | `.github/*`, `.gitlab/*` |
 | `ciFiles` | setup-repo CI detection | GitLab CI yml only |
-| `protectedPathGlobs` | `classify-tier.sh` always-high surfaces | CI, hooks, agent rules, auth, secrets |
+| `protectedPathGlobs` | `classify-tier.sh` always-high surfaces; fast-track deny base | CI, hooks, agent rules, auth, secrets |
+| `fastTrackAllowGlobs` | `fast-track.sh` allowlist | docs, locales/i18n/copy, config values, markdown |
+| `fastTrackDenyGlobs` | `fast-track.sh` deny extras beyond protected | manifests, lockfiles, migrations |
+| `fastTrackMaxLines` | `fast-track.sh` diff line cap | `40` |
 
 Replace or extend arrays to match the consumer tree. Do not put product names into Public-AI pack files; keep them in this consumer config (or in adapters).
 
