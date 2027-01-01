@@ -42,7 +42,7 @@ export function excludePullRequests(rows) {
 
 async function loadIssuesOrFail(job) {
   return softLoad(async () => {
-    const raw = await listPages(job, issuePageUrl);
+    const raw = await listPages({ ...job, pageUrl: issuePageUrl, pageLabel: "issues" });
     return {
       ok: true,
       reason: "",
@@ -54,7 +54,7 @@ async function loadIssuesOrFail(job) {
 
 async function loadPullsOrFail(job) {
   return softLoad(async () => {
-    const raw = await listPages(job, pullPageUrl);
+    const raw = await listPages({ ...job, pageUrl: pullPageUrl, pageLabel: "pulls" });
     return { ok: true, reason: "", pulls: raw.filter((row) => row?.merged_at), repo: job.repo };
   }, (reason) => ({ ok: false, reason, pulls: [] }));
 }
@@ -67,11 +67,11 @@ async function softLoad(run, fail) {
   }
 }
 
-async function listPages(job, pageUrl) {
+async function listPages(job) {
   const rows = [];
   const fetchImpl = job.fetchImpl || globalThis.fetch;
   for (let page = 1; page < MAX_PAGES; page += 1) {
-    const batch = await onePage({ ...job, fetchImpl, pageUrl }, page);
+    const batch = await onePage({ ...job, fetchImpl }, page);
     rows.push(...batch);
     if (batch.length < PAGE_SIZE) break;
   }
@@ -81,9 +81,9 @@ async function listPages(job, pageUrl) {
 async function onePage(job, page) {
   const url = job.pageUrl(job.repo, page);
   const res = await job.fetchImpl(url, { headers: githubHeaders(job.token) });
-  if (!res.ok) throw new Error(`page ${page}: ${res.status}`);
+  if (!res.ok) throw new Error(`${job.pageLabel} page ${page}: ${res.status}`);
   const body = await res.json();
-  if (!Array.isArray(body)) throw new Error(`page ${page}: not an array`);
+  if (!Array.isArray(body)) throw new Error(`${job.pageLabel} page ${page}: not an array`);
   return body;
 }
 
