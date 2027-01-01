@@ -121,7 +121,7 @@ tier_docs() {
   case "/$lc" in
     */docs/*|*/doc/*|*/readme*|*/locales/*|*/i18n/*|*/messages/*|*/lang/*|*/copy/*)
       echo "low|docs or copy"; return ;;
-    */config/*|/.ai/*.json|/.ai/*.yml|/.ai/*.yaml|/.ai/*.toml|/.ai/*/*)
+    */config/*|/.ai/ui/*)
       echo "low|config value"; return ;;
   esac
   case "$base" in

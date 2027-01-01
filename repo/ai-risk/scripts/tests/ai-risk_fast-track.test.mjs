@@ -56,7 +56,7 @@ test("line cap deny and allowlist misses", async () => {
 test("denied surfaces", async () => {
   for (const path of [
     "package-lock.json",
-    "db/migrations/001.sql",
+    "db/migrate/add_note",
     ".github/workflows/ci.yml",
     "AGENTS.md",
   ]) {
