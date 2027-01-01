@@ -12,7 +12,7 @@ Expand → migrate → contract (a parallel change) is the graceful approach: ma
 | Migrate | Dual read and write, backfill, then a flag flip with an instant flip-back | Flip the flag back |
 | Contract | Required on the replacement, then remove the replaced path last | Restore the replaced path from git |
 
-Each step names its rollback before it lands.
+Each step names its rollback before it lands. Each step logs its fallback and rollback triggers ([over-logging](over-logging.md)).
 
 ## Example
 
