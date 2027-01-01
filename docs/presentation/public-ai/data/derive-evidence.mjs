@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const USAGE = `Usage: derive-evidence.mjs [--projects DIR] [--exclude-session ID]... [--root DIR]
 Counts how often this repo's checks failed or passed in Claude Code session transcripts, and summarizes git history.
@@ -125,11 +125,22 @@ function collectRuns(projects, excluded) {
   });
 }
 
+export function countChangePaths(bodies) {
+  const counts = { fast: 0, full: 0 };
+  for (const body of bodies) {
+    const hit = String(body).match(/^Change-Path:\s*(fast|full)\s*$/im);
+    if (!hit) continue;
+    counts[hit[1].toLowerCase()] += 1;
+  }
+  return counts;
+}
+
 function gitHistory(root) {
   const rows = git(root, "log", "--format=%cs%x09%s").split("\n").filter(Boolean).map(line => line.split("\t"));
   const type = subject => (subject.match(/^([a-z]+)(\([^)]*\))?!?:/) || [])[1] || (/^Merge/.test(subject) ? "merge" : "other");
   const byType = rows.reduce((acc, [, subject]) => ({ ...acc, [type(subject)]: (acc[type(subject)] || 0) + 1 }), {});
   const days = rows.map(([day]) => day).sort();
+  const bodies = git(root, "log", "--format=%B%x00").split("\0").filter(Boolean);
   return {
     commit: git(root, "rev-parse", "HEAD").trim(),
     commits: rows.length,
@@ -138,6 +149,7 @@ function gitHistory(root) {
     activeDays: new Set(days).size,
     byType: Object.fromEntries(Object.entries(byType).sort(([a], [b]) => a.localeCompare(b))),
     reverts: rows.filter(([, subject]) => /^revert/i.test(subject)).length,
+    changePaths: countChangePaths(bodies),
   };
 }
 
@@ -174,4 +186,10 @@ function main(argv) {
   console.log(JSON.stringify(evidence, null, 2));
 }
 
-main(process.argv.slice(2));
+function ranAsCli() {
+  const entry = process.argv[1];
+  if (!entry) return false;
+  return import.meta.url === pathToFileURL(entry).href;
+}
+
+if (ranAsCli()) main(process.argv.slice(2));

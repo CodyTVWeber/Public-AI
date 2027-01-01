@@ -6,7 +6,8 @@ Repo default chain and UI proof depth come from `.ai/verify.json` (`profile`, `u
 
 | Work | Run |
 |---|---|
-| A change, including a small one | Repo `profile` default from resolve (`app` → [rapirvwdm](../development/chains/rapirvwdm/SKILL.md) / [apirvwdm](../development/chains/apirvwdm/SKILL.md); `docs` and `static-site` use the shorter `default_chain`). Absent declaration → `app`. An existing request: [apirvwdm](../development/chains/apirvwdm/SKILL.md) starts at align when the profile is `app` (long name: [align-to-monitor](../development/chains/align-to-monitor/SKILL.md)) |
+| A small eligible change | [fast-track](fast-track.md): `fast-track.sh` prints eligible → implement → scripts plus CI → merge. Skips align, plan, multi-critic review, watch. Still runs every deterministic check and post-merge monitor |
+| A change (including a small one that is not fast-track) | Repo `profile` default from resolve (`app` → [rapirvwdm](../development/chains/rapirvwdm/SKILL.md) / [apirvwdm](../development/chains/apirvwdm/SKILL.md); `docs` and `static-site` use the shorter `default_chain`). Absent declaration → `app`. An existing request: [apirvwdm](../development/chains/apirvwdm/SKILL.md) starts at align when the profile is `app` (long name: [align-to-monitor](../development/chains/align-to-monitor/SKILL.md)) |
 | Outcome is still open | [discover](../development/plan/discover/SKILL.md) or [align](../development/plan/align/SKILL.md). Align's first move is request when none exists, then the repo default chain |
 | No request yet | [rapirvwdm](../development/chains/rapirvwdm/SKILL.md) when profile is `app` (or absent); otherwise the resolved `default_chain` |
 | User named a shorter chain | That chain. [pirvwdm](../development/chains/pirvwdm/SKILL.md) is plan through deploy (monitor out of scope) |
