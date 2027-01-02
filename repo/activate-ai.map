@@ -18,8 +18,10 @@ ui	rule	development/plan/ui-design/ui-design.md
 ui	rule	development/shared/ui/ui.md
 ui	check	shared/check-design-tokens.sh
 db	rule	shared/db-outcome-tests.md
+db	rule	shared/hosted-database-changes.md
 db	check	shared/check-db-outcome.sh
 db	check	shared/check-default-deny.sh
+db	check	repo/ai-risk/scripts/check-migration-repair.sh
 security	rule	shared/secure-by-default.md
 security	rule	shared/recoverable-change.md
 security	check	repo/ai-risk/scripts/check-backup-evidence.sh

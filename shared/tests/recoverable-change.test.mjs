@@ -33,6 +33,8 @@ test("AC-1b hosted-database-changes owns pipeline-only apply", () => {
   assert.match(text, /No emergency-credential/);
   assert.match(text, /Never auto-fixes|never auto-fix/i);
   assert.match(text, /Open/);
+  assert.match(text, /check-migration-repair\.sh/);
+  assert.match(text, /Repair-Approved-By/);
 });
 
 test("AC-2 risk-tiers names function and migration risk", () => {

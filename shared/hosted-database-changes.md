@@ -28,7 +28,7 @@ Approval covers one specific diff and expires if that diff changes. Pipeline tak
 
 ## Immutable history
 
-Never edit a migration committed to the default branch. Fix with another migration. Sole exception: surgical edit of the failed migration or its history record while repairing a bad apply, only when a forward-fix migration cannot work.
+Never edit a migration committed to the default branch. Fix with another migration. Sole exception: surgical edit of the failed migration or its history record while repairing a bad apply, only when a forward-fix migration cannot work. Gate: `repo/ai-risk/scripts/check-migration-repair.sh` (trailers `Repair-Approved-By` — human adds — and `Backup`).
 
 ## Bad apply
 
