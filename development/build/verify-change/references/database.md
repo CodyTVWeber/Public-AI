@@ -17,6 +17,8 @@ Kinds: `query` and `script`. Local data only. No production rows and no secrets.
 
 ## Drift
 
-A read-only drift check compares the repo's migration versions with the remote migration history table on test and prod, before merge and after deploy. It reports two lists: remote versions missing from the repo, and repo versions missing from the remote.
+Hosted apply and repair path: [hosted-database-changes](../../../../shared/hosted-database-changes.md).
 
-On drift: stop and propose a per-version plan. Never force push or repair history automatically. Prefer committing the missing schema to the repo, or a targeted owner-approved history repair after a backup and a schema comparison. Reset only a disposable test project, and only with owner approval.
+A read-only drift check runs before merge, before and after each apply, and on a schedule. It compares migration versions, file checksums, actual schema, and access policies across the repo, TEST, and PROD. It reports mismatches (remote versions missing from the repo, repo versions missing from the remote, checksum or schema/policy drift).
+
+On drift: stop. Block releases. Alert the owner. Never auto-fix, force-push, or repair history automatically. Prefer a forward-fix migration through the pipeline, or a targeted owner-approved history repair after a verified backup and a schema comparison ([hosted-database-changes](../../../../shared/hosted-database-changes.md#bad-apply)). Reset only a disposable preview or disposable TEST project, and only with owner approval. TEST and PROD must end each release in sync.

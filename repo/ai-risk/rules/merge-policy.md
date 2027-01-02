@@ -56,7 +56,7 @@ Stricter org can make second high-tier approval mandatory, or name designated ow
 |---|---|
 | Low | A person merges. Agent merges unattended only when auto-merge for low is on (below) |
 | Medium | Second person (maintainer, not author) approves. Then that person's agent may merge. Author's agent leaves it |
-| High | Only designated owner's agent, local session with owner present. Cloud agent may open PR, must leave it unmerged, even when forge login is owner's |
+| High | Designated owner approves once before merge. Then that owner's agent may merge. Cloud agent may open PR; leaves it unmerged until that approval, even when forge login is owner's |
 
 Auto-merge for low is off unless same file has `Auto-merge low: on`. Turning it on = own PR, like any policy change. See "Auto-merge for low" below.
 
@@ -73,7 +73,7 @@ Org accepts the risk: no second person, no owner, no waiting. Use only where a b
 - Extremely risky changes still get a human reviewer, even when AIs do everything else
 - PR states its tier and quotes the policy relied on
 - "Merged" or "deployed" only after fresh check of forge or host (`agent-stops.md`)
-- Applying changes to a live, shared data store ≠ merging the file. Credential holder decides. Agents apply only to local or non-production stores. Cloud agent writes the file, doesn't run it
+- Hosted database applies (migrations, seeds, backfills, server functions, scheduled jobs, env settings): CI/CD pipeline only; no manual apply by human or agent ([hosted-database-changes](../../../shared/hosted-database-changes.md)). Agents write files and prove locally; they do not apply to shared TEST or PROD
 - Secrets never in a PR
 
 ## Change-risk gate
