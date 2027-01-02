@@ -14,7 +14,7 @@ const RULES = [
   ["empty-catch", ERROR, "Empty catch/except handler",
     "Call a named helper such as ignoreOptionalFailure(err) instead of an empty handler."],
   ["param-count", BOTH, "Function with 4+ params (error) or 3 params (warn); component with 5+ destructured props (warn)",
-    "Group related params or props, read shared state from its hook, or split."],
+    "Prefer a redesign: group related params or props, read shared state from its hook, or split. Options object only when genuinely configurable."],
   ["function-length", BOTH, "Function over the CC_FUNC_SIZE error cap (default b: 40) or warn cap (default b: 20)",
     "Extract named functions until the body is at or under the warn cap (default b: 20 logic lines)."],
   ["nesting-depth", BOTH, "Control-flow nesting of 4+ (error) or 3 (warn)",
