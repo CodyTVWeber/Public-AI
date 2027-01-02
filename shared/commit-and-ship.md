@@ -27,6 +27,6 @@ Default unless the user says otherwise: finished work is committed, pushed, and 
 
 ## Enforcement
 
-- `repo/guard/git-approval-guard.sh`: allows commit, feature-branch push, and PR create; denies force push and hook bypasses; asks on default-branch push, history rewrite, forge merge, and opaque spellings (low-risk/no-risk still allow forge merge)
+- `repo/guard/git-approval-guard.sh`: allows commit, feature-branch push, and PR create; denies force push and hook bypasses; asks on default-branch push (including bare `git push` / `HEAD` while checked out there), history rewrite, forge merge, and opaque spellings (low-risk/no-risk still allow forge merge)
 - `risk: none`: `check-privacy.sh` runs strict in every hook; nothing sensitive → push
 - Pre-commit = staged fast checks only; pre-push / CI = size, privacy range, and change-aware suites. A blocked hook means fix, not bypass

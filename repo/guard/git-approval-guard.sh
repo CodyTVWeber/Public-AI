@@ -9,7 +9,8 @@ Agent-neutral core. Takes the shell command an agent is about to run; prints a v
   Clean git commit; git push to a non-default (feature) branch; gh/glab PR/MR create
       -> allow (cadence: shared/commit-and-ship.md — push every commit to the feature branch;
          default branch only via merge)
-  Push whose target is the default branch (main/master, HEAD:main, refspecs, --all, --mirror);
+  Push whose target is the default branch (main/master, HEAD:main, refspecs, --all, --mirror,
+  or bare/HEAD push while checked out on the default branch or detached);
   git merge / cherry-pick / revert / am / rebase -x / commit-tree / update-ref / send-pack /
   submodule foreach; odd or wrapped push/commit spellings; forge merge and api writes; opaque
   spellings (unknown git subcommand, runtime-built command word, text piped into a shell)
