@@ -61,6 +61,7 @@ Add-ons: `ci` (job file that runs the installed scripts), `ai-risk` (risk tiers,
 auto-merge off, tier scripts), `pr-template` (the verify-change body as the forge's template plus
 `check-pr-body.sh`), `approval-gate` (merge-gate guidance; commit/push per commit-and-ship), `privacy`
 (generic privacy gate; employer names and hostnames go in the user-level `${XDG_CONFIG_HOME:-$HOME/.config}/public-ai/privacy-patterns` (or the untracked `<git-dir>/info/privacy-patterns`), one extended regex per line; `--strict` or `PRIVACY_REQUIRE_PATTERNS=1` blocks when neither exists), `research-ref` (SessionStart report when the checkout is behind).
+Skills on: `.ai/watch.md` from `assets/watch/repo-watch.md` (repo-level event-driven `ci-failed` + `pr-opened`; points at skill `watch`).
 
 ## Local profile
 

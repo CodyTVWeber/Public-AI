@@ -58,6 +58,7 @@ Profile table (`minimal`, `standard`, `factory`, `local`): [README](README.md#pr
 - Add-ons via `--with`: `ci`, `ai-risk`, `pr-template`, `approval-gate`, `privacy`, `research-ref`
 - `approval-gate`: human-gated repos only
 - CI is the control a PR cannot silently delete. Local hooks and `.claude` settings ship in the same diff and can be edited out
+- Skills on → `.ai/watch.md` from `assets/watch/repo-watch.md` (repo-level `ci-failed` + `pr-opened`; points at skill `watch`)
 
 ## Reading the plan
 

@@ -22,7 +22,7 @@ next, first match wins:
   fix_ci          pipeline failed
   reply_threads   unresolved human threads exist
   rebase_needed   behind_target > 0 or merge conflicts
-  done            pipeline success (green, no human threads)
+  ready           pipeline success (green, no human threads); still watching
   wait            otherwise (running, pending, none)
 exit: 0 ok, 2 usage, 3 precondition (no CLI, not authenticated, no PR/MR found)
 USAGE
@@ -70,7 +70,7 @@ finish_jq='
              elif .pipeline.status == "failed" then "fix_ci"
              elif (.threads.human_unresolved | length) > 0 then "reply_threads"
              elif ((.behind_target // 0) > 0 or .conflicts) then "rebase_needed"
-             elif .pipeline.status == "success" then "done"
+             elif .pipeline.status == "success" then "ready"
              else "wait" end)'
 
 if [ "$FORGE" = gitlab ]; then
