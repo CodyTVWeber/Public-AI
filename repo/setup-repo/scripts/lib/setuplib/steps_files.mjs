@@ -142,9 +142,9 @@ const RUN_CHECKS = [
   ["check-run-modes.mjs", "fails when run/ or the README boot section is missing"],
   ["check-run-modes_detect.mjs", "detects app repos with server or UI signals"],
   ["git-root.mjs", "resolves the git root for check-run-modes"],
-  ["check-design-tokens.sh", "fails on raw colors and inline styles outside design-system paths"],
-  ["check-design-tokens.mjs", "fails on raw colors and inline styles outside design-system paths"],
-  ["check-design-tokens_scan.mjs", "scans UI files for raw colors and inline styles"],
+  ["check-design-tokens.sh", "fails on raw colors outside design-system paths"],
+  ["check-design-tokens.mjs", "fails on raw colors outside design-system paths"],
+  ["check-design-tokens_scan.mjs", "scans UI files for raw colors"],
   ["list-source-files.mjs", "glob match helper for design-token allow paths"],
   ["stack-paths.mjs", "loads designSystemPathGlobs for design-token allow paths"],
 ];

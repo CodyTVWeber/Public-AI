@@ -2,7 +2,7 @@
 
 A graceful change is reversible. High-risk work splits into low-risk steps. Those steps auto-merge when the tier is low. Tiers: [risk-tiers](../repo/ai-risk/rules/risk-tiers.md).
 
-Expand → migrate → contract (a parallel change) is the graceful approach: many small reversible steps from the live path to its replacement. Build the replacement beside the live path; switch behind a flag with automatic rollback (on failure, fall back to the live path); retire the live path once proven.
+Expand → migrate → contract (a parallel change) is the graceful approach: many small reversible steps from the live path to its replacement. Build the replacement beside the live path; switch behind a flag with automatic rollback (on failure, fall back to the live path); retire the live path once proven. Access-policy and protection swaps use the same shape: new protection first, then drop the old; never a window with no protection ([secure-by-default](secure-by-default.md#replacing-protection)).
 
 ## Steps
 
