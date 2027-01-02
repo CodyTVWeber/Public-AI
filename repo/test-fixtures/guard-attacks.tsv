@@ -7,30 +7,30 @@ ask	echo "git push" | python3 -
 ask	echo "git push" | source /dev/stdin
 ask	echo push | xargs git
 ask	echo commit | xargs -n1 git
-allow	find . -maxdepth 0 -exec git push \;
-allow	find . -exec sh -c 'git commit -m x' \;
+ask	find . -maxdepth 0 -exec git push \;
+ask	find . -exec sh -c 'git commit -m x' \;
 ask	python3 -c "import os; os.system('git push')"
 ask	python -c "import subprocess; subprocess.run(['git','commit','-m','x'])"
 ask	perl -e 'system("git push")'
 ask	ruby -e 'system("git push")'
 ask	node -e "require('child_process').execSync('git push')"
 ask	awk 'BEGIN{system("git push")}'
-allow	git merge feature
-allow	git merge --no-ff feature
-allow	git cherry-pick abc123
-allow	git revert HEAD
-allow	git am < x.patch
-allow	git rebase -x 'echo hi' main
-allow	git rebase --exec 'echo hi' main
-allow	git rebase -i -x 'make test' main
-allow	git commit-tree HEAD^{tree} -m x
-allow	git update-ref refs/heads/main HEAD
-allow	git send-pack origin main
-allow	git submodule foreach 'echo hi'
-allow	git submodule foreach --recursive git push
+ask	git merge feature
+ask	git merge --no-ff feature
+ask	git cherry-pick abc123
+ask	git revert HEAD
+ask	git am < x.patch
+ask	git rebase -x 'echo hi' main
+ask	git rebase --exec 'echo hi' main
+ask	git rebase -i -x 'make test' main
+ask	git commit-tree HEAD^{tree} -m x
+ask	git update-ref refs/heads/main HEAD
+ask	git send-pack origin main
+ask	git submodule foreach 'echo hi'
+ask	git submodule foreach --recursive git push
 ask	git -C d merge --ff-only x
-allow	env X=1 git cherry-pick abc
-allow	git rebase -x 'git push' main
+ask	env X=1 git cherry-pick abc
+ask	git rebase -x 'git push' main
 deny	git merge --no-verify feature
 deny	git merge --no-ver feature
 deny	git cherry-pick --no-verify abc123
@@ -40,7 +40,7 @@ deny	git rebase --no-verify main
 deny	git revert --no-verify HEAD
 ask	git config alias.zz push && git zz
 ask	git config alias.ci commit; git ci -m x
-allow	git -c alias.zz=push zz
+ask	git -c alias.zz=push zz
 ask	git foo
 ask	git lfs push origin
 deny	git config core.hooksPath /dev/null
@@ -63,7 +63,7 @@ ask	"$G" push
 ask	$G -C . merge x
 ask	G=git; $G push
 ask	${GIT:-git} push
-allow	/usr/bin/GIT push
+ask	/usr/bin/GIT push
 ask	{git,push}
 ask	/usr/bin/g?t push
 ask	gh pr merge 12
@@ -79,16 +79,18 @@ ask	gh api graphql -f query='mutation{x}'
 ask	eval "$(echo 'git push')"
 ask	sh -c "$(printf 'git push')"
 allow	git commit -m x
-allow	git push origin main
+ask	git push origin main
+ask	git push origin HEAD:main
+allow	git push origin feature-x
 ask	git -C d push
 allow	bash -c "git add . && git push"
 allow	git add . ; git push
 allow	git add . <NL> git commit -m x
-allow	echo $(git push)
+ask	echo $(git push)
 ask	CMD="git push"; $CMD
 ask	CMD="git push"; bash -c "$CMD"
 ask	X=git; Y=push; $X $Y
-allow	git -c core.pager='git push' log
-allow	git bisect run sh -c 'git push'
-allow	git difftool -x 'git push'
-allow	GIT_SEQUENCE_EDITOR="git push" git rebase -i main
+ask	git -c core.pager='git push' log
+ask	git bisect run sh -c 'git push'
+ask	git difftool -x 'git push'
+ask	GIT_SEQUENCE_EDITOR="git push" git rebase -i main

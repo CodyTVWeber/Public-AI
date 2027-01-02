@@ -65,7 +65,7 @@ No-risk repo (`.mr-size` `risk: none`, this repo): [commit-and-ship](shared/comm
 - Numbered requirements: sidecar next to the plan, one test per id before product code, verify reports each id with `file:line`; never weaken a failing test: [strict-requirements](shared/strict-requirements.md)
 - Work is worship: excellent, honest, serving, humble, diligent, kind: [work-as-unto-the-lord](shared/work-as-unto-the-lord.md)
 - Low-risk or `yolo` repo: act, then report; ask only on a real blocker: [bias-to-action](shared/bias-to-action.md)
-- Root `.mr-size` = `risk: low` or `risk: none`: each size hard block (app, support, docs) → advisory. Low-risk repos only; `none` runs privacy strict ([small-mrs](shared/small-mrs.md#low-risk-repos)). Commit/push cadence: [commit-and-ship](shared/commit-and-ship.md)
+- Root `.mr-size` = `risk: low` or `risk: none`: each size hard block (app, support, docs) → advisory. Low-risk repos only; `none` runs privacy strict ([small-mrs](shared/small-mrs.md#low-risk-repos)). Commit/push cadence: push every commit to the feature branch; default branch only via merge ([commit-and-ship](shared/commit-and-ship.md))
 - Root `.func-size` = `size: b`: function-length profile `b` (warn 20 / error 40). `a` is 40/80, `c` is 50/100 ([clean-code](shared/clean-code.md))
 - Release-age minimum (default 3 days) applies to third-party lockfile packages only. First-party packages pin immediately: default `public-ai-sync`, plus `.ai/supply-chain.json` `first_party` exact names and scopes (`@org/*`). Gate: [check-release-age](shared/check-release-age.sh)
 - All other rules, loaded on demand: [pack-rules-index](shared/pack-rules-index.md)

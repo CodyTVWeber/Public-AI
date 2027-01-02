@@ -6,19 +6,19 @@ usage() {
 Usage: git-approval-guard.sh --command STRING [--cwd DIR] [--unparsed] [-h|--help]
 
 Agent-neutral core. Takes the shell command an agent is about to run; prints a verdict.
-  git commit / git push / catch-up merge and PR create, any clean spelling
-      -> allow (cadence: shared/commit-and-ship.md)
-  gh pr merge, glab mr merge, gh/glab api writes; opaque commit/push spellings
-  (unknown git subcommand, runtime-built command word, text piped into a shell)
-      -> ask outside a low-risk or no-risk repo
+  Clean git commit; git push to a non-default (feature) branch; gh/glab PR/MR create
+      -> allow (cadence: shared/commit-and-ship.md — push every commit to the feature branch;
+         default branch only via merge)
+  Push whose target is the default branch (main/master, HEAD:main, refspecs, --all, --mirror);
+  git merge / cherry-pick / revert / am / rebase -x / commit-tree / update-ref / send-pack /
+  submodule foreach; odd or wrapped push/commit spellings; forge merge and api writes; opaque
+  spellings (unknown git subcommand, runtime-built command word, text piped into a shell)
+      -> ask (low-risk/no-risk still allow forge merge when the parse is clean)
   --no-verify (also --no-v... abbreviations) on commit, push, merge, cherry-pick, revert, am, pull,
   rebase; -n on commit or am; any core.hooksPath write (git -c, git config, GIT_CONFIG_KEY_n,
   GIT_CONFIG_PARAMETERS, --config-env); CLEAN_CODE_SKIP=<non-0>, SKIP=..., HUSKY=0 on a gated command
       -> deny
-  low-risk repo (top-level .mr-size has `risk: low` or `risk: none`, in --cwd or the current directory) and the
-  command stays in it (no -C, --git-dir, --work-tree, cd) and parses cleanly -> commit, push, merge,
-  forge writes -> allow; force/delete push there -> deny
-  force/delete push outside low-risk -> ask
+  force/delete push in a low-risk or no-risk repo -> deny; elsewhere -> ask
   anything else -> no output
 --command STRING  the command to analyse
 --cwd DIR         directory the command runs in (default: current directory)
@@ -61,7 +61,7 @@ emit() {
   case "$1" in deny) verdict_rc=1 ;; ask) verdict_rc=3 ;; esac
 }
 
-ASK_TAIL="Merge is the approval gate (merge-policy risk tier). Show the PR URL and check status, then wait."
+ASK_TAIL="Merge is the approval gate (merge-policy risk tier). Default branch only via merge. Show the PR URL and check status, then wait."
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 scan=""
@@ -97,18 +97,6 @@ gate_names() {
   printf '%s' "$gates"
 }
 
-ask_reasons() {
-  local gates="$1" out=""
-  has push-force && out="$out Force/delete push: say so explicitly."
-  has forge-write && out="$out Forge write (merge request or pull request merge, or an API write)."
-  has ask-unknown-git && out="$out Unknown git subcommand (an alias can hide a commit or push)."
-  has ask-dynamic && out="$out The command word is built at runtime and its arguments name commit, push or merge."
-  has ask-interpreter && out="$out Text piped into a shell or interpreter, or inline code, names a git commit or push."
-  [ -n "$out" ] && has unparsed && out="$out (command only partly parsed)"
-  [ -z "$out" ] && [ -n "$gates" ] && opaque && out="Opaque git $gates spelling."
-  printf '%s' "${out# }"
-}
-
 low_risk_repo() {
   local top
   top="$(git -C "$cwd" rev-parse --show-toplevel 2>/dev/null)" || return 1
@@ -116,12 +104,66 @@ low_risk_repo() {
 }
 targets_elsewhere() { [[ "$command_text" =~ (-C[[:space:]]|--git-dir|--work-tree|(^|[^a-z])cd[[:space:]]) ]]; }
 opaque() { has_any ask-unknown-git ask-dynamic ask-interpreter unparsed; }
+
+default_branch_push() {
+  has_any push push-like || return 1
+  local flat after names="main|master" head
+  flat="$(printf '%s' "$command_text" | tr '\n;&|' '    ')"
+  after="${flat#*push}"
+  [[ "$after" =~ (^|[[:space:]])--all([[:space:]]|$) ]] && return 0
+  [[ "$after" =~ (^|[[:space:]])--mirror([[:space:]]|=|$) ]] && return 0
+  head="$(git -C "$cwd" symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>/dev/null || true)"
+  head="${head#origin/}"
+  case "$head" in main|master) ;; *) head="" ;; esac
+  [ -n "$head" ] && names="$names|$head"
+  [[ "$after" =~ (^|[[:space:]])origin[[:space:]]+(${names})([[:space:]]|$) ]] && return 0
+  [[ "$after" =~ HEAD:(refs/heads/)?(${names})([[:space:]]|$) ]] && return 0
+  [[ "$after" =~ (^|[^[:alnum:]_/-])\+?refs/heads/(${names})([[:space:]]|$) ]] && return 0
+  [[ "$after" =~ (^|[^[:alnum:]_/-]):(${names})([[:space:]]|$) ]] && return 0
+  [[ "$after" =~ ^[[:space:]]+(${names})([[:space:]]|$) ]] && return 0
+  return 1
+}
+
+odd_or_wrapped() {
+  [[ "$command_text" =~ /GIT[[:space:]]|[[:space:]]GIT[[:space:]]|^GIT[[:space:]] ]] && return 0
+  [[ "$command_text" =~ -c[[:space:]]+alias\. ]] && return 0
+  [[ "$command_text" =~ core\.pager= ]] && return 0
+  [[ "$command_text" =~ bisect[[:space:]]+run ]] && return 0
+  [[ "$command_text" =~ difftool[[:space:]].*-x ]] && return 0
+  [[ "$command_text" =~ GIT_SEQUENCE_EDITOR= ]] && return 0
+  [[ "$command_text" =~ find[[:space:]].*-exec ]] && return 0
+  [[ "$command_text" =~ echo[[:space:]]+\$\( ]] && return 0
+  [[ "$command_text" =~ echo[[:space:]]+\` ]] && return 0
+  return 1
+}
+
 ship_ok() {
-  has_any commit commit-like push push-like mr-create || return 1
   has forge-write && return 1
   has push-force && return 1
+  has commit-like && return 1
+  has push-like && return 1
   opaque && return 1
+  odd_or_wrapped && return 1
+  default_branch_push && return 1
+  has mr-create && return 0
+  has commit || has push || return 1
   return 0
+}
+
+ask_reasons() {
+  local gates="$1" out=""
+  has push-force && out="$out Force/delete push: say so explicitly."
+  default_branch_push && out="$out Push targets the default branch; default branch only via merge."
+  has commit-like && out="$out git merge/cherry-pick/revert/am/rebase -x/commit-tree/update-ref/submodule foreach needs approval."
+  has push-like && out="$out git send-pack needs approval."
+  odd_or_wrapped && out="$out Odd or wrapped commit/push spelling."
+  has forge-write && out="$out Forge write (merge request or pull request merge, or an API write)."
+  has ask-unknown-git && out="$out Unknown git subcommand (an alias can hide a commit or push)."
+  has ask-dynamic && out="$out The command word is built at runtime and its arguments name commit, push or merge."
+  has ask-interpreter && out="$out Text piped into a shell or interpreter, or inline code, names a git commit or push."
+  [ -n "$out" ] && has unparsed && out="$out (command only partly parsed)"
+  [ -z "$out" ] && [ -n "$gates" ] && opaque && out="Opaque git $gates spelling."
+  printf '%s' "${out# }"
 }
 
 gates="$(gate_names)"
@@ -135,10 +177,10 @@ elif has deny:skip || { [ -n "$gates" ] && has skip-soft; }; then
   emit deny "Blocked: CLEAN_CODE_SKIP / SKIP / HUSKY=0 bypasses the hooks. Ask the user to run it themselves."
 elif has push-force && low_risk_repo; then
   emit deny "Blocked: force/delete push in a low-risk repo. Ask the user to run it themselves."
-elif [ -n "$reasons" ] && low_risk_repo && ! targets_elsewhere && ! opaque; then
-  emit allow "Low-risk repo (.mr-size risk: low or none): commit, push and merge allowed per commit-and-ship.md."
 elif ship_ok && ! targets_elsewhere; then
-  emit allow "Commit/push per commit-and-ship.md; merge approval is the risk-tier gate."
+  emit allow "Commit and feature-branch push per commit-and-ship.md; default branch only via merge."
+elif has forge-write && low_risk_repo && ! targets_elsewhere && ! opaque && ! has push-force; then
+  emit allow "Low-risk repo (.mr-size risk: low or none): forge merge allowed per commit-and-ship.md."
 elif [ -n "$reasons" ] || { [ -n "$gates" ] && { opaque || targets_elsewhere; }; }; then
   [ -z "$reasons" ] && reasons="git $gates outside this repo or opaque."
   emit ask "Approval gate: $reasons $ASK_TAIL"

@@ -36,6 +36,8 @@ out="$("$guard" --help)"; assert_rc "help" 0 $?
 
 low="$TMPROOT/lowrisk"; mkdir -p "$low"; git -C "$low" init -q
 printf 'risk: low\n' > "$low/.mr-size"
+out="$(hook "{\"tool_name\":\"Bash\",\"cwd\":\"$low\",\"tool_input\":{\"command\":\"git push origin feature-x\"}}")"
+assert_eq "low-risk cwd from hook JSON allows feature push" allow "$(field '.hookSpecificOutput.permissionDecision' <<<"$out")"
 out="$(hook "{\"tool_name\":\"Bash\",\"cwd\":\"$low\",\"tool_input\":{\"command\":\"git push origin main\"}}")"
-assert_eq "low-risk cwd from hook JSON allows push" allow "$(field '.hookSpecificOutput.permissionDecision' <<<"$out")"
+assert_eq "low-risk cwd from hook JSON asks default push" ask "$(field '.hookSpecificOutput.permissionDecision' <<<"$out")"
 finish

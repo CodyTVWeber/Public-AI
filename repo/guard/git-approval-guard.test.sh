@@ -25,7 +25,9 @@ expect none 'echo "git push is next"'
 
 expect allow 'git commit -m "x"'
 expect allow 'git push'
-expect allow 'git push origin main'
+expect ask 'git push origin main'
+expect ask 'git push origin HEAD:main'
+expect allow 'git push origin feature-x'
 expect ask 'git -C some/dir push'
 expect allow 'git --no-pager commit -am msg'
 expect allow 'git -c user.name=x commit -m y'
@@ -36,8 +38,8 @@ expect ask 'bash -lc "cd d && git commit -m y"'
 expect allow 'git add -A && git commit -m x'
 expect allow 'git add . ; git push'
 expect allow 'ls | git push'
-expect allow 'echo `git push`'
-expect allow 'echo $(git commit -m x)'
+expect ask 'echo `git push`'
+expect ask 'echo $(git commit -m x)'
 expect allow 'sudo -u someone git push'
 expect allow 'timeout 5 git push'
 expect ask 'git push --force origin main'
@@ -51,9 +53,13 @@ EOF
 expect ask 'bash <<EOF
 git push
 EOF'
+expect ask 'git merge feature'
+expect ask '/usr/bin/GIT push'
+expect ask 'find . -maxdepth 0 -exec git push \;'
 
 assert_contains "reason names forge merge" "$(reason 'gh pr merge 1')" "Forge write"
 assert_contains "reason reminds merge gate" "$(reason 'gh pr merge 1')" "Merge is the approval gate"
+assert_contains "reason names default branch push" "$(reason 'git push origin main')" "default branch"
 assert_not_contains "clean commit does not ask" "$(reason 'git commit -m x')" "Approval gate"
 
 expect deny 'git commit --no-verify -m x'
@@ -98,7 +104,8 @@ printf 'risk: none\n' > "$none/.mr-size"
 hi="$TMPROOT/highrisk"; mkdir -p "$hi"; git -C "$hi" init -q
 in_repo() { local out; out="$("$guard" --cwd "$1" --command "$2")"; printf '%s' "${out%%$'\n'*}" | sed 's/^$/none/'; }
 assert_eq "low-risk commit allowed" "allow" "$(in_repo "$low" "git commit -m x")"
-assert_eq "low-risk push allowed" "allow" "$(in_repo "$low" "git push origin main")"
+assert_eq "low-risk feature push allowed" "allow" "$(in_repo "$low" "git push origin feature-x")"
+assert_eq "low-risk default push asks" "ask" "$(in_repo "$low" "git push origin main")"
 assert_eq "low-risk merge allowed" "allow" "$(in_repo "$low" "gh pr merge 3")"
 assert_eq "low-risk force push denied" "deny" "$(in_repo "$low" "git push --force origin main")"
 assert_eq "low-risk no-verify denied" "deny" "$(in_repo "$low" "git commit --no-verify -m x")"
@@ -106,7 +113,8 @@ assert_eq "low-risk skip env denied" "deny" "$(in_repo "$low" "CLEAN_CODE_SKIP=1
 assert_eq "low-risk -C elsewhere asks" "ask" "$(in_repo "$low" "git -C /tmp/x push")"
 assert_eq "low-risk cd elsewhere asks" "ask" "$(in_repo "$low" "cd /tmp/x && git push")"
 assert_eq "no-risk commit allowed" "allow" "$(in_repo "$none" "git commit -m x")"
-assert_eq "no-risk push allowed" "allow" "$(in_repo "$none" "git push origin main")"
+assert_eq "no-risk feature push allowed" "allow" "$(in_repo "$none" "git push origin feature-x")"
+assert_eq "no-risk default push asks" "ask" "$(in_repo "$none" "git push origin main")"
 assert_eq "no-risk merge allowed" "allow" "$(in_repo "$none" "gh pr merge 3")"
 assert_eq "no-risk force push denied" "deny" "$(in_repo "$none" "git push --force origin main")"
 assert_eq "no-risk delete push denied" "deny" "$(in_repo "$none" "git push origin --delete x")"
@@ -116,5 +124,6 @@ assert_eq "no-risk -C elsewhere asks" "ask" "$(in_repo "$none" "git -C /tmp/x pu
 assert_eq "high-risk commit allowed" "allow" "$(in_repo "$hi" "git commit -m x")"
 printf 'risk: high\n' > "$hi/.mr-size"
 assert_eq "risk high push allowed" "allow" "$(in_repo "$hi" "git push")"
+assert_eq "risk high default push asks" "ask" "$(in_repo "$hi" "git push origin main")"
 assert_eq "risk high forge merge asks" "ask" "$(in_repo "$hi" "gh pr merge 3")"
 finish
