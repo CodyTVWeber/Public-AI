@@ -12,4 +12,4 @@ Use: `/ui-design [quick] <screen, flow, or spec path>`
 | [references/design-system-rule.md](references/design-system-rule.md) | Tokens, blocks, gallery; path-scoped rule template |
 | [references/match-legacy-ui.md](references/match-legacy-ui.md) | Match a replacement UI to a rendered original |
 
-Compose bar, usability, and enforcement: [shared/ui](../../shared/ui/ui.md). Lists: [ui-lists](../../shared/ui/references/ui-lists.md).
+Compose bar, principles, and enforcement: [shared/ui](../../shared/ui/ui.md). Lists: [ui-lists](../../shared/ui/references/ui-lists.md).

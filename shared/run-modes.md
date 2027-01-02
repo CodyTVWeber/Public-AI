@@ -19,7 +19,7 @@ One engine, presets, actions. Start/stop, pidfile, readiness, busy-port, durable
 
 ## Actions
 
-`stop` · `status` (running, URL, healthy) · `logs` · `reset` (wipe local data, reseed) · `journeys` (boot `dev-mock`, run the naive-user journey suite with video and screenshots; [verify-ui](../development/build/verify-ui/verify-ui.md)). Every preset waits for health, then prints the URL and log path.
+`stop` · `status` (running, URL, healthy) · `logs` · `reset` (wipe local data, reseed) · `journeys` (boot `dev-mock`, run first-session journeys by visible labels only with video and screenshots; [verify-ui](../development/build/verify-ui/verify-ui.md)). Every preset waits for health, then prints the URL and log path.
 
 ## Mocks
 
