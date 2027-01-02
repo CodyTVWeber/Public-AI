@@ -22,6 +22,8 @@ Critics: none at `fast`/`low`; per profile at medium; full resolved critics at h
 
 Floor: [ui](../../shared/ui/ui.md) / [ui-design](../../plan/ui-design/ui-design.md). First-session journey checks (when depth and profile call for behavior proof) drive the UI by visible labels and roles only — no test ids — try bad input, and keep screenshots plus video with the other captures. Regression gate for an unfamiliar-user path.
 
+Match rendered original ([match-legacy-ui](../../plan/ui-design/references/match-legacy-ui.md)): proof = rendered crawl pairs (narrow + wide, error states), not source CSS alone; login (server and post-sign-out), signed-in chrome, muted-on-dark contrast, focus/labels/required, empty/loading/error, header wrap at narrow; restyle proof is chrome-only.
+
 ## Command
 
 ```bash

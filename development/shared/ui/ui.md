@@ -41,7 +41,7 @@ Two systems ([ui-lists](references/ui-lists.md); owner [ui-design](../../plan/ui
 | Review | [review-ui](../../review/review-ui/review-ui.md) requires design-system parts only |
 | Journey | Label-driven first-session checks use visible text (labels and roles; no test ids), record screenshots and video, and try bad input. Scale evidence by [tier-depth](../../../shared/tier-depth.md); [verify-ui](../../build/verify-ui/verify-ui.md) owns the gate |
 
-Legacy brand or system: derive by crawling a running app under `run/dev-mock` ([run-modes](../../../shared/run-modes.md)); trace each token to its source. Page templates sit on the blocks when the app keeps a pattern catalog.
+Matching a rendered original: [match-legacy-ui](../../plan/ui-design/references/match-legacy-ui.md). Page templates sit on the blocks when the app keeps a pattern catalog.
 
 ## Screen note
 
