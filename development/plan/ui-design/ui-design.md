@@ -21,9 +21,11 @@ One owner for design decisions. Stations link the output; they do not ask for Fi
 
 ## Order
 
+Floor: [design-system](../../../shared/design-system.md).
+
 1. **Inventory.** Read `.ai/ui/` lists ([ui-lists](../../shared/ui/references/ui-lists.md)), repo tokens, theme, and components, any path-scoped design-system rule, and the Figma libraries the user names. Note what exists
 2. **Pick the system.** Reuse what exists. Otherwise adopt a public system. Build only when neither fits ([pick-design-system](references/pick-design-system.md)). Name the choice and one reason
-3. **Build or extend** (only when step 2 says so). Tokens first, then the components the screen needs, then the rule from [the template](references/design-system-rule.md). Each new component needs a second user before it is lifted into the system
+3. **Build or extend** (only when step 2 says so). Tokens first, then the components the screen needs, then the rule from [the template](references/design-system-rule.md). Each new component needs a second user before it is lifted into the system. Matching an existing app: derive from rendered HTML/CSS via `run/dev-mock` ([run-modes](../../../shared/run-modes.md)), not templates alone
 4. **Prototype** (full mode). The cheapest form that answers the open question ([prototypes](references/prototypes.md)). States: empty, loading, error, and done. Throwaway code stays off the main branch
 5. **Fidelity.** Mark each frame `exact`, `partial`, or `reference` ([figma-fidelity](../../shared/ui/references/figma-fidelity.md)). No frame → `None.` and the system decides
 

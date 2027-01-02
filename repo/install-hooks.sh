@@ -15,6 +15,7 @@ Installs git hooks (once per clone):
                shared/check-db-outcome.sh --staged when present (no single migration file quotes in tests), then
                shared/check-default-deny.sh --staged when present (SQL tables stay private by default), then
                shared/check-run-modes.sh when present (app repos ship run/ presets and a human-first README boot section), then
+               shared/check-design-tokens.sh when present (app repos: raw colors and inline styles stay in design-system paths), then
                shared/check-skill-catalog.sh when present (skill names match the catalog, Min tier column matches min-tier), then
                shared/check-slash-only.sh when present (slashOnly list equals the disable-model-invocation set), then
                shared/check-links.sh when present (relative markdown links under domain trees resolve)
@@ -99,6 +100,8 @@ default_deny="$root/shared/check-default-deny.sh"
 [ -x "$default_deny" ] && { "$default_deny" --staged || exit $?; }
 run_modes="$root/shared/check-run-modes.sh"
 [ -x "$run_modes" ] && { "$run_modes" || exit $?; }
+design_tokens="$root/shared/check-design-tokens.sh"
+[ -x "$design_tokens" ] && { "$design_tokens" || exit $?; }
 catalog="$root/shared/check-skill-catalog.sh"
 [ -x "$catalog" ] && { "$catalog" || exit $?; }
 slash_only="$root/shared/check-slash-only.sh"

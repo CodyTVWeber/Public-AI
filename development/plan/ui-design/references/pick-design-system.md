@@ -29,9 +29,11 @@ Adopt test, all must pass:
 
 ## Build or extend
 
-1. **Tokens.** Color (semantic names), type scale, spacing scale, radius, shadow, and motion durations. One file, one source
-2. **Components.** Only those the screen needs. Each gets states (default, hover, focus-visible, active, disabled, loading, error) and the bars in [ui-interaction](../../../shared/ui-interaction/ui-interaction.md) and [ui-craft](../../../shared/ui-craft/ui-craft.md)
+Floor: [design-system](../../../../shared/design-system.md).
+
+1. **Tokens.** Color (semantic names with AA pairs), type scale, spacing scale, radius, breakpoints, shadow, and motion durations. One file, one source
+2. **Components.** Shared blocks the floor names, only as the screen needs. Each gets states (default, hover, focus-visible, active, disabled, loading, error) and the bars in [ui-interaction](../../../shared/ui-interaction/ui-interaction.md) and [ui-craft](../../../shared/ui-craft/ui-craft.md). Gallery page shows every block in every state
 3. **Rule.** Fill [the design-system rule](design-system-rule.md) so later agent work routes to the system
 4. **Lists.** Add the system to `.ai/ui/design-systems.json`; run `node development/shared/ui/scripts/check-ui-lists.mjs`
 
-A component used once stays local. The second user lifts it into the system.
+A component used once stays local. The second user lifts it into the system. Matching an existing app: derive tokens and blocks from rendered HTML/CSS under `run/dev-mock` ([run-modes](../../../../shared/run-modes.md)).

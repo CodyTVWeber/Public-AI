@@ -38,7 +38,7 @@ Drift: .ai/guardrails.json (local: .git/info/local-guardrails.json) records the 
 Features for --with and --without: rules, git-hooks, agent-hooks, post-git-hook, agents-doc, skills, ci, ai-risk,
   pr-template, approval-gate, privacy, research-ref, claude-link (the .claude/rules and .claude/skills links; Claude Code reads
   those paths; .agents/skills and .cursor/skills link whenever skills are on), ui-lists (.ai/ui/branding.json and design-systems.json,
-  each with one generic default entry), run-modes (run/ scaffold + check-run-modes for app and static-site pipelines).
+  each with one generic default entry), run-modes (run/ scaffold + check-run-modes + check-design-tokens for app and static-site pipelines).
 Plan step: {id, action: create|merge|skip|manual, path, reason}. Idempotent: a second --apply changes nothing.
 Existing differing files are kept unless --force. --apply on a dirty working tree needs --yes.
 Exit: 0 ok, 1 a step failed, 2 usage, 3 precondition (not a git repo, dirty tree without --yes)`;
