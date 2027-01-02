@@ -15,9 +15,9 @@ Code wins. Self-documentation is absolute ([ban-comments](ban-comments.md)): err
 
 A doc is for what code cannot hold. Third-party service config is the usual case: console settings, webhook URLs, sender ids (email or SMS provider). Point at the code that calls the service. No doc for a finished bug fix, feature, or one-time task: code and git history are the record.
 
-## Dated one-offs
+## Scripts
 
-One-off scripts, experiments, backfills, and repairs carry `YYYY-MM-DD` in the path or name. Standing tooling is undated ([file-naming](file-naming.md)).
+Two kinds. Standing scripts live in `scripts/` and stay relevant; remove them when they are not. One-off scripts, including one-off data scripts, live in dated historical folders, kept apart so they can be removed. One-off experiments, backfills, and repairs carry `YYYY-MM-DD` in the path or name. Standing tooling is undated ([file-naming](file-naming.md)).
 
 ## Current docs
 

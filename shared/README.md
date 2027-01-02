@@ -6,9 +6,9 @@ Canonical, repo-independent rules. Copy into any project's `.ai/rules/`, or boot
 | --- | --- | --- |
 | [ban-comments.md](ban-comments.md) | No comments; rename or extract. Machine-read lines only. | `code-quality-check.sh` (agent hooks, pre-commit), `check-clean-code.sh`, `shared/lint-clean-code.sh` |
 | [ban-worktrees.md](ban-worktrees.md) | Never create, use, or merge git worktrees; merges drop changes. | agent judgment; `setup-repo` copies into `.ai/rules/` |
-| [docs-current-or-dated.md](docs-current-or-dated.md) | Docs are current or historical. | `shared/lint-docs.sh` |
+| [docs-current-or-dated.md](docs-current-or-dated.md) | Docs are current or historical; standing scripts in `scripts/`, one-offs in dated folders. | `shared/lint-docs.sh` |
 | [doc-format.md](doc-format.md) | AI-only plans may be Markdown; human-facing docs keep the repo's existing format. | agent judgment |
-| [clean-code.md](clean-code.md) | Portable floor: size, order, nesting, params, naming. | `code-quality-check.sh` (agent hooks, pre-commit), linters in `repo/setup-repo/assets/lint/` |
+| [clean-code.md](clean-code.md) | Portable floor: size, order, nesting, params (4+ redesign), naming. | `code-quality-check.sh` (agent hooks, pre-commit), linters in `repo/setup-repo/assets/lint/` |
 | [dead-code.md](dead-code.md) | Zero dangling references and zero dead code (unreachable, unused symbols, dangling refs, test-only prod, unused deps). | `dead-code` skill scripts; review-code-quality, review-logic, review-dependencies, review-tests |
 | [delete-replaced.md](delete-replaced.md) | A replacement deletes the replaced path; a migrate verifies create, read, update, and delete each on the replacement. | agent judgment; `setup-repo` copies into `.ai/rules/` |
 | [easy-to-change.md](easy-to-change.md) | One reason to change touches one place. | `code-quality-check.sh` (`train-wreck`, `mutable-global`); `easy-to-change` skill for the rest |
@@ -46,7 +46,7 @@ Canonical, repo-independent rules. Copy into any project's `.ai/rules/`, or boot
 | [pick-model.md](pick-model.md) | Before every spawn, pick a generic tier (`smart`, `standard`, `fast`) and effort by job; never inherit the parent's model. Modes: `eco-model` (tier down), `eco-effort` (effort down), `eco-full` (both). | agent judgment; `shared/resolve-model-tier.sh`; `shared/check-min-tier.sh` |
 | [model-ids.md](model-ids.md) | Tier → model id per provider and host, each row dated or `Not verified:`. | `shared/check-model-tiers.sh` |
 | [frustration-fix-agent.md](frustration-fix-agent.md) | Frustration or vague "work harder" → setup tweak, then cleanup rounds (extract copies, domain grouping). | agent judgment |
-| [business-capability-structure.md](business-capability-structure.md) | Business-capability tree; scan-then-extract DRY (business detail at 2, code at 3+); nest when a folder is crowded (no depth cap); extract generic kits from `shared/`; agents lift, never sink; instruction never overrides a rule. | `repo/check-root.sh` (Claude PreToolUse `--path`; git `pre-push`) |
+| [business-capability-structure.md](business-capability-structure.md) | Business-capability tree; scan-then-extract DRY (UI blocks and business detail at 2, other code at 3+); nest when a folder is crowded (no depth cap); extract generic kits from `shared/`; agents lift, never sink; instruction never overrides a rule. | `repo/check-root.sh` (Claude PreToolUse `--path`; git `pre-push`) |
 | [skills-tree.md](skills-tree.md) | Skill domains, nodes, edges at the pack root; inherits the parent rule. | review, `shared/check-links.sh` |
 | [automations.md](automations.md) | Shared scheduled or triggered agent automations detect and emit intake signals. Job file links here. | agent judgment |
 | [conversation.md](conversation.md) | Human interaction on every channel; index into `conversation/`. Not PR-body-only. | agent judgment |
@@ -54,7 +54,7 @@ Canonical, repo-independent rules. Copy into any project's `.ai/rules/`, or boot
 | [data-sufficiency.md](data-sufficiency.md) | Id `data-sufficiency` v1: valid and sufficient data → act; verification scales with risk (low: as-is; high: one pass, never a loop). | agent judgment |
 | [layered-judgment.md](layered-judgment.md) | Id `layered-judgment` v3: any checking/processing — skeleton → connector → cheaper model → expensive/human; experiment every layer on a sample before rely (incl. deterministic and weaker models; false calls); keep only when helpful; then codify. | agent judgment |
 | [secure-by-default.md](secure-by-default.md) | Resources default private / secure settings on; public or anonymous access needs a documented opt-in (named caller, why default auth/privacy cannot apply, compensating control). Includes Edge Functions service-to-service opaque `sb_secret_…` (`verify_jwt = false` + handler secret check) and user-JWT default. | `shared/check-default-deny.sh`; agent judgment; `review-security` |
-| [graceful-change.md](graceful-change.md) | High-risk work splits into reversible expand, migrate, and contract steps. | `classify-tier.sh`; write-plan; review-data; fast-track eligibility |
+| [graceful-change.md](graceful-change.md) | High-risk work splits into reversible expand, migrate, and contract steps; migrations committed to default are immutable. | `classify-tier.sh`; write-plan; review-data; fast-track eligibility |
 | [over-logging.md](over-logging.md) | Default to over-logging with context; never under-log; redact secrets/PII; insert-only sinks; dedupe/rate-limit; feeds monitor, intake, and post-deploy verify. | agent judgment; `setup-repo` copies into `.ai/rules/` |
 | [recoverable-change.md](recoverable-change.md) | Medium and high changes, after tests pass: isolated local bubble, evidence, backup of each deployed environment, then read-only monitor. | `repo/ai-risk/scripts/check-backup-evidence.sh`; `verify-change`; `monitor` |
 | [memory-hygiene.md](memory-hygiene.md) | Cleanup kinds: memory files, AI files (bots and other AI files), short-lived rules. Occasion-end rule cleanup; periodic removal of anything irrelevant. | agent judgment |
@@ -125,7 +125,7 @@ This pack's config: [complexity.json](complexity.json) (excludes fixtures and se
 
 ### Architecture checker
 
-Principle: extract reusable parts; when parts travel together, promote them to a shared feature-group; keep layers acyclic; loose shared sprawl hides problem areas. Extraction floors stay in [clean-code.md](clean-code.md) and [easy-to-change.md](easy-to-change.md) / [business-capability-structure.md](business-capability-structure.md) (facts at 2nd occurrence, code at 3rd).
+Principle: extract reusable parts; when parts travel together, promote them to a shared feature-group; keep layers acyclic; loose shared sprawl hides problem areas. Extraction floors stay in [clean-code.md](clean-code.md) and [easy-to-change.md](easy-to-change.md) / [business-capability-structure.md](business-capability-structure.md) (UI blocks and business facts at 2nd occurrence, other code at 3rd).
 
 Usage: `shared/check-architecture.sh [--config FILE] [--json] [--strict] [--advisory]`. Consumer default config `.ai/architecture.json`; this pack uses [architecture.json](architecture.json) (`advisory: true` until findings are cleared). Edge kinds `import` and `link` toggle under `edges`. Import edges use [code-graph.mjs](code-graph.mjs). Config may set `languages` and `extensions`. Reports group cycles, upward deps, single-user parts, co-used clusters, loose sprawl, unused units.
 

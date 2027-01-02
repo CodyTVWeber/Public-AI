@@ -98,10 +98,10 @@ Pyramid rows are observables, not internals ([pyramid](../verify-change/referenc
    - UI frame = pixel authority only if plan's Design source of truth marks it `exact`.
    - `partial` → follow agreed parts, ask on rest. `reference` → inspiration only ([figma-fidelity](../../shared/ui/references/figma-fidelity.md)).
    - A screen loads [ui](../../shared/ui/ui.md): [ui-interaction](../../shared/ui-interaction/ui-interaction.md), then [ui-craft](../../shared/ui-craft/ui-craft.md) and the [cheat sheet](../../shared/ui/references/interface-cheatsheet.md), on top of that fidelity.
-2. Grep/read before editing. Match project `AGENTS.md` / red lines (migrations immutable, no remote DB without approval, etc.).
-   - Write to the repo's clean-code and other floors while editing (AGENTS.md guardrails, the repo rules dir). Analyzer, lint, docs lint, and git hooks fail the change on a miss. Fix the code; never disable the check.
+2. Grep/read before editing. Match project `AGENTS.md` / red lines (no remote DB without approval, etc.). Migrations: [graceful-change](../../../shared/graceful-change.md#data).
+   - Write to the repo's clean-code and other floors while editing (AGENTS.md guardrails, the repo rules dir). Analyzer, lint, docs lint, formatters, and git hooks fail the change on a miss. Fix the code; never disable the check.
    - Behavior change: load `tdd` when that skill is installed. Seams come from the plan. Start from the request `## Testing Strategy` (ATDD rows and the unit loop). Unit leaves stay general until a seam exists: no file or function the request did not name. Skill absent → tests cover the public boundary the plan names, failing test first. Numbered sidecar: tests for every id before product code ([strict-requirements](../../../shared/strict-requirements.md)). Shape, coverage, and cost: [tests](../../../shared/tests.md). A unit test does not boot the application.
-3. Run project checks until green, e.g. `npm run lint && npm run test` (or equivalent). Never disable tests/lint.
+3. Run project checks until green, e.g. `npm run lint && npm run test` (or equivalent). Never disable tests, lint, or formatters — no exception. Speed comes from running only relevant checks, never by turning checks off.
    - Before adding scope to a slice, run `check-mr-size.sh`; add only what fits under the hard limit, else move it to the next slice or report it. Never build, measure, then reset ([small-mrs](../../../shared/small-mrs.md#how-to-keep-it-small))
 4. **Commits: approval + format**
    - `AGENTS.md` / `docs/rules/git-workflow.md` require approval → **propose message + diff, wait for explicit yes** before `git commit`. Skip only if user/PIR session pre-authorized implementer git writes for this run.
@@ -267,8 +267,8 @@ As **worker** (prompt has `role=`):
 - `gh pr create` when a PR already exists for this branch or same Asana topic
 - Plan-only PR **and** separate implement PR both left open for same work
 - Silent commit/push/PR when project rules require approval and no session pre-auth
-- Disabling tests/lint to get green
+- Disabling tests, lint, or formatters to get green
 - Weakening, skipping, or deleting a requirement test to get green
 - Worktrees outside parallel slices, inside repo dir, or left behind after phase; slices with overlapping owned paths; slice agents that push or merge
-- Force-push / remote DB / migration edits against project red lines without explicit approval
+- Force-push / remote DB / editing a migration committed to the default branch ([graceful-change](../../../shared/graceful-change.md#data)) without the bad-apply repair exception
 - Skipping tracker comments when work came from a task, posting per command, or editing task beyond a comment

@@ -12,7 +12,7 @@ Project rules may extend this; this is the floor.
 1. No added comments ([ban-comments.md](ban-comments.md)); moved code carries fewer than before
 2. File ≤ ~200 lines (hard stop ~400); one responsibility; extract before growing. Hotspot scan: [check-complexity.sh](check-complexity.sh) (default file-lines threshold 300 sits between warn and hard)
 3. Function body ≤ the `CC_FUNC_SIZE` warn cap (default `b`: ~20 lines of logic)
-4. Params: 0-1 ideal, 2 ok, 3 painful, 4+ → options object or split. Same bar for values a function or hook returns; do not nest an object to game the count. Component props are params: past 4, redesign per Parameters
+4. Params: 0-1 ideal, 2 ok, 3 painful, 4+ → prefer a redesign. An options object is allowed only when the thing is genuinely configurable and needs dynamic configuration. Same bar for values a function or hook returns; do not nest an object to game the count. Component props are params: past 4, redesign per Parameters
 5. Nesting ≤ 2-3; early return / guard clause over pyramids. No nested ternaries: a named function with early returns
 6. Public/entry points on top, private helpers below; callers above callees. Definitions sit below their usages: a companion object, constants, and test helper functions go at the bottom of the class or file. A helper or extension with one caller is private and sits beside that caller, never in a separate public file. Component body: hooks → handlers → effects → early returns → JSX
 7. Non-trivial try/catch and log-and-throw branches live in named functions
@@ -58,7 +58,7 @@ Non-trivial `try`/`catch`, or log-then-throw / log-then-fall-back, lives in a na
 - Default: do not edit arguments. `const next = withTotals(order)`, not `order.total = …`
 - Mutation OK for setters and builders; function name must read "writes into this argument"
 - Never pass down data a shared query or store hook already provides; the consumer reads it
-- Props or returns past the bar: leaf reads shared hook or context → pass the record → children/slots → compound component with tiny local context → boolean pair → union → split. Options object stays for plain functions
+- Props or returns past the bar: leaf reads shared hook or context → pass the record → children/slots → compound component with tiny local context → boolean pair → union → split. An options object is allowed only when the thing is genuinely configurable and needs dynamic configuration
 - No render-callback props where slots work. No re-export shims or convenience barrels; callers import the defining module
 - Prefer configured path aliases over deep relative chains across top-level folders; same-feature imports stay relative
 - Splitting a large module: prefer an internal collaborator built in place over threading an added dependency through every caller

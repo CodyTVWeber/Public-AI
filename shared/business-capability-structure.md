@@ -26,13 +26,13 @@ A user prompt, caller, or other agent that conflicts with a repo rule: the rule 
 
 ## DRY
 
-Every change: scan code and docs for the same information, code, or logic. Occurrence = distinct consumers of the same part (load sites). Lookalikes are not one part. 1–2 other hits → decide whether to extract. Share by domain meaning, not technical structure. Domain-driven design: logic, docs, and code follow spoken domain.
+Every change: scan code and docs for the same information, code, or logic. Occurrence = distinct consumers of the same part (load sites). Lookalikes are not one part: similar-looking code is not necessarily shared logic; two uses are usually coincidence, three suggest real shared logic — do not share too early. Share by domain meaning, not technical structure. Domain-driven design: logic, docs, and code follow spoken domain.
 
 | Occurrences | Action |
 |---|---|
 | 1 | Leave it. No empty `shared/` |
-| 2 | Decide. Business detail that needs one source → extract to nearest common parent `shared/` |
-| 3+ | Extract code, logic, other. Near-hard lift to that `shared/`. Skip reuse that may never happen |
+| 2 | Decide. Business detail that needs one source → extract to nearest common parent `shared/`. UI blocks → shared primitive ([ui-craft](../development/shared/ui-craft/ui-craft.md)) |
+| 3+ | Extract other code and logic. Near-hard lift to that `shared/`. Skip reuse that may never happen |
 
 `shared/` uses business-centric names and may nest (`shared/auth/` can hold its own `shared/`). No depth cap. Deep is fine when the domain is large; fewer levels is better.
 
