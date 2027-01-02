@@ -20,17 +20,21 @@ Mode comes from `verify-change_resolve.sh` field `ui_verify` (`none` \| `lite` \
 
 Critics: none at `fast`/`low`; per profile at medium; full resolved critics at high when profile is `full`. Canonical table: [tier-depth](../../../shared/tier-depth.md#ui-evidence).
 
-Floor: [ui](../../shared/ui/ui.md) / [ui-design](../../plan/ui-design/ui-design.md). Naive-user journeys (when depth and profile call for behavior proof): run `run/journeys` ([run-modes](../../../shared/run-modes.md); boots `dev-mock`). A browser driver uses visible labels, roles, and placeholders only — never ids or store knowledge — tries bad input, and keeps video plus screenshots with the other captures. Catches free-text foreign keys, bare error codes, terminology leaks, and detached checkboxes.
+## Principles check
 
-Match rendered original ([match-legacy-ui](../../plan/ui-design/references/match-legacy-ui.md)): proof = rendered crawl pairs (narrow + wide, error states), not source CSS alone; login (server and post-sign-out), signed-in chrome, muted-on-dark contrast, focus/labels/required, empty/loading/error, header wrap at narrow; restyle proof is chrome-only.
+Floor: [ui](../../shared/ui/ui.md) / [ui-design](../../plan/ui-design/ui-design.md). Gate by principle number when depth and profile call for behavior proof:
 
-Display: no raw foreign keys, enum constants, or ISO timestamps in captures; searchable combobox over `{value, label}`; one enum→label/tone helper; locale dates.
+| # | Proof |
+|---|---|
+| 1 | Captures show human labels (and shareable reference numbers when the product has them, copyable and searchable/linkable); no database keys, code constants, raw timestamps, schema terms, stack traces, or raw error payloads |
+| 2 | Known sets are chosen, not free-typed |
+| 3 | Empty, loading, error, success; narrow and wide covered |
+| 4 | Labels, focus, and contrast hold in captures |
+| 5 | Errors state what went wrong and how to fix, in a form the client can read |
+| 6 | Pages use design-system blocks and tokens only |
+| 7 | `run/journeys` ([run-modes](../../../shared/run-modes.md); boots `dev-mock`): visible labels and roles only; video + screenshots; bad input |
 
-Day-one blocks when forms, search, or upload ship: FileField, inline search row, CSS `::after` required marks (opt-out where the accessible name must stay exact).
-
-Form errors: every form-endpoint error path content-negotiates (validation and outer catch); proof = HTML form POST and JSON POST on each path.
-
-Terminology: per-app source-scan with a configured term list passes; missing when the app has user-facing copy = bug.
+Matching a rendered original: [match-legacy-ui](../../plan/ui-design/references/match-legacy-ui.md) — rendered crawl pairs, not source styles alone.
 
 ## Command
 
@@ -62,7 +66,7 @@ Render the changed screens, run the scripts, then judge what they cannot see. Pr
 2. Load nearest [ui-config](../../shared/ui-config/ui-config.md) (`.ai/ui/config.json`); run its pre-ship gate (capture, tokens/chrome align, resolved `critics`). Config present and invalid → fail. `lite` still loads config for capture/tokens when present; it does not run resolved critics
 3. Capture: `full` uses `development/shared/ui/scripts/ui-capture.mjs <url>... --out <dir> --scheme both` plus each extra plan viewport. `lite` uses the same script without `--scheme both` (light only). Defaults are mobile 390×844 and desktop 1280×800; always capture those two and open the PNGs. `--wait-for <selector>` for async content (map, chart) so the shot is never a loading state. Exit 4 → print its install hint on the PR; skip the pass, never vendor Playwright into this pack
 4. Script findings stand as emitted ([deterministic-checks](../../../shared/deterministic-checks.md))
-5. AI judgment on the PNGs against the plan's **Design** section at its fidelity, resolved ui-config tokens/chrome, [ui-interaction](../../shared/ui-interaction/ui-interaction.md), [ui-craft](../../shared/ui-craft/ui-craft.md), the [cheat sheet](../../shared/ui/references/interface-cheatsheet.md), and the design-system rule. In `full` mode, required critics = resolved `critics` (default [era](../../shared/ui/references/ui_era-critic.md) + [anti-ai-slop](../../shared/ui/references/ui_anti-ai-slop-critic.md); optional [lovability](../../shared/ui/references/ui_lovability-critic.md), [motion](../../shared/ui/references/ui_motion-critic.md), [journey-progress](../../shared/ui/references/ui_journey-progress-critic.md), [peak-end](../../shared/ui/references/ui_peak-end-critic.md), [audio-craft](../../shared/ui/references/ui_audio-craft-critic.md), [progressive-learning](../../shared/ui/references/ui_progressive-learning-critic.md), [user-guidance](../../shared/ui/references/ui_user-guidance-critic.md)). Skip any listed = bug. In `lite` mode, skip those critics
+5. AI judgment on the PNGs against the plan's **Design** section at its fidelity, resolved ui-config tokens/chrome, [ui-interaction](../../shared/ui-interaction/ui-interaction.md), [ui-craft](../../shared/ui-craft/ui-craft.md), the [cheat sheet](../../shared/ui/references/interface-cheatsheet.md), the design-system rule, and [ui](../../shared/ui/ui.md) principles 1–6. In `full` mode, required critics = resolved `critics` (default [era](../../shared/ui/references/ui_era-critic.md) + [anti-ai-slop](../../shared/ui/references/ui_anti-ai-slop-critic.md); optional [lovability](../../shared/ui/references/ui_lovability-critic.md), [motion](../../shared/ui/references/ui_motion-critic.md), [journey-progress](../../shared/ui/references/ui_journey-progress-critic.md), [peak-end](../../shared/ui/references/ui_peak-end-critic.md), [audio-craft](../../shared/ui/references/ui_audio-craft-critic.md), [progressive-learning](../../shared/ui/references/ui_progressive-learning-critic.md), [user-guidance](../../shared/ui/references/ui_user-guidance-critic.md)). Skip any listed = bug. In `lite` mode, skip those critics
 6. PR gets a **UI issues** list (severity `bug` or `suggestion`). Never fix here. A `bug` → verify-round back to Implement ([verify-change](../verify-change/verify-change.md) Chain). `lite` still lists script findings; it does not invent critic bugs for skipped critics
 
 Keep the PNGs: monitor-ui diffs PROD against them when monitor runs.
