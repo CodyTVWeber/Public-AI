@@ -46,9 +46,9 @@ async function loadThing(id) {
 
 Same shape under the hood: add a column or table, dual write, backfill, flip reads, drop the replaced store last. A data step takes a backup and records restore evidence before the store changes ([recoverable-change](recoverable-change.md)). A data contract drop stays on that path and is not auto-low.
 
-Never edit a migration once it is committed to the default branch. Migration history is historical and must match every persistent environment (test, production); those stay in sync. Preview environments are ephemeral. Fixes go in a new migration. Sole exception: surgical fixes to migration files while repairing a bad apply.
+Migrations, seeds, backfills, server functions, scheduled jobs, and environment settings (schedules, secrets, env toggles) go through the hosted pipeline only: immutable committed migrations, single writer, credentials, repair, drift ([hosted-database-changes](hosted-database-changes.md)). Prefer splitting medium work into these Low steps when a split exists.
 
-After a column add, remove, or rename, readers tolerate both shapes until cached and offline clients refresh. Environment-specific config (schedules, secrets) is set per environment, not in migrations.
+After a column add, remove, or rename, readers tolerate both shapes until cached and offline clients refresh.
 
 ## Split
 

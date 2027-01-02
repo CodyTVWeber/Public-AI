@@ -20,8 +20,19 @@ test("AC-1 recoverable-change names the four-step sequence", () => {
   assert.match(text, /realistic data/);
   assert.match(text, /need not be kept/);
   assert.match(text, /fix-forward/);
-  assert.match(text, /preview or branch environment/);
-  assert.match(text, /No separate staging stage/);
+  assert.match(text, /hosted-database-changes/);
+  assert.match(text, /disposable preview/);
+  assert.match(text, /promote that same commit to PROD/);
+});
+
+test("AC-1b hosted-database-changes owns pipeline-only apply", () => {
+  const text = read("shared/hosted-database-changes.md");
+  assert.match(text, /CI\/CD is the only applier/);
+  assert.match(text, /No manual apply/);
+  assert.match(text, /Owner approval once before merge/);
+  assert.match(text, /No emergency-credential/);
+  assert.match(text, /Never auto-fixes|never auto-fix/i);
+  assert.match(text, /Open/);
 });
 
 test("AC-2 risk-tiers names function and migration risk", () => {
@@ -36,9 +47,13 @@ test("AC-3 shipping and merge-policy keep deploy model and human review", () => 
   const shipping = read("repo/ai-risk/rules/shipping.md");
   const policy = read("repo/ai-risk/rules/merge-policy.md");
   assert.match(shipping, /recoverable-change/);
+  assert.match(shipping, /hosted-database-changes/);
   assert.match(shipping, /preview/);
+  assert.doesNotMatch(shipping, /Whoever may apply/);
   assert.match(policy, /human reviewer/);
   assert.match(policy, /Extremely risky/);
+  assert.match(policy, /hosted-database-changes/);
+  assert.doesNotMatch(policy, /Credential holder decides/);
 });
 
 test("AC-4 verify skills require the local bubble and evidence", () => {
