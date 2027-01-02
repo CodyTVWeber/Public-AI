@@ -4,7 +4,7 @@ Low-risk or no-risk repo: do the work, then ship it. No confirmation round. Doin
 
 | Repo | Default |
 | --- | --- |
-| Low-risk (`.mr-size` `risk: low` or `none`, [small-mrs](small-mrs.md#low-risk-repos)) or merge profile `yolo` ([merge-policy](../repo/ai-risk/rules/merge-policy.md)) | Change, commit, merge, push per [commit-and-ship](commit-and-ship.md). Report after. `none`: also push after every green commit |
+| Low-risk (`.mr-size` `risk: low` or `none`, [small-mrs](small-mrs.md#low-risk-repos)) or merge profile `yolo` ([merge-policy](../repo/ai-risk/rules/merge-policy.md)) | Change, commit, push, merge per [commit-and-ship](commit-and-ship.md). Report after. `none`: privacy strict on every hook |
 | Any other tier or profile | That tier's policy ([risk-tiers](../repo/ai-risk/rules/risk-tiers.md), [agent-stops](../repo/ai-risk/rules/agent-stops.md)) |
 
 ## Ask only on a real blocker

@@ -67,9 +67,9 @@ ask	/usr/bin/GIT push
 ask	{git,push}
 ask	/usr/bin/g?t push
 ask	gh pr merge 12
-ask	gh pr create --fill
+allow	gh pr create --fill
 ask	glab mr merge 3
-ask	glab mr create --fill
+allow	glab mr create --fill
 ask	gh api -X POST repos/o/r/issues
 ask	gh api --method=DELETE repos/o/r
 ask	gh api repos/o/r/issues -f title=x
@@ -78,12 +78,14 @@ ask	glab api projects/1/issues --method POST
 ask	gh api graphql -f query='mutation{x}'
 ask	eval "$(echo 'git push')"
 ask	sh -c "$(printf 'git push')"
-ask	git commit -m x
+allow	git commit -m x
 ask	git push origin main
+ask	git push origin HEAD:main
+allow	git push origin feature-x
 ask	git -C d push
 ask	bash -c "git add . && git push"
 ask	git add . ; git push
-ask	git add . <NL> git commit -m x
+allow	git add . <NL> git commit -m x
 ask	echo $(git push)
 ask	CMD="git push"; $CMD
 ask	CMD="git push"; bash -c "$CMD"

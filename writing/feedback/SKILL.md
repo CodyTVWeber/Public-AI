@@ -42,7 +42,7 @@ Turn a review request into a sharp, shareable review plus an anonymous email dra
      - Then detail, then "E.g."
      - Each topic once across all sections
    - Length ≈ ⅓ of the repo version
-8. **Commit** locally per logical change; push only when asked
+8. **Commit and push** per [commit-and-ship](../../shared/commit-and-ship.md)
 
 ## Never
 
