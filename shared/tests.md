@@ -70,7 +70,7 @@ Never disable a check. Run only the suites whose declared paths the diff touches
 | Default / release | Main and release builds run every suite (`select-suites --full`) |
 | Pack local | This pack's paired-test activation stays `repo/activate-ai.mjs` + `repo/run-all.sh --changed`. Named consumer suites use `shared/select-suites.mjs` |
 
-Related: ceremony depth stays [fast-track](fast-track.md) / [tier-depth](tier-depth.md) (never skips deterministic checks). Path layouts: [stack-paths](stack-paths.md). Selector: `shared/select-suites.mjs` (fail-safe globs from `loadStackPaths`).
+Related: when suites run (push/CI, never commit) is [commit-and-ship](commit-and-ship.md). Ceremony depth stays [fast-track](fast-track.md) / [tier-depth](tier-depth.md) (never skips deterministic checks). Path layouts: [stack-paths](stack-paths.md). Selector: `shared/select-suites.mjs` (fail-safe globs from `loadStackPaths`).
 
 ## Failing tests
 

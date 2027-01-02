@@ -6,14 +6,11 @@ usage() {
 Usage: git-approval-guard.sh --command STRING [--cwd DIR] [--unparsed] [-h|--help]
 
 Agent-neutral core. Takes the shell command an agent is about to run; prints a verdict.
-  git commit / git push, any spelling (-C dir, --no-pager, env X=1, sh -c "...", chained, aliases)
-  merge, cherry-pick, revert, am, rebase -x, commit-tree, update-ref, submodule foreach -> commit gate
-  send-pack -> push gate
-      -> ask, naming the gate (commit or push)
-  gh pr merge|create, glab mr merge|create, gh/glab api writes (-X POST|PUT|PATCH|DELETE, -f/-F/--input)
-  an unknown git subcommand (possible alias), a command word built at runtime that names
-  commit/push/merge, text piped into a shell, inline code in python/perl/ruby/node/awk, xargs
-      -> ask
+  git commit / git push / catch-up merge and PR create, any clean spelling
+      -> allow (cadence: shared/commit-and-ship.md)
+  gh pr merge, glab mr merge, gh/glab api writes; opaque commit/push spellings
+  (unknown git subcommand, runtime-built command word, text piped into a shell)
+      -> ask outside a low-risk or no-risk repo
   --no-verify (also --no-v... abbreviations) on commit, push, merge, cherry-pick, revert, am, pull,
   rebase; -n on commit or am; any core.hooksPath write (git -c, git config, GIT_CONFIG_KEY_n,
   GIT_CONFIG_PARAMETERS, --config-env); CLEAN_CODE_SKIP=<non-0>, SKIP=..., HUSKY=0 on a gated command
@@ -21,6 +18,7 @@ Agent-neutral core. Takes the shell command an agent is about to run; prints a v
   low-risk repo (top-level .mr-size has `risk: low` or `risk: none`, in --cwd or the current directory) and the
   command stays in it (no -C, --git-dir, --work-tree, cd) and parses cleanly -> commit, push, merge,
   forge writes -> allow; force/delete push there -> deny
+  force/delete push outside low-risk -> ask
   anything else -> no output
 --command STRING  the command to analyse
 --cwd DIR         directory the command runs in (default: current directory)
@@ -30,7 +28,7 @@ Exit: 0 none or allow, 1 deny, 3 ask, 2 usage
 Hook wiring: adapters/<agent>/ (Claude: adapters/claude/git-approval-guard.sh reads hook JSON on stdin).
 Known limit: a script, Makefile target, or package script that runs git inside (./push.sh, make push,
 npm run release) cannot be analysed and passes unless its command line names commit or push.
-Backstop for the AGENTS.md approval gate, not a substitute for it.
+Backstop for shared/commit-and-ship.md and merge-policy, not a substitute for them.
 EOF2
 }
 
@@ -63,7 +61,7 @@ emit() {
   case "$1" in deny) verdict_rc=1 ;; ask) verdict_rc=3 ;; esac
 }
 
-ASK_TAIL="Show git status and git diff --staged first, then wait for explicit approval. Approving a commit is not approving a push."
+ASK_TAIL="Merge is the approval gate (merge-policy risk tier). Show the PR URL and check status, then wait."
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 scan=""
@@ -77,7 +75,7 @@ tags=""
 if [ -z "$scan" ] || ! tags="$("$scan" "${scan_flags[@]}" "$command_text" 2>/dev/null)"; then
   case "$command_text" in
     *git*commit*|*git*push*|*git*merge*)
-      emit ask "Approval gate: could not parse this git command; treated as commit/push. $ASK_TAIL"
+      emit ask "Approval gate: could not parse this git command; treated as opaque. $ASK_TAIL"
       exit 3 ;;
     *) exit 0 ;;
   esac
@@ -97,13 +95,13 @@ gate_names() {
 
 ask_reasons() {
   local gates="$1" out=""
-  [ -n "$gates" ] && out="git $gates. AGENTS.md requires separate approval for each."
   has push-force && out="$out Force/delete push: say so explicitly."
-  has_any mr-create forge-write && out="$out Forge write (merge request or pull request create/merge, or an API write)."
+  has forge-write && out="$out Forge write (merge request or pull request merge, or an API write)."
   has ask-unknown-git && out="$out Unknown git subcommand (an alias can hide a commit or push)."
   has ask-dynamic && out="$out The command word is built at runtime and its arguments name commit, push or merge."
   has ask-interpreter && out="$out Text piped into a shell or interpreter, or inline code, names a git commit or push."
   [ -n "$out" ] && has unparsed && out="$out (command only partly parsed)"
+  [ -z "$out" ] && [ -n "$gates" ] && opaque && out="Opaque git $gates spelling."
   printf '%s' "${out# }"
 }
 
@@ -114,6 +112,13 @@ low_risk_repo() {
 }
 targets_elsewhere() { [[ "$command_text" =~ (-C[[:space:]]|--git-dir|--work-tree|(^|[^a-z])cd[[:space:]]) ]]; }
 opaque() { has_any ask-unknown-git ask-dynamic ask-interpreter unparsed; }
+ship_ok() {
+  has_any commit commit-like push push-like mr-create || return 1
+  has forge-write && return 1
+  has push-force && return 1
+  opaque && return 1
+  return 0
+}
 
 gates="$(gate_names)"
 reasons="$(ask_reasons "$gates")"
@@ -127,8 +132,11 @@ elif has deny:skip || { [ -n "$gates" ] && has skip-soft; }; then
 elif has push-force && low_risk_repo; then
   emit deny "Blocked: force/delete push in a low-risk repo. Ask the user to run it themselves."
 elif [ -n "$reasons" ] && low_risk_repo && ! targets_elsewhere && ! opaque; then
-  emit allow "Low-risk repo (.mr-size risk: low or none): commit, push and merge allowed per rules/commit-and-ship.md."
-elif [ -n "$reasons" ]; then
+  emit allow "Low-risk repo (.mr-size risk: low or none): commit, push and merge allowed per commit-and-ship.md."
+elif ship_ok && ! targets_elsewhere; then
+  emit allow "Commit/push per commit-and-ship.md; merge approval is the risk-tier gate."
+elif [ -n "$reasons" ] || { [ -n "$gates" ] && { opaque || targets_elsewhere; }; }; then
+  [ -z "$reasons" ] && reasons="git $gates outside this repo or opaque."
   emit ask "Approval gate: $reasons $ASK_TAIL"
 fi
 exit "$verdict_rc"

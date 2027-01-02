@@ -42,11 +42,11 @@ function ciFlag(parts) {
 
 function approvalFlag(parts) {
   if (parts.visibility === PUBLIC) {
-    return ["--with approval-gate,privacy", "public repo: history is permanent, so commit and push need approval and a privacy scan"];
+    return ["--with approval-gate,privacy", "public repo: history is permanent, so install merge-gate guidance and a privacy scan"];
   }
   const docs = Array.isArray(parts.doc_text) ? parts.doc_text.join(" ").toLowerCase() : "";
   if (APPROVAL_WORDS.some((word) => docs.includes(word))) {
-    return ["--with approval-gate", "existing guidance already requires approval before commit or push"];
+    return ["--with approval-gate", "existing guidance already requires approval before merge"];
   }
   return null;
 }
@@ -78,9 +78,9 @@ function buildQuestions(parts, ciChoice) {
       why: "CI is the control a PR cannot silently delete; skip it when the repo stays outside pipelines" });
   }
   if ([PUBLIC, "unknown"].includes(visibility) && hosted.includes(parts.git.forge)) {
-    questions.push({ id: "approval-gate", ask: "Gate every git commit and push on human approval?", options: ["yes", "no"],
+    questions.push({ id: "approval-gate", ask: "Install merge-gate guidance (commit/push free; merge by risk tier)?", options: ["yes", "no"],
       default: visibility === PUBLIC ? "yes" : "no",
-      why: "right for human-gated repos, wrong for unattended factories; visibility is " + visibility });
+      why: "commit/push cadence is commit-and-ship; merge approval is merge-policy; visibility is " + visibility });
   }
   return questions;
 }

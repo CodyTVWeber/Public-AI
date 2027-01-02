@@ -14,7 +14,7 @@ const PATTERNS_HINT = "create ${XDG_CONFIG_HOME:-$HOME/.config}/public-ai/privac
   + "hostnames; shared by all clones, never copy it between clones); no file warns, and blocks with scripts/check-privacy.sh --strict or PRIVACY_REQUIRE_PATTERNS=1";
 const PRIVACY_REASON = "generic privacy gate; local patterns come from the user-level public-ai/privacy-patterns file and <git-dir>/info/privacy-patterns";
 const GUARD_REASONS = {
-  [APPROVAL_GATE]: "asks before every git commit and push, denies hook bypasses (for human-gated repos)",
+  [APPROVAL_GATE]: "merge-gate guidance plus hook-bypass denials (commit/push per commit-and-ship)",
   [RESEARCH_REF]: "reports how far the checkout is behind the default branch",
 };
 

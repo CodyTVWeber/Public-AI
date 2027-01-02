@@ -70,7 +70,7 @@ Canonical, repo-independent rules. Copy into any project's `.ai/rules/`, or boot
 `repo/setup-repo/scripts/install.sh` installs these rules and `shared/conversation/` straight from here; there is no second copy.
 - [avoid-approval-commands](avoid-approval-commands.md) — commands and names that prompt; use the alternative
 - [density](density.md) — thinking, AI files, replies: fewest tokens that still pick the action
-- [commit-and-ship](commit-and-ship.md) — commit, push, MR by default; merge in low-risk repos
+- [commit-and-ship](commit-and-ship.md) — commit small, push every commit; suites on push/CI; merge by risk tier
 
 ## Checks
 

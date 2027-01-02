@@ -5,8 +5,9 @@ usage() {
   cat <<'EOF'
 Usage: repo/install-hooks.sh [-h|--help]
 
-Installs git hooks (once per clone):
-  pre-commit   repo/check-privacy.sh            (staged content and file names), then
+Installs git hooks (once per clone). Cadence: shared/commit-and-ship.md (no test suites at commit;
+change-aware suites run in CI or locally at pre-push when there is no CI).
+  pre-commit   fast staged checks only: repo/check-privacy.sh (staged content and file names), then
                repo/check-vendor-specificity.sh --staged when present (vendor-neutral pack), then
                scripts/clean-code/check-clean-code.sh when present, else
                repo/setup-repo/assets/scripts/check-clean-code.sh (the canonical copy; it also
@@ -33,7 +34,7 @@ Warns when core.hooksPath is set: hooks install into that directory instead of .
 repo sharing the path runs them.
 A pre-existing hook that this script did not write (and that is not the legacy one-line privacy hook) is saved once as <name>.bak and still runs
 after the privacy check. If <name>.bak already exists too, nothing is overwritten (exit 3).
-Re-running is safe. Hooks are a backstop; the approval gate in AGENTS.md still applies.
+Re-running is safe. Hooks are a backstop; merge approval follows merge-policy / commit-and-ship.
 Exit: 0 installed, 2 usage, 3 precondition failed
 EOF
 }

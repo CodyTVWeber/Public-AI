@@ -72,11 +72,11 @@ Check `growth-rules.md` for `public_repo:`. If present:
 3. Write sanitized `report.html` and `growth-rules.md` to `<public_repo>/growth/`.
 4. Re-run sensitivity scan on written files.
 
-### 6c: Show diff, wait for approval
+### 6c: Privacy review, then ship
 
 - Run `git -C <public_repo> diff` (staged + unstaged). Show full output.
-- **Do NOT commit.** Wait for explicit user approval before any `git commit` in public repo.
-- Output one line: private commit hash + "public repo staged, awaiting your approval".
+- Privacy doubt in the sanitized publish → ask; else commit and push per [commit-and-ship](../../shared/commit-and-ship.md).
+- Output one line: private commit hash + public branch tip.
 
 ## Step 7: Automate with /loop
 

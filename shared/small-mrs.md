@@ -28,7 +28,7 @@ Write inside these budgets while editing. In `standard` mode, pre-push and MR cr
 - Never qualifies: deployed code, shared libraries, infra
 - Declare: tracked `.mr-size` at repo root, line `risk: low` or `risk: none`
 - Effect: any check over its hard limit → advisory line `low-risk repo (.mr-size): size is advisory`, exit 0
-- `none`: everything `low` does, plus push after every green commit and `check-privacy.sh` strict (no patterns file blocks). For repos where the privacy check is the only gate
+- `none`: everything `low` does, plus `check-privacy.sh` strict (no patterns file blocks). Push cadence is [commit-and-ship](commit-and-ship.md) for every risk line
 - Split advice unchanged. One concern per commit still applies
 - `risk: low` and `risk: none` apply in `standard` mode. `documentation` and `risk-based` turn the hard block off on their own
 

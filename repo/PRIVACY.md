@@ -57,8 +57,8 @@ pin anywhere, build-file version elements, `@vN` action pins, `name-N.N` model-v
 - Test fixtures with fake ticket ids or emails: `.privacyallow` line `file <path> # <reason>`. One existing file under a `tests/` or `fixtures/` directory, no globs; exempts that file from the ticket-id and email checks only, never from local patterns. Added entries print a NOTICE; under `--strict` a new regex entry, or a file entry whose file has no such shape, blocks.
 - Agents: add a `file` entry only for a test fixture holding fake data, and name each entry in the report. Never use `--no-verify`, an override, a runtime-built string, or any other obfuscation to pass the hook; a blocked commit is a stop-and-ask.
 - `git commit --no-verify` bypasses the commit hooks; `git push --no-verify` bypasses `pre-push`. Use deliberately, not to get unstuck.
-- Agents are also gated by an agent hook (core `repo/guard/git-approval-guard.sh`, Claude adapter in `repo/guard/adapters/claude/`) that asks before
-  any commit or push and denies `--no-verify`. It backs up the gate; it does not replace it.
+- Agents are also gated by an agent hook (core `repo/guard/git-approval-guard.sh`, Claude adapter in `repo/guard/adapters/claude/`) that allows
+  commit and push per [commit-and-ship](../shared/commit-and-ship.md), asks on forge merge outside low-risk repos, and denies `--no-verify`. It backs up the gate; it does not replace it.
 
 **Limit to know:** the hook matches *named* patterns. It cannot detect employer-specific behaviour,
 workflows, or domain rules paraphrased in prose. That remains a writing discipline, not a check.

@@ -23,28 +23,28 @@ expect none 'git log --oneline | head -5'
 expect none 'git diff --staged'
 expect none 'echo "git push is next"'
 
-expect ask 'git commit -m "x"'
-expect ask 'git push'
-expect ask 'git push origin main'
+expect allow 'git commit -m "x"'
+expect allow 'git push'
+expect allow 'git push origin main'
 expect ask 'git -C some/dir push'
-expect ask 'git --no-pager commit -am msg'
-expect ask 'git -c user.name=x commit -m y'
-expect ask 'env X=1 git push'
-expect ask 'FOO=bar git commit -m x'
-expect ask 'sh -c "git push"'
+expect allow 'git --no-pager commit -am msg'
+expect allow 'git -c user.name=x commit -m y'
+expect allow 'env X=1 git push'
+expect allow 'FOO=bar git commit -m x'
+expect allow 'sh -c "git push"'
 expect ask 'bash -lc "cd d && git commit -m y"'
-expect ask 'git add -A && git commit -m x'
-expect ask 'git add . ; git push'
-expect ask 'ls | git push'
-expect ask 'echo `git push`'
-expect ask 'echo $(git commit -m x)'
-expect ask 'sudo -u someone git push'
-expect ask 'timeout 5 git push'
+expect allow 'git add -A && git commit -m x'
+expect allow 'git add . ; git push'
+expect allow 'ls | git push'
+expect allow 'echo `git push`'
+expect allow 'echo $(git commit -m x)'
+expect allow 'sudo -u someone git push'
+expect allow 'timeout 5 git push'
 expect ask 'git push --force origin main'
 expect ask 'git commit -m "unterminated'
-expect ask '/usr/bin/git commit -m x'
-expect ask 'if true; then git push; fi'
-expect ask 'git commit -m "$(cat <<'"'"'EOF'"'"'
+expect allow '/usr/bin/git commit -m x'
+expect allow 'if true; then git push; fi'
+expect allow 'git commit -m "$(cat <<'"'"'EOF'"'"'
 note with git push inside the message
 EOF
 )"'
@@ -52,12 +52,9 @@ expect ask 'bash <<EOF
 git push
 EOF'
 
-assert_contains "reason names commit" "$(reason 'git commit -m x')" "git commit"
-assert_contains "reason names push" "$(reason 'git push')" "git push"
-assert_contains "reason names both" "$(reason 'git commit -m x && git push')" "commit and push"
-assert_contains "reason reminds status" "$(reason 'git push')" "git status"
-assert_contains "reason reminds staged diff" "$(reason 'git push')" "git diff --staged"
-assert_not_contains "commit alone does not name push gate" "$(reason 'git commit -m x')" "git commit and push"
+assert_contains "reason names forge merge" "$(reason 'gh pr merge 1')" "Forge write"
+assert_contains "reason reminds merge gate" "$(reason 'gh pr merge 1')" "Merge is the approval gate"
+assert_not_contains "clean commit does not ask" "$(reason 'git commit -m x')" "Approval gate"
 
 expect deny 'git commit --no-verify -m x'
 expect deny 'git commit -n -m x'
@@ -73,19 +70,19 @@ expect deny 'HUSKY=0 git commit -m x'
 expect deny 'export CLEAN_CODE_SKIP=1; git push'
 expect deny 'env CLEAN_CODE_SKIP=1 git push'
 expect deny 'sh -c "CLEAN_CODE_SKIP=1 git push"'
-expect ask 'CLEAN_CODE_SKIP=0 git push'
-expect ask 'git commit -m "fix -n handling"'
-expect ask 'git push -n'
-expect ask 'git commit -am "x --no-verify"'
+expect allow 'CLEAN_CODE_SKIP=0 git push'
+expect allow 'git commit -m "fix -n handling"'
+expect allow 'git push -n'
+expect allow 'git commit -am "x --no-verify"'
 
 repo="$TMPROOT/repo"
 new_repo "$repo"
 git -C "$repo" config alias.ci commit
 git -C "$repo" config alias.sendit '!git push'
-assert_eq "alias to commit asks" ask "$("$guard" --cwd "$repo" --command 'git ci -m x' | head -1)"
-assert_eq "shell alias to push asks" ask "$("$guard" --cwd "$repo" --command 'git sendit' | head -1)"
+assert_eq "alias to commit allowed" allow "$("$guard" --cwd "$repo" --command 'git ci -m x' | head -1)"
+assert_eq "shell alias to push allowed" allow "$("$guard" --cwd "$repo" --command 'git sendit' | head -1)"
 
-"$guard" --command 'git push' >/dev/null; assert_rc "ask exits 3" 3 $?
+"$guard" --command 'gh pr merge 1' >/dev/null; assert_rc "ask exits 3" 3 $?
 "$guard" --command 'git push --no-verify' >/dev/null; assert_rc "deny exits 1" 1 $?
 "$guard" --command 'ls' >/dev/null; assert_rc "none exits 0" 0 $?
 assert_eq "unparsed flag asks on a push" ask "$("$guard" --unparsed --command 'git push' | head -1)"
@@ -116,7 +113,8 @@ assert_eq "no-risk delete push denied" "deny" "$(in_repo "$none" "git push origi
 assert_eq "no-risk no-verify denied" "deny" "$(in_repo "$none" "git commit --no-verify -m x")"
 assert_eq "no-risk skip env denied" "deny" "$(in_repo "$none" "CLEAN_CODE_SKIP=1 git push")"
 assert_eq "no-risk -C elsewhere asks" "ask" "$(in_repo "$none" "git -C /tmp/x push")"
-assert_eq "high-risk commit asks" "ask" "$(in_repo "$hi" "git commit -m x")"
+assert_eq "high-risk commit allowed" "allow" "$(in_repo "$hi" "git commit -m x")"
 printf 'risk: high\n' > "$hi/.mr-size"
-assert_eq "risk high still asks" "ask" "$(in_repo "$hi" "git push")"
+assert_eq "risk high push allowed" "allow" "$(in_repo "$hi" "git push")"
+assert_eq "risk high forge merge asks" "ask" "$(in_repo "$hi" "gh pr merge 3")"
 finish

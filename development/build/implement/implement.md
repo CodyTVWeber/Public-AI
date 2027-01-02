@@ -103,19 +103,13 @@ Pyramid rows are observables, not internals ([pyramid](../verify-change/referenc
    - Behavior change: load `tdd` when that skill is installed. Seams come from the plan. Start from the request `## Testing Strategy` (ATDD rows and the unit loop). Unit leaves stay general until a seam exists: no file or function the request did not name. Skill absent → tests cover the public boundary the plan names, failing test first. Numbered sidecar: tests for every id before product code ([strict-requirements](../../../shared/strict-requirements.md)). Shape, coverage, and cost: [tests](../../../shared/tests.md). A unit test does not boot the application.
 3. Run project checks until green, e.g. `npm run lint && npm run test` (or equivalent). Never disable tests, lint, or formatters — no exception. Speed comes from running only relevant checks, never by turning checks off.
    - Before adding scope to a slice, run `check-mr-size.sh`; add only what fits under the hard limit, else move it to the next slice or report it. Never build, measure, then reset ([small-mrs](../../../shared/small-mrs.md#how-to-keep-it-small))
-4. **Commits: approval + format**
-   - `AGENTS.md` / `docs/rules/git-workflow.md` require approval → **propose message + diff, wait for explicit yes** before `git commit`. Skip only if user/PIR session pre-authorized implementer git writes for this run.
-   - Format when `docs/rules/git-workflow.md` exists: `<branch-name>: 1. <change> 2. …` (numbered). Otherwise complete-sentence messages.
-   - Commit **often**: one per significant green step. **Only** implement-related files (plus plan file if consolidating onto this branch).
-5. **Push: less often, often never mid-PIR.**
-   - Batch checkpoints locally. Don't push after every commit.
-   - Push only when user/orchestrator asks, or at clear end milestone if pre-authorized.
+4. **Commits and push** — [commit-and-ship](../../../shared/commit-and-ship.md). Commit often (one per significant green step); push right after each commit; no per-commit or per-push approval. **Only** implement-related files (plus plan file if consolidating onto this branch). Format when `docs/rules/git-workflow.md` exists: `<branch-name>: 1. <change> 2. …` (numbered). Otherwise complete-sentence messages.
+5. **Integrate and tip checks** (still push every commit once green).
    - Before pushing a fix round: `development/shared/forge/scripts/integrate-plan.sh origin/<base>` (strategy order: `--strategy`, `PIR_INTEGRATE`, `.ai/integrate`, user `public-ai/integrate`, default merge). Merge strategy: run its `command`; rebase: ask first. Stacked branch: merge the parent into the child. Stack: `integrate-plan.sh` reads it from the forge via `stack-discover.sh` (pass `--stack b1,b2,...` only to override); plans only the bottom N (default 3); the rest come back as `deferred`, left alone (deep stacks burn tokens; the parent merges up when the lower MRs land)
    - Stack fix round: gather every finding first, fix bottom-up, merge each parent into its child once after all fixes land on the parent. A late fix to a lower branch re-merges every child and re-conflicts shared files
    - Merge-up conflict in generated output (API clients, schemas, lockfiles; `@generated` or `@ts-nocheck` header, or the repo's generator output dir): never hand-merge or pick a side as final. Take either side, rerun the repo's generator, then its sync check (CI usually names it, e.g. `verify-api-sync`); commit only when that passes. Do this on every branch the merge passes through, bottom-up
-   - Pre-push checks at each tip = the commands of the CI jobs that gate the MR (read the pipeline config; lint and format included), never a hand-picked list. Do a clean build (no stale output after a branch switch) before any codegen or sync check, or it compares against stale output. Include the app's production build or typecheck: unit tests never link the whole app, so renamed or duplicate exports pass lint and tests and fail CI. A generator that suffixes names (`name1`) signals duplicate ids in the source; fix the ids there, never accept the suffix
+   - Tip checks = CI gate commands when CI exists; when no CI, the same change-aware selection at pre-push ([commit-and-ship](../../../shared/commit-and-ship.md)). Never a hand-picked list. Do a clean build (no stale output after a branch switch) before any codegen or sync check, or it compares against stale output. Include the app's production build or typecheck: unit tests never link the whole app, so renamed or duplicate exports pass lint and tests and fail CI. A generator that suffixes names (`name1`) signals duplicate ids in the source; fix the ids there, never accept the suffix
    - Push still running after ~2 min (loaded machine): `git ls-remote origin <branch>` equals `git rev-parse HEAD` → pushed; report done, never re-push or wait on the client. Else keep waiting
-   - Local commits serve recovery. "Implemented" needs no remote update until push requested.
 6. **Prove it for reviewer.** If this PIR run's phases include `verify`, skip capture and skip writing the plan-folder recipe; atdd/script implementers and the verify phase own that. Otherwise follow [`verify-change`](../verify-change/verify-change.md).
    - No runtime behavior (docs, comments, rename, formatting): **no behavior change** line; no screenshots or scripts.
    - Screen look → before/after images. Behavior (click, type, motion, sequence) → short video. Backend → curl or http block (+ HTTP file when the call sends a body or headers), response, trace or log. Database → read-only query + result. Edge function → plan-folder script prints HTTP status, body fragment, and `pass` or `fail`. Runtime change → [platter](../verify-change/references/platter.md) (Where, Diagram, Proof, Try it as a clone-and-run block for `try-it.sh`; images and/or video for UI).
@@ -182,7 +176,7 @@ One background agent per repo: plans its slice, loads this skill to spawn. Orche
 | Situation | Do |
 |---|---|
 | Disjoint paths, same repo, base committed | One clone per slice (below) |
-| Disjoint paths, uncommitted base | Commit the base first (local commit, push later); never fork an uncommitted tree |
+| Disjoint paths, uncommitted base | Commit the base first ([commit-and-ship](../../../shared/commit-and-ship.md)); never fork an uncommitted tree |
 | Different repos | One worker per repo |
 | Paths overlap or slice B needs A's output | One worker, or sequence A → B |
 | Shared tree (emergency) | Only one worker stages/commits; others edit owned paths only |
@@ -226,7 +220,7 @@ Re-run `development/shared/forge/scripts/pr-find.sh "$(git branch --show-current
 
 - `reuse` → push there. Refresh body via `development/build/verify-change/scripts/post-description.sh` (never bare `glab mr update --description` / `gh pr edit --body`); title via `gh pr edit --title` / `glab mr update --title`. Refresh when plan-only became code.
 - `conflict` (exit 1) → wrong head for same topic. Implement on that head. Do NOT create.
-- `create` → if `AGENTS.md` / git-workflow require approval, propose title/body and wait. Then `gh pr create --base <default>` / `glab mr create`.
+- `create` → `gh pr create --base <default>` / `glab mr create` ([commit-and-ship](../../../shared/commit-and-ship.md); merge approval is later).
 
 Rules:
 - One PR per head branch, per task/topic/plan file. Prefer **one PR** with plan doc + implementation.
@@ -238,7 +232,7 @@ Rules:
 - [ ] Bug: writeup Evidence read; product edits only after that
 - [ ] Lint/tests green (feature). Top-of-pyramid tests may stay red on the atdd slice until feature merges
 - [ ] Slices used: all merged, `slice-clean.sh` ran, `clones_left: 0` (stated in report)
-- [ ] Pushed (after approval when required)
+- [ ] Pushed ([commit-and-ship](../../../shared/commit-and-ship.md))
 - [ ] **Exactly one** open PR for this work; URL reported
 - [ ] PR/MR description has Build, Proof, Try it from `verify-change` for the kinds this change needs (or a **no behavior change** line when it has none)
 - [ ] **Tracker comment** if from a task: one **Implement rN** milestone after the round (PR link + human action if any). Format: [`tracker-comments.md`](../../shared/references/tracker-comments.md). Comments only, never otherwise edit the task
@@ -266,7 +260,7 @@ As **worker** (prompt has `role=`):
 - Creating `fix/<topic>` when open `plan/<topic>` PR exists for same work
 - `gh pr create` when a PR already exists for this branch or same Asana topic
 - Plan-only PR **and** separate implement PR both left open for same work
-- Silent commit/push/PR when project rules require approval and no session pre-auth
+- Skipping push after a green commit, or waiting for per-commit approval ([commit-and-ship](../../../shared/commit-and-ship.md))
 - Disabling tests, lint, or formatters to get green
 - Weakening, skipping, or deleting a requirement test to get green
 - Worktrees outside parallel slices, inside repo dir, or left behind after phase; slices with overlapping owned paths; slice agents that push or merge

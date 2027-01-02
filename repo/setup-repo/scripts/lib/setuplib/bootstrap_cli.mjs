@@ -78,7 +78,7 @@ function planNotes(ctx) {
   }
   if (ctx.local) notes.push(LOCAL_NOTE, LOCAL_PROMPT_NOTE);
   if (ctx.on("approval-gate")) {
-    notes.push("approval-gate is for human-gated repos: every commit and push waits for approval; unattended factories leave it off");
+    notes.push("approval-gate installs merge-gate guidance (commit/push per commit-and-ship); unattended factories leave it off when merge policy is yolo");
   }
   if (!ctx.on("agents-doc") && ENFORCED.some((name) => ctx.on(name))) notes.push(AGENTS_DOC_NOTE);
   return notes;

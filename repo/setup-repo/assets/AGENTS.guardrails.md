@@ -36,8 +36,9 @@ Write to `.ai/rules/` on every touched line. The checks above fail the edit, com
 - Approval guard reads the command line only. Script, Makefile target, or package script running `git commit` or `git push` inside (`./push.sh`, `make push`, `npm run release`) is not analysed → passes unless the command line names the action
 - Runtime-built text (base64, string concatenation, downloaded script) passes the same way. So do plain `rebase` and `pull`
 - Gated as commit: `merge`, `cherry-pick`, `revert`, `am`, `rebase -x`, `commit-tree`, `update-ref`, `submodule foreach`. `send-pack` gated as push
-- `gh pr merge|create`, `glab mr merge|create`, `gh|glab api` writes: ask
-- Ask when the text names a commit or push and it is: piped into a shell, inline code in `python`, `perl`, `ruby`, `node`, `awk`, an unknown git subcommand (possible alias), or a runtime-built command word
+- Commit, push, and `gh pr create` / `glab mr create`: allow ([commit-and-ship](../../shared/commit-and-ship.md))
+- `gh pr merge`, `glab mr merge`, `gh|glab api` writes: ask outside low-risk repos
+- Ask when an opaque spelling names a commit or push: piped into a shell, inline code in `python`, `perl`, `ruby`, `node`, `awk`, an unknown git subcommand, or a runtime-built command word
 - Any `core.hooksPath` write (`git -c`, `git config`, `GIT_CONFIG_*`, `--config-env`) and `--no-verify` on a gated command: denied
 
 ### Skills

@@ -279,7 +279,9 @@ assert_contains "privacy script reads the local patterns file" "$(cat "$m/script
 assert_eq "privacy patterns manual step is listed" "manual" "$(step_action "$(plan "$m" --with privacy)" privacy:patterns)"
 assert_contains "patterns step names the strict switch" "$(plan "$m" --with privacy | jq -r '.steps[] | select(.id == "privacy:patterns") | .reason')" "PRIVACY_REQUIRE_PATTERNS=1"
 decision="$(jq -nc --arg c 'git push' '{tool_name:"Bash",tool_input:{command:$c}}' | (cd "$m" && repo/guard/adapters/claude/git-approval-guard.sh) | jq -r '.hookSpecificOutput.permissionDecision')"
-assert_eq "installed approval gate asks on push" "ask" "$decision"
+assert_eq "installed approval gate allows push" "allow" "$decision"
+merge_decision="$(jq -nc --arg c 'gh pr merge 1' '{tool_name:"Bash",tool_input:{command:$c}}' | (cd "$m" && repo/guard/adapters/claude/git-approval-guard.sh) | jq -r '.hookSpecificOutput.permissionDecision')"
+assert_eq "installed approval gate asks on forge merge" "ask" "$merge_decision"
 }
 par gate g_gate
 
