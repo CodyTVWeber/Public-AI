@@ -36,6 +36,8 @@ Path: `.ai/stack-paths.json` (repo root of the consumer).
 
 Replace or extend arrays to match the consumer tree. Do not put product names into Public-AI pack files; keep them in this consumer config (or in adapters).
 
+Named CI suites (coverage paths per suite) live beside this file in `.ai/suites.json`. Fail-safe selection reuses `protectedPathGlobs`, `supportPathGlobs`, and `ciFiles`, plus lockfile and dependency-manifest globs (migrations stay suite-mapped, not fail-safe): [tests](tests.md#change-aware-selection), `shared/select-suites.mjs`.
+
 ## Loader
 
 `shared/stack-paths.mjs` (`loadStackPaths(root)`).

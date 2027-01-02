@@ -41,3 +41,6 @@ suite	full	repo/activate-git.mjs
 suite	full	repo/activate-ai.map
 suite	full	repo/test-lib.sh
 suite	full	development/shared/tests/check.sh
+suite	full	shared/select-suites.mjs
+suite	full	shared/select-suites_lib.mjs
+suite	full	shared/select-suites.sh
