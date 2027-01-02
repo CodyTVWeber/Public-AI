@@ -65,7 +65,11 @@ ASK_TAIL="Merge is the approval gate (merge-policy risk tier). Show the PR URL a
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 scan=""
-for candidate in "$here/../clean-code/git-scan.sh" "$here/../../repo/setup-repo/assets/scripts/git-scan.sh"; do
+for candidate in \
+  "$here/../clean-code/git-scan.sh" \
+  "$here/../../scripts/clean-code/git-scan.sh" \
+  "$here/../../repo/setup-repo/assets/scripts/git-scan.sh"
+do
   [ -x "$candidate" ] && { scan="$candidate"; break; }
 done
 
@@ -74,7 +78,7 @@ scan_flags=(--cwd "$cwd")
 tags=""
 if [ -z "$scan" ] || ! tags="$("$scan" "${scan_flags[@]}" "$command_text" 2>/dev/null)"; then
   case "$command_text" in
-    *git*commit*|*git*push*|*git*merge*)
+    *git*commit*|*git*push*|*git*merge*|*gh*pr*merge*|*glab*mr*merge*)
       emit ask "Approval gate: could not parse this git command; treated as opaque. $ASK_TAIL"
       exit 3 ;;
     *) exit 0 ;;
