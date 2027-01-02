@@ -1,10 +1,8 @@
 const KIND_COLOR = "raw color";
-const KIND_STYLE = "inline style";
 const TOKEN_MAX = 40;
 const HEX = /#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})\b/g;
 const RGB = /\brgba?\s*\(/gi;
 const HSL = /\bhsla?\s*\(/gi;
-const INLINE = /\bstyle\s*=/g;
 const COMMENT_BLOCK = /\/\*[\s\S]*?\*\//g;
 const COMMENT_LINE = /(^|[^:])\/\/[^\n]*/g;
 const HTML_COMMENT = /<!--[\s\S]*?-->/g;
@@ -15,7 +13,6 @@ export function scanFile(rel, text) {
     ...matchesOf({ text: cleaned, pattern: HEX, kind: KIND_COLOR, rel }),
     ...matchesOf({ text: cleaned, pattern: RGB, kind: KIND_COLOR, rel }),
     ...matchesOf({ text: cleaned, pattern: HSL, kind: KIND_COLOR, rel }),
-    ...matchesOf({ text: cleaned, pattern: INLINE, kind: KIND_STYLE, rel }),
   ];
 }
 

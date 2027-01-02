@@ -15,7 +15,8 @@ How the screen looks and moves. The path is [ui-interaction](../ui-interaction/u
 - Match two or three pieces on nearby screens
 - A UI block in two places becomes a shared primitive. Similar-looking markup is not necessarily shared logic; UI blocks extract at 2, other code at 3 ([business-capability-structure](../../../shared/business-capability-structure.md)). Pass the record. Use slots for chrome
 - When extracting a shared block, carry every helper and constant it references
-- Theme is data. A color, radius, or duration that belongs to the theme is not a literal on the page
+- Theme is data. A color, radius, or duration that belongs to the theme is not a literal on the page. Values stay tokens ([check-design-tokens](../../../shared/check-design-tokens.sh))
+- Prefer utility classes for short readable styling; plain CSS is fine; inline styles are allowed where needed. Tokens still required for the values
 - A flourish lives on the component. Add a shared motion utility only when several components use that motion
 
 ## Hierarchy

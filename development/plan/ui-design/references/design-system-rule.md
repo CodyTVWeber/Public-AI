@@ -16,7 +16,7 @@ Shared names, one source:
 | Radius | Scale steps |
 | Breakpoints | Width names the layout reads |
 
-No raw color, type size, spacing, or radius on a page. Token only. Lint: `shared/check-design-tokens.sh`.
+No raw color, type size, spacing, or radius on a page. Token only. Utility classes preferred for short styling; plain CSS fine; inline styles allowed where needed. Values stay tokens. Lint: `shared/check-design-tokens.sh` (raw hex/rgb/hsl).
 
 ## Blocks
 

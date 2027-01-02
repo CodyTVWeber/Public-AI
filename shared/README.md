@@ -4,7 +4,7 @@ Canonical, repo-independent rules. Copy into any project's `.ai/rules/`, or boot
 
 | Rule | One line | Enforced by |
 | --- | --- | --- |
-| [ban-comments.md](ban-comments.md) | No comments; rename or extract. Machine-read lines only. | `code-quality-check.sh` (agent hooks, pre-commit), `check-clean-code.sh`, `shared/lint-clean-code.sh` |
+| [ban-comments.md](ban-comments.md) | No comments; self-documenting code only; rewrite if a comment would explain it. Machine-read lines only. | `code-quality-check.sh` (agent hooks, pre-commit), `check-clean-code.sh`, `shared/lint-clean-code.sh` |
 | [ban-worktrees.md](ban-worktrees.md) | Never create, use, or merge git worktrees; merges drop changes. | agent judgment; `setup-repo` copies into `.ai/rules/` |
 | [docs-current-or-dated.md](docs-current-or-dated.md) | Docs are current or historical; standing scripts in `scripts/`, one-offs in dated folders. | `shared/lint-docs.sh` |
 | [doc-format.md](doc-format.md) | AI-only plans may be Markdown; human-facing docs keep the repo's existing format. | agent judgment |
@@ -34,7 +34,7 @@ Canonical, repo-independent rules. Copy into any project's `.ai/rules/`, or boot
 | [file-naming.md](file-naming.md) | File name = `<skill>_<specifics>.<ext>`; shared files take the owning domain's name; fixed-name exemptions. | review |
 | [db-outcome-tests.md](db-outcome-tests.md) | Database tests query after every migration; not one migration file quote. | `shared/check-db-outcome.sh` (git `pre-commit`, CI) |
 | [test-names.md](test-names.md) | Group tests by the thing under test; short case names that never repeat the group. | review (`review-tests`) |
-| [tests.md](tests.md) | Suite shape, branch coverage, boundary values, speed, and change-aware suite selection. | review (`review-tests`); plan case words in `check-pyramid.sh`; `shared/select-suites.mjs` |
+| [tests.md](tests.md) | Suite shape, branch coverage (optional percentage gate as repo config), realistic human/network paths, boundary values, speed, and change-aware suite selection. | review (`review-tests`); plan case words in `check-pyramid.sh`; `shared/select-suites.mjs` |
 | [bug-repro.md](bug-repro.md) | Bug writeup, Evidence location, read-before-fix, re-run at verify. | `development/plan/align/scripts/check-bug-writeup.sh`; align, write-plan, implement, verify-change |
 | [delegate-work.md](delegate-work.md) | Plan, then hand off via `implement` (spawns) or `write-plan` / `plan`. Lead does not implement inline. Low-urgency bot-to-bot notices queue until wake. | review |
 | [change-pipeline.md](change-pipeline.md) | A change runs align through deploy ([Flow](../development/chains/README.md#flow)). Repo `profile` on `.ai/verify.json` sets the default chain; shorter only when named. Small eligible work: [fast-track](fast-track.md). Stage depth: [tier-depth](tier-depth.md). | agent judgment; `verify-change_resolve.sh`; `tier-depth.sh` |
@@ -53,10 +53,10 @@ Canonical, repo-independent rules. Copy into any project's `.ai/rules/`, or boot
 | [bias-to-action.md](bias-to-action.md) | Low-risk or `yolo` repo: ship without confirmation; search context before any ask; ask only on a real blocker; filter answered asks. | agent judgment; `bias-to-action_filter-asks.mjs` |
 | [data-sufficiency.md](data-sufficiency.md) | Id `data-sufficiency` v1: valid and sufficient data → act; verification scales with risk (low: as-is; high: one pass, never a loop). | agent judgment |
 | [layered-judgment.md](layered-judgment.md) | Id `layered-judgment` v3: any checking/processing — skeleton → connector → cheaper model → expensive/human; experiment every layer on a sample before rely (incl. deterministic and weaker models; false calls); keep only when helpful; then codify. | agent judgment |
-| [secure-by-default.md](secure-by-default.md) | Resources default private / secure settings on; public or anonymous access needs a documented opt-in (named caller, why default auth/privacy cannot apply, compensating control). Includes Edge Functions service-to-service opaque `sb_secret_…` (`verify_jwt = false` + handler secret check) and user-JWT default. | `shared/check-default-deny.sh`; agent judgment; `review-security` |
-| [graceful-change.md](graceful-change.md) | High-risk work splits into reversible expand, migrate, and contract steps; hosted DB apply points at hosted-database-changes. | `classify-tier.sh`; write-plan; review-data; fast-track eligibility |
-| [hosted-database-changes.md](hosted-database-changes.md) | Hosted DB changes (migrations, seeds, backfills, functions, jobs, env settings): pipeline only; immutable history; credentials; gates; repair; drift. | `repo/ai-risk/scripts/check-migration-repair.sh`; release-pipeline; shipping; merge-policy |
-| [over-logging.md](over-logging.md) | Default to over-logging with context; never under-log; redact secrets/PII; insert-only sinks; dedupe/rate-limit; feeds monitor, intake, and post-deploy verify. | agent judgment; `setup-repo` copies into `.ai/rules/` |
+| [secure-by-default.md](secure-by-default.md) | Resources default private / secure settings on; open only what is needed; short-lived signed access fine; replace protection with no unprotected window; public or anonymous access needs a documented opt-in. Includes Edge Functions service-to-service opaque secrets (`verify_jwt = false` + handler secret check) and user-JWT default. | `shared/check-default-deny.sh`; agent judgment; `review-security` |
+| [graceful-change.md](graceful-change.md) | High-risk work splits into reversible expand, migrate, and contract steps; protection swaps link secure-by-default; hosted DB apply points at hosted-database-changes. | `classify-tier.sh`; write-plan; review-data; fast-track eligibility |
+| [hosted-database-changes.md](hosted-database-changes.md) | Hosted DB changes (migrations, seeds, backfills, functions, jobs, env settings): pipeline only; immutable history; credentials; gates; repair; drift; structural seed only. | `repo/ai-risk/scripts/check-migration-repair.sh`; release-pipeline; shipping; merge-policy |
+| [over-logging.md](over-logging.md) | Default to over-logging with context; never under-log; redact secrets/PII; insert-only sinks; auth on logging endpoints; rate-limit, dedupe, size caps; feeds monitor, intake, and post-deploy verify. | agent judgment; `setup-repo` copies into `.ai/rules/` |
 | [recoverable-change.md](recoverable-change.md) | Medium and high changes, after tests pass: isolated local bubble, evidence, backup of each deployed environment, then read-only monitor. | `repo/ai-risk/scripts/check-backup-evidence.sh`; `verify-change`; `monitor` |
 | [memory-hygiene.md](memory-hygiene.md) | Cleanup kinds: memory files, AI files (bots and other AI files), short-lived rules. Occasion-end rule cleanup; periodic removal of anything irrelevant. | agent judgment |
 | [chase-root-cause.md](chase-root-cause.md) | Follow an issue to the root cause; fix what this agent can; exact human steps for the rest. | agent judgment |
@@ -84,7 +84,7 @@ Canonical, repo-independent rules. Copy into any project's `.ai/rules/`, or boot
 | [check-release-age.sh](check-release-age.sh) | Lockfile package publish age vs a minimum day count. Sync ships `shared/`. Consumers: `npx public-ai-sync check-release-age` or `release-pipeline release-age` |
 | [check-npm-audit.sh](check-npm-audit.sh) | `npm audit` severity floor. Sync ships `shared/`. Consumers: `npx public-ai-sync check-npm-audit` or `release-pipeline npm-audit` |
 | [check-run-modes.sh](check-run-modes.sh) | App repos ship `run/` engine, presets, actions, and a human-first README boot section ([run-modes](run-modes.md)). Libraries and CLIs exempt |
-| [check-design-tokens.sh](check-design-tokens.sh) | App repos: raw hex/rgb/hsl and ad-hoc inline styles only inside design-system paths ([ui](../development/shared/ui/ui.md), [ui-design](../development/plan/ui-design/ui-design.md)). Libraries and CLIs exempt |
+| [check-design-tokens.sh](check-design-tokens.sh) | App repos: raw hex/rgb/hsl only inside design-system paths; inline styles allowed when values use tokens ([ui](../development/shared/ui/ui.md), [ui-craft](../development/shared/ui-craft/ui-craft.md)). Libraries and CLIs exempt |
 
 ### Import cycles
 

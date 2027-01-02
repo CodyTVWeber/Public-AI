@@ -2,6 +2,10 @@
 
 One pipeline for every human or AI change to a hosted database: migrations, seeds, backfills, server functions, scheduled jobs, environment settings. CI/CD is the only applier. No manual apply by a human or an agent. Tooling: [release-pipeline](release-pipeline/README.md).
 
+## Seeds
+
+Migration seed rows are normally none. Seed only structural data that drives app behavior (example: a fixed set of roles every install has). Never seed business data (specific locations, customers, products); apps stay generic. Structural seed INSERT into a table created in the same change stays Low; business seed does not ([risk-tiers](../repo/ai-risk/rules/risk-tiers.md)).
+
 ## Flow
 
 1. **PR.** Add a migration file. CI fails if a committed migration is edited, renamed, or deleted unless an approved repair. CI builds full history on a fresh database, applies the added migration to a disposable TEST preview with synthetic data, runs database and access tests. Skipped or failed check blocks merge.
