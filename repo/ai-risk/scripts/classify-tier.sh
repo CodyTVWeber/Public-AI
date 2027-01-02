@@ -8,7 +8,8 @@ Usage: classify-tier.sh [base-ref] [-h|--help]
        classify-tier.sh [--declare text] --files <path>...
 Protected path, then diff shape, else path fallback (rules/risk-tiers.md). Highest wins.
 Prints JSON {tier, reasons, policy, approver}. Unmatched = medium. Exit 0/2/3.
-Contract declare: --declare, AI_RISK_DECLARE, or commit bodies on the branch.
+Declare trailers (--declare, AI_RISK_DECLARE, or commit bodies): Graceful-Step contract;
+Repair-Approved-By + Backup for migration history repair.
 EOF
 }
 

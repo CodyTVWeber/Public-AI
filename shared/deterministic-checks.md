@@ -11,6 +11,7 @@ Split: [muscles-and-skeleton.md](muscles-and-skeleton.md). A script's result is 
 | DB outcome in tests | `check-db-outcome.sh` |
 | Default-deny SQL tables | `check-default-deny.sh` |
 | Backup evidence before medium or high deploy | `repo/ai-risk/scripts/check-backup-evidence.sh` |
+| Migration history repair needs owner approval + backup trailers | `repo/ai-risk/scripts/check-migration-repair.sh` |
 | Relative markdown links | `check-links.sh` |
 | Import cycles (code-file graph) | `check-import-cycles.sh` |
 | Complexity hotspots (lines, branches, tests, folders) | `check-complexity.sh` |

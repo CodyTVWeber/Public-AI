@@ -10,6 +10,7 @@ import {
   hasContractDeclare,
   remainingRefs,
 } from "./ai-risk_contract-shape.mjs";
+import { repairShape } from "./ai-risk_repair-shape.mjs";
 
 export async function classifyFiles(opts) {
   const stack = await loadStack(opts.root);
@@ -60,9 +61,15 @@ function classifyOne(ctx) {
 }
 
 function shapeOf(ctx) {
+  const repair = repairShape(ctx);
+  if (repair) return repair;
   if (isMigration(ctx.path, ctx.stack.migrationDirs) || isSql(ctx.path)) {
     return migrationShape(ctx);
   }
+  return nonSqlShape(ctx);
+}
+
+function nonSqlShape(ctx) {
   if (isAddedSource(ctx) && !hasImporters(ctx)) {
     return { tier: "low", why: "new file with no callers" };
   }
