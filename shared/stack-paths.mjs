@@ -109,6 +109,13 @@ export const DEFAULT_STACK_PATHS = {
     "**/alembic/**",
     "**/prisma/**",
   ],
+  designSystemPathGlobs: [
+    "**/design-system/**",
+    "**/design-system*.{css,scss,sass,less,ts,tsx,js,jsx}",
+    "**/tokens/**",
+    "**/theme/**",
+    "**/.ai/ui/**",
+  ],
   fastTrackMaxLines: DEFAULT_FAST_TRACK_MAX_LINES,
 };
 
@@ -130,6 +137,7 @@ export function mergeStackPaths(defaults, raw) {
     protectedPathGlobs: listOr(defaults.protectedPathGlobs, raw.protectedPathGlobs),
     fastTrackAllowGlobs: listOr(defaults.fastTrackAllowGlobs, raw.fastTrackAllowGlobs),
     fastTrackDenyGlobs: listOr(defaults.fastTrackDenyGlobs, raw.fastTrackDenyGlobs),
+    designSystemPathGlobs: listOr(defaults.designSystemPathGlobs, raw.designSystemPathGlobs),
     fastTrackMaxLines: numberOr(defaults.fastTrackMaxLines, raw.fastTrackMaxLines),
   };
 }

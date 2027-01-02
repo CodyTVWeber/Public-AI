@@ -16,7 +16,8 @@ Path: `.ai/stack-paths.json` (repo root of the consumer).
   "protectedPathGlobs": [".github/*", ".githooks/*", "AGENTS.md"],
   "fastTrackAllowGlobs": ["**/docs/**", "**/locales/**", "**/config/**/*.json"],
   "fastTrackDenyGlobs": ["**/package-lock.json", "**/migrations/**"],
-  "fastTrackMaxLines": 40
+  "fastTrackMaxLines": 40,
+  "designSystemPathGlobs": ["**/design-system/**", "**/tokens/**", "**/theme/**", "**/.ai/ui/**"]
 }
 ```
 
@@ -31,6 +32,7 @@ Path: `.ai/stack-paths.json` (repo root of the consumer).
 | `fastTrackAllowGlobs` | `fast-track.sh` allowlist | docs, locales/i18n/copy, config values, markdown |
 | `fastTrackDenyGlobs` | `fast-track.sh` deny extras beyond protected | manifests, lockfiles, migrations |
 | `fastTrackMaxLines` | `fast-track.sh` diff line cap | `40` |
+| `designSystemPathGlobs` | `shared/check-design-tokens` allow paths for raw tokens ([design-system](design-system.md)) | `**/design-system/**`, design-system files, `**/tokens/**`, `**/theme/**`, `**/.ai/ui/**` |
 
 Replace or extend arrays to match the consumer tree. Do not put product names into Public-AI pack files; keep them in this consumer config (or in adapters).
 
