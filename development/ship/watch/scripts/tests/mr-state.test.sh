@@ -67,13 +67,13 @@ jcheck "green with human thread" .next '"reply_threads"'
 jq 'map(select(.id != "d1"))' "$stubs/discussions.json" >"$stubs/d.tmp"
 mv "$stubs/d.tmp" "$stubs/discussions.json"
 run "$ms" 7
-jcheck "green no human threads" .next '"done"'
+jcheck "green no human threads" .next '"ready"'
 jcheck "human_unresolved empty" .threads.human_unresolved '[]'
 head -c 1200000 /dev/zero | tr '\0' 'x' >"$tmp/big.txt"
 jq --rawfile d "$tmp/big.txt" '.description = $d' "$stubs/mr.json" >"$stubs/v.tmp"
 mv "$stubs/v.tmp" "$stubs/mr.json"
 run "$ms" 7
-jcheck "gitlab huge description" '[.number, .next]' '[7,"done"]'
+jcheck "gitlab huge description" '[.number, .next]' '[7,"ready"]'
 
 setmr '{"id":55,"status":"success"}' 3
 run "$ms" 7

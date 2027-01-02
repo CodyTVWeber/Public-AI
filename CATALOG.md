@@ -123,7 +123,7 @@ Min tier is advisory: copied from each `SKILL.md` `min-tier` (`-` when absent); 
 | `verify-database` | support | - | PR proof for a database change, via the shared success predicate |
 | `verify-ui` | support | - | PR proof for a UI change plus a UI issue pass on rendered screens, via the shared success predicate |
 | `vw` | aliases | - | Verify, then watch the PR |
-| `watch` | core | - | Watch a PR before merge until the pipeline is green |
+| `watch` | core | - | Watch a PR until merged or closed; event-driven |
 | `watch-mr-pipeline` | aliases | - | Alias for watch in scheduled mode |
 | `weekend-list` | other | - | A printable weekend checklist |
 | `work-telemetry` | other | - | Capture and roll up dual-cost work actuals from JSONL events |

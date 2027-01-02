@@ -10,5 +10,5 @@ Watch the pull request, then deploy. Boundary: [Flow](../chains/README.md#flow).
 | [monitor-database](monitor-database/SKILL.md) | Post-deploy database signals as read-only checks, via the shared success predicate |
 | [monitor-ui](monitor-ui/SKILL.md) | Post-deploy UI signals from logs and a live look at PROD screens, via the shared success predicate |
 | [update-dependencies](update-dependencies/SKILL.md) | Bump outdated packages on a cadence; one `deps/` PR |
-| [watch](watch/SKILL.md) | Watch a PR before merge until the pipeline is green (scheduled babysit: [Scheduled mode](watch/watch.md#scheduled-mode)) |
+| [watch](watch/SKILL.md) | Watch a PR until merged or closed; event-driven; held stays mergeable (scheduled babysit: [Scheduled mode](watch/watch.md#scheduled-mode)) |
 | [watch-mr-pipeline](watch-mr-pipeline/SKILL.md) | Alias for watch in scheduled mode |

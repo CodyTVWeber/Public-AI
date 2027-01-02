@@ -11,7 +11,7 @@ Agent-neutral core, run after a shell command finished. The git command has alre
                    conflict-resolved files), subject over POST_GIT_SUBJECT_MAX chars (default 72),
                    MR size over the soft or hard budget
   git push         reminder to keep exactly one PR/MR for the branch (pr-find.sh when installed)
-                   and to run the watch skill until the pipeline is green
+                   and to run the watch skill until the PR/MR is merged or closed
   git merge, pull  conflicts left in the tree, or the analyzer on conflict-resolved files
   anything else    no output
 --cwd DIR     directory the command ran in (default: current directory)
@@ -135,9 +135,9 @@ after_push() {
   branch="$(git branch --show-current 2>/dev/null)"
   finder="$(find_pr_find)"
   if [ -n "$finder" ]; then
-    add_note "Pushed ${branch:-HEAD}. Ensure exactly one PR/MR exists for it: run '$finder ${branch:-<branch>}' (read-only; reuse the open one, open one only when none exists), then run the watch skill until the pipeline is green."
+    add_note "Pushed ${branch:-HEAD}. Ensure exactly one PR/MR exists for it: run '$finder ${branch:-<branch>}' (read-only; reuse the open one, open one only when none exists), then run the watch skill until merged or closed."
   else
-    add_note "Pushed ${branch:-HEAD}. Ensure exactly one PR/MR exists for it (reuse the open one, open one only when none exists), then run the watch skill until the pipeline is green."
+    add_note "Pushed ${branch:-HEAD}. Ensure exactly one PR/MR exists for it (reuse the open one, open one only when none exists), then run the watch skill until merged or closed."
   fi
 }
 

@@ -183,7 +183,17 @@ function runCheckSpecs(ctx) {
   }));
 }
 
+function watchScaffoldSteps(ctx) {
+  if (!ctx.on("skills")) return [];
+  return copySteps(ctx, [{
+    id: "watch-scaffold",
+    path: ".ai/watch.md",
+    src: path.join(ctx.assets, "watch", "repo-watch.md"),
+    reason: "repo-level event-driven watch scaffold; rules live in the watch skill",
+  }]);
+}
+
 export function addonFileSteps(ctx) {
-  return [...uiListsSteps(ctx), ...runModesSteps(ctx), ...privacySteps(ctx), ...approvalGateSteps(ctx),
-    ...researchRefSteps(ctx), ...aiRiskSteps(ctx), ...prTemplateSteps(ctx)];
+  return [...uiListsSteps(ctx), ...runModesSteps(ctx), ...watchScaffoldSteps(ctx), ...privacySteps(ctx),
+    ...approvalGateSteps(ctx), ...researchRefSteps(ctx), ...aiRiskSteps(ctx), ...prTemplateSteps(ctx)];
 }

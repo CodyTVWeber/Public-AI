@@ -58,11 +58,17 @@ function stackBlock(ctx) {
   return lines.map((line) => "- " + line).join("\n") || FALLBACK_NOTE;
 }
 
+function watchLine(ctx) {
+  if (!ctx.on("skills")) return "";
+  return " Repo watch: `.ai/watch.md` (event-driven `ci-failed` + `pr-opened`; per-PR watch until merge/close; "
+    + "usage-aware backoff). Skill: `watch`.";
+}
+
 function pipelineBlock(ctx) {
   const file = ciFilePath(ctx);
-  if (!ctx.on("ci") || !file) return NO_PIPELINE;
+  if (!ctx.on("ci") || !file) return NO_PIPELINE + watchLine(ctx);
   return "`" + file + "` runs the same `scripts/clean-code/*` checks on every merge request. CI is the control a PR cannot "
-    + "silently delete: keep these jobs required.";
+    + "silently delete: keep these jobs required." + watchLine(ctx);
 }
 
 function flagsLine(ctx) {
