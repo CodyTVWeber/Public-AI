@@ -51,13 +51,21 @@ test("library repo is exempt", () => {
   assert.equal(out.status, 0, out.stdout + out.stderr);
 });
 
-test("inline style outside design-system paths fails", () => {
+test("inline style with tokens passes", () => {
   const dir = makeApp();
-  put(join(dir, "src", "Page.tsx"), "export const Page = () => <div style={{ marginTop: 8 }}>Hi</div>;\n");
+  put(join(dir, "src", "Page.tsx"), "export const Page = () => <div style={{ marginTop: 'var(--space-2)', color: 'var(--fg)' }}>Hi</div>;\n");
+  stage(dir);
+  const out = runCheck(dir);
+  assert.equal(out.status, 0, out.stdout + out.stderr);
+});
+
+test("inline style with raw color fails", () => {
+  const dir = makeApp();
+  put(join(dir, "src", "Page.tsx"), "export const Page = () => <div style={{ color: '#ff00aa' }}>Hi</div>;\n");
   stage(dir);
   const out = runCheck(dir);
   assert.equal(out.status, 1, out.stdout + out.stderr);
-  assert.match(out.stdout + out.stderr, /inline style/i);
+  assert.match(out.stdout + out.stderr, /#ff00aa|raw color/i);
 });
 
 test("configured design-system path allows colors", () => {

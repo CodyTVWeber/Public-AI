@@ -17,7 +17,8 @@ Log with context (action, inputs shape, user/session id as an opaque id, version
 
 - No secrets, tokens, or PII in logs; redact at the source
 - Log sinks are insert-only for clients (no read, update, or delete)
-- Dedupe and rate-limit per fingerprint so loud logging cannot flood or cost-spike
+- Logging endpoints stay behind auth
+- Guard the sink against a runaway or rogue AI or client: rate-limit and dedupe per fingerprint, size caps on payloads and volume. Low risk when those caps hold; without them, loud logging floods and cost-spikes
 
 ## Feeds
 

@@ -67,9 +67,10 @@ function parseArgs(argv) {
 function printHelp(toErr = false) {
   const text = `Usage: check-design-tokens.sh [--root DIR]
 
-App repos: flag raw hex/rgb/hsl colors and ad-hoc inline styles outside
-configured design-system paths (development/shared/ui/ui.md). Libraries and
-pure CLIs are exempt. Exit: 0 clean, 1 findings, 2 usage
+App repos: flag raw hex/rgb/hsl colors outside configured design-system
+paths (development/shared/ui/ui.md). Inline styles are allowed when values
+use tokens. Libraries and pure CLIs are exempt. Exit: 0 clean, 1 findings,
+2 usage
 `;
   (toErr ? console.error : console.log)(text);
 }

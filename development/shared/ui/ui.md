@@ -43,7 +43,7 @@ Two systems ([ui-lists](references/ui-lists.md); owner [ui-design](../../plan/ui
 
 | Layer | Rule |
 |---|---|
-| Lint | `shared/check-design-tokens.sh` flags raw hex/rgb/hsl and ad-hoc inline styles outside configured design-system paths. App repos only ([run-modes](../../../shared/run-modes.md) app detection / [stack-paths](../../../shared/stack-paths.md) `designSystemPathGlobs`; optional `.ai/design-system.json` `paths` / `exempt`). Libraries exempt |
+| Lint | `shared/check-design-tokens.sh` flags raw hex/rgb/hsl outside configured design-system paths. Inline styles are allowed when values use tokens ([ui-craft](../ui-craft/ui-craft.md)). App repos only ([run-modes](../../../shared/run-modes.md) app detection / [stack-paths](../../../shared/stack-paths.md) `designSystemPathGlobs`; optional `.ai/design-system.json` `paths` / `exempt`). Libraries exempt |
 | Gallery | One page shows every block in every state |
 | Review | [review-ui](../../review/review-ui/review-ui.md) checklist keyed to principles 1–7 |
 | Journey | `run/journeys` (boots `dev-mock`): visible labels and roles only; screenshots and video; bad input. Scale by [tier-depth](../../../shared/tier-depth.md); [verify-ui](../../build/verify-ui/verify-ui.md) owns the gate |

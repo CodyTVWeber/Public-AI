@@ -4,7 +4,7 @@ paths:
 ---
 # Ban comments
 
-Code ships with no comments. A name, a type, or an extracted function says it instead. Self-documentation is absolute; what a comment would have said goes in a name, in `AGENTS.md`, or in a repo doc, never in the code. Err toward another name, constant, function, or test. Code that reads beats a comment and beats a doc.
+Code ships with no comments. Self-documenting code only. A name, a type, or an extracted function says it instead. If code needs a comment to explain what it does, rewrite it. What a comment would have said goes in a name, in `AGENTS.md`, or in a repo doc, never in the code. Err toward another name, constant, function, or test. Code that reads beats a comment and beats a doc.
 
 **Scope:** every language, every line added or touched, tests included, in hand-written and AI-written code. Out: untouched lines and files a tool generates (OpenAPI/Orval output, codegen dirs); their comments come from the source, so fix the source. The checker skips generated paths and files whose first lines say `@generated`, `DO NOT EDIT`, `Code generated`, or `auto-generated`.
 

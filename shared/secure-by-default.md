@@ -30,9 +30,15 @@ Missing any of the three → keep the secure default. Applies to resources and p
 
 Open only the absolute minimum needed to make it work. Each opening carries the three-part opt-in above.
 
+Temporary short-lived access (signed or expiring URLs, short-lived credentials) is fine when the audience and expiry match the need. Prefer it over a lasting public or anonymous grant.
+
 Ship each opening as its own small reversible step with a named rollback ([graceful-change](graceful-change.md)).
 
 Risk: [risk-tiers](../repo/ai-risk/rules/risk-tiers.md) (`scripts/classify-tier.sh`). A PR takes the highest tier it touches. Protected paths (CI, hooks, agent rules, auth and access control, secret storage) stay high. Diff-shape high is destructive or tightening: drop, rename, NOT NULL, stricter constraint, data rewrite. Unknown shape falls back to the path tier. Raise the tier when the diff warrants it.
+
+## Replacing protection
+
+When replacing an access policy or other protection: create the new protection first, migrate callers, then drop the old. Never a window with no protection. Same expand → migrate → contract shape as [graceful-change](graceful-change.md). A brief deliberate opening is an explicit exception only, and still needs the three-part opt-in above.
 
 ## Policy surfaces
 
@@ -62,10 +68,6 @@ Platform schedule/docs commonly state (paraphrase; stacks differ):
 Compensating control (opt-in item 3): the function handler itself MUST validate the secret / service-role key (or equivalent auth, such as `auth: 'secret'`) before doing any work.
 
 Functions called only by signed-in users MUST keep the platform JWT gate on (`verify_jwt = true` or equivalent).
-
-## Open
-
-Just-in-time or short-lived credentials are an open idea. This file does not decide them.
 
 ## Enforcement
 
