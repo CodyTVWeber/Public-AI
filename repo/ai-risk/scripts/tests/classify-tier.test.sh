@@ -166,4 +166,35 @@ out="$(cd "$orphan" && "$classify" main)"
 assert_eq "new file with no importers is low" low "$(field "$out" .tier)"
 assert_contains "no importers reason" "$(why_of "$out" src/fresh.ts)" "no callers"
 
+contract="$TMPROOT/contract"
+new_repo "$contract"
+git -C "$contract" checkout -q -b main
+mkdir -p "$contract/src"
+printf 'seed\n' > "$contract/README.md"
+printf 'export const n = 1;\n' > "$contract/src/app.ts"
+printf 'export const gone = 1;\n' > "$contract/src/gone.ts"
+git -C "$contract" add -- .
+git -C "$contract" commit -q -m base
+git -C "$contract" checkout -q -b feature
+git -C "$contract" rm -q src/gone.ts
+git -C "$contract" commit -q -m "$(printf 'drop\n\nGraceful-Step: contract (#100)\n')"
+out="$(cd "$contract" && "$classify" main)"
+assert_eq "declared code contract is low" low "$(field "$out" .tier)"
+assert_contains "contract reason" "$(why_of "$out" src/gone.ts)" "contract"
+
+no_trailer="$TMPROOT/no-trailer"
+new_repo "$no_trailer"
+git -C "$no_trailer" checkout -q -b main
+mkdir -p "$no_trailer/src"
+printf 'seed\n' > "$no_trailer/README.md"
+printf 'export const n = 1;\n' > "$no_trailer/src/app.ts"
+printf 'export const gone = 1;\n' > "$no_trailer/src/gone.ts"
+git -C "$no_trailer" add -- .
+git -C "$no_trailer" commit -q -m base
+git -C "$no_trailer" checkout -q -b feature
+git -C "$no_trailer" rm -q src/gone.ts
+git -C "$no_trailer" commit -q -m drop
+out="$(cd "$no_trailer" && "$classify" main)"
+assert_eq "deletion without contract trailer stays path tier" medium "$(field "$out" .tier)"
+
 finish

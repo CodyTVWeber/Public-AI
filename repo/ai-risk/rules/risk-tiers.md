@@ -13,9 +13,9 @@ A PR takes the **highest** tier it touches.
 
 | Tier | Shape |
 | --- | --- |
-| Low | Additive or inert. Additive SQL with ROW LEVEL SECURITY on every created table and locked-down grants. Nullable column or constant default. Function or endpoint with no callers. Code behind an off flag. Flag flip with instant revert. Removal of a path nothing uses |
+| Low | Additive or inert. Additive SQL with ROW LEVEL SECURITY on every created table and locked-down grants. Nullable column or constant default. Function or endpoint with no callers. Code behind an off flag. Flag flip with instant revert. Declared code contract removal that is deletion-only with no remaining references ([graceful-change](../../../shared/graceful-change.md#contract)) |
 | Medium | Changes behavior existing callers rely on and cannot be split |
-| High | Destructive or tightening: drop, rename, NOT NULL, stricter constraint, data rewrite |
+| High | Destructive or tightening: drop, rename, NOT NULL, stricter constraint, data rewrite. Data contract drops stay here; they are not auto-low |
 
 A migration-only change is Low when every statement is on the additive allow list and every guardrail holds. Unknown SQL is not Low. Parse is conservative.
 
@@ -25,7 +25,7 @@ Guardrails: every created table enables ROW LEVEL SECURITY in the same change. N
 
 Path fallback still marks a migration path High until the shape classifier rates the SQL. A consumer risk-tiers file that marks every migration path High stays High until that file records an opt-in and lets classifier shape decide.
 
-Path fallback still marks tests, docs, copy, and non-production config values low; application code medium; manifests, data-store scripts, scheduled jobs, and production config high. Fast-track allowlists reuse that low band ([fast-track](../../../shared/fast-track.md)). Pipeline stage depth (`fast` when fast-track eligible, else this tier): [tier-depth](../../../shared/tier-depth.md).
+Path fallback still marks tests, docs, copy, and non-production config values low; application code medium; manifests, data-store scripts, scheduled jobs, and production config high. Fast-track allowlists reuse that low band ([fast-track](../../../shared/fast-track.md)); contract eligibility is only linked, not restated. Pipeline stage depth (`fast` when fast-track eligible, else this tier): [tier-depth](../../../shared/tier-depth.md).
 
 Medium and high concerns: data loss, other irreversible actions, and costly reversible actions (placeholder overwrite of user-entered data; an email that cannot be recalled). Split high work with the graceful approach in [graceful-change](../../../shared/graceful-change.md). After tests and deterministic checks pass, medium and high follow [recoverable-change](../../../shared/recoverable-change.md).
 

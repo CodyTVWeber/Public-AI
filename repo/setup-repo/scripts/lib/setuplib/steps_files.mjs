@@ -93,6 +93,7 @@ function aiRiskSteps(ctx) {
     "merge-policy.sh",
     "fast-track.sh",
     "ai-risk_classify-shape.mjs",
+    "ai-risk_contract-shape.mjs",
     "ai-risk_shape-diff.mjs",
     "ai-risk_additive-sql.mjs",
     "ai-risk_sql-scan.mjs",

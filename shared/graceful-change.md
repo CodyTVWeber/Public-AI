@@ -10,9 +10,20 @@ Expand → migrate → contract (a parallel change) is the graceful approach: ma
 | --- | --- | --- |
 | Expand | Additive, optional, inert, or flagged. Existing callers keep working | Remove the unused addition |
 | Migrate | Dual read and write, backfill, then a flag flip with an instant flip-back | Flip the flag back |
-| Contract | Required on the replacement, then remove the replaced path last | Restore the replaced path from git |
+| Contract | Required on the replacement, then remove the replaced path last. Code contract can be low when declared and proven unused | Restore the replaced path from git |
 
 Each step names its rollback before it lands. Each step logs its fallback and rollback triggers ([over-logging](over-logging.md)).
+
+## Contract
+
+A **code contract** removes a path proven unused while the app keeps working. Rate it low when every condition holds; any miss keeps the existing tier ([risk-tiers](../repo/ai-risk/rules/risk-tiers.md)):
+
+1. Diff only deletes code, files, routes, flags, or config (no additions beyond removing references or imports)
+2. A reference scan finds no remaining references to the removed symbols or paths (classifier reuses the shape-diff importer scan)
+3. The PR declares the step with a `Graceful-Step: contract` trailer or body line that names the earlier expand or migrate PR or flag
+4. The path is not protected
+
+A **data contract** (drop column, table, or bucket) is not auto-low. It keeps the backup plus restore-evidence rule from this file and [recoverable-change](recoverable-change.md), and its current tier. Fast-track and tier-depth do not restate these rules; they link here and to risk-tiers.
 
 ## Example
 
@@ -33,7 +44,7 @@ async function loadThing(id) {
 
 ## Data
 
-Same shape under the hood: add a column or table, dual write, backfill, flip reads, drop the replaced store last. A data step takes a backup and records restore evidence before the store changes ([recoverable-change](recoverable-change.md)).
+Same shape under the hood: add a column or table, dual write, backfill, flip reads, drop the replaced store last. A data step takes a backup and records restore evidence before the store changes ([recoverable-change](recoverable-change.md)). A data contract drop stays on that path and is not auto-low.
 
 ## Split
 
