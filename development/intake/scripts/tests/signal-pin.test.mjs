@@ -35,7 +35,13 @@ function bugForm() {
 describe('intake boundary', () => {
   test('scripts keep only signal admission CLIs', () => {
     const names = readdirSync(scripts).filter((name) => name.endsWith('.mjs')).sort();
-    assert.deepEqual(names, ['check-signal.mjs', 'intake-pull.mjs', 'intake-push.mjs']);
+    assert.deepEqual(names, [
+      'check-signal.mjs',
+      'intake-pull.mjs',
+      'intake-push.mjs',
+      'intake-run.mjs',
+      'intake-webhook.mjs',
+    ]);
   });
 
   test('write-issue and route-issue are gone', () => {
