@@ -105,22 +105,59 @@ low_risk_repo() {
 targets_elsewhere() { [[ "$command_text" =~ (-C[[:space:]]|--git-dir|--work-tree|(^|[^a-z])cd[[:space:]]) ]]; }
 opaque() { has_any ask-unknown-git ask-dynamic ask-interpreter unparsed; }
 
-default_branch_push() {
-  has_any push push-like || return 1
-  local flat after names="main|master" head
-  flat="$(printf '%s' "$command_text" | tr '\n;&|' '    ')"
-  after="${flat#*push}"
-  [[ "$after" =~ (^|[[:space:]])--all([[:space:]]|$) ]] && return 0
-  [[ "$after" =~ (^|[[:space:]])--mirror([[:space:]]|=|$) ]] && return 0
+default_branch_names() {
+  local names="main|master" head
   head="$(git -C "$cwd" symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>/dev/null || true)"
   head="${head#origin/}"
   case "$head" in main|master) ;; *) head="" ;; esac
   [ -n "$head" ] && names="$names|$head"
+  printf '%s' "$names"
+}
+
+push_after() {
+  local flat
+  flat="$(printf '%s' "$command_text" | tr '\n;&|' '    ')"
+  printf '%s' "${flat#*push}"
+}
+
+push_uses_current_branch() {
+  local after="$1" tok skip=0
+  local -a keep=()
+  for tok in $after; do
+    if [ "$skip" -eq 1 ]; then skip=0; continue; fi
+    case "$tok" in
+      --) break ;;
+      -o|--push-option|--repo|--receive-pack|--exec|--signed) skip=1; continue ;;
+      --*=*|-* ) continue ;;
+      *) keep+=("$tok") ;;
+    esac
+  done
+  [ ${#keep[@]} -le 1 ] && return 0
+  [ ${#keep[@]} -eq 2 ] && [ "${keep[1]}" = HEAD ]
+}
+
+current_is_default_branch() {
+  local names="$1" cur
+  cur="$(git -C "$cwd" branch --show-current 2>/dev/null || true)"
+  [ -z "$cur" ] && return 0
+  [[ "$cur" =~ ^(${names})$ ]]
+}
+
+default_branch_push() {
+  has_any push push-like || return 1
+  local after names
+  after="$(push_after)"
+  names="$(default_branch_names)"
+  [[ "$after" =~ (^|[[:space:]])--all([[:space:]]|$) ]] && return 0
+  [[ "$after" =~ (^|[[:space:]])--mirror([[:space:]]|=|$) ]] && return 0
   [[ "$after" =~ (^|[[:space:]])origin[[:space:]]+(${names})([[:space:]]|$) ]] && return 0
   [[ "$after" =~ HEAD:(refs/heads/)?(${names})([[:space:]]|$) ]] && return 0
   [[ "$after" =~ (^|[^[:alnum:]_/-])\+?refs/heads/(${names})([[:space:]]|$) ]] && return 0
   [[ "$after" =~ (^|[^[:alnum:]_/-]):(${names})([[:space:]]|$) ]] && return 0
   [[ "$after" =~ ^[[:space:]]+(${names})([[:space:]]|$) ]] && return 0
+  if push_uses_current_branch "$after"; then
+    current_is_default_branch "$names" && return 0
+  fi
   return 1
 }
 

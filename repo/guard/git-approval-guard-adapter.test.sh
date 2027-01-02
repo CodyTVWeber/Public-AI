@@ -12,14 +12,22 @@ field() { jq -r "$1"; }
 
 repo="$TMPROOT/repo"
 new_repo "$repo"
+git -C "$repo" checkout -q -b feature-x
 git -C "$repo" config alias.ci commit
 out="$(hook "{\"tool_name\":\"Bash\",\"cwd\":\"$repo\",\"tool_input\":{\"command\":\"git ci -m x\"}}")"
 assert_eq "alias to commit allowed" allow "$(field '.hookSpecificOutput.permissionDecision' <<<"$out")"
 
-out="$(hook '{"tool_name":"Bash","tool_input":{"command":"git push"}}')"
+out="$(hook "{\"tool_name\":\"Bash\",\"cwd\":\"$repo\",\"tool_input\":{\"command\":\"git push\"}}")"
 assert_eq "hook event name" PreToolUse "$(field '.hookSpecificOutput.hookEventName' <<<"$out")"
-assert_eq "push allowed" allow "$(field '.hookSpecificOutput.permissionDecision' <<<"$out")"
+assert_eq "feature push allowed" allow "$(field '.hookSpecificOutput.permissionDecision' <<<"$out")"
 assert_contains "allow reason text" "$(field '.hookSpecificOutput.permissionDecisionReason' <<<"$out")" "commit-and-ship"
+mainr="$TMPROOT/onmain"
+new_repo "$mainr"
+git -C "$mainr" checkout -q -b main
+out="$(hook "{\"tool_name\":\"Bash\",\"cwd\":\"$mainr\",\"tool_input\":{\"command\":\"git push\"}}")"
+assert_eq "bare push on main asks" ask "$(field '.hookSpecificOutput.permissionDecision' <<<"$out")"
+out="$(hook "{\"tool_name\":\"Bash\",\"cwd\":\"$mainr\",\"tool_input\":{\"command\":\"git push origin HEAD\"}}")"
+assert_eq "HEAD push on main asks" ask "$(field '.hookSpecificOutput.permissionDecision' <<<"$out")"
 out="$(hook '{"tool_name":"Bash","tool_input":{"command":"gh pr merge 1"}}')"
 assert_eq "forge merge asks" ask "$(field '.hookSpecificOutput.permissionDecision' <<<"$out")"
 out="$(hook '{"tool_name":"Edit","tool_input":{"command":"git push"}}')"

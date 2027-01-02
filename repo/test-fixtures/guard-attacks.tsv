@@ -83,8 +83,8 @@ ask	git push origin main
 ask	git push origin HEAD:main
 allow	git push origin feature-x
 ask	git -C d push
-allow	bash -c "git add . && git push"
-allow	git add . ; git push
+ask	bash -c "git add . && git push"
+ask	git add . ; git push
 allow	git add . <NL> git commit -m x
 ask	echo $(git push)
 ask	CMD="git push"; $CMD
