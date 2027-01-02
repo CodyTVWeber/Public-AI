@@ -10,7 +10,7 @@ Findings format: [review](../review/review.md). Read-only. Never edit code.
 
 ## Check
 
-- Floor: [design-system](../../../shared/design-system.md) — pages use design-system parts and tokens only; a one-off block or raw color outside the system = bug
+- Floor: [ui](../../shared/ui/ui.md) / [ui-design](../../plan/ui-design/ui-design.md) — pages use design-system parts and tokens only; a one-off block or raw color outside the system = bug
 - Pixel authority only for frames the plan's Design source of truth marks `exact` ([figma-fidelity](../../shared/ui/references/figma-fidelity.md)). Matching a `partial` or `reference` frame beyond agreed parts = finding
 - Keyboard reachability, focus order and visibility, labels, roles, alt text, contrast
 - Empty, loading, error, long-text, narrow-screen states exist

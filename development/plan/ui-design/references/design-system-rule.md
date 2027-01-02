@@ -1,6 +1,40 @@
 # Design-system rule (template)
 
-Pack floor: [design-system](../../../../shared/design-system.md). A repo with a design system gets one path-scoped agent rule that routes UI work to the system's docs and components. Copy to `.ai/rules/design-system.md` (or the agent's rules dir), fill `<placeholders>`. Source list: [ui-lists](../../../shared/ui/references/ui-lists.md) `design-systems.json`.
+A repo with a design system gets one path-scoped agent rule that routes UI work to the system's docs and components. Copy to `.ai/rules/design-system.md` (or the agent's rules dir), fill `<placeholders>`. Source list: [ui-lists](../../../shared/ui/references/ui-lists.md) `design-systems.json`. Owner skill: [ui-design](../ui-design.md). Shared compose bar: [ui](../../../shared/ui/ui.md).
+
+Branding (`.ai/ui/branding.json`) is look and feel. This rule and `design-systems.json` are the blocks and tokens that achieve it.
+
+## Tokens
+
+Shared names, one source:
+
+| Kind | Holds |
+|---|---|
+| Color | Semantic pairs with AA contrast (text on surface, accent on surface) |
+| Type | Family, size, weight, line height |
+| Spacing | Scale steps |
+| Radius | Scale steps |
+| Breakpoints | Width names the layout reads |
+
+No raw color, type size, spacing, or radius on a page. Token only. Lint: `shared/check-design-tokens.sh`.
+
+## Blocks
+
+Shared components the app owns:
+
+- Layout, header, nav
+- Card
+- Buttons
+- Form field (label, help, inline error, required mark)
+- Searchable picker
+- Checkbox and radio with adjacent label
+- Table
+- Alert
+- Empty and loading states
+- Badge
+- Modal
+
+Pages use these blocks and tokens only. A missing block goes into the design system first, then the page uses it. One gallery page shows every block in every state. Page templates sit on these blocks when the app keeps a pattern catalog.
 
 ## Shape
 

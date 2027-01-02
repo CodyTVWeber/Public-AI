@@ -94,7 +94,7 @@ Pyramid rows are observables, not internals ([pyramid](../verify-change/referenc
 1. Follow plan **Slices** in order, each slice's **Concrete steps** in order. Stay inside **Out of scope**.
    - Bug: read the writeup and every Evidence ref first ([bug-repro](../../../shared/bug-repro.md)). Do not patch first.
    - UI work and the plan has no **Design** section → run [ui-design](../../plan/ui-design/ui-design.md) `quick` first; write its output into the plan and commit it before code.
-   - UI compose from [design-system](../../../shared/design-system.md) blocks and tokens only; a missing block goes into the design system first, then the page uses it.
+   - UI compose from design-system blocks and tokens only ([ui](../../shared/ui/ui.md)); a missing block goes into the design system first, then the page uses it.
    - UI frame = pixel authority only if plan's Design source of truth marks it `exact`.
    - `partial` → follow agreed parts, ask on rest. `reference` → inspiration only ([figma-fidelity](../../shared/ui/references/figma-fidelity.md)).
    - A screen loads [ui](../../shared/ui/ui.md): [ui-interaction](../../shared/ui-interaction/ui-interaction.md), then [ui-craft](../../shared/ui-craft/ui-craft.md) and the [cheat sheet](../../shared/ui/references/interface-cheatsheet.md), on top of that fidelity.

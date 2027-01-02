@@ -1,11 +1,11 @@
 # UI lists
 
-Each repo declares two ordered precedence lists in `.ai/ui/`. Branding sets the look; the design system implements it. The first entry wins a conflict; lower entries only fill gaps.
+Each repo declares two ordered precedence lists in `.ai/ui/`. Two systems: branding is look and feel; the design system is the blocks and tokens that achieve it ([design-system-rule](../../../plan/ui-design/references/design-system-rule.md)). The first entry wins a conflict; lower entries only fill gaps.
 
 | File | Answers | Typical order |
 |---|---|---|
-| `branding.json` | Look: color, type, voice, imagery, motion feel | product or repo brand → company brand → generic default |
-| `design-systems.json` | Build: components, tokens format, package and docs | repo components → company design-system package → framework design system → plain HTML/CSS with tokens |
+| `branding.json` | Look and feel: color, type, voice, imagery, motion feel | product or repo brand → company brand → generic default |
+| `design-systems.json` | Blocks that achieve the brand: components, tokens format, package and docs | repo components → company design-system package → framework design system → plain HTML/CSS with tokens |
 
 Start with default behavior: each entry names a system (source, docs) and the AI finds components and tokens in that system's docs. Add `components`, a `tokens` map, or `notes` only when the default pick turns out wrong.
 

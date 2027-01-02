@@ -23,7 +23,7 @@ Rules that apply to every change and load on demand. The always-on core lives in
 - Bug tasks: reproduce, record the writeup and Evidence, read that before a fix, re-run at verify: [bug-repro](bug-repro.md)
 - Local multi-service build or run from clones: [local-stack](local-stack.md)
 - App boot presets, mocks, human-first README: [run-modes](run-modes.md) (`shared/check-run-modes.sh`)
-- UI from a design system (tokens, shared blocks, gallery, journey proof): [design-system](design-system.md) (`shared/check-design-tokens.sh`)
+- UI branding + design-system blocks (gallery, journey proof): [ui-design](../development/plan/ui-design/ui-design.md), [ui](../development/shared/ui/ui.md) (`shared/check-design-tokens.sh`)
 - Scripts are Bash or JavaScript: [scripting-languages](scripting-languages.md)
 - File name `<skill>_<specifics>.<ext>` (full skill name): [file-naming](file-naming.md)
 - Valid and sufficient data → act; verification scales with risk (id `data-sufficiency` v1): [data-sufficiency](data-sufficiency.md)

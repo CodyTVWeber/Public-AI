@@ -14,7 +14,8 @@ ui	skill	development/shared/ui-craft/SKILL.md
 ui	skill	development/shared/ui-interaction/SKILL.md
 ui	skill	development/plan/ui-design/SKILL.md
 ui	skill	development/build/verify-ui/SKILL.md
-ui	rule	shared/design-system.md
+ui	rule	development/plan/ui-design/ui-design.md
+ui	rule	development/shared/ui/ui.md
 ui	check	shared/check-design-tokens.sh
 db	rule	shared/db-outcome-tests.md
 db	check	shared/check-db-outcome.sh
