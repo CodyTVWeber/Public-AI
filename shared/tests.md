@@ -58,6 +58,20 @@ Script: vendor-neutral; no AI CLI inside it. AI loop lives in skill instructions
 - Slow suite or case: [speed-up](../engineering/speed-up/references/tests.md)
 - Hooks (git and agent) are on the clock too: a tiny staged change must clear the budgets in `repo/install-hooks.test.sh`
 
+## Change-aware selection
+
+Never disable a check. Run only the suites whose declared paths the diff touches. Faster by relevance, not by turning suites off.
+
+| Rule | Behavior |
+|---|---|
+| Suite map | Each suite declares the path globs it covers (consumer `.ai/suites.json`) |
+| Diff select | A changed path that matches a suite turns that suite on. A suite that covers a touched path always runs |
+| Fail-safe → full | Unmapped path, shared config (`.ai/**`, agent entry), lockfile or dependency manifest, CI file, or protected path → every suite |
+| Default / release | Main and release builds run every suite (`select-suites --full`) |
+| Pack local | This pack's paired-test activation stays `repo/activate-ai.mjs` + `repo/run-all.sh --changed`. Named consumer suites use `shared/select-suites.mjs` |
+
+Related: ceremony depth stays [fast-track](fast-track.md) / [tier-depth](tier-depth.md) (never skips deterministic checks). Path layouts: [stack-paths](stack-paths.md). Selector: `shared/select-suites.mjs` (fail-safe globs from `loadStackPaths`).
+
 ## Failing tests
 
 - Any failing test found during work is fixed in the same session, in its own commit, whether or not this change caused it. Never ask whether to; never skip, delete, or weaken it. Report it

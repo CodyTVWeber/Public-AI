@@ -34,7 +34,7 @@ Canonical, repo-independent rules. Copy into any project's `.ai/rules/`, or boot
 | [file-naming.md](file-naming.md) | File name = `<skill>_<specifics>.<ext>`; shared files take the owning domain's name; fixed-name exemptions. | review |
 | [db-outcome-tests.md](db-outcome-tests.md) | Database tests query after every migration; not one migration file quote. | `shared/check-db-outcome.sh` (git `pre-commit`, CI) |
 | [test-names.md](test-names.md) | Group tests by the thing under test; short case names that never repeat the group. | review (`review-tests`) |
-| [tests.md](tests.md) | Suite shape, branch coverage, boundary values, and speed. | review (`review-tests`); plan case words in `check-pyramid.sh` |
+| [tests.md](tests.md) | Suite shape, branch coverage, boundary values, speed, and change-aware suite selection. | review (`review-tests`); plan case words in `check-pyramid.sh`; `shared/select-suites.mjs` |
 | [bug-repro.md](bug-repro.md) | Bug writeup, Evidence location, read-before-fix, re-run at verify. | `development/plan/align/scripts/check-bug-writeup.sh`; align, write-plan, implement, verify-change |
 | [delegate-work.md](delegate-work.md) | Plan, then hand off via `implement` (spawns) or `write-plan` / `plan`. Lead does not implement inline. Low-urgency bot-to-bot notices queue until wake. | review |
 | [change-pipeline.md](change-pipeline.md) | A change runs align through deploy ([Flow](../development/chains/README.md#flow)). Repo `profile` on `.ai/verify.json` sets the default chain; shorter only when named. Small eligible work: [fast-track](fast-track.md). Stage depth: [tier-depth](tier-depth.md). | agent judgment; `verify-change_resolve.sh`; `tier-depth.sh` |
