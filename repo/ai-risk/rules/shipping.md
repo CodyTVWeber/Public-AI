@@ -6,12 +6,12 @@ How an agent ships. Tier: `risk-tiers.md`. Who merges: `merge-policy.md`. When t
 
 1. Branch from default branch; open PR into default branch
 2. Validate schema and data changes on a local database before pushing
-3. Search open PRs first. Task already has one → commit there
+3. Search open PRs first. Task already has one → commit there. A duplicate PR for the same task → move commits onto the original and close the duplicate
 4. Push feature branch; open PR with `verify-change` body; stop unless active policy lets you merge
 
 Migration or server code change: prove on an isolated non-production preview before merge. Agent doesn't create previews or connect projects not already connected.
 
-Test and prod use separate database projects and separate credentials. One application per project. Migrations apply from committed files only; dashboard, API, or manual remote applies break the single-writer rule.
+Test and prod use separate database projects and separate credentials. One application per project. Migrations apply from committed files only; dashboard, API, or manual remote applies break the single-writer rule. Whoever may apply: dry-run preview → confirm → apply; skip the preview only for CI or scripted runs.
 
 Preview pipeline: local database proof plus a read-only drift check → vendor creates the preview from test → pipeline verifies migration versions and deployed functions → exercise the changed behavior on the preview (write down what you saw) → backup → merge → read-only drift comparison on test and prod. The pipeline step verifies versions and deploy; the exercise step is the behavior proof. Only a successful isolated preview counts. Skipped, cancelled, or failed preview leaves the change unverified. Falling back to shared test is not proof.
 

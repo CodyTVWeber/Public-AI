@@ -46,6 +46,8 @@ async function loadThing(id) {
 
 Same shape under the hood: add a column or table, dual write, backfill, flip reads, drop the replaced store last. A data step takes a backup and records restore evidence before the store changes ([recoverable-change](recoverable-change.md)). A data contract drop stays on that path and is not auto-low.
 
+After a column add, remove, or rename, readers tolerate both shapes until cached and offline clients refresh. Environment-specific config (schedules, secrets) is set per environment, not in migrations.
+
 ## Split
 
 Plan medium and high work as these steps when a split exists ([small-mrs](small-mrs.md)). Contract is required ([delete-replaced](delete-replaced.md)).

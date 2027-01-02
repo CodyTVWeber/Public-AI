@@ -12,9 +12,9 @@ Project rules may extend this; this is the floor.
 1. No added comments ([ban-comments.md](ban-comments.md)); moved code carries fewer than before
 2. File ≤ ~200 lines (hard stop ~400); one responsibility; extract before growing. Hotspot scan: [check-complexity.sh](check-complexity.sh) (default file-lines threshold 300 sits between warn and hard)
 3. Function body ≤ the `CC_FUNC_SIZE` warn cap (default `b`: ~20 lines of logic)
-4. Params: 0-1 ideal, 2 ok, 3 painful, 4+ → options object or split. Component props are params: past 4, group related ones or split
+4. Params: 0-1 ideal, 2 ok, 3 painful, 4+ → options object or split. Same bar for values a function or hook returns; do not nest an object to game the count. Component props are params: past 4, redesign per Parameters
 5. Nesting ≤ 2-3; early return / guard clause over pyramids. No nested ternaries: a named function with early returns
-6. Public/entry points on top, private helpers below; callers above callees. Definitions sit below their usages: a companion object, constants, and test helper functions go at the bottom of the class or file. A helper or extension with one caller is private and sits beside that caller, never in a separate public file
+6. Public/entry points on top, private helpers below; callers above callees. Definitions sit below their usages: a companion object, constants, and test helper functions go at the bottom of the class or file. A helper or extension with one caller is private and sits beside that caller, never in a separate public file. Component body: hooks → handlers → effects → early returns → JSX
 7. Non-trivial try/catch and log-and-throw branches live in named functions
 8. Magic numbers → named constants (numbers, not UI copy: item 16)
    - Constants are `UPPER_SNAKE_CASE`: `MAX_RETRIES`, not `maxRetries`
@@ -24,9 +24,9 @@ Project rules may extend this; this is the floor.
 9. No parameter mutation: compute and return; caller assigns. If mutation is the point, name says so
 10. Enum over boolean when outcome has a name
 11. One definition per business rule; never duplicate a predicate or allow-list
-12. Names match their own docs; if they disagree, rename
+12. Names match their own docs; if they disagree, rename. Follow the framework naming convention (components and types PascalCase, hooks `use…`)
 13. Docs are current or historical, never a diff narrative ([docs-current-or-dated.md](docs-current-or-dated.md)). Code states what it can; a doc is for the rest
-14. Functional chain of 2+ transforming calls (`map`, `filter`, `flatMap`, `associate`, `distinct`, `sorted`, `groupBy`, `any`, ...) inside a larger function, or any chain that needs a comment to read → private function named for what it computes (`unionOfPostalCodes(ids)`, `parseCsvList(raw)`). A name replaces the comment ([ban-comments.md](ban-comments.md))
+14. Functional chain of 2+ transforming calls (`map`, `filter`, `flatMap`, `associate`, `distinct`, `sorted`, `groupBy`, `any`, ...) inside a larger function, or any chain that needs a comment to read → private function named for what it computes (`unionOfPostalCodes(ids)`, `parseCsvList(raw)`). A name replaces the comment ([ban-comments.md](ban-comments.md)). Same rule for any self-contained block a reader can name (multi-step logic, deep conditional, JSX unit such as a list row): named function or component; same file is fine
 15. Names tell what the thing talks to. Repository = persistence only. A port or adapter that calls an external service is a Gateway or Client, never a Repository. `fetch*` = external call; `find*` and `get*` = local or database lookup, never an external call
 16. UI copy (labels, headings, messages) is not a constant: write it inline in the component that renders it. No `copy`, `strings`, or `constants` file gathering text. Shared only when 3+ components use the same string, lifted per [business-capability-structure](business-capability-structure.md) DRY
 17. One reason, one place ([easy-to-change.md](easy-to-change.md)). Two modules for the same reason is a miss
@@ -39,6 +39,7 @@ Project rules may extend this; this is the floor.
 - Canonical: [ban-comments.md](ban-comments.md). Added or touched code ships with no comments
 - Pre-commit check blocks added comment. Rename or extract instead
 - Empty catch stays forbidden: call named helper, e.g. `ignoreOptionalFailure(err)`
+- Optional and probe paths return `undefined` or merge only defined fields; no loosely typed boolean "failed" flags
 
 ## Never-nester
 
@@ -57,6 +58,11 @@ Non-trivial `try`/`catch`, or log-then-throw / log-then-fall-back, lives in a na
 - Default: do not edit arguments. `const next = withTotals(order)`, not `order.total = …`
 - Mutation OK for setters and builders; function name must read "writes into this argument"
 - Never pass down data a shared query or store hook already provides; the consumer reads it
+- Props or returns past the bar: leaf reads shared hook or context → pass the record → children/slots → compound component with tiny local context → boolean pair → union → split. Options object stays for plain functions
+- No render-callback props where slots work. No re-export shims or convenience barrels; callers import the defining module
+- Prefer configured path aliases over deep relative chains across top-level folders; same-feature imports stay relative
+- Splitting a large module: prefer an internal collaborator built in place over threading an added dependency through every caller
+- State placement: server or cache state in a query cache; app-wide UI in context; local UI in component state; complex logic in custom hooks
 
 ## Docs describe the present
 

@@ -19,7 +19,7 @@ One engine, presets, actions. Start/stop, pidfile, readiness, busy-port, durable
 
 ## Actions
 
-`stop` · `status` (running, URL, healthy) · `logs` · `reset` (wipe local data, reseed) · `journeys` (boot `dev-mock`, run first-session journeys by visible labels only with video and screenshots; [verify-ui](../development/build/verify-ui/verify-ui.md)). Every preset waits for health, then prints the URL and log path.
+`stop` · `status` (running, URL, healthy) · `logs` · `reset` (wipe local data, reseed from one seed source) · `journeys` (boot `dev-mock`, run first-session journeys by visible labels only with video and screenshots; [verify-ui](../development/build/verify-ui/verify-ui.md)). Every preset waits for health, then prints the URL and log path.
 
 ## Mocks
 
@@ -35,7 +35,7 @@ Top section: prerequisites · one-command boot (`run/dev-mock`, `run/preview`) �
 
 ## CI and verify
 
-CI smoke = `preview-mock` plus a health check. [verify-ui](../development/build/verify-ui/verify-ui.md) defaults to `dev-mock`. Behavior proof runs `run/journeys` after that boot.
+CI smoke = `preview-mock` plus a health check. An end-to-end gate falls back to the mock preset when the real backend cannot boot; the gate is never skipped. [verify-ui](../development/build/verify-ui/verify-ui.md) defaults to `dev-mock`. Behavior proof runs `run/journeys` after that boot.
 
 ## Enforcement
 

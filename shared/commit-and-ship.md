@@ -16,6 +16,7 @@ Default unless the user says otherwise: finished work is committed, pushed, and 
 - Push directly to the default branch
 - Force or delete push
 - Leaving finished work uncommitted "to be safe"
+- Moving or renaming a tracked file by read-write-delete; use `git mv`
 
 ## Parallel workers
 

@@ -97,13 +97,14 @@ test("deletion mixed with additions is not low", async () => {
 
 test("sql drop stays not low under contract trailer", async () => {
   const repo = seedRepo();
-  writeFileSync(join(repo, "db/migrations/drop.sql"), "DROP TABLE items;\n");
-  git(repo, ["add", "db/migrations/drop.sql"]);
+  const migRel = join("db", "migrations", "drop.sql");
+  writeFileSync(join(repo, migRel), "DROP TABLE items;\n");
+  git(repo, ["add", migRel]);
   git(repo, ["commit", "-q", "-m", "drop\n\n" + TRAILER]);
   const rows = await classifyFiles({
     root: repo,
     base: "HEAD~1",
-    files: ["db/migrations/drop.sql"],
+    files: [migRel],
     declare: TRAILER,
   });
   assert.equal(rows[0].tier, "high");

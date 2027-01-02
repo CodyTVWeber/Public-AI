@@ -34,6 +34,10 @@ Ship each opening as its own small reversible step with a named rollback ([grace
 
 Risk: [risk-tiers](../repo/ai-risk/rules/risk-tiers.md) (`scripts/classify-tier.sh`). A PR takes the highest tier it touches. Protected paths (CI, hooks, agent rules, auth and access control, secret storage) stay high. Diff-shape high is destructive or tightening: drop, rename, NOT NULL, stricter constraint, data rewrite. Unknown shape falls back to the path tier. Raise the tier when the diff warrants it.
 
+## Policy surfaces
+
+A policy change reviews every surface it touches: tables, views, object storage, and derived or analytics schemas. Views do not enforce row policies: lock their grants. Revoke privileges that bypass row-level security from client roles. A policy's declared roles must match its intent; a role check without an identity check is not access control.
+
 ## Examples (not the whole rule)
 
 | Stack / surface | Secure default | Opt-in shape |
