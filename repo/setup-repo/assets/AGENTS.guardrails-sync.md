@@ -12,6 +12,7 @@ Default chain: [change-pipeline](rules/change-pipeline.md).
 - Docs lint: `shared/lint-docs.sh`
 - DB outcome tests: `shared/check-db-outcome.sh`
 - Run modes (app repos): `shared/check-run-modes.sh`
+- Design tokens (app repos): `shared/check-design-tokens.sh`
 - Git hooks: Husky keeps `.husky/` (sync writes a marked block in `.husky/pre-commit` and `.husky/pre-push`; skip with `PUBLIC_AI_SYNC_SKIP_HOOKS=1`). Consumer without Husky: `repo/install-hooks.sh` writes privacy, language, skill-catalog, and size hooks
 - Agent hooks follow the vendor settings file (Claude: `.claude/settings.json`) when it is a pack link; a real settings file stays
 - CI: `.github/workflows/ai-guardrails.yml` from `repo/setup-repo/assets/ci/github-ai-guardrails-npm.yml`

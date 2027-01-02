@@ -8,6 +8,15 @@ argument-hint: "[quick] [screen, flow, or spec path]"
 
 One owner for design decisions. Stations link the output; they do not ask for Figma links themselves.
 
+Two systems ([ui-lists](../../shared/ui/references/ui-lists.md)):
+
+| System | List | Owns |
+|---|---|---|
+| Branding | `.ai/ui/branding.json` | Look and feel: color, type, voice, imagery, motion feel |
+| Design system | `.ai/ui/design-systems.json` plus the path-scoped [design-system rule](references/design-system-rule.md) | Blocks and tokens that achieve the brand |
+
+Shared build bar: [ui](../../shared/ui/ui.md).
+
 ## When
 
 | Caller | Mode |
@@ -21,9 +30,9 @@ One owner for design decisions. Stations link the output; they do not ask for Fi
 
 ## Order
 
-1. **Inventory.** Read `.ai/ui/` lists ([ui-lists](../../shared/ui/references/ui-lists.md)), repo tokens, theme, and components, any path-scoped design-system rule, and the Figma libraries the user names. Note what exists
+1. **Inventory.** Read `.ai/ui/` lists ([ui-lists](../../shared/ui/references/ui-lists.md)), repo tokens, theme, and components, any path-scoped design-system rule, and the Figma libraries the user names. Note what exists. UI work confirms branding and a design system exist, or names building them as step one
 2. **Pick the system.** Reuse what exists. Otherwise adopt a public system. Build only when neither fits ([pick-design-system](references/pick-design-system.md)). Name the choice and one reason
-3. **Build or extend** (only when step 2 says so). Tokens first, then the components the screen needs, then the rule from [the template](references/design-system-rule.md). Each new component needs a second user before it is lifted into the system
+3. **Build or extend** (only when step 2 says so). Tokens first, then the blocks the screen needs ([design-system-rule](references/design-system-rule.md)), then the path-scoped rule. Each new component needs a second user before it is lifted into the system. Matching a legacy app: boot `run/dev-mock` ([run-modes](../../../shared/run-modes.md)), crawl the rendered HTML/CSS, and trace each token and block to its source — templates alone are not enough
 4. **Prototype** (full mode). The cheapest form that answers the open question ([prototypes](references/prototypes.md)). States: empty, loading, error, and done. Throwaway code stays off the main branch
 5. **Fidelity.** Mark each frame `exact`, `partial`, or `reference` ([figma-fidelity](../../shared/ui/references/figma-fidelity.md)). No frame → `None.` and the system decides
 
@@ -45,3 +54,4 @@ Rule: <path to the design-system rule> | offered | None.
 - Never pick a system the repo cannot install; name the blocker instead
 - A `quick` pass that finds no system writes `Design system: none` and a Risk row in the plan
 - Prototype results feed the bet or spec; never ship prototype code as the change
+- Pages compose only design-system blocks and tokens; a missing block goes into the design system first ([ui](../../shared/ui/ui.md))

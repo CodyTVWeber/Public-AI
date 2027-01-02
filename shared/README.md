@@ -83,6 +83,7 @@ Canonical, repo-independent rules. Copy into any project's `.ai/rules/`, or boot
 | [check-release-age.sh](check-release-age.sh) | Lockfile package publish age vs a minimum day count. Sync ships `shared/`. Consumers: `npx public-ai-sync check-release-age` or `release-pipeline release-age` |
 | [check-npm-audit.sh](check-npm-audit.sh) | `npm audit` severity floor. Sync ships `shared/`. Consumers: `npx public-ai-sync check-npm-audit` or `release-pipeline npm-audit` |
 | [check-run-modes.sh](check-run-modes.sh) | App repos ship `run/` engine, presets, actions, and a human-first README boot section ([run-modes](run-modes.md)). Libraries and CLIs exempt |
+| [check-design-tokens.sh](check-design-tokens.sh) | App repos: raw hex/rgb/hsl and ad-hoc inline styles only inside design-system paths ([ui](../development/shared/ui/ui.md), [ui-design](../development/plan/ui-design/ui-design.md)). Libraries and CLIs exempt |
 
 ### Import cycles
 

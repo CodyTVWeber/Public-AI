@@ -20,6 +20,8 @@ Mode comes from `verify-change_resolve.sh` field `ui_verify` (`none` \| `lite` \
 
 Critics: none at `fast`/`low`; per profile at medium; full resolved critics at high when profile is `full`. Canonical table: [tier-depth](../../../shared/tier-depth.md#ui-evidence).
 
+Floor: [ui](../../shared/ui/ui.md) / [ui-design](../../plan/ui-design/ui-design.md). First-session journey checks (when depth and profile call for behavior proof) drive the UI by visible labels and roles only — no test ids — try bad input, and keep screenshots plus video with the other captures. Regression gate for an unfamiliar-user path.
+
 ## Command
 
 ```bash
