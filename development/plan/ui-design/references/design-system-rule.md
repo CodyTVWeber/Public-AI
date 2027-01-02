@@ -34,7 +34,7 @@ Shared components the app owns:
 - Badge
 - Modal
 
-Pages use these blocks and tokens only. A missing block goes into the design system first, then the page uses it. One gallery page shows every block in every state. Page templates sit on these blocks when the app keeps a pattern catalog.
+Pages use these blocks and tokens only. A missing block goes into the design system first, then the page uses it. One gallery page shows every block in every state. Page templates sit on these blocks when the app keeps a pattern catalog. Matching a rendered original starts with tokens and these blocks, then restyles pages from them ([match-legacy-ui](match-legacy-ui.md)).
 
 ## Shape
 

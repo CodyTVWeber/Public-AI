@@ -22,6 +22,7 @@ Findings format: [review](../review/review.md). Read-only. Never edit code.
 - Required critics = resolved [ui-config](../../shared/ui-config/ui-config.md) `critics` (default [era](../../shared/ui/references/ui_era-critic.md) + [anti-ai-slop](../../shared/ui/references/ui_anti-ai-slop-critic.md); optional lovability, motion, journey-progress, peak-end, audio-craft, progressive-learning, user-guidance — see [ui-lovability](../../shared/ui-lovability/ui-lovability.md)) on PNGs if present, else the UI diff. Skip any listed = bug. Map: skip = bug; `clunky` or critic `high` = suggestion; critic `med` = nit; `system` listed, not raised
 - Interactions that move or animate have a video in the description (the verify phase puts it there)
 - Journey-check evidence on the PR (visible labels/roles, screenshots/video, bad-input tries) matches [tier-depth](../../../shared/tier-depth.md); missing when depth requires it = bug
+- Match rendered original ([match-legacy-ui](../../plan/ui-design/references/match-legacy-ui.md)): crawl parity on structure/nav/labels/errors; muted-on-dark contrast; focus/labels/required; empty/loading/error; header wrap at narrow; chrome-only restyle; both logins; required markers hidden only where original login lacks them. Treating placeholder nav, role switcher, or audit-only actions as product = finding
 
 ## Not here
 
