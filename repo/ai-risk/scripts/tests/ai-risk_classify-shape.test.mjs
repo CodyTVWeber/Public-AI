@@ -121,7 +121,7 @@ test("edit of existing app file stays unknown", async () => {
   rmSync(repo, { recursive: true, force: true });
 });
 
-test("deleted unused file is low", async () => {
+test("deleted unused file without contract trailer stays unknown", async () => {
   const repo = seedRepo();
   writeFileSync(join(repo, "src/gone.ts"), "export const gone = 1;\n");
   git(repo, ["add", "src/gone.ts"]);
@@ -129,7 +129,25 @@ test("deleted unused file is low", async () => {
   git(repo, ["rm", "-q", "src/gone.ts"]);
   git(repo, ["commit", "-q", "-m", "drop"]);
   const rows = await classifyFiles({ root: repo, base: "HEAD~1", files: ["src/gone.ts"] });
+  assert.equal(rows[0], null);
+  rmSync(repo, { recursive: true, force: true });
+});
+
+test("deleted unused file with contract trailer is low", async () => {
+  const repo = seedRepo();
+  writeFileSync(join(repo, "src/gone.ts"), "export const gone = 1;\n");
+  git(repo, ["add", "src/gone.ts"]);
+  git(repo, ["commit", "-q", "-m", "gone"]);
+  git(repo, ["rm", "-q", "src/gone.ts"]);
+  git(repo, ["commit", "-q", "-m", "drop"]);
+  const rows = await classifyFiles({
+    root: repo,
+    base: "HEAD~1",
+    files: ["src/gone.ts"],
+    declare: "Graceful-Step: contract (#42)\n",
+  });
   assert.equal(rows[0].tier, "low");
+  assert.match(rows[0].why, /contract/);
   rmSync(repo, { recursive: true, force: true });
 });
 

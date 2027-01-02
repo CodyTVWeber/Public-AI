@@ -24,7 +24,7 @@ Align, plan, multi-critic AI review, watch.
 3. Diff line count is under `fastTrackMaxLines`
 4. Nothing matches the deny set: `protectedPathGlobs` plus `fastTrackDenyGlobs` (dependency manifests and lockfiles, migrations) — auth/security, CI/workflows, and agent rules (`AGENTS.md`, `rules/`) stay in protected paths
 
-Defaults and consumer overrides: [stack-paths](stack-paths.md) / `.ai/stack-paths.json`. Shape reuse: [graceful-change](graceful-change.md).
+Defaults and consumer overrides: [stack-paths](stack-paths.md) / `.ai/stack-paths.json`. Shape reuse and declared code-contract low: [graceful-change](graceful-change.md#contract).
 
 Any miss → full [change-pipeline](change-pipeline.md). Script prints each failing condition and `Change-Path: fast|full` for the PR body or commit trailer. Eligible → depth `fast` in [tier-depth](tier-depth.md); otherwise depth equals the risk tier.
 
