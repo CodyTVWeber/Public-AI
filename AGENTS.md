@@ -55,6 +55,7 @@ No-risk repo (`.mr-size` `risk: none`, this repo): [commit-and-ship](shared/comm
 - Vendor-neutral pack: [vendor-neutral](shared/vendor-neutral.md); agent asset names: [agent-neutral-names](shared/agent-neutral-names.md)
 - Floors: [clean-code](shared/clean-code.md), [easy-to-change](shared/easy-to-change.md), [small-mrs](shared/small-mrs.md), [research-latest-main](shared/research-latest-main.md), [glossary-overloaded-terms](shared/glossary-overloaded-terms.md), [delegate-work](shared/delegate-work.md)
 - Hidden UI: [dark-page](shared/dark-page.md). Hidden endpoint: [dark-endpoint](shared/dark-endpoint.md)
+- UI from a design system (tokens + shared blocks; no page-local raw colors): [design-system](shared/design-system.md)
 - `.mr-size` slicing / risk: [small-mrs](shared/small-mrs.md#slicing-config). Density / handoff: [density](shared/density.md#handoff-and-report). Model pick: [pick-model](shared/pick-model.md#cloud-agents). Merge gate: [merge-policy](repo/ai-risk/rules/merge-policy.md#change-risk-gate)
 - Default chain: [change-pipeline](shared/change-pipeline.md). Hand off: [delegate-work](shared/delegate-work.md)
 - Density / outlines: [density](shared/density.md), [outline-hierarchy](shared/outline-hierarchy.md)

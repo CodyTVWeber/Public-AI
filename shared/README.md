@@ -43,6 +43,7 @@ Canonical, repo-independent rules. Copy into any project's `.ai/rules/`, or boot
 | [intern-train.md](intern-train.md) | Four intern steps to train the AI; verify first locally and after deploy. | agent judgment; `intern-train` skill |
 | [local-stack.md](local-stack.md) | Building and running a multi-service app locally: skip tests in run builds, one build owner, durable scripts, paired start and stop. | agent judgment |
 | [run-modes.md](run-modes.md) | One engine + presets (`dev-mock` default) + actions; human-first README boot section; CI smoke = `preview-mock`. | `shared/check-run-modes.sh` (app repos) |
+| [design-system.md](design-system.md) | UI starts from tokens and shared blocks; pages compose only those; gallery + journey proof. | `shared/check-design-tokens.sh` (app repos) |
 | [pick-model.md](pick-model.md) | Before every spawn, pick a generic tier (`smart`, `standard`, `fast`) and effort by job; never inherit the parent's model. Modes: `eco-model` (tier down), `eco-effort` (effort down), `eco-full` (both). | agent judgment; `shared/resolve-model-tier.sh`; `shared/check-min-tier.sh` |
 | [model-ids.md](model-ids.md) | Tier → model id per provider and host, each row dated or `Not verified:`. | `shared/check-model-tiers.sh` |
 | [frustration-fix-agent.md](frustration-fix-agent.md) | Frustration or vague "work harder" → setup tweak, then cleanup rounds (extract copies, domain grouping). | agent judgment |
@@ -83,6 +84,7 @@ Canonical, repo-independent rules. Copy into any project's `.ai/rules/`, or boot
 | [check-release-age.sh](check-release-age.sh) | Lockfile package publish age vs a minimum day count. Sync ships `shared/`. Consumers: `npx public-ai-sync check-release-age` or `release-pipeline release-age` |
 | [check-npm-audit.sh](check-npm-audit.sh) | `npm audit` severity floor. Sync ships `shared/`. Consumers: `npx public-ai-sync check-npm-audit` or `release-pipeline npm-audit` |
 | [check-run-modes.sh](check-run-modes.sh) | App repos ship `run/` engine, presets, actions, and a human-first README boot section ([run-modes](run-modes.md)). Libraries and CLIs exempt |
+| [check-design-tokens.sh](check-design-tokens.sh) | App repos: raw hex/rgb/hsl and ad-hoc inline styles only inside design-system paths ([design-system](design-system.md)). Libraries and CLIs exempt |
 
 ### Import cycles
 

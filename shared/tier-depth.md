@@ -33,7 +33,7 @@ Chain skips for `fast` match [fast-track](fast-track.md). Medium/high verify and
 
 ## UI evidence
 
-Composes with profile `ui_verify` (`none` \| `lite` \| `full`): take the stricter of profile floor and depth, unless the user overrides. Detail: [verify-ui](../development/build/verify-ui/verify-ui.md).
+Composes with profile `ui_verify` (`none` \| `lite` \| `full`): take the stricter of profile floor and depth, unless the user overrides. Detail: [verify-ui](../development/build/verify-ui/verify-ui.md). Design-system floor and label-driven journey checks: [design-system](design-system.md).
 
 | Depth | Stills | Video | Critics |
 |---|---|---|---|
