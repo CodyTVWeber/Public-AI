@@ -11,7 +11,7 @@ Order: reuse > adopt > build. Stop at the first that fits. Branding vs design sy
 | Theme and token files | CSS variables, a theme object, or a token JSON |
 | Agent rules | A path-scoped design-system rule |
 | Figma | A team library the user names |
-| Running app | Boot `run/dev-mock` ([run-modes](../../../../shared/run-modes.md)), crawl rendered HTML/CSS, trace each token and block to its source |
+| Running app | Match a rendered original: [match-legacy-ui](match-legacy-ui.md) |
 
 ## Choose
 
@@ -35,4 +35,4 @@ Adopt test, all must pass:
 3. **Rule.** Fill [the design-system rule](design-system-rule.md) so later agent work routes to the system
 4. **Lists.** Add the system to `.ai/ui/design-systems.json`; run `node development/shared/ui/scripts/check-ui-lists.mjs`
 
-A component used once stays local. The second user lifts it into the system. Matching a legacy app: derive branding and blocks from rendered HTML/CSS under `run/dev-mock`, not templates alone.
+A component used once stays local. The second user lifts it into the system. Matching a rendered original: [match-legacy-ui](match-legacy-ui.md).

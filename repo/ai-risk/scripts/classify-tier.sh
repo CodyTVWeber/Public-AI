@@ -5,12 +5,10 @@ LOW_TESTS='low|tests only'
 usage() {
   cat <<'EOF'
 Usage: classify-tier.sh [base-ref] [-h|--help]
-       classify-tier.sh --files <path>...
-Classifies each file by protected path, then diff shape, else path fallback (rules/risk-tiers.md).
-Highest tier wins. Paths: git diff vs merge-base, plus untracked, or --files.
-Prints JSON {tier, reasons[{path,tier,why}], policy, approver}. Unmatched = medium.
-Protected globs: .ai/stack-paths.json protectedPathGlobs; those paths stay high.
-Unknown shape keeps the path tier. Exit: 0 classified, 2 usage, 3 no base ref.
+       classify-tier.sh [--declare text] --files <path>...
+Protected path, then diff shape, else path fallback (rules/risk-tiers.md). Highest wins.
+Prints JSON {tier, reasons, policy, approver}. Unmatched = medium. Exit 0/2/3.
+Contract declare: --declare, AI_RISK_DECLARE, or commit bodies on the branch.
 EOF
 }
 
@@ -19,9 +17,11 @@ base=""
 mb=""
 files=()
 use_files=0
+declare_text="${AI_RISK_DECLARE-}"
 while [ $# -gt 0 ]; do
   case "$1" in
     -h|--help) usage; exit 0 ;;
+    --declare) declare_text="$2"; shift 2 ;;
     --files) use_files=1; shift; while [ $# -gt 0 ]; do files+=("$1"); shift; done ;;
     -*) usage >&2; exit 2 ;;
     *) base="$1"; shift ;;
@@ -137,12 +137,12 @@ rank() { case "$1" in low) echo 1 ;; medium) echo 2 ;; high) echo 3 ;; esac; }
 
 shape_rows='[]'
 load_shapes() {
-  local root
+  local root extra=()
   root="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
-  [ -f "$here/ai-risk_classify-shape.mjs" ] || return 0
-  [ "${#files[@]}" -gt 0 ] || return 0
-  local extra=()
-  [ -n "$mb" ] && extra=(--base "$mb")
+  [ -f "$here/ai-risk_classify-shape.mjs" ] && [ "${#files[@]}" -gt 0 ] || return 0
+  [ -n "$mb" ] && extra+=(--base "$mb")
+  [ -z "$declare_text" ] && [ -n "$mb" ] && declare_text="$(git -C "$root" log --format=%B "$mb"..HEAD 2>/dev/null || true)"
+  [ -n "$declare_text" ] && extra+=(--declare "$declare_text")
   shape_rows="$(node "$here/ai-risk_classify-shape.mjs" --root "$root" "${extra[@]}" -- "${files[@]}")"
 }
 

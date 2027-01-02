@@ -4,13 +4,28 @@ import { basename, dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { globMatch, hasImporters, isAddedSource, readDiff } from "./ai-risk_shape-diff.mjs";
 import { additiveChangeState, additiveSqlShape, sqlFromDiff } from "./ai-risk_additive-sql.mjs";
+import {
+  changeIsDeletionOnly,
+  contractShape,
+  hasContractDeclare,
+  remainingRefs,
+} from "./ai-risk_contract-shape.mjs";
 
 export async function classifyFiles(opts) {
   const stack = await loadStack(opts.root);
   const files = opts.files;
   const snaps = files.map((path) => ({ path, diff: readDiff({ ...opts, path }) }));
   const state = additiveChangeState(sqlTexts(snaps, stack));
-  return snaps.map((row) => classifyOne({ ...opts, path: row.path, stack, files, state, diff: row.diff }));
+  const contractOk = hasContractDeclare(opts.declare) && changeIsDeletionOnly(snaps);
+  return snaps.map((row) => classifyOne({
+    ...opts,
+    path: row.path,
+    stack,
+    files,
+    state,
+    diff: row.diff,
+    contractOk,
+  }));
 }
 
 async function main(argv) {
@@ -20,10 +35,11 @@ async function main(argv) {
 }
 
 function parseArgs(argv) {
-  const opts = { root: process.cwd(), base: "", files: [] };
+  const opts = { root: process.cwd(), base: "", declare: "", files: [] };
   for (let i = 0; i < argv.length; i += 1) {
     if (argv[i] === "--root") opts.root = argv[++i];
     else if (argv[i] === "--base") opts.base = argv[++i];
+    else if (argv[i] === "--declare") opts.declare = argv[++i];
     else if (argv[i] === "--") {
       opts.files.push(...argv.slice(i + 1));
       break;
@@ -50,9 +66,13 @@ function shapeOf(ctx) {
   if (isAddedSource(ctx) && !hasImporters(ctx)) {
     return { tier: "low", why: "new file with no callers" };
   }
-  if (ctx.deleted && !hasImporters(ctx)) {
-    return { tier: "low", why: "removed path nothing uses" };
-  }
+  const contract = contractShape({
+    ...ctx,
+    text: ctx.text,
+    deleted: ctx.deleted,
+    hasRemainingRefs: remainingRefs(ctx),
+  });
+  if (contract) return contract;
   if (isFlagFlip(ctx.text)) {
     return { tier: "low", why: "flag flip with instant revert" };
   }

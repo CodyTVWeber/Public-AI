@@ -5,7 +5,7 @@ import { gitRoot } from "./git-root.mjs";
 import { isAppRepo } from "./check-run-modes_detect.mjs";
 
 const PRESETS = ["preview", "preview-mock", "dev", "dev-mock", "debug", "debug-mock", "chaos"];
-const ACTIONS = ["stop", "status", "logs", "reset"];
+const ACTIONS = ["stop", "status", "logs", "reset", "journeys"];
 const ENGINE = "run/run.sh";
 const README_CHECKS = [
   { id: "prerequisites", re: /prerequisites?/i },
@@ -53,8 +53,9 @@ function printHelp(toErr = false) {
   const text = `Usage: check-run-modes.sh [--root DIR]
 
 App repos (server or UI present) must ship run/run.sh, the run-mode presets and
-actions, and a human-first README boot section (shared/run-modes.md). Libraries
-and pure CLIs are exempt. Exit: 0 clean, 1 missing pieces, 2 usage
+actions (including run/journeys), and a human-first README boot section
+(shared/run-modes.md). Libraries and pure CLIs are exempt. Exit: 0 clean, 1
+missing pieces, 2 usage
 `;
   (toErr ? console.error : console.log)(text);
 }

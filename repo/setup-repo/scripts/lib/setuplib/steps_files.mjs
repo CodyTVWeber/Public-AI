@@ -93,6 +93,7 @@ function aiRiskSteps(ctx) {
     "merge-policy.sh",
     "fast-track.sh",
     "ai-risk_classify-shape.mjs",
+    "ai-risk_contract-shape.mjs",
     "ai-risk_shape-diff.mjs",
     "ai-risk_additive-sql.mjs",
     "ai-risk_sql-scan.mjs",
@@ -134,7 +135,7 @@ function uiListsSteps(ctx) {
 const RUN_PIPELINES = new Set(["app", "static-site"]);
 const RUN_SCRIPTS = [
   "run.sh", "preview", "preview-mock", "dev", "dev-mock", "debug", "debug-mock", "chaos",
-  "stop", "status", "logs", "reset",
+  "stop", "status", "logs", "reset", "journeys",
 ];
 const RUN_CHECKS = [
   ["check-run-modes.sh", "fails when run/ or the README boot section is missing"],

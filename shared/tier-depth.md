@@ -29,7 +29,7 @@ Every depth: deterministic hooks and CI (lint, tests, privacy, size, build) and 
 | ship | observe if merged | read-only observe | expect recoverable backup on PR | same; fail closed if backup missing |
 | watch | skip | optional/short | full loop | full; report every fix/integrate round |
 
-Chain skips for `fast` match [fast-track](fast-track.md). Medium/high verify and ship follow [recoverable-change](recoverable-change.md). High plan splits follow [graceful-change](graceful-change.md).
+Chain skips for `fast` match [fast-track](fast-track.md). Medium/high verify and ship follow [recoverable-change](recoverable-change.md). High plan splits and declared code-contract low follow [graceful-change](graceful-change.md#contract).
 
 ## UI evidence
 

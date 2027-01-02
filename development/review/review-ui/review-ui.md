@@ -8,20 +8,29 @@ argument-hint: "[PR/MR number | branch] [plan path]"
 
 Findings format: [review](../review/review.md). Read-only. Never edit code.
 
-## Check
+Floor: [ui](../../shared/ui/ui.md) principles 1–7 / [ui-design](../../plan/ui-design/ui-design.md).
 
-- Floor: [ui](../../shared/ui/ui.md) / [ui-design](../../plan/ui-design/ui-design.md) — pages use design-system parts and tokens only; a one-off block or raw color outside the system = bug
-- Pixel authority only for frames the plan's Design source of truth marks `exact` ([figma-fidelity](../../shared/ui/references/figma-fidelity.md)). Matching a `partial` or `reference` frame beyond agreed parts = finding
-- Keyboard reachability, focus order and visibility, labels, roles, alt text, contrast
-- Empty, loading, error, long-text, narrow-screen states exist
-- Usability: known records use a searchable picker (never free text); errors say what is wrong and how to fix; client and server validate
-- UI diff and the plan has no **Design** section ([ui-design](../../plan/ui-design/ui-design.md)) = suggestion
-- Copy and tokens from the plan's design system, not literals. A path-scoped design-system rule present: each hard rule it bans in the diff = bug
-- Typography: weights and styles come from the design system's docs and tokens named in the UI lists; flag any value not from them
-- Making bar for the same diff: [ui-interaction](../../shared/ui-interaction/ui-interaction.md), [ui-craft](../../shared/ui-craft/ui-craft.md), and the [cheat sheet](../../shared/ui/references/interface-cheatsheet.md). A miss is a suggestion unless it blocks the job or fails a check above. Generic `button` overrides, hero `slice`, a font CDN, grey on a colored fill: flag them
-- Required critics = resolved [ui-config](../../shared/ui-config/ui-config.md) `critics` (default [era](../../shared/ui/references/ui_era-critic.md) + [anti-ai-slop](../../shared/ui/references/ui_anti-ai-slop-critic.md); optional lovability, motion, journey-progress, peak-end, audio-craft, progressive-learning, user-guidance — see [ui-lovability](../../shared/ui-lovability/ui-lovability.md)) on PNGs if present, else the UI diff. Skip any listed = bug. Map: skip = bug; `clunky` or critic `high` = suggestion; critic `med` = nit; `system` listed, not raised
-- Interactions that move or animate have a video in the description (the verify phase puts it there)
-- Journey-check evidence on the PR (visible labels/roles, screenshots/video, bad-input tries) matches [tier-depth](../../../shared/tier-depth.md); missing when depth requires it = bug
+## Check (by principle)
+
+| # | Fail when |
+|---|---|
+| 1 | Internals the person cannot use reach the UI (database keys, code constants, raw timestamps, schema terms, stack traces, raw error payloads); or a shareable reference number exists but is hidden, not copyable, or not searchable/linkable |
+| 2 | A known set is typed free-text instead of chosen |
+| 3 | Empty, loading, error, success, narrow, or wide is missing |
+| 4 | A control lacks an exact label, or focus / contrast fails |
+| 5 | An error omits what went wrong or how to fix it, or arrives in a form the client cannot read |
+| 6 | A one-off block or raw token lands outside the design system |
+| 7 | Journey evidence (`run/journeys`; visible labels only; screenshots/video; bad input) is missing when [tier-depth](../../../shared/tier-depth.md) requires it |
+
+Also:
+
+- Pixel authority only for frames the plan marks `exact` ([figma-fidelity](../../shared/ui/references/figma-fidelity.md))
+- UI diff with no plan **Design** section = suggestion ([ui-design](../../plan/ui-design/ui-design.md))
+- Path-scoped design-system hard-rule ban in the diff = bug
+- Making bar: [ui-interaction](../../shared/ui-interaction/ui-interaction.md), [ui-craft](../../shared/ui-craft/ui-craft.md), [cheat sheet](../../shared/ui/references/interface-cheatsheet.md) — miss is suggestion unless it blocks the job or fails a check above
+- Required critics = resolved [ui-config](../../shared/ui-config/ui-config.md) `critics` (default [era](../../shared/ui/references/ui_era-critic.md) + [anti-ai-slop](../../shared/ui/references/ui_anti-ai-slop-critic.md)). Skip any listed = bug
+- Motion without video in the description = finding
+- Matching a rendered original: [match-legacy-ui](../../plan/ui-design/references/match-legacy-ui.md) method; treating placeholders as product = finding
 
 ## Not here
 

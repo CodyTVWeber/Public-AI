@@ -1,8 +1,8 @@
 # Design-system rule (template)
 
-A repo with a design system gets one path-scoped agent rule that routes UI work to the system's docs and components. Copy to `.ai/rules/design-system.md` (or the agent's rules dir), fill `<placeholders>`. Source list: [ui-lists](../../../shared/ui/references/ui-lists.md) `design-systems.json`. Owner skill: [ui-design](../ui-design.md). Shared compose bar: [ui](../../../shared/ui/ui.md).
+A repo with a design system gets one path-scoped agent rule that routes UI work to the system's docs and components. Copy to `.ai/rules/design-system.md` (or the agent's rules dir), fill `<placeholders>`. Source list: [ui-lists](../../../shared/ui/references/ui-lists.md) `design-systems.json`. Owner skill: [ui-design](../ui-design.md). Shared compose bar and principles: [ui](../../../shared/ui/ui.md).
 
-Branding (`.ai/ui/branding.json`) is look and feel. This rule and `design-systems.json` are the blocks and tokens that achieve it.
+Branding (`.ai/ui/branding.json`) is look. This rule and `design-systems.json` are the blocks and tokens that achieve it.
 
 ## Tokens
 
@@ -20,21 +20,17 @@ No raw color, type size, spacing, or radius on a page. Token only. Lint: `shared
 
 ## Blocks
 
-Shared components the app owns:
+Pages use design-system blocks and tokens only. A missing block goes into the design system first, then the page uses it. One gallery page shows every block in every state. Page templates sit on these blocks when the app keeps a pattern catalog. Matching a rendered original starts with tokens and blocks ([match-legacy-ui](match-legacy-ui.md)).
 
-- Layout, header, nav
-- Card
-- Buttons
-- Form field (label, help, inline error, required mark)
-- Searchable picker
-- Checkbox and radio with adjacent label
+Example starter set (not a mandate — pick what the product needs):
+
+- Layout and chrome
+- Button
+- Field (label, help, inline error)
+- Choice (picker, checkbox, radio)
 - Table
-- Alert
-- Empty and loading states
-- Badge
-- Modal
-
-Pages use these blocks and tokens only. A missing block goes into the design system first, then the page uses it. One gallery page shows every block in every state. Page templates sit on these blocks when the app keeps a pattern catalog.
+- Alert, empty, loading
+- Overlay
 
 ## Shape
 
@@ -77,8 +73,8 @@ Scoped to `<module-root>`. Paths below are relative to it.
 ## After editing
 
 Scan the diff for literals, banned classes, and spacing tokens used as element sizes. Fix first.
-Layout changes: check in a real browser at narrow, mid, and wide widths with uneven content; say what you checked.
-Accessibility fixes: record the repro (browser, assistive tech, steps) before and after.
+Layout changes: check at narrow, mid, and wide with uneven content; say what you checked.
+Accessibility fixes: record the repro (client, assistive tech, steps) before and after.
 
 ## Primitives
 
