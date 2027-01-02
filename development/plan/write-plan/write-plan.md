@@ -17,7 +17,7 @@ AI-agnostic: any agent that can edit files and run git, `gh` or `glab`. Helpers:
 - A chain that names plan runs this skill and adds no steps
 - [delegate-work](../../../shared/delegate-work.md) hands a plan here when it is more than a tiny note
 
-Not for one-off bug fixes or already-finished work. After the plan exists, hand off with [`implement`](../../build/implement/implement.md) (that skill spawns; it does not write).
+Not for one-off bug fixes or already-finished work. Before planning, check whether the task is already done (git history, existing plans, code). After the plan exists, hand off with [`implement`](../../build/implement/implement.md) (that skill spawns; it does not write).
 
 ## Tracker comments
 
@@ -92,7 +92,7 @@ Before writing any plan file, leave the current feature branch and start clean. 
   - Criteria (when a list exists; §1d)
   - Verification (top-of-pyramid: system + api only; §1b)
   - Out of scope
-- Grep or confirm every file, symbol, table, or route named. Unsure → say so in the plan. Never invent paths
+- Grep or confirm every file, symbol, table, or route named exists. Unsure → say so in the plan. Never invent paths
 - Dense: tables over prose; no filler
 - Slice tables hold scope and intent only: no PR/MR ids, counts, or status; link, never copy ([source-of-truth](../../../shared/source-of-truth.md))
 

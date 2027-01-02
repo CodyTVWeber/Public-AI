@@ -13,7 +13,11 @@ Default: **Current**. History, decisions, postmortems, meeting notes, reviews, b
 
 Code wins. Self-documentation is absolute ([ban-comments](ban-comments.md)): err toward another name, constant, function, or test.
 
-A doc is for what code cannot hold. Third-party service config is the usual case: console settings, webhook URLs, sender ids (email or SMS provider). Point at the code that calls the service.
+A doc is for what code cannot hold. Third-party service config is the usual case: console settings, webhook URLs, sender ids (email or SMS provider). Point at the code that calls the service. No doc for a finished bug fix, feature, or one-time task: code and git history are the record.
+
+## Dated one-offs
+
+One-off scripts, experiments, backfills, and repairs carry `YYYY-MM-DD` in the path or name. Standing tooling is undated ([file-naming](file-naming.md)).
 
 ## Current docs
 

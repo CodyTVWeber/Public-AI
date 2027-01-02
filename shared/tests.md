@@ -13,14 +13,18 @@ Counts are the whole suite. A case earns its place by failing for a reason no ot
 | Layer | Count | Covers |
 | --- | --- | --- |
 | Deployed system, api | Lowest | Happy, critical, and common paths |
-| Integration | Medium | One contract a unit test faked (database, HTTP, queue) |
+| Integration | Medium | One contract a unit test faked (database, HTTP, queue); two implementations that must agree (client vs server computation, mock vs real) |
 | Unit | Many, not too many | Branches of one behavior, and its boundary values |
 
 - Happy: success. Critical: failure is severe (auth, money, data loss, irreversible). Common: the path callers hit most. One case may be two of these
 - Those few deployed cases cover all three. A common path that is already the happy case is not a second test. Common is not a reason to pass the cap
-- Integration does not replay the unit list on a real collaborator
+- Integration does not replay the unit list on a real collaborator. Prefer real behavior over mocks at seams
+- One test per major outcome (success vs conflict) asserts the full invariant set for that outcome
 - Unit: one case per changed branch, plus the boundary values that select it. Stop when another case fails only when a kept case also fails
-- UI content that barely changes with input (copy, structure, classes, colors): one snapshot test of the small component, not an assertion per item. Cheap and covers the whole render. Behavior and branches keep explicit assertions
+- UI content that barely changes with input (copy, structure, classes, colors): one snapshot test of the small component, not an assertion per item. Cheap and covers the whole render. Behavior and branches keep explicit assertions. No snapshot of data-dependent output; no assertions on mock or library internals
+- A wall of mocks to reach one branch is a production smell: extract a pure function or slice. Mocking at the I/O boundary stays fine
+- Table cases: one assertion line, many inputs; start another table when the matcher or output shape changes; no loops inside cases
+- A regression case added after a fix is proven by reintroducing the bug once and watching it fail
 
 ## Coverage
 
@@ -47,9 +51,10 @@ Script: vendor-neutral; no AI CLI inside it. AI loop lives in skill instructions
 - The budget is total wall time, and how much of that time runs at once
 - Independent groups run in parallel. A group that needs an exclusive resource (one port, one database, a fixed order) stays small
 - Fixture cost matches the fact. A pure decision calls the function. It does not boot an application, a server, a browser, or a database
+- The test file name declares its runtime; pure logic stays in the cheapest runtime; split a file that mixes runtimes
 - A Spring Boot context, a container, a browser, or a migrated database runs only when the assertion needs that process. One shared context for the cases that need it, not a context per case
 - Expensive setup is a sub-group ([test-names](test-names.md)), so cheap cases do not pay for it
-- Suite time has a gate: `repo/check-test-time.sh` fails when total time grows over max(5%, 2s), a file over its baseline by max(20%, 1s), or a new file takes over 2s, all normalized by the machine factor (median current/baseline). Speed the test up; raise a baseline only by editing `repo/test-times.tsv` in the same change
+- Suite time has a gate: `repo/check-test-time.sh` fails when total time grows over max(5%, 2s), a file over its baseline by max(20%, 1s), or a file added in the change takes over 2s, all normalized by the machine factor (median current/baseline). Speed the test up; raise a baseline only by editing `repo/test-times.tsv` in the same change
 - Slow suite or case: [speed-up](../engineering/speed-up/references/tests.md)
 - Hooks (git and agent) are on the clock too: a tiny staged change must clear the budgets in `repo/install-hooks.test.sh`
 

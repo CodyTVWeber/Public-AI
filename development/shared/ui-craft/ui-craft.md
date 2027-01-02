@@ -14,6 +14,7 @@ How the screen looks and moves. The path is [ui-interaction](../ui-interaction/u
 - **Resolve brand and design system first** ([ui-lists](../ui/references/ui-lists.md)): look from branding, build from design systems, first entry that answers wins, note `source: <name>`. Then read the project's components, type, color, space, radius, shadow, and motion. Compose from them
 - Match two or three pieces on nearby screens
 - A block in two places becomes a shared primitive. Pass the record. Use slots for chrome
+- When extracting a shared block, carry every helper and constant it references
 - Theme is data. A color, radius, or duration that belongs to the theme is not a literal on the page
 - A flourish lives on the component. Add a shared motion utility only when several components use that motion
 

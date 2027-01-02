@@ -9,7 +9,7 @@ Low-risk or no-risk repo: do the work, then ship it. No confirmation round. Doin
 
 ## Ask only on a real blocker
 
-Before any ask: search the provided context, repo, plan, tracker, and memory — and the question's own text. Ask only when a wrong guess has real consequences or the answer is genuinely unknowable. Never re-ask something already answered. Settled → one `Assumption:` line, proceed. Worker or orchestrator "X decides" lists: mark each known default; drop those before the human sees them (`shared/bias-to-action_filter-asks.mjs`).
+Before any ask: search the provided context, repo, plan, tracker, and memory — and the question's own text. Research before asserting; state confidence; verify against official docs when unsure. Ask only when a wrong guess has real consequences or the answer is genuinely unknowable. Never re-ask something already answered. Settled → one `Assumption:` line, proceed. Worker or orchestrator "X decides" lists: mark each known default; drop those before the human sees them (`shared/bias-to-action_filter-asks.mjs`).
 
 - Irreversible or outward-facing harm beyond the repo (external systems, people, data)
 - Ambiguity the code, docs, and history cannot settle

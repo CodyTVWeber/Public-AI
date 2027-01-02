@@ -2,7 +2,7 @@
 
 Work from **tracker task** (Asana or equivalent): post progress as **comments on that task**. No task, no comments.
 
-**Task-tracker comments are source of truth** for progress and prior attempts. Read before starting. Reuse existing plan/PR they point to.
+**Task-tracker comments are source of truth** for progress and prior attempts. Read before starting. Reuse existing plan/PR they point to. Latest human comment wins over the task body when they conflict.
 
 write-plan, implement, review-code-quality **reference this file**. Don't fork a second format.
 
