@@ -55,3 +55,4 @@ Rule: <path to the design-system rule> | offered | None.
 - A `quick` pass that finds no system writes `Design system: none` and a Risk row in the plan
 - Prototype results feed the bet or spec; never ship prototype code as the change
 - Pages compose only design-system blocks and tokens; a missing block goes into the design system first ([ui](../../shared/ui/ui.md))
+- Day-one blocks and display bans (FileField, inline search, CSS required marks; no raw ids/enums/ISO dates) live in [design-system-rule](references/design-system-rule.md)

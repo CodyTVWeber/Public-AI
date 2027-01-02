@@ -28,8 +28,10 @@ Two systems ([ui-lists](references/ui-lists.md); owner [ui-design](../../plan/ui
 
 ## Usability
 
-- Known records → searchable picker. Never free text for a known set
+- Known records → searchable combobox over `{value, label}`. Never free text for a known set
+- Never show raw foreign keys, enum constants, or ISO timestamps. One shared helper maps each enum to a human label and badge tone; dates use locale formatting
 - Errors say what is wrong and how to fix it. A bare field name is not an error
+- Form endpoints content-negotiate every error path (validation and outer catch). Test an HTML form POST and a JSON POST on each path — browsers otherwise show raw JSON
 - Client and server both validate
 
 ## Enforcement
@@ -39,7 +41,8 @@ Two systems ([ui-lists](references/ui-lists.md); owner [ui-design](../../plan/ui
 | Lint | `shared/check-design-tokens.sh` flags raw hex/rgb/hsl and ad-hoc inline styles outside configured design-system paths. App repos only ([run-modes](../../../shared/run-modes.md) app detection / [stack-paths](../../../shared/stack-paths.md) `designSystemPathGlobs`; optional `.ai/design-system.json` `paths` / `exempt`). Libraries exempt |
 | Gallery | One page shows every block in every state |
 | Review | [review-ui](../../review/review-ui/review-ui.md) requires design-system parts only |
-| Journey | Label-driven first-session checks use visible text (labels and roles; no test ids), record screenshots and video, and try bad input. Scale evidence by [tier-depth](../../../shared/tier-depth.md); [verify-ui](../../build/verify-ui/verify-ui.md) owns the gate |
+| Journey | Naive-user checks: a browser driver uses visible labels, roles, and placeholders only (never ids or store knowledge); records video and screenshots; tries bad input; catches free-text foreign keys, bare error codes, terminology leaks, and detached checkboxes. Command: `run/journeys` (boots `dev-mock`). Scale by [tier-depth](../../../shared/tier-depth.md); [verify-ui](../../build/verify-ui/verify-ui.md) owns the gate |
+| Terms | Per-app source-scan test fails when a configured internal schema term leaks into user-facing copy or errors. App owns the term list; not a pack-wide check |
 
 Matching a rendered original: [match-legacy-ui](../../plan/ui-design/references/match-legacy-ui.md). Page templates sit on the blocks when the app keeps a pattern catalog.
 

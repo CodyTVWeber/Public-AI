@@ -20,13 +20,15 @@ No raw color, type size, spacing, or radius on a page. Token only. Lint: `shared
 
 ## Blocks
 
-Shared components the app owns:
+Shared components the app owns from day one when the screen needs them:
 
 - Layout, header, nav
 - Card
 - Buttons
-- Form field (label, help, inline error, required mark)
-- Searchable picker
+- Form field (label, help, inline error; required mark via CSS `::after` so the accessible name stays exact; opt out on screens such as login)
+- FileField (sr-only input, styled trigger, chosen file name, help, error)
+- Inline search row (`role="search"`, `aria-label`, placeholder, submit button; no visible "Search" label above a "Search" button)
+- Searchable combobox / picker over `{value, label}`
 - Checkbox and radio with adjacent label
 - Table
 - Alert
@@ -35,6 +37,13 @@ Shared components the app owns:
 - Modal
 
 Pages use these blocks and tokens only. A missing block goes into the design system first, then the page uses it. One gallery page shows every block in every state. Page templates sit on these blocks when the app keeps a pattern catalog. Matching a rendered original starts with tokens and these blocks, then restyles pages from them ([match-legacy-ui](match-legacy-ui.md)).
+
+## Display
+
+- Never show raw foreign keys, enum constants, or ISO timestamps
+- Known set → searchable combobox over `{value, label}` — never free text
+- One shared helper maps each enum to a human label and badge tone
+- Dates use locale formatting, not ISO strings
 
 ## Shape
 
