@@ -9,7 +9,7 @@ import { spawnSync } from "node:child_process";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const SHELL = join(ROOT, "shared", "check-run-modes.sh");
 const PRESETS = ["preview", "preview-mock", "dev", "dev-mock", "debug", "debug-mock", "chaos"];
-const ACTIONS = ["stop", "status", "logs", "reset"];
+const ACTIONS = ["stop", "status", "logs", "reset", "journeys"];
 
 test("app repo with engine presets actions and README passes", () => {
   const dir = makeRepo("app-ok");

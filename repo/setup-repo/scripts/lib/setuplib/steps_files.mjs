@@ -134,7 +134,7 @@ function uiListsSteps(ctx) {
 const RUN_PIPELINES = new Set(["app", "static-site"]);
 const RUN_SCRIPTS = [
   "run.sh", "preview", "preview-mock", "dev", "dev-mock", "debug", "debug-mock", "chaos",
-  "stop", "status", "logs", "reset",
+  "stop", "status", "logs", "reset", "journeys",
 ];
 const RUN_CHECKS = [
   ["check-run-modes.sh", "fails when run/ or the README boot section is missing"],

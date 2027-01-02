@@ -20,9 +20,17 @@ Mode comes from `verify-change_resolve.sh` field `ui_verify` (`none` \| `lite` \
 
 Critics: none at `fast`/`low`; per profile at medium; full resolved critics at high when profile is `full`. Canonical table: [tier-depth](../../../shared/tier-depth.md#ui-evidence).
 
-Floor: [ui](../../shared/ui/ui.md) / [ui-design](../../plan/ui-design/ui-design.md). First-session journey checks (when depth and profile call for behavior proof) drive the UI by visible labels and roles only — no test ids — try bad input, and keep screenshots plus video with the other captures. Regression gate for an unfamiliar-user path.
+Floor: [ui](../../shared/ui/ui.md) / [ui-design](../../plan/ui-design/ui-design.md). Naive-user journeys (when depth and profile call for behavior proof): run `run/journeys` ([run-modes](../../../shared/run-modes.md); boots `dev-mock`). A browser driver uses visible labels, roles, and placeholders only — never ids or store knowledge — tries bad input, and keeps video plus screenshots with the other captures. Catches free-text foreign keys, bare error codes, terminology leaks, and detached checkboxes.
 
 Match rendered original ([match-legacy-ui](../../plan/ui-design/references/match-legacy-ui.md)): proof = rendered crawl pairs (narrow + wide, error states), not source CSS alone; login (server and post-sign-out), signed-in chrome, muted-on-dark contrast, focus/labels/required, empty/loading/error, header wrap at narrow; restyle proof is chrome-only.
+
+Display: no raw foreign keys, enum constants, or ISO timestamps in captures; searchable combobox over `{value, label}`; one enum→label/tone helper; locale dates.
+
+Day-one blocks when forms, search, or upload ship: FileField, inline search row, CSS `::after` required marks (opt-out where the accessible name must stay exact).
+
+Form errors: every form-endpoint error path content-negotiates (validation and outer catch); proof = HTML form POST and JSON POST on each path.
+
+Terminology: per-app source-scan with a configured term list passes; missing when the app has user-facing copy = bug.
 
 ## Command
 

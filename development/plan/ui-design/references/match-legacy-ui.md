@@ -32,12 +32,13 @@ Method for matching a replacement UI to an original app's rendered screens. Owne
 ## Checks
 
 - Contrast of muted text on dark headers
-- Focus rings, labels, and required marks
+- Focus rings, labels, and required marks (CSS `::after`; hide only where the original login lacks them)
 - Empty, loading, and error states
 - Header actions wrap at narrow widths
 - A restyle changes chrome only; never rewrite content another change already shipped
 - Server-rendered login and the client-rendered login shown after sign-out can differ — check both
-- A shared field component may add required markers the original login lacks — hide them only on that login
+- Visible copy uses human labels and locale dates — never raw ids, enum constants, or ISO timestamps
+- Crawl and parity use visible labels, roles, and placeholders only — never element ids or store knowledge
 
 ## Report, do not copy
 
